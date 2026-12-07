@@ -569,6 +569,16 @@ Passes already: no recursion (1), every function ≤ 60 lines (4), no metaprogra
 
 ## Next
 
+**12-06 (hub session):** a friend he races with is building an AI race strategy engineer. **Soma is parked**
+until he sees what that covers; then decide what to build, and whether he or Claude builds it (Soma was his
+last human-paced project, for tool and for skill).
+**TTS: switch Piper → Kokoro, decided 12-06** ("sounds miles better"), not done yet. Bench
+[bench/tts_ab.py](../bench/tts_ab.py) (`uv run --with kokoro-onnx bench/tts_ab.py [--play]`; model files in
+`voices/` from kokoro-onnx release `model-files-v1.0`). Idle, best of 3: Piper `-low` 20–45 ms per call
+(RTF 0.010); Kokoro 230–310 ms short calls, 660–730 ms long (RTF ~0.15); int8 no faster than fp32 here, so
+use int8 (smaller). Not yet measured with iRacing running. For the switch: cache fixed phrases (spotter) at
+startup; synthesize long calls sentence by sentence. Voices tried: `bf_emma`, `bm_george`, `af_heart`.
+
 **Reordered 10-16:** a week in, no caught-call code yet. The list had polish ahead of the
 feature (my ordering). Caught call goes first, against the replay loop as it stands.
 
