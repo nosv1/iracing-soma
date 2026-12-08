@@ -75,10 +75,12 @@ internal static class Program
         Log.Info($"voice ready in {timer.ElapsedMilliseconds} ms");
         audio.RadioAmount = start.RadioEffect;
         audio.Squelch = start.Squelch;
+        audio.Volume = start.Volume;
         settings.Changed += (before, after) =>
         {
             audio.RadioAmount = after.RadioEffect;
             audio.Squelch = after.Squelch;
+            audio.Volume = after.Volume;
             ApplyVoices(voice, before, after);
         };
         Pipeline pipeline = Speak(voice, audio, engineer, settings);

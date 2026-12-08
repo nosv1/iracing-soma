@@ -33,6 +33,8 @@ internal sealed record SomaSettings
     public double RadioEffect { get; init; } = 0.5;
     /// <summary>Squelch static at the start and end of each call: 0 none, 1 loud.</summary>
     public double Squelch { get; init; } = 0.5;
+    /// <summary>Overall volume of both voices: 0 silent, 1 full.</summary>
+    public double Volume { get; init; } = 1;
     public Dictionary<FactKind, Moment[]> Facts { get; init; } = DefaultFacts();
 
     public static Dictionary<FactKind, Moment[]> DefaultFacts() => new()
@@ -52,6 +54,7 @@ internal sealed record SomaSettings
         StillThereS = Math.Clamp(double.IsFinite(StillThereS) ? StillThereS : Spotter.DefaultStillThereIntervalS, 0, 30),
         RadioEffect = Math.Clamp(double.IsFinite(RadioEffect) ? RadioEffect : 0.5, 0, 1),
         Squelch = Math.Clamp(double.IsFinite(Squelch) ? Squelch : 0.5, 0, 1),
+        Volume = Math.Clamp(double.IsFinite(Volume) ? Volume : 1, 0, 1),
         Facts = Facts.Count > 16 ? DefaultFacts() : Facts,
     };
 }
