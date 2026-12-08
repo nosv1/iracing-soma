@@ -4,7 +4,9 @@ using NAudio.Wave;
 
 namespace Soma.App;
 
-/// <summary>Kokoro voice: spotter calls rendered once at startup, engineer lines on demand.</summary>
+/// <summary>Kokoro voices. Spotter calls are rendered once per voice and cached on disk
+/// (%LOCALAPPDATA%\soma\clips), so a restart is instant; engineer lines render on demand.
+/// Voices change live: the new clips render in the background, then swap in whole.</summary>
 internal sealed class VoiceBank : IDisposable
 {
     /// <summary>Samples quieter than this (of 32768) count as silence when trimming clips.</summary>
@@ -13,36 +15,87 @@ internal sealed class VoiceBank : IDisposable
     private static readonly WaveFormat KokoroFormat = new(24000, 16, 1);
 
     private readonly KokoroWavSynthesizer _synth;
-    private readonly KokoroVoice _voice;
-    private readonly Dictionary<SpotterCall, byte[]> _spotterClips = [];
+    private readonly Lock _synthLock = new();
+    private readonly string _cacheDir;
+    private Dictionary<SpotterCall, byte[]> _spotterClips;
+    private KokoroVoice _engineerVoice;
 
-    public VoiceBank(string modelPath, string voiceName)
+    public VoiceBank(string modelPath, string spotterVoice, string engineerVoice)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(modelPath);
-        ArgumentException.ThrowIfNullOrWhiteSpace(voiceName);
         if (!File.Exists(modelPath))
         {
             throw new FileNotFoundException("Kokoro model not found", modelPath);
         }
         _synth = KokoroWavSynthesizer.LoadModel(modelPath);
-        _voice = KokoroVoiceManager.GetVoice(voiceName)
-            ?? throw new ArgumentException($"no Kokoro voice '{voiceName}'", nameof(voiceName));
-        foreach (SpotterCall call in Enum.GetValues<SpotterCall>())
-        {
-            _spotterClips[call] = ToWav(_synth.Synthesize(Spotter.Phrase(call), _voice));
-        }
+        _cacheDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "soma", "clips");
+        _spotterClips = RenderSpotterClips(Voice(spotterVoice));
+        _engineerVoice = Voice(engineerVoice);
     }
 
-    public byte[] SpotterClip(SpotterCall call) => _spotterClips[call];
+    /// <summary>English voices, for the settings page.</summary>
+    public static IReadOnlyList<string> EnglishVoices() =>
+        [.. KokoroVoiceManager.Voices
+            .Select(v => v.Name)
+            .Where(n => n.Length > 3 && (n[0] == 'a' || n[0] == 'b') && n[2] == '_')
+            .Order(StringComparer.Ordinal)];
 
-    /// <summary>An engineer line as a WAV (silence trimmed like the spotter's).</summary>
+    public byte[] SpotterClip(SpotterCall call) => Volatile.Read(ref _spotterClips)[call];
+
+    /// <summary>An engineer line as a WAV.</summary>
     public byte[] Synthesize(string text)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
-        return ToWav(_synth.Synthesize(text, _voice));
+        return Render(text, Volatile.Read(ref _engineerVoice));
     }
 
+    /// <summary>A line in any voice (the settings page's preview).</summary>
+    public byte[] Preview(string text, string voiceName) => Render(text, Voice(voiceName));
+
+    public void SetSpotterVoice(string voiceName)
+    {
+        Dictionary<SpotterCall, byte[]> clips = RenderSpotterClips(Voice(voiceName));
+        Volatile.Write(ref _spotterClips, clips);
+    }
+
+    public void SetEngineerVoice(string voiceName) => Volatile.Write(ref _engineerVoice, Voice(voiceName));
+
     public void Dispose() => _synth.Dispose();
+
+    private static KokoroVoice Voice(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        return KokoroVoiceManager.GetVoice(name) ?? throw new ArgumentException($"no Kokoro voice '{name}'", nameof(name));
+    }
+
+    private Dictionary<SpotterCall, byte[]> RenderSpotterClips(KokoroVoice voice)
+    {
+        string dir = Path.Combine(_cacheDir, voice.Name);
+        Directory.CreateDirectory(dir);
+        var clips = new Dictionary<SpotterCall, byte[]>();
+        foreach (SpotterCall call in Enum.GetValues<SpotterCall>())
+        {
+            string phrase = Spotter.Phrase(call);
+            string file = Path.Combine(dir, phrase.Replace(' ', '_') + ".wav");
+            if (!File.Exists(file))
+            {
+                File.WriteAllBytes(file, Render(phrase, voice));
+            }
+            clips[call] = File.ReadAllBytes(file);
+        }
+        return clips;
+    }
+
+    private byte[] Render(string text, KokoroVoice voice)
+    {
+        byte[] pcm;
+        lock (_synthLock)
+        {
+            pcm = _synth.Synthesize(text, voice);
+        }
+        return ToWav(pcm);
+    }
 
     /// <summary>Kokoro returns raw PCM: 24 kHz, 16-bit, mono (checked against its own
     /// SaveAudioToFile output, 12-08). Wraps it as a WAV with leading and trailing

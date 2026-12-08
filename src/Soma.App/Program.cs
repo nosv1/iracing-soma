@@ -4,15 +4,15 @@ using System.Globalization;
 namespace Soma.App;
 
 /// <summary>
-/// Soma, live:            Soma [--no-record] [--voice bf_emma] [--model voices/kokoro-v1.0.int8.onnx]
-///                        (records to recordings/ by default)
+/// Soma, live:            Soma [--no-record] [--voice NAME] [--model voices/kokoro-v1.0.int8.onnx]
+///                        (records to recordings/ by default; settings page at http://localhost:5317/,
+///                        voices from settings.json unless --voice)
 /// Replay a recording:    Soma --replay recordings/20261019-175649 [--audio] [--realtime]
 /// Ctrl+C stops.
 /// </summary>
 internal static class Program
 {
     private const string DefaultModel = "voices/kokoro-v1.0.int8.onnx";
-    private const string DefaultVoice = "bf_emma";
 
     /// <summary>Race milestones (as in the Python main): said as the race distance passes them.</summary>
     private static readonly PlayerConstants Constants = new(
@@ -59,14 +59,28 @@ internal static class Program
             return 0;
         }
 
-        string model = ResolveFromRepo(options.Model);
-        Log.Info($"loading Kokoro ({model}, voice {options.Voice}) and rendering spotter calls...");
+        var settings = new SettingsStore(ResolveFromRepo("settings.json"));
+        SomaSettings start = settings.Current;
+        string model = ResolveFromRepo(options.Model ?? DefaultModel);
+        Log.Info($"loading Kokoro ({model}; spotter {start.SpotterVoice}, engineer {start.EngineerVoice})...");
         var timer = Stopwatch.StartNew();
-        using var voice = new VoiceBank(model, options.Voice);
+        using var voice = new VoiceBank(model, options.Voice ?? start.SpotterVoice, options.Voice ?? start.EngineerVoice);
         using var audio = new AudioOut();
         using var engineer = new Engineer(voice, audio);
         Log.Info($"voice ready in {timer.ElapsedMilliseconds} ms");
-        Pipeline pipeline = Speak(voice, audio, engineer);
+        settings.Changed += (before, after) => ApplyVoices(voice, before, after);
+        Pipeline pipeline = Speak(voice, audio, engineer, settings);
+
+        LiveSource? live = null;
+        using Recorder? recorder = options.Record && options.ReplayDir is null
+            ? new Recorder(ResolveFromRepo("recordings"))
+            : null;
+        var started = DateTime.Now;
+        using var ui = new WebUi(
+            settings,
+            () => new { iracing = live?.IsConnected ?? false, recording = recorder?.Folder, started },
+            name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)));
+        Log.Info($"settings page: {WebUi.Url}");
 
         if (options.ReplayDir is { } replayDir)
         {
@@ -75,17 +89,45 @@ internal static class Program
         }
 
         engineer.Say("Soma ready");
-        using Recorder? recorder = options.Record ? new Recorder(ResolveFromRepo("recordings")) : null;
         if (recorder is not null)
         {
             Log.Info($"recording to {recorder.Folder}");
         }
-        using var live = new LiveSource(pipeline.Handle, engineer.Say, recorder);
-        live.Start();
-        Log.Info("waiting for iRacing. Ctrl+C stops.");
-        stop.WaitHandle.WaitOne();
-        Log.Info("stopping");
+        live = new LiveSource(pipeline.Handle, engineer.Say, recorder);
+        using (live)
+        {
+            live.Start();
+            Log.Info("waiting for iRacing. Ctrl+C or closing this window stops.");
+            stop.WaitHandle.WaitOne();
+            Log.Info("stopping");
+        }
         return 0;
+    }
+
+    /// <summary>A new spotter voice renders its calls in the background (~6 s the first time,
+    /// cached after); the old calls keep playing until the new ones are ready.</summary>
+    private static void ApplyVoices(VoiceBank voice, SomaSettings before, SomaSettings after)
+    {
+        if (before.EngineerVoice != after.EngineerVoice)
+        {
+            voice.SetEngineerVoice(after.EngineerVoice);
+            Log.Info($"engineer voice: {after.EngineerVoice}");
+        }
+        if (before.SpotterVoice != after.SpotterVoice)
+        {
+            _ = Task.Run(() =>
+            {
+                try
+                {
+                    voice.SetSpotterVoice(after.SpotterVoice);
+                    Log.Info($"spotter voice: {after.SpotterVoice}");
+                }
+                catch (Exception e) when (e is ArgumentException or IOException)
+                {
+                    Log.Error($"spotter voice {after.SpotterVoice} not applied", e);
+                }
+            });
+        }
     }
 
     /// <summary>A relative path is tried from the current folder, then from the repo root
@@ -109,11 +151,13 @@ internal static class Program
 
     private static Pipeline Print() => new(
         new Player(Constants),
+        null,
         (call, t) => Console.WriteLine($"{t,9:F2}  spotter   {Spotter.Phrase(call)}"),
         (fact, t) => Console.WriteLine($"{t,9:F2}  engineer  {fact.ToSpeech().ReplaceLineEndings(" / ")}"));
 
-    private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer) => new(
+    private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings) => new(
         new Player(Constants),
+        settings,
         (call, t) =>
         {
             audio.PlaySpotter(voice.SpotterClip(call));
@@ -141,13 +185,13 @@ internal static class Program
         }
     }
 
-    private sealed record Options(string? ReplayDir, bool Audio, bool Realtime, bool Record, string Model, string Voice)
+    private sealed record Options(string? ReplayDir, bool Audio, bool Realtime, bool Record, string? Model, string? Voice)
     {
         public static Options? Parse(string[] args)
         {
             string? replay = null;
-            string model = DefaultModel;
-            string voice = DefaultVoice;
+            string? model = null;
+            string? voice = null;
             bool audio = false;
             bool realtime = false;
             bool record = true;

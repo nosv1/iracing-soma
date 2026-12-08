@@ -62,6 +62,14 @@ public class SpotterTests
     }
 
     [Fact]
+    public void StillThereOffWhenIntervalIsZero()
+    {
+        var spotter = new Spotter { StillThereIntervalS = 0 };
+        Assert.Equal(SpotterCall.CarLeft, spotter.Update(CarLeftRight.CarLeft, 0));
+        Assert.Null(spotter.Update(CarLeftRight.CarLeft, 30));
+    }
+
+    [Fact]
     public void OffIsSilentAndForgetsTheOverlap()
     {
         var calls = Run((1, CarLeftRight.CarLeft), (2, CarLeftRight.Off), (3, CarLeftRight.Clear));

@@ -31,3 +31,7 @@ obj/
 
 # Working build for the Stream Deck (dotnet publish)
 publish/
+
+# Per-machine settings from the settings page
+settings.json
+settings.json.tmp

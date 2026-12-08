@@ -10,6 +10,9 @@
     <PackageReference Include="KokoroSharp.CPU" Version="0.8.5" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="ui\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Soma.Core/Soma.Core.csproj" />
   </ItemGroup>
   <!-- KokoroSharp copies its voices folder only on Build; the working build is a Publish. -->

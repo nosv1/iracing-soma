@@ -26,6 +26,8 @@ internal sealed class LiveSource : IDisposable
         _sdk.OnTelemetryData += OnTelemetryData;
     }
 
+    public bool IsConnected => _sdk.IsConnected;
+
     public void Start() => _sdk.Start();
 
     public void Dispose() => _sdk.Stop();

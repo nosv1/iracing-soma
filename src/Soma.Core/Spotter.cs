@@ -19,10 +19,16 @@ internal sealed class Spotter
 {
     /// <summary>Clear must hold this long before "clear" (recordings: clears under 0.5 s
     /// happen, e.g. 2 of 22 overlaps on 10-19). A car back within it gets no new call.</summary>
-    public const double ClearHoldS = 0.3;
+    public const double DefaultClearHoldS = 0.3;
 
     /// <summary>"Still there" repeats this often during one overlap.</summary>
-    public const double StillThereIntervalS = 4.0;
+    public const double DefaultStillThereIntervalS = 4.0;
+
+    /// <summary>Set from the settings page while running.</summary>
+    public double ClearHoldS { get; set; } = DefaultClearHoldS;
+
+    /// <summary>0 or less: never say "still there".</summary>
+    public double StillThereIntervalS { get; set; } = DefaultStillThereIntervalS;
 
     // Frame times are 1/60 s steps in floats; don't miss a boundary by a rounding error.
     private const double TimeEpsilon = 1e-6;
@@ -71,7 +77,7 @@ internal sealed class Spotter
         _clearSince = null;
         if (now == _called)
         {
-            if (time - _lastCallTime < StillThereIntervalS - TimeEpsilon)
+            if (StillThereIntervalS <= 0 || time - _lastCallTime < StillThereIntervalS - TimeEpsilon)
             {
                 return null;
             }

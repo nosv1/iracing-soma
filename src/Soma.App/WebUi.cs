@@ -1,0 +1,148 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+
+namespace Soma.App;
+
+/// <summary>The settings page at http://localhost:5317/ while Soma runs. Changes apply live.</summary>
+internal sealed class WebUi : IDisposable
+{
+    public const string Url = "http://localhost:5317/";
+
+    /// <summary>Rule 3: a request body bigger than this is refused.</summary>
+    private const int MaxBodyBytes = 64 * 1024;
+
+    private static readonly FactInfo[] Catalog =
+    [
+        new("caughtCall", "Caught call", "Caught P5 by 0.4 seconds, gap 1.3", true, [Moment.MyCrossing]),
+        new("gapAhead", "Gap to the car ahead", "Gap to P4 is 0.9 seconds (when it isn't the caught car)", true, [Moment.MyCrossing]),
+        new("flags", "Flags", "Green flag, Yellow flag, White flag...", true, [Moment.OnChange]),
+        new("sessionChanged", "Session changed", "Practice to qualifying, server switch", true, [Moment.OnChange]),
+        new("iratingLine", "iRating line", "P8 or better to gain (backlog)", false, [Moment.Joining, Moment.RaceStart, Moment.WhenAsked]),
+        new("strengthOfField", "Strength of field", "SoF 2,140, you're 9th of 24 (backlog)", false, [Moment.Joining, Moment.WhenAsked]),
+        new("fastCarComing", "Fast car coming through", "P2 is 1.5 s a lap quicker, 12 s back (backlog)", false, [Moment.OnChange, Moment.WhenAsked]),
+    ];
+
+    private readonly HttpListener _listener = new();
+    private readonly SettingsStore _settings;
+    private readonly Func<object> _status;
+    private readonly Action<string> _preview;
+    private readonly string _pagePath;
+    private readonly Task _loop;
+    private readonly CancellationTokenSource _stop = new();
+
+    public WebUi(SettingsStore settings, Func<object> status, Action<string> preview)
+    {
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        _status = status ?? throw new ArgumentNullException(nameof(status));
+        _preview = preview ?? throw new ArgumentNullException(nameof(preview));
+        _pagePath = Path.Combine(AppContext.BaseDirectory, "ui", "settings.html");
+        _listener.Prefixes.Add(Url);
+        _listener.Start();
+        _loop = Task.Run(() => Serve(_stop.Token));
+    }
+
+    public void Dispose()
+    {
+        _stop.Cancel();
+        _listener.Stop();
+        try
+        {
+            _loop.Wait(TimeSpan.FromSeconds(2));
+        }
+        catch (AggregateException)
+        {
+            // the listener's stop ends the pending accept with an exception; nothing to do
+        }
+        _listener.Close();
+        _stop.Dispose();
+    }
+
+    private async Task Serve(CancellationToken stop)
+    {
+        while (!stop.IsCancellationRequested)
+        {
+            HttpListenerContext context;
+            try
+            {
+                context = await _listener.GetContextAsync().WaitAsync(stop).ConfigureAwait(false);
+            }
+            catch (Exception e) when (e is HttpListenerException or OperationCanceledException or ObjectDisposedException)
+            {
+                return;
+            }
+            try
+            {
+                Handle(context);
+            }
+            catch (Exception e) when (e is JsonException or ArgumentException or IOException or HttpListenerException
+                or KeyNotFoundException or InvalidOperationException)
+            {
+                Log.Error($"settings page: {context.Request.HttpMethod} {context.Request.Url?.AbsolutePath}", e);
+                Respond(context, 400, "text/plain", e.Message);
+            }
+        }
+    }
+
+    private void Handle(HttpListenerContext context)
+    {
+        string path = context.Request.Url?.AbsolutePath ?? "/";
+        bool post = context.Request.HttpMethod == "POST";
+        switch (path)
+        {
+            case "/" when !post:
+                Respond(context, 200, "text/html; charset=utf-8", File.ReadAllText(_pagePath));
+                break;
+            case "/api/state" when !post:
+                Respond(context, 200, "application/json", State());
+                break;
+            case "/api/settings" when post:
+                SomaSettings next = JsonSerializer.Deserialize<SomaSettings>(ReadBody(context), SettingsStore.Json)
+                    ?? throw new ArgumentException("empty settings");
+                _settings.Update(next);
+                Respond(context, 200, "application/json", State());
+                break;
+            case "/api/preview" when post:
+                using (JsonDocument doc = JsonDocument.Parse(ReadBody(context)))
+                {
+                    _preview(doc.RootElement.GetProperty("voice").GetString() ?? throw new ArgumentException("no voice"));
+                }
+                Respond(context, 200, "application/json", "{}");
+                break;
+            default:
+                Respond(context, 404, "text/plain", "not found");
+                break;
+        }
+    }
+
+    private string State() => JsonSerializer.Serialize(new
+    {
+        settings = _settings.Current,
+        voices = VoiceBank.EnglishVoices(),
+        facts = Catalog,
+        status = _status(),
+    }, SettingsStore.Json);
+
+    private static string ReadBody(HttpListenerContext context)
+    {
+        if (context.Request.ContentLength64 > MaxBodyBytes)
+        {
+            throw new ArgumentException($"request over {MaxBodyBytes} bytes");
+        }
+        using var reader = new StreamReader(context.Request.InputStream, Encoding.UTF8);
+        return reader.ReadToEnd();
+    }
+
+    private static void Respond(HttpListenerContext context, int code, string type, string body)
+    {
+        byte[] bytes = Encoding.UTF8.GetBytes(body);
+        context.Response.StatusCode = code;
+        context.Response.ContentType = type;
+        context.Response.Headers["Cache-Control"] = "no-store";
+        context.Response.ContentLength64 = bytes.Length;
+        context.Response.OutputStream.Write(bytes);
+        context.Response.Close();
+    }
+
+    private sealed record FactInfo(string Key, string Label, string Example, bool Built, Moment[] Moments);
+}

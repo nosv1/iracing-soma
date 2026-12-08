@@ -2,7 +2,8 @@ namespace Soma.App;
 
 /// <summary>Frame in, calls out: the spotter first (lowest latency), then the engineer's
 /// facts. Live and replay both feed it.</summary>
-internal sealed class Pipeline(Player player, Action<SpotterCall, double> onSpotter, Action<EventFact, double> onFact)
+internal sealed class Pipeline(
+    Player player, SettingsStore? settings, Action<SpotterCall, double> onSpotter, Action<EventFact, double> onFact)
 {
     /// <summary>Errors logged in full before going quiet (then every Nth), so a bad var
     /// can't flood the console at 60 Hz.</summary>
@@ -13,9 +14,24 @@ internal sealed class Pipeline(Player player, Action<SpotterCall, double> onSpot
     private Session? _session;
     private int _errors;
 
+    private static FactKind KindOf(EventFact fact) => fact switch
+    {
+        CaughtFact => FactKind.CaughtCall,
+        GapFact => FactKind.GapAhead,
+        FlagsChangedFact => FactKind.Flags,
+        SessionChangedFact => FactKind.SessionChanged,
+        _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
+    };
+
     public void Handle(Frame frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
+        SomaSettings? current = settings?.Current;
+        if (current is not null)
+        {
+            _spotter.ClearHoldS = current.ClearHoldS;
+            _spotter.StillThereIntervalS = current.StillThereS;
+        }
         if (_spotter.Update((CarLeftRight)frame.CarLeftRight, frame.SessionTime, frame.IsOnTrack) is { } call)
         {
             onSpotter(call, frame.SessionTime);
@@ -28,7 +44,10 @@ internal sealed class Pipeline(Player player, Action<SpotterCall, double> onSpot
             _session = packet.Session;
             foreach (EventFact fact in packet.EventFacts)
             {
-                onFact(fact, frame.SessionTime);
+                if (current is null || current.IsOn(KindOf(fact)))
+                {
+                    onFact(fact, frame.SessionTime);
+                }
             }
         }
         catch (Exception e) when (e is CorruptRecordingException or KeyNotFoundException
