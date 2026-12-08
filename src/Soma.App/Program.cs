@@ -41,9 +41,10 @@ internal static class Program
             return 0;
         }
 
-        Log.Info($"loading Kokoro ({options.Model}, voice {options.Voice}) and rendering spotter calls...");
+        string model = ResolveFromRepo(options.Model);
+        Log.Info($"loading Kokoro ({model}, voice {options.Voice}) and rendering spotter calls...");
         var timer = Stopwatch.StartNew();
-        using var voice = new VoiceBank(options.Model, options.Voice);
+        using var voice = new VoiceBank(model, options.Voice);
         using var audio = new AudioOut();
         using var engineer = new Engineer(voice, audio);
         Log.Info($"voice ready in {timer.ElapsedMilliseconds} ms");
@@ -62,6 +63,25 @@ internal static class Program
         stop.Token.WaitHandle.WaitOne();
         Log.Info("stopping");
         return 0;
+    }
+
+    /// <summary>A relative path is tried from the current folder, then from the repo root
+    /// above the exe, so a shortcut or Stream Deck key can start Soma from anywhere.</summary>
+    private static string ResolveFromRepo(string path)
+    {
+        if (Path.IsPathRooted(path) || File.Exists(path))
+        {
+            return path;
+        }
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        for (int i = 0; i < 8 && dir is not null; i++, dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "Soma.slnx")))
+            {
+                return Path.Combine(dir.FullName, path);
+            }
+        }
+        return path;
     }
 
     private static Pipeline Print() => new(
