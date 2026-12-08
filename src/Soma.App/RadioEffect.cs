@@ -4,8 +4,9 @@ using NAudio.Wave;
 namespace Soma.App;
 
 /// <summary>Team-radio sound on a mono voice: band-limited to 300–3000 Hz, a little drive,
-/// and a burst of squelch static before and after. <c>amount</c> 0 = clean voice (passes
-/// through untouched), 1 = full radio; dry and wet are mixed in between.</summary>
+/// and a burst of squelch static before and after. <c>amount</c> 0 = clean voice, 1 = full radio
+/// (dry and wet mixed in between); <c>squelch</c> 0 = none, 1 = loud, on its own dial.
+/// Both 0 passes the voice through untouched.</summary>
 internal sealed class RadioEffect : ISampleProvider
 {
     private const float LowCutHz = 300f;
@@ -18,6 +19,7 @@ internal sealed class RadioEffect : ISampleProvider
 
     private readonly ISampleProvider _source;
     private readonly float _amount;
+    private readonly float _squelch;
     private readonly float _drive;
     private readonly BiQuadFilter[] _filters;
     private uint _noise = 5317; // xorshift state: static for the ear, not security
@@ -25,7 +27,7 @@ internal sealed class RadioEffect : ISampleProvider
     private int _squelchOutLeft;
     private bool _sourceDone;
 
-    public RadioEffect(ISampleProvider source, double amount)
+    public RadioEffect(ISampleProvider source, double amount, double squelch)
     {
         ArgumentNullException.ThrowIfNull(source);
         if (source.WaveFormat.Channels != 1)
@@ -34,6 +36,7 @@ internal sealed class RadioEffect : ISampleProvider
         }
         _source = source;
         _amount = (float)Math.Clamp(double.IsFinite(amount) ? amount : 0, 0, 1);
+        _squelch = (float)Math.Clamp(double.IsFinite(squelch) ? squelch : 0, 0, 1);
         _drive = 1f + 5f * _amount;
         float rate = source.WaveFormat.SampleRate;
         _filters =
@@ -41,7 +44,7 @@ internal sealed class RadioEffect : ISampleProvider
             BiQuadFilter.HighPassFilter(rate, LowCutHz, Q), BiQuadFilter.HighPassFilter(rate, LowCutHz, Q),
             BiQuadFilter.LowPassFilter(rate, HighCutHz, Q), BiQuadFilter.LowPassFilter(rate, HighCutHz, Q),
         ];
-        bool on = _amount > 0;
+        bool on = _squelch > 0;
         _squelchInLeft = on ? (int)(SquelchInS * rate) : 0;
         _squelchOutLeft = on ? (int)(SquelchOutS * rate) : 0;
     }
@@ -55,7 +58,7 @@ internal sealed class RadioEffect : ISampleProvider
         {
             throw new ArgumentOutOfRangeException(nameof(count));
         }
-        if (_amount <= 0)
+        if (_amount <= 0 && _squelch <= 0)
         {
             return _source.Read(buffer, offset, count);
         }
@@ -65,7 +68,10 @@ internal sealed class RadioEffect : ISampleProvider
         if (!_sourceDone && written < count)
         {
             int read = _source.Read(buffer, offset + written, count - written);
-            Shape(buffer, offset + written, read);
+            if (_amount > 0)
+            {
+                Shape(buffer, offset + written, read);
+            }
             written += read;
             _sourceDone = read == 0;
         }
@@ -98,7 +104,7 @@ internal sealed class RadioEffect : ISampleProvider
         for (int i = 0; i < n; i++)
         {
             float fade = (float)(left - i) / (left + 1);
-            buffer[offset + i] = Hiss(SquelchLevel * _amount) * (0.4f + 0.6f * fade);
+            buffer[offset + i] = Hiss(SquelchLevel * _squelch) * (0.4f + 0.6f * fade);
         }
         left -= n;
         return n;

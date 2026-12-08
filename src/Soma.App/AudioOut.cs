@@ -13,12 +13,20 @@ internal sealed class AudioOut : IDisposable
     private WaveOutEvent? _output;
     private WaveFileReader? _reader;
     private double _radioAmount;
+    private double _squelch;
 
     /// <summary>Radio effect for calls started from now on: 0 clean, 1 full (settings page dial).</summary>
     public double RadioAmount
     {
         get { lock (_lock) { return _radioAmount; } }
         set { lock (_lock) { _radioAmount = Math.Clamp(double.IsFinite(value) ? value : 0, 0, 1); } }
+    }
+
+    /// <summary>Squelch static at the start and end of calls from now on: 0 none, 1 loud.</summary>
+    public double Squelch
+    {
+        get { lock (_lock) { return _squelch; } }
+        set { lock (_lock) { _squelch = Math.Clamp(double.IsFinite(value) ? value : 0, 0, 1); } }
     }
 
     public bool IsPlaying
@@ -70,7 +78,7 @@ internal sealed class AudioOut : IDisposable
     {
         _reader = new WaveFileReader(new MemoryStream(wav, writable: false));
         _output = new WaveOutEvent { DesiredLatency = LatencyMs, NumberOfBuffers = 2 };
-        _output.Init(new RadioEffect(_reader.ToSampleProvider(), _radioAmount));
+        _output.Init(new RadioEffect(_reader.ToSampleProvider(), _radioAmount, _squelch));
         _output.Play();
     }
 
