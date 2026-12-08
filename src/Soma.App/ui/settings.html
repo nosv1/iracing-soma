@@ -13,7 +13,7 @@
    PICTURE the overlap timeline: one car alongside, where each spotter call lands
    COLOUR white / near-black, ink, radio red #d90c1c, steel #5b6b7a
    TYPE Barlow Condensed 700 + Barlow
-   LAYOUT one column to 760px: status, spotter (timeline first), engineer, the grid */
+   LAYOUT one column to 760px: status, then tabs: spotter (timeline first), engineer, the grid */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#111418,#eceef0);--soft:light-dark(#5b6b7a,#9aa7b3);--line:light-dark(#dfe3e7,#2a2f35);--panel:light-dark(#f5f6f7,#1a1d21);--red:#d90c1c;--redsoft:light-dark(#fde7e8,#3a1418);--ok:light-dark(#1d7a3a,#5fd08a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -29,7 +29,12 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .chip.on{border-color:var(--ok);color:var(--ok)}
 .banner{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--redsoft);font-size:15px}
 .banner[hidden]{display:none}
-section{padding:26px 0;border-bottom:1px solid var(--line)}
+section{padding:22px 0}
+section[hidden]{display:none}
+.tabs{display:flex;gap:2px;margin-top:10px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font:700 21px "Barlow Condensed",sans-serif;padding:0 14px;color:var(--soft)}
+.tabs button:hover{background:var(--panel)}
+.tabs button[aria-selected=true]{border-bottom-color:var(--red);color:var(--ink)}
 .sub{color:var(--soft);margin:0 0 14px;font-size:15px}
 .tl{position:relative;height:118px;margin:8px 0 18px;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
 .lane{position:absolute;left:12px;right:12px;top:66px;height:14px;border-radius:7px;background:var(--line)}
@@ -73,9 +78,13 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     <div class="chips"><span class="chip" id="st-ir">iRacing: <b>waiting</b></span><span class="chip" id="st-rec">Recording: <b>off</b></span></div>
   </div>
   <p class="banner" id="banner" hidden></p>
+  <nav class="tabs" role="tablist" aria-label="Settings pages">
+    <button type="button" role="tab" data-page="spotter">Spotter</button>
+    <button type="button" role="tab" data-page="engineer">Engineer</button>
+    <button type="button" role="tab" data-page="facts">When it's said</button>
+  </nav>
 
-  <section>
-    <h2>Spotter</h2>
+  <section data-page="spotter" role="tabpanel">
     <p class="sub">One car alongside on your left for 6 seconds. Red marks are what you'll hear.</p>
     <div class="tl" id="tl" aria-label="Overlap timeline"></div>
     <div class="row">
@@ -95,14 +104,12 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     </div>
   </section>
 
-  <section>
-    <h2>Engineer</h2>
+  <section data-page="engineer" role="tabpanel">
     <p class="sub">Caught calls, gaps, flags. The spotter always cuts the engineer off.</p>
     <div class="voice"><select id="ev" aria-label="Engineer voice"></select><button type="button" data-prev="ev">Preview</button></div>
   </section>
 
-  <section>
-    <h2>When things are said</h2>
+  <section data-page="facts" role="tabpanel">
     <p class="sub">Tick the moments each fact is said. Nothing ticked = never.</p>
     <div class="scroll"><table id="grid"></table></div>
     <p class="note">Built facts have one moment for now, so their row is on or off. The other moments, and the grey rows, come with the scheduler.</p>
@@ -251,6 +258,17 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       state.status = next.status; drawStatus();
     } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); }
   }
+
+  // Pages: one section at a time; the page is kept in the address (#engineer) so a reload stays put.
+  function showPage(name) {
+    const tabs = [...document.querySelectorAll(".tabs button")];
+    if (!tabs.some(t => t.dataset.page === name)) name = tabs[0].dataset.page;
+    for (const t of tabs) t.setAttribute("aria-selected", String(t.dataset.page === name));
+    for (const s of document.querySelectorAll("section[data-page]")) s.hidden = s.dataset.page !== name;
+    history.replaceState(null, "", `#${name}`);
+  }
+  for (const t of document.querySelectorAll(".tabs button")) t.addEventListener("click", () => showPage(t.dataset.page));
+  showPage(location.hash.slice(1));
 
   bind();
   load().then(() => setInterval(poll, 2000));
