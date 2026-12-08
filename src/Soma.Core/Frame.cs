@@ -1,0 +1,49 @@
+namespace Soma;
+
+/// <summary>One telemetry tick: the vars Soma reads, plus the session info in effect.
+/// Live and replay both build this, so nothing downstream knows which it is.</summary>
+internal sealed record Frame
+{
+    public required int SessionTick { get; init; }
+    public required double SessionTime { get; init; }
+    public required int SessionNum { get; init; }
+    public required int SessionUniqueId { get; init; }
+    public required uint SessionFlags { get; init; }
+    public required int PlayerCarIdx { get; init; }
+    public required double SessionTimeTotal { get; init; }
+    public required double SessionTimeRemain { get; init; }
+    /// <summary>32767 for timed sessions.</summary>
+    public required int SessionLapsRemainEx { get; init; }
+    public required IReadOnlyList<int> CarIdxPosition { get; init; }
+    public required IReadOnlyList<int> CarIdxLapCompleted { get; init; }
+    public required IReadOnlyList<double> CarIdxLapDistPct { get; init; }
+    public required IReadOnlyList<int> CarIdxTrackSurface { get; init; }
+    public required int CarLeftRight { get; init; }
+    public required SessionInfo Info { get; init; }
+}
+
+/// <summary>The parts of iRacing's session YAML that Soma reads.</summary>
+internal sealed record SessionInfo(
+    WeekendInfo Weekend,
+    IReadOnlyList<SessionEntry> Sessions,
+    IReadOnlyList<DriverEntry> Drivers)
+{
+    public SessionEntry? FindSession(int sessionNum)
+    {
+        foreach (SessionEntry entry in Sessions)
+        {
+            if (entry.SessionNum == sessionNum)
+            {
+                return entry;
+            }
+        }
+        return null;
+    }
+}
+
+internal sealed record WeekendInfo(int SessionId, int SubSessionId);
+
+/// <summary><paramref name="SessionLaps"/> is "unlimited" for timed sessions, else a count.</summary>
+internal sealed record SessionEntry(int SessionNum, string SessionType, string SessionLaps);
+
+internal sealed record DriverEntry(int CarIdx, string UserName);

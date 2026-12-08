@@ -24,3 +24,7 @@ bench/runs/
 /recordings/
 .mypy_cache/
 .ruff_cache/
+
+# .NET build output
+bin/
+obj/

@@ -1,0 +1,227 @@
+namespace Soma;
+
+internal sealed record CarDeltaGap(int CarIdx, double DeltaGap);
+
+/// <summary>One car, kept for the whole run and updated in place each frame.</summary>
+internal sealed class Car
+{
+    /// <summary>Rule 3 bound: laps kept per session (a 24 h race at 60 s laps is 1,440).</summary>
+    public const int MaxLapsPerSession = 5000;
+
+    public Car(int idx, int position, int sessionNum, double sessionTime,
+        TrackSurface trackSurface, double lapDist, int eventLapsCompleted)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(idx);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(idx, IrsdkVars.CarSlots);
+        Idx = idx;
+        Position = position;
+        SessionNum = sessionNum;
+        SessionTime = sessionTime;
+        TrackSurface = trackSurface;
+        LapDist = lapDist;
+        EventLapsCompleted = eventLapsCompleted;
+    }
+
+    public int Idx { get; }
+    public int Position { get; set; }
+    public int SessionNum { get; set; }
+    public double SessionTime { get; set; }
+    public TrackSurface TrackSurface { get; set; }
+    public double LapDist { get; set; }
+    /// <summary>CarIdxLapCompleted: -1 until the first crossing, resets per session.</summary>
+    public int EventLapsCompleted { get; set; }
+    public int PrevSessionLapNum { get; set; }
+    /// <summary>{session_num: {lap_number: Lap}}</summary>
+    public Dictionary<int, Dictionary<int, Lap>> Laps { get; } = [];
+    /// <summary>{session_num: lap_number of the best timed lap}; absent until one is timed.</summary>
+    public Dictionary<int, int> BestLaps { get; } = [];
+    public List<CarEvent> Events { get; } = [];
+
+    public bool IsP1 => Position == 1;
+    public bool NewLapDetected => Events.Contains(CarEvent.NewLap);
+    public bool IsPastLapOne => Laps.TryGetValue(SessionNum, out var laps) && laps.Count > 1;
+
+    public static Car FromFrame(Frame frame, int idx)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        return new Car(
+            idx: idx,
+            position: frame.CarIdxPosition[idx],
+            sessionNum: frame.SessionNum,
+            sessionTime: frame.SessionTime,
+            trackSurface: (TrackSurface)frame.CarIdxTrackSurface[idx],
+            lapDist: frame.CarIdxLapDistPct[idx],
+            eventLapsCompleted: frame.CarIdxLapCompleted[idx]);
+    }
+
+    /// <summary>Cars with a position this frame (position 0 = empty or unscored slot).</summary>
+    public static Dictionary<int, Car> CarsFromFrame(Frame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        var cars = new Dictionary<int, Car>();
+        for (int i = 0; i < frame.CarIdxPosition.Count; i++)
+        {
+            if (frame.CarIdxPosition[i] > 0)
+            {
+                cars[i] = FromFrame(frame, i);
+            }
+        }
+        return cars;
+    }
+
+    public void HandleFrame(Car newCar)
+    {
+        ArgumentNullException.ThrowIfNull(newCar);
+        Events.Clear();
+        if (newCar.DidFinishLap(this))
+        {
+            HandleNewLap(newCar);
+        }
+        UpdateCar(newCar);
+    }
+
+    public void UpdateCar(Car newCar)
+    {
+        ArgumentNullException.ThrowIfNull(newCar);
+        if (newCar.TrackSurface == TrackSurface.NotInWorld)
+        {
+            return;
+        }
+        SessionTime = newCar.SessionTime;
+        SessionNum = newCar.SessionNum;
+        Position = newCar.Position;
+        LapDist = newCar.LapDist;
+        EventLapsCompleted = newCar.EventLapsCompleted;
+    }
+
+    /// <summary>This (newer) car crossed the line since <paramref name="oldCar"/>. The
+    /// rolling-start crossing (-1 -> 0) and tows / not-in-world flicker (-1 -> n) don't count.</summary>
+    public bool DidFinishLap(Car oldCar)
+    {
+        ArgumentNullException.ThrowIfNull(oldCar);
+        return oldCar.EventLapsCompleted >= 0
+            && oldCar.EventLapsCompleted < EventLapsCompleted
+            && oldCar.LapDist > LapDist;
+    }
+
+    private void HandleNewLap(Car newCar)
+    {
+        Events.Add(CarEvent.NewLap);
+        if (!Laps.TryGetValue(SessionNum, out Dictionary<int, Lap>? sessionLaps))
+        {
+            sessionLaps = [];
+            Laps[SessionNum] = sessionLaps;
+        }
+        sessionLaps.TryGetValue(PrevSessionLapNum, out Lap? prevLap);
+
+        double timestamp = Lap.EstimateTimestamp(
+            sessionTime: newCar.SessionTime,
+            prevSessionTime: SessionTime,
+            lapDist: newCar.LapDist,
+            prevLapDist: LapDist);
+        double? lapTime = prevLap is null ? null : timestamp - prevLap.EstimatedTimestamp;
+
+        var lap = new Lap(Idx, SessionNum, newCar.EventLapsCompleted, lapTime,
+            newCar.SessionTime, timestamp);
+        if (sessionLaps.Count >= MaxLapsPerSession)
+        {
+            sessionLaps.Remove(sessionLaps.Keys.Min());
+        }
+        sessionLaps[lap.LapNumber] = lap;
+        PrevSessionLapNum = lap.LapNumber;
+        UpdateBestLap(lap);
+    }
+
+    /// <summary>Untimed laps never count; a tie keeps the earlier lap.</summary>
+    public void UpdateBestLap(Lap newLap)
+    {
+        ArgumentNullException.ThrowIfNull(newLap);
+        if (newLap.LapTimeS is not { } newTime)
+        {
+            return;
+        }
+        if (BestLaps.TryGetValue(newLap.SessionNumber, out int bestNumber)
+            && Laps.TryGetValue(newLap.SessionNumber, out var laps)
+            && laps.TryGetValue(bestNumber, out Lap? best)
+            && best.LapTimeS is { } bestTime
+            && bestTime <= newTime)
+        {
+            return;
+        }
+        BestLaps[newLap.SessionNumber] = newLap.LapNumber;
+    }
+
+    public Lap? BestLap(int sessionNum) =>
+        BestLaps.TryGetValue(sessionNum, out int number)
+        && Laps.TryGetValue(sessionNum, out var laps)
+        && laps.TryGetValue(number, out Lap? lap)
+            ? lap
+            : null;
+
+    /// <summary>The latest lap number both cars have completed this session, else 0.</summary>
+    public int GetLastSharedCompletedLap(Car other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        if (!Laps.TryGetValue(SessionNum, out var mine) || !other.Laps.TryGetValue(SessionNum, out var theirs))
+        {
+            return 0;
+        }
+        int shared = Math.Min(PrevSessionLapNum, other.PrevSessionLapNum);
+        return mine.ContainsKey(shared) && theirs.ContainsKey(shared) ? shared : 0;
+    }
+
+    /// <summary>Change in gap over the last shared lap = self lap time - other lap time.
+    /// + means self was slower that lap, whoever leads.</summary>
+    public double? GetDeltaGapAfterLap(Car other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        int lap = GetLastSharedCompletedLap(other);
+        if (lap <= 1)
+        {
+            return null;
+        }
+        var mine = Laps[SessionNum];
+        var theirs = other.Laps[SessionNum];
+        if (!mine.TryGetValue(lap - 1, out Lap? myPrev) || !theirs.TryGetValue(lap - 1, out Lap? theirPrev))
+        {
+            return null;
+        }
+        double gapBefore = myPrev.EstimatedTimestamp - theirPrev.EstimatedTimestamp;
+        double gapAfter = mine[lap].EstimatedTimestamp - theirs[lap].EstimatedTimestamp;
+        return gapAfter - gapBefore;
+    }
+
+    /// <summary>Cars ahead of this one, sorted most-gained-on first (most negative delta).</summary>
+    public List<CarDeltaGap> GetDeltaGapsAhead(
+        IReadOnlyDictionary<int, Car> cars, IReadOnlyDictionary<int, int> positionToIdx)
+    {
+        ArgumentNullException.ThrowIfNull(cars);
+        ArgumentNullException.ThrowIfNull(positionToIdx);
+        var gaps = new List<CarDeltaGap>();
+        for (int pos = 1; pos < Position && pos <= IrsdkVars.CarSlots; pos++)
+        {
+            if (!positionToIdx.TryGetValue(pos, out int idx) || !cars.TryGetValue(idx, out Car? ahead))
+            {
+                continue;
+            }
+            if (GetDeltaGapAfterLap(ahead) is { } delta)
+            {
+                gaps.Add(new CarDeltaGap(ahead.Idx, delta));
+            }
+        }
+        gaps.Sort((a, b) => a.DeltaGap.CompareTo(b.DeltaGap));
+        return gaps;
+    }
+
+    /// <summary>Time gap at the last shared crossing (self - other; + = self behind).</summary>
+    public double? GetGapTo(Car other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        int lap = GetLastSharedCompletedLap(other);
+        if (lap <= 1)
+        {
+            return null;
+        }
+        return Laps[SessionNum][lap].EstimatedTimestamp - other.Laps[SessionNum][lap].EstimatedTimestamp;
+    }
+}

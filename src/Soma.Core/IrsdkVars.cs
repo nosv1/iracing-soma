@@ -1,0 +1,38 @@
+namespace Soma;
+
+/// <summary>iRacing telemetry and session-info names Soma reads. One place, so a
+/// fixture trim knows which vars to keep.</summary>
+internal static class IrsdkVars
+{
+    // Telemetry
+    public const string SessionTick = "SessionTick";
+    public const string SessionTime = "SessionTime";
+    public const string SessionNum = "SessionNum";
+    public const string SessionUniqueId = "SessionUniqueID";
+    public const string SessionFlags = "SessionFlags";
+    public const string PlayerCarIdx = "PlayerCarIdx";
+    public const string SessionTimeTotal = "SessionTimeTotal";
+    public const string SessionTimeRemain = "SessionTimeRemain";
+    public const string SessionLapsRemainEx = "SessionLapsRemainEx";
+    public const string CarIdxPosition = "CarIdxPosition";
+    public const string CarIdxLapCompleted = "CarIdxLapCompleted";
+    public const string CarIdxLapDistPct = "CarIdxLapDistPct";
+    public const string CarIdxTrackSurface = "CarIdxTrackSurface";
+    public const string CarLeftRight = "CarLeftRight";
+
+    // Session info (YAML)
+    public const string WeekendInfo = "WeekendInfo";
+    public const string SessionId = "SessionID";
+    public const string SubSessionId = "SubSessionID";
+    public const string SessionInfo = "SessionInfo";
+    public const string Sessions = "Sessions";
+    public const string SessionType = "SessionType";
+    public const string SessionLaps = "SessionLaps";
+    public const string DriverInfo = "DriverInfo";
+    public const string Drivers = "Drivers";
+    public const string CarIdx = "CarIdx";
+    public const string UserName = "UserName";
+
+    /// <summary>Width of every CarIdx array (slots 64-71 unused; 64 is the pace car).</summary>
+    public const int CarSlots = 72;
+}

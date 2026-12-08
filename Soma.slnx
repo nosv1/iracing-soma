@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Soma.Core/Soma.Core.csproj" />
+    <Project Path="src/Soma.App/Soma.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Soma.Tests/Soma.Tests.csproj" />
+  </Folder>
+</Solution>

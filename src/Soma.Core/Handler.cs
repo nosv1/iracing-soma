@@ -1,0 +1,89 @@
+namespace Soma;
+
+internal sealed record StuffPacket(Session Session, Player? Player, IReadOnlyList<EventFact> EventFacts);
+
+/// <summary>Frame in, facts out. The same path runs live and on recordings.</summary>
+internal static class Handler
+{
+    public static StuffPacket DoStuff(Session? oldSession, Frame frame, Player? player)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        if (oldSession is not null && frame.SessionTick == oldSession.SessionTick)
+        {
+            // Live, the loop can see the same tick twice: nothing new happened.
+            return new StuffPacket(oldSession, player, []);
+        }
+        Session session = HandleFrame(oldSession, player, frame);
+        var facts = new List<EventFact>();
+        facts.AddRange(HandleSessionEvents(session));
+        if (player is not null)
+        {
+            facts.AddRange(HandlePlayerEvents(session));
+        }
+        return new StuffPacket(session, player, facts);
+    }
+
+    public static Session HandleFrame(Session? oldSession, Player? player, Frame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        Session newSession = Session.FromFrame(frame);
+        Session session = oldSession ?? newSession;
+        session.HandleFrame(newSession);
+        player?.HandleFrame(session);
+        return session;
+    }
+
+    public static List<EventFact> HandleSessionEvents(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        var facts = new List<EventFact>();
+        foreach (SessionEvent sessionEvent in session.Events)
+        {
+            switch (sessionEvent)
+            {
+                case FlagsChanged flags:
+                    facts.AddRange(flags.NewFlags.Select(flag => new FlagsChangedFact(flag)));
+                    break;
+                case SessionChanged:
+                    facts.Add(new SessionChangedFact());
+                    break;
+                default:
+                    throw new InvalidOperationException($"unhandled session event {sessionEvent}");
+            }
+        }
+        return facts;
+    }
+
+    /// <summary>The caught call: at the player's crossing, the car ahead gained on most.</summary>
+    public static List<EventFact> HandlePlayerEvents(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        var facts = new List<EventFact>();
+        Car? player = session.PlayerCar;
+        if (!session.IsRace || player is null || player.IsP1 || !player.NewLapDetected || !player.IsPastLapOne)
+        {
+            return facts;
+        }
+        List<CarDeltaGap> deltaGaps = player.GetDeltaGapsAhead(session.Cars, session.Positions);
+        if (deltaGaps.Count == 0 || deltaGaps[0].DeltaGap > 0)
+        {
+            return facts;
+        }
+
+        Car caught = session.Cars[deltaGaps[0].CarIdx];
+        if (player.GetGapTo(caught) is { } gapToCaught)
+        {
+            facts.Add(new CaughtFact(
+                Position: caught.Position,
+                GainSAsPositive: Math.Abs(deltaGaps[0].DeltaGap),
+                Gap: new GapFact(caught.Position, Math.Abs(gapToCaught))));
+        }
+        if (session.Positions.TryGetValue(player.Position - 1, out int aheadIdx)
+            && aheadIdx != caught.Idx
+            && player.GetGapTo(session.Cars[aheadIdx]) is { } gapAhead)
+        {
+            facts.Add(new GapFact(player.Position - 1, Math.Abs(gapAhead)));
+        }
+        return facts;
+    }
+}

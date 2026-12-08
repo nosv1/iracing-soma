@@ -1,0 +1,92 @@
+using System.Text.Json;
+
+namespace Soma;
+
+/// <summary>Reads one recorded frame (a JSON object of telemetry vars).</summary>
+internal static class FrameJson
+{
+    public static int ReadTick(JsonElement root) => ReadInt(root, IrsdkVars.SessionTick, -1);
+
+    public static Frame Read(JsonElement root, SessionInfo info)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        int tick = ReadTick(root);
+        int[] positions = ReadIntArray(root, IrsdkVars.CarIdxPosition, tick);
+        int[] lapsCompleted = ReadIntArray(root, IrsdkVars.CarIdxLapCompleted, tick);
+        double[] lapDist = ReadDoubleArray(root, IrsdkVars.CarIdxLapDistPct, tick);
+        int[] surfaces = ReadIntArray(root, IrsdkVars.CarIdxTrackSurface, tick);
+        if (positions.Length != lapsCompleted.Length
+            || positions.Length != lapDist.Length
+            || positions.Length != surfaces.Length)
+        {
+            throw new CorruptRecordingException($"tick {tick}: CarIdx arrays differ in length");
+        }
+
+        return new Frame
+        {
+            SessionTick = tick,
+            SessionTime = ReadDouble(root, IrsdkVars.SessionTime, tick),
+            SessionNum = ReadInt(root, IrsdkVars.SessionNum, tick),
+            SessionUniqueId = ReadInt(root, IrsdkVars.SessionUniqueId, tick),
+            // A bitfield: iRacing's int32 may arrive negative when the top bit (start_go) is set.
+            SessionFlags = unchecked((uint)Required(root, IrsdkVars.SessionFlags, tick).GetInt64()),
+            PlayerCarIdx = ReadInt(root, IrsdkVars.PlayerCarIdx, tick),
+            SessionTimeTotal = ReadDouble(root, IrsdkVars.SessionTimeTotal, tick),
+            SessionTimeRemain = ReadDouble(root, IrsdkVars.SessionTimeRemain, tick),
+            SessionLapsRemainEx = ReadInt(root, IrsdkVars.SessionLapsRemainEx, tick),
+            CarIdxPosition = positions,
+            CarIdxLapCompleted = lapsCompleted,
+            CarIdxLapDistPct = lapDist,
+            CarIdxTrackSurface = surfaces,
+            CarLeftRight = ReadInt(root, IrsdkVars.CarLeftRight, tick),
+            Info = info,
+        };
+    }
+
+    private static JsonElement Required(JsonElement root, string name, int tick)
+    {
+        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty(name, out JsonElement value))
+        {
+            throw new CorruptRecordingException($"frame at tick {tick} lacks {name}");
+        }
+        return value;
+    }
+
+    private static int ReadInt(JsonElement root, string name, int tick) =>
+        Required(root, name, tick).GetInt32();
+
+    private static double ReadDouble(JsonElement root, string name, int tick) =>
+        Required(root, name, tick).GetDouble();
+
+    private static int[] ReadIntArray(JsonElement root, string name, int tick)
+    {
+        JsonElement array = Required(root, name, tick);
+        int length = array.GetArrayLength();
+        if (length > IrsdkVars.CarSlots)
+        {
+            throw new CorruptRecordingException($"tick {tick}: {name} has {length} slots");
+        }
+        int[] values = new int[length];
+        for (int i = 0; i < length; i++)
+        {
+            values[i] = array[i].GetInt32();
+        }
+        return values;
+    }
+
+    private static double[] ReadDoubleArray(JsonElement root, string name, int tick)
+    {
+        JsonElement array = Required(root, name, tick);
+        int length = array.GetArrayLength();
+        if (length > IrsdkVars.CarSlots)
+        {
+            throw new CorruptRecordingException($"tick {tick}: {name} has {length} slots");
+        }
+        double[] values = new double[length];
+        for (int i = 0; i < length; i++)
+        {
+            values[i] = array[i].GetDouble();
+        }
+        return values;
+    }
+}

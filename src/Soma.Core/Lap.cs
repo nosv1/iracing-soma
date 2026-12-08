@@ -1,0 +1,29 @@
+namespace Soma;
+
+/// <summary>A completed lap. <see cref="LapTimeS"/> comes from Soma's own interpolated
+/// crossings (median 0.0000 s off official at 10 Hz), so there is no wait for iRacing
+/// to post it; null for a car's first crossing of the session.</summary>
+internal sealed record Lap(
+    int CarIdx,
+    int SessionNumber,
+    int LapNumber,
+    double? LapTimeS,
+    double SessionTime,
+    double EstimatedTimestamp)
+{
+    /// <summary>When the car crossed the line, interpolated across the lap-pct wrap:
+    /// t_cross = t1 - p1 * (t1 - t0) / (p1 + 1 - p0).</summary>
+    public static double EstimateTimestamp(
+        double sessionTime, double prevSessionTime, double lapDist, double prevLapDist)
+    {
+        double tickDuration = sessionTime - prevSessionTime;
+        double tickDistance = lapDist + (1 - prevLapDist);
+        if (tickDuration < 0 || tickDistance <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(sessionTime),
+                $"not a forward crossing: dt={tickDuration}, dist={tickDistance}");
+        }
+        return sessionTime - (tickDuration / tickDistance * lapDist);
+    }
+}
