@@ -81,10 +81,17 @@ internal static class Program
             ? new Recorder(ResolveFromRepo("recordings"))
             : null;
         var started = DateTime.Now;
-        using var ui = new WebUi(
+        using WebUi? ui = TryStartUi(
             settings,
             () => new { iracing = live?.IsConnected ?? false, recording = recorder?.Folder, started },
             name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)));
+        if (ui is null)
+        {
+            // Two Somas would both talk: stop this one, window kept up so the reason gets read.
+            Console.WriteLine("Press Enter to close.");
+            _ = Console.ReadLine();
+            return 1;
+        }
         Log.Info($"settings page: {WebUi.Url}");
         if (options.ReplayDir is null)
         {
@@ -136,6 +143,21 @@ internal static class Program
                     Log.Error($"spotter voice {after.SpotterVoice} not applied", e);
                 }
             });
+        }
+    }
+
+    /// <summary>Starts the settings page; null (reason logged) when its port is taken,
+    /// which in practice means another Soma is running.</summary>
+    private static WebUi? TryStartUi(SettingsStore settings, Func<object> status, Action<string> preview)
+    {
+        try
+        {
+            return new WebUi(settings, status, preview);
+        }
+        catch (System.Net.HttpListenerException e)
+        {
+            Log.Error($"{WebUi.Url} is taken: is another Soma running (a dev window?). This one stops", e);
+            return null;
         }
     }
 
