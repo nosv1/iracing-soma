@@ -12,6 +12,14 @@ internal sealed class AudioOut : IDisposable
     private readonly Lock _lock = new();
     private WaveOutEvent? _output;
     private WaveFileReader? _reader;
+    private double _radioAmount;
+
+    /// <summary>Radio effect for calls started from now on: 0 clean, 1 full (settings page dial).</summary>
+    public double RadioAmount
+    {
+        get { lock (_lock) { return _radioAmount; } }
+        set { lock (_lock) { _radioAmount = Math.Clamp(double.IsFinite(value) ? value : 0, 0, 1); } }
+    }
 
     public bool IsPlaying
     {
@@ -62,7 +70,7 @@ internal sealed class AudioOut : IDisposable
     {
         _reader = new WaveFileReader(new MemoryStream(wav, writable: false));
         _output = new WaveOutEvent { DesiredLatency = LatencyMs, NumberOfBuffers = 2 };
-        _output.Init(_reader);
+        _output.Init(new RadioEffect(_reader.ToSampleProvider(), _radioAmount));
         _output.Play();
     }
 

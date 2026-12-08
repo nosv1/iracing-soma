@@ -29,6 +29,8 @@ internal sealed record SomaSettings
     public string EngineerVoice { get; init; } = "bf_emma";
     public double ClearHoldS { get; init; } = Spotter.DefaultClearHoldS;
     public double StillThereS { get; init; } = Spotter.DefaultStillThereIntervalS;
+    /// <summary>0 = clean voice, 1 = full team radio (band-limited, drive, squelch).</summary>
+    public double RadioEffect { get; init; } = 0.5;
     public Dictionary<FactKind, Moment[]> Facts { get; init; } = DefaultFacts();
 
     public static Dictionary<FactKind, Moment[]> DefaultFacts() => new()
@@ -46,6 +48,7 @@ internal sealed record SomaSettings
     {
         ClearHoldS = Math.Clamp(double.IsFinite(ClearHoldS) ? ClearHoldS : Spotter.DefaultClearHoldS, 0, 2),
         StillThereS = Math.Clamp(double.IsFinite(StillThereS) ? StillThereS : Spotter.DefaultStillThereIntervalS, 0, 30),
+        RadioEffect = Math.Clamp(double.IsFinite(RadioEffect) ? RadioEffect : 0.5, 0, 1),
         Facts = Facts.Count > 16 ? DefaultFacts() : Facts,
     };
 }

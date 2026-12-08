@@ -73,7 +73,12 @@ internal static class Program
         using var audio = new AudioOut();
         using var engineer = new Engineer(voice, audio);
         Log.Info($"voice ready in {timer.ElapsedMilliseconds} ms");
-        settings.Changed += (before, after) => ApplyVoices(voice, before, after);
+        audio.RadioAmount = start.RadioEffect;
+        settings.Changed += (before, after) =>
+        {
+            audio.RadioAmount = after.RadioEffect;
+            ApplyVoices(voice, before, after);
+        };
         Pipeline pipeline = Speak(voice, audio, engineer, settings);
 
         LiveSource? live = null;
