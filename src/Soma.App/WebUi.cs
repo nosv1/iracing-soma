@@ -93,6 +93,16 @@ internal sealed class WebUi : IDisposable
             case "/" when !post:
                 Respond(context, 200, "text/html; charset=utf-8", File.ReadAllText(_pagePath));
                 break;
+            // The installed app's name and icon; fixed names only, nothing from the request reaches the disk.
+            case "/manifest.webmanifest" when !post:
+                RespondFile(context, "application/manifest+json", "manifest.webmanifest");
+                break;
+            case "/icon-192.png" when !post:
+                RespondFile(context, "image/png", "icon-192.png");
+                break;
+            case "/icon-512.png" when !post:
+                RespondFile(context, "image/png", "icon-512.png");
+                break;
             case "/api/state" when !post:
                 Respond(context, 200, "application/json", State());
                 break;
@@ -133,9 +143,14 @@ internal sealed class WebUi : IDisposable
         return reader.ReadToEnd();
     }
 
-    private static void Respond(HttpListenerContext context, int code, string type, string body)
+    private static void Respond(HttpListenerContext context, int code, string type, string body) =>
+        Respond(context, code, type, Encoding.UTF8.GetBytes(body));
+
+    private static void RespondFile(HttpListenerContext context, string type, string name) =>
+        Respond(context, 200, type, File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "ui", name)));
+
+    private static void Respond(HttpListenerContext context, int code, string type, byte[] bytes)
     {
-        byte[] bytes = Encoding.UTF8.GetBytes(body);
         context.Response.StatusCode = code;
         context.Response.ContentType = type;
         context.Response.Headers["Cache-Control"] = "no-store";

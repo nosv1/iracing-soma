@@ -24,7 +24,7 @@ def wave(draw: ImageDraw.ImageDraw, color: tuple[int, int, int]) -> None:
         x += bar_w + gap
 
 
-def icon(path: Path, tag: str | None) -> None:
+def icon(path: Path, tag: str | None, out: int = OUT) -> None:
     img = Image.new("RGB", (SIZE, SIZE), BG)
     d = ImageDraw.Draw(img)
     accent = DEV if tag else ACCENT
@@ -43,10 +43,18 @@ def icon(path: Path, tag: str | None) -> None:
         box = (SIZE - tw - 2 * pad - 24, 24, SIZE - 24, 24 + 92)
         d.rounded_rectangle(box, radius=16, fill=DEV)
         d.text((box[0] + pad, 30), tag, font=small, fill=BG)
-    img.resize((OUT, OUT), Image.LANCZOS).save(path)
+    img.resize((out, out), Image.LANCZOS).save(path)
 
 
 if __name__ == "__main__":
     here = Path(__file__).parent
     icon(here / "soma-key.png", None)
     icon(here / "soma-dev-key.png", "DEV")
+    # The settings app (installed from Edge) and the exe use the same mark for now.
+    ui = here.parent / "src" / "Soma.App" / "ui"
+    full = here / "soma-512.png"
+    icon(full, None, 512)
+    icon(ui / "icon-512.png", None, 512)
+    icon(ui / "icon-192.png", None, 192)
+    Image.open(full).save(here / "soma.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    full.unlink()
