@@ -89,9 +89,9 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   <section data-page="sound" role="tabpanel">
     <p class="sub">Who speaks and how they sound. The spotter always cuts the engineer off.</p>
     <div class="row">
-      <label for="volume">Volume<small>Both voices, on top of the Windows volume.</small></label>
+      <label for="volume">Volume<small>Both voices. Past 100% is louder than the game mix allowed before; very loud gets rounded off, not crackly.</small></label>
       <span class="val" id="volume-v"></span>
-      <input type="range" id="volume" min="0" max="1" step="0.05">
+      <input type="range" id="volume" min="0" max="2" step="0.05">
     </div>
     <div class="row">
       <label for="sv">Spotter voice<small>Car left, clear, still there. First use of a voice takes ~6 s to render its calls; cached after.</small></label>

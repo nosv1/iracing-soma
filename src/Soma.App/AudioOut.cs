@@ -23,11 +23,11 @@ internal sealed class AudioOut : IDisposable
         set { lock (_lock) { _radioAmount = Math.Clamp(double.IsFinite(value) ? value : 0, 0, 1); } }
     }
 
-    /// <summary>Overall volume for calls from now on: 0 silent, 1 full.</summary>
+    /// <summary>Overall volume for calls from now on: 0 silent, 1 normal, 2 louder (limited).</summary>
     public double Volume
     {
         get { lock (_lock) { return _volume; } }
-        set { lock (_lock) { _volume = Math.Clamp(double.IsFinite(value) ? value : 1, 0, 1); } }
+        set { lock (_lock) { _volume = Math.Clamp(double.IsFinite(value) ? value : 1, 0, 2); } }
     }
 
     /// <summary>Squelch static at the start and end of calls from now on: 0 none, 1 loud.</summary>
@@ -86,8 +86,14 @@ internal sealed class AudioOut : IDisposable
     {
         _reader = new WaveFileReader(new MemoryStream(wav, writable: false));
         _output = new WaveOutEvent { DesiredLatency = LatencyMs, NumberOfBuffers = 2 };
-        var radio = new RadioEffect(_reader.ToSampleProvider(), _radioAmount, _squelch);
-        _output.Init(new NAudio.Wave.SampleProviders.VolumeSampleProvider(radio) { Volume = (float)_volume });
+        // Even level first, then the radio, then the dial (up to 200%), then the limiter.
+        var level = new NAudio.Wave.SampleProviders.VolumeSampleProvider(_reader.ToSampleProvider())
+        {
+            Volume = Loudness.NormalizeGain(_reader),
+        };
+        var radio = new RadioEffect(level, _radioAmount, _squelch);
+        var dial = new NAudio.Wave.SampleProviders.VolumeSampleProvider(radio) { Volume = (float)_volume };
+        _output.Init(new SoftLimiter(dial));
         _output.Play();
     }
 
