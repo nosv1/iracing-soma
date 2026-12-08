@@ -127,7 +127,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   };
   const $ = id => document.getElementById(id);
   const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  let state = null, live = false, saveTimer = 0, toastTimer = 0;
+  let state = null, live = false, saveTimer = 0, toastTimer = 0, bootStarted = null;
 
   // Kokoro ids: accent letter, gender letter, "_", name (bf_emma = British, female, Emma).
   const ACCENTS = { a: "American", b: "British" }, GENDERS = { f: "female", m: "male" };
@@ -231,7 +231,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     try {
       const r = await fetch("/api/state", { cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
-      state = await r.json(); live = true; banner("");
+      state = await r.json(); live = true; banner(""); bootStarted = state.status.started;
     } catch (e) {
       if (!state) { state = structuredClone(SAMPLE); banner("Preview: Soma isn't running here, so these are sample settings and changes aren't saved."); }
       live = false;
@@ -245,6 +245,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       const r = await fetch("/api/state", { cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
       const next = await r.json();
+      // A new Soma process (e.g. dotnet watch after a rebuild) may serve a newer page: load it.
+      if (bootStarted && next.status.started !== bootStarted) { location.reload(); return; }
       if (!live) { state = next; live = true; banner(""); drawValues(); drawGrid(); }
       state.status = next.status; drawStatus();
     } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); }
