@@ -85,3 +85,7 @@ Chris's ideas, captured raw. Not prioritized, not specced; expand when picked up
   `SessionFlags` every frame (10-20 race: 11 other cars flagged at some point).
   - Context for the caught call: "P5 has the meatball", damaged and slow, catchable.
   - May explain outlier catches (the 7 s one): check the caught car's flags on that lap.
+- **Fast car coming through** (12-08): when the fastest car, or a very fast one, is behind on
+  track, know that someone is making their way through the field, or the estimated time until
+  they catch me. Design open, his to figure out later. Likely the caught call in reverse
+  (laps to catch, from the 10-13 notes) applied to cars behind.
