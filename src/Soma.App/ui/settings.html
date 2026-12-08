@@ -129,6 +129,20 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   let state = null, live = false, saveTimer = 0, toastTimer = 0;
 
+  // Kokoro ids: accent letter, gender letter, "_", name (bf_emma = British, female, Emma).
+  const ACCENTS = { a: "American", b: "British" }, GENDERS = { f: "female", m: "male" };
+  function voiceGroups(ids) {
+    const groups = new Map();
+    for (const id of ids) {
+      const m = /^([a-z])([fm])_(\w+)$/.exec(id);
+      const group = m ? `${ACCENTS[m[1]] || "Other"}, ${GENDERS[m[2]]}` : "Other";
+      const name = m ? m[3][0].toUpperCase() + m[3].slice(1) : id;
+      if (!groups.has(group)) groups.set(group, []);
+      groups.get(group).push({ id, name });
+    }
+    return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }
+
   const toast = text => { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1600); };
   const banner = text => { const b = $("banner"); b.textContent = text || ""; b.hidden = !text; };
 
@@ -152,7 +166,9 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     $("still").value = s.stillThereS; $("still-v").textContent = s.stillThereS > 0 ? `${s.stillThereS.toFixed(1)} s` : "never";
     for (const id of ["sv", "ev"]) {
       const cur = id === "sv" ? s.spotterVoice : s.engineerVoice;
-      $(id).innerHTML = state.voices.map(v => `<option${v === cur ? " selected" : ""}>${esc(v)}</option>`).join("");
+      $(id).innerHTML = voiceGroups(state.voices).map(([group, list]) =>
+        `<optgroup label="${esc(group)}">` + list.map(v =>
+          `<option value="${esc(v.id)}"${v.id === cur ? " selected" : ""}>${esc(v.name)}</option>`).join("") + "</optgroup>").join("");
     }
     drawTimeline();
   }

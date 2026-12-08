@@ -11,6 +11,8 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="ui\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- dotnet watch: a page edit rebuilds and restarts too, not only C#. -->
+    <Watch Include="ui\**" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Soma.Core/Soma.Core.csproj" />
