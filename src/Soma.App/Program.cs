@@ -41,12 +41,17 @@ internal static class Program
         using var onClose = System.Runtime.InteropServices.PosixSignalRegistration.Create(
             System.Runtime.InteropServices.PosixSignal.SIGTERM,
             _ => { stop.Cancel(); finished.Wait(TimeSpan.FromSeconds(4)); });
+        if (options.ReplayDir is null || options.Audio)
+        {
+            Log.Info($"log file: {Log.OpenFile(ResolveFromRepo("logs"))}");
+        }
         try
         {
             return Run(options, stop.Token);
         }
         finally
         {
+            Log.CloseFile();
             finished.Set();
         }
     }
@@ -81,6 +86,10 @@ internal static class Program
             () => new { iracing = live?.IsConnected ?? false, recording = recorder?.Folder, started },
             name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)));
         Log.Info($"settings page: {WebUi.Url}");
+        if (options.ReplayDir is null)
+        {
+            OpenSettingsPage();
+        }
 
         if (options.ReplayDir is { } replayDir)
         {
@@ -127,6 +136,25 @@ internal static class Program
                     Log.Error($"spotter voice {after.SpotterVoice} not applied", e);
                 }
             });
+        }
+    }
+
+    /// <summary>Opens the settings page in the default browser. Under dotnet watch only on the
+    /// first start, so a rebuild doesn't open another tab (the open page reconnects itself).</summary>
+    private static void OpenSettingsPage()
+    {
+        string? iteration = Environment.GetEnvironmentVariable("DOTNET_WATCH_ITERATION");
+        if (iteration is not null && iteration != "1")
+        {
+            return;
+        }
+        try
+        {
+            using Process? browser = Process.Start(new ProcessStartInfo(WebUi.Url) { UseShellExecute = true });
+        }
+        catch (System.ComponentModel.Win32Exception e)
+        {
+            Log.Info($"couldn't open the browser ({e.Message}); open {WebUi.Url} yourself");
         }
     }
 

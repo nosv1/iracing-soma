@@ -35,3 +35,6 @@ publish/
 # Per-machine settings from the settings page
 settings.json
 settings.json.tmp
+
+# Soma run logs
+/logs/
