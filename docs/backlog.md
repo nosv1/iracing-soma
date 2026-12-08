@@ -89,3 +89,18 @@ Chris's ideas, captured raw. Not prioritized, not specced; expand when picked up
   track, know that someone is making their way through the field, or the estimated time until
   they catch me. Design open, his to figure out later. Likely the caught call in reverse
   (laps to catch, from the 10-13 notes) applied to cars behind.
+- **Split on joining** (12-08): say which split we're in when joining the race. The session
+  YAML has no split number (checked a 10-20 recording: SeriesID, SeasonID, Official, each
+  driver's IRating; no split). Split N of M needs iRacing's data API (clients paused as of
+  12-01). What the YAML can give now: strength of field and his iRating rank in the field.
+- **iRating line** (12-08): the break-even position ("finish P8 or better to gain"). The
+  broadcast project already does the math (`claude-broadcasts-iracing/src/broadcast/irating.py`,
+  `break_even_position`, community formula); port it. Inputs are the drivers' IRating in
+  the session YAML.
+- **When each fact is said, set by him** (12-08): per fact, pick the moments it's said
+  (joining, race start, his line crossing, on change, when asked, never). His ideas: drag
+  and drop, a dropdown, or radio buttons. Claude's suggestion: a grid, facts as rows and
+  moments as columns, a checkbox in each cell (a fact can want more than one moment, which
+  rules out radio buttons; a grid beats drag and drop for a short fixed list). Code side:
+  facts get computed without knowing when they're said; a scheduler picks by moment from
+  the settings. Comes with the UI (voice picker too).
