@@ -13,7 +13,7 @@
    PICTURE the overlap timeline: one car alongside, where each spotter call lands
    COLOUR white / near-black, ink, radio red #d90c1c, steel #5b6b7a
    TYPE Barlow Condensed 700 + Barlow
-   LAYOUT one column to 760px: status, then tabs: spotter (timeline first), engineer, the grid */
+   LAYOUT one column to 760px: status, then tabs: voices & sound, spotter timing (timeline first), the grid */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#111418,#eceef0);--soft:light-dark(#5b6b7a,#9aa7b3);--line:light-dark(#dfe3e7,#2a2f35);--panel:light-dark(#f5f6f7,#1a1d21);--red:#d90c1c;--redsoft:light-dark(#fde7e8,#3a1418);--ok:light-dark(#1d7a3a,#5fd08a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -79,10 +79,29 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   </div>
   <p class="banner" id="banner" hidden></p>
   <nav class="tabs" role="tablist" aria-label="Settings pages">
-    <button type="button" role="tab" data-page="spotter">Spotter</button>
-    <button type="button" role="tab" data-page="engineer">Engineer</button>
+    <button type="button" role="tab" data-page="sound">Voices &amp; sound</button>
+    <button type="button" role="tab" data-page="spotter">Spotter timing</button>
     <button type="button" role="tab" data-page="facts">When it's said</button>
   </nav>
+
+  <section data-page="sound" role="tabpanel">
+    <p class="sub">Who speaks and how they sound. The spotter always cuts the engineer off.</p>
+    <div class="row">
+      <label for="sv">Spotter voice<small>Car left, clear, still there. First use of a voice takes ~6 s to render its calls; cached after.</small></label>
+      <span></span>
+      <div class="voice" style="grid-column:1/-1"><select id="sv"></select><button type="button" data-prev="sv">Preview</button></div>
+    </div>
+    <div class="row">
+      <label for="ev">Engineer voice<small>Caught calls, gaps, flags.</small></label>
+      <span></span>
+      <div class="voice" style="grid-column:1/-1"><select id="ev"></select><button type="button" data-prev="ev">Preview</button></div>
+    </div>
+    <div class="row">
+      <label for="radio">Radio effect<small>Both voices. Thin band, a little grit, squelch static before and after. All the way left = clean. Preview to hear it.</small></label>
+      <span class="val" id="radio-v"></span>
+      <input type="range" id="radio" min="0" max="1" step="0.05">
+    </div>
+  </section>
 
   <section data-page="spotter" role="tabpanel">
     <p class="sub">One car alongside on your left for 6 seconds. Red marks are what you'll hear.</p>
@@ -97,21 +116,6 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       <span class="val" id="still-v"></span>
       <input type="range" id="still" min="0" max="10" step="0.5">
     </div>
-    <div class="row">
-      <label for="radio">Radio effect<small>Both voices. Thin band, a little grit, squelch static before and after. All the way left = clean.</small></label>
-      <span class="val" id="radio-v"></span>
-      <input type="range" id="radio" min="0" max="1" step="0.05">
-    </div>
-    <div class="row">
-      <label for="sv">Spotter voice<small>First use of a voice takes ~6 s to render its calls; cached after.</small></label>
-      <span></span>
-      <div class="voice" style="grid-column:1/-1"><select id="sv"></select><button type="button" data-prev="sv">Preview</button></div>
-    </div>
-  </section>
-
-  <section data-page="engineer" role="tabpanel">
-    <p class="sub">Caught calls, gaps, flags. The spotter always cuts the engineer off.</p>
-    <div class="voice"><select id="ev" aria-label="Engineer voice"></select><button type="button" data-prev="ev">Preview</button></div>
   </section>
 
   <section data-page="facts" role="tabpanel">
