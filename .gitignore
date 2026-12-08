@@ -28,3 +28,6 @@ bench/runs/
 # .NET build output
 bin/
 obj/
+
+# Working build for the Stream Deck (dotnet publish)
+publish/

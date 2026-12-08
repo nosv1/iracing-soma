@@ -4,7 +4,8 @@ using System.Globalization;
 namespace Soma.App;
 
 /// <summary>
-/// Soma, live:            Soma [--voice bf_emma] [--model voices/kokoro-v1.0.int8.onnx]
+/// Soma, live:            Soma [--no-record] [--voice bf_emma] [--model voices/kokoro-v1.0.int8.onnx]
+///                        (records to recordings/ by default)
 /// Replay a recording:    Soma --replay recordings/20261019-175649 [--audio] [--realtime]
 /// Ctrl+C stops.
 /// </summary>
@@ -29,15 +30,32 @@ internal static class Program
         Options? options = Options.Parse(args);
         if (options is null)
         {
-            Console.Error.WriteLine("usage: Soma [--replay DIR [--audio] [--realtime]] [--voice NAME] [--model PATH]");
+            Console.Error.WriteLine("usage: Soma [--replay DIR [--audio] [--realtime]] [--no-record] [--voice NAME] [--model PATH]");
             return 2;
         }
         using var stop = new CancellationTokenSource();
+        using var finished = new ManualResetEventSlim();
         Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
+        // Closing the console window (e.g. started from the Stream Deck): Windows allows a few
+        // seconds, so wait for the recording to flush before letting the process go.
+        using var onClose = System.Runtime.InteropServices.PosixSignalRegistration.Create(
+            System.Runtime.InteropServices.PosixSignal.SIGTERM,
+            _ => { stop.Cancel(); finished.Wait(TimeSpan.FromSeconds(4)); });
+        try
+        {
+            return Run(options, stop.Token);
+        }
+        finally
+        {
+            finished.Set();
+        }
+    }
 
+    private static int Run(Options options, CancellationToken stop)
+    {
         if (options.ReplayDir is { } dir && !options.Audio)
         {
-            Replay(dir, Print(), realtime: false, stop.Token);
+            Replay(dir, Print(), realtime: false, stop);
             return 0;
         }
 
@@ -52,15 +70,20 @@ internal static class Program
 
         if (options.ReplayDir is { } replayDir)
         {
-            Replay(replayDir, pipeline, options.Realtime, stop.Token);
+            Replay(replayDir, pipeline, options.Realtime, stop);
             return 0;
         }
 
         engineer.Say("Soma ready");
-        using var live = new LiveSource(pipeline.Handle, engineer.Say);
+        using Recorder? recorder = options.Record ? new Recorder(ResolveFromRepo("recordings")) : null;
+        if (recorder is not null)
+        {
+            Log.Info($"recording to {recorder.Folder}");
+        }
+        using var live = new LiveSource(pipeline.Handle, engineer.Say, recorder);
         live.Start();
         Log.Info("waiting for iRacing. Ctrl+C stops.");
-        stop.Token.WaitHandle.WaitOne();
+        stop.WaitHandle.WaitOne();
         Log.Info("stopping");
         return 0;
     }
@@ -118,7 +141,7 @@ internal static class Program
         }
     }
 
-    private sealed record Options(string? ReplayDir, bool Audio, bool Realtime, string Model, string Voice)
+    private sealed record Options(string? ReplayDir, bool Audio, bool Realtime, bool Record, string Model, string Voice)
     {
         public static Options? Parse(string[] args)
         {
@@ -127,6 +150,7 @@ internal static class Program
             string voice = DefaultVoice;
             bool audio = false;
             bool realtime = false;
+            bool record = true;
             for (int i = 0; i < args.Length; i++)
             {
                 bool hasValue = i + 1 < args.Length;
@@ -137,10 +161,11 @@ internal static class Program
                     case "--voice" when hasValue: voice = args[++i]; break;
                     case "--audio": audio = true; break;
                     case "--realtime": realtime = true; audio = true; break;
+                    case "--no-record": record = false; break;
                     default: return null;
                 }
             }
-            return new Options(replay, audio, realtime, model, voice);
+            return new Options(replay, audio, realtime, record, model, voice);
         }
     }
 }

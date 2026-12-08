@@ -34,10 +34,11 @@ public class LapsLeftTests
 
 public class CaughtOutlierTests
 {
-    private const string Why = "the 60.9 s / 7.4 s calls in 20261020-112829: cause not found yet";
-
-    [Fact(Skip = Why)] public void NoCatchOf60Seconds() { }
-    [Fact(Skip = Why)] public void NoCatchOf7Seconds() { }
+    // 10-20 race (20261020-112829). The 60.9 s call was a session change counted as a lap:
+    // fixed, CarTests.SessionChangeIsNotALap. The 7.4 s call was right: P9 (car 6) went off
+    // track for 4.8 s; official laps 68.577 vs 61.146 s.
+    [Fact(Skip = "his call: a gain from the other car's off (P9 went off) said differently?")]
+    public void GainFromAnOffIsCalledAsAnOff() { }
 }
 
 public class RecorderTests

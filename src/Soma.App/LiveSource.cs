@@ -9,10 +9,13 @@ internal sealed class LiveSource : IDisposable
     private readonly IRacingSdk _sdk = new();
     private readonly Action<Frame> _onFrame;
     private readonly Action<string> _say;
+    private readonly Recorder? _recorder;
+    private int _recorderErrors;
     private SessionInfo? _info; // written on session-info updates, read every frame: Volatile.Read/Write
 
-    public LiveSource(Action<Frame> onFrame, Action<string> say)
+    public LiveSource(Action<Frame> onFrame, Action<string> say, Recorder? recorder)
     {
+        _recorder = recorder;
         _onFrame = onFrame ?? throw new ArgumentNullException(nameof(onFrame));
         _say = say ?? throw new ArgumentNullException(nameof(say));
         _sdk.UpdateInterval = 1; // every frame: the spotter can't wait
@@ -41,6 +44,17 @@ internal sealed class LiveSource : IDisposable
 
     private void OnTelemetryData()
     {
+        try
+        {
+            _recorder?.OnTick(_sdk.Data);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            if (_recorderErrors++ == 0)
+            {
+                Log.Error("recorder failed; Soma keeps running without it", e);
+            }
+        }
         if (Volatile.Read(ref _info) is not { } info)
         {
             return; // no session YAML yet

@@ -12,4 +12,11 @@
   <ItemGroup>
     <ProjectReference Include="../Soma.Core/Soma.Core.csproj" />
   </ItemGroup>
+  <!-- KokoroSharp copies its voices folder only on Build; the working build is a Publish. -->
+  <Target Name="CopyKokoroVoicesToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <KokoroVoices Include="$(OutputPath)voices\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(KokoroVoices)" DestinationFolder="$(PublishDir)voices\%(RecursiveDir)" />
+  </Target>
 </Project>
