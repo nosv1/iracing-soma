@@ -148,9 +148,15 @@ internal static class Program
         {
             return;
         }
+        // Edge's app mode: a window without tabs or address bar, like the installed app.
+        string edge = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"Microsoft\Edge\Application\msedge.exe");
+        ProcessStartInfo start = File.Exists(edge)
+            ? new ProcessStartInfo(edge, $"--app={WebUi.Url}")
+            : new ProcessStartInfo(WebUi.Url) { UseShellExecute = true };
         try
         {
-            using Process? browser = Process.Start(new ProcessStartInfo(WebUi.Url) { UseShellExecute = true });
+            using Process? browser = Process.Start(start);
         }
         catch (System.ComponentModel.Win32Exception e)
         {
