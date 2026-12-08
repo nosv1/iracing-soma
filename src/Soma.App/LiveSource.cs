@@ -1,0 +1,91 @@
+using IRSDKSharper;
+
+namespace Soma.App;
+
+/// <summary>iRacing's shared memory, 60 Hz, as <see cref="Frame"/>s. IRSDKSharper waits
+/// for the sim and reconnects on its own.</summary>
+internal sealed class LiveSource : IDisposable
+{
+    private readonly IRacingSdk _sdk = new();
+    private readonly Action<Frame> _onFrame;
+    private readonly Action<string> _say;
+    private SessionInfo? _info; // written on session-info updates, read every frame: Volatile.Read/Write
+
+    public LiveSource(Action<Frame> onFrame, Action<string> say)
+    {
+        _onFrame = onFrame ?? throw new ArgumentNullException(nameof(onFrame));
+        _say = say ?? throw new ArgumentNullException(nameof(say));
+        _sdk.UpdateInterval = 1; // every frame: the spotter can't wait
+        _sdk.OnConnected += () => { Log.Info("connected to iRacing"); _say("Connected"); };
+        _sdk.OnDisconnected += () => { Log.Info("iRacing disconnected"); Volatile.Write(ref _info, null); };
+        _sdk.OnException += e => Log.Error("iRacing SDK", e);
+        _sdk.OnSessionInfo += OnSessionInfo;
+        _sdk.OnTelemetryData += OnTelemetryData;
+    }
+
+    public void Start() => _sdk.Start();
+
+    public void Dispose() => _sdk.Stop();
+
+    private void OnSessionInfo()
+    {
+        try
+        {
+            Volatile.Write(ref _info, SessionInfoYaml.Parse(_sdk.Data.SessionInfoYaml));
+        }
+        catch (Exception e) when (e is CorruptRecordingException or YamlDotNet.Core.YamlException)
+        {
+            Log.Error("session YAML not read; keeping the previous one", e);
+        }
+    }
+
+    private void OnTelemetryData()
+    {
+        if (Volatile.Read(ref _info) is not { } info)
+        {
+            return; // no session YAML yet
+        }
+        _onFrame(ReadFrame(info));
+    }
+
+    private Frame ReadFrame(SessionInfo info)
+    {
+        IRacingSdkData data = _sdk.Data;
+        return new Frame
+        {
+            SessionTick = data.GetInt(IrsdkVars.SessionTick),
+            SessionTime = data.GetDouble(IrsdkVars.SessionTime),
+            SessionNum = data.GetInt(IrsdkVars.SessionNum),
+            SessionUniqueId = data.GetInt(IrsdkVars.SessionUniqueId),
+            SessionFlags = data.GetBitField(IrsdkVars.SessionFlags),
+            PlayerCarIdx = data.GetInt(IrsdkVars.PlayerCarIdx),
+            SessionTimeTotal = data.GetDouble(IrsdkVars.SessionTimeTotal),
+            SessionTimeRemain = data.GetDouble(IrsdkVars.SessionTimeRemain),
+            SessionLapsRemainEx = data.GetInt(IrsdkVars.SessionLapsRemainEx),
+            CarIdxPosition = IntArray(data, IrsdkVars.CarIdxPosition),
+            CarIdxLapCompleted = IntArray(data, IrsdkVars.CarIdxLapCompleted),
+            CarIdxLapDistPct = FloatArray(data, IrsdkVars.CarIdxLapDistPct),
+            CarIdxTrackSurface = IntArray(data, IrsdkVars.CarIdxTrackSurface),
+            CarLeftRight = data.GetInt(IrsdkVars.CarLeftRight),
+            IsOnTrack = data.GetBool(IrsdkVars.IsOnTrack),
+            Info = info,
+        };
+    }
+
+    private static int SlotCount(IRacingSdkData data, string name) =>
+        Math.Min(data.TelemetryDataProperties[name].Count, IrsdkVars.CarSlots);
+
+    private static int[] IntArray(IRacingSdkData data, string name)
+    {
+        int[] values = new int[SlotCount(data, name)];
+        data.GetIntArray(name, values, 0, values.Length);
+        return values;
+    }
+
+    private static double[] FloatArray(IRacingSdkData data, string name)
+    {
+        float[] values = new float[SlotCount(data, name)];
+        data.GetFloatArray(name, values, 0, values.Length);
+        return Array.ConvertAll(values, v => (double)v);
+    }
+}

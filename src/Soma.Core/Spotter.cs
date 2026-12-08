@@ -1,0 +1,120 @@
+namespace Soma;
+
+internal enum SpotterCall
+{
+    CarLeft,
+    CarRight,
+    ThreeWide,
+    TwoLeft,
+    TwoRight,
+    ClearLeft,
+    ClearRight,
+    Clear,
+    StillThere,
+}
+
+/// <summary>Turns iRacing's CarLeftRight into spoken calls. Chris's design (12-08): DRE-style
+/// calls, a clear after every called overlap, "still there" while it lasts.</summary>
+internal sealed class Spotter
+{
+    /// <summary>Clear must hold this long before "clear" (recordings: clears under 0.5 s
+    /// happen, e.g. 2 of 22 overlaps on 10-19). A car back within it gets no new call.</summary>
+    public const double ClearHoldS = 0.3;
+
+    /// <summary>"Still there" repeats this often during one overlap.</summary>
+    public const double StillThereIntervalS = 4.0;
+
+    // Frame times are 1/60 s steps in floats; don't miss a boundary by a rounding error.
+    private const double TimeEpsilon = 1e-6;
+
+    private CarLeftRight _called = CarLeftRight.Clear;
+    private double _lastCallTime;
+    private double? _clearSince;
+    private double _lastTime = double.NegativeInfinity;
+
+    public static string Phrase(SpotterCall call) => call switch
+    {
+        SpotterCall.CarLeft => "Car left",
+        SpotterCall.CarRight => "Car right",
+        SpotterCall.ThreeWide => "Three wide",
+        SpotterCall.TwoLeft => "Two left",
+        SpotterCall.TwoRight => "Two right",
+        SpotterCall.ClearLeft => "Clear left",
+        SpotterCall.ClearRight => "Clear right",
+        SpotterCall.Clear => "Clear",
+        SpotterCall.StillThere => "Still there",
+        _ => throw new ArgumentOutOfRangeException(nameof(call), call, "unknown spotter call"),
+    };
+
+    /// <summary>One frame of CarLeftRight at session time <paramref name="time"/>; the call
+    /// to say now, if any. Off track (garage, waiting on the grid server) is silent:
+    /// iRacing reported "car right" in the garage on 10-19.</summary>
+    public SpotterCall? Update(CarLeftRight now, double time, bool onTrack = true)
+    {
+        if (time < _lastTime)
+        {
+            Reset(); // session time restarts every session
+        }
+        _lastTime = time;
+
+        // Off = not driving (garage, pit stall, spectating); unknown values count as Off.
+        if (!onTrack || now == CarLeftRight.Off || !Enum.IsDefined(now))
+        {
+            Reset();
+            return null;
+        }
+        if (now == CarLeftRight.Clear)
+        {
+            return OnClear(time);
+        }
+
+        _clearSince = null;
+        if (now == _called)
+        {
+            if (time - _lastCallTime < StillThereIntervalS - TimeEpsilon)
+            {
+                return null;
+            }
+            _lastCallTime = time;
+            return SpotterCall.StillThere;
+        }
+
+        SpotterCall call = CallFor(_called, now);
+        _called = now;
+        _lastCallTime = time;
+        return call;
+    }
+
+    private SpotterCall? OnClear(double time)
+    {
+        if (_called == CarLeftRight.Clear)
+        {
+            return null;
+        }
+        _clearSince ??= time;
+        if (time - _clearSince.Value < ClearHoldS - TimeEpsilon)
+        {
+            return null;
+        }
+        _called = CarLeftRight.Clear;
+        _clearSince = null;
+        return SpotterCall.Clear;
+    }
+
+    private static SpotterCall CallFor(CarLeftRight before, CarLeftRight now) => now switch
+    {
+        CarLeftRight.CarLeftRight => SpotterCall.ThreeWide,
+        CarLeftRight.TwoCarsLeft => SpotterCall.TwoLeft,
+        CarLeftRight.TwoCarsRight => SpotterCall.TwoRight,
+        CarLeftRight.CarLeft => before == CarLeftRight.CarLeftRight ? SpotterCall.ClearRight : SpotterCall.CarLeft,
+        CarLeftRight.CarRight => before == CarLeftRight.CarLeftRight ? SpotterCall.ClearLeft : SpotterCall.CarRight,
+        _ => throw new ArgumentOutOfRangeException(nameof(now), now, "not an overlap"),
+    };
+
+    private void Reset()
+    {
+        _called = CarLeftRight.Clear;
+        _clearSince = null;
+        _lastCallTime = 0;
+    }
+}

@@ -7,6 +7,6 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Soma.Tests" />
-    <InternalsVisibleTo Include="Soma.App" />
+    <InternalsVisibleTo Include="Soma" />
   </ItemGroup>
 </Project>

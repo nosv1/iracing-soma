@@ -87,6 +87,17 @@ public class CarTests
     }
 
     [Fact]
+    public void SessionChangeIsNotALap()
+    {
+        // 10-20 race, tick 50713: practice ended at 56 s, the next session's clock restarted.
+        var old = new Car(1, 1, sessionNum: 0, sessionTime: 56.2, TrackSurface.OnTrack, lapDist: 0.9, eventLapsCompleted: 0);
+        var now = new Car(1, 1, sessionNum: 1, sessionTime: 0.1, TrackSurface.OnTrack, lapDist: 0.3, eventLapsCompleted: 1);
+        Assert.False(now.DidFinishLap(old));
+        old.HandleFrame(now);
+        Assert.Empty(old.Laps);
+    }
+
+    [Fact]
     public void BestLapSkipsUntimedFirstLap()
     {
         Car car = CreateCar(1, 1);

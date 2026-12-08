@@ -1,0 +1,126 @@
+using System.Diagnostics;
+using System.Globalization;
+
+namespace Soma.App;
+
+/// <summary>
+/// Soma, live:            Soma [--voice bf_emma] [--model voices/kokoro-v1.0.int8.onnx]
+/// Replay a recording:    Soma --replay recordings/20261019-175649 [--audio] [--realtime]
+/// Ctrl+C stops.
+/// </summary>
+internal static class Program
+{
+    private const string DefaultModel = "voices/kokoro-v1.0.int8.onnx";
+    private const string DefaultVoice = "bf_emma";
+
+    /// <summary>Race milestones (as in the Python main): said as the race distance passes them.</summary>
+    private static readonly PlayerConstants Constants = new(
+    [
+        new PercentRemainingMilestone(0.5),
+        new PercentRemainingMilestone(0.25),
+        new LapsRemainingMilestone(10),
+        new LapsRemainingMilestone(5),
+        new LapsRemainingMilestone(3),
+        new LapsRemainingMilestone(1),
+    ]);
+
+    public static int Main(string[] args)
+    {
+        Options? options = Options.Parse(args);
+        if (options is null)
+        {
+            Console.Error.WriteLine("usage: Soma [--replay DIR [--audio] [--realtime]] [--voice NAME] [--model PATH]");
+            return 2;
+        }
+        using var stop = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
+
+        if (options.ReplayDir is { } dir && !options.Audio)
+        {
+            Replay(dir, Print(), realtime: false, stop.Token);
+            return 0;
+        }
+
+        Log.Info($"loading Kokoro ({options.Model}, voice {options.Voice}) and rendering spotter calls...");
+        var timer = Stopwatch.StartNew();
+        using var voice = new VoiceBank(options.Model, options.Voice);
+        using var audio = new AudioOut();
+        using var engineer = new Engineer(voice, audio);
+        Log.Info($"voice ready in {timer.ElapsedMilliseconds} ms");
+        Pipeline pipeline = Speak(voice, audio, engineer);
+
+        if (options.ReplayDir is { } replayDir)
+        {
+            Replay(replayDir, pipeline, options.Realtime, stop.Token);
+            return 0;
+        }
+
+        engineer.Say("Soma ready");
+        using var live = new LiveSource(pipeline.Handle, engineer.Say);
+        live.Start();
+        Log.Info("waiting for iRacing. Ctrl+C stops.");
+        stop.Token.WaitHandle.WaitOne();
+        Log.Info("stopping");
+        return 0;
+    }
+
+    private static Pipeline Print() => new(
+        new Player(Constants),
+        (call, t) => Console.WriteLine($"{t,9:F2}  spotter   {Spotter.Phrase(call)}"),
+        (fact, t) => Console.WriteLine($"{t,9:F2}  engineer  {fact.ToSpeech().ReplaceLineEndings(" / ")}"));
+
+    private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer) => new(
+        new Player(Constants),
+        (call, t) =>
+        {
+            audio.PlaySpotter(voice.SpotterClip(call));
+            Log.Info($"spotter: {Spotter.Phrase(call)} (session {t.ToString("F2", CultureInfo.InvariantCulture)} s)");
+        },
+        (fact, _) => engineer.Say(fact.ToSpeech()));
+
+    private static void Replay(string dir, Pipeline pipeline, bool realtime, CancellationToken stop)
+    {
+        var loader = new RecordingLoader(dir);
+        double? previousTime = null;
+        foreach (Frame frame in loader.Frames())
+        {
+            if (stop.IsCancellationRequested)
+            {
+                return;
+            }
+            if (realtime && previousTime is { } prev && frame.SessionTime > prev)
+            {
+                // Bounded: a gap in the recording waits at most 1 s.
+                Thread.Sleep(TimeSpan.FromSeconds(Math.Min(frame.SessionTime - prev, 1.0)));
+            }
+            previousTime = frame.SessionTime;
+            pipeline.Handle(frame);
+        }
+    }
+
+    private sealed record Options(string? ReplayDir, bool Audio, bool Realtime, string Model, string Voice)
+    {
+        public static Options? Parse(string[] args)
+        {
+            string? replay = null;
+            string model = DefaultModel;
+            string voice = DefaultVoice;
+            bool audio = false;
+            bool realtime = false;
+            for (int i = 0; i < args.Length; i++)
+            {
+                bool hasValue = i + 1 < args.Length;
+                switch (args[i])
+                {
+                    case "--replay" when hasValue: replay = args[++i]; break;
+                    case "--model" when hasValue: model = args[++i]; break;
+                    case "--voice" when hasValue: voice = args[++i]; break;
+                    case "--audio": audio = true; break;
+                    case "--realtime": realtime = true; audio = true; break;
+                    default: return null;
+                }
+            }
+            return new Options(replay, audio, realtime, model, voice);
+        }
+    }
+}

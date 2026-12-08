@@ -39,6 +39,7 @@ internal static class FrameJson
             CarIdxLapDistPct = lapDist,
             CarIdxTrackSurface = surfaces,
             CarLeftRight = ReadInt(root, IrsdkVars.CarLeftRight, tick),
+            IsOnTrack = Required(root, IrsdkVars.IsOnTrack, tick).GetBoolean(),
             Info = info,
         };
     }

@@ -95,11 +95,14 @@ internal sealed class Car
     }
 
     /// <summary>This (newer) car crossed the line since <paramref name="oldCar"/>. The
-    /// rolling-start crossing (-1 -> 0) and tows / not-in-world flicker (-1 -> n) don't count.</summary>
+    /// rolling-start crossing (-1 -> 0), tows / not-in-world flicker (-1 -> n) and a
+    /// session change (counts and clock restart; 10-20 race, tick 50713) don't count.</summary>
     public bool DidFinishLap(Car oldCar)
     {
         ArgumentNullException.ThrowIfNull(oldCar);
-        return oldCar.EventLapsCompleted >= 0
+        return oldCar.SessionNum == SessionNum
+            && oldCar.SessionTime <= SessionTime
+            && oldCar.EventLapsCompleted >= 0
             && oldCar.EventLapsCompleted < EventLapsCompleted
             && oldCar.LapDist > LapDist;
     }

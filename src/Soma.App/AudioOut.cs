@@ -1,0 +1,77 @@
+using NAudio.Wave;
+
+namespace Soma.App;
+
+/// <summary>One output device. The spotter cuts off whatever is playing (Chris, 12-08);
+/// the engineer only starts when nothing is playing.</summary>
+internal sealed class AudioOut : IDisposable
+{
+    /// <summary>Kept low: a spotter call late by the default 300 ms is late.</summary>
+    private const int LatencyMs = 80;
+
+    private readonly Lock _lock = new();
+    private WaveOutEvent? _output;
+    private WaveFileReader? _reader;
+
+    public bool IsPlaying
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _output is { PlaybackState: PlaybackState.Playing };
+            }
+        }
+    }
+
+    public void PlaySpotter(byte[] wav)
+    {
+        ArgumentNullException.ThrowIfNull(wav);
+        lock (_lock)
+        {
+            StopLocked();
+            StartLocked(wav);
+        }
+    }
+
+    /// <summary>False if something is playing; the caller waits and tries again.</summary>
+    public bool TryPlayEngineer(byte[] wav)
+    {
+        ArgumentNullException.ThrowIfNull(wav);
+        lock (_lock)
+        {
+            if (_output is { PlaybackState: PlaybackState.Playing })
+            {
+                return false;
+            }
+            StopLocked();
+            StartLocked(wav);
+            return true;
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_lock)
+        {
+            StopLocked();
+        }
+    }
+
+    private void StartLocked(byte[] wav)
+    {
+        _reader = new WaveFileReader(new MemoryStream(wav, writable: false));
+        _output = new WaveOutEvent { DesiredLatency = LatencyMs, NumberOfBuffers = 2 };
+        _output.Init(_reader);
+        _output.Play();
+    }
+
+    private void StopLocked()
+    {
+        _output?.Stop();
+        _output?.Dispose();
+        _output = null;
+        _reader?.Dispose();
+        _reader = null;
+    }
+}

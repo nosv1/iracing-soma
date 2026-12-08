@@ -19,6 +19,8 @@ internal sealed record Frame
     public required IReadOnlyList<double> CarIdxLapDistPct { get; init; }
     public required IReadOnlyList<int> CarIdxTrackSurface { get; init; }
     public required int CarLeftRight { get; init; }
+    /// <summary>The player is in the car with physics running (false in the garage).</summary>
+    public required bool IsOnTrack { get; init; }
     public required SessionInfo Info { get; init; }
 }
 
