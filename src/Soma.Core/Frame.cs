@@ -27,6 +27,10 @@ internal sealed record Frame
     public SessionState SessionState { get; init; } = SessionState.Invalid;
     /// <summary>The player's own incident count this session; -1 in trimmed fixtures that lack it.</summary>
     public int PlayerIncidents { get; init; } = -1;
+    /// <summary>irsdk_TrackWetness: 0 unknown, 1 dry ... 7 extremely wet; 0 in fixtures that lack it.</summary>
+    public int TrackWetness { get; init; }
+    /// <summary>The tyre compound he's on (an index into the YAML DriverTires); -1 unknown.</summary>
+    public int PlayerTireCompound { get; init; } = -1;
     public required SessionInfo Info { get; init; }
 }
 
@@ -35,7 +39,8 @@ internal sealed record SessionInfo(
     WeekendInfo Weekend,
     IReadOnlyList<SessionEntry> Sessions,
     IReadOnlyList<DriverEntry> Drivers,
-    int DriverCarIdx = -1)
+    int DriverCarIdx = -1,
+    IReadOnlyList<int>? WetCompounds = null)
 {
     /// <summary>The player's own driver entry (YAML DriverCarIdx).</summary>
     public DriverEntry? Me => Drivers.FirstOrDefault(d => d.CarIdx == DriverCarIdx);

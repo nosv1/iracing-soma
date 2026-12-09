@@ -43,6 +43,8 @@ internal static class FrameJson
             IsOnTrack = Required(root, IrsdkVars.IsOnTrack, tick).GetBoolean(),
             SessionState = (SessionState)ReadOptionalInt(root, IrsdkVars.SessionState, (int)SessionState.Invalid),
             PlayerIncidents = ReadOptionalInt(root, IrsdkVars.PlayerCarMyIncidentCount, -1),
+            TrackWetness = ReadOptionalInt(root, IrsdkVars.TrackWetness, 0),
+            PlayerTireCompound = ReadOptionalInt(root, IrsdkVars.PlayerTireCompound, -1),
             Info = info,
         };
     }

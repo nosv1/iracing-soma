@@ -163,6 +163,27 @@ internal sealed record PassFact(int Position, int GroupFront, double GapS, doubl
     }
 }
 
+/// <summary>Tyres against the track (Chris, 12-09). Placeholder wording.</summary>
+internal sealed record TyreFact(int Wetness, bool OnWets) : EventFact
+{
+    public override string ToSpeech() => OnWets
+        ? $"Track is {Wet(Wetness)} and you're on wets"
+        : $"Track is {Wet(Wetness)} and you're on dry tyres";
+
+    /// <summary>irsdk_TrackWetness in words.</summary>
+    public static string Wet(int wetness) => wetness switch
+    {
+        1 => "dry",
+        2 => "mostly dry",
+        3 => "very lightly wet",
+        4 => "lightly wet",
+        5 => "moderately wet",
+        6 => "very wet",
+        7 => "extremely wet",
+        _ => "of unknown wetness",
+    };
+}
+
 /// <summary>On joining (Chris, 12-08): drivers here he has raced before. The three he's raced most
 /// are named; the full list is on the settings page.</summary>
 internal sealed record FamiliarDriversFact(IReadOnlyList<FamiliarDriver> Drivers) : EventFact

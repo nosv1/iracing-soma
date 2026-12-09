@@ -28,6 +28,10 @@ internal sealed class Session
     public IncidentLimits IncidentLimits { get; set; } = IncidentLimits.None;
     /// <summary>Metres; 0 when the YAML lacks it (hand-made fixtures).</summary>
     public double TrackLengthM { get; set; }
+    public int TrackWetness { get; set; }
+    public int PlayerTireCompound { get; set; } = -1;
+    /// <summary>Compound indexes that are wets for his car (YAML DriverTires).</summary>
+    public IReadOnlyList<int> WetCompounds { get; set; } = [];
     public Dictionary<int, Car> Cars { get; init; } = [];
     public Dictionary<int, Driver> Drivers { get; init; } = [];
     /// <summary>{position: car idx}</summary>
@@ -124,6 +128,9 @@ internal sealed class Session
             PlayerIncidents = frame.PlayerIncidents,
             IncidentLimits = frame.Info.Weekend.Incidents ?? IncidentLimits.None,
             TrackLengthM = frame.Info.Weekend.TrackLengthM,
+            TrackWetness = frame.TrackWetness,
+            PlayerTireCompound = frame.PlayerTireCompound,
+            WetCompounds = frame.Info.WetCompounds ?? [],
         };
     }
 
@@ -176,6 +183,9 @@ internal sealed class Session
         PlayerIncidents = newSession.PlayerIncidents;
         IncidentLimits = newSession.IncidentLimits;
         TrackLengthM = newSession.TrackLengthM;
+        TrackWetness = newSession.TrackWetness;
+        PlayerTireCompound = newSession.PlayerTireCompound;
+        WetCompounds = newSession.WetCompounds;
         Positions = PositionsOf(newSession.Cars);
         PaceCarOnPitRoad = newSession.PaceCarOnPitRoad;
         foreach ((int idx, Driver driver) in newSession.Drivers)

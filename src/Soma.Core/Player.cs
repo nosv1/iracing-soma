@@ -36,6 +36,9 @@ internal sealed class Player
     public List<ReachedRaceDistanceMilestone> Events { get; } = [];
     public IncidentWatch Incidents { get; } = new();
     public PassWatch Passes { get; } = new();
+    public TyreWatch Tyres { get; } = new();
+    /// <summary>A tyre / track mismatch to say this frame; null most frames.</summary>
+    public TyreFact? NewTyres { get; private set; }
     /// <summary>The car ahead after a pass that held; null most frames.</summary>
     public PassFact? NewPass { get; private set; }
     /// <summary>Incidents to say this frame, once settled; null most frames.</summary>
@@ -70,6 +73,7 @@ internal sealed class Player
         CheckForLapMilestones(session);
         NewIncidents = Incidents.Update(session);
         NewPass = Passes.Update(session);
+        NewTyres = Tyres.Update(session);
         MarkLapClean(session);
     }
 

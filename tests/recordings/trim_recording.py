@@ -59,7 +59,10 @@ def main() -> None:
         open(args.dst / "frames.txt", "w", encoding="utf-8") as f_out,
     ):
         for line in f_in:
-            frame = json.loads(line)
+            try:
+                frame = json.loads(line)
+            except json.JSONDecodeError:
+                break  # a recording still being written ends in a half-written line
             if frame[SESSION_NUM] != args.session:
                 continue
             if not args.min_tick <= frame[SESSION_TICK] <= args.max_tick:

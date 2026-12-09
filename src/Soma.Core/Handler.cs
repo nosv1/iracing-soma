@@ -29,6 +29,10 @@ internal static class Handler
             {
                 facts.Add(incidents);
             }
+            if (player.NewTyres is { } tyres)
+            {
+                facts.Insert(0, tyres); // first: it outranks everything (Chris, 12-09)
+            }
             if (player.NewPass is { } pass)
             {
                 facts.Add(pass);

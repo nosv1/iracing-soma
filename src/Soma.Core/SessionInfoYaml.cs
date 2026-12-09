@@ -35,7 +35,7 @@ internal static class SessionInfoYaml
         int driverCarIdx = Mapping(root, IrsdkVars.DriverInfo) is { } driverInfo
             ? OptionalInt(driverInfo, IrsdkVars.DriverCarIdx) ?? -1
             : -1;
-        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx);
+        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx, WetCompounds(root));
     }
 
     /// <summary>Incident lines (12-09): a number, or "unlimited" (null).</summary>
@@ -121,6 +121,25 @@ internal static class SessionInfoYaml
                 Results: ReadResults(entry)));
         }
         return sessions;
+    }
+
+    /// <summary>DriverInfo.DriverTires: the compound indexes whose type is "Wet" (12-09).</summary>
+    private static List<int> WetCompounds(YamlMappingNode root)
+    {
+        var wet = new List<int>();
+        if (Mapping(root, IrsdkVars.DriverInfo) is not { } info || Sequence(info, IrsdkVars.DriverTires) is not { } tires)
+        {
+            return wet;
+        }
+        foreach (YamlMappingNode tire in tires.Children.OfType<YamlMappingNode>().Take(16))
+        {
+            if (OptionalInt(tire, IrsdkVars.TireIndex) is { } index
+                && string.Equals(OptionalText(tire, IrsdkVars.TireCompoundType), "Wet", StringComparison.OrdinalIgnoreCase))
+            {
+                wet.Add(index);
+            }
+        }
+        return wet;
     }
 
     private static List<DriverEntry> ReadDrivers(YamlMappingNode root)

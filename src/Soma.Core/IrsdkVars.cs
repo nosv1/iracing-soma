@@ -23,6 +23,8 @@ internal static class IrsdkVars
     public const string IsOnTrack = "IsOnTrack";
     public const string SessionState = "SessionState";
     public const string PlayerCarMyIncidentCount = "PlayerCarMyIncidentCount";
+    public const string TrackWetness = "TrackWetness";
+    public const string PlayerTireCompound = "PlayerTireCompound";
 
     // Session info (YAML)
     public const string WeekendInfo = "WeekendInfo";
@@ -48,6 +50,9 @@ internal static class IrsdkVars
     public const string DriverCarIdx = "DriverCarIdx";
     public const string SeriesId = "SeriesID";
     public const string WeekendOptions = "WeekendOptions";
+    public const string DriverTires = "DriverTires";
+    public const string TireIndex = "TireIndex";
+    public const string TireCompoundType = "TireCompoundType";
     public const string IncidentLimit = "IncidentLimit";
     public const string IncidentWarningInitialLimit = "IncidentWarningInitialLimit";
     public const string IncidentWarningSubsequentLimit = "IncidentWarningSubsequentLimit";
