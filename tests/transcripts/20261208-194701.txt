@@ -3,7 +3,7 @@ S0    100.58  engineer  P8 or better gains iRating
 S0    181.25  engineer  Checkered flag
 S1      0.07  engineer  session changed
 S2      0.10  engineer  session changed
-S2    129.53  engineer  Green flag
+S2    129.53  engineer  Green
 S2    132.23  spotter   Car alongside
 S2    135.63  spotter   Clear
 S2    140.63  spotter   Car right
@@ -12,7 +12,7 @@ S2    144.53  spotter   Car right
 S2    147.23  spotter   Clear
 S2    181.83  spotter   Car right
 S2    184.63  spotter   Clear
-S2    303.13  engineer  Debris flag
+S2    303.13  engineer  Debris
 S2    318.03  engineer  Caught P6 by 0.1 seconds / Gap to P6 is 1.9 seconds
 S2    318.03  engineer  Gap to P7 is 0.8 seconds
 S2    373.93  spotter   Car left
@@ -23,6 +23,7 @@ S2    407.13  spotter   Car right
 S2    408.53  engineer  Caught P7 by 0.7 seconds / Gap to P7 is 0.0 seconds
 S2    411.13  spotter   Still there
 S2    415.33  spotter   Clear
+S2    498.63  engineer  10 laps to go
 S2    498.63  engineer  Slowest ahead is P3, 0.3 quicker
 S2    548.13  spotter   Car right
 S2    548.93  spotter   Clear
@@ -34,25 +35,25 @@ S2    678.23  engineer  Caught P6 by 1.0 seconds / Gap to P6 is 2.3 seconds
 S2    678.23  engineer  Gap to P7 is 1.6 seconds
 S2    768.13  engineer  9 minutes left
 S2    768.13  engineer  Caught P7 by 0.2 seconds / Gap to P7 is 2.0 seconds
-S2    832.73  engineer  YellowWaving flag
-S2    834.73  engineer  YellowWaving flag
-S2    850.33  engineer  Debris flag
+S2    832.73  engineer  Yellow
+S2    834.73  engineer  Yellow
+S2    850.33  engineer  Debris
 S2    857.63  engineer  Caught P4 by 3.6 seconds / Gap to P4 is 2.2 seconds
 S2    857.63  engineer  Gap to P5 is 0.7 seconds
-S2    883.73  engineer  Debris flag
+S2    883.73  engineer  Debris
 S2    946.83  spotter   Car right
 S2    947.63  spotter   Clear
+S2    958.33  engineer  5 laps to go
 S2    958.33  engineer  Slowest ahead is P4, 10.6 quicker
-S2   1035.33  engineer  Debris flag
+S2   1035.33  engineer  Debris
 S2   1049.83  engineer  5 minutes left
 S2   1049.83  engineer  Slowest ahead is P4, 1.6 quicker
-S2   1125.83  engineer  Debris flag
-S2   1140.43  engineer  10 laps to go
+S2   1125.83  engineer  Debris
+S2   1140.43  engineer  3 laps to go
 S2   1140.43  engineer  Slowest ahead is P4, 0.5 quicker
-S2   1230.83  engineer  5 laps to go
 S2   1230.83  engineer  Slowest ahead is P4, 0.6 quicker
 S2   1311.43  engineer  White flag
-S2   1321.03  engineer  3 laps to go
+S2   1321.03  engineer  Last lap
 S2   1321.03  engineer  Slowest ahead is P3, 0.2 quicker
 S2   1402.43  engineer  Checkered flag
 frame errors: 0

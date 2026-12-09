@@ -52,23 +52,42 @@ internal sealed class Player
         CheckForLapMilestones(session);
     }
 
-    /// <summary>At the player's crossing, says the next milestone once it's reached.</summary>
+    /// <summary>At the player's crossing, every reached milestone is dropped and only the most
+    /// current is said (Chris, 12-09: a passed one said late is wrong, "10 laps to go" after the
+    /// white flag at Spa).</summary>
     private void CheckForLapMilestones(Session session)
     {
         if (_raceMilestones.Count == 0 || !session.IsRace || session.PlayerCar is not { NewLapDetected: true })
         {
             return;
         }
-        bool reached = _raceMilestones[0] switch
+        int? lapsLeft = session.LapsRemaining;
+        double? percentLeft = session.PercentRemaining;
+        List<RaceDistanceMilestone> reached = _raceMilestones.Where(m => IsReached(m, lapsLeft, percentLeft)).ToList();
+        if (reached.Count == 0)
         {
-            LapsRemainingMilestone lap => session.LapsRemaining is { } laps && laps <= lap.LapsRemaining,
-            PercentRemainingMilestone pct =>
-                session.PercentRemaining is { } percent && percent <= pct.PercentRemaining,
-            _ => throw new InvalidOperationException($"unknown milestone {_raceMilestones[0]}"),
-        };
-        if (reached)
-        {
-            HandleReachedRaceMilestone(session.SessionTimeRemain, session.LapsRemaining);
+            return;
         }
+        _raceMilestones.RemoveAll(reached.Contains);
+        Events.Add(new ReachedRaceDistanceMilestone(MostCurrent(reached), session.SessionTimeRemain, lapsLeft));
+    }
+
+    private static bool IsReached(RaceDistanceMilestone milestone, int? lapsLeft, double? percentLeft) => milestone switch
+    {
+        LapsRemainingMilestone lap => lapsLeft is { } laps && laps <= lap.LapsRemaining,
+        PercentRemainingMilestone pct => percentLeft is { } percent && percent <= pct.PercentRemaining,
+        _ => throw new InvalidOperationException($"unknown milestone {milestone}"),
+    };
+
+    /// <summary>A lap count is closer to the end than a share of the race: the fewest laps, else
+    /// the smallest share.</summary>
+    private static RaceDistanceMilestone MostCurrent(List<RaceDistanceMilestone> reached)
+    {
+        if (reached.Count == 0)
+        {
+            throw new ArgumentException("no milestone reached", nameof(reached));
+        }
+        LapsRemainingMilestone? fewestLaps = reached.OfType<LapsRemainingMilestone>().MinBy(m => m.LapsRemaining);
+        return fewestLaps ?? (RaceDistanceMilestone)reached.OfType<PercentRemainingMilestone>().MinBy(m => m.PercentRemaining)!;
     }
 }

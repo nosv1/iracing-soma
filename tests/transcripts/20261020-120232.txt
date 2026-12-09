@@ -2,9 +2,9 @@ S0    117.77  engineer  Strength of field 1780. You're 7th of 12 by iRating
 S0    117.77  engineer  P6 or better gains iRating
 S0    181.47  engineer  Checkered flag
 S1      0.20  engineer  session changed
-S1    260.32  engineer  Meatball flag
+S1    260.32  engineer  Meatball
 S2      0.17  engineer  session changed
-S2     83.88  engineer  Green flag
+S2     83.88  engineer  Green
 S2     91.88  engineer  Blue flag
 S2     95.77  spotter   Car left
 S2     99.77  spotter   Still there
@@ -17,8 +17,9 @@ S2    105.48  spotter   Car left
 S2    109.48  spotter   Still there
 S2    113.48  spotter   Still there
 S2    116.08  spotter   Clear
-S2    168.18  engineer  Debris flag
-S2    196.18  engineer  Debris flag
+S2    168.18  engineer  Debris
+S2    196.18  engineer  Debris
+S2    216.68  engineer  10 laps to go
 S2    216.68  engineer  Even with P2, the slowest ahead
-S2    260.78  engineer  Meatball flag
+S2    260.78  engineer  Meatball
 frame errors: 0

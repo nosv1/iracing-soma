@@ -16,9 +16,24 @@ internal sealed record SessionChangedFact : EventFact
     public override string ToSpeech() => "session changed";
 }
 
+/// <summary>One phrase per flag (Chris, 12-09: "yellow", not "YellowWaving flag").</summary>
 internal sealed record FlagsChangedFact(SessionFlags NewFlag) : EventFact
 {
-    public override string ToSpeech() => $"{NewFlag} flag";
+    public override string ToSpeech() => Phrase(NewFlag);
+
+    public static string Phrase(SessionFlags flag) => flag switch
+    {
+        SessionFlags.Checkered => "Checkered flag",
+        SessionFlags.White => "White flag",
+        SessionFlags.Green => "Green",
+        SessionFlags.Yellow or SessionFlags.YellowWaving => "Yellow",
+        SessionFlags.Red => "Red flag",
+        SessionFlags.Blue => "Blue flag",
+        SessionFlags.Debris => "Debris",
+        SessionFlags.Black => "Black flag",
+        SessionFlags.Meatball => "Meatball",
+        _ => throw new ArgumentOutOfRangeException(nameof(flag), flag, "one flag, a spoken one"),
+    };
 }
 
 /// <summary>Chris, 12-08: when the pace car starts rolling and when it enters pit lane.</summary>
@@ -101,7 +116,8 @@ internal sealed record MilestoneFact(
 
     public override string ToSpeech() => Milestone switch
     {
-        LapsRemainingMilestone laps => Laps(laps.LapsRemaining),
+        // Passed between crossings (a jump): the laps actually left, never more than the milestone.
+        LapsRemainingMilestone laps => Laps(Math.Min(laps.LapsRemaining, LapsLeft is { } left && left >= 1 ? left : laps.LapsRemaining)),
         PercentRemainingMilestone when Duration == DurationType.Laps && LapsLeft is { } laps => Laps(laps),
         PercentRemainingMilestone when Duration == DurationType.Timed && TimeLeftS is { } s => Minutes(s),
         _ => throw new InvalidOperationException($"milestone {Milestone} has nothing to say it with"),

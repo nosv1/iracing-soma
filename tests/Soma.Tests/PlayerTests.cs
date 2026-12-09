@@ -120,13 +120,45 @@ public class PlayerTests
         }
     }
 
-    [Fact(Skip = "his call: two milestones on one crossing -> both popped, which one is said?")]
+    /// <summary>Chris, 12-09: two reached on one crossing, only the most current is said.</summary>
+    [Fact]
     public void TwoMilestonesSameLapOneEvent()
     {
+        Player player = PlayerWith(new LapsRemainingMilestone(5), new LapsRemainingMilestone(3));
+        player.HandleFrame(CrossingWith(3));
+        ReachedRaceDistanceMilestone reached = Assert.Single(player.Events);
+        Assert.Equal(new LapsRemainingMilestone(3), reached.Milestone);
+        Assert.Empty(player.RaceMilestones);
     }
 
-    [Fact(Skip = "his call: Lap(10) passed without a crossing at 10 (11 -> 9) -> said now, or silent?")]
+    /// <summary>Spa, 12-08: "10 laps to go" after the white flag. Chris, 12-09: passed ones are
+    /// dropped; the crossing says the most current one, with the laps actually left.</summary>
+    [Fact]
     public void PassedMilestoneNotSaidLate()
     {
+        Player player = PlayerWith(
+            new PercentRemainingMilestone(0.25), new LapsRemainingMilestone(10), new LapsRemainingMilestone(1));
+        player.HandleFrame(CrossingWith(11)); // 11 of 20 left: 55%, nothing yet
+        Assert.Empty(player.Events);
+        player.HandleFrame(CrossingWith(1)); // a jump: 25% and 10 laps passed, last lap reached
+        ReachedRaceDistanceMilestone reached = Assert.Single(player.Events);
+        Assert.Equal(new LapsRemainingMilestone(1), reached.Milestone);
+        Assert.Empty(player.RaceMilestones);
     }
+
+    /// <summary>Only reached milestones are dropped: a lap one not yet reached stays armed.</summary>
+    [Fact]
+    public void UnreachedMilestonesStayArmed()
+    {
+        Player player = PlayerWith(new PercentRemainingMilestone(0.25), new LapsRemainingMilestone(3));
+        player.HandleFrame(CrossingWith(5)); // 25%: 5 of 20
+        ReachedRaceDistanceMilestone reached = Assert.Single(player.Events);
+        Assert.Equal(new PercentRemainingMilestone(0.25), reached.Milestone);
+        Assert.Equal([new LapsRemainingMilestone(3)], player.RaceMilestones);
+    }
+
+    [Fact]
+    public void LateLapMilestoneSaysLapsActuallyLeft() =>
+        Assert.Equal("8 laps to go",
+            MilestoneFact.From(new LapsRemainingMilestone(10), DurationType.Laps, null, 8)!.ToSpeech());
 }

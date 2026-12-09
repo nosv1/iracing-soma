@@ -57,7 +57,8 @@ internal static class Handler
                 case FlagsChanged flags:
                     facts.AddRange(flags.NewFlags
                         .Where(flag => IsSpokenIn(session.SessionType, flag))
-                        .Select(flag => new FlagsChangedFact(flag)));
+                        .Select(flag => new FlagsChangedFact(flag))
+                        .DistinctBy(fact => fact.ToSpeech())); // both yellows on one frame: one "Yellow"
                     break;
                 case SessionChanged:
                     facts.Add(new SessionChangedFact());

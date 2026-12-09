@@ -2,39 +2,40 @@ S0     96.05  engineer  Strength of field 1921. You're 12th of 12 by iRating
 S0     96.05  engineer  P6 or better gains iRating
 S0    181.35  engineer  Checkered flag
 S1      0.18  engineer  session changed
-S1    263.30  engineer  Meatball flag
+S1    263.30  engineer  Meatball
 S2      0.15  engineer  session changed
-S2    109.77  engineer  Green flag
+S2    109.77  engineer  Green
 S2    116.77  engineer  Blue flag
 S2    118.57  spotter   Car alongside
 S2    120.77  spotter   Car left
 S2    124.27  spotter   Clear
 S2    127.77  spotter   Car left
 S2    128.27  spotter   Clear
-S2    140.97  engineer  Debris flag
-S2    201.77  engineer  Debris flag
+S2    140.97  engineer  Debris
+S2    201.77  engineer  Debris
+S2    255.67  engineer  10 laps to go
 S2    255.67  engineer  Caught P6 by 0.9 seconds / Gap to P6 is 8.5 seconds
 S2    255.67  engineer  Gap to P9 is 3.7 seconds
 S2    317.37  engineer  Caught P5 by 0.5 seconds / Gap to P5 is 8.5 seconds
 S2    317.37  engineer  Gap to P9 is 4.3 seconds
 S2    378.67  engineer  Caught P7 by 0.6 seconds / Gap to P7 is 7.5 seconds
 S2    378.67  engineer  Gap to P9 is 4.7 seconds
-S2    386.97  engineer  YellowWaving flag
+S2    386.97  engineer  Yellow
 S2    439.77  engineer  Caught P9 by 7.4 seconds / Gap to P9 is 0.6 seconds
 S2    500.37  engineer  5 minutes left
 S2    500.37  engineer  Caught P5 by 0.7 seconds / Gap to P5 is 7.0 seconds
 S2    500.37  engineer  Gap to P9 is 0.3 seconds
+S2    561.57  engineer  5 laps to go
 S2    561.57  engineer  Caught P7 by 0.1 seconds / Gap to P7 is 5.8 seconds
 S2    561.57  engineer  Gap to P9 is 0.6 seconds
 S2    622.87  engineer  Slowest ahead is P7, 0.1 quicker
-S2    683.87  engineer  2 minutes left
+S2    683.87  engineer  3 laps to go
 S2    683.87  engineer  Caught P8 by 0.6 seconds / Gap to P8 is 5.3 seconds
 S2    683.87  engineer  Gap to P9 is 1.1 seconds
-S2    749.97  engineer  10 laps to go
 S2    749.97  engineer  Slowest ahead is P7, 2.8 quicker
 S2    804.97  engineer  White flag
-S2    811.97  engineer  5 laps to go
+S2    811.97  engineer  Last lap
 S2    811.97  engineer  Slowest ahead is P8, 0.1 quicker
 S2    866.77  engineer  Checkered flag
-S2    873.47  engineer  YellowWaving flag
+S2    873.47  engineer  Yellow
 frame errors: 0

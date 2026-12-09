@@ -4,7 +4,7 @@ S0    181.23  engineer  Checkered flag
 S1      0.07  engineer  session changed
 S2      0.15  engineer  session changed
 S2    229.98  engineer  Pace car in the pits
-S2    234.48  engineer  Green flag
+S2    234.48  engineer  Green
 S2    236.48  spotter   Car alongside
 S2    238.98  spotter   Clear
 S2    243.58  spotter   Car alongside
@@ -13,14 +13,14 @@ S2    246.48  spotter   Car left
 S2    247.58  spotter   Three wide
 S2    248.18  spotter   Clear left
 S2    251.68  spotter   Clear
-S2    276.38  engineer  YellowWaving flag
-S2    277.38  engineer  Debris flag
+S2    276.38  engineer  Yellow
+S2    277.38  engineer  Debris
 S2    373.98  spotter   Car left
 S2    377.98  spotter   Still there
 S2    380.48  spotter   Clear
 S2    392.88  spotter   Car right
 S2    395.08  spotter   Clear
-S2    419.98  engineer  Debris flag
+S2    419.98  engineer  Debris
 S2    438.58  spotter   Car left
 S2    442.58  spotter   Still there
 S2    443.38  spotter   Clear
@@ -30,37 +30,40 @@ S2    451.08  spotter   Clear
 S2    491.18  spotter   Car right
 S2    495.18  spotter   Still there
 S2    495.78  spotter   Clear
-S2    517.18  engineer  YellowWaving flag
+S2    517.18  engineer  Yellow
+S2    528.78  engineer  7 laps to go
 S2    528.78  engineer  Caught P17 by 2.0 seconds / Gap to P17 is 3.5 seconds
-S2    617.38  engineer  Debris flag
-S2    651.18  engineer  Debris flag
+S2    617.38  engineer  Debris
+S2    651.18  engineer  Debris
 S2    667.88  engineer  Caught P17 by 1.7 seconds / Gap to P17 is 1.8 seconds
+S2    806.88  engineer  5 laps to go
 S2    806.88  engineer  Caught P3 by 1.5 seconds / Gap to P3 is 12.7 seconds
 S2    806.88  engineer  Gap to P16 is 2.6 seconds
-S2    930.18  engineer  Debris flag
+S2    930.18  engineer  Debris
 S2    945.48  engineer  8 minutes left
 S2    945.48  engineer  Caught P14 by 3.5 seconds / Gap to P14 is 0.9 seconds
 S2    945.48  engineer  Gap to P15 is 0.4 seconds
 S2    989.18  spotter   Car left
 S2    990.08  spotter   Clear
-S2   1010.38  engineer  Debris flag
-S2   1013.28  engineer  YellowWaving flag
+S2   1010.38  engineer  Debris
+S2   1013.28  engineer  Yellow
 S2   1057.48  spotter   Car right
 S2   1061.48  spotter   Still there
 S2   1065.48  spotter   Still there
 S2   1065.88  spotter   Clear
+S2   1084.38  engineer  3 laps to go
 S2   1084.38  engineer  Caught P8 by 7.0 seconds / Gap to P8 is 2.1 seconds
 S2   1084.38  engineer  Gap to P11 is 0.7 seconds
 S2   1128.82  spotter   Car right
 S2   1129.82  spotter   Clear
 S2   1140.62  spotter   Car right
 S2   1144.72  spotter   Clear
-S2   1149.92  engineer  Debris flag
+S2   1149.92  engineer  Debris
 S2   1223.52  engineer  4 minutes left
 S2   1223.52  engineer  Caught P3 by 1.2 seconds / Gap to P3 is 11.0 seconds
 S2   1223.52  engineer  Gap to P11 is 0.5 seconds
-S2   1264.02  engineer  Debris flag
-S2   1270.12  engineer  Debris flag
+S2   1264.02  engineer  Debris
+S2   1270.12  engineer  Debris
 S2   1280.22  spotter   Car left
 S2   1284.22  spotter   Still there
 S2   1286.32  spotter   Clear
@@ -76,9 +79,9 @@ S2   1323.32  spotter   Clear
 S2   1352.32  engineer  White flag
 S2   1352.52  spotter   Car left
 S2   1354.92  spotter   Clear
-S2   1363.62  engineer  10 laps to go
+S2   1363.62  engineer  Last lap
 S2   1363.62  engineer  Caught P5 by 0.5 seconds / Gap to P5 is 10.6 seconds
 S2   1363.62  engineer  Gap to P10 is 1.8 seconds
-S2   1404.32  engineer  Debris flag
+S2   1404.32  engineer  Debris
 S2   1491.52  engineer  Checkered flag
 frame errors: 0

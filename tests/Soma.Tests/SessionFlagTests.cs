@@ -164,4 +164,23 @@ public class SessionFlagTests
     {
         Assert.Equal(SessionType.Unknown, SessionTypes.Parse("TEST_UNKNOWN"));
     }
+
+    /// <summary>Chris, 12-09: one phrase per flag, not the enum name.</summary>
+    [Theory]
+    [InlineData((uint)SessionFlags.YellowWaving, "Yellow")]
+    [InlineData((uint)SessionFlags.Yellow, "Yellow")]
+    [InlineData((uint)SessionFlags.Green, "Green")]
+    [InlineData((uint)SessionFlags.Meatball, "Meatball")]
+    [InlineData((uint)SessionFlags.Checkered, "Checkered flag")]
+    public void FlagIsSaidAsAPhrase(uint flag, string said) =>
+        Assert.Equal(said, new FlagsChangedFact((SessionFlags)flag).ToSpeech());
+
+    [Fact]
+    public void EverySpokenFlagHasAPhrase()
+    {
+        foreach (SessionFlags flag in SessionFlagsExtensions.Known)
+        {
+            Assert.False(string.IsNullOrEmpty(FlagsChangedFact.Phrase(flag)));
+        }
+    }
 }
