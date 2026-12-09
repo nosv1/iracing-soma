@@ -61,3 +61,25 @@ first penalty, `IncidentWarningSubsequentLimit` = every N after; any may be "unl
 nearest line ("11 to the penalty") and the budget: the first line spread evenly over the race, per
 lap or per minute, "over budget by 2" / "under budget". His laps are stamped `Clean`. Other cars'
 counts are hidden live (`-1`) and appear only in the YAML after the flag.
+
+## After a pass (12-09)
+
+When he takes a position and gets more than 0.5 s clear of the car he passed (a setting), the car
+ahead: "Gap to P4 is 2.0 seconds, their last lap was a 1:30.2"; cars ahead within 1 s of each other
+(a setting; 0 = never) are one group, "Gap to the P2 to P4 group ...". A pass undone first is never
+said; lost positions aren't said. Live gap: distance apart at his last lap's pace. Both numbers are
+on the page: tap **After a pass**.
+
+## Tyres vs track (12-09)
+
+`TrackWetness` (1 dry ... 7 extremely wet) against `PlayerTireCompound`; which compounds are wets
+comes from the YAML `DriverTires` ("Wet"). Slicks from lightly wet (4), wets at mostly dry (2) or
+drier; very lightly wet (3) says nothing. Said when it starts, when he gets in the car, and each lap
+at the line until fixed, ahead of other calls. Fixture `wet_on_slicks` (12-09 practice).
+
+## Pit repairs (12-09)
+
+In the stall: "Repairs 6 minutes 33, optional 2 minutes 13" (`PitRepairLeft`, `PitOptRepairLeft`;
+iRacing counts the optional only after the required). The required time counts down (5..1 minutes,
+30, 15, 10, 5, 3, 2, 1), then "Required repairs done, optional ... left"; if he stays, the optional
+counts down to "Optional repairs done". Fixtures `pit_stop_in`, `pit_repairs_done`.
