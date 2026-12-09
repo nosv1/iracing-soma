@@ -17,13 +17,13 @@ internal sealed class WebUi : IDisposable
     /// note in brackets is written by hand. Tests check every FactKind has a row.</summary>
     internal static readonly FactInfo[] Catalog =
     [
-        new("caughtCall", "Caught call", Ex(null, new CaughtFact(5, 0.4, new GapFact(5, 1.3))), true, [Moment.Spot1, Moment.Spot2]),
-        new("slowestAhead", "Slowest car ahead", Ex("laps you caught nobody; quiet after 3 such laps", new SlowestAheadFact(3, 0.2)), true, [Moment.Spot1, Moment.Spot2]),
+        new("caughtCall", "Caught call", Ex("only a car you'll reach before the flag at that rate", new CaughtFact(5, 0.4, new GapFact(5, 1.3))), true, [Moment.Spot1, Moment.Spot2]),
+        new("slowestAhead", "Slowest car ahead", Ex("silent since 12-09: a car pulling away is never caught", new SlowestAheadFact(3, 0.2)), true, [Moment.Spot1, Moment.Spot2]),
         new("raceMilestone", "Race milestones", Ex(null,
-            new MilestoneFact(new PercentRemainingMilestone(0.25), DurationType.Timed, 900, null),
+            new MilestoneFact(new PercentRemainingMilestone(0.5), DurationType.Timed, 900, null),
             new MilestoneFact(new LapsRemainingMilestone(5), DurationType.Laps, null, 5),
             new MilestoneFact(new LapsRemainingMilestone(1), DurationType.Laps, null, 1)), true, [Moment.Spot1, Moment.Spot2]),
-        new("fastestBehind", "Fastest car behind", Ex(null, new BehindFact(5, 0.4, 1.8), new BehindFact(5, -0.2, 3.0)), true, [Moment.Spot1, Moment.Spot2]),
+        new("fastestBehind", "Fastest car behind", Ex("only a car that reaches you before the flag at that rate", new BehindFact(5, 0.4, 1.8)), true, [Moment.Spot1, Moment.Spot2]),
         new("gapAhead", "Gap to the car ahead", Ex("the fallback when Slowest car ahead is off", new GapFact(4, 0.9)), true, [Moment.Spot1, Moment.Spot2]),
         new("flags", "Flags", Ex(null, new FlagsChangedFact(SessionFlags.Green), new FlagsChangedFact(SessionFlags.YellowWaving, new YellowCause(4, false)),
             new YellowClearedFact(), new FlagsChangedFact(SessionFlags.White), new FlagsChangedFact(SessionFlags.Meatball)), true, [Moment.OnChange]),

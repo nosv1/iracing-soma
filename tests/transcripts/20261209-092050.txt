@@ -28,29 +28,18 @@ S2    178.48  engineer  Gap to the P1 to P3 group is 0.8 seconds, plus 34 iRatin
 S2    263.88  spotter   Car left
 S2    267.18  spotter   Clear
 S2    281.98  engineer  Gap to P2 is 2.4 seconds, plus 62 iRating available
-S2    304.38  engineer  Slowest ahead is P2, 1.4 quicker
-S2    393.18  engineer  Slowest ahead is P1, 1.0 quicker
-S2    435.88  engineer  Fastest behind is P5, 0.4 slower
+S2    304.38  engineer  Gap to P2 is 2.9 seconds
+S2    393.18  engineer  Gap to P2 is 4.1 seconds
 S2    481.78  engineer  10 laps to go
-S2    524.48  engineer  Slowest ahead is P2, 0.4 quicker
-S2    613.08  engineer  Fastest behind is P4, 0.9 slower
-S2    702.18  engineer  P6 gained 0.3, 9.2 behind
-S2    748.68  engineer  10 minutes left
-S2    791.58  engineer  P4 gained 0.1, 3.7 behind
-S2    880.58  engineer  P6 gained 0.7, 8.2 behind
+S2    524.48  engineer  Gap to P2 is 4.7 seconds
+S2    748.68  engineer  Halfway home, 10 minutes left
 S2    926.78  engineer  5 laps to go
 S2    958.28  engineer  Off track, you're at 1x
-S2    969.88  engineer  Caught P2 by 0.7 seconds / Gap to P2 is 10.0 seconds
-S2   1016.58  engineer  Slowest ahead is P1, 1.7 quicker
-S2   1059.38  engineer  Fastest behind is P4, 0.5 slower
 S2   1105.68  engineer  3 laps to go
-S2   1148.28  engineer  Slowest ahead is P1, 1.5 quicker
+S2   1148.28  engineer  P4 gained 1.4, 2.3 behind
 S2   1190.78  engineer  Off track, you're at 2x
-S2   1194.38  engineer  Slowest ahead is P1, 0.7 quicker
-S2   1237.28  engineer  P4 gained 0.5, 2.3 behind
 S2   1274.18  engineer  White flag
 S2   1280.58  engineer  Off track, you're at 3x
 S2   1284.88  engineer  Last lap
-S2   1327.78  engineer  Fastest behind is P4, 0.4 slower
 S2   1364.58  engineer  Checkered flag
 frame errors: 0

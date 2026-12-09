@@ -1,9 +1,9 @@
 namespace Soma;
 
 /// <summary>Catching, or managing (Chris, 12-09). Ahead: after <see cref="QuietAfterLaps"/> laps
-/// without catching anyone, slowest ahead and the gap ahead fall silent ("I know I'm not catching
-/// anybody"); a catch brings them back. Behind: the car that gained most on him each lap; after as
-/// many laps with nobody gaining, that falls silent too, until someone gains.</summary>
+/// without catching anyone, the gap ahead falls silent ("I know I'm not catching anybody"); a catch
+/// brings it back. Behind: the car that gained most on him each lap, only if it reaches him before
+/// the flag at that rate (12-09).</summary>
 internal sealed class PaceWatch
 {
     public const int DefaultQuietAfterLaps = 3;
@@ -20,7 +20,6 @@ internal sealed class PaceWatch
     public int QuietAfterLaps { get; set; } = DefaultQuietAfterLaps;
 
     private int _lapsNotCatching;
-    private int _lapsNotCaught;
 
     /// <summary>A lap where he caught someone.</summary>
     public void Caught() => _lapsNotCatching = 0;
@@ -29,7 +28,7 @@ internal sealed class PaceWatch
     public bool StillCatching() => ++_lapsNotCatching <= QuietAfterLaps;
 
     /// <summary>At his crossing: the car behind (within range) that gained most over the last lap
-    /// both completed; said when it gained, or for the first laps when nobody did.</summary>
+    /// both completed, if it reaches him before the flag at that rate (Chris, 12-09); else nothing.</summary>
     public BehindFact? Behind(Session session, Car me)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -39,24 +38,14 @@ internal sealed class PaceWatch
         foreach (Car car in session.Cars.Values)
         {
             if (car.Idx == me.Idx || car.Position <= me.Position || Gaps.LiveS(session, me, car) is not { } gap
-                || gap > BehindRangeS || me.GetDeltaGapAfterLap(car) is not { } gained || gained <= best)
+                || gap > BehindRangeS || me.GetDeltaGapAfterLap(car) is not { } gained || gained <= best
+                || gained < GainedS || !Handler.CatchesBeforeFlag(gap, gained, session.LapsRemaining))
             {
                 continue;
             }
             fastest = car;
             best = gained; // + = he was slower than this car: it gained
         }
-        if (fastest is null)
-        {
-            return null;
-        }
-        if (best >= GainedS)
-        {
-            _lapsNotCaught = 0;
-            return new BehindFact(fastest.Position, best, Gaps.LiveS(session, me, fastest) ?? 0, fastest.Idx);
-        }
-        return ++_lapsNotCaught <= QuietAfterLaps
-            ? new BehindFact(fastest.Position, best, Gaps.LiveS(session, me, fastest) ?? 0, fastest.Idx)
-            : null;
+        return fastest is null ? null : new BehindFact(fastest.Position, best, Gaps.LiveS(session, me, fastest) ?? 0, fastest.Idx);
     }
 }

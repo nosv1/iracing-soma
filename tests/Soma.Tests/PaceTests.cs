@@ -39,4 +39,18 @@ public class PaceTests
     public void PassSaysWhenThePlaceAheadStillLoses() =>
         Assert.Equal("Gap to P9 is 1.0 seconds, still minus 5 iRating there",
             new PassFact(9, 9, 1.0, null, IRatingAvailable: -4.8).ToSpeech());
+
+    /// <summary>The catch rule (Chris, 12-09): said only if the gain, kept up, closes the gap by the flag.</summary>
+    [Theory]
+    [InlineData(8.0, 0.1, 10, false)]  // 0.1 a lap on a car 8 s up, 10 to go: never reached
+    [InlineData(0.4, 0.05, 15, true)]  // 0.05 a lap on a car 0.4 s up, 15 to go: reached
+    [InlineData(1.0, 0.1, 10, true)]   // exactly at the flag
+    [InlineData(1.0, 0.0, 99, false)]  // no gain
+    [InlineData(1.0, -0.2, 99, false)] // pulling away
+    public void CatchesBeforeFlag(double gapS, double gainS, int lapsLeft, bool said) =>
+        Assert.Equal(said, Handler.CatchesBeforeFlag(gapS, gainS, lapsLeft));
+
+    [Fact]
+    public void UnknownLapsLeftAnyGainCounts() =>
+        Assert.True(Handler.CatchesBeforeFlag(30, 0.01, null));
 }

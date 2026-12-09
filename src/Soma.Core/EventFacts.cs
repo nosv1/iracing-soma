@@ -405,10 +405,15 @@ internal sealed record MilestoneFact(
     {
         // Passed between crossings (a jump): the laps actually left, never more than the milestone.
         LapsRemainingMilestone laps => Laps(Math.Min(laps.LapsRemaining, LapsLeft is { } left && left >= 1 ? left : laps.LapsRemaining)),
+        // Halfway is its own call (Chris, 12-09: "halfway home", not just "20 to go").
+        PercentRemainingMilestone { PercentRemaining: Half } when Duration == DurationType.Laps && LapsLeft is { } laps => $"Halfway home, {Laps(laps)}",
+        PercentRemainingMilestone { PercentRemaining: Half } when Duration == DurationType.Timed && TimeLeftS is { } s => $"Halfway home, {Minutes(s)}",
         PercentRemainingMilestone when Duration == DurationType.Laps && LapsLeft is { } laps => Laps(laps),
         PercentRemainingMilestone when Duration == DurationType.Timed && TimeLeftS is { } s => Minutes(s),
         _ => throw new InvalidOperationException($"milestone {Milestone} has nothing to say it with"),
     };
+
+    private const double Half = 0.5;
 
     private static string Laps(int laps) => laps == 1 ? "Last lap" : $"{laps} laps to go";
 

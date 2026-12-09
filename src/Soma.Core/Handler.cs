@@ -182,6 +182,12 @@ internal static class Handler
         return facts;
     }
 
+    /// <summary>A gain is worth saying only if, kept up, it closes the gap before the flag (Chris,
+    /// 12-09: "0.1 faster but I won't catch them by the end: not said; 0.05 and I will: said").
+    /// Ahead and behind alike. Laps left unknown: any gain counts.</summary>
+    public static bool CatchesBeforeFlag(double gapS, double gainPerLapS, int? lapsLeft) =>
+        gainPerLapS > 0 && (lapsLeft is not { } laps || Math.Abs(gapS) <= gainPerLapS * laps);
+
     private static List<EventFact> AheadFacts(Session session, Car player, PaceWatch pace)
     {
         var facts = new List<EventFact>();
@@ -190,16 +196,18 @@ internal static class Handler
         {
             return facts;
         }
-        if (deltaGaps[0].DeltaGap > 0)
+        int? lapsLeft = session.LapsRemaining;
+        // Sorted biggest gain first; only cars he'll reach at this rate count as caught.
+        CarDeltaGap? catching = deltaGaps.FirstOrDefault(d =>
+            player.GetGapTo(session.Cars[d.CarIdx]) is { } gap && CatchesBeforeFlag(gap, -d.DeltaGap, lapsLeft));
+        if (catching is null)
         {
             if (!pace.StillCatching())
             {
                 return facts; // managing, not catching (Chris, 12-09): nothing about the cars ahead
             }
-            // Nobody caught (Chris, 12-08): the slowest car ahead this lap, and how much quicker it
-            // still was. Every car ahead counts, offs included. Not yet: skip cars that pitted.
-            facts.Add(new SlowestAheadFact(session.Cars[deltaGaps[0].CarIdx].Position, deltaGaps[0].DeltaGap));
-            // The gap ahead: the car-ahead fallback when slowest ahead is off (Chris, 12-09, (b)).
+            // Slowest ahead (12-08) is gone under the catch rule (12-09): a car pulling away is
+            // never reached. The gap ahead stays (a gap, not a delta).
             if (session.Positions.TryGetValue(player.Position - 1, out int nextIdx)
                 && player.GetGapTo(session.Cars[nextIdx]) is { } gapNext)
             {
@@ -209,12 +217,12 @@ internal static class Handler
         }
 
         pace.Caught();
-        Car caught = session.Cars[deltaGaps[0].CarIdx];
+        Car caught = session.Cars[catching.CarIdx];
         if (player.GetGapTo(caught) is { } gapToCaught)
         {
             facts.Add(new CaughtFact(
                 Position: caught.Position,
-                GainSAsPositive: Math.Abs(deltaGaps[0].DeltaGap),
+                GainSAsPositive: Math.Abs(catching.DeltaGap),
                 Gap: new GapFact(caught.Position, Math.Abs(gapToCaught), caught.Idx)));
         }
         if (session.Positions.TryGetValue(player.Position - 1, out int aheadIdx)

@@ -16,10 +16,11 @@ public class MilestoneSpeechTests
         Assert.Equal("25 laps to go", Say(new PercentRemainingMilestone(0.25), DurationType.Laps, 2400, 25));
 
     [Fact]
-    public void HalfwayIsTimeOrLapsToo()
+    public void HalfwayIsSaidAsHalfway()
     {
-        Assert.Equal("30 minutes left", Say(new PercentRemainingMilestone(0.5), DurationType.Timed, 30 * 60 + 10, 20));
-        Assert.Equal("50 laps to go", Say(new PercentRemainingMilestone(0.5), DurationType.Laps, 4000, 50));
+        Assert.Equal("Halfway home, 30 minutes left", Say(new PercentRemainingMilestone(0.5), DurationType.Timed, 30 * 60 + 10, 20));
+        Assert.Equal("Halfway home, 20 laps to go", Say(new PercentRemainingMilestone(0.5), DurationType.Laps, 4000, 20));
+        Assert.Equal("12 laps to go", Say(new PercentRemainingMilestone(0.25), DurationType.Laps, 4000, 12));
     }
 
     [Fact]

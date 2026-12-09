@@ -6,8 +6,8 @@ Facts are worked out when their data is ready; a scheduler says them at the mome
 
 | Fact | Moment(s) | Notes |
 | --- | --- | --- |
-| Caught call | Spot 1 / 2 | the car ahead he gained on most this lap, and the gap |
-| Slowest car ahead | Spot 1 / 2 | laps he caught nobody: "Slowest ahead is P3, 0.2 quicker"; a tie is "Even with P3" |
+| Caught call | Spot 1 / 2 | the car ahead he gained on most this lap that he'll reach before the flag at that rate, and the gap |
+| Slowest car ahead | Spot 1 / 2 | silent since 12-09 (catch rule: a car pulling away is never reached); was "Slowest ahead is P3, 0.2 quicker" |
 | Gap to the car ahead | Spot 1 / 2 | when it isn't the caught car |
 | Race milestones | Spot 1 / 2 | see [laps and milestones](laps-and-milestones.md) |
 | Flags | On change | rules below |
@@ -125,11 +125,16 @@ ends, each drop as later runners post times: "Down to P7". Fixture `quali_wrap`.
 
 ## Catching or managing; fastest behind (12-09)
 
-At his crossing: after `QuietAfterLaps` (3, a setting) laps without catching anyone, slowest ahead and
-the gap ahead fall silent; a caught call brings them back. The fastest car behind (within 10 s, the
-car that gained most over the last lap both completed) is its own lap call, Spot 2 by default: "P5
-gained 0.4, 1.8 behind", or "Fastest behind is P5, 0.2 slower" when nobody gained, which falls silent
-after the same number of laps until a car gains. Gap measured when said.
+**The catch rule** (his, 12-09): a gain is said only if, kept up, it closes the gap before the flag:
+gap ≤ gain per lap × laps left (laps left unknown: any gain). "0.1 faster but I won't catch them by
+the end: not said; 0.05 and I will: said." Forward and backward. Replayed over his races: 30
+slowest-ahead, 20 fastest-behind and 9 "gained" lines gone, 23 fewer caught calls; the gap ahead
+takes the slot.
+
+At his crossing: after `QuietAfterLaps` (3, a setting) laps without catching anyone, the gap ahead
+falls silent; a caught call brings it back. The fastest car behind (within 10 s, the car that gained
+most over the last lap both completed, and reaching him before the flag) is its own lap call, Spot 2
+by default: "P5 gained 0.4, 1.8 behind". Nobody gaining: nothing. Gap measured when said.
 
 ## Radio calls on the first lap (12-09)
 

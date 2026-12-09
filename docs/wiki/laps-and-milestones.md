@@ -22,8 +22,9 @@ counts as the line; iRacing's "none" is -1.
 His to set on the page (12-09): laps left (default 10 / 5 / 3 / 1) and percent of the race left
 (default 50 / 25), checked at his crossing; a change arms at the next session, never mid-race.
 - **Never as a percentage** (12-08): a percentage milestone is the time left in a timed race
-  ("15 minutes left") or the laps left in a lap race ("25 laps to go"); halfway too. 1 lap: "Last
-  lap".
+  ("15 minutes left") or the laps left in a lap race ("25 laps to go"). 1 lap: "Last lap".
+- **Halfway is its own call** (his, 12-09): "Halfway home, 20 laps to go", "Halfway home, 15 minutes
+  left" (the 50 percent milestone).
 - At a crossing every reached milestone is dropped and only the most current is said (fewest laps,
   else smallest share), with the laps actually left (12-09; the late "10 laps to go" at Spa).
 - None after the checkered flag.
