@@ -21,29 +21,46 @@ internal static partial class DevWatch
         {
             return;
         }
-        Process? watch = null;
+        // The dotnet processes above Soma, nearest first (dotnet run, dotnet-watch, dotnet watch).
+        // .NET won't kill a tree containing the caller, so each is ended on its own, top first;
+        // Soma then exits normally and the terminal's script finishes.
+        var ancestors = new List<int>();
         int pid = Environment.ProcessId;
-        for (int i = 0; i < MaxAncestors && ParentOf(pid) is { } parent; i++)
+        for (int i = 0; i < MaxAncestors && ParentOf(pid) is { } parent && IsDotnet(parent); i++)
         {
-            using Process p = Process.GetProcessById(parent);
-            if (!string.Equals(p.ProcessName, "dotnet", StringComparison.OrdinalIgnoreCase))
-            {
-                break;
-            }
-            watch?.Dispose();
-            watch = Process.GetProcessById(parent);
+            ancestors.Add(parent);
             pid = parent;
         }
-        if (watch is null)
+        if (ancestors.Count == 0)
         {
             Log.Info("dev: no dotnet watch above Soma; the terminal stays");
             return;
         }
-        using (watch)
+        Log.Info("dev: window closed, ending dotnet watch");
+        for (int i = ancestors.Count - 1; i >= 0; i--)
         {
-            Log.Info("dev: window closed, ending dotnet watch");
-            Log.CloseFile();
-            watch.Kill(entireProcessTree: true); // includes this Soma: everything is saved by now
+            try
+            {
+                using Process p = Process.GetProcessById(ancestors[i]);
+                p.Kill(entireProcessTree: false);
+            }
+            catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                Log.Error($"dev: could not end process {ancestors[i]}", e);
+            }
+        }
+    }
+
+    private static bool IsDotnet(int pid)
+    {
+        try
+        {
+            using Process p = Process.GetProcessById(pid);
+            return string.Equals(p.ProcessName, "dotnet", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException)
+        {
+            return false;
         }
     }
 
