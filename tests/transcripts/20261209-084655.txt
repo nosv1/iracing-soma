@@ -13,6 +13,8 @@ S1    432.92  engineer  P6, 3.5 off P1
 S1    479.92  engineer  Down to P7
 S2      0.18  engineer  session changed
 S2      0.18  engineer  Gridding has started
+S2      0.18  engineer  Strength of field 2106. You're 12th of 21 by iRating
+S2      0.18  engineer  P11 or better gains iRating
 S2     59.08  engineer  1 minute until gridding closes
 S2    120.15  engineer  Gridding has ended
 S2    128.08  engineer  Green

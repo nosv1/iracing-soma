@@ -12,11 +12,12 @@ S1    217.82  engineer  Down to P7
 S1    227.82  engineer  Down to P8
 S2      0.07  engineer  session changed
 S2      0.07  engineer  Gridding has started
+S2      0.07  engineer  Strength of field 2010. You're 11th of 15 by iRating
+S2      0.07  engineer  P8 or better gains iRating
 S2     59.08  engineer  1 minute until gridding closes
 S2    109.88  engineer  Gridding has ended
 S2    118.08  engineer  Green
 S2    122.08  spotter   Car alongside
-S2    123.48  engineer  Blue flag
 S2    126.08  spotter   Still there
 S2    126.88  spotter   Clear
 S2    127.88  spotter   Car alongside

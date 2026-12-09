@@ -75,8 +75,10 @@ internal static class Handler
     private static List<EventFact> FlagFacts(Session session, FlagsChanged flags)
     {
         YellowCause? cause = (flags.CurFlags & ~flags.OldFlags & Yellows.Mask) != 0 ? Yellows.Find(session) : null;
+        // Nobody can be lapping him before he's done a lap (12-09: "Blue flag" 2.7 s after the green).
+        bool lapOne = session.IsRace && session.PlayerCar is not { EventLapsCompleted: >= 1 };
         List<EventFact> facts = [.. flags.NewFlags
-            .Where(flag => IsSpokenIn(session.SessionType, flag))
+            .Where(flag => IsSpokenIn(session.SessionType, flag) && !(lapOne && flag == SessionFlags.Blue))
             .Select(flag => new FlagsChangedFact(flag, (flag & Yellows.Mask) != 0 ? cause : null))
             .DistinctBy(fact => fact.ToSpeech())]; // both yellows on one frame: one "Yellow"
         if ((flags.OldFlags & Yellows.Mask) != 0 && (flags.CurFlags & Yellows.Mask) == 0)

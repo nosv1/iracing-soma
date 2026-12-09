@@ -32,13 +32,13 @@ public class TyreTests
     [Theory]
     [InlineData(5, 0, false)] // slicks, moderately wet
     [InlineData(4, 0, false)] // slicks, lightly wet
+    [InlineData(3, 0, false)] // slicks, very lightly wet (12-09 race)
     [InlineData(2, 1, true)] // wets, mostly dry
     public void MismatchIsFound(int wetness, int compound, bool onWets) =>
         Assert.Equal(new TyreFact(wetness, onWets, InCar: false), TyreWatch.Mismatch(With(wetness, compound)));
 
     [Theory]
-    [InlineData(3, 0)] // very lightly wet: either tyre
-    [InlineData(3, 1)]
+    [InlineData(3, 1)] // very lightly wet on wets
     [InlineData(1, 0)] // dry on slicks
     [InlineData(6, 1)] // very wet on wets
     [InlineData(0, 0)] // wetness unknown

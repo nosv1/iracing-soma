@@ -1,0 +1,51 @@
+S1    119.95  engineer  Strength of field 2015. You're 4th of 7 by iRating
+S1    119.95  engineer  P4 or better gains iRating
+S1    180.10  engineer  5 minutes left in qualifying
+S1    384.40  engineer  P2, 0.7 off P1
+S1    387.60  engineer  Down to P3
+S2      0.15  engineer  session changed
+S2      0.15  engineer  Gridding has started
+S2      0.15  engineer  Strength of field 2015. You're 4th of 7 by iRating
+S2      0.15  engineer  P4 or better gains iRating
+S2     59.07  engineer  1 minute until gridding closes
+S2     89.07  engineer  30 seconds
+S2    104.05  engineer  15 seconds
+S2    111.97  engineer  Gridding has ended
+S2    120.88  engineer  Green
+S2    128.20  spotter   Car alongside
+S2    130.60  spotter   Clear
+S2    131.90  spotter   Car right
+S2    135.98  spotter   Still there
+S2    137.98  spotter   Clear
+S2    160.87  spotter   Car left
+S2    164.88  spotter   Still there
+S2    168.88  spotter   Still there
+S2    172.88  spotter   Still there
+S2    174.58  spotter   Clear
+S2    176.28  engineer  Gap to the P1 to P3 group is 0.8 seconds
+S2    263.88  spotter   Car left
+S2    267.18  spotter   Clear
+S2    281.98  engineer  Gap to P2 is 2.4 seconds
+S2    304.38  engineer  Slowest ahead is P2, 1.4 quicker
+S2    393.18  engineer  Slowest ahead is P1, 1.0 quicker
+S2    481.78  engineer  10 laps to go
+S2    524.48  engineer  Slowest ahead is P2, 0.4 quicker
+S2    570.38  engineer  Slowest ahead is P1, 0.7 quicker
+S2    659.18  engineer  Slowest ahead is P1, 1.2 quicker
+S2    748.68  engineer  10 minutes left
+S2    791.58  engineer  Slowest ahead is P1, 1.7 quicker
+S2    837.78  engineer  Slowest ahead is P1, 1.2 quicker
+S2    926.78  engineer  5 laps to go
+S2    958.28  engineer  1x, 1 total
+S2    969.88  engineer  Caught P2 by 0.7 seconds / Gap to P2 is 10.0 seconds
+S2   1016.58  engineer  Slowest ahead is P1, 1.7 quicker
+S2   1105.68  engineer  3 laps to go
+S2   1148.28  engineer  Slowest ahead is P1, 1.5 quicker
+S2   1190.78  engineer  1x, 2 total
+S2   1194.38  engineer  Slowest ahead is P1, 0.7 quicker
+S2   1274.18  engineer  White flag
+S2   1280.58  engineer  1x, 3 total
+S2   1284.88  engineer  Last lap
+S2   1327.78  engineer  Slowest ahead is P2, 2.4 quicker
+S2   1364.58  engineer  Checkered flag
+frame errors: 0

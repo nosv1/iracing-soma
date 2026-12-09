@@ -2,11 +2,11 @@ namespace Soma;
 
 /// <summary>Tyres against the track (Chris, 12-09, a priority after practice on slicks in the wet):
 /// said when a mismatch starts, when he gets in the car with one, and once a lap at the line until
-/// it's fixed. Thresholds are Claude's: slicks from "lightly wet" (4) up, wets at "mostly dry" (2)
-/// or drier; "very lightly wet" (3) could go either way and says nothing.</summary>
+/// it's fixed. Slicks from "very lightly wet" (3) up (12-09: the race went to 3 and he switched to
+/// wets, unwarned); wets at "mostly dry" (2) or drier (Claude's).</summary>
 internal sealed class TyreWatch
 {
-    public const int SlicksWetFrom = 4;
+    public const int SlicksWetFrom = 3;
     public const int WetsDryUpTo = 2;
 
     private TyreFact? _last;
@@ -18,7 +18,7 @@ internal sealed class TyreWatch
         TyreFact? now = Mismatch(session);
         bool gotIn = session.PlayerInCar && !_wasInCar;
         bool crossing = session.PlayerCar is { NewLapDetected: true } && session.PlayerInCar;
-        bool started = now is not null && (_last is null || _last.InCar != now.InCar);
+        bool started = now is not null && _last is null; // getting out of the car is no news
         _wasInCar = session.PlayerInCar;
         _last = now;
         return now is not null && (started || gotIn || crossing) ? now : null;

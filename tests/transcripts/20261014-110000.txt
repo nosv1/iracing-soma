@@ -12,11 +12,12 @@ S1    305.17  engineer  Down to P8
 S1    348.67  engineer  1x, 2 total
 S2      0.12  engineer  session changed
 S2      0.12  engineer  Gridding has started
+S2      0.12  engineer  Strength of field 2123. You're 8th of 12 by iRating
+S2      0.12  engineer  P7 or better gains iRating
 S2     59.03  engineer  1 minute until gridding closes
 S2    120.13  engineer  Gridding has ended
 S2    129.03  engineer  Green
 S2    133.93  engineer  Gap to the P1 to P7 group is 0.3 seconds
-S2    135.43  engineer  Blue flag
 S2    160.63  spotter   Car right
 S2    162.73  spotter   Clear
 S2    223.23  spotter   Car left

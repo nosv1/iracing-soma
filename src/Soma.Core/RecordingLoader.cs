@@ -65,6 +65,14 @@ internal sealed class RecordingLoader
         {
             info = SessionInfoYaml.Parse(File.ReadAllText(Path.Combine(_yamlDir, fileName), Cp1252));
         }
+        else if (info is null && pending.Keys.Where(t => t < tick).Order().ToList() is { Count: > 0 } earlier)
+        {
+            // The recorder can start writing frames a few ticks after its first YAML (12-09: YAML at
+            // 58438, first frame 58441). Before the first frame only: the latest of them is in effect.
+            // Anywhere else a YAML tick with no frame is still a corrupt recording.
+            info = SessionInfoYaml.Parse(File.ReadAllText(Path.Combine(_yamlDir, pending[earlier[^1]]), Cp1252));
+            earlier.ForEach(t => pending.Remove(t));
+        }
         if (info is null)
         {
             throw new CorruptRecordingException($"frame at tick {tick} has no session YAML before it");

@@ -31,6 +31,15 @@ internal sealed class Pipeline(
 
     /// <summary>On each new YAML: the race record updates (who he races with, 12-08). On the first
     /// frame of a new event: the join facts (strength of field, iRating line, drivers raced before).</summary>
+    /// <summary>Strength of field and the iRating line for the field in this YAML.</summary>
+    private static List<EventFact> FieldFacts(SessionInfo info) => FieldRatings.From(info) is { } field
+        ?
+        [
+            new StrengthOfFieldFact(field.StrengthOfField, field.MyRank, field.Ratings.Count),
+            new IRatingLineFact(IRating.BreakEvenPosition(field.Ratings, field.Me), field.Ratings.Count),
+        ]
+        : [];
+
     private List<EventFact> HistoryFacts(SessionInfo info)
     {
         if (ReferenceEquals(info, _lastInfo))
@@ -51,10 +60,9 @@ internal sealed class Pipeline(
         List<EventFact> join = [];
         // No race in this event (a practice server, 12-09): no iRating at stake, so neither is said.
         bool hasRace = info.Sessions.Any(s => SessionTypes.Parse(s.SessionType).IsRace());
-        if (hasRace && FieldRatings.From(info) is { } field)
+        if (hasRace)
         {
-            join.Add(new StrengthOfFieldFact(field.StrengthOfField, field.MyRank, field.Ratings.Count));
-            join.Add(new IRatingLineFact(IRating.BreakEvenPosition(field.Ratings, field.Me), field.Ratings.Count));
+            join.AddRange(FieldFacts(info));
         }
         if (history is null)
         {
@@ -100,6 +108,10 @@ internal sealed class Pipeline(
             StuffPacket packet = Handler.DoStuff(_session, frame, player);
             _session = packet.Session;
             List<EventFact> facts = [.. packet.EventFacts, .. HistoryFacts(frame.Info)];
+            if (_session.IsRace && _session.Events.OfType<SessionChanged>().Any())
+            {
+                facts.AddRange(FieldFacts(frame.Info)); // again at the grid: the field is final (Chris, 12-09)
+            }
             SomaSettings rules = current ?? Defaults;
             double? lapDist = _session.PlayerCar?.LapDist;
             TrackSpots spots = rules.SpotsFor(frame.Info.Weekend.TrackId);
