@@ -28,16 +28,18 @@ internal sealed class WebUi : IDisposable
     private readonly Func<object> _status;
     private readonly Action<string> _preview;
     private readonly Action _requestStop;
+    private readonly TrackMaps _maps;
     private readonly string _pagePath;
     private readonly Task _loop;
     private readonly CancellationTokenSource _stop = new();
 
-    public WebUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop)
+    public WebUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _status = status ?? throw new ArgumentNullException(nameof(status));
         _preview = preview ?? throw new ArgumentNullException(nameof(preview));
         _requestStop = stop ?? throw new ArgumentNullException(nameof(stop));
+        _maps = maps ?? throw new ArgumentNullException(nameof(maps));
         _pagePath = Path.Combine(AppContext.BaseDirectory, "ui", "settings.html");
         _listener.Prefixes.Add(Url);
         _listener.Start();
@@ -104,6 +106,16 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/icon-512.png" when !post:
                 RespondFile(context, "image/png", "icon-512.png");
+                break;
+            case "/api/tracks" when !post:
+                Respond(context, 200, "application/json", JsonSerializer.Serialize(
+                    _maps.Known().Select(t => new { id = t.Id, name = t.Name }), SettingsStore.Json));
+                break;
+            case "/api/trackmap" when !post:
+                int trackId = int.TryParse(context.Request.QueryString["id"], System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture, out int id) ? id : 0;
+                Respond(context, _maps.Get(trackId) is null ? 404 : 200, "application/json",
+                    JsonSerializer.Serialize(_maps.Get(trackId), SettingsStore.Json));
                 break;
             case "/api/state" when !post:
                 Respond(context, 200, "application/json", State());

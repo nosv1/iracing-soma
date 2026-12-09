@@ -27,9 +27,27 @@ internal static class SessionInfoYaml
             TrackId: OptionalText(weekend, IrsdkVars.TrackId) is { } id
                 && int.TryParse(id, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int trackId)
                 ? trackId : 0,
-            TrackName: OptionalText(weekend, IrsdkVars.TrackDisplayName) ?? "");
+            TrackName: TrackName(weekend),
+            TrackLengthM: TrackLengthM(OptionalText(weekend, IrsdkVars.TrackLength)));
 
         return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root));
+    }
+
+    /// <summary>"Oulton Park Circuit - International"; just the name when there's no config.</summary>
+    private static string TrackName(YamlMappingNode weekend)
+    {
+        string name = OptionalText(weekend, IrsdkVars.TrackDisplayName) ?? "";
+        string config = OptionalText(weekend, IrsdkVars.TrackConfigName) ?? "";
+        return config.Length == 0 ? name : $"{name} - {config}";
+    }
+
+    /// <summary>iRacing writes "4.2865 km"; 0 when missing or unreadable.</summary>
+    private static double TrackLengthM(string? text)
+    {
+        string[] parts = (text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 2 && parts[1] == "km"
+            && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double km)
+            ? km * 1000 : 0;
     }
 
     private static string? OptionalText(YamlMappingNode map, string key) =>

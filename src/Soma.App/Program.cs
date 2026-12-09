@@ -69,19 +69,11 @@ internal static class Program
 
         var settings = new SettingsStore(ResolveFromRepo("settings.json"));
         SomaSettings start = settings.Current;
-        string model = ResolveFromRepo(options.Model ?? DefaultModel);
-        Log.Info($"loading Kokoro ({model}; spotter {start.SpotterVoice}, engineer {start.EngineerVoice})...");
-        var timer = Stopwatch.StartNew();
-        using var voice = new VoiceBank(model, options.Voice ?? start.SpotterVoice, options.Voice ?? start.EngineerVoice);
+        using VoiceBank voice = LoadVoice(options, start);
         using var audio = new AudioOut();
         using var engineer = new Engineer(voice, audio);
-        Log.Info($"voice ready in {timer.ElapsedMilliseconds} ms");
         ApplySound(audio, start);
-        settings.Changed += (before, after) =>
-        {
-            ApplySound(audio, after);
-            ApplyVoices(voice, before, after);
-        };
+        settings.Changed += (before, after) => OnSettingsChanged(voice, audio, before, after);
         Pipeline pipeline = Speak(voice, audio, engineer, settings);
 
         LiveSource? live = null;
@@ -91,20 +83,12 @@ internal static class Program
         var started = DateTime.Now;
         using WebUi? ui = TryStartUi(
             settings,
-            () => new
-            {
-                iracing = live?.IsConnected ?? false,
-                recording = recorder?.Folder,
-                started,
-                track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
-            },
+            () => Status(live, recorder, started, pipeline),
             name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)),
-            stop.Cancel);
+            stop.Cancel,
+            StartTrackMaps());
         if (ui is null)
         {
-            // Two Somas would both talk: stop this one, window kept up so the reason gets read.
-            Console.WriteLine("Press Enter to close.");
-            _ = Console.ReadLine();
             return 1;
         }
         Log.Info($"settings page: {WebUi.Url}");
@@ -127,6 +111,40 @@ internal static class Program
             Log.Info("stopping");
         }
         return 0;
+    }
+
+    /// <summary>What the settings page shows at the top, and the track it sets spots for.</summary>
+    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline) => new
+    {
+        iracing = live?.IsConnected ?? false,
+        recording = recorder?.Folder,
+        started,
+        track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
+    };
+
+    /// <summary>Cached maps now; missing ones traced in the background (seconds per recording).</summary>
+    private static TrackMaps StartTrackMaps()
+    {
+        var maps = new TrackMaps(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "soma", "trackmaps"));
+        _ = Task.Run(() => maps.BuildMissing(ResolveFromRepo("recordings"), skip: null));
+        return maps;
+    }
+
+    private static VoiceBank LoadVoice(Options options, SomaSettings start)
+    {
+        string model = ResolveFromRepo(options.Model ?? DefaultModel);
+        Log.Info($"loading Kokoro ({model}; spotter {start.SpotterVoice}, engineer {start.EngineerVoice})...");
+        var timer = Stopwatch.StartNew();
+        var voice = new VoiceBank(model, options.Voice ?? start.SpotterVoice, options.Voice ?? start.EngineerVoice);
+        Log.Info($"voice ready in {timer.ElapsedMilliseconds} ms");
+        return voice;
+    }
+
+    private static void OnSettingsChanged(VoiceBank voice, AudioOut audio, SomaSettings before, SomaSettings after)
+    {
+        ApplySound(audio, after);
+        ApplyVoices(voice, before, after);
     }
 
     private static void ApplySound(AudioOut audio, SomaSettings settings)
@@ -164,15 +182,19 @@ internal static class Program
 
     /// <summary>Starts the settings page; null (reason logged) when its port is taken,
     /// which in practice means another Soma is running.</summary>
-    private static WebUi? TryStartUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop)
+    private static WebUi? TryStartUi(
+        SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps)
     {
         try
         {
-            return new WebUi(settings, status, preview, stop);
+            return new WebUi(settings, status, preview, stop, maps);
         }
         catch (System.Net.HttpListenerException e)
         {
+            // Two Somas would both talk: stop this one, window kept up so the reason gets read.
             Log.Error($"{WebUi.Url} is taken: is another Soma running (a dev window?). This one stops", e);
+            Console.WriteLine("Press Enter to close.");
+            _ = Console.ReadLine();
             return null;
         }
     }

@@ -69,6 +69,11 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .2s}
 .toast.show{opacity:1}
 .note{font-size:14px;color:var(--soft);margin:12px 0 0}
+.trackpick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}
+.map{display:block;width:100%;height:clamp(240px,48vh,440px);background:var(--panel);border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:grab}
+.map .road{fill:none;stroke:var(--ink);stroke-width:7;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.map .spot{cursor:pointer}
+.map text{font:700 15px "Barlow Condensed",sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){th,td{padding:8px 3px}thead th{font-size:12px}td:first-child small{display:none}}
 </style>
@@ -132,7 +137,9 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 
   <section data-page="facts" role="tabpanel">
     <p class="sub">Tick the moments each fact is said. Nothing ticked = never. Lap facts are worked out at the line and said when you pass the spot ticked for them.</p>
-    <p class="note" id="spots-track">Spots are saved per track: join a session to set this track's.</p>
+    <div class="trackpick"><label for="track"><b>Track</b></label><select id="track"></select><span class="note" id="spots-track" style="margin:0"></span></div>
+    <svg class="map" id="map" role="img" aria-label="Track map with the two spots"></svg>
+    <p class="note" style="margin-top:6px">Drag a numbered spot along the track, or use the sliders. Scroll or pinch to zoom, drag to move, double-click to reset.</p>
     <div class="row">
       <label for="spot1">Spot 1<small>Where on the lap. 0% = the line.</small></label>
       <span class="val" id="spot1-v"></span>
@@ -216,15 +223,17 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     drawTimeline();
   }
 
-  // The current track's two spots (settings.trackSpots by iRacing TrackID; default line + halfway).
-  const trackId = () => state.status && state.status.track ? String(state.status.track.id) : null;
+  // The picked track's two spots (settings.trackSpots by iRacing TrackID; default line + halfway).
+  let tracks = [], picked = null, map = null, view = null;
+  const trackId = () => picked;
   function spotsNow() {
     const id = trackId(), all = state.settings.trackSpots || {};
     return id && all[id] ? all[id] : { spot1: 0, spot2: 0.5 };
   }
   function drawSpots() {
     const id = trackId(), sp = spotsNow();
-    $("spots-track").textContent = id ? `Spots for ${state.status.track.name || "this track"}: saved for this track only.` : "Spots are saved per track: join a session to set this track's.";
+    $("spots-track").textContent = id ? "Saved for this track only." : "No track yet: join a session or record one.";
+    drawMap();
     for (const k of ["spot1", "spot2"]) {
       $(k).value = sp[k]; $(k).disabled = !id;
       $(`${k}-v`).textContent = sp[k] === 0 ? "the line" : `${Math.round(sp[k] * 100)}%`;
@@ -235,6 +244,86 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     state.settings.trackSpots = state.settings.trackSpots || {};
     state.settings.trackSpots[id] = Object.assign({}, spotsNow(), { [k]: v });
     drawSpots(); save(false);
+  }
+
+  // Tracks: maps traced from recordings, the track Soma is on now, and any with saved spots.
+  async function loadTracks() {
+    let list = [];
+    try { const r = await fetch("/api/tracks", { cache: "no-store" }); if (r.ok) list = await r.json(); } catch (e) { /* preview */ }
+    const now = state.status && state.status.track;
+    if (now && !list.some(t => t.id === now.id)) list.push({ id: now.id, name: now.name });
+    for (const id of Object.keys(state.settings.trackSpots || {})) if (!list.some(t => String(t.id) === id)) list.push({ id: +id, name: `Track ${id}` });
+    list.sort((a, b) => a.name.localeCompare(b.name));
+    if (list.length === tracks.length && list.every((t, i) => t.id === tracks[i].id)) return;
+    tracks = list;
+    if (!picked && now) picked = String(now.id);
+    if (!picked && tracks.length) picked = String(tracks[0].id);
+    $("track").innerHTML = tracks.map(t => `<option value="${t.id}"${String(t.id) === picked ? " selected" : ""}>${esc(t.name)}${now && t.id === now.id ? " (now)" : ""}</option>`).join("");
+    await pickTrack(picked);
+  }
+  async function pickTrack(id) {
+    picked = id; map = null; view = null;
+    if (id) {
+      try { const r = await fetch(`/api/trackmap?id=${encodeURIComponent(id)}`, { cache: "no-store" }); if (r.ok) map = await r.json(); } catch (e) { /* no map */ }
+    }
+    drawSpots();
+  }
+
+  // Map: the traced outline (metres), the line, and the two spots. Zoom = the SVG viewBox.
+  function fullView() {
+    const xs = map.points.map(p => p[0]), ys = map.points.map(p => p[1]);
+    const pad = 0.06 * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + 2 * pad, Math.max(...ys) - Math.min(...ys) + 2 * pad];
+  }
+  const at = share => map.points[Math.round(share * map.points.length) % map.points.length];
+  function drawMap() {
+    const svg = $("map");
+    if (!map) { svg.removeAttribute("viewBox"); svg.innerHTML = `<text x="50%" y="50%" text-anchor="middle" fill="currentColor">No map yet: Soma draws one from a recording of this track.</text>`; return; }
+    view = view || fullView();
+    svg.setAttribute("viewBox", view.join(" "));
+    const r = view[2] / 45, sp = spotsNow(), line = map.points[0];
+    const marker = (k, label, color) => { const [x, y] = at(sp[k]);
+      return `<g class="spot" data-spot="${k}"><circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="var(--panel)" stroke-width="${r / 4}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" fill="#fff" style="font-size:${r * 1.3}px;stroke:none">${label}</text></g>`; };
+    svg.innerHTML = `<polyline class="road" points="${map.points.map(p => p.join(",")).join(" ")} ${map.points[0].join(",")}"/>`
+      + `<rect x="${line[0] - r / 2}" y="${line[1] - r / 2}" width="${r}" height="${r}" fill="var(--soft)"><title>The line</title></rect>`
+      + `<text x="${line[0] + r}" y="${line[1] - r}" fill="var(--soft)" style="font-size:${r * 1.4}px">Line</text>`
+      + marker("spot2", "2", "#5b6b7a") + marker("spot1", "1", "var(--red)");
+  }
+  function svgPoint(svg, e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+  function nearestShare(p) {
+    let best = 0, bd = Infinity;
+    map.points.forEach((q, i) => { const d = (q[0] - p.x) ** 2 + (q[1] - p.y) ** 2; if (d < bd) { bd = d; best = i; } });
+    return Math.min(0.99, best / map.points.length);
+  }
+  function zoom(svg, cx, cy, factor) {
+    const [x, y, w, h] = view, nw = w * factor, nh = h * factor;
+    view = [cx - (cx - x) * factor, cy - (cy - y) * factor, nw, nh]; svg.setAttribute("viewBox", view.join(" "));
+  }
+  function bindMap() {
+    const svg = $("map"), pointers = new Map();
+    let drag = null, pinch = 0;
+    svg.addEventListener("pointerdown", e => {
+      if (!map) return;
+      svg.setPointerCapture(e.pointerId); pointers.set(e.pointerId, e);
+      const spot = e.target.closest(".spot");
+      drag = pointers.size === 1 ? (spot ? { spot: spot.dataset.spot } : { pan: svgPoint(svg, e) }) : null;
+    });
+    svg.addEventListener("pointermove", e => {
+      if (!map || !pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, e);
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        if (pinch) { const mid = svgPoint(svg, { clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 }); zoom(svg, mid.x, mid.y, pinch / d); }
+        pinch = d; return;
+      }
+      if (drag && drag.spot) { setSpot(drag.spot, nearestShare(svgPoint(svg, e))); }
+      else if (drag && drag.pan) { const p = svgPoint(svg, e); view[0] -= p.x - drag.pan.x; view[1] -= p.y - drag.pan.y; svg.setAttribute("viewBox", view.join(" ")); }
+    });
+    const end = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0; if (!pointers.size) drag = null; };
+    svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+    svg.addEventListener("wheel", e => { if (!map) return; e.preventDefault(); const p = svgPoint(svg, e); zoom(svg, p.x, p.y, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+    svg.addEventListener("dblclick", () => { if (map) { view = fullView(); drawMap(); } });
+    $("track").addEventListener("change", e => pickTrack(e.target.value));
   }
 
   function drawGrid() {
@@ -316,7 +405,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       // A new Soma process (e.g. dotnet watch after a rebuild) may serve a newer page: load it.
       if (bootStarted && next.status.started !== bootStarted) { location.reload(); return; }
       if (!live) { state = next; live = true; banner(""); drawValues(); drawGrid(); }
-      state.status = next.status; drawStatus();
+      state.status = next.status; drawStatus(); loadTracks();
     } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); }
   }
 
@@ -331,8 +420,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   for (const t of document.querySelectorAll(".tabs button")) t.addEventListener("click", () => showPage(t.dataset.page));
   showPage(location.hash.slice(1));
 
-  bind();
-  load().then(() => setInterval(poll, 2000));
+  bind(); bindMap();
+  load().then(() => { loadTracks(); setInterval(poll, 2000); });
 }
 </script>
 </body>

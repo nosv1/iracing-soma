@@ -9,7 +9,7 @@ namespace Soma;
 internal sealed class RecordingLoader
 {
     // iRacing writes its session YAML in cp1252 (names like "Ånders").
-    private static readonly Encoding Cp1252 = CreateCp1252();
+    internal static readonly Encoding Cp1252 = CreateCp1252();
 
     private readonly string _framesPath;
     private readonly string _yamlDir;
