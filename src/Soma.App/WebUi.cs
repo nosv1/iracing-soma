@@ -12,31 +12,50 @@ internal sealed class WebUi : IDisposable
     /// <summary>Rule 3: a request body bigger than this is refused.</summary>
     private const int MaxBodyBytes = 64 * 1024;
 
-    private static readonly FactInfo[] Catalog =
+    /// <summary>The rows of "When it's said". Examples come from the calls' own wording
+    /// (ToSpeech on a sample), so the page can't fall behind what Soma says (Chris, 12-09); only the
+    /// note in brackets is written by hand. Tests check every FactKind has a row.</summary>
+    internal static readonly FactInfo[] Catalog =
     [
-        new("caughtCall", "Caught call", "Caught P5 by 0.4 seconds, gap 1.3", true, [Moment.Spot1, Moment.Spot2]),
-        new("slowestAhead", "Slowest car ahead", "Slowest ahead is P3, 0.2 quicker (laps you caught nobody; quiet after 3 such laps)", true, [Moment.Spot1, Moment.Spot2]),
-        new("raceMilestone", "Race milestones", "15 minutes left, 25 laps to go, 5 laps to go, Last lap", true, [Moment.Spot1, Moment.Spot2]),
-        new("fastestBehind", "Fastest car behind", "P5 gained 0.4, 1.8 behind (or: Fastest behind is P5, 0.2 slower)", true, [Moment.Spot1, Moment.Spot2]),
-        new("gapAhead", "Gap to the car ahead", "Gap to P4 is 0.9 seconds (the fallback when Slowest car ahead is off)", true, [Moment.Spot1, Moment.Spot2]),
-        new("flags", "Flags", "Green, Yellow, White flag, Debris, Meatball...", true, [Moment.OnChange]),
-        new("spotIntro", "Where the spots are", "Radio call 1, Radio call 2 as you pass the spots, first lap of practice and qualifying", true, [Moment.OnChange]),
-        new("qualifyingResult", "Qualifying result", "P6, 3.5 off P1, 1.2 off P4 for iRating; then Down to P7 as results come in", true, [Moment.OnChange]),
-        new("lappedComing", "Car lapping you", "P1 lapping you, 5 seconds back ... 3 seconds ... 1 second", true, [Moment.OnChange]),
-        new("pitStop", "Pit repairs", "Repairs 6 minutes 33, optional 2 minutes 12 ... 1 minute, 30 seconds ... Required repairs done", true, [Moment.OnChange]),
-        new("tyres", "Tyres vs track", "Track is moderately wet and you're on dry tyres (on change, getting in, each lap)", true, [Moment.OnChange]),
-        new("positionGained", "After a pass", "Gap to P4 is 2.0 seconds, their last lap was a 1:30.2, plus 14 iRating available (once 0.5 s clear of the car passed)", true, [Moment.OnChange]),
-        new("incidents", "Incidents", "2x, 6 total. 11 to the penalty, over budget by 2", true, [Moment.OnChange]),
-        new("sessionTiming", "Session timing", "Gridding has started, 1 minute until gridding closes, 30 seconds ... 3, 2, 1; 5 minutes left in practice", true, [Moment.OnChange]),
-        new("familiarDrivers", "Drivers you've raced", "You've raced 3 of these drivers before: Smith twice, ...", true, [Moment.Joining]),
-        new("paceCar", "Pace car", "Pace car is rolling, Pace car in the pits", true, [Moment.OnChange]),
-        new("somaReady", "Soma ready", "Said once when Soma starts", true, [Moment.OnChange]),
-        new("connected", "Connected", "Said when iRacing connects", true, [Moment.OnChange]),
-        new("sessionChanged", "Session changed", "Practice to qualifying, server switch", true, [Moment.OnChange]),
-        new("iRatingLine", "iRating line", "P15 or better gains iRating (estimate, your class; races only)", true, [Moment.Joining, Moment.RaceStart]),
-        new("strengthOfField", "Strength of field", "Strength of field 1893. You're 15th of 30 by iRating (races only)", true, [Moment.Joining, Moment.RaceStart]),
+        new("caughtCall", "Caught call", Ex(null, new CaughtFact(5, 0.4, new GapFact(5, 1.3))), true, [Moment.Spot1, Moment.Spot2]),
+        new("slowestAhead", "Slowest car ahead", Ex("laps you caught nobody; quiet after 3 such laps", new SlowestAheadFact(3, 0.2)), true, [Moment.Spot1, Moment.Spot2]),
+        new("raceMilestone", "Race milestones", Ex(null,
+            new MilestoneFact(new PercentRemainingMilestone(0.25), DurationType.Timed, 900, null),
+            new MilestoneFact(new LapsRemainingMilestone(5), DurationType.Laps, null, 5),
+            new MilestoneFact(new LapsRemainingMilestone(1), DurationType.Laps, null, 1)), true, [Moment.Spot1, Moment.Spot2]),
+        new("fastestBehind", "Fastest car behind", Ex(null, new BehindFact(5, 0.4, 1.8), new BehindFact(5, -0.2, 3.0)), true, [Moment.Spot1, Moment.Spot2]),
+        new("gapAhead", "Gap to the car ahead", Ex("the fallback when Slowest car ahead is off", new GapFact(4, 0.9)), true, [Moment.Spot1, Moment.Spot2]),
+        new("flags", "Flags", Ex(null, new FlagsChangedFact(SessionFlags.Green), new FlagsChangedFact(SessionFlags.YellowWaving, new YellowCause(4, false)),
+            new YellowClearedFact(), new FlagsChangedFact(SessionFlags.White), new FlagsChangedFact(SessionFlags.Meatball)), true, [Moment.OnChange]),
+        new("spotIntro", "Where the spots are", Ex("as you pass them, first lap of practice and qualifying", new SpotFact(1), new SpotFact(2)), true, [Moment.OnChange]),
+        new("qualifyingResult", "Qualifying result", Ex("then each drop as results come in",
+            new QualifyingFact(6, 3.5, 4, 1.2, Dropped: false), new QualifyingFact(7, null, null, null, Dropped: true)), true, [Moment.OnChange]),
+        new("lappedComing", "Car lapping you", Ex(null, new BlueFact(1, 5, First: true), new BlueFact(1, 3, First: false), new BlueFact(1, 1, First: false)), true, [Moment.OnChange]),
+        new("pitStop", "Pit repairs", Ex("then a countdown",
+            new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
+        new("tyres", "Tyres vs track", Ex("on change, getting in, each lap", new TyreFact(5, OnWets: false), new TyreFact(5, OnWets: false, InCar: false)), true, [Moment.OnChange]),
+        new("positionGained", "After a pass", Ex("once 0.5 s clear of the car passed", new PassFact(4, 4, 2.0, 90.2, IRatingAvailable: 14)), true, [Moment.OnChange]),
+        new("incidents", "Incidents", Ex("a feel far from a line, the count close to one",
+            new IncidentFact(1, 6, (17, false), 0, 27000), new IncidentFact(4, 14, (17, false), 0, 600)), true, [Moment.OnChange]),
+        new("sessionTiming", "Session timing", Ex(null, new GridUpFact(), new TimeLeftFact(60, SessionType.Race, Gridding: true),
+            new TimeLeftFact(30, SessionType.Race, Gridding: true), new GriddingClosedFact(), new TimeLeftFact(300, SessionType.Practice, Gridding: false)), true, [Moment.OnChange]),
+        new("familiarDrivers", "Drivers you've raced", Ex(null, new FamiliarDriversFact(
+            [new FamiliarDriver(1, "Sam Smith", 2, "Spa", null, null), new FamiliarDriver(2, "Ana Lopez", 1, "Spa", null, null)])), true, [Moment.Joining]),
+        new("paceCar", "Pace car", Ex(null, new PaceCarFact(true), new PaceCarFact(false)), true, [Moment.OnChange]),
+        new("somaReady", "Soma ready", "Soma ready. (once when Soma starts)", true, [Moment.OnChange]),
+        new("connected", "Connected", "Connected (when iRacing connects)", true, [Moment.OnChange]),
+        new("sessionChanged", "Session changed", Ex("practice to qualifying, server switch", new SessionChangedFact()), true, [Moment.OnChange]),
+        new("iRatingLine", "iRating line", Ex("estimate, your class; races only", new IRatingLineFact(15, 30)), true, [Moment.Joining, Moment.RaceStart]),
+        new("strengthOfField", "Strength of field", Ex("races only", new StrengthOfFieldFact(1893, 15, 30)), true, [Moment.Joining, Moment.RaceStart]),
         new("fastCarComing", "Fast car coming through", "P2 is 1.5 s a lap quicker, 12 s back (backlog)", false, [Moment.OnChange, Moment.WhenAsked]),
     ];
+
+    /// <summary>Sample calls in their real wording, joined; a hand-written note in brackets.</summary>
+    private static string Ex(string? note, params EventFact[] samples)
+    {
+        string said = string.Join(" · ", samples.Select(f => f.ToSpeech().Replace('\n', ' ')));
+        return note is null ? said : $"{said} ({note})";
+    }
 
     private readonly HttpListener _listener = new();
     private readonly SettingsStore _settings;
@@ -262,5 +281,5 @@ internal sealed class WebUi : IDisposable
         context.Response.Close();
     }
 
-    private sealed record FactInfo(string Key, string Label, string Example, bool Built, Moment[] Moments);
+    internal sealed record FactInfo(string Key, string Label, string Example, bool Built, Moment[] Moments);
 }
