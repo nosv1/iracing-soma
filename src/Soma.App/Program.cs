@@ -175,7 +175,8 @@ internal static class Program
         string model = ResolveFromRepo(options.Model ?? DefaultModel);
         Log.Info($"loading Kokoro ({model}; spotter {start.SpotterVoice}, engineer {start.EngineerVoice})...");
         var timer = Stopwatch.StartNew();
-        var voice = new VoiceBank(model, options.Voice ?? start.SpotterVoice, options.Voice ?? start.EngineerVoice);
+        var voice = new VoiceBank(model, options.Voice ?? start.SpotterVoice, options.Voice ?? start.EngineerVoice,
+            start.SpotterSpeed, start.EngineerSpeed);
         Log.Info($"voice ready in {timer.ElapsedMilliseconds} ms");
         return voice;
     }
@@ -197,18 +198,22 @@ internal static class Program
     /// cached after); the old calls keep playing until the new ones are ready.</summary>
     private static void ApplyVoices(VoiceBank voice, SomaSettings before, SomaSettings after)
     {
+        if (before.EngineerSpeed != after.EngineerSpeed)
+        {
+            voice.SetEngineerSpeed(after.EngineerSpeed);
+        }
         if (before.EngineerVoice != after.EngineerVoice)
         {
             voice.SetEngineerVoice(after.EngineerVoice);
             Log.Info($"engineer voice: {after.EngineerVoice}");
         }
-        if (before.SpotterVoice != after.SpotterVoice)
+        if (before.SpotterVoice != after.SpotterVoice || before.SpotterSpeed != after.SpotterSpeed)
         {
             _ = Task.Run(() =>
             {
                 try
                 {
-                    voice.SetSpotterVoice(after.SpotterVoice);
+                    voice.SetSpotterVoice(after.SpotterVoice, after.SpotterSpeed);
                     Log.Info($"spotter voice: {after.SpotterVoice}");
                 }
                 catch (Exception e) when (e is ArgumentException or IOException)

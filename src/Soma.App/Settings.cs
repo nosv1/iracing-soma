@@ -8,6 +8,9 @@ internal sealed record SomaSettings
 {
     public string SpotterVoice { get; init; } = "bf_emma";
     public string EngineerVoice { get; init; } = "bf_emma";
+    /// <summary>Voice pace, times Kokoro's normal (12-09).</summary>
+    public double SpotterSpeed { get; init; } = 1.0;
+    public double EngineerSpeed { get; init; } = 1.0;
     public double ClearHoldS { get; init; } = Spotter.DefaultClearHoldS;
     public double StillThereS { get; init; } = Spotter.DefaultStillThereIntervalS;
     public double CountDropHoldS { get; init; } = Spotter.DefaultCountDropHoldS;
@@ -112,6 +115,8 @@ internal sealed record SomaSettings
         CountDropHoldS = Math.Clamp(double.IsFinite(CountDropHoldS) ? CountDropHoldS : Spotter.DefaultCountDropHoldS, 0, 2),
         RadioEffect = Math.Clamp(double.IsFinite(RadioEffect) ? RadioEffect : 0.5, 0, 1),
         Squelch = Math.Clamp(double.IsFinite(Squelch) ? Squelch : 0.5, 0, 1),
+        SpotterSpeed = Math.Clamp(double.IsFinite(SpotterSpeed) ? SpotterSpeed : 1.0, VoiceBank.MinSpeed, VoiceBank.MaxSpeed),
+        EngineerSpeed = Math.Clamp(double.IsFinite(EngineerSpeed) ? EngineerSpeed : 1.0, VoiceBank.MinSpeed, VoiceBank.MaxSpeed),
         Volume = Math.Clamp(double.IsFinite(Volume) ? Volume : 1, 0, 2),
         Facts = Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts),
         LapPriority = CheckedPriority(LapPriority),

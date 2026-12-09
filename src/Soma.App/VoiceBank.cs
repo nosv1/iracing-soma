@@ -19,8 +19,13 @@ internal sealed class VoiceBank : IDisposable
     private readonly string _cacheDir;
     private Dictionary<SpotterCall, byte[]> _spotterClips;
     private KokoroVoice _engineerVoice;
+    /// <summary>Engineer pace, times Kokoro's normal (12-09, a setting); boxed for Volatile.</summary>
+    private object _engineerSpeed = 1.0;
 
-    public VoiceBank(string modelPath, string spotterVoice, string engineerVoice)
+    /// <summary>The speeds a voice can be set to (Kokoro sounds wrong much outside this).</summary>
+    public const double MinSpeed = 0.7, MaxSpeed = 1.5;
+
+    public VoiceBank(string modelPath, string spotterVoice, string engineerVoice, double spotterSpeed = 1.0, double engineerSpeed = 1.0)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(modelPath);
         if (!File.Exists(modelPath))
@@ -30,8 +35,9 @@ internal sealed class VoiceBank : IDisposable
         _synth = KokoroWavSynthesizer.LoadModel(modelPath);
         _cacheDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "soma", "clips");
-        _spotterClips = RenderSpotterClips(Voice(spotterVoice));
+        _spotterClips = RenderSpotterClips(Voice(spotterVoice), spotterSpeed);
         _engineerVoice = Voice(engineerVoice);
+        SetEngineerSpeed(engineerSpeed);
     }
 
     /// <summary>English voices, for the settings page.</summary>
@@ -47,15 +53,19 @@ internal sealed class VoiceBank : IDisposable
     public byte[] Synthesize(string text, double speed = 1.0)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
-        return Render(text, Volatile.Read(ref _engineerVoice), speed);
+        double pace = Math.Clamp(speed * (double)Volatile.Read(ref _engineerSpeed), 0.5, 2.0);
+        return Render(text, Volatile.Read(ref _engineerVoice), pace);
     }
+
+    public void SetEngineerSpeed(double speed) =>
+        Volatile.Write(ref _engineerSpeed, Math.Clamp(double.IsFinite(speed) ? speed : 1.0, MinSpeed, MaxSpeed));
 
     /// <summary>A line in any voice (the settings page's preview).</summary>
     public byte[] Preview(string text, string voiceName) => Render(text, Voice(voiceName));
 
-    public void SetSpotterVoice(string voiceName)
+    public void SetSpotterVoice(string voiceName, double speed = 1.0)
     {
-        Dictionary<SpotterCall, byte[]> clips = RenderSpotterClips(Voice(voiceName));
+        Dictionary<SpotterCall, byte[]> clips = RenderSpotterClips(Voice(voiceName), speed);
         Volatile.Write(ref _spotterClips, clips);
     }
 
@@ -69,9 +79,13 @@ internal sealed class VoiceBank : IDisposable
         return KokoroVoiceManager.GetVoice(name) ?? throw new ArgumentException($"no Kokoro voice '{name}'", nameof(name));
     }
 
-    private Dictionary<SpotterCall, byte[]> RenderSpotterClips(KokoroVoice voice)
+    /// <summary>Cached per voice and speed: normal speed keeps the voice's own folder (clips from
+    /// before speeds existed), other speeds get their own.</summary>
+    private Dictionary<SpotterCall, byte[]> RenderSpotterClips(KokoroVoice voice, double speed)
     {
-        string dir = Path.Combine(_cacheDir, voice.Name);
+        speed = Math.Clamp(double.IsFinite(speed) ? speed : 1.0, MinSpeed, MaxSpeed);
+        string folder = Math.Abs(speed - 1.0) < 0.001 ? voice.Name : $"{voice.Name}@{speed.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}";
+        string dir = Path.Combine(_cacheDir, folder);
         Directory.CreateDirectory(dir);
         var clips = new Dictionary<SpotterCall, byte[]>();
         foreach (SpotterCall call in Enum.GetValues<SpotterCall>())
@@ -80,7 +94,7 @@ internal sealed class VoiceBank : IDisposable
             string file = Path.Combine(dir, phrase.Replace(' ', '_') + ".wav");
             if (!File.Exists(file))
             {
-                File.WriteAllBytes(file, Render(phrase, voice));
+                File.WriteAllBytes(file, Render(phrase, voice, speed));
             }
             clips[call] = File.ReadAllBytes(file);
         }

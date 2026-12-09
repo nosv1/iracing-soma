@@ -133,6 +133,16 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       <div class="voice" style="grid-column:1/-1"><select id="ev"></select><button type="button" data-prev="ev">Preview</button></div>
     </div>
     <div class="row">
+      <label for="sspeed">Spotter speed<small>How fast the spotter talks. A new speed renders its calls once (~6 s), cached after.</small></label>
+      <span class="val" id="sspeed-v"></span>
+      <input type="range" id="sspeed" min="0.7" max="1.5" step="0.05">
+    </div>
+    <div class="row">
+      <label for="espeed">Engineer speed<small>How fast the engineer talks. Preview to hear it.</small></label>
+      <span class="val" id="espeed-v"></span>
+      <input type="range" id="espeed" min="0.7" max="1.5" step="0.05">
+    </div>
+    <div class="row">
       <label for="radio">Radio effect<small>Both voices. Thin band and a little grit. All the way left = clean. Preview to hear it.</small></label>
       <span class="val" id="radio-v"></span>
       <input type="range" id="radio" min="0" max="1" step="0.05">
@@ -252,6 +262,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     $("hold").value = s.clearHoldS; $("hold-v").textContent = `${s.clearHoldS.toFixed(2)} s`;
     $("radio").value = s.radioEffect; $("radio-v").textContent = s.radioEffect > 0 ? `${Math.round(s.radioEffect * 100)}%` : "off";
     $("volume").value = s.volume; $("volume-v").textContent = `${Math.round(s.volume * 100)}%`;
+    $("sspeed").value = s.spotterSpeed ?? 1; $("sspeed-v").textContent = `${(s.spotterSpeed ?? 1).toFixed(2)}x`;
+    $("espeed").value = s.engineerSpeed ?? 1; $("espeed-v").textContent = `${(s.engineerSpeed ?? 1).toFixed(2)}x`;
     drawSpots();
     $("squelch").value = s.squelch; $("squelch-v").textContent = s.squelch > 0 ? `${Math.round(s.squelch * 100)}%` : "off";
     $("still").value = s.stillThereS; $("still-v").textContent = s.stillThereS > 0 ? `${s.stillThereS.toFixed(1)} s` : "never";
@@ -511,6 +523,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     $("hold").addEventListener("input", e => { state.settings.clearHoldS = +e.target.value; drawValues(); save(false); });
     $("radio").addEventListener("input", e => { state.settings.radioEffect = +e.target.value; drawValues(); save(false); });
     $("volume").addEventListener("input", e => { state.settings.volume = +e.target.value; drawValues(); save(false); });
+    $("sspeed").addEventListener("change", e => { state.settings.spotterSpeed = +e.target.value; drawValues(); save(true); });
+    $("espeed").addEventListener("input", e => { state.settings.engineerSpeed = +e.target.value; drawValues(); save(false); });
     for (const k of ["spot1", "spot2"]) $(k).addEventListener("input", e => setSpot(k, +e.target.value));
     $("squelch").addEventListener("input", e => { state.settings.squelch = +e.target.value; drawValues(); save(false); });
     $("drop").addEventListener("input", e => { state.settings.countDropHoldS = +e.target.value; drawValues(); save(false); });
