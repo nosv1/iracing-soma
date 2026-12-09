@@ -48,6 +48,19 @@ internal sealed class AudioOut : IDisposable
         }
     }
 
+    /// <summary>A short silent clip: through the radio chain it is just the squelch, a key-up.
+    /// Silent if the squelch dial is at 0.</summary>
+    public static byte[] KeyUpClip()
+    {
+        const int rate = 24_000;
+        using var memory = new MemoryStream();
+        using (var writer = new WaveFileWriter(memory, new WaveFormat(rate, 16, 1)))
+        {
+            writer.Write(new byte[rate / 10 * 2], 0, rate / 10 * 2); // 0.1 s of silence
+        }
+        return memory.ToArray();
+    }
+
     public void PlaySpotter(byte[] wav)
     {
         ArgumentNullException.ThrowIfNull(wav);

@@ -113,7 +113,9 @@ internal static class Program
             return 0;
         }
 
-        engineer.Say("Soma ready");
+        // Startup cue (Chris, 12-08: not the spoken "Soma ready"): a radio key-up, squelch only.
+        audio.PlaySpotter(AudioOut.KeyUpClip());
+        Log.Info("ready");
         if (recorder is not null)
         {
             Log.Info($"recording to {recorder.Folder}");
