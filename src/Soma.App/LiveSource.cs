@@ -93,6 +93,8 @@ internal sealed class LiveSource : IDisposable
             InPitStall = data.GetBool(IrsdkVars.PlayerCarInPitStall),
             PitRepairLeftS = data.GetFloat(IrsdkVars.PitRepairLeft),
             PitOptRepairLeftS = data.GetFloat(IrsdkVars.PitOptRepairLeft),
+            PitService = (PitService)data.GetBitField(IrsdkVars.PitSvFlags),
+            PitFuelL = data.GetFloat(IrsdkVars.PitSvFuel),
             Info = info,
         };
     }

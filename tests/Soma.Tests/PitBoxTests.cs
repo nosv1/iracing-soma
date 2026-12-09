@@ -79,9 +79,52 @@ public class PitBoxTests
             Assert.Equal(60, frame.Info.Weekend.PitSpeedLimitKph, 6);
             FrameResult packet = Handler.OnFrame(session, frame, player);
             session = packet.Session;
-            said.AddRange(packet.EventFacts.OfType<PitBoxFact>().Select(f => (frame.SessionTime, f.ToSpeech())));
+            said.AddRange(packet.EventFacts.Where(f => f is PitBoxFact or PitServiceFact).Select(f => (frame.SessionTime, f.ToSpeech())));
         }
-        Assert.Equal(["Box in 5", "3", "2", "1"], said.Select(s => s.Line));
+        Assert.Equal(["Stopping for 4 tyres", "Box in 5", "3", "2", "1"], said.Select(s => s.Line));
+        Assert.InRange(said[0].Time, 241.0, 241.5); // onto pit road at 241.2 s
         Assert.InRange(said[^1].Time, 265.0, 266.0); // "1" as he starts braking
     }
+
+    [Theory]
+    [InlineData(0x3fu, 76, "Stopping for 4 tyres, 76 litres of fuel and tearoff")]
+    [InlineData(0x6fu, 0, "Stopping for 4 tyres, tearoff and fast repair")]
+    [InlineData(0x10u, 0, "Stopping for fuel")]
+    [InlineData(0x05u, 0, "Stopping for left side tyres")]
+    [InlineData(0x18u, 20.4, "Stopping for 1 tyre and 20 litres of fuel")]
+    [InlineData(0u, 40, "No service ticked")]
+    public void ServiceIsSaid(uint flags, double fuelL, string said) => // PitSvFlags as iRacing sends them
+        Assert.Equal(said, new PitServiceFact((PitService)flags, fuelL).ToSpeech());
+
+    private static Session Driving(bool onPitRoad, bool inCar = true, bool inStall = false, TrackSurface surface = TrackSurface.OnTrack)
+    {
+        Session session = At(0.9, onPitRoad: onPitRoad, inStall: inStall);
+        session.PlayerInCar = inCar;
+        session.PitService = PitService.Tyres;
+        session.Cars[0] = new Car(0, 9, 0, 0, surface, 0.9, 5);
+        return session;
+    }
+
+    private static List<string> ServiceSaid(params Session[] frames)
+    {
+        var watch = new PitServiceWatch();
+        return frames.Select(f => watch.Update(f)?.ToSpeech()).OfType<string>().ToList();
+    }
+
+    [Fact]
+    public void ServiceSaidOnceOnEnteringFromTheTrack() =>
+        Assert.Equal(["Stopping for 4 tyres"], ServiceSaid(
+            Driving(false), Driving(false, surface: TrackSurface.ApproachingPits), Driving(true), Driving(true), Driving(true, inStall: true)));
+
+    /// <summary>Getting in the car at the stall, then driving out: nothing until he comes back in.</summary>
+    [Fact]
+    public void ServiceNotSaidLeavingTheStall() =>
+        Assert.Equal(["Stopping for 4 tyres"], ServiceSaid(
+            Driving(false, inCar: false, surface: TrackSurface.NotInWorld), Driving(true, inStall: true, surface: TrackSurface.InPitStall),
+            Driving(true), Driving(false), Driving(true)));
+
+    /// <summary>Getting in the car at pit exit (practice at Bugatti, 12-09): nothing.</summary>
+    [Fact]
+    public void ServiceNotSaidGettingInAtPitExit() =>
+        Assert.Empty(ServiceSaid(Driving(false, inCar: false, surface: TrackSurface.NotInWorld), Driving(true), Driving(true)));
 }

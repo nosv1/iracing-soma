@@ -63,6 +63,7 @@ internal sealed record SomaSettings
         [FactKind.Tyres] = [Moment.OnChange],
         [FactKind.PitStop] = [Moment.OnChange],
         [FactKind.PitBox] = [Moment.OnChange],
+        [FactKind.PitService] = [Moment.OnChange],
         [FactKind.LappedComing] = [Moment.OnChange],
         [FactKind.QualifyingResult] = [Moment.OnChange],
         [FactKind.SpotIntro] = [Moment.OnChange],

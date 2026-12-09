@@ -61,3 +61,35 @@ internal sealed class PitBoxWatch
         return aheadLaps > MaxAheadLaps ? null : aheadLaps * session.TrackLengthM / (info.Weekend.PitSpeedLimitKph * KphToMps);
     }
 }
+
+/// <summary>What the stop is for, said as he enters pit road (Chris, 12-09, as DRE did): every visit,
+/// a drive-through too ("No service ticked"). Only coming in from the track: getting in the car at
+/// the stall or at pit exit says nothing.</summary>
+internal sealed class PitServiceWatch
+{
+    private bool _onPitRoad;
+
+    /// <summary>Driving on track since he last got in the car or left the stall.</summary>
+    private bool _fromTrack;
+
+    public PitServiceFact? Update(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        bool entered = session.PlayerOnPitRoad && !_onPitRoad && _fromTrack && !session.InPitStall;
+        _onPitRoad = session.PlayerOnPitRoad;
+        TrackSurface? surface = session.PlayerCar?.TrackSurface;
+        if (!session.PlayerInCar || session.InPitStall || surface is null or TrackSurface.NotInWorld)
+        {
+            _fromTrack = false;
+        }
+        else if (surface is TrackSurface.OnTrack or TrackSurface.OffTrack && !session.PlayerOnPitRoad)
+        {
+            _fromTrack = true;
+        }
+        if (entered)
+        {
+            _fromTrack = false;
+        }
+        return entered ? new PitServiceFact(session.PitService, session.PitFuelL) : null;
+    }
+}

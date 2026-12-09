@@ -105,6 +105,21 @@ internal static class DurationTypes
 }
 
 /// <summary>iRacing irsdk_TrkLoc.</summary>
+/// <summary>iRacing irsdk_PitSvFlags (checked in his 12-08 / 12-09 stops: 0x3f, 0x6f, 0x5f, 0xf).</summary>
+[Flags]
+internal enum PitService : uint
+{
+    None = 0,
+    LeftFront = 0x01,
+    RightFront = 0x02,
+    LeftRear = 0x04,
+    RightRear = 0x08,
+    Fuel = 0x10,
+    Tearoff = 0x20,
+    FastRepair = 0x40,
+    Tyres = LeftFront | RightFront | LeftRear | RightRear,
+}
+
 internal enum TrackSurface
 {
     NotInWorld = -1,

@@ -10,6 +10,7 @@ S1    260.32  engineer  Meatball
 S1    264.03  engineer  Off track, you're at 3x
 S1    271.43  engineer  P6, 1.9 off P1
 S1    272.53  engineer  Down to P7
+S1    280.02  engineer  No service ticked
 S1    391.52  engineer  Down to P8
 S1    420.02  engineer  1 minute left in qualifying
 S2      0.17  engineer  Strength of field 1780. You're 7th of 12 by iRating

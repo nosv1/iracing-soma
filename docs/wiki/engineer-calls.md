@@ -97,9 +97,14 @@ pit road only arms (a stall close to the entry starts at the next mark). Leaving
 says nothing. On "1" he's about 1 s out at the limit, which at Bugatti was where he started braking.
 The marks are a setting (tap the row). Fixture `pit_box_in` (12-09 race, 250–268.5 s).
 
-Open: a drive-through (penalty, or a pit-lane start that doesn't stop) still counts down: iRacing has
-no "stopping" signal. The count goes through the engineer queue, so a long line already playing
-delays it.
+Every pit lane visit counts down, drive-throughs too (his call, 12-09). The count goes through the
+engineer queue, so a long line already playing delays it; he's watching how close it gets before
+moving it.
+
+**Pit service** (12-09, as DRE did): on entering pit road from the track, what's ticked
+(`PitSvFlags`, `PitSvFuel`): "Stopping for 4 tyres, 76 litres of fuel and tearoff"; side / front /
+rear pairs by name; "No service ticked" when nothing is. Getting in the car at the stall or at pit
+exit says nothing. Bits checked in his stops: tyres 0x1-0x8, fuel 0x10, tearoff 0x20, fast repair 0x40.
 
 ## Car lapping you (12-09)
 

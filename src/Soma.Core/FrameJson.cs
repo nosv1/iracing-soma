@@ -49,6 +49,8 @@ internal static class FrameJson
             InPitStall = root.TryGetProperty(IrsdkVars.PlayerCarInPitStall, out JsonElement stall) && stall.ValueKind == JsonValueKind.True,
             PitRepairLeftS = ReadOptionalDouble(root, IrsdkVars.PitRepairLeft),
             PitOptRepairLeftS = ReadOptionalDouble(root, IrsdkVars.PitOptRepairLeft),
+            PitService = (PitService)unchecked((uint)ReadOptionalInt(root, IrsdkVars.PitSvFlags, 0)),
+            PitFuelL = ReadOptionalDouble(root, IrsdkVars.PitSvFuel),
             Info = info,
         };
     }

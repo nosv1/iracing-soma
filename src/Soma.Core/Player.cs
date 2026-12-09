@@ -39,6 +39,7 @@ internal sealed class Player
     public TyreWatch Tyres { get; } = new();
     public PitStopWatch PitStop { get; } = new();
     public PitBoxWatch PitBox { get; } = new();
+    public PitServiceWatch PitService { get; } = new();
     public BlueFlagWatch BlueFlags { get; } = new();
     public QualifyingWatch Qualifying { get; } = new();
     /// <summary>Catching or managing, across laps (lap calls).</summary>
@@ -47,6 +48,8 @@ internal sealed class Player
     public QualifyingFact? NewQualifying { get; private set; }
     /// <summary>A lapping car's countdown call this frame; null most frames.</summary>
     public BlueFact? NewBlue { get; private set; }
+    /// <summary>What the stop is for, on entering pit road; null most frames.</summary>
+    public PitServiceFact? NewPitService { get; private set; }
     /// <summary>A count into his pit box this frame; null most frames.</summary>
     public PitBoxFact? NewPitBox { get; private set; }
     /// <summary>A repair call to say this frame; null most frames.</summary>
@@ -88,6 +91,7 @@ internal sealed class Player
         NewIncidents = Incidents.Update(session);
         NewPass = Passes.Update(session);
         NewTyres = Tyres.Update(session);
+        NewPitService = PitService.Update(session);
         NewPitBox = PitBox.Update(session);
         NewPit = PitStop.Update(session);
         NewBlue = BlueFlags.Update(session);

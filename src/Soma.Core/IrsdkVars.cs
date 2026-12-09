@@ -29,6 +29,10 @@ internal static class IrsdkVars
     public const string PlayerCarInPitStall = "PlayerCarInPitStall";
     public const string PitRepairLeft = "PitRepairLeft";
     public const string PitOptRepairLeft = "PitOptRepairLeft";
+    /// <summary>irsdk_PitSvFlags: the services ticked for the next stop.</summary>
+    public const string PitSvFlags = "PitSvFlags";
+    /// <summary>Fuel to add at the next stop (litres, kWh for electric cars).</summary>
+    public const string PitSvFuel = "PitSvFuel";
 
     // Session info (YAML)
     public const string WeekendInfo = "WeekendInfo";

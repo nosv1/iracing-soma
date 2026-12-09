@@ -80,7 +80,7 @@ one small class per call, each with an `Update(session)` that returns a fact or 
 | `PassWatch` | `Passes.cs` | a pass, then being clear of the car you passed |
 | `TyreWatch` | `Tyres.cs` | track wetness against your compound |
 | `PitStopWatch` | `PitStop.cs` | repair time in the stall |
-| `PitBoxWatch` | `PitBox.cs` | counting him into his pit box |
+| `PitBoxWatch`, `PitServiceWatch` | `PitBox.cs` | what the stop is for; counting him into his pit box |
 | `BlueFlagWatch` | `BlueFlags.cs` | a car a lap up closing from behind |
 | `QualifyingWatch` | `Qualifying.cs` | your qualifying result, then drops |
 | `PaceWatch` | `Pace.cs` | catching vs managing; the fastest car behind |

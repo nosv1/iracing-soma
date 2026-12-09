@@ -218,6 +218,47 @@ internal sealed record SpotFact(int Number) : EventFact
     public override string ToSpeech() => $"Radio call {Number}"; // his words, 12-09
 }
 
+/// <summary>What the stop is for, said on entering pit road (Chris, 12-09, from DRE: "if tire change
+/// was ticked and fuel ... and windshield, it would say stopping for that"). Placeholder wording.</summary>
+internal sealed record PitServiceFact(PitService Service, double FuelL) : EventFact
+{
+    public override string ToSpeech()
+    {
+        List<string> parts = [];
+        if (Tyres(Service) is { } tyres)
+        {
+            parts.Add(tyres);
+        }
+        if (Service.HasFlag(PitService.Fuel))
+        {
+            parts.Add(FuelL >= 0.5 ? $"{FuelL:0} litres of fuel" : "fuel");
+        }
+        if (Service.HasFlag(PitService.Tearoff))
+        {
+            parts.Add("tearoff");
+        }
+        if (Service.HasFlag(PitService.FastRepair))
+        {
+            parts.Add("fast repair");
+        }
+        return parts.Count == 0
+            ? "No service ticked"
+            : "Stopping for " + (parts.Count == 1 ? parts[0] : string.Join(", ", parts[..^1]) + " and " + parts[^1]);
+    }
+
+    /// <summary>"4 tyres", "left side tyres", "fronts"..., null when none are ticked.</summary>
+    private static string? Tyres(PitService service) => (service & PitService.Tyres) switch
+    {
+        PitService.None => null,
+        PitService.Tyres => "4 tyres",
+        PitService.LeftFront | PitService.LeftRear => "left side tyres",
+        PitService.RightFront | PitService.RightRear => "right side tyres",
+        PitService.LeftFront | PitService.RightFront => "front tyres",
+        PitService.LeftRear | PitService.RightRear => "rear tyres",
+        var some => System.Numerics.BitOperations.PopCount((uint)some) == 1 ? "1 tyre" : $"{System.Numerics.BitOperations.PopCount((uint)some)} tyres",
+    };
+}
+
 /// <summary>Counted into his pit box (Chris, 12-09: 5, 3, 2, 1). Placeholder wording.</summary>
 internal sealed record PitBoxFact(int SecondsToBox, bool First) : EventFact
 {

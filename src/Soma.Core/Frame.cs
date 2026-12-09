@@ -38,6 +38,10 @@ internal sealed record Frame
     /// <summary>Seconds of required / optional repair left (0 when none, and on track).</summary>
     public double PitRepairLeftS { get; init; }
     public double PitOptRepairLeftS { get; init; }
+    /// <summary>The services ticked for the next stop; none in recordings that lack it.</summary>
+    public PitService PitService { get; init; }
+    /// <summary>Fuel to add at the next stop, litres.</summary>
+    public double PitFuelL { get; init; }
     public required SessionInfo Info { get; init; }
 }
 

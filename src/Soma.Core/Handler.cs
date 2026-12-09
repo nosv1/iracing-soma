@@ -41,6 +41,10 @@ internal static class Handler
             {
                 facts.Add(blue);
             }
+            if (player.NewPitService is { } service)
+            {
+                facts.Add(service);
+            }
             if (player.NewPitBox is { } box)
             {
                 facts.Add(box);

@@ -33,6 +33,8 @@ internal sealed class WebUi : IDisposable
         new("lappedComing", "Car lapping you", Ex(null, new BlueFact(1, 5, First: true), new BlueFact(1, 3, First: false), new BlueFact(1, 1, First: false)), true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", Ex("then a countdown",
             new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
+        new("pitService", "Pit service", Ex("on entering pit road from the track",
+            new PitServiceFact(PitService.Tyres | PitService.Fuel | PitService.Tearoff, 40), new PitServiceFact(PitService.None, 0)), true, [Moment.OnChange]),
         new("pitBox", "Pit box countdown", Ex("seconds to your stall at the pit speed limit",
             new PitBoxFact(5, First: true), new PitBoxFact(3, First: false), new PitBoxFact(2, First: false), new PitBoxFact(1, First: false)), true, [Moment.OnChange]),
         new("tyres", "Tyres vs track", Ex("on change, getting in, each lap", new TyreFact(5, OnWets: false), new TyreFact(5, OnWets: false, InCar: false)), true, [Moment.OnChange]),
