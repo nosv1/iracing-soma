@@ -1,5 +1,3 @@
-S0   3771.85  engineer  Strength of field 2217. You're 31st of 54 by iRating
-S0   3771.85  engineer  P31 or better gains iRating
 S0   3822.05  engineer  Debris
 S0    152.55  engineer  session changed
 S0    152.55  engineer  Strength of field 2550. You're 14th of 19 by iRating

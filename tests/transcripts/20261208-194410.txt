@@ -1,5 +1,3 @@
-S0   3841.35  engineer  Strength of field 1864. You're 10th of 22 by iRating
-S0   3841.35  engineer  P11 or better gains iRating
 S0   3881.15  engineer  2x, 2 total
 S0   3922.15  engineer  1x, 3 total
 frame errors: 0

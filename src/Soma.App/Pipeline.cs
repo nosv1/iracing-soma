@@ -49,7 +49,9 @@ internal sealed class Pipeline(
         }
         _joinedSubSession = info.Weekend.SubSessionId;
         List<EventFact> join = [];
-        if (FieldRatings.From(info) is { } field)
+        // No race in this event (a practice server, 12-09): no iRating at stake, so neither is said.
+        bool hasRace = info.Sessions.Any(s => SessionTypes.Parse(s.SessionType).IsRace());
+        if (hasRace && FieldRatings.From(info) is { } field)
         {
             join.Add(new StrengthOfFieldFact(field.StrengthOfField, field.MyRank, field.Ratings.Count));
             join.Add(new IRatingLineFact(IRating.BreakEvenPosition(field.Ratings, field.Me), field.Ratings.Count));
