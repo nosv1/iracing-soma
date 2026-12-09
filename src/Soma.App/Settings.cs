@@ -29,6 +29,8 @@ internal sealed record SomaSettings
     /// within the group gap of each other are named as a group (0 = never).</summary>
     public double PassClearS { get; init; } = PassWatch.DefaultClearOfPassedS;
     public double PassGroupS { get; init; } = PassWatch.DefaultGroupGapS;
+    /// <summary>After a pass: seconds with no further pass before it's said (Chris, 12-09).</summary>
+    public double PassSettleS { get; init; } = PassWatch.DefaultSettleS;
     /// <summary>Laps without catching anyone (or anyone catching him) before those calls fall silent.</summary>
     public int QuietAfterLaps { get; init; } = PaceWatch.DefaultQuietAfterLaps;
     /// <summary>Fastest car behind: only cars within this many seconds count.</summary>
@@ -128,6 +130,7 @@ internal sealed record SomaSettings
         PassClearS = Math.Clamp(double.IsFinite(PassClearS) ? PassClearS : PassWatch.DefaultClearOfPassedS, 0.1, 5),
         QuietAfterLaps = Math.Clamp(QuietAfterLaps, 1, 99),
         BehindRangeS = Math.Clamp(double.IsFinite(BehindRangeS) ? BehindRangeS : PaceWatch.DefaultBehindRangeS, 1, 60),
+        PassSettleS = Math.Clamp(double.IsFinite(PassSettleS) ? PassSettleS : PassWatch.DefaultSettleS, 0, 60),
         PassGroupS = Math.Clamp(double.IsFinite(PassGroupS) ? PassGroupS : PassWatch.DefaultGroupGapS, 0, 5),
         MilestonePercents = CheckedMarks(MilestonePercents, 1, 99),
         PitBoxMarksS = CheckedMarks(PitBoxMarksS, 1, 30),

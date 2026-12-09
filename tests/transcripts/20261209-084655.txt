@@ -43,18 +43,17 @@ S2    192.67  spotter   Clear
 S2    195.77  engineer  Contact, you're at 4x
 S2    196.27  spotter   Car right
 S2    197.47  spotter   Clear
-S2    198.17  engineer  Gap to the P5 to P8 group is 0.3 seconds, plus 37 iRating available
+S2    202.17  engineer  Gap to the P5 to P8 group is 0.9 seconds, plus 37 iRating available
 S2    203.47  engineer  Meatball
-S2    231.77  engineer  Gap to the P6 to P7 group is 1.7 seconds, plus 47 iRating available
+S2    236.17  engineer  Gap to the P6 to P7 group is 1.7 seconds, plus 47 iRating available
 S2    241.17  engineer  Stopping for 4 tyres
 S2    261.78  engineer  Box in 5
 S2    263.78  engineer  3
 S2    264.78  engineer  2
 S2    265.78  engineer  1
 S2    267.88  engineer  Repairs 6 minutes 33, optional 2 minutes 13
-S2    286.68  engineer  Gap to P15 is 1.3 seconds, still minus 29 iRating there
 S2    364.88  engineer  5 minutes
-S2    391.58  engineer  Gap to P16 is 71.8 seconds, still minus 38 iRating there
+S2    396.68  engineer  Gap to P16 is 75.4 seconds, still minus 38 iRating there
 S2    424.58  engineer  4 minutes
 S2    484.48  engineer  3 minutes
 S2    544.38  engineer  2 minutes
@@ -94,9 +93,9 @@ S2    860.68  spotter   Clear
 S2    861.08  engineer  Blue flag
 S2    879.28  engineer  P1 lapping you, 5 seconds back
 S2    882.88  engineer  3 seconds
-S2    887.58  engineer  Gap to P15 is 229.0 seconds, their last lap was a 6:20.4, still minus 29 iRating there
 S2    890.08  engineer  1 second
 S2    890.68  engineer  Loss of control, you're at 6x
+S2    892.68  engineer  Gap to P15 is 232.8 seconds, their last lap was a 6:20.4, still minus 29 iRating there
 S2    907.68  engineer  Off track, you're at 7x
 S2    907.78  engineer  P3 lapping you, 5 seconds back
 S2    914.38  engineer  3 seconds

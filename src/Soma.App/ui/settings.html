@@ -457,6 +457,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     pitBox: [
       { key: "pitBoxMarksS", label: "Count at (s to the box)", hint: "Comma-separated, e.g. 5, 3, 2, 1. Seconds at the pit speed limit.", list: true, min: 1, max: 30 }],
     positionGained: [
+      { key: "passSettleS", label: "Wait after the last pass (s)", hint: "Every pass restarts this; said once it runs out, so a run of passes is one call.", min: 0, max: 60, step: 1 },
       { key: "passClearS", label: "Clear of the car passed (s)", hint: "Said once you're this far ahead of it; a pass undone before then isn't said.", min: 0.1, max: 5, step: 0.1 },
       { key: "passGroupS", label: "Group gap (s)", hint: "Cars ahead this close to each other are named as one group. 0 = never.", min: 0, max: 5, step: 0.1 }],
   };

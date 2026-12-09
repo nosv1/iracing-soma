@@ -67,8 +67,11 @@ counts are hidden live (`-1`) and appear only in the YAML after the flag.
 When he takes a position and gets more than 0.5 s clear of the car he passed (a setting), the car
 ahead: "Gap to P4 is 2.0 seconds, their last lap was a 1:30.2"; cars ahead within 1 s of each other
 (a setting; 0 = never) are one group, "Gap to the P2 to P4 group ...". A pass undone first is never
-said; lost positions aren't said. Live gap: distance apart at his last lap's pace. Both numbers are
-on the page: tap **After a pass**.
+said; lost positions aren't said. Live gap: distance apart at his last lap's pace. Every pass
+restarts a timer (5 s, a setting) and nothing is said until it runs out, so a run of passes is one
+call about the last car passed (his rule after Daytona, 12-09: seven calls for seven cars through a
+lap-1 wreck; replayed, three calls instead of twelve in the first lap and a half). Fixture
+`daytona_lap1_passes`. All three numbers are on the page: tap **After a pass**.
 
 ## Tyres vs track (12-09)
 

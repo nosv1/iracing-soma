@@ -90,6 +90,7 @@ internal sealed class Pipeline(
             player.UseConstants(current.Milestones()); // from the next session
             player.Passes.ClearOfPassedS = current.PassClearS;
             player.Passes.GroupGapS = current.PassGroupS;
+            player.Passes.SettleS = current.PassSettleS;
             player.Pace.QuietAfterLaps = current.QuietAfterLaps;
             player.Pace.BehindRangeS = current.BehindRangeS;
             player.PitBox.MarksS = current.PitBoxMarksS;

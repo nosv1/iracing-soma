@@ -2,12 +2,19 @@ namespace Soma;
 
 /// <summary>After a pass (Chris, 12-09): once the gap to the car he passed grows past
 /// <see cref="ClearOfPassedS"/>, the new car (or group) ahead: gap, and its last lap. A pass undone
-/// before then is never said. Lost positions are not said here (that's "fast car coming through").</summary>
+/// before then is never said. Every pass restarts a timer and nothing is said until it runs out
+/// (Chris, 12-09 Daytona: seven calls for seven cars through a wreck on lap 1); then it's about the
+/// last car passed. Lost positions are not said here (that's "fast car coming through").</summary>
 internal sealed class PassWatch
 {
     /// <summary>Defaults (his numbers, 12-09); both set on the page.</summary>
     public const double DefaultClearOfPassedS = 0.5;
     public const double DefaultGroupGapS = 1.0;
+    /// <summary>Claude's default, 12-09; set on the page.</summary>
+    public const double DefaultSettleS = 5.0;
+
+    /// <summary>Seconds with no further pass before the call is made.</summary>
+    public double SettleS { get; set; } = DefaultSettleS;
 
     /// <summary>The pass holds once he's this far clear of the car he passed.</summary>
     public double ClearOfPassedS { get; set; } = DefaultClearOfPassedS;
@@ -21,6 +28,8 @@ internal sealed class PassWatch
     private int _position;
     private int? _passedIdx;
     private int _passedAtPosition;
+    /// <summary>Session time of the latest pass.</summary>
+    private double _passedAt;
 
     public PassFact? Update(Session session)
     {
@@ -37,6 +46,7 @@ internal sealed class PassWatch
         {
             _passedIdx = behind; // the latest pass is the one that counts
             _passedAtPosition = me.Position;
+            _passedAt = session.SessionTime; // restarts the timer
         }
         _position = me.Position;
         if (_passedIdx is not { } passed || !session.Cars.TryGetValue(passed, out Car? passedCar))
@@ -48,7 +58,8 @@ internal sealed class PassWatch
             _passedIdx = null; // re-passed (or lost it another way): never said
             return null;
         }
-        if (LiveGapS(session, me, passedCar) is not { } clear || clear <= ClearOfPassedS)
+        if (session.SessionTime - _passedAt < SettleS
+            || LiveGapS(session, me, passedCar) is not { } clear || clear <= ClearOfPassedS)
         {
             return null;
         }

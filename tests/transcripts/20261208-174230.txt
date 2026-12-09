@@ -40,8 +40,8 @@ S2    158.48  spotter   Clear
 S2    160.18  engineer  Off track, you're at 2x
 S2    161.28  spotter   Car left
 S2    163.78  spotter   Clear
-S2    164.68  engineer  Gap to P6 is 0.9 seconds, plus 35 iRating available
-S2    174.88  engineer  Gap to the P1 to P5 group is 7.5 seconds, plus 49 iRating available
+S2    167.68  engineer  Gap to P6 is 1.0 seconds, plus 35 iRating available
+S2    178.68  engineer  Gap to the P1 to P5 group is 7.3 seconds, plus 49 iRating available
 S2    207.88  engineer  Debris
 S2    231.38  engineer  Slowest ahead is P5, 0.3 quicker
 S2    248.78  engineer  P4 lapping you, 1 second back
@@ -94,7 +94,7 @@ S2   1268.50  engineer  Caught P3 by 0.6 seconds / Gap to P3 is 11.4 seconds
 S2   1311.70  engineer  White flag
 S2   1318.10  engineer  Last lap
 S2   1344.80  engineer  Slowest ahead is P3, 0.3 quicker
-S2   1352.60  engineer  Gap to the P2 to P4 group is 11.7 seconds, P4's last lap was a 49.2, plus 62 iRating available
+S2   1357.70  engineer  Gap to the P2 to P4 group is 11.3 seconds, P4's last lap was a 49.2, plus 62 iRating available
 S2   1361.50  engineer  Checkered flag
 S2   1367.50  engineer  Yellow. P6 caused it, lapped car
 S2   1369.20  engineer  Yellow cleared
