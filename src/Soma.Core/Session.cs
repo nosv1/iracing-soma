@@ -218,6 +218,33 @@ internal sealed class Session
         }
     }
 
+    /// <summary>A switch to another session or server must hold this long (ticks, 60 a second)
+    /// before it counts (12-09: four "session changed" live while his car loaded at Daytona, none
+    /// in the recording; ticks were missing there).</summary>
+    public const int SwitchHoldTicks = 60;
+
+    /// <summary>The session and server a frame switched to, and the tick it was first seen.</summary>
+    private (int Num, int Sub, int SinceTick)? _pendingSwitch;
+
+    /// <summary>True while a frame names another session or server that hasn't held for
+    /// <see cref="SwitchHoldTicks"/>: the frame is skipped. A glitch that flips back clears it.</summary>
+    public bool SwitchPending(Frame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        int num = frame.SessionNum, sub = frame.Info.Weekend.SubSessionId;
+        if (num == SessionNum && sub == SubSessionId)
+        {
+            _pendingSwitch = null;
+            return false;
+        }
+        if (_pendingSwitch is not { } pending || pending.Num != num || pending.Sub != sub || frame.SessionTick < pending.SinceTick)
+        {
+            _pendingSwitch = (num, sub, frame.SessionTick);
+            return true;
+        }
+        return frame.SessionTick - pending.SinceTick < SwitchHoldTicks;
+    }
+
     private void DetectSessionChange(Session newSession)
     {
         if (SessionNum != newSession.SessionNum || SubSessionId != newSession.SubSessionId)

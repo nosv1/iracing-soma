@@ -18,12 +18,12 @@ S0   2717.75  engineer  Debris
 S0   2723.35  engineer  Debris
 S0   2733.75  engineer  Debris
 S0   2739.15  spotter   Car right
-S0     92.08  engineer  session changed
 S0     92.08  engineer  Strength of field 2911. You're 19th of 24 by iRating
 S0     92.08  engineer  P15 or better gains iRating
+S0     93.08  engineer  session changed
 S0    120.03  engineer  1 minute left in practice
 S0    181.33  engineer  Checkered flag
-S1      0.15  engineer  session changed
+S1      1.17  engineer  session changed
 S1    148.58  engineer  Off track, you're at 1x
 S1    180.08  engineer  5 minutes left in qualifying
 S1    332.98  engineer  P12, 2.2 off P1
@@ -32,10 +32,10 @@ S1    379.98  engineer  Down to P13
 S1    443.98  engineer  Down to P14
 S1    472.02  engineer  Down to P15
 S1    476.02  engineer  Down to P16
-S2      0.15  engineer  Strength of field 2911. You're 19th of 24 by iRating
-S2      0.15  engineer  P15 or better gains iRating
-S2      0.15  engineer  session changed
-S2      0.15  engineer  Gridding has started
+S2      1.15  engineer  Strength of field 2911. You're 19th of 24 by iRating
+S2      1.15  engineer  P15 or better gains iRating
+S2      1.15  engineer  session changed
+S2      1.15  engineer  Gridding has started
 S2    120.17  engineer  Gridding has ended
 S2    129.07  engineer  Green
 S2    139.47  spotter   Car alongside

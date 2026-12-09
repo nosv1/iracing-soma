@@ -33,6 +33,44 @@ public class SessionTests
         Assert.Equal(1, changes);
     }
 
+    /// <summary>12-09 Daytona: four "session changed" live while his car loaded, none in the
+    /// recording. A frame naming another session that flips straight back is skipped, not a change.</summary>
+    [Fact]
+    public void OneFrameGlitchIsNoSessionChange()
+    {
+        Session? session = null;
+        int changes = 0;
+        foreach ((Frame frame, int i) in Recordings.Loader("rolling_start").Frames().Take(40).Select((f, i) => (f, i)))
+        {
+            Frame seen = i == 20 ? frame with { SessionNum = frame.SessionNum + 1 } : frame;
+            session = Handler.OnFrame(session, seen, null).Session;
+            changes += session.Events.OfType<SessionChanged>().Count();
+        }
+        Assert.Equal(0, changes);
+    }
+
+    /// <summary>A real switch (another server here) counts once it has held for a second.</summary>
+    [Fact]
+    public void SwitchCountsOnceHeld()
+    {
+        Session? session = null;
+        var changedAt = new List<int>();
+        int? firstTick = null;
+        foreach ((Frame frame, int i) in Recordings.Loader("rolling_start").Frames().Take(60).Select((f, i) => (f, i)))
+        {
+            Frame seen = i >= 20 ? frame with { Info = frame.Info with { Weekend = frame.Info.Weekend with { SubSessionId = 5 } } } : frame;
+            firstTick ??= i == 20 ? frame.SessionTick : null;
+            session = Handler.OnFrame(session, seen, null).Session;
+            if (session.Events.OfType<SessionChanged>().Any())
+            {
+                changedAt.Add(frame.SessionTick);
+            }
+        }
+        int at = Assert.Single(changedAt);
+        Assert.InRange(at - firstTick!.Value, Session.SwitchHoldTicks, Session.SwitchHoldTicks + 12);
+        Assert.Equal(5, session!.SubSessionId);
+    }
+
     [Fact]
     public void OneSessionNoSessionChange()
     {

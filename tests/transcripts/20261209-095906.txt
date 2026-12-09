@@ -1,13 +1,13 @@
-S0     60.02  engineer  session changed
 S0     60.02  engineer  Strength of field 2456. You're 17th of 22 by iRating
 S0     60.02  engineer  P13 or better gains iRating
+S0     61.02  engineer  session changed
 S0    120.12  engineer  1 minute left in practice
 S0    132.72  spotter   Car right
 S0    133.12  engineer  Off track, you're at 1x
 S0    136.72  spotter   Still there
 S0    137.92  spotter   Clear
 S0    181.32  engineer  Checkered flag
-S1      0.05  engineer  session changed
+S1      1.07  engineer  session changed
 S1     63.87  engineer  Off track, you're at 1x
 S1    140.87  engineer  Off track, you're at 2x
 S1    180.07  engineer  5 minutes left in qualifying
@@ -19,10 +19,10 @@ S1    391.97  engineer  Down to P15
 S1    410.27  engineer  Off track, you're at 4x
 S1    418.57  engineer  Radio call 1
 S1    451.97  engineer  Down to P16
-S2      0.12  engineer  Strength of field 2456. You're 17th of 22 by iRating
-S2      0.12  engineer  P13 or better gains iRating
-S2      0.12  engineer  session changed
-S2      0.12  engineer  Gridding has started
+S2      1.13  engineer  Strength of field 2456. You're 17th of 22 by iRating
+S2      1.13  engineer  P13 or better gains iRating
+S2      1.13  engineer  session changed
+S2      1.13  engineer  Gridding has started
 S2      5.23  engineer  Set to dry tyres, track is very lightly wet
 S2     59.03  engineer  1 minute until gridding closes
 S2     76.72  engineer  Track is very lightly wet and you're on dry tyres

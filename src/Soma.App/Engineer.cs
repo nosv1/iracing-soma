@@ -82,14 +82,16 @@ internal sealed class Engineer : IDisposable
 
     private void SayNow(string line, double speed, bool retry)
     {
+        long startMs = Environment.TickCount64;
         byte[] wav = _voice.Synthesize(line, speed);
+        long renderMs = Environment.TickCount64 - startMs; // 12-09: lap calls played 3.5 s after the line
         // Cut off by the spotter (Chris, 12-08): said once more, after the spotter; never a third time.
         Action? onCut = retry ? null : () => Retry(line, speed);
         for (int poll = 0; poll < MaxWaitPolls; poll++)
         {
             if (_audio.TryPlayEngineer(wav, onCut))
             {
-                Log.Info($"engineer: {line.ReplaceLineEndings(" / ")}");
+                Log.Info($"engineer: {line.ReplaceLineEndings(" / ")} (rendered in {renderMs} ms)");
                 return;
             }
             Thread.Sleep(PollMs);

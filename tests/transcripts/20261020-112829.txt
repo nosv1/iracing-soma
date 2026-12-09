@@ -5,7 +5,7 @@ S0    120.05  engineer  1 minute left in practice
 S0    129.25  engineer  Off track, you're at 2x
 S0    181.35  engineer  Checkered flag
 S0    193.15  engineer  Off track, you're at 3x
-S1      0.18  engineer  session changed
+S1      1.18  engineer  session changed
 S1     67.70  engineer  Off track, you're at 1x
 S1    180.10  engineer  5 minutes left in qualifying
 S1    188.20  engineer  Radio call 2
@@ -13,10 +13,10 @@ S1    210.40  engineer  P5, 2.5 off P1
 S1    217.40  engineer  Radio call 1
 S1    255.70  engineer  Loss of control, you're at 3x
 S1    263.30  engineer  Meatball
-S2      0.15  engineer  Strength of field 1921. You're 12th of 12 by iRating
-S2      0.15  engineer  P6 or better gains iRating
-S2      0.15  engineer  session changed
-S2      0.15  engineer  Gridding has started
+S2      1.17  engineer  Strength of field 1921. You're 12th of 12 by iRating
+S2      1.17  engineer  P6 or better gains iRating
+S2      1.17  engineer  session changed
+S2      1.17  engineer  Gridding has started
 S2    101.07  engineer  Gridding has ended
 S2    109.77  engineer  Green
 S2    118.57  spotter   Car alongside

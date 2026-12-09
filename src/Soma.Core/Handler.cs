@@ -13,6 +13,10 @@ internal static class Handler
             // Live, the loop can see the same tick twice: nothing new happened.
             return new FrameResult(oldSession, player, []);
         }
+        if (oldSession is not null && oldSession.SwitchPending(frame))
+        {
+            return new FrameResult(oldSession, player, []); // not yet held: may be a glitch
+        }
         Session session = HandleFrame(oldSession, player, frame);
         var facts = new List<EventFact>();
         facts.AddRange(HandleSessionEvents(session));

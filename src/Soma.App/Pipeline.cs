@@ -111,6 +111,10 @@ internal sealed class Pipeline(
         {
             FrameResult packet = Handler.OnFrame(_session, frame, player);
             _session = packet.Session;
+            if (_session.Events.OfType<SessionChanged>().Any())
+            {
+                Log.Info($"session changed to {_session.SessionNum} ({_session.SessionType}), sub-session {_session.SubSessionId}, tick {frame.SessionTick}");
+            }
             List<EventFact> facts = [.. packet.EventFacts, .. HistoryFacts(frame.Info)];
             SomaSettings rules = current ?? Defaults;
             if (_session.IsRace && _session.Events.OfType<SessionChanged>().Any())
