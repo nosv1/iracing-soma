@@ -1,0 +1,76 @@
+S0     37.67  engineer  Strength of field 2106. You're 12th of 21 by iRating
+S0     37.67  engineer  P11 or better gains iRating
+S0     95.52  engineer  Track is moderately wet and you're on dry tyres
+S0    120.03  engineer  1 minute left in practice
+S0    181.25  engineer  Checkered flag
+S1      0.20  engineer  session changed
+S1      6.20  engineer  Track is moderately wet and you're on dry tyres
+S1    163.82  engineer  1x, 1 total
+S1    180.02  engineer  5 minutes left in qualifying
+S1    302.82  engineer  2x, 3 total
+S1    420.02  engineer  1 minute left in qualifying
+S2      0.18  engineer  session changed
+S2      0.18  engineer  Gridding has started
+S2     59.08  engineer  1 minute until gridding closes
+S2    120.15  engineer  Gridding has ended
+S2    128.08  engineer  Green
+S2    141.17  spotter   Car alongside
+S2    142.47  spotter   Clear
+S2    143.17  spotter   Car right
+S2    143.57  spotter   Two right
+S2    144.87  spotter   Car right
+S2    148.87  spotter   Still there
+S2    149.27  spotter   Clear
+S2    156.27  engineer  Yellow
+S2    157.57  engineer  Yellow cleared
+S2    160.17  spotter   Car right
+S2    163.47  spotter   Clear
+S2    164.97  spotter   Car right
+S2    167.77  spotter   Clear
+S2    171.47  spotter   Car right
+S2    175.47  spotter   Still there
+S2    179.47  spotter   Still there
+S2    183.47  spotter   Still there
+S2    186.87  spotter   Clear
+S2    192.17  spotter   Car left
+S2    192.67  spotter   Clear
+S2    195.77  engineer  4x, 4 total
+S2    196.27  spotter   Car right
+S2    197.47  spotter   Clear
+S2    203.47  engineer  Meatball
+S2    267.88  engineer  Repairs 6 minutes 33, optional 2 minutes 13
+S2    364.88  engineer  5 minutes
+S2    424.58  engineer  4 minutes
+S2    484.48  engineer  3 minutes
+S2    544.38  engineer  2 minutes
+S2    604.28  engineer  1 minute
+S2    634.28  engineer  30 seconds
+S2    649.28  engineer  15 seconds
+S2    654.18  engineer  10 seconds
+S2    659.18  engineer  5 seconds
+S2    661.18  engineer  3
+S2    662.18  engineer  2
+S2    663.18  engineer  1
+S2    664.18  engineer  Required repairs done, optional 2 minutes 13 left
+S2    676.48  engineer  2 minutes
+S2    736.38  engineer  1 minute
+S2    766.28  engineer  30 seconds
+S2    781.28  engineer  15 seconds
+S2    786.28  engineer  10 seconds
+S2    791.28  engineer  5 seconds
+S2    793.28  engineer  3
+S2    794.28  engineer  2
+S2    795.28  engineer  1
+S2    796.28  engineer  Optional repairs done
+S2    836.18  engineer  Blue flag
+S2    843.68  engineer  Blue flag
+S2    858.88  spotter   Car left
+S2    860.68  spotter   Clear
+S2    861.08  engineer  Blue flag
+S2    890.68  engineer  2x, 6 total
+S2    907.68  engineer  1x, 7 total
+S2    918.38  engineer  1x, 8 total
+S2    920.18  engineer  Blue flag
+S2    951.38  engineer  Blue flag
+S2    951.98  engineer  2x, 10 total
+frame errors: 0
