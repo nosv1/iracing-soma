@@ -55,7 +55,9 @@ select{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1p
 button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
 button:hover{background:var(--panel)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.scroll{overflow-x:auto}
+.scroll{overflow-x:clip} /* clip, not auto: a scroll box would stop the grid header sticking */
+.pagehead{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:20px;margin-top:-20px}
+#grid thead th{position:sticky;top:var(--head,140px);z-index:4;background:var(--bg);box-shadow:0 1px 0 var(--line)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
 th:first-child,td:first-child{text-align:left}
@@ -80,6 +82,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 </head>
 <body>
 <main>
+  <header class="pagehead" id="pagehead">
   <div class="top">
     <h1>Soma settings</h1>
     <div class="chips"><span class="chip" id="st-ir">iRacing: <b>waiting</b></span><span class="chip" id="st-rec">Recording: <b>off</b></span></div>
@@ -88,8 +91,10 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   <nav class="tabs" role="tablist" aria-label="Settings pages">
     <button type="button" role="tab" data-page="sound">Voices &amp; sound</button>
     <button type="button" role="tab" data-page="spotter">Spotter timing</button>
+    <button type="button" role="tab" data-page="spots">Track spots</button>
     <button type="button" role="tab" data-page="facts">When it's said</button>
   </nav>
+  </header>
 
   <section data-page="sound" role="tabpanel">
     <p class="sub">Who speaks and how they sound. The spotter always cuts the engineer off.</p>
@@ -140,8 +145,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     </div>
   </section>
 
-  <section data-page="facts" role="tabpanel">
-    <p class="sub">Tick the moments each fact is said. Nothing ticked = never. Lap facts are worked out at the line and said when you pass the spot ticked for them.</p>
+  <section data-page="spots" role="tabpanel">
+    <p class="sub">Two places on each track where lap facts can be said (ticked per fact on When it's said).</p>
     <div class="trackpick"><label for="track"><b>Track</b></label><select id="track"></select><span class="note" id="spots-track" style="margin:0"></span></div>
     <svg class="map" id="map" role="img" aria-label="Track map with the two spots"></svg>
     <p class="note" style="margin-top:6px">Drag a numbered spot along the track, or use the sliders. Scroll or pinch to zoom, drag to move, double-click to reset.</p>
@@ -155,6 +160,10 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       <span class="val" id="spot2-v"></span>
       <input type="range" id="spot2" min="0" max="0.99" step="0.01">
     </div>
+  </section>
+
+  <section data-page="facts" role="tabpanel">
+    <p class="sub">Tick the moments each fact is said. Nothing ticked = never. Lap facts are worked out at the line and said when you pass the spot ticked for them (Track spots).</p>
     <div class="scroll"><table id="grid"></table></div>
     <p class="note">Grey rows and the Joining, Race start and When asked columns are not built yet.</p>
   </section>
@@ -445,6 +454,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   showPage(location.hash.slice(1) || recall("page"));
 
   bind(); bindMap();
+  // The grid header pins just under the page header, whatever height that is (banner, narrow window).
+  new ResizeObserver(() => document.documentElement.style.setProperty("--head", `${$("pagehead").offsetHeight}px`)).observe($("pagehead"));
   // The X closes Soma (Chris, 12-08): tell it. A reload sends this too; Soma waits 5 s for a page.
   addEventListener("pagehide", () => { if (location.port === "5317") navigator.sendBeacon("/api/closing", new Blob(["{}"], { type: "application/json" })); });
   load().then(() => { loadTracks(); setInterval(poll, 2000); });

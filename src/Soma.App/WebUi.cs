@@ -16,7 +16,7 @@ internal sealed class WebUi : IDisposable
     [
         new("caughtCall", "Caught call", "Caught P5 by 0.4 seconds, gap 1.3", true, [Moment.Spot1, Moment.Spot2]),
         new("slowestAhead", "Slowest car ahead", "Slowest ahead is P3, 0.2 quicker (laps you caught nobody)", true, [Moment.Spot1, Moment.Spot2]),
-        new("raceMilestone", "Race milestones", "Halfway, 25 percent to go, 5 laps to go, Last lap", true, [Moment.Spot1, Moment.Spot2]),
+        new("raceMilestone", "Race milestones", "15 minutes left, 25 laps to go, 5 laps to go, Last lap", true, [Moment.Spot1, Moment.Spot2]),
         new("gapAhead", "Gap to the car ahead", "Gap to P4 is 0.9 seconds (when it isn't the caught car)", true, [Moment.Spot1, Moment.Spot2]),
         new("flags", "Flags", "Green flag, Yellow flag, White flag...", true, [Moment.OnChange]),
         new("familiarDrivers", "Drivers you've raced", "You've raced 3 of these drivers before: Smith twice, ...", true, [Moment.Joining]),
