@@ -224,7 +224,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   }
 
   // The picked track's two spots (settings.trackSpots by iRacing TrackID; default line + halfway).
-  let tracks = [], picked = null, map = null, view = null;
+  let tracks = [], picked = null, map = null, view = null, fromSample = false;
   const trackId = () => picked;
   function spotsNow() {
     const id = trackId(), all = state.settings.trackSpots || {};
@@ -390,18 +390,23 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       if (!r.ok) throw new Error(String(r.status));
       state = await r.json(); live = true; banner(""); bootStarted = state.status.started;
     } catch (e) {
-      if (!state) { state = structuredClone(SAMPLE); banner("Preview: Soma isn't running here, so these are sample settings and changes aren't saved."); }
+      // Served by Soma (localhost:5317) but no answer: Soma is restarting; poll() reloads when back.
+      // Anywhere else (a file, the artifact) there's no Soma behind the page: sample settings.
+      const fromSoma = location.port === "5317";
+      if (!state) { state = structuredClone(SAMPLE); fromSample = true; }
+      banner(fromSoma ? "Soma is restarting or closed. Reconnecting..." : "Preview: Soma isn't running here, so these are sample settings and changes aren't saved.");
       live = false;
     }
     drawValues(); drawGrid(); drawStatus();
   }
 
   async function poll() {
-    if (!live && state && $("banner").textContent.startsWith("Preview")) return;
+    if (!live && location.port !== "5317") return; // preview: no Soma to poll
     try {
       const r = await fetch("/api/state", { cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
       const next = await r.json();
+      if (fromSample) { location.reload(); return; } // first real answer: load the real settings
       // A new Soma process (e.g. dotnet watch after a rebuild) may serve a newer page: load it.
       if (bootStarted && next.status.started !== bootStarted) { location.reload(); return; }
       if (!live) { state = next; live = true; banner(""); drawValues(); drawGrid(); }
