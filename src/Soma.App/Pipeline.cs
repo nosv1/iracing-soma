@@ -92,7 +92,7 @@ internal sealed class Pipeline(
             SomaSettings rules = current ?? Defaults;
             double? lapDist = _session.PlayerCar?.LapDist;
             TrackSpots spots = rules.SpotsFor(frame.Info.Weekend.TrackId);
-            foreach (EventFact fact in _scheduler.Due(facts, lapDist, rules.MomentsOf, spots))
+            foreach (EventFact fact in _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority))
             {
                 onFact(fact, frame.SessionTime);
             }

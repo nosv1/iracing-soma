@@ -17,6 +17,8 @@ internal sealed record SomaSettings
     /// <summary>Overall volume of both voices: 0 silent, 1 normal, 2 louder (soft-limited).</summary>
     public double Volume { get; init; } = 1;
     public Dictionary<FactKind, Moment[]> Facts { get; init; } = DefaultFacts();
+    /// <summary>Lap calls, most important first: one call per spot (Chris, 12-09).</summary>
+    public FactKind[] LapPriority { get; init; } = [.. CallScheduler.DefaultLapPriority];
     /// <summary>Each track's two spots, by iRacing TrackID (Chris, 12-08). A track not listed
     /// uses the defaults: spot 1 at the line, spot 2 halfway.</summary>
     public Dictionary<int, TrackSpots> TrackSpots { get; init; } = [];
@@ -52,6 +54,14 @@ internal sealed record SomaSettings
         return merged;
     }
 
+    /// <summary>Rule 5: only lap kinds, each once, in the saved order; any missing go last in the
+    /// default order (a lap call added after the file was saved).</summary>
+    private static FactKind[] CheckedPriority(FactKind[]? saved)
+    {
+        IEnumerable<FactKind> kept = (saved ?? []).Take(64).Where(CallScheduler.IsLapKind).Distinct();
+        return [.. kept.Concat(CallScheduler.DefaultLapPriority).Distinct()];
+    }
+
     public IReadOnlyCollection<Moment> MomentsOf(FactKind kind) =>
         Facts.TryGetValue(kind, out Moment[]? moments) ? moments : [];
 
@@ -68,6 +78,7 @@ internal sealed record SomaSettings
         Squelch = Math.Clamp(double.IsFinite(Squelch) ? Squelch : 0.5, 0, 1),
         Volume = Math.Clamp(double.IsFinite(Volume) ? Volume : 1, 0, 2),
         Facts = Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts),
+        LapPriority = CheckedPriority(LapPriority),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []
             : TrackSpots.ToDictionary(pair => pair.Key, pair => pair.Value.Checked()),

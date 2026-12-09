@@ -32,8 +32,46 @@ public class CallSchedulerTests
     public void SpotAtTheLineSaysLapFactsOnTheCrossingFrame()
     {
         // Facts are worked out on the crossing frame (0.98 -> 0.01): said there, as before.
-        var said = Run([0.96, 0.98, 0.01, 0.03], factsAt: 2, [Caught, Gap], Ticked(Moment.Spot1), new TrackSpots());
-        Assert.Equal([(2, (EventFact)Caught), (2, Gap)], said);
+        var said = Run([0.96, 0.98, 0.01, 0.03], factsAt: 2, [Caught], Ticked(Moment.Spot1), new TrackSpots());
+        Assert.Equal([(2, (EventFact)Caught)], said);
+    }
+
+    private static readonly MilestoneFact FiveToGo = new(new LapsRemainingMilestone(5), DurationType.Laps, null, 5);
+
+    /// <summary>Chris, 12-09: one call per spot. The milestone outranks the caught call, which is
+    /// bumped to spot 2; the gap (third) is dropped for the lap.</summary>
+    [Fact]
+    public void HigherPriorityTakesSpot1AndBumpsTheNextToSpot2()
+    {
+        var said = Run([0.98, 0.01, 0.3, 0.6, 0.8], factsAt: 1, [Caught, Gap, FiveToGo], Ticked(Moment.Spot1), new TrackSpots(0.0, 0.5));
+        Assert.Equal([(1, (EventFact)FiveToGo), (3, Caught)], said);
+    }
+
+    /// <summary>The order is his: gap ahead first puts it in spot 1.</summary>
+    [Fact]
+    public void PriorityOrderIsTheSetting()
+    {
+        var scheduler = new CallScheduler();
+        FactKind[] gapFirst = [FactKind.GapAhead, FactKind.RaceMilestone, FactKind.CaughtCall, FactKind.SlowestAhead];
+        Assert.Empty(scheduler.Due([], 0.98, Ticked(Moment.Spot1), new TrackSpots(), gapFirst));
+        Assert.Equal([Gap], scheduler.Due([Caught, Gap], 0.01, Ticked(Moment.Spot1), new TrackSpots(), gapFirst));
+    }
+
+    /// <summary>A fact ticked for spot 2 only still competes there by priority.</summary>
+    [Fact]
+    public void Spot2OnlyFactLosesToABumpedHigherOne()
+    {
+        Func<FactKind, IReadOnlyCollection<Moment>> moments = kind => kind == FactKind.GapAhead ? [Moment.Spot2] : [Moment.Spot1];
+        var said = Run([0.98, 0.01, 0.6], factsAt: 1, [FiveToGo, Caught, Gap], moments, new TrackSpots(0.0, 0.5));
+        Assert.Equal([(1, (EventFact)FiveToGo), (2, Caught)], said);
+    }
+
+    [Fact]
+    public void Spot2OnlyFactIsSaidWhenSpot2IsFree()
+    {
+        Func<FactKind, IReadOnlyCollection<Moment>> moments = kind => kind == FactKind.GapAhead ? [Moment.Spot2] : [Moment.Spot1];
+        var said = Run([0.98, 0.01, 0.6], factsAt: 1, [Caught, Gap], moments, new TrackSpots(0.0, 0.5));
+        Assert.Equal([(1, (EventFact)Caught), (2, Gap)], said);
     }
 
     [Fact]
@@ -44,10 +82,11 @@ public class CallSchedulerTests
     }
 
     [Fact]
-    public void BothSpotsTickedSaysItTwice()
+    public void BothSpotsTickedSaysItOnce()
     {
+        // Chris, 12-09: one call per spot, a fact once a lap; both ticked = either spot.
         var said = Run([0.98, 0.01, 0.3, 0.6, 0.8], factsAt: 1, [Caught], Ticked(Moment.Spot1, Moment.Spot2), new TrackSpots(0.0, 0.5));
-        Assert.Equal([(1, (EventFact)Caught), (3, Caught)], said);
+        Assert.Equal([(1, (EventFact)Caught)], said);
     }
 
     [Fact]

@@ -40,14 +40,23 @@ internal sealed record TrackSpots(double Spot1 = 0.0, double Spot2 = 0.5)
 
 /// <summary>
 /// Holds facts until their moment. Change facts (flags, session) go out at once if OnChange is
-/// ticked. Lap facts (worked out at the player's line crossing) wait for the spot(s) ticked for
-/// them and go out when the player passes it; a new lap's facts replace any still waiting.
-/// Spot 1 at the line (the default) says them on the crossing frame, as before the scheduler.
+/// ticked. Lap facts (worked out at the player's line crossing) wait for their spot and go out when
+/// the player passes it; a new lap's facts replace any still waiting. Spot 1 at the line (the
+/// default) says them on the crossing frame, as before the scheduler.
+/// One call per spot, by priority (Chris, 12-09): spot 1 takes the highest fact ticked for it;
+/// spot 2 the highest left, a fact bumped from spot 1 or one ticked for spot 2; the rest are
+/// dropped for the lap. A fact is said once a lap.
 /// </summary>
 internal sealed class CallScheduler
 {
-    /// <summary>Rule 3: facts waiting per spot (one lap's facts are a handful).</summary>
-    public const int MaxPendingPerSpot = 16;
+    /// <summary>Rule 3: facts waiting per spot. One call per spot (Chris, 12-09).</summary>
+    public const int MaxPendingPerSpot = 1;
+
+    /// <summary>Lap facts, most important first (Chris, 12-09: a milestone beats the caught call).</summary>
+    public static readonly IReadOnlyList<FactKind> DefaultLapPriority =
+        [FactKind.RaceMilestone, FactKind.CaughtCall, FactKind.GapAhead, FactKind.SlowestAhead];
+
+    public static bool IsLapKind(FactKind kind) => DefaultLapPriority.Contains(kind);
 
     private readonly List<EventFact> _spot1 = [];
     private readonly List<EventFact> _spot2 = [];
@@ -78,7 +87,8 @@ internal sealed class CallScheduler
     /// <paramref name="playerLapDist"/> null = no player car (garage, replay gap): spots wait.</summary>
     public List<EventFact> Due(
         IReadOnlyList<EventFact> newFacts, double? playerLapDist,
-        Func<FactKind, IReadOnlyCollection<Moment>> momentsOf, TrackSpots spots)
+        Func<FactKind, IReadOnlyCollection<Moment>> momentsOf, TrackSpots spots,
+        IReadOnlyList<FactKind>? lapPriority = null)
     {
         ArgumentNullException.ThrowIfNull(newFacts);
         ArgumentNullException.ThrowIfNull(momentsOf);
@@ -96,20 +106,14 @@ internal sealed class CallScheduler
             _spot1.Clear(); // not said by the next crossing (a tow, a reset): stale
             _spot2.Clear();
         }
-        foreach (EventFact fact in newFacts)
+        foreach (EventFact fact in newFacts.Where(fact => !IsLapFact(fact)))
         {
-            IReadOnlyCollection<Moment> moments = momentsOf(KindOf(fact));
-            if (!IsLapFact(fact))
+            if (momentsOf(KindOf(fact)).Contains(IsJoinFact(fact) ? Moment.Joining : Moment.OnChange))
             {
-                if (moments.Contains(IsJoinFact(fact) ? Moment.Joining : Moment.OnChange))
-                {
-                    due.Add(fact);
-                }
-                continue;
+                due.Add(fact);
             }
-            AddPending(_spot1, fact, moments.Contains(Moment.Spot1));
-            AddPending(_spot2, fact, moments.Contains(Moment.Spot2));
         }
+        AssignSpots(newFacts.Where(IsLapFact).ToList(), momentsOf, lapPriority ?? DefaultLapPriority);
         ReleaseSinceLine(_spot1, spots.Spot1, lapDist, due);
         ReleaseSinceLine(_spot2, spots.Spot2, lapDist, due);
         if (lapDist is not null)
@@ -130,11 +134,40 @@ internal sealed class CallScheduler
         }
     }
 
-    private static void AddPending(List<EventFact> pending, EventFact fact, bool ticked)
+    /// <summary>One lap's facts into the two spots, one each, by priority (see the class).</summary>
+    private void AssignSpots(
+        List<EventFact> lapFacts, Func<FactKind, IReadOnlyCollection<Moment>> momentsOf, IReadOnlyList<FactKind> priority)
     {
-        if (ticked && pending.Count < MaxPendingPerSpot)
+        if (lapFacts.Count == 0)
         {
-            pending.Add(fact);
+            return;
+        }
+        int Rank(EventFact fact)
+        {
+            FactKind kind = KindOf(fact);
+            for (int i = 0; i < priority.Count; i++)
+            {
+                if (priority[i] == kind)
+                {
+                    return i;
+                }
+            }
+            return int.MaxValue; // a kind missing from the list goes last
+        }
+        List<(EventFact Fact, IReadOnlyCollection<Moment> Moments)> sayable = lapFacts
+            .Select(fact => (fact, momentsOf(KindOf(fact))))
+            .Where(f => f.Item2.Contains(Moment.Spot1) || f.Item2.Contains(Moment.Spot2))
+            .OrderBy(f => Rank(f.fact)) // stable: same kind keeps the handler's order
+            .ToList();
+        int first = sayable.FindIndex(f => f.Moments.Contains(Moment.Spot1));
+        if (first >= 0)
+        {
+            _spot1.Add(sayable[first].Fact);
+            sayable.RemoveAt(first);
+        }
+        if (sayable.Count > 0)
+        {
+            _spot2.Add(sayable[0].Fact);
         }
     }
 

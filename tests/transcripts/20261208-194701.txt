@@ -17,7 +17,7 @@ S2    181.83  spotter   Car right
 S2    184.63  spotter   Clear
 S2    303.13  engineer  Debris
 S2    318.03  engineer  Caught P6 by 0.1 seconds / Gap to P6 is 1.9 seconds
-S2    318.03  engineer  Gap to P7 is 0.8 seconds
+S2    361.13  engineer  Gap to P7 is 0.8 seconds
 S2    373.93  spotter   Car left
 S2    377.93  spotter   Still there
 S2    381.93  spotter   Still there
@@ -27,7 +27,7 @@ S2    408.53  engineer  Caught P7 by 0.7 seconds / Gap to P7 is 0.0 seconds
 S2    411.13  spotter   Still there
 S2    415.33  spotter   Clear
 S2    498.63  engineer  10 laps to go
-S2    498.63  engineer  Slowest ahead is P3, 0.3 quicker
+S2    541.73  engineer  Slowest ahead is P3, 0.3 quicker
 S2    548.13  spotter   Car right
 S2    548.93  spotter   Clear
 S2    557.43  spotter   Car right
@@ -35,28 +35,28 @@ S2    561.43  spotter   Still there
 S2    562.43  spotter   Clear
 S2    589.03  engineer  Slowest ahead is P6, 0.5 quicker
 S2    678.23  engineer  Caught P6 by 1.0 seconds / Gap to P6 is 2.3 seconds
-S2    678.23  engineer  Gap to P7 is 1.6 seconds
+S2    721.53  engineer  Gap to P7 is 1.6 seconds
 S2    768.13  engineer  9 minutes left
-S2    768.13  engineer  Caught P7 by 0.2 seconds / Gap to P7 is 2.0 seconds
+S2    811.13  engineer  Caught P7 by 0.2 seconds / Gap to P7 is 2.0 seconds
 S2    832.73  engineer  Yellow
 S2    834.73  engineer  Yellow
 S2    850.33  engineer  Debris
 S2    857.63  engineer  Caught P4 by 3.6 seconds / Gap to P4 is 2.2 seconds
-S2    857.63  engineer  Gap to P5 is 0.7 seconds
 S2    883.73  engineer  Debris
+S2    900.53  engineer  Gap to P5 is 0.7 seconds
 S2    946.83  spotter   Car right
 S2    947.63  spotter   Clear
 S2    958.33  engineer  5 laps to go
-S2    958.33  engineer  Slowest ahead is P4, 10.6 quicker
+S2   1002.53  engineer  Slowest ahead is P4, 10.6 quicker
 S2   1035.33  engineer  Debris
 S2   1049.83  engineer  5 minutes left
-S2   1049.83  engineer  Slowest ahead is P4, 1.6 quicker
+S2   1093.03  engineer  Slowest ahead is P4, 1.6 quicker
 S2   1125.83  engineer  Debris
 S2   1140.43  engineer  3 laps to go
-S2   1140.43  engineer  Slowest ahead is P4, 0.5 quicker
+S2   1183.63  engineer  Slowest ahead is P4, 0.5 quicker
 S2   1230.83  engineer  Slowest ahead is P4, 0.6 quicker
 S2   1311.43  engineer  White flag
 S2   1321.03  engineer  Last lap
-S2   1321.03  engineer  Slowest ahead is P3, 0.2 quicker
+S2   1364.33  engineer  Slowest ahead is P3, 0.2 quicker
 S2   1402.43  engineer  Checkered flag
 frame errors: 0
