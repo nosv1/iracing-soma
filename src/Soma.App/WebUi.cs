@@ -29,6 +29,15 @@ internal sealed class WebUi : IDisposable
     private readonly Action<string> _preview;
     private readonly Action _requestStop;
     private readonly TrackMaps _maps;
+    /// <summary>Environment.TickCount64 of the last page poll (/api/state); 0 = none yet.</summary>
+    private long _lastPageMs;
+
+    /// <summary>A closed window gets this long for a page to come back (a reload) before Soma stops.</summary>
+    public const int CloseGraceMs = 5000;
+
+    /// <summary>Milliseconds since a page last asked for the state; null if none has.</summary>
+    public long? MsSinceLastPage =>
+        Volatile.Read(ref _lastPageMs) is var last and > 0 ? Environment.TickCount64 - last : null;
     private readonly string _pagePath;
     private readonly Task _loop;
     private readonly CancellationTokenSource _stop = new();
@@ -118,7 +127,22 @@ internal sealed class WebUi : IDisposable
                     JsonSerializer.Serialize(_maps.Get(trackId), SettingsStore.Json));
                 break;
             case "/api/state" when !post:
+                Volatile.Write(ref _lastPageMs, Environment.TickCount64);
                 Respond(context, 200, "application/json", State());
+                break;
+            // The window is closing (Chris, 12-08: the X closes Soma). A reload sends this too, so
+            // stop only if no page asks for the state within the grace period.
+            case "/api/closing" when post && IsJson(context.Request):
+                Respond(context, 200, "application/json", "{}");
+                long closedAt = Environment.TickCount64;
+                _ = Task.Delay(CloseGraceMs).ContinueWith(_ =>
+                {
+                    if (Volatile.Read(ref _lastPageMs) < closedAt)
+                    {
+                        Log.Info("settings window closed");
+                        _requestStop();
+                    }
+                }, TaskScheduler.Default);
                 break;
             case "/api/settings" when post:
                 SomaSettings next = JsonSerializer.Deserialize<SomaSettings>(ReadBody(context), SettingsStore.Json)

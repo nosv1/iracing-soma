@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <!-- Release (the Stream Deck build): no console window; the settings window is Soma and its
+         X closes it (Chris, 12-08). Debug (dotnet watch) keeps the console for build output. -->
+    <OutputType Condition="'$(Configuration)' == 'Release'">WinExe</OutputType>
     <ApplicationIcon>../../assets/soma.ico</ApplicationIcon>
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>Soma.App</RootNamespace>

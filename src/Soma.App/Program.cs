@@ -106,11 +106,27 @@ internal static class Program
         using (live)
         {
             live.Start();
-            Log.Info("waiting for iRacing. Ctrl+C, closing this window or the settings page's stop ends it.");
-            stop.Token.WaitHandle.WaitOne();
+            Log.Info("waiting for iRacing. Closing the Soma window ends it.");
+            WaitUntilStopped(stop, live, ui);
             Log.Info("stopping");
         }
         return 0;
+    }
+
+    /// <summary>Backstop for a window that vanished without saying so (Edge crashed): no page
+    /// for <see cref="NoPageStopMs"/> while not connected to iRacing stops Soma. Never mid-session.</summary>
+    private const long NoPageStopMs = 10 * 60 * 1000;
+
+    private static void WaitUntilStopped(CancellationTokenSource stop, LiveSource live, WebUi ui)
+    {
+        while (!stop.Token.WaitHandle.WaitOne(TimeSpan.FromSeconds(30)))
+        {
+            if (!live.IsConnected && ui.MsSinceLastPage is > NoPageStopMs)
+            {
+                Log.Info($"no Soma window for {NoPageStopMs / 60_000} min and no iRacing: stopping");
+                stop.Cancel();
+            }
+        }
     }
 
     /// <summary>What the settings page shows at the top, and the track it sets spots for.</summary>
@@ -191,20 +207,19 @@ internal static class Program
         }
         catch (System.Net.HttpListenerException e)
         {
-            // Two Somas would both talk: stop this one, window kept up so the reason gets read.
-            Log.Error($"{WebUi.Url} is taken: is another Soma running (a dev window?). This one stops", e);
-            Console.WriteLine("Press Enter to close.");
-            _ = Console.ReadLine();
+            // Two Somas would both talk: this one stops. If it's Soma there, show its window.
+            Log.Error($"{WebUi.Url} is taken: Soma is already running, opening its window. This one stops", e);
+            OpenSettingsPage(force: true);
             return null;
         }
     }
 
     /// <summary>Opens the settings page in the default browser. Under dotnet watch only on the
     /// first start, so a rebuild doesn't open another tab (the open page reconnects itself).</summary>
-    private static void OpenSettingsPage()
+    private static void OpenSettingsPage(bool force = false)
     {
         string? iteration = Environment.GetEnvironmentVariable("DOTNET_WATCH_ITERATION");
-        if (iteration is not null && iteration != "1")
+        if (!force && iteration is not null && iteration != "1")
         {
             return;
         }

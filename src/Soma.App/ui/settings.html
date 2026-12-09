@@ -426,6 +426,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   showPage(location.hash.slice(1));
 
   bind(); bindMap();
+  // The X closes Soma (Chris, 12-08): tell it. A reload sends this too; Soma waits 5 s for a page.
+  addEventListener("pagehide", () => { if (location.port === "5317") navigator.sendBeacon("/api/closing", new Blob(["{}"], { type: "application/json" })); });
   load().then(() => { loadTracks(); setInterval(poll, 2000); });
 }
 </script>
