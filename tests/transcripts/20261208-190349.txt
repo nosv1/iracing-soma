@@ -5,6 +5,10 @@ S1      0.07  engineer  session changed
 S1    180.02  engineer  5 minutes left in qualifying
 S1    364.42  engineer  1x, 1 total
 S1    420.02  engineer  1 minute left in qualifying
+S1    439.62  engineer  P20, 2.4 off P1, 0.5 off P15 for iRating
+S1    441.12  engineer  Down to P21
+S1    446.12  engineer  Down to P22
+S1    448.12  engineer  Down to P23
 S2      0.15  engineer  session changed
 S2      0.15  engineer  Gridding has started
 S2    105.18  engineer  Gridding has ended

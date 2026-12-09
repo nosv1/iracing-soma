@@ -61,6 +61,7 @@ internal static class IrsdkVars
     public const string IncidentWarningSubsequentLimit = "IncidentWarningSubsequentLimit";
     public const string ResultsPositions = "ResultsPositions";
     public const string Position = "Position";
+    public const string FastestTime = "FastestTime";
 
     /// <summary>Width of every CarIdx array (slots 64-71 unused; 64 is the pace car).</summary>
     public const int CarSlots = 72;

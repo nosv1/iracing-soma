@@ -83,4 +83,5 @@ internal sealed record DriverEntry(
 }
 
 /// <summary>A session's results so far (YAML ResultsPositions): position per car.</summary>
-internal sealed record ResultEntry(int CarIdx, int Position);
+/// <summary><paramref name="FastestTimeS"/>: the car's best lap; -1 when it has none (12-09).</summary>
+internal sealed record ResultEntry(int CarIdx, int Position, double FastestTimeS = -1);

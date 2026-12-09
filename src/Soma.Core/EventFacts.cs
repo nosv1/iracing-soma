@@ -163,6 +163,29 @@ internal sealed record PassFact(int Position, int GroupFront, double GapS, doubl
     }
 }
 
+/// <summary>Qualifying wrap-up (Chris, 12-09): "P6, 3.5 off P1, 1.2 off P4 for iRating"; P1 says the
+/// gap to P2; later drops: "Down to P7". Placeholder wording.</summary>
+internal sealed record QualifyingFact(int Position, double? GapS, int? LinePosition, double? ToLineS, bool Dropped) : EventFact
+{
+    public override string ToSpeech()
+    {
+        if (Dropped)
+        {
+            return $"Down to P{Position}";
+        }
+        string said = $"P{Position}";
+        if (GapS is { } gap)
+        {
+            said += Position == 1 ? $", {OneDecimal(gap)} clear of P2" : $", {OneDecimal(gap)} off P1";
+        }
+        if (LinePosition is { } line && ToLineS is { } toLine && line > 1)
+        {
+            said += $", {OneDecimal(toLine)} off P{line} for iRating";
+        }
+        return said;
+    }
+}
+
 /// <summary>A car lapping him, counted in (Chris, 12-09). Placeholder wording.</summary>
 internal sealed record BlueFact(int Position, int SecondsBack, bool First) : EventFact
 {

@@ -7,6 +7,9 @@ S1    118.10  engineer  2x, 2 total
 S1    180.02  engineer  5 minutes left in qualifying
 S1    260.32  engineer  Meatball
 S1    264.03  engineer  1x, 3 total
+S1    271.43  engineer  P6, 1.9 off P1
+S1    272.53  engineer  Down to P7
+S1    391.52  engineer  Down to P8
 S1    420.02  engineer  1 minute left in qualifying
 S2      0.17  engineer  session changed
 S2      0.17  engineer  Gridding has started

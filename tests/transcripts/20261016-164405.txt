@@ -4,6 +4,9 @@ S0    120.08  engineer  1 minute left in practice
 S0    181.50  engineer  Checkered flag
 S1      0.13  engineer  session changed
 S1    180.05  engineer  5 minutes left in qualifying
+S1    267.65  engineer  P7, 1.4 off P1
+S1    268.55  engineer  Down to P8
+S1    278.55  engineer  Down to P9
 S1    373.05  engineer  1x, 1 total
 S1    376.15  engineer  1x, 2 total
 S1    383.85  engineer  Meatball

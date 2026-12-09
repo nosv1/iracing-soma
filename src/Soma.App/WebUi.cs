@@ -19,6 +19,7 @@ internal sealed class WebUi : IDisposable
         new("raceMilestone", "Race milestones", "15 minutes left, 25 laps to go, 5 laps to go, Last lap", true, [Moment.Spot1, Moment.Spot2]),
         new("gapAhead", "Gap to the car ahead", "Gap to P4 is 0.9 seconds (when it isn't the caught car)", true, [Moment.Spot1, Moment.Spot2]),
         new("flags", "Flags", "Green, Yellow, White flag, Debris, Meatball...", true, [Moment.OnChange]),
+        new("qualifyingResult", "Qualifying result", "P6, 3.5 off P1, 1.2 off P4 for iRating; then Down to P7 as results come in", true, [Moment.OnChange]),
         new("lappedComing", "Car lapping you", "P1 lapping you, 5 seconds back ... 3 seconds ... 1 second", true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", "Repairs 6 minutes 33, optional 2 minutes 12 ... 1 minute, 30 seconds ... Required repairs done", true, [Moment.OnChange]),
         new("tyres", "Tyres vs track", "Track is moderately wet and you're on dry tyres (on change, getting in, each lap)", true, [Moment.OnChange]),

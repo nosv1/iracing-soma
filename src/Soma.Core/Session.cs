@@ -28,6 +28,8 @@ internal sealed class Session
     public IncidentLimits IncidentLimits { get; set; } = IncidentLimits.None;
     /// <summary>Metres; 0 when the YAML lacks it (hand-made fixtures).</summary>
     public double TrackLengthM { get; set; }
+    /// <summary>The session YAML in effect (12-09: qualifying results and the field's ratings).</summary>
+    public SessionInfo? Info { get; set; }
     public int TrackWetness { get; set; }
     public int PlayerTireCompound { get; set; } = -1;
     /// <summary>Compound indexes that are wets for his car (YAML DriverTires).</summary>
@@ -131,6 +133,7 @@ internal sealed class Session
             PlayerIncidents = frame.PlayerIncidents,
             IncidentLimits = frame.Info.Weekend.Incidents ?? IncidentLimits.None,
             TrackLengthM = frame.Info.Weekend.TrackLengthM,
+            Info = frame.Info,
             TrackWetness = frame.TrackWetness,
             PlayerTireCompound = frame.PlayerTireCompound,
             WetCompounds = frame.Info.WetCompounds ?? [],
@@ -189,6 +192,7 @@ internal sealed class Session
         PlayerIncidents = newSession.PlayerIncidents;
         IncidentLimits = newSession.IncidentLimits;
         TrackLengthM = newSession.TrackLengthM;
+        Info = newSession.Info;
         TrackWetness = newSession.TrackWetness;
         PlayerTireCompound = newSession.PlayerTireCompound;
         WetCompounds = newSession.WetCompounds;

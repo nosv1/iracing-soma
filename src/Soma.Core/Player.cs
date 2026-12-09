@@ -39,6 +39,9 @@ internal sealed class Player
     public TyreWatch Tyres { get; } = new();
     public PitStopWatch PitStop { get; } = new();
     public BlueFlagWatch BlueFlags { get; } = new();
+    public QualifyingWatch Qualifying { get; } = new();
+    /// <summary>A qualifying wrap-up or drop to say this frame; null most frames.</summary>
+    public QualifyingFact? NewQualifying { get; private set; }
     /// <summary>A lapping car's countdown call this frame; null most frames.</summary>
     public BlueFact? NewBlue { get; private set; }
     /// <summary>A repair call to say this frame; null most frames.</summary>
@@ -82,6 +85,7 @@ internal sealed class Player
         NewTyres = Tyres.Update(session);
         NewPit = PitStop.Update(session);
         NewBlue = BlueFlags.Update(session);
+        NewQualifying = Qualifying.Update(session);
         MarkLapClean(session);
     }
 

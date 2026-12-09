@@ -91,3 +91,10 @@ His ask: a blue flag warning with the gap counting down. The nearest car behind 
 half a lap) that's at least half a lap ahead in the race: "P1 lapping you, 5 seconds back", "3
 seconds", "1 second" (the gap at the lapping car's pace). Each mark once per approach; a car counted
 in stays quiet for 60 s (after his long repair, P14 and he swapped places three times).
+
+## Qualifying result (12-09)
+
+After his checkered in qualifying, once his result reaches the YAML (`ResultsPositions`, ~13 s
+later in a lone qualifying): "P6, 3.5 off P1" ("P1, 0.7 clear of P2" when on pole), plus "0.5 off
+P15 for iRating" when the iRating line (break-even position) is ahead of him. Then, until the session
+ends, each drop as later runners post times: "Down to P7". Fixture `quali_wrap`.

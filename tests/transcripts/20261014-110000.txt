@@ -3,7 +3,12 @@ S0    139.02  engineer  P7 or better gains iRating
 S0    181.30  engineer  Checkered flag
 S1      0.15  engineer  session changed
 S1    180.07  engineer  5 minutes left in qualifying
+S1    193.87  engineer  P4, 2.7 off P1
+S1    218.17  engineer  Down to P5
+S1    238.17  engineer  Down to P6
 S1    278.57  engineer  1x, 1 total
+S1    291.17  engineer  Down to P7
+S1    305.17  engineer  Down to P8
 S1    348.67  engineer  1x, 2 total
 S2      0.12  engineer  session changed
 S2      0.12  engineer  Gridding has started

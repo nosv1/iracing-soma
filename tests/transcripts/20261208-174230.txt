@@ -9,6 +9,9 @@ S0    157.35  engineer  1x, 2 total
 S0    181.25  engineer  Checkered flag
 S1      0.08  engineer  session changed
 S1    180.02  engineer  5 minutes left in qualifying
+S1    185.82  engineer  P6, 0.8 off P1
+S1    217.82  engineer  Down to P7
+S1    227.82  engineer  Down to P8
 S2      0.07  engineer  session changed
 S2      0.07  engineer  Gridding has started
 S2     59.08  engineer  1 minute until gridding closes

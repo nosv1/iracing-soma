@@ -8,6 +8,7 @@ S0    193.15  engineer  1x, 3 total
 S1      0.18  engineer  session changed
 S1     67.70  engineer  1x, 1 total
 S1    180.10  engineer  5 minutes left in qualifying
+S1    210.40  engineer  P5, 2.5 off P1
 S1    255.70  engineer  2x, 3 total
 S1    263.30  engineer  Meatball
 S2      0.15  engineer  session changed

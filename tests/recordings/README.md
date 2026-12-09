@@ -15,6 +15,7 @@ Fixtures in the recorder's format (`frames.txt` + `yaml_history/`), read with `L
 | `wet_on_slicks` | 12-09 practice, 85–110 s: track moderately wet, declared wet; he gets in on dry tyres at 96 s | `trim_recording.py` |
 | `pit_stop_in` | 12-09 race, 265–272 s: his meatball stop, in the stall at 267.9 s with 393 s required and 132 s optional repair | `trim_recording.py` |
 | `pit_repairs_done` | 12-09 race, 660–668 s: required repairs reach 0 at 664.2 s, still in the stall | `trim_recording.py` |
+| `quali_wrap` | 12-09 lone qualifying, 415–485 s: his checkered at 419.4 s, his result P6 in the YAML ~13 s later, then dropped to P7 | `trim_recording.py` |
 
 ## Cutting a fixture from a real recording
 

@@ -83,7 +83,10 @@ internal static class SessionInfoYaml
             if (item is YamlMappingNode result
                 && OptionalInt(result, IrsdkVars.CarIdx) is { } carIdx && OptionalInt(result, IrsdkVars.Position) is { } position)
             {
-                results.Add(new ResultEntry(carIdx, position));
+                double fastest = OptionalText(result, IrsdkVars.FastestTime) is { } text
+                    && double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double s)
+                    && s > 0 ? s : -1;
+                results.Add(new ResultEntry(carIdx, position, fastest));
             }
         }
         return results;
