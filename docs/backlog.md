@@ -160,3 +160,10 @@ Chris's ideas, captured raw. Not prioritized, not specced; expand when picked up
   for ~12 s after green in all three 12-08 starts while a car was 0-2 m alongside (race 1:
   +3.9 to +10.9 s). Soma can see a car alongside from lap distance (no side): a "car alongside"
   call until CarLeftRight comes on? His design call.
+- **Next car ahead, after a pass** (12-08, his): once an overtake has held for a few seconds (his
+  number; a pass that's undone doesn't count), a call about the new car ahead: name, iRating
+  (vs his), gap, and whether he's faster (their last few laps vs his). Claude's additions, his to
+  keep or cut: same lap or a lap down/up (don't chase a lapped car); have they pitted / when
+  (needs pit-stop tracking: CarIdxOnPitRoad, now recorded); their incidents if visible; raced
+  them before (race history, 12-08). Endurance context: no long races recorded yet (all 12-20
+  minute timed races), so pit strategy facts need one recorded first.
