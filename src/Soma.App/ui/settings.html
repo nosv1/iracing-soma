@@ -72,6 +72,11 @@ tr.later td{color:var(--soft)}
 .rank button:disabled{opacity:.3;cursor:default}
 tr.group td{text-align:left;font:700 15px "Barlow Condensed",sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;padding-top:18px}
 tr.slot td{border-bottom:0;padding-bottom:0}
+button.edit{min-height:32px;padding:0 8px 0 0;border:0;background:none;font:700 16px Barlow,sans-serif;color:var(--ink);text-decoration:underline dotted;text-underline-offset:3px}
+button.edit span{color:var(--red);text-decoration:none;display:inline-block}
+tr.detail td{text-align:left;background:var(--panel);padding:4px 12px}
+tr.detail .row{grid-template-columns:minmax(0,1fr) 9em}
+input[type=number]{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:9em}
 tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .calls{list-style:none;margin:0;padding:0}
 .calls li{display:grid;grid-template-columns:5.5em 6em 1fr;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
@@ -90,7 +95,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 .map .spot{cursor:pointer}
 .map text{font:700 15px "Barlow Condensed",sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
-@media(max-width:600px){th,td{padding:8px 3px}thead th{font-size:12px}td:first-child small{display:none}tr.slot td:first-child small{display:block}}
+@media(max-width:600px){th,td{padding:8px 3px}thead th{font-size:12px}td:first-child small{display:none}tr.slot td:first-child small{display:block}tr.detail td small{display:block}}
 </style>
 </head>
 <body>
@@ -181,8 +186,6 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     <p class="sub">Tick the moments each fact is said. Nothing ticked = never. Lap calls are worked out at the line and said at a track spot, one call per spot: the highest in the list takes spot 1, the next moves to spot 2, the rest wait for next lap. Reorder with the arrows.</p>
     <div class="scroll"><table id="grid"></table></div>
     <p class="note">Grey rows and the Joining, Race start and When asked columns are not built yet.</p>
-    <div class="row"><label for="ms-laps">Race milestones: laps left<small>Comma-separated, e.g. 10, 5, 3, 1. From the next session.</small></label><input type="text" id="ms-laps" inputmode="numeric" autocomplete="off"></div>
-    <div class="row"><label for="ms-pct">Race milestones: percent of the race left<small>e.g. 50, 25. Said as the time left in a timed race, the laps left in a lap race.</small></label><input type="text" id="ms-pct" inputmode="numeric" autocomplete="off"></div>
   </section>
 
   <section data-page="said" role="tabpanel">
@@ -389,8 +392,6 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     svg.addEventListener("dblclick", () => { if (map) { view = fullView(); drawMap(); } });
     $("track").addEventListener("change", e => pickTrack(e.target.value));
     $("scan").addEventListener("click", scanTracks);
-    $("ms-laps").addEventListener("change", e => { state.settings.milestoneLaps = numbers(e.target.value).filter(n => n <= 999); drawMilestones(); save(true); });
-    $("ms-pct").addEventListener("change", e => { state.settings.milestonePercents = numbers(e.target.value).filter(n => n < 100); drawMilestones(); save(true); });
   }
 
   // Lap call slots first, in his priority order (settings.lapPriority); the rest after, as listed.
@@ -416,7 +417,12 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
         return `<td><input type="checkbox" id="f-${esc(f.key)}-${m}" data-fact="${esc(f.key)}" data-moment="${m}" aria-label="${esc(f.label)} at ${l}"${checked ? " checked" : ""}${f.built ? "" : " disabled"}></td>`;
       }).join("");
       const lead = i === null ? "" : rank(f, i);
-      return `<tr class="${f.built ? "" : "later"}"><td style="text-align:left">${lead}<b>${esc(f.label)}${f.built ? "" : '<span class="tag">later</span>'}</b><small>${esc(f.example)}</small></td>${cells}</tr>`;
+      const open = editing === f.key;
+      const name = FIELDS[f.key]
+        ? `<button type="button" class="edit" data-edit="${esc(f.key)}" aria-expanded="${open}">${esc(f.label)} <span aria-hidden="true">${open ? "&#9662;" : "&#9656;"}</span></button>`
+        : `<b>${esc(f.label)}${f.built ? "" : '<span class="tag">later</span>'}</b>`;
+      return `<tr class="${f.built ? "" : "later"}"><td style="text-align:left">${lead}${name}<small>${esc(f.example)}</small></td>${cells}</tr>`
+        + (open ? fieldsPanel(f.key) : "");
     };
     const slot = (sl, i) => sl.members
       ? `<tr class="slot"><td style="text-align:left" colspan="${MOMENTS.length + 1}">${rank(sl, i)}<b>${esc(sl.label)}</b><small>One call a lap: the first of these that applies and is ticked, top to bottom.</small></td></tr>`
@@ -426,9 +432,37 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     $("grid").innerHTML = head + `<tbody>${rows}</tbody>`;
   }
 
-  function drawMilestones() {
-    $("ms-laps").value = (state.settings.milestoneLaps || []).join(", ");
-    $("ms-pct").value = (state.settings.milestonePercents || []).join(", ");
+  // Tap a call to edit its own numbers (Chris, 12-09): fields per call, in a panel under its row.
+  const FIELDS = {
+    raceMilestone: [
+      { key: "milestoneLaps", label: "Laps left", hint: "Comma-separated, e.g. 10, 5, 3, 1. From the next session.", list: true, min: 1, max: 999 },
+      { key: "milestonePercents", label: "Percent of the race left", hint: "e.g. 50, 25. Said as time left in a timed race, laps in a lap race.", list: true, min: 1, max: 99 }],
+    positionGained: [
+      { key: "passClearS", label: "Clear of the car passed (s)", hint: "Said once you're this far ahead of it; a pass undone before then isn't said.", min: 0.1, max: 5, step: 0.1 },
+      { key: "passGroupS", label: "Group gap (s)", hint: "Cars ahead this close to each other are named as one group. 0 = never.", min: 0, max: 5, step: 0.1 }],
+  };
+  let editing = null;
+  function fieldsPanel(key) {
+    const inputs = FIELDS[key].map(f => {
+      const v = state.settings[f.key];
+      const value = f.list ? (v || []).join(", ") : (v ?? "");
+      const attrs = f.list ? 'type="text" inputmode="numeric"' : `type="number" min="${f.min}" max="${f.max}" step="${f.step}"`;
+      return `<div class="row"><label for="fd-${f.key}">${esc(f.label)}<small>${esc(f.hint)}</small></label><input ${attrs} id="fd-${f.key}" data-field="${f.key}" value="${esc(value)}" autocomplete="off"></div>`;
+    }).join("");
+    return `<tr class="detail"><td colspan="${MOMENTS.length + 1}">${inputs}</td></tr>`;
+  }
+  function setField(input) {
+    const f = Object.values(FIELDS).flat().find(x => x.key === input.dataset.field); if (!f) return;
+    if (f.list) {
+      state.settings[f.key] = numbers(input.value).filter(n => n >= f.min && n <= f.max);
+      input.value = state.settings[f.key].join(", ");
+    } else {
+      const n = Number(input.value);
+      if (!Number.isFinite(n)) { input.value = state.settings[f.key]; return; }
+      state.settings[f.key] = Math.min(f.max, Math.max(f.min, n));
+      input.value = state.settings[f.key];
+    }
+    save(true);
   }
   const numbers = text => [...new Set(text.split(/[\s,]+/).map(Number).filter(n => Number.isInteger(n) && n > 0))].sort((a, b) => b - a);
 
@@ -479,8 +513,11 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     $("ev").addEventListener("change", e => { state.settings.engineerVoice = e.target.value; save(true); });
     $("grid").addEventListener("click", e => {
       const b = e.target.closest("button[data-move]"); if (b) moveLapCall(b.dataset.move, +b.dataset.by);
+      const ed = e.target.closest("button[data-edit]");
+      if (ed) { editing = editing === ed.dataset.edit ? null : ed.dataset.edit; drawGrid(); const again = document.querySelector(`button[data-edit="${ed.dataset.edit}"]`); if (again) again.focus(); }
     });
     $("grid").addEventListener("change", e => {
+      const field = e.target.closest("input[data-field]"); if (field) { setField(field); return; }
       const box = e.target.closest("input[data-fact]"); if (!box) return;
       const key = box.dataset.fact, m = box.dataset.moment, list = new Set(state.settings.facts[key] || []);
       if (box.checked) list.add(m); else list.delete(m);
@@ -507,7 +544,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       banner(fromSoma ? "Soma is restarting or closed. Reconnecting..." : "Preview: Soma isn't running here, so these are sample settings and changes aren't saved.");
       live = false;
     }
-    drawValues(); drawGrid(); drawMilestones(); drawStatus(); drawCalls();
+    drawValues(); drawGrid(); drawStatus(); drawCalls();
   }
 
   async function poll() {
@@ -519,7 +556,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       if (fromSample) { location.reload(); return; } // first real answer: load the real settings
       // A new Soma process (e.g. dotnet watch after a rebuild) may serve a newer page: load it.
       if (bootStarted && next.status.started !== bootStarted) { location.reload(); return; }
-      if (!live) { state = next; live = true; banner(""); drawValues(); drawGrid(); drawMilestones(); }
+      if (!live) { state = next; live = true; banner(""); drawValues(); drawGrid(); }
       state.status = next.status; drawStatus(); drawCalls(); loadTracks();
       if (scanning && !next.scanningTracks) { scanning = false; drawScan(); pickTrack(picked); toast("Track maps updated"); }
     } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); }
