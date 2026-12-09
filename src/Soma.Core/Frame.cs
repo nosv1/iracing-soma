@@ -48,7 +48,8 @@ internal sealed record SessionInfo(
     IReadOnlyList<DriverEntry> Drivers,
     int DriverCarIdx = -1,
     IReadOnlyList<int>? WetCompounds = null,
-    double EstLapTimeS = 0)
+    double EstLapTimeS = 0,
+    double PitStallPct = -1)
 {
     /// <summary>The player's own driver entry (YAML DriverCarIdx).</summary>
     public DriverEntry? Me => Drivers.FirstOrDefault(d => d.CarIdx == DriverCarIdx);
@@ -69,10 +70,11 @@ internal sealed record SessionInfo(
     }
 }
 
-/// <summary>TrackId 0 / TrackName "" when the YAML lacks them (hand-made test fixtures).</summary>
+/// <summary>TrackId 0 / TrackName "" when the YAML lacks them (hand-made test fixtures). The pit
+/// speed limit is 0 when missing.</summary>
 internal sealed record WeekendInfo(
     int SessionId, int SubSessionId, int TrackId = 0, string TrackName = "", double TrackLengthM = 0, int SeriesId = 0,
-    IncidentLimits? Incidents = null);
+    IncidentLimits? Incidents = null, double PitSpeedLimitKph = 0);
 
 /// <summary><paramref name="SessionLaps"/> is "unlimited" for timed sessions, else a count.</summary>
 internal sealed record SessionEntry(

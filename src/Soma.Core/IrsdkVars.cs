@@ -56,6 +56,10 @@ internal static class IrsdkVars
     public const string WeekendOptions = "WeekendOptions";
     public const string DriverTires = "DriverTires";
     public const string DriverCarEstLapTime = "DriverCarEstLapTime";
+    /// <summary>His pit stall, as a fraction of the lap (same scale as CarIdxLapDistPct).</summary>
+    public const string DriverPitTrkPct = "DriverPitTrkPct";
+    /// <summary>"60.00 kph".</summary>
+    public const string TrackPitSpeedLimit = "TrackPitSpeedLimit";
     public const string TireIndex = "TireIndex";
     public const string TireCompoundType = "TireCompoundType";
     public const string IncidentLimit = "IncidentLimit";

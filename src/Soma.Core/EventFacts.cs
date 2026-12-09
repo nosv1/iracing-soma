@@ -218,6 +218,12 @@ internal sealed record SpotFact(int Number) : EventFact
     public override string ToSpeech() => $"Radio call {Number}"; // his words, 12-09
 }
 
+/// <summary>Counted into his pit box (Chris, 12-09: 5, 3, 2, 1). Placeholder wording.</summary>
+internal sealed record PitBoxFact(int SecondsToBox, bool First) : EventFact
+{
+    public override string ToSpeech() => First ? $"Box in {SecondsToBox}" : $"{SecondsToBox}";
+}
+
 /// <summary>Repairs in the stall (Chris, 12-09). Placeholder wording.</summary>
 internal sealed record PitFact(PitMoment Moment, double RequiredS, double OptionalS, bool Optional = false) : EventFact
 {

@@ -30,7 +30,8 @@ internal static class SessionInfoYaml
             TrackName: TrackName(weekend),
             TrackLengthM: TrackLengthM(OptionalText(weekend, IrsdkVars.TrackLength)),
             SeriesId: OptionalInt(weekend, IrsdkVars.SeriesId) ?? 0,
-            Incidents: Limits(Mapping(weekend, IrsdkVars.WeekendOptions)));
+            Incidents: Limits(Mapping(weekend, IrsdkVars.WeekendOptions)),
+            PitSpeedLimitKph: Kph(OptionalText(weekend, IrsdkVars.TrackPitSpeedLimit)));
 
         int driverCarIdx = Mapping(root, IrsdkVars.DriverInfo) is { } driverInfo
             ? OptionalInt(driverInfo, IrsdkVars.DriverCarIdx) ?? -1
@@ -38,7 +39,10 @@ internal static class SessionInfoYaml
         double estLap = Mapping(root, IrsdkVars.DriverInfo) is { } di && OptionalText(di, IrsdkVars.DriverCarEstLapTime) is { } est
             && double.TryParse(est, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double s)
             && s > 0 ? s : 0;
-        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx, WetCompounds(root), estLap);
+        double pitStall = Mapping(root, IrsdkVars.DriverInfo) is { } dp && OptionalText(dp, IrsdkVars.DriverPitTrkPct) is { } pct
+            && double.TryParse(pct, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double p)
+            && p is >= 0 and < 1 ? p : -1;
+        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx, WetCompounds(root), estLap, pitStall);
     }
 
     /// <summary>Incident lines (12-09): a number, or "unlimited" (null).</summary>
@@ -70,6 +74,15 @@ internal static class SessionInfoYaml
         return parts.Length == 2 && parts[1] == "km"
             && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double km)
             ? km * 1000 : 0;
+    }
+
+    /// <summary>iRacing writes "60.00 kph"; 0 when missing or unreadable.</summary>
+    private static double Kph(string? text)
+    {
+        string[] parts = (text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 2 && parts[1] == "kph"
+            && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double kph)
+            && kph > 0 ? kph : 0;
     }
 
     /// <summary>ResultsPositions: empty until iRacing has results (a scalar, not a list, then).</summary>

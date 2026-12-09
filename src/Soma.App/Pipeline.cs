@@ -92,6 +92,7 @@ internal sealed class Pipeline(
             player.Passes.GroupGapS = current.PassGroupS;
             player.Pace.QuietAfterLaps = current.QuietAfterLaps;
             player.Pace.BehindRangeS = current.BehindRangeS;
+            player.PitBox.MarksS = current.PitBoxMarksS;
         }
         if (current is not null)
         {

@@ -35,6 +35,8 @@ internal sealed class Session
     /// <summary>Compound indexes that are wets for his car (YAML DriverTires).</summary>
     public IReadOnlyList<int> WetCompounds { get; set; } = [];
     public bool InPitStall { get; set; }
+    /// <summary>The player is on pit road between the cones (false when the recording lacks CarIdxOnPitRoad).</summary>
+    public bool PlayerOnPitRoad { get; set; }
     public double PitRepairLeftS { get; set; }
     public double PitOptRepairLeftS { get; set; }
     public Dictionary<int, Car> Cars { get; init; } = [];
@@ -138,6 +140,8 @@ internal sealed class Session
             PlayerTireCompound = frame.PlayerTireCompound,
             WetCompounds = frame.Info.WetCompounds ?? [],
             InPitStall = frame.InPitStall,
+            PlayerOnPitRoad = frame.PlayerCarIdx >= 0 && frame.PlayerCarIdx < frame.CarIdxOnPitRoad.Count
+                && frame.CarIdxOnPitRoad[frame.PlayerCarIdx],
             PitRepairLeftS = frame.PitRepairLeftS,
             PitOptRepairLeftS = frame.PitOptRepairLeftS,
         };
@@ -197,6 +201,7 @@ internal sealed class Session
         PlayerTireCompound = newSession.PlayerTireCompound;
         WetCompounds = newSession.WetCompounds;
         InPitStall = newSession.InPitStall;
+        PlayerOnPitRoad = newSession.PlayerOnPitRoad;
         PitRepairLeftS = newSession.PitRepairLeftS;
         PitOptRepairLeftS = newSession.PitOptRepairLeftS;
         Positions = PositionsOf(newSession.Cars);

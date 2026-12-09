@@ -80,6 +80,7 @@ one small class per call, each with an `Update(session)` that returns a fact or 
 | `PassWatch` | `Passes.cs` | a pass, then being clear of the car you passed |
 | `TyreWatch` | `Tyres.cs` | track wetness against your compound |
 | `PitStopWatch` | `PitStop.cs` | repair time in the stall |
+| `PitBoxWatch` | `PitBox.cs` | counting him into his pit box |
 | `BlueFlagWatch` | `BlueFlags.cs` | a car a lap up closing from behind |
 | `QualifyingWatch` | `Qualifying.cs` | your qualifying result, then drops |
 | `PaceWatch` | `Pace.cs` | catching vs managing; the fastest car behind |
@@ -186,6 +187,7 @@ the unit tests and fixtures).
 | `Lap.cs` | A completed lap and its interpolated crossing |
 | `Pace.cs` | Catching or managing; fastest car behind |
 | `Passes.cs` | After a pass: the car or group ahead |
+| `PitBox.cs` | Countdown to his pit box on pit road (5, 3, 2, 1 s at the limit) |
 | `PitStop.cs` | Repair countdown in the stall |
 | `Player.cs` | Your milestones and all the watches |
 | `Proximity.cs` | A car level with you from lap distance (start window) |

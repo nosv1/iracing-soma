@@ -85,6 +85,22 @@ iRacing counts the optional only after the required). The required time counts d
 30, 15, 10, 5, 3, 2, 1), then "Required repairs done, optional ... left"; if he stays, the optional
 counts down to "Optional repairs done". Fixtures `pit_stop_in`, `pit_repairs_done`.
 
+## Pit box countdown (12-09)
+
+His idea: time to the box on pit road, from the limiter speed and the distance to the box; "start at
+5, then 3, 2, 1". "Box in 5", "3", "2", "1". iRacing gives his stall in the session YAML
+(`DriverInfo.DriverPitTrkPct`, same scale as lap distance) and the limit (`WeekendInfo.TrackPitSpeedLimit`),
+so nothing is learned at load-in: at Bugatti his stall was where he stopped to 6 cm. Time = distance
+ahead (across the line if the stall is past it) ÷ the limit. Marks are passed on distance, so a car
+held up behind another still gets its count in the right place; a mark is said once. The first frame on
+pit road only arms (a stall close to the entry starts at the next mark). Leaving the stall, or past it,
+says nothing. On "1" he's about 1 s out at the limit, which at Bugatti was where he started braking.
+The marks are a setting (tap the row). Fixture `pit_box_in` (12-09 race, 250–268.5 s).
+
+Open: a drive-through (penalty, or a pit-lane start that doesn't stop) still counts down: iRacing has
+no "stopping" signal. The count goes through the engineer queue, so a long line already playing
+delays it.
+
 ## Car lapping you (12-09)
 
 His ask: a blue flag warning with the gap counting down. The nearest car behind him on track (within

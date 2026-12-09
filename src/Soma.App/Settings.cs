@@ -33,6 +33,8 @@ internal sealed record SomaSettings
     public int QuietAfterLaps { get; init; } = PaceWatch.DefaultQuietAfterLaps;
     /// <summary>Fastest car behind: only cars within this many seconds count.</summary>
     public double BehindRangeS { get; init; } = PaceWatch.DefaultBehindRangeS;
+    /// <summary>Pit box countdown (Chris, 12-09): seconds to the box at the pit speed limit.</summary>
+    public int[] PitBoxMarksS { get; init; } = [.. PitBoxWatch.DefaultMarksS];
 
     /// <summary>Rule 3: milestones of each kind.</summary>
     public const int MaxMilestones = 16;
@@ -60,6 +62,7 @@ internal sealed record SomaSettings
         [FactKind.PositionGained] = [Moment.OnChange],
         [FactKind.Tyres] = [Moment.OnChange],
         [FactKind.PitStop] = [Moment.OnChange],
+        [FactKind.PitBox] = [Moment.OnChange],
         [FactKind.LappedComing] = [Moment.OnChange],
         [FactKind.QualifyingResult] = [Moment.OnChange],
         [FactKind.SpotIntro] = [Moment.OnChange],
@@ -126,6 +129,7 @@ internal sealed record SomaSettings
         BehindRangeS = Math.Clamp(double.IsFinite(BehindRangeS) ? BehindRangeS : PaceWatch.DefaultBehindRangeS, 1, 60),
         PassGroupS = Math.Clamp(double.IsFinite(PassGroupS) ? PassGroupS : PassWatch.DefaultGroupGapS, 0, 5),
         MilestonePercents = CheckedMarks(MilestonePercents, 1, 99),
+        PitBoxMarksS = CheckedMarks(PitBoxMarksS, 1, 30),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []
             : TrackSpots.ToDictionary(pair => pair.Key, pair => pair.Value.Checked()),

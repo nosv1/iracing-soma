@@ -41,6 +41,10 @@ internal static class Handler
             {
                 facts.Add(blue);
             }
+            if (player.NewPitBox is { } box)
+            {
+                facts.Add(box);
+            }
             if (player.NewPit is { } pit)
             {
                 facts.Add(pit);
