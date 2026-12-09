@@ -7,7 +7,11 @@ S0    181.25  engineer  Checkered flag
 S1      0.08  engineer  session changed
 S2      0.07  engineer  session changed
 S2    118.08  engineer  Green flag
+S2    122.08  spotter   Car alongside
 S2    123.48  engineer  Blue flag
+S2    126.08  spotter   Still there
+S2    126.88  spotter   Clear
+S2    127.88  spotter   Car alongside
 S2    129.08  spotter   Car left
 S2    133.08  spotter   Still there
 S2    134.08  spotter   Clear

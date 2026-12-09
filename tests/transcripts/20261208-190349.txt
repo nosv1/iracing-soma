@@ -5,6 +5,10 @@ S1      0.07  engineer  session changed
 S2      0.15  engineer  session changed
 S2    229.98  engineer  Pace car in the pits
 S2    234.48  engineer  Green flag
+S2    236.48  spotter   Car alongside
+S2    238.98  spotter   Clear
+S2    243.58  spotter   Car alongside
+S2    244.38  spotter   Clear
 S2    246.48  spotter   Car left
 S2    247.58  spotter   Three wide
 S2    248.18  spotter   Clear left

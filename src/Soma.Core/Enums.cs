@@ -112,4 +112,6 @@ internal enum CarLeftRight
     CarLeftRight = 4,
     TwoCarsLeft = 5,
     TwoCarsRight = 6,
+    /// <summary>Soma's own, never from iRacing: a car level with him, side unknown (Proximity).</summary>
+    CarAlongside = 100,
 }

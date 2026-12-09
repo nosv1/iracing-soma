@@ -13,6 +13,7 @@ internal sealed class Pipeline(
 
     private readonly Spotter _spotter = new();
     private readonly CallScheduler _scheduler = new();
+    private readonly StartWindow _startWindow = new();
     private WeekendInfo? _weekend;
     private SessionInfo? _lastInfo;
     private int _joinedSubSession = -1;
@@ -76,7 +77,8 @@ internal sealed class Pipeline(
             _spotter.StillThereIntervalS = current.StillThereS;
             _spotter.CountDropHoldS = current.CountDropHoldS;
         }
-        if (_spotter.Update((CarLeftRight)frame.CarLeftRight, frame.SessionTime, frame.IsOnTrack) is { } call)
+        bool level = _startWindow.Update(frame) && frame.CarLeftRight == (int)CarLeftRight.Clear && Proximity.CarLevel(frame);
+        if (_spotter.Update((CarLeftRight)frame.CarLeftRight, frame.SessionTime, frame.IsOnTrack, level) is { } call)
         {
             onSpotter(call, frame.SessionTime);
         }

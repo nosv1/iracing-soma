@@ -6,6 +6,7 @@ S1    263.30  engineer  Meatball flag
 S2      0.15  engineer  session changed
 S2    109.77  engineer  Green flag
 S2    116.77  engineer  Blue flag
+S2    118.57  spotter   Car alongside
 S2    120.77  spotter   Car left
 S2    124.27  spotter   Clear
 S2    127.77  spotter   Car left

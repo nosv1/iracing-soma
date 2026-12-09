@@ -11,6 +11,7 @@ internal enum SpotterCall
     ClearRight,
     Clear,
     StillThere,
+    CarAlongside,
 }
 
 /// <summary>Turns iRacing's CarLeftRight into spoken calls. Chris's design (12-08): DRE-style
@@ -57,14 +58,21 @@ internal sealed class Spotter
         SpotterCall.ClearRight => "Clear right",
         SpotterCall.Clear => "Clear",
         SpotterCall.StillThere => "Still there",
+        SpotterCall.CarAlongside => "Car alongside",
         _ => throw new ArgumentOutOfRangeException(nameof(call), call, "unknown spotter call"),
     };
 
     /// <summary>One frame of CarLeftRight at session time <paramref name="time"/>; the call
     /// to say now, if any. Off track (garage, waiting on the grid server) is silent:
     /// iRacing reported "car right" in the garage on 10-19.</summary>
-    public SpotterCall? Update(CarLeftRight now, double time, bool onTrack = true)
+    /// <param name="carLevel">A car level with him by lap distance (Proximity): when iRacing says
+    /// clear, it's "car alongside" with no side (12-08, iRacing's start window).</param>
+    public SpotterCall? Update(CarLeftRight now, double time, bool onTrack = true, bool carLevel = false)
     {
+        if (now == CarLeftRight.Clear && carLevel)
+        {
+            now = CarLeftRight.CarAlongside;
+        }
         if (time < _lastTime)
         {
             Reset(); // session time restarts every session
@@ -127,6 +135,7 @@ internal sealed class Spotter
         CarLeftRight.CarLeftRight => SpotterCall.ThreeWide,
         CarLeftRight.TwoCarsLeft => SpotterCall.TwoLeft,
         CarLeftRight.TwoCarsRight => SpotterCall.TwoRight,
+        CarLeftRight.CarAlongside => SpotterCall.CarAlongside,
         CarLeftRight.CarLeft => before == CarLeftRight.CarLeftRight ? SpotterCall.ClearRight : SpotterCall.CarLeft,
         CarLeftRight.CarRight => before == CarLeftRight.CarLeftRight ? SpotterCall.ClearLeft : SpotterCall.CarRight,
         _ => throw new ArgumentOutOfRangeException(nameof(now), now, "not an overlap"),
@@ -144,7 +153,7 @@ internal sealed class Spotter
 
     private static int CarsAlongside(CarLeftRight state) => state switch
     {
-        CarLeftRight.CarLeft or CarLeftRight.CarRight => 1,
+        CarLeftRight.CarLeft or CarLeftRight.CarRight or CarLeftRight.CarAlongside => 1,
         CarLeftRight.CarLeftRight or CarLeftRight.TwoCarsLeft or CarLeftRight.TwoCarsRight => 2,
         _ => 0,
     };
