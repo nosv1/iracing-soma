@@ -5,9 +5,10 @@ date and the reason. Ideas not built yet: [backlog](../backlog.md). Session hist
 
 | Page | What |
 | --- | --- |
+| [How the code works](how-the-code-works.md) | **Start here to read the code**: one frame from iRacing to your ear, every file in one table |
 | [Running Soma](running.md) | Release vs dev, the window, Stream Deck keys, logs, settings file |
 | [Spotter](spotter.md) | Car left / right / clear, the holds, "car alongside" at starts |
-| [Engineer calls](engineer-calls.md) | Facts, when they're said (grid, track spots), flags, pace car |
+| [Engineer calls](engineer-calls.md) | Every call: when, wording, the numbers behind it (flags, yellows, gridding, incidents, passes, tyres, pits, lapping, qualifying, catching vs managing) |
 | [Positions, laps, milestones](laps-and-milestones.md) | Order on track, laps left, milestones |
 | [People and iRating](people-and-irating.md) | Race history, drivers raced before, SoF, iRating line |
 | [Recordings and tests](recordings-and-tests.md) | Recorder, golden transcripts, fixtures, tools, CI |

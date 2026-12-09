@@ -29,3 +29,8 @@
   the cached clips stay clean and a dial change applies to the next call.
 - **Spotter cuts the engineer off; a cut line is said once more** (12-08).
 - **Startup line** "Soma ready." at 1.2x Kokoro speed, picked by ear from five takes (12-08).
+
+**Which build is running** (12-09): the settings page's Build chip and the log's first lines show when
+the running Soma was built. The release build is a snapshot: it only changes when it's published
+(`dotnet publish src/Soma.App -c Release -o publish/working`, with Soma closed). On 12-09 a race ran on
+the previous night's build and most of what looked like bugs was that.
