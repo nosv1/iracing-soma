@@ -621,17 +621,23 @@ after every batch; the build chip now shows it. Also: a headless screenshot of t
 the close beacon and ended his dev Soma (debt in backlog). Editing the repo while `dotnet watch`
 runs restarts Soma: use a worktree during his races.
 
+Later (10:20–10:50): incidents by kind ("Off track, you're at 2x"); Race start column (SoF and
+iRating line at the grid, races only); "Radio call 1 / 2" on the first lap of practice / qualifying;
+catching vs managing (car-ahead calls quiet after 3 laps without a catch) and the fastest car behind
+(Spot 2, quiet after 3 laps with nobody gaining); after a pass, "plus N iRating available" (the
+estimate for the place ahead, in total); wiki page [How the code works](wiki/how-the-code-works.md);
+`DoStuff` / `StuffPacket` renamed `OnFrame` / `FrameResult`. 226 tests, release build 12-09 10:50.
+Budget: 70% → 80% over ~5 h, 81% at sign-off (10:52).
+
 His race reports, checked on the recordings with today's build: most were the stale build; real
 and fixed: stale gap at spot 1 (10.1 vs 9.7), lap-1 passes, lap-1 "Blue flag", no tyre call at
 wetness 3, a false whole lap in side-by-side gaps.
 
 ## Next
 
-**12-09:** waiting on his answers: (1) incident type named ("1x off track")? (2) management phase:
-after 3 laps with no caught call, fastest-behind replaces slowest-ahead; back on a catch? (3) fastest
-behind only when someone gained? (4) a within-1-second warning for a car closing behind? (5) spot
-announcements on the first lap of practice / qualifying, or every out lap? Also: hold / repeat
-(wheel or Stream Deck), CLAUDE.md's Check line still lists the Python checks (CI is dotnet only).
+**12-09:** answered and built (incident kinds, management phase, fastest behind, radio calls). Open:
+hold / repeat (paused, his call); a third spot on long tracks; CLAUDE.md's Check line still lists the
+Python checks (CI is dotnet only); the page changes since 08:24 are unseen by eye (he looks next run).
 
 **12-08 (C#):** open design calls are at the top of the [backlog](backlog.md) (passed milestones,
 laps-left estimate, join-fact timing, facts per session type). Next facts he named: session timing
