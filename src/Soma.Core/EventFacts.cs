@@ -158,10 +158,11 @@ internal sealed record PassFact(int Position, int GroupFront, double GapS, doubl
         {
             said += $", {(group ? $"P{Position}'s" : "their")} last lap was a {LapTime(lap)}";
         }
-        if (IRatingAvailable is { } gain && Math.Round(gain) >= 1)
+        if (IRatingAvailable is { } total)
         {
-            // What taking the next place is worth (Chris, 12-09); an estimate.
-            said += $", plus {(long)Math.Round(gain, MidpointRounding.AwayFromZero)} iRating available";
+            // What finishing in the place ahead is worth in all (Chris, 12-09); an estimate.
+            long points = (long)Math.Round(total, MidpointRounding.AwayFromZero);
+            said += points >= 0 ? $", plus {points} iRating available" : $", still minus {-points} iRating there";
         }
         return said;
     }

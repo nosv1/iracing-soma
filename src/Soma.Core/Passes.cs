@@ -56,7 +56,7 @@ internal sealed class PassWatch
         // Still in a pack (12-09: "Gap to the P17 to P21 group is 0.0 seconds", four cars in 4 m on
         // lap 3 at Spa): not clear of anything, so nothing to say.
         return AheadOf(session, me, GroupGapS) is { } ahead && ahead.GapS >= InAFightS
-            ? ahead with { IRatingAvailable = IRatingAt(session, me.Position - 1) - IRatingAt(session, me.Position) }
+            ? ahead with { IRatingAvailable = IRatingAt(session, me.Position - 1) }
             : null;
     }
 

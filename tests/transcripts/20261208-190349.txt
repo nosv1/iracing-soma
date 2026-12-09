@@ -24,12 +24,12 @@ S2    243.58  spotter   Car alongside
 S2    244.38  spotter   Clear
 S2    246.48  spotter   Car left
 S2    247.58  spotter   Three wide
-S2    247.98  engineer  Gap to the P15 to P23 group is 0.4 seconds, plus 7 iRating available
+S2    247.98  engineer  Gap to the P15 to P23 group is 0.4 seconds, still minus 50 iRating there
 S2    248.18  spotter   Clear left
 S2    251.68  spotter   Clear
 S2    276.38  engineer  Yellow. P20 caused it
 S2    277.38  engineer  Debris
-S2    279.78  engineer  Gap to the P20 to P23 group is 0.4 seconds, plus 7 iRating available
+S2    279.78  engineer  Gap to the P20 to P23 group is 0.4 seconds, still minus 50 iRating there
 S2    280.58  engineer  Yellow cleared
 S2    373.98  spotter   Car left
 S2    377.98  spotter   Still there
@@ -47,21 +47,21 @@ S2    478.88  engineer  Contact, you're at 4x
 S2    491.18  spotter   Car right
 S2    495.18  spotter   Still there
 S2    495.78  spotter   Clear
-S2    496.18  engineer  Gap to the P18 to P20 group is 1.6 seconds, plus 7 iRating available
-S2    514.18  engineer  Gap to P18 is 3.3 seconds, plus 7 iRating available
+S2    496.18  engineer  Gap to the P18 to P20 group is 1.6 seconds, still minus 30 iRating there
+S2    514.18  engineer  Gap to P18 is 3.3 seconds, still minus 17 iRating there
 S2    517.18  engineer  Yellow. P17 caused it
 S2    528.38  engineer  Yellow cleared
-S2    528.78  engineer  Gap to the P16 to P17 group is 3.5 seconds, P17's last lap was a 2:25.7, plus 7 iRating available
+S2    528.78  engineer  Gap to the P16 to P17 group is 3.5 seconds, P17's last lap was a 2:25.7, still minus 10 iRating there
 S2    528.78  engineer  7 laps to go
 S2    599.28  engineer  Caught P17 by 2.0 seconds / Gap to P17 is 3.4 seconds
 S2    617.38  engineer  Debris
 S2    651.18  engineer  Debris
 S2    667.88  engineer  Caught P17 by 1.7 seconds / Gap to P17 is 1.8 seconds
 S2    737.98  engineer  P21 gained 0.8, 3.7 behind
-S2    794.78  engineer  Gap to P16 is 2.1 seconds, their last lap was a 2:19.3, plus 7 iRating available
+S2    794.78  engineer  Gap to P16 is 2.1 seconds, their last lap was a 2:19.3, still minus 4 iRating there
 S2    806.88  engineer  5 laps to go
 S2    877.08  engineer  Caught P3 by 1.5 seconds / Gap to P3 is 11.7 seconds
-S2    912.08  engineer  Gap to the P14 to P15 group is 1.1 seconds, P15's last lap was a 2:19.8, plus 7 iRating available
+S2    912.08  engineer  Gap to the P14 to P15 group is 1.1 seconds, P15's last lap was a 2:19.8, plus 3 iRating available
 S2    930.18  engineer  Debris
 S2    945.48  engineer  8 minutes left
 S2    989.18  spotter   Car left
@@ -69,13 +69,13 @@ S2    990.08  spotter   Clear
 S2   1010.38  engineer  Debris
 S2   1013.28  engineer  Yellow. P10 caused it
 S2   1015.68  engineer  Caught P14 by 3.5 seconds / Gap to P14 is 0.9 seconds
-S2   1017.88  engineer  Gap to the P11 to P13 group is 0.4 seconds, P13's last lap was a 2:19.6, plus 7 iRating available
+S2   1017.88  engineer  Gap to the P11 to P13 group is 0.4 seconds, P13's last lap was a 2:19.6, plus 16 iRating available
 S2   1019.48  engineer  Yellow cleared
 S2   1057.48  spotter   Car right
 S2   1061.48  spotter   Still there
 S2   1065.48  spotter   Still there
 S2   1065.88  spotter   Clear
-S2   1071.08  engineer  Gap to the P8 to P11 group is 1.1 seconds, P11's last lap was a 2:19.7, plus 7 iRating available
+S2   1071.08  engineer  Gap to the P8 to P11 group is 1.1 seconds, P11's last lap was a 2:19.7, plus 29 iRating available
 S2   1082.58  engineer  Off track, you're at 5x
 S2   1084.38  engineer  3 laps to go
 S2   1128.82  spotter   Car right
@@ -84,7 +84,7 @@ S2   1140.62  spotter   Car right
 S2   1144.72  spotter   Clear
 S2   1149.92  engineer  Debris
 S2   1155.12  engineer  Caught P8 by 7.0 seconds / Gap to P8 is 2.1 seconds
-S2   1160.92  engineer  Gap to the P7 to P10 group is 0.4 seconds, P10's last lap was a 2:18.8, plus 7 iRating available
+S2   1160.92  engineer  Gap to the P7 to P10 group is 0.4 seconds, P10's last lap was a 2:18.8, plus 36 iRating available
 S2   1223.52  engineer  4 minutes left
 S2   1264.02  engineer  Debris
 S2   1270.12  engineer  Debris
@@ -102,17 +102,17 @@ S2   1314.42  spotter   Still there
 S2   1315.52  spotter   Clear
 S2   1321.92  spotter   Car left
 S2   1323.32  spotter   Clear
-S2   1338.32  engineer  Gap to the P8 to P10 group is 0.5 seconds, P10's last lap was a 2:19.7, plus 7 iRating available
-S2   1341.22  engineer  Gap to the P8 to P10 group is 0.4 seconds, P10's last lap was a 2:19.7, plus 7 iRating available
+S2   1338.32  engineer  Gap to the P8 to P10 group is 0.5 seconds, P10's last lap was a 2:19.7, plus 36 iRating available
+S2   1341.22  engineer  Gap to the P8 to P10 group is 0.4 seconds, P10's last lap was a 2:19.7, plus 36 iRating available
 S2   1352.32  engineer  White flag
 S2   1352.52  spotter   Car left
 S2   1354.92  spotter   Clear
 S2   1363.62  engineer  Last lap
-S2   1377.62  engineer  Gap to the P7 to P9 group is 1.9 seconds, P9's last lap was a 2:19.2, plus 7 iRating available
-S2   1379.42  engineer  Gap to the P7 to P9 group is 1.9 seconds, P9's last lap was a 2:19.2, plus 7 iRating available
+S2   1377.62  engineer  Gap to the P7 to P9 group is 1.9 seconds, P9's last lap was a 2:19.2, plus 42 iRating available
+S2   1379.42  engineer  Gap to the P7 to P9 group is 1.9 seconds, P9's last lap was a 2:19.2, plus 42 iRating available
 S2   1404.32  engineer  Debris
 S2   1433.82  engineer  Caught P5 by 0.5 seconds / Gap to P5 is 9.6 seconds
-S2   1443.22  engineer  Gap to the P7 to P9 group is 2.1 seconds, P9's last lap was a 2:19.2, plus 7 iRating available
-S2   1448.92  engineer  Gap to the P7 to P9 group is 2.1 seconds, P9's last lap was a 2:19.2, plus 7 iRating available
+S2   1443.22  engineer  Gap to the P7 to P9 group is 2.1 seconds, P9's last lap was a 2:19.2, plus 42 iRating available
+S2   1448.92  engineer  Gap to the P7 to P9 group is 2.1 seconds, P9's last lap was a 2:19.2, plus 42 iRating available
 S2   1491.52  engineer  Checkered flag
 frame errors: 0
