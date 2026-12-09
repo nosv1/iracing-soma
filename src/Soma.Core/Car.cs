@@ -15,6 +15,7 @@ internal sealed class Car
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(idx, IrsdkVars.CarSlots);
         Idx = idx;
         Position = position;
+        OfficialPosition = position;
         SessionNum = sessionNum;
         SessionTime = sessionTime;
         TrackSurface = trackSurface;
@@ -23,7 +24,10 @@ internal sealed class Car
     }
 
     public int Idx { get; }
+    /// <summary>In a race, the order on track (Session.RankOnTrack); otherwise iRacing's.</summary>
     public int Position { get; set; }
+    /// <summary>iRacing's CarIdxPosition: updated at the line, lags passes.</summary>
+    public int OfficialPosition { get; set; }
     public int SessionNum { get; set; }
     public double SessionTime { get; set; }
     public TrackSurface TrackSurface { get; set; }
@@ -38,6 +42,11 @@ internal sealed class Car
     public List<CarEvent> Events { get; } = [];
 
     public bool IsP1 => Position == 1;
+    /// <summary>Laps completed + distance into the current lap: the race order key. A hair below
+    /// zero right at the line (12-08: -0.00001) counts as zero.</summary>
+    public double RaceDistance => EventLapsCompleted + Math.Max(LapDist, 0);
+    /// <summary>In the world with a lap distance (iRacing's "none" is -1, not just any negative).</summary>
+    public bool IsOnTrackForOrder => TrackSurface != TrackSurface.NotInWorld && LapDist > -0.5;
     public bool NewLapDetected => Events.Contains(CarEvent.NewLap);
     public bool IsPastLapOne => Laps.TryGetValue(SessionNum, out var laps) && laps.Count > 1;
 
@@ -90,6 +99,7 @@ internal sealed class Car
         SessionTime = newCar.SessionTime;
         SessionNum = newCar.SessionNum;
         Position = newCar.Position;
+        OfficialPosition = newCar.OfficialPosition;
         LapDist = newCar.LapDist;
         EventLapsCompleted = newCar.EventLapsCompleted;
     }

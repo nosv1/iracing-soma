@@ -26,6 +26,7 @@ S2    285.57  spotter   Car left
 S2    289.57  spotter   Still there
 S2    292.07  spotter   Clear
 S2    331.47  engineer  Caught P13 by 2.6 seconds / Gap to P13 is 1.6 seconds
+S2    331.47  engineer  Gap to P15 is 0.4 seconds
 S2    356.57  spotter   Car right
 S2    357.37  spotter   Clear
 S2    359.77  spotter   Car right
@@ -38,16 +39,15 @@ S2    387.87  spotter   Still there
 S2    388.37  spotter   Clear
 S2    422.77  spotter   Car right
 S2    424.47  spotter   Clear
-S2    427.77  engineer  Caught P10 by 1.4 seconds / Gap to P10 is 3.2 seconds
-S2    427.77  engineer  Gap to P15 is 0.3 seconds
+S2    427.77  engineer  Caught P6 by 0.3 seconds / Gap to P6 is 5.8 seconds
+S2    427.77  engineer  Gap to P13 is 0.3 seconds
 S2    437.17  spotter   Car right
 S2    441.17  spotter   Still there
 S2    443.57  spotter   Clear
-S2    522.17  engineer  Caught P9 by 4.6 seconds / Gap to P9 is 0.8 seconds
-S2    522.17  engineer  Gap to P13 is 0.3 seconds
+S2    522.17  engineer  Caught P10 by 4.6 seconds / Gap to P10 is 0.8 seconds
 S2    566.17  engineer  YellowWaving flag
 S2    616.97  engineer  Caught P2 by 2.8 seconds / Gap to P2 is 5.4 seconds
-S2    616.97  engineer  Gap to P10 is 1.0 seconds
+S2    616.97  engineer  Gap to P7 is 1.0 seconds
 S2    634.07  spotter   Car left
 S2    638.07  spotter   Still there
 S2    642.07  spotter   Still there
@@ -55,10 +55,10 @@ S2    645.67  spotter   Clear
 S2    645.77  spotter   Car left
 S2    646.37  spotter   Clear
 S2    711.47  engineer  Caught P1 by 1.5 seconds / Gap to P1 is 4.3 seconds
-S2    711.47  engineer  Gap to P7 is 1.4 seconds
-S2    805.77  engineer  Caught P5 by 1.8 seconds / Gap to P5 is 1.9 seconds
-S2    805.77  engineer  Gap to P7 is 2.1 seconds
-S2    900.17  engineer  Caught P7 by 0.7 seconds / Gap to P7 is 0.7 seconds
+S2    711.47  engineer  Gap to P7 is 0.9 seconds
+S2    805.77  engineer  Caught P6 by 1.8 seconds / Gap to P6 is 1.9 seconds
+S2    805.77  engineer  Gap to P7 is 0.7 seconds
+S2    900.17  engineer  Caught P6 by 0.4 seconds / Gap to P6 is 1.5 seconds
 S2    932.17  spotter   Car left
 S2    933.47  spotter   Clear
 S2    986.47  engineer  White flag

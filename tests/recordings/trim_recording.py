@@ -38,6 +38,10 @@ def main() -> None:
     parser.add_argument("--session", type=int, required=True)
     parser.add_argument("--start", type=float, required=True)
     parser.add_argument("--end", type=float, required=True)
+    # A recording can hold two events with the same session number and times (Soma left
+    # running across races): a tick range picks one.
+    parser.add_argument("--min-tick", type=int, default=0)
+    parser.add_argument("--max-tick", type=int, default=2**31)
     args = parser.parse_args()
 
     # sorted: a set's order changes run to run, which makes re-cut fixtures diff noisily
@@ -48,6 +52,7 @@ def main() -> None:
     yaml_ticks = sorted(int(t) for t in index)
 
     kept_ticks: list[int] = []
+    event_ticks: set[int] = set()  # every frame tick of the chosen session and tick range
     (args.dst / "yaml_history").mkdir(parents=True, exist_ok=False)
     with (
         open(args.src / "frames.txt", encoding="utf-8") as f_in,
@@ -57,6 +62,9 @@ def main() -> None:
             frame = json.loads(line)
             if frame[SESSION_NUM] != args.session:
                 continue
+            if not args.min_tick <= frame[SESSION_TICK] <= args.max_tick:
+                continue
+            event_ticks.add(frame[SESSION_TICK])
             if not args.start <= frame[SESSION_TIME] <= args.end:
                 continue
             f_out.write(json.dumps({k: frame[k] for k in keys if k in frame}) + "\n")
@@ -65,8 +73,11 @@ def main() -> None:
     first, last = kept_ticks[0], kept_ticks[-1]
     new_index: dict[str, str] = {}
     # (source tick, tick in the fixture): the YAML in effect moves to the first frame
-    in_effect = max(t for t in yaml_ticks if t <= first)
-    pairs = [(in_effect, first)] + [(t, t) for t in yaml_ticks if first < t <= last]
+    # YAML only from this event's own frame ticks: another event in the same recording can
+    # have YAML at the same ticks (12-08 race 2).
+    kept = set(kept_ticks)
+    in_effect = max(t for t in yaml_ticks if t <= first and t in event_ticks)
+    pairs = [(in_effect, first)] + [(t, t) for t in yaml_ticks if first < t <= last and t in kept]
     for src_tick, dst_tick in pairs:
         src_name = index[str(src_tick)]
         dst_name = f"{dst_tick:07d}-{src_name.split('-', 1)[1]}"

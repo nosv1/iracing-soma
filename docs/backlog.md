@@ -152,3 +152,7 @@ Chris's ideas, captured raw. Not prioritized, not specced; expand when picked up
   safety idea above) and your speed.
 - **Kokoro dials on the settings page** (12-08, his): expose what Kokoro can tune per voice:
   speed (the 1.2x "Soma ready." showed it matters), maybe voice blends. Lives on Voices & sound.
+- **Mini sectors** (12-08, his): timestamp every car at N fixed points around the lap (e.g. 100).
+  Gap between two cars = time difference at the same point, true at any moment (not only at the
+  line). Builds on the on-track order (12-08). Telemetry is 60 Hz: at ~70 m/s a car covers
+  ~1.2 m per tick, so crossing times need interpolation between ticks, as the line crossing does.

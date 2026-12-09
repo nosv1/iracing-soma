@@ -19,8 +19,8 @@ S2    570.73  spotter   Car right
 S2    574.63  spotter   Clear
 S2    616.63  spotter   Car right
 S2    618.73  spotter   Clear
-S2    640.53  engineer  Slowest ahead is P5, 4.1 quicker
-S2    726.03  engineer  Slowest ahead is P6, 1.8 quicker
+S2    640.53  engineer  Slowest ahead is P6, 3.1 quicker
+S2    726.03  engineer  Slowest ahead is P7, 1.5 quicker
 S2    809.33  engineer  Caught P6 by 0.4 seconds / Gap to P6 is 1.9 seconds
 S2    809.33  engineer  Gap to P7 is 0.4 seconds
 S2    892.93  engineer  Caught P6 by 0.3 seconds / Gap to P6 is 1.6 seconds

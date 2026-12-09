@@ -80,7 +80,12 @@ internal sealed class Session
             ?? throw new CorruptRecordingException(
                 $"tick {frame.SessionTick}: no YAML session for SessionNum {frame.SessionNum}");
         DurationType duration = DurationTypes.Parse(entry.SessionLaps);
+        SessionType type = SessionTypes.Parse(entry.SessionType);
         Dictionary<int, Car> cars = Car.CarsFromFrame(frame);
+        if (type.IsRace())
+        {
+            RankOnTrack(cars);
+        }
         return new Session
         {
             SubSessionId = frame.Info.Weekend.SubSessionId,
@@ -89,7 +94,7 @@ internal sealed class Session
             SessionNum = frame.SessionNum,
             SessionTime = frame.SessionTime,
             SessionTick = frame.SessionTick,
-            SessionType = SessionTypes.Parse(entry.SessionType),
+            SessionType = type,
             DurationType = duration,
             SessionTimeTotal = frame.SessionTimeTotal,
             SessionTimeRemain = frame.SessionTimeRemain,
@@ -167,6 +172,29 @@ internal sealed class Session
         if (Flags != newSession.Flags)
         {
             Events.Add(new FlagsChanged(Flags, newSession.Flags));
+        }
+    }
+
+    /// <summary>Race position = order on track (Chris, 12-08): laps completed + distance into the
+    /// lap, highest first. iRacing's CarIdxPosition (kept as OfficialPosition) lags passes by up to
+    /// a few seconds after the line. Cars not on track go last, in iRacing's order.</summary>
+    internal static void RankOnTrack(Dictionary<int, Car> cars)
+    {
+        ArgumentNullException.ThrowIfNull(cars);
+        List<Car> order = [.. cars.Values];
+        order.Sort(static (a, b) =>
+        {
+            bool aOn = a.IsOnTrackForOrder, bOn = b.IsOnTrackForOrder;
+            if (aOn != bOn)
+            {
+                return aOn ? -1 : 1;
+            }
+            int byDistance = aOn ? b.RaceDistance.CompareTo(a.RaceDistance) : 0;
+            return byDistance != 0 ? byDistance : a.OfficialPosition.CompareTo(b.OfficialPosition);
+        });
+        for (int i = 0; i < order.Count; i++)
+        {
+            order[i].Position = i + 1;
         }
     }
 
