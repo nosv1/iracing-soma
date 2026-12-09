@@ -40,6 +40,7 @@ internal static class Program
         if (options.ReplayDir is null || options.Audio)
         {
             Log.Info($"log file: {Log.OpenFile(ResolveFromRepo("logs"))}");
+            Log.Info($"build: {Built:yyyy-MM-dd HH:mm} ({AppContext.BaseDirectory})");
         }
         int code = 1;
         try
@@ -135,12 +136,17 @@ internal static class Program
         }
     }
 
+    /// <summary>When this Soma was built: its own DLL's write time (12-09: a release build from the
+    /// night before ran a race, and nothing showed it).</summary>
+    private static DateTime Built => File.GetLastWriteTime(typeof(Program).Assembly.Location);
+
     /// <summary>What the settings page shows at the top, and the track it sets spots for.</summary>
     private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said) => new
     {
         iracing = live?.IsConnected ?? false,
         recording = recorder?.Folder,
         started,
+        built = Built.ToString("MM-dd HH:mm", CultureInfo.InvariantCulture),
         track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
         calls = said.Recent(),
     };

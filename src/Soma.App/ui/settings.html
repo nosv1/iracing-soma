@@ -103,7 +103,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   <header class="pagehead" id="pagehead">
   <div class="top">
     <h1>Soma settings</h1>
-    <div class="chips"><span class="chip" id="st-ir">iRacing: <b>waiting</b></span><span class="chip" id="st-rec">Recording: <b>off</b></span></div>
+    <div class="chips"><span class="chip" id="st-ir">iRacing: <b>waiting</b></span><span class="chip" id="st-rec">Recording: <b>off</b></span><span class="chip" id="st-built">Build: <b>?</b></span></div>
   </div>
   <p class="banner" id="banner" hidden></p>
   <nav class="tabs" role="tablist" aria-label="Settings pages">
@@ -485,6 +485,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     const st = state.status || {};
     const ir = $("st-ir"); ir.classList.toggle("on", !!st.iracing); ir.innerHTML = `iRacing: <b>${st.iracing ? "connected" : "waiting"}</b>`;
     const rec = $("st-rec"); rec.classList.toggle("on", !!st.recording);
+    $("st-built").innerHTML = `Build: <b>${esc(st.built || "?")}</b>`;
     rec.innerHTML = `Recording: <b>${st.recording ? esc(String(st.recording).split(/[\\/]/).pop()) : "off"}</b>`;
   }
 
