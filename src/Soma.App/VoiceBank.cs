@@ -44,10 +44,10 @@ internal sealed class VoiceBank : IDisposable
     public byte[] SpotterClip(SpotterCall call) => Volatile.Read(ref _spotterClips)[call];
 
     /// <summary>An engineer line as a WAV.</summary>
-    public byte[] Synthesize(string text)
+    public byte[] Synthesize(string text, double speed = 1.0)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
-        return Render(text, Volatile.Read(ref _engineerVoice));
+        return Render(text, Volatile.Read(ref _engineerVoice), speed);
     }
 
     /// <summary>A line in any voice (the settings page's preview).</summary>
@@ -87,12 +87,16 @@ internal sealed class VoiceBank : IDisposable
         return clips;
     }
 
-    private byte[] Render(string text, KokoroVoice voice)
+    private byte[] Render(string text, KokoroVoice voice, double speed = 1.0)
     {
+        if (!double.IsFinite(speed) || speed < 0.5 || speed > 2.0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(speed), speed, "0.5 to 2");
+        }
         byte[] pcm;
         lock (_synthLock)
         {
-            pcm = _synth.Synthesize(text, voice);
+            pcm = _synth.Synthesize(text, voice, new KokoroSharp.Processing.KokoroTTSPipelineConfig { Speed = (float)speed });
         }
         return ToWav(pcm);
     }

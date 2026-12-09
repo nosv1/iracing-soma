@@ -13,7 +13,7 @@ internal sealed class Engineer : IDisposable
     private const int MaxWaitPolls = 100;
     private const int PollMs = 50;
 
-    private readonly BlockingCollection<string> _lines = new(MaxQueued);
+    private readonly BlockingCollection<(string Text, double Speed)> _lines = new(MaxQueued);
     private readonly VoiceBank _voice;
     private readonly AudioOut _audio;
     private readonly Thread _thread;
@@ -26,10 +26,11 @@ internal sealed class Engineer : IDisposable
         _thread.Start();
     }
 
-    public void Say(string line)
+    /// <summary>Queues a line; <paramref name="speed"/> 1 is Kokoro's normal pace.</summary>
+    public void Say(string line, double speed = 1.0)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(line);
-        if (!_lines.TryAdd(line))
+        if (!_lines.TryAdd((line, speed)))
         {
             Log.Info($"engineer queue full, dropped: {line}");
         }
@@ -47,11 +48,11 @@ internal sealed class Engineer : IDisposable
 
     private void Run()
     {
-        foreach (string line in _lines.GetConsumingEnumerable())
+        foreach ((string line, double speed) in _lines.GetConsumingEnumerable())
         {
             try
             {
-                SayNow(line);
+                SayNow(line, speed);
             }
             catch (Exception e) when (e is IOException or InvalidOperationException or NAudio.MmException)
             {
@@ -60,9 +61,9 @@ internal sealed class Engineer : IDisposable
         }
     }
 
-    private void SayNow(string line)
+    private void SayNow(string line, double speed)
     {
-        byte[] wav = _voice.Synthesize(line);
+        byte[] wav = _voice.Synthesize(line, speed);
         for (int poll = 0; poll < MaxWaitPolls; poll++)
         {
             if (_audio.TryPlayEngineer(wav))

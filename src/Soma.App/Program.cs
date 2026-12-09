@@ -113,14 +113,14 @@ internal static class Program
             return 0;
         }
 
-        // Startup cue (Chris, 12-08: not the spoken "Soma ready"): a radio key-up, squelch only.
-        audio.PlaySpotter(AudioOut.KeyUpClip());
-        Log.Info("ready");
+        // Startup line (Chris, 12-08): picked by ear from five takes; the period and 1.2x pace
+        // stop Kokoro dragging out "ready".
+        engineer.Say("Soma ready.", 1.2);
         if (recorder is not null)
         {
             Log.Info($"recording to {recorder.Folder}");
         }
-        live = new LiveSource(pipeline.Handle, engineer.Say, recorder);
+        live = new LiveSource(pipeline.Handle, line => engineer.Say(line), recorder);
         using (live)
         {
             live.Start();
