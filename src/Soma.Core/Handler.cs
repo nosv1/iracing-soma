@@ -29,6 +29,10 @@ internal static class Handler
             {
                 facts.Add(incidents);
             }
+            if (player.NewPass is { } pass)
+            {
+                facts.Add(pass);
+            }
         }
         return new StuffPacket(session, player, facts);
     }

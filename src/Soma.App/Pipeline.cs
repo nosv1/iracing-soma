@@ -77,6 +77,8 @@ internal sealed class Pipeline(
         {
             _rulesSeen = current;
             player.UseConstants(current.Milestones()); // from the next session
+            player.Passes.ClearOfPassedS = current.PassClearS;
+            player.Passes.GroupGapS = current.PassGroupS;
         }
         if (current is not null)
         {

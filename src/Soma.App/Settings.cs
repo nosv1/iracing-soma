@@ -22,6 +22,11 @@ internal sealed record SomaSettings
     public int[] MilestoneLaps { get; init; } = [10, 5, 3, 1];
     public int[] MilestonePercents { get; init; } = [50, 25];
 
+    /// <summary>After a pass (Chris, 12-09): said once this far clear of the car passed; cars ahead
+    /// within the group gap of each other are named as a group (0 = never).</summary>
+    public double PassClearS { get; init; } = PassWatch.DefaultClearOfPassedS;
+    public double PassGroupS { get; init; } = PassWatch.DefaultGroupGapS;
+
     /// <summary>Rule 3: milestones of each kind.</summary>
     public const int MaxMilestones = 16;
 
@@ -45,6 +50,7 @@ internal sealed record SomaSettings
         [FactKind.PaceCar] = [Moment.OnChange],
         [FactKind.SessionTiming] = [Moment.OnChange],
         [FactKind.Incidents] = [Moment.OnChange],
+        [FactKind.PositionGained] = [Moment.OnChange],
         [FactKind.FamiliarDrivers] = [Moment.Joining],
         [FactKind.StrengthOfField] = [Moment.Joining],
         [FactKind.IRatingLine] = [Moment.Joining],
@@ -100,6 +106,8 @@ internal sealed record SomaSettings
         Facts = Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts),
         LapPriority = CheckedPriority(LapPriority),
         MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),
+        PassClearS = Math.Clamp(double.IsFinite(PassClearS) ? PassClearS : PassWatch.DefaultClearOfPassedS, 0.1, 5),
+        PassGroupS = Math.Clamp(double.IsFinite(PassGroupS) ? PassGroupS : PassWatch.DefaultGroupGapS, 0, 5),
         MilestonePercents = CheckedMarks(MilestonePercents, 1, 99),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []

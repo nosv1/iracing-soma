@@ -133,6 +133,36 @@ internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? N
     }
 }
 
+/// <summary>After a pass holds (Chris, 12-09): "Gap to P4 is 2.0 seconds, their last lap was a
+/// 1:30.2"; a group when the cars ahead run within a second: "Gap to the P2 to P4 group is ...".
+/// Placeholder wording.</summary>
+internal sealed record PassFact(int Position, int GroupFront, double GapS, double? LastLapS) : EventFact
+{
+    public override string ToSpeech()
+    {
+        bool group = GroupFront < Position;
+        string said = group
+            ? $"Gap to the P{GroupFront} to P{Position} group is {OneDecimal(GapS)} seconds"
+            : $"Gap to P{Position} is {OneDecimal(GapS)} seconds";
+        if (LastLapS is { } lap && lap > 0)
+        {
+            said += $", {(group ? $"P{Position}'s" : "their")} last lap was a {LapTime(lap)}";
+        }
+        return said;
+    }
+
+    /// <summary>1:30.2; under a minute, 58.4.</summary>
+    public static string LapTime(double seconds)
+    {
+        long tenths = (long)Math.Round(seconds * 10, MidpointRounding.AwayFromZero);
+        long minutes = tenths / 600;
+        double rest = (tenths % 600) / 10.0;
+        return minutes > 0
+            ? $"{minutes}:{rest.ToString("00.0", System.Globalization.CultureInfo.InvariantCulture)}"
+            : rest.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+    }
+}
+
 /// <summary>On joining (Chris, 12-08): drivers here he has raced before. The three he's raced most
 /// are named; the full list is on the settings page.</summary>
 internal sealed record FamiliarDriversFact(IReadOnlyList<FamiliarDriver> Drivers) : EventFact

@@ -35,6 +35,9 @@ internal sealed class Player
     public IReadOnlyList<RaceDistanceMilestone> RaceMilestones => _raceMilestones;
     public List<ReachedRaceDistanceMilestone> Events { get; } = [];
     public IncidentWatch Incidents { get; } = new();
+    public PassWatch Passes { get; } = new();
+    /// <summary>The car ahead after a pass that held; null most frames.</summary>
+    public PassFact? NewPass { get; private set; }
     /// <summary>Incidents to say this frame, once settled; null most frames.</summary>
     public IncidentFact? NewIncidents { get; private set; }
 
@@ -66,6 +69,7 @@ internal sealed class Player
         }
         CheckForLapMilestones(session);
         NewIncidents = Incidents.Update(session);
+        NewPass = Passes.Update(session);
         MarkLapClean(session);
     }
 
