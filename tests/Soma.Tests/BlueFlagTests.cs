@@ -1,0 +1,50 @@
+namespace Soma.Tests;
+
+/// <summary>A car lapping him, counted in (Chris, 12-09). Player car 0, 5.5 laps in; the lapper
+/// (car 1) is a lap up and laps in 90 s, so 0.01 lap behind him is 0.9 s.</summary>
+public class BlueFlagTests
+{
+    private static Session At(double time, double lapperBehindLaps, int lapperLapsUp = 1)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        session.SessionTime = time;
+        var me = new Car(0, 9, 0, time, TrackSurface.OnTrack, 0.5, 5);
+        double lapperDist = 0.5 - lapperBehindLaps;
+        var lapper = new Car(1, 1, 0, time, TrackSurface.OnTrack, lapperDist, 5 + lapperLapsUp);
+        lapper.Laps[0] = new Dictionary<int, Lap> { [5] = new Lap(1, 0, 5, 90.0, 0, 0) };
+        session.Cars[0] = me;
+        session.Cars[1] = lapper;
+        return session;
+    }
+
+    private static List<string> Said(BlueFlagWatch watch, params (double Time, double Behind)[] steps) =>
+        steps.Select(s => watch.Update(At(s.Time, s.Behind))?.ToSpeech()).OfType<string>().ToList();
+
+    [Fact]
+    public void CountsTheLapperIn() =>
+        Assert.Equal(["P1 lapping you, 5 seconds back", "3 seconds", "1 second"],
+            Said(new BlueFlagWatch(), (0, 0.07), (1, 0.055), (2, 0.03), (3, 0.01)));
+
+    [Fact]
+    public void HoveringAtAMarkSaysItOnce() =>
+        Assert.Equal(["P1 lapping you, 5 seconds back", "1 second"],
+            Said(new BlueFlagWatch(), (0, 0.07), (1, 0.05), (2, 0.009), (3, 0.013), (4, 0.008)));
+
+    [Fact]
+    public void SameCarIsQuietForAMinute()
+    {
+        var watch = new BlueFlagWatch();
+        Assert.Equal(["P1 lapping you, 5 seconds back"], Said(watch, (0, 0.07), (1, 0.05)));
+        Assert.Empty(Said(watch, (10, 0.2), (20, 0.07), (21, 0.05))); // gone past, back within 60 s
+        Assert.Equal(["P1 lapping you, 5 seconds back"], Said(watch, (80, 0.2), (90, 0.07), (91, 0.05)));
+    }
+
+    private static readonly double[] Closing = [0.07, 0.05, 0.03, 0.01];
+
+    [Fact]
+    public void CarOnTheSameLapIsNotLappingHim()
+    {
+        var watch = new BlueFlagWatch();
+        Assert.Empty(Closing.Select((b, i) => watch.Update(At(i, b, lapperLapsUp: 0))).OfType<BlueFact>());
+    }
+}

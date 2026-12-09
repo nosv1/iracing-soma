@@ -5,7 +5,7 @@ namespace Soma.Tests;
 public class TyreTests
 {
     [Fact]
-    public void SlicksOnAWetTrackIsSaidWhenHeGetsIn()
+    public void SlicksOnAWetTrackIsSaidInTheGarage()
     {
         Session? session = null;
         var player = new Player(new PlayerConstants([]));
@@ -16,7 +16,8 @@ public class TyreTests
             session = packet.Session;
             said.AddRange(packet.EventFacts.OfType<TyreFact>().Select(f => f.ToSpeech()));
         }
-        Assert.Equal(["Track is moderately wet and you're on dry tyres"], said);
+        // In the garage at 95.5 s (out of the car): what he's set to. He switched to wets after it.
+        Assert.Equal(["Set to dry tyres, track is moderately wet"], said);
     }
 
     private static Session With(int wetness, int compound)
@@ -33,7 +34,7 @@ public class TyreTests
     [InlineData(4, 0, false)] // slicks, lightly wet
     [InlineData(2, 1, true)] // wets, mostly dry
     public void MismatchIsFound(int wetness, int compound, bool onWets) =>
-        Assert.Equal(new TyreFact(wetness, onWets), TyreWatch.Mismatch(With(wetness, compound)));
+        Assert.Equal(new TyreFact(wetness, onWets, InCar: false), TyreWatch.Mismatch(With(wetness, compound)));
 
     [Theory]
     [InlineData(3, 0)] // very lightly wet: either tyre

@@ -53,6 +53,7 @@ internal sealed record SomaSettings
         [FactKind.PositionGained] = [Moment.OnChange],
         [FactKind.Tyres] = [Moment.OnChange],
         [FactKind.PitStop] = [Moment.OnChange],
+        [FactKind.LappedComing] = [Moment.OnChange],
         [FactKind.FamiliarDrivers] = [Moment.Joining],
         [FactKind.StrengthOfField] = [Moment.Joining],
         [FactKind.IRatingLine] = [Moment.Joining],

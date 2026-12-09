@@ -75,7 +75,8 @@ on the page: tap **After a pass**.
 `TrackWetness` (1 dry ... 7 extremely wet) against `PlayerTireCompound`; which compounds are wets
 comes from the YAML `DriverTires` ("Wet"). Slicks from lightly wet (4), wets at mostly dry (2) or
 drier; very lightly wet (3) says nothing. Said when it starts, when he gets in the car, and each lap
-at the line until fixed, ahead of other calls. Fixture `wet_on_slicks` (12-09 practice).
+at the line until fixed, ahead of other calls. Out of the car it's what he's set to ("Set to dry
+tyres, track is moderately wet"): both his 12-09 warnings came in the garage, and he switched. Fixture `wet_on_slicks` (12-09 practice).
 
 ## Pit repairs (12-09)
 
@@ -83,3 +84,10 @@ In the stall: "Repairs 6 minutes 33, optional 2 minutes 13" (`PitRepairLeft`, `P
 iRacing counts the optional only after the required). The required time counts down (5..1 minutes,
 30, 15, 10, 5, 3, 2, 1), then "Required repairs done, optional ... left"; if he stays, the optional
 counts down to "Optional repairs done". Fixtures `pit_stop_in`, `pit_repairs_done`.
+
+## Car lapping you (12-09)
+
+His ask: a blue flag warning with the gap counting down. The nearest car behind him on track (within
+half a lap) that's at least half a lap ahead in the race: "P1 lapping you, 5 seconds back", "3
+seconds", "1 second" (the gap at the lapping car's pace). Each mark once per approach; a car counted
+in stays quiet for 60 s (after his long repair, P14 and he swapped places three times).

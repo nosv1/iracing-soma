@@ -18,7 +18,7 @@ internal sealed class TyreWatch
         TyreFact? now = Mismatch(session);
         bool gotIn = session.PlayerInCar && !_wasInCar;
         bool crossing = session.PlayerCar is { NewLapDetected: true } && session.PlayerInCar;
-        bool started = now is not null && _last is null;
+        bool started = now is not null && (_last is null || _last.InCar != now.InCar);
         _wasInCar = session.PlayerInCar;
         _last = now;
         return now is not null && (started || gotIn || crossing) ? now : null;
@@ -35,8 +35,8 @@ internal sealed class TyreWatch
         bool onWets = session.WetCompounds.Contains(session.PlayerTireCompound);
         return (onWets, session.TrackWetness) switch
         {
-            (false, >= SlicksWetFrom) => new TyreFact(session.TrackWetness, OnWets: false),
-            (true, <= WetsDryUpTo) => new TyreFact(session.TrackWetness, OnWets: true),
+            (false, >= SlicksWetFrom) => new TyreFact(session.TrackWetness, OnWets: false, session.PlayerInCar),
+            (true, <= WetsDryUpTo) => new TyreFact(session.TrackWetness, OnWets: true, session.PlayerInCar),
             _ => null,
         };
     }

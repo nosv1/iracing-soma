@@ -163,6 +163,16 @@ internal sealed record PassFact(int Position, int GroupFront, double GapS, doubl
     }
 }
 
+/// <summary>A car lapping him, counted in (Chris, 12-09). Placeholder wording.</summary>
+internal sealed record BlueFact(int Position, int SecondsBack, bool First) : EventFact
+{
+    public override string ToSpeech()
+    {
+        string back = SecondsBack == 1 ? "1 second" : $"{SecondsBack} seconds";
+        return First ? $"P{Position} lapping you, {back} back" : back;
+    }
+}
+
 /// <summary>Repairs in the stall (Chris, 12-09). Placeholder wording.</summary>
 internal sealed record PitFact(PitMoment Moment, double RequiredS, double OptionalS, bool Optional = false) : EventFact
 {
@@ -192,11 +202,16 @@ internal sealed record PitFact(PitMoment Moment, double RequiredS, double Option
 }
 
 /// <summary>Tyres against the track (Chris, 12-09). Placeholder wording.</summary>
-internal sealed record TyreFact(int Wetness, bool OnWets) : EventFact
+internal sealed record TyreFact(int Wetness, bool OnWets, bool InCar = true) : EventFact
 {
-    public override string ToSpeech() => OnWets
-        ? $"Track is {Wet(Wetness)} and you're on wets"
-        : $"Track is {Wet(Wetness)} and you're on dry tyres";
+    /// <summary>Out of the car it's what he's set to (12-09: both his warnings came in the garage).</summary>
+    public override string ToSpeech() => (InCar, OnWets) switch
+    {
+        (true, true) => $"Track is {Wet(Wetness)} and you're on wets",
+        (true, false) => $"Track is {Wet(Wetness)} and you're on dry tyres",
+        (false, true) => $"Set to wets, track is {Wet(Wetness)}",
+        (false, false) => $"Set to dry tyres, track is {Wet(Wetness)}",
+    };
 
     /// <summary>irsdk_TrackWetness in words.</summary>
     public static string Wet(int wetness) => wetness switch

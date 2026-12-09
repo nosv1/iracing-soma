@@ -38,10 +38,13 @@ S2    163.78  spotter   Clear
 S2    207.88  engineer  Debris
 S2    231.38  engineer  Gap to the P1 to P5 group is 8.1 seconds, P5's last lap was a 49.6
 S2    231.38  engineer  Slowest ahead is P5, 0.3 quicker
+S2    248.78  engineer  P4 lapping you, 1 second back
 S2    281.08  engineer  Slowest ahead is P5, 0.2 quicker
 S2    330.48  engineer  Even with P5, the slowest ahead
+S2    347.68  engineer  P4 lapping you, 1 second back
 S2    379.70  engineer  Slowest ahead is P3, 0.1 quicker
 S2    429.20  engineer  Slowest ahead is P4, 0.3 quicker
+S2    446.40  engineer  P4 lapping you, 1 second back
 S2    478.50  engineer  Slowest ahead is P3, 0.1 quicker
 S2    527.50  engineer  Caught P3 by 0.3 seconds / Gap to P3 is 10.5 seconds
 S2    576.70  engineer  Caught P4 by 0.1 seconds / Gap to P4 is 10.2 seconds

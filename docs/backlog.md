@@ -30,8 +30,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Next car ahead, after a pass** (12-08): once a pass holds a few seconds (his number), the new car
   ahead: name, iRating vs his, gap, faster or not (recent laps). Claude's additions, his to cut:
   same lap or lapped; pitted / when (`CarIdxOnPitRoad`, now recorded); raced before (history).
-- **Fast car coming through** (12-08): a very fast car behind working through the field, or time
-  until it catches him. Likely the caught call in reverse.
+- **Fast car coming through** (12-08): a very fast car behind on the same lap working through the
+  field, or time until it catches him. Likely the caught call in reverse. (Cars lapping him: built
+  12-09.)
 - **Time until the yellow** (12-08): "yellow in 8 seconds". Needs where the incident is (a slow or
   stopped car ahead) and his speed. Our own wording (a common spotter feature).
 - **Slow or stopped car ahead** (Claude, 12-08): `CarIdxTrackSurface`, speed near him. Safety.

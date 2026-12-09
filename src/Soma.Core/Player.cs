@@ -38,6 +38,9 @@ internal sealed class Player
     public PassWatch Passes { get; } = new();
     public TyreWatch Tyres { get; } = new();
     public PitStopWatch PitStop { get; } = new();
+    public BlueFlagWatch BlueFlags { get; } = new();
+    /// <summary>A lapping car's countdown call this frame; null most frames.</summary>
+    public BlueFact? NewBlue { get; private set; }
     /// <summary>A repair call to say this frame; null most frames.</summary>
     public PitFact? NewPit { get; private set; }
     /// <summary>A tyre / track mismatch to say this frame; null most frames.</summary>
@@ -78,6 +81,7 @@ internal sealed class Player
         NewPass = Passes.Update(session);
         NewTyres = Tyres.Update(session);
         NewPit = PitStop.Update(session);
+        NewBlue = BlueFlags.Update(session);
         MarkLapClean(session);
     }
 
