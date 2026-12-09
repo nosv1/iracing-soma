@@ -65,8 +65,15 @@ internal static class Handler
             return facts;
         }
         List<CarDeltaGap> deltaGaps = player.GetDeltaGapsAhead(session.Cars, session.Positions);
-        if (deltaGaps.Count == 0 || deltaGaps[0].DeltaGap > 0)
+        if (deltaGaps.Count == 0)
         {
+            return facts;
+        }
+        if (deltaGaps[0].DeltaGap > 0)
+        {
+            // Nobody caught (Chris, 12-08): the slowest car ahead this lap, and how much quicker it
+            // still was. Every car ahead counts, offs included. Not yet: skip cars that pitted.
+            facts.Add(new SlowestAheadFact(session.Cars[deltaGaps[0].CarIdx].Position, deltaGaps[0].DeltaGap));
             return facts;
         }
 

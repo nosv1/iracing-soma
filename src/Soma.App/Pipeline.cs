@@ -16,7 +16,7 @@ internal sealed class Pipeline(
 
     private static FactKind KindOf(EventFact fact) => fact switch
     {
-        CaughtFact => FactKind.CaughtCall,
+        CaughtFact or SlowestAheadFact => FactKind.CaughtCall,
         GapFact => FactKind.GapAhead,
         FlagsChangedFact => FactKind.Flags,
         SessionChangedFact => FactKind.SessionChanged,

@@ -104,3 +104,42 @@ Chris's ideas, captured raw. Not prioritized, not specced; expand when picked up
   rules out radio buttons; a grid beats drag and drop for a short fixed list). Code side:
   facts get computed without knowing when they're said; a scheduler picks by moment from
   the settings. Comes with the UI (voice picker too).
+- **Session timing calls, DRE-style quality of life** (12-08, his, next up after the 12-08 race):
+  "time to grid up", "1 minute until gridding closes", "N minutes left in practice", and the like.
+  Much of what made DRE useful. Facts from SessionTimeRemain, SessionState and the session
+  YAML; each gets a row in the when-it's-said grid.
+  **Claude's ideas in the same vein (12-08, unranked, his to pick or cut):**
+  - *Session clock:* qualifying "time for one more lap?" (time left vs your lap time: start it
+    before the clock runs out or not); "one lap to green" on pace laps; "green, green, green".
+  - *Incidents:* "that's a 4x, you're at 12 of 17" (`PlayerCarMyIncidentCount`, the limit from
+    the session YAML); a warning one incident before the DQ limit.
+  - *Fuel:* "fuel to the end" or "short by about 2 laps" (`FuelLevel`, use per lap measured
+    by Soma); a reminder in practice to check fuel before qualifying.
+  - *Pit road:* "limiter" if you enter pit road without it (`OnPitRoad` + the pit-limiter bit
+    in `EngineWarnings`); "traffic coming" at pit exit when a car is near on track.
+  - *Safety:* a car slow or stopped ahead (`CarIdxTrackSurface`, speed near you). Spotter-adjacent,
+    maybe the most useful of these.
+  - *Joining:* series, track, field size and strength (folds into the split/SoF note above).
+  - *Session end:* finishing position, positions gained, best lap; iRating change once the
+    iRating line exists.
+  - *Weather:* "rain starting" or track getting wetter (`TrackWetness`, declared-wet flag).
+- **Facts per session type, and their order** (12-08, his, said during qualifying):
+  - *Qualifying* wants: no green / white / checkered (checkered maybe, after the line); yellow
+    only for multi-car qualifying. At the line: **lap time, delta to my optimal lap, position**,
+    and maybe **P1's time**.
+  - The general shape: every fact is reportable; he picks **which** facts, **when**, and **in what
+    order**, per session type (practice / qualifying / race). Settings-page consequence: the grid
+    gets a session-type choice, and the line report becomes an ordered list he arranges.
+  - "Optimal lap": his best sectors combined. iRacing gives `LapBestLap`/`LapDeltaToOptimalLap`
+    live; check what the delta-to-optimal vars hold before building.
+- **Track-position calls** (12-08 after the race, his):
+  - **New-lap call** at lap distance 0.0. Carries the "caught the cars ahead" facts (as the
+    caught call does now).
+  - **Back-straight call** at a distance set per track. Carries facts about the cars behind
+    ("the cars behind are lapping this fast").
+  - **Per-track map** to show and set where calls are made; maps come as each track gets driven.
+    (iRacing has no X/Y; build the outline from a recorded lap: speed + yaw, or lat/lon if the
+    recording has it.)
+  - **Laps with no catch:** the slowest lap time among the cars ahead and his gap to it, e.g.
+    P6: of P1–P5 this lap, the slowest time and how much slower he was. Open: all cars ahead or
+    a set number; whether a lap with an off counts as "slowest" (same question as the 7.4 s call).
