@@ -25,7 +25,7 @@ internal sealed class WebUi : IDisposable
         new("lappedComing", "Car lapping you", "P1 lapping you, 5 seconds back ... 3 seconds ... 1 second", true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", "Repairs 6 minutes 33, optional 2 minutes 12 ... 1 minute, 30 seconds ... Required repairs done", true, [Moment.OnChange]),
         new("tyres", "Tyres vs track", "Track is moderately wet and you're on dry tyres (on change, getting in, each lap)", true, [Moment.OnChange]),
-        new("positionGained", "After a pass", "Gap to P4 is 2.0 seconds, their last lap was a 1:30.2 (once 0.5 s clear of the car passed)", true, [Moment.OnChange]),
+        new("positionGained", "After a pass", "Gap to P4 is 2.0 seconds, their last lap was a 1:30.2, plus 14 iRating available (once 0.5 s clear of the car passed)", true, [Moment.OnChange]),
         new("incidents", "Incidents", "2x, 6 total. 11 to the penalty, over budget by 2", true, [Moment.OnChange]),
         new("sessionTiming", "Session timing", "Gridding has started, 1 minute until gridding closes, 30 seconds ... 3, 2, 1; 5 minutes left in practice", true, [Moment.OnChange]),
         new("familiarDrivers", "Drivers you've raced", "You've raced 3 of these drivers before: Smith twice, ...", true, [Moment.Joining]),

@@ -28,4 +28,10 @@ public class PaceTests
     [InlineData(0.01, 3.0, "Fastest behind is P5, 0.0 slower")]
     public void BehindWording(double gained, double gap, string said) =>
         Assert.Equal(said, new BehindFact(5, gained, gap).ToSpeech());
+
+    /// <summary>12-09: after a pass, what the next place is worth ("plus 14 iRating available").</summary>
+    [Fact]
+    public void PassSaysTheIRatingAvailable() =>
+        Assert.Equal("Gap to P4 is 2.0 seconds, their last lap was a 1:30.2, plus 14 iRating available",
+            new PassFact(4, 4, 2.0, 90.2, IRatingAvailable: 14.2).ToSpeech());
 }

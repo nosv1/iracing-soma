@@ -24,10 +24,10 @@ S2    164.88  spotter   Still there
 S2    168.88  spotter   Still there
 S2    172.88  spotter   Still there
 S2    174.58  spotter   Clear
-S2    176.28  engineer  Gap to the P1 to P3 group is 0.8 seconds
+S2    176.28  engineer  Gap to the P1 to P3 group is 0.8 seconds, plus 28 iRating available
 S2    263.88  spotter   Car left
 S2    267.18  spotter   Clear
-S2    281.98  engineer  Gap to P2 is 2.4 seconds
+S2    281.98  engineer  Gap to P2 is 2.4 seconds, plus 28 iRating available
 S2    304.38  engineer  Slowest ahead is P2, 1.4 quicker
 S2    393.18  engineer  Slowest ahead is P1, 1.0 quicker
 S2    435.88  engineer  Fastest behind is P5, 0.4 slower

@@ -146,7 +146,7 @@ internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? N
 /// <summary>After a pass holds (Chris, 12-09): "Gap to P4 is 2.0 seconds, their last lap was a
 /// 1:30.2"; a group when the cars ahead run within a second: "Gap to the P2 to P4 group is ...".
 /// Placeholder wording.</summary>
-internal sealed record PassFact(int Position, int GroupFront, double GapS, double? LastLapS) : EventFact
+internal sealed record PassFact(int Position, int GroupFront, double GapS, double? LastLapS, double? IRatingAvailable = null) : EventFact
 {
     public override string ToSpeech()
     {
@@ -157,6 +157,11 @@ internal sealed record PassFact(int Position, int GroupFront, double GapS, doubl
         if (LastLapS is { } lap && lap > 0)
         {
             said += $", {(group ? $"P{Position}'s" : "their")} last lap was a {LapTime(lap)}";
+        }
+        if (IRatingAvailable is { } gain && Math.Round(gain) >= 1)
+        {
+            // What taking the next place is worth (Chris, 12-09); an estimate.
+            said += $", plus {(long)Math.Round(gain, MidpointRounding.AwayFromZero)} iRating available";
         }
         return said;
     }

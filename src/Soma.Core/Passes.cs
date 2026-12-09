@@ -55,7 +55,19 @@ internal sealed class PassWatch
         _passedIdx = null;
         // Still in a pack (12-09: "Gap to the P17 to P21 group is 0.0 seconds", four cars in 4 m on
         // lap 3 at Spa): not clear of anything, so nothing to say.
-        return AheadOf(session, me, GroupGapS) is { } ahead && ahead.GapS >= InAFightS ? ahead : null;
+        return AheadOf(session, me, GroupGapS) is { } ahead && ahead.GapS >= InAFightS
+            ? ahead with { IRatingAvailable = IRatingAt(session, me.Position - 1) - IRatingAt(session, me.Position) }
+            : null;
+    }
+
+    /// <summary>The iRating estimate for finishing at <paramref name="position"/> in this field (his
+    /// class); null without ratings, or a position outside the rated field.</summary>
+    public static double? IRatingAt(Session session, int position)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return session.Info is { } info && FieldRatings.From(info) is { } field && position >= 1 && position <= field.Ratings.Count
+            ? IRating.ChangeAt(field.Ratings, field.Me, position)
+            : null;
     }
 
     /// <summary>A car ahead this close means he's in a fight, not clear (Claude's number, 12-09).</summary>

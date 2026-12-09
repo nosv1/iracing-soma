@@ -30,7 +30,7 @@ S2    105.48  spotter   Car left
 S2    109.48  spotter   Still there
 S2    113.48  spotter   Still there
 S2    116.08  spotter   Clear
-S2    123.38  engineer  Gap to the P1 to P2 group is 0.4 seconds
+S2    123.38  engineer  Gap to the P1 to P2 group is 0.4 seconds, plus 17 iRating available
 S2    168.18  engineer  Debris
 S2    196.18  engineer  Debris
 S2    216.68  engineer  10 laps to go
