@@ -34,7 +34,10 @@ internal sealed class RecordingLoader
     {
         var pending = new Dictionary<int, string>(_yamlIndex);
         SessionInfo? info = null;
-        foreach (string line in File.ReadLines(_framesPath))
+        // Shared read: a recording Soma is still writing can be replayed (up to what's flushed).
+        using var stream = new FileStream(_framesPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var reader = new StreamReader(stream);
+        for (string? line = reader.ReadLine(); line is not null; line = reader.ReadLine())
         {
             if (line.Length == 0)
             {

@@ -27,15 +27,17 @@ internal sealed class WebUi : IDisposable
     private readonly SettingsStore _settings;
     private readonly Func<object> _status;
     private readonly Action<string> _preview;
+    private readonly Action _requestStop;
     private readonly string _pagePath;
     private readonly Task _loop;
     private readonly CancellationTokenSource _stop = new();
 
-    public WebUi(SettingsStore settings, Func<object> status, Action<string> preview)
+    public WebUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _status = status ?? throw new ArgumentNullException(nameof(status));
         _preview = preview ?? throw new ArgumentNullException(nameof(preview));
+        _requestStop = stop ?? throw new ArgumentNullException(nameof(stop));
         _pagePath = Path.Combine(AppContext.BaseDirectory, "ui", "settings.html");
         _listener.Prefixes.Add(Url);
         _listener.Start();
@@ -112,6 +114,13 @@ internal sealed class WebUi : IDisposable
                 _settings.Update(next);
                 Respond(context, 200, "application/json", State());
                 break;
+            // Stop Soma cleanly (recording flushed), for restarts from scripts. JSON only: a page
+            // on another site can't send that without a preflight the listener never answers.
+            case "/api/stop" when post && IsJson(context.Request):
+                Respond(context, 200, "application/json", "{}");
+                Log.Info("stop requested from the settings page");
+                _requestStop();
+                break;
             case "/api/preview" when post:
                 using (JsonDocument doc = JsonDocument.Parse(ReadBody(context)))
                 {
@@ -145,6 +154,9 @@ internal sealed class WebUi : IDisposable
 
     private static void Respond(HttpListenerContext context, int code, string type, string body) =>
         Respond(context, code, type, Encoding.UTF8.GetBytes(body));
+
+    private static bool IsJson(HttpListenerRequest request) =>
+        request.ContentType?.StartsWith("application/json", StringComparison.OrdinalIgnoreCase) == true;
 
     private static void RespondFile(HttpListenerContext context, string type, string name) =>
         Respond(context, 200, type, File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "ui", name)));

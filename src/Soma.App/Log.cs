@@ -10,6 +10,8 @@ internal static class Log
 
     private static readonly Lock Gate = new();
     private static StreamWriter? _file;
+    private static StreamWriter? _mirror;
+    private static string? _filePath;
     private static int _fileLines;
 
     /// <summary>Starts writing to a new file in <paramref name="folder"/>. Returns its path.</summary>
@@ -24,9 +26,30 @@ internal static class Log
             {
                 throw new InvalidOperationException("log file already open");
             }
-            _file = new StreamWriter(path, append: true) { AutoFlush = true };
+            _file = new StreamWriter(new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
+            _filePath = path;
         }
         return path;
+    }
+
+    /// <summary>From now on also write to <paramref name="path"/>, which starts with a copy of the
+    /// log so far (the recording's own copy of its run). One mirror per run.</summary>
+    public static void Mirror(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        lock (Gate)
+        {
+            if (_mirror is not null || _filePath is null)
+            {
+                return;
+            }
+            using (var source = new FileStream(_filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (var target = new FileStream(path, FileMode.CreateNew, FileAccess.Write))
+            {
+                source.CopyTo(target);
+            }
+            _mirror = new StreamWriter(new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
+        }
     }
 
     public static void CloseFile()
@@ -35,6 +58,8 @@ internal static class Log
         {
             _file?.Dispose();
             _file = null;
+            _mirror?.Dispose();
+            _mirror = null;
         }
     }
 
@@ -54,7 +79,9 @@ internal static class Log
                 return;
             }
             _fileLines++;
-            _file.WriteLine(_fileLines == MaxFileLines ? $"{line}\n(log cap of {MaxFileLines} lines reached)" : line);
+            string text = _fileLines == MaxFileLines ? $"{line}\n(log cap of {MaxFileLines} lines reached)" : line;
+            _file.WriteLine(text);
+            _mirror?.WriteLine(text);
         }
     }
 }

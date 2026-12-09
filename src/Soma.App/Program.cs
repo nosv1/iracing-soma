@@ -15,7 +15,7 @@ internal static class Program
     private const string DefaultModel = "voices/kokoro-v1.0.int8.onnx";
 
     /// <summary>Race milestones (as in the Python main): said as the race distance passes them.</summary>
-    private static readonly PlayerConstants Constants = new(
+    internal static readonly PlayerConstants Constants = new(
     [
         new PercentRemainingMilestone(0.5),
         new PercentRemainingMilestone(0.25),
@@ -47,7 +47,7 @@ internal static class Program
         }
         try
         {
-            return Run(options, stop.Token);
+            return Run(options, stop);
         }
         finally
         {
@@ -56,11 +56,14 @@ internal static class Program
         }
     }
 
-    private static int Run(Options options, CancellationToken stop)
+    private static int Run(Options options, CancellationTokenSource stop)
     {
         if (options.ReplayDir is { } dir && !options.Audio)
         {
-            Replay(dir, Print(), realtime: false, stop);
+            foreach (string line in Transcript.Of(dir, Constants))
+            {
+                Console.WriteLine(line);
+            }
             return 0;
         }
 
@@ -73,14 +76,10 @@ internal static class Program
         using var audio = new AudioOut();
         using var engineer = new Engineer(voice, audio);
         Log.Info($"voice ready in {timer.ElapsedMilliseconds} ms");
-        audio.RadioAmount = start.RadioEffect;
-        audio.Squelch = start.Squelch;
-        audio.Volume = start.Volume;
+        ApplySound(audio, start);
         settings.Changed += (before, after) =>
         {
-            audio.RadioAmount = after.RadioEffect;
-            audio.Squelch = after.Squelch;
-            audio.Volume = after.Volume;
+            ApplySound(audio, after);
             ApplyVoices(voice, before, after);
         };
         Pipeline pipeline = Speak(voice, audio, engineer, settings);
@@ -93,7 +92,8 @@ internal static class Program
         using WebUi? ui = TryStartUi(
             settings,
             () => new { iracing = live?.IsConnected ?? false, recording = recorder?.Folder, started },
-            name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)));
+            name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)),
+            stop.Cancel);
         if (ui is null)
         {
             // Two Somas would both talk: stop this one, window kept up so the reason gets read.
@@ -102,33 +102,32 @@ internal static class Program
             return 1;
         }
         Log.Info($"settings page: {WebUi.Url}");
-        if (options.ReplayDir is null)
-        {
-            OpenSettingsPage();
-        }
-
         if (options.ReplayDir is { } replayDir)
         {
-            Replay(replayDir, pipeline, options.Realtime, stop);
+            Replay(replayDir, pipeline, options.Realtime, stop.Token);
             return 0;
         }
 
+        OpenSettingsPage();
         // Startup line (Chris, 12-08): picked by ear from five takes; the period and 1.2x pace
         // stop Kokoro dragging out "ready".
         engineer.Say("Soma ready.", 1.2);
-        if (recorder is not null)
-        {
-            Log.Info($"recording to {recorder.Folder}");
-        }
         live = new LiveSource(pipeline.Handle, line => engineer.Say(line), recorder);
         using (live)
         {
             live.Start();
-            Log.Info("waiting for iRacing. Ctrl+C or closing this window stops.");
-            stop.WaitHandle.WaitOne();
+            Log.Info("waiting for iRacing. Ctrl+C, closing this window or the settings page's stop ends it.");
+            stop.Token.WaitHandle.WaitOne();
             Log.Info("stopping");
         }
         return 0;
+    }
+
+    private static void ApplySound(AudioOut audio, SomaSettings settings)
+    {
+        audio.RadioAmount = settings.RadioEffect;
+        audio.Squelch = settings.Squelch;
+        audio.Volume = settings.Volume;
     }
 
     /// <summary>A new spotter voice renders its calls in the background (~6 s the first time,
@@ -159,11 +158,11 @@ internal static class Program
 
     /// <summary>Starts the settings page; null (reason logged) when its port is taken,
     /// which in practice means another Soma is running.</summary>
-    private static WebUi? TryStartUi(SettingsStore settings, Func<object> status, Action<string> preview)
+    private static WebUi? TryStartUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop)
     {
         try
         {
-            return new WebUi(settings, status, preview);
+            return new WebUi(settings, status, preview, stop);
         }
         catch (System.Net.HttpListenerException e)
         {
@@ -215,12 +214,6 @@ internal static class Program
         }
         return path;
     }
-
-    private static Pipeline Print() => new(
-        new Player(Constants),
-        null,
-        (call, t) => Console.WriteLine($"{t,9:F2}  spotter   {Spotter.Phrase(call)}"),
-        (fact, t) => Console.WriteLine($"{t,9:F2}  engineer  {fact.ToSpeech().ReplaceLineEndings(" / ")}"));
 
     private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings) => new(
         new Player(Constants),

@@ -11,7 +11,8 @@ namespace Soma.App;
 /// read it unchanged: &lt;dir&gt;/&lt;yyyyMMdd-HHmmss&gt;/frames.txt (one JSON object of every
 /// telemetry var per line, every 6th tick = 10 Hz) and yaml_history/&lt;tick&gt;-&lt;unix&gt;.yaml +
 /// index.json {tick: file}. YAML is saved only on recorded ticks, so every YAML tick is a
-/// frame tick (the loader requires it).
+/// frame tick (the loader requires it). The folder is made on the first frame, so a run that
+/// never reaches iRacing leaves nothing behind; the run's log is mirrored into it (soma.log).
 /// </summary>
 internal sealed class Recorder : IDisposable
 {
@@ -28,9 +29,10 @@ internal sealed class Recorder : IDisposable
 
     private readonly BlockingCollection<string> _lines = new(MaxQueued);
     private readonly Dictionary<string, string> _yamlIndex = [];
-    private readonly string _yamlDir;
+    private readonly string _parentDir;
     private readonly Thread _writer;
-    private readonly StreamWriter _frames;
+    private string? _yamlDir;
+    private StreamWriter? _frames;
     private int _prevTick = int.MinValue;
     private int _prevSessionInfoUpdate = -1;
     private int _dropped;
@@ -38,19 +40,32 @@ internal sealed class Recorder : IDisposable
     public Recorder(string parentDir)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(parentDir);
-        Folder = Path.Combine(parentDir, DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture));
-        _yamlDir = Path.Combine(Folder, "yaml_history");
-        if (Directory.Exists(Folder))
-        {
-            throw new IOException($"recording folder already exists: {Folder}");
-        }
-        Directory.CreateDirectory(_yamlDir);
-        _frames = new StreamWriter(Path.Combine(Folder, "frames.txt"), append: false, new UTF8Encoding(false));
+        _parentDir = parentDir;
         _writer = new Thread(WriteLoop) { IsBackground = false, Name = "recorder" };
         _writer.Start();
     }
 
-    public string Folder { get; }
+    /// <summary>Null until the first frame arrives.</summary>
+    public string? Folder => Volatile.Read(ref _folder);
+
+    private string? _folder;
+
+    /// <summary>First frame (SDK thread): make the folder and frames file. Assigned before the
+    /// first line is queued, so the writer thread sees them.</summary>
+    private void StartFolder()
+    {
+        string folder = Path.Combine(_parentDir, DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture));
+        if (Directory.Exists(folder))
+        {
+            throw new IOException($"recording folder already exists: {folder}");
+        }
+        _yamlDir = Path.Combine(folder, "yaml_history");
+        Directory.CreateDirectory(_yamlDir);
+        _frames = new StreamWriter(Path.Combine(folder, "frames.txt"), append: false, new UTF8Encoding(false));
+        Volatile.Write(ref _folder, folder);
+        Log.Mirror(Path.Combine(folder, "soma.log"));
+        Log.Info($"recording to {folder}");
+    }
 
     /// <summary>Called on every telemetry update (iRacing SDK thread).</summary>
     public void OnTick(IRacingSdkData data)
@@ -70,6 +85,10 @@ internal sealed class Recorder : IDisposable
             return;
         }
         _prevTick = tick;
+        if (_frames is null)
+        {
+            StartFolder();
+        }
         if (!_lines.TryAdd(FrameJson(data)))
         {
             _dropped++;
@@ -85,9 +104,12 @@ internal sealed class Recorder : IDisposable
         {
             Log.Info("recorder writer did not finish in 10 s");
         }
-        _frames.Dispose();
+        _frames?.Dispose();
         _lines.Dispose();
-        Log.Info($"recording saved: {Folder}" + (_dropped > 0 ? $" ({_dropped} frames dropped, disk too slow)" : ""));
+        if (Folder is not null)
+        {
+            Log.Info($"recording saved: {Folder}" + (_dropped > 0 ? $" ({_dropped} frames dropped, disk too slow)" : ""));
+        }
     }
 
     private void SaveYamlIfChanged(IRacingSdkData data, int tick)
@@ -100,9 +122,10 @@ internal sealed class Recorder : IDisposable
         _prevSessionInfoUpdate = update;
         double unix = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0;
         string fileName = string.Create(CultureInfo.InvariantCulture, $"{tick:D7}-{unix}.yaml");
-        File.WriteAllBytes(Path.Combine(_yamlDir, fileName), Cp1252.GetBytes(data.SessionInfoYaml));
+        string yamlDir = _yamlDir ?? throw new InvalidOperationException("YAML before the first frame");
+        File.WriteAllBytes(Path.Combine(yamlDir, fileName), Cp1252.GetBytes(data.SessionInfoYaml));
         _yamlIndex[tick.ToString(CultureInfo.InvariantCulture)] = fileName;
-        File.WriteAllText(Path.Combine(_yamlDir, "index.json"),
+        File.WriteAllText(Path.Combine(yamlDir, "index.json"),
             JsonSerializer.Serialize(_yamlIndex, IndentedJson));
     }
 
@@ -154,14 +177,15 @@ internal sealed class Recorder : IDisposable
         int sinceFlush = 0;
         foreach (string line in _lines.GetConsumingEnumerable())
         {
-            _frames.WriteLine(line);
+            StreamWriter frames = _frames ?? throw new InvalidOperationException("frame before the folder");
+            frames.WriteLine(line);
             if (++sinceFlush >= FlushEvery)
             {
-                _frames.Flush();
+                frames.Flush();
                 sinceFlush = 0;
             }
         }
-        _frames.Flush();
+        _frames?.Flush();
     }
 
     private static Encoding CreateCp1252()
