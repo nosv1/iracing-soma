@@ -14,8 +14,10 @@ S1    180.07  engineer  5 minutes left in qualifying
 S1    330.97  engineer  P12, 2.8 off P1
 S1    333.87  engineer  Off track, you're at 3x
 S1    342.97  engineer  Down to P14
+S1    369.07  engineer  Radio call 2
 S1    391.97  engineer  Down to P15
 S1    410.27  engineer  Off track, you're at 4x
+S1    418.57  engineer  Radio call 1
 S1    451.97  engineer  Down to P16
 S2      0.12  engineer  Strength of field 2456. You're 17th of 22 by iRating
 S2      0.12  engineer  P13 or better gains iRating

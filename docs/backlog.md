@@ -25,6 +25,8 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Calls to build
 
+- **A third spot on long tracks** (12-09, later): tracks of 2 minutes or more might get three spots;
+  then the management phase counts sections (spot to spot) instead of laps.
 - **Gridding countdown in lap races** (12-09): SessionTimeRemain holds 604800 there; gridding lasted
   ~120 s in both 12-08 recordings. Count from GetInCar's start if that holds across more recordings.
 - **Next car ahead, after a pass** (12-08): once a pass holds a few seconds (his number), the new car

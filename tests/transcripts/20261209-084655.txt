@@ -11,6 +11,7 @@ S1    302.82  engineer  Loss of control, you're at 3x
 S1    420.02  engineer  1 minute left in qualifying
 S1    432.92  engineer  P6, 3.5 off P1
 S1    479.92  engineer  Down to P7
+S1    480.02  engineer  Radio call 2
 S2      0.18  engineer  Strength of field 2106. You're 12th of 21 by iRating
 S2      0.18  engineer  P11 or better gains iRating
 S2      0.18  engineer  session changed

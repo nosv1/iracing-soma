@@ -55,6 +55,7 @@ internal sealed record SomaSettings
         [FactKind.PitStop] = [Moment.OnChange],
         [FactKind.LappedComing] = [Moment.OnChange],
         [FactKind.QualifyingResult] = [Moment.OnChange],
+        [FactKind.SpotIntro] = [Moment.OnChange],
         [FactKind.FamiliarDrivers] = [Moment.Joining],
         [FactKind.StrengthOfField] = [Moment.Joining, Moment.RaceStart],
         [FactKind.IRatingLine] = [Moment.Joining, Moment.RaceStart],

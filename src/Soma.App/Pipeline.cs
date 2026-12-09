@@ -13,6 +13,7 @@ internal sealed class Pipeline(
 
     private readonly Spotter _spotter = new();
     private readonly CallScheduler _scheduler = new();
+    private readonly SpotIntro _spotIntro = new();
     private readonly StartWindow _startWindow = new();
     private WeekendInfo? _weekend;
     /// <summary>The settings last applied to the player's milestones (swapped whole on a change).</summary>
@@ -119,6 +120,10 @@ internal sealed class Pipeline(
             }
             double? lapDist = _session.PlayerCar?.LapDist;
             TrackSpots spots = rules.SpotsFor(frame.Info.Weekend.TrackId);
+            if (_spotIntro.Update(_session, spots) is { } spot)
+            {
+                facts.Add(spot);
+            }
             foreach (EventFact fact in _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority))
             {
                 onFact(Handler.AtSayTime(fact, _session), frame.SessionTime);

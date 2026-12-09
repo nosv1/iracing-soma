@@ -8,5 +8,7 @@ S1    116.33  engineer  Off track, you're at 1x
 S1    180.03  engineer  5 minutes left in qualifying
 S1    197.03  engineer  Loss of control, you're at 3x
 S1    343.03  engineer  P7, 2.5 off P1
+S1    385.53  engineer  Radio call 2
 S1    413.43  engineer  Off track, you're at 4x
+S1    431.33  engineer  Radio call 1
 frame errors: 0

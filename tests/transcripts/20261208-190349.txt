@@ -4,11 +4,13 @@ S0    181.23  engineer  Checkered flag
 S1      0.07  engineer  session changed
 S1    180.02  engineer  5 minutes left in qualifying
 S1    364.42  engineer  Off track, you're at 1x
+S1    381.92  engineer  Radio call 2
 S1    420.02  engineer  1 minute left in qualifying
 S1    439.62  engineer  P20, 2.4 off P1, 0.5 off P15 for iRating
 S1    441.12  engineer  Down to P21
 S1    446.12  engineer  Down to P22
 S1    448.12  engineer  Down to P23
+S1    450.92  engineer  Radio call 1
 S2      0.15  engineer  Strength of field 1893. You're 15th of 30 by iRating
 S2      0.15  engineer  P15 or better gains iRating
 S2      0.15  engineer  session changed

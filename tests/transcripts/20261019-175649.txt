@@ -8,6 +8,7 @@ S0   2621.75  engineer  Debris
 S0   2667.45  engineer  Off track, you're at 3x
 S0   2691.15  engineer  Debris
 S0   2703.55  spotter   Car right
+S0   2703.85  engineer  Radio call 2
 S0   2706.35  spotter   Clear
 S0   2709.25  spotter   Car left
 S0   2712.65  spotter   Clear

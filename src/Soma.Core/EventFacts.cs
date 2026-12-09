@@ -206,6 +206,12 @@ internal sealed record BlueFact(int Position, int SecondsBack, bool First) : Eve
     }
 }
 
+/// <summary>A spot, said as he passes it on his first lap of practice or qualifying (Chris, 12-09).</summary>
+internal sealed record SpotFact(int Number) : EventFact
+{
+    public override string ToSpeech() => $"Radio call {Number}"; // his words, 12-09
+}
+
 /// <summary>Repairs in the stall (Chris, 12-09). Placeholder wording.</summary>
 internal sealed record PitFact(PitMoment Moment, double RequiredS, double OptionalS, bool Optional = false) : EventFact
 {
