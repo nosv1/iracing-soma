@@ -47,31 +47,44 @@ public class CallSchedulerTests
         Assert.Equal([(1, (EventFact)FiveToGo), (3, Caught)], said);
     }
 
-    /// <summary>The order is his: gap ahead first puts it in spot 1.</summary>
+    /// <summary>The order is his: the car-ahead slot first puts the caught call in spot 1.</summary>
     [Fact]
     public void PriorityOrderIsTheSetting()
     {
         var scheduler = new CallScheduler();
-        FactKind[] gapFirst = [FactKind.GapAhead, FactKind.RaceMilestone, FactKind.CaughtCall, FactKind.SlowestAhead];
-        Assert.Empty(scheduler.Due([], 0.98, Ticked(Moment.Spot1), new TrackSpots(), gapFirst));
-        Assert.Equal([Gap], scheduler.Due([Caught, Gap], 0.01, Ticked(Moment.Spot1), new TrackSpots(), gapFirst));
+        FactKind[] aheadFirst = [FactKind.CaughtCall, FactKind.RaceMilestone];
+        Assert.Empty(scheduler.Due([], 0.98, Ticked(Moment.Spot1), new TrackSpots(), aheadFirst));
+        Assert.Equal([Caught], scheduler.Due([FiveToGo, Caught], 0.01, Ticked(Moment.Spot1), new TrackSpots(), aheadFirst));
     }
 
-    /// <summary>A fact ticked for spot 2 only still competes there by priority.</summary>
+    private static readonly SlowestAheadFact Slowest = new(3, 0.2);
+
+    /// <summary>Chris, 12-09 (b): caught, slowest ahead and gap ahead are one call a lap, the first
+    /// that applies; the gap is never said alongside the caught call.</summary>
     [Fact]
-    public void Spot2OnlyFactLosesToABumpedHigherOne()
+    public void OneCarAheadCallALap()
     {
-        Func<FactKind, IReadOnlyCollection<Moment>> moments = kind => kind == FactKind.GapAhead ? [Moment.Spot2] : [Moment.Spot1];
-        var said = Run([0.98, 0.01, 0.6], factsAt: 1, [FiveToGo, Caught, Gap], moments, new TrackSpots(0.0, 0.5));
+        var said = Run([0.98, 0.01, 0.6], factsAt: 1, [Caught, Gap], Ticked(Moment.Spot1, Moment.Spot2), new TrackSpots(0.0, 0.5));
+        Assert.Equal([(1, (EventFact)Caught)], said);
+    }
+
+    /// <summary>(b): with slowest ahead switched off, the gap ahead is the fallback.</summary>
+    [Fact]
+    public void GapAheadIsTheFallback()
+    {
+        Func<FactKind, IReadOnlyCollection<Moment>> moments = kind => kind == FactKind.SlowestAhead ? [] : [Moment.Spot1];
+        var said = Run([0.98, 0.01, 0.6], factsAt: 1, [Slowest, Gap], moments, new TrackSpots(0.0, 0.5));
+        Assert.Equal([(1, (EventFact)Gap)], said);
+        Assert.Equal([(1, (EventFact)Slowest)], Run([0.98, 0.01, 0.6], 1, [Slowest, Gap], Ticked(Moment.Spot1), new TrackSpots(0.0, 0.5)));
+    }
+
+    /// <summary>A car-ahead call ticked for spot 2 only still competes there by priority.</summary>
+    [Fact]
+    public void Spot2OnlyCallIsSaidWhenSpot2IsFree()
+    {
+        Func<FactKind, IReadOnlyCollection<Moment>> moments = kind => kind == FactKind.CaughtCall ? [Moment.Spot2] : [Moment.Spot1];
+        var said = Run([0.98, 0.01, 0.6], factsAt: 1, [FiveToGo, Caught], moments, new TrackSpots(0.0, 0.5));
         Assert.Equal([(1, (EventFact)FiveToGo), (2, Caught)], said);
-    }
-
-    [Fact]
-    public void Spot2OnlyFactIsSaidWhenSpot2IsFree()
-    {
-        Func<FactKind, IReadOnlyCollection<Moment>> moments = kind => kind == FactKind.GapAhead ? [Moment.Spot2] : [Moment.Spot1];
-        var said = Run([0.98, 0.01, 0.6], factsAt: 1, [Caught, Gap], moments, new TrackSpots(0.0, 0.5));
-        Assert.Equal([(1, (EventFact)Caught), (2, Gap)], said);
     }
 
     [Fact]

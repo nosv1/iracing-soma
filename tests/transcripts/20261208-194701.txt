@@ -27,7 +27,6 @@ S2    186.43  engineer  1x, 1 total
 S2    281.53  engineer  1x, 2 total
 S2    303.13  engineer  Debris
 S2    318.03  engineer  Caught P6 by 0.1 seconds / Gap to P6 is 1.9 seconds
-S2    361.13  engineer  Gap to P7 is 0.8 seconds
 S2    372.13  engineer  1x, 3 total
 S2    373.93  spotter   Car left
 S2    377.93  spotter   Still there
@@ -48,7 +47,6 @@ S2    562.43  spotter   Clear
 S2    589.03  engineer  Slowest ahead is P6, 0.5 quicker
 S2    656.13  engineer  1x, 5 total
 S2    678.23  engineer  Caught P6 by 1.0 seconds / Gap to P6 is 2.3 seconds
-S2    721.53  engineer  Gap to P7 is 1.6 seconds
 S2    768.13  engineer  9 minutes left
 S2    811.13  engineer  Caught P7 by 0.2 seconds / Gap to P7 is 2.0 seconds
 S2    832.73  engineer  Yellow. P6 caused it
@@ -58,7 +56,6 @@ S2    839.93  engineer  Yellow cleared
 S2    850.33  engineer  Debris
 S2    857.63  engineer  Caught P4 by 3.6 seconds / Gap to P4 is 2.2 seconds
 S2    883.73  engineer  Debris
-S2    900.53  engineer  Gap to P5 is 0.7 seconds
 S2    911.33  engineer  1x, 6 total
 S2    927.33  engineer  2x, 8 total
 S2    933.43  engineer  2x, 10 total

@@ -53,11 +53,17 @@ internal sealed class CallScheduler
     /// <summary>Rule 3: facts waiting per spot. One call per spot (Chris, 12-09).</summary>
     public const int MaxPendingPerSpot = 1;
 
-    /// <summary>Lap facts, most important first (Chris, 12-09: a milestone beats the caught call).</summary>
-    public static readonly IReadOnlyList<FactKind> DefaultLapPriority =
-        [FactKind.RaceMilestone, FactKind.CaughtCall, FactKind.GapAhead, FactKind.SlowestAhead];
+    /// <summary>The car-ahead calls (Chris, 12-09): one a lap, the first that applies and is
+    /// ticked, in this order. They share one place in the priority, under CaughtCall.</summary>
+    public static readonly IReadOnlyList<FactKind> CarAheadGroup = [FactKind.CaughtCall, FactKind.SlowestAhead, FactKind.GapAhead];
 
-    public static bool IsLapKind(FactKind kind) => DefaultLapPriority.Contains(kind);
+    /// <summary>Lap call slots, most important first (Chris, 12-09: a milestone beats the caught call).</summary>
+    public static readonly IReadOnlyList<FactKind> DefaultLapPriority = [FactKind.RaceMilestone, FactKind.CaughtCall];
+
+    public static bool IsLapKind(FactKind kind) => kind == FactKind.RaceMilestone || CarAheadGroup.Contains(kind);
+
+    /// <summary>The priority slot a lap kind sits in: the car-ahead calls share CaughtCall's.</summary>
+    public static FactKind SlotOf(FactKind kind) => CarAheadGroup.Contains(kind) ? FactKind.CaughtCall : kind;
 
     private readonly List<EventFact> _spot1 = [];
     private readonly List<EventFact> _spot2 = [];
@@ -146,7 +152,7 @@ internal sealed class CallScheduler
         }
         int Rank(EventFact fact)
         {
-            FactKind kind = KindOf(fact);
+            FactKind kind = SlotOf(KindOf(fact));
             for (int i = 0; i < priority.Count; i++)
             {
                 if (priority[i] == kind)
@@ -160,7 +166,11 @@ internal sealed class CallScheduler
             .Select(fact => (fact, momentsOf(KindOf(fact))))
             .Where(f => f.Item2.Contains(Moment.Spot1) || f.Item2.Contains(Moment.Spot2))
             .OrderBy(f => Rank(f.fact)) // stable: same kind keeps the handler's order
+            .ThenBy(f => GroupOrder(f.fact))
             .ToList();
+        // One car-ahead call a lap: the first that applies and is ticked.
+        EventFact? keptAhead = sayable.Select(f => f.Fact).FirstOrDefault(f => CarAheadGroup.Contains(KindOf(f)));
+        sayable.RemoveAll(f => CarAheadGroup.Contains(KindOf(f.Fact)) && !ReferenceEquals(f.Fact, keptAhead));
         int first = sayable.FindIndex(f => f.Moments.Contains(Moment.Spot1));
         if (first >= 0)
         {
@@ -171,6 +181,19 @@ internal sealed class CallScheduler
         {
             _spot2.Add(sayable[0].Fact);
         }
+    }
+
+    private static int GroupOrder(EventFact fact)
+    {
+        FactKind kind = KindOf(fact);
+        for (int i = 0; i < CarAheadGroup.Count; i++)
+        {
+            if (CarAheadGroup[i] == kind)
+            {
+                return i;
+            }
+        }
+        return 0;
     }
 
     private void Release(List<EventFact> pending, double spot, double? lapDist, List<EventFact> due)

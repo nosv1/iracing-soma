@@ -26,11 +26,9 @@ S2    201.77  engineer  Debris
 S2    255.67  engineer  10 laps to go
 S2    288.07  engineer  Caught P6 by 0.9 seconds / Gap to P6 is 8.5 seconds
 S2    317.37  engineer  Caught P5 by 0.5 seconds / Gap to P5 is 8.5 seconds
-S2    349.57  engineer  Gap to P9 is 4.3 seconds
 S2    378.67  engineer  Caught P7 by 0.6 seconds / Gap to P7 is 7.5 seconds
 S2    386.97  engineer  Yellow. P8 caused it
 S2    390.57  engineer  Yellow cleared
-S2    410.87  engineer  Gap to P9 is 4.7 seconds
 S2    439.77  engineer  Caught P9 by 7.4 seconds / Gap to P9 is 0.6 seconds
 S2    500.37  engineer  5 minutes left
 S2    532.37  engineer  Caught P5 by 0.7 seconds / Gap to P5 is 7.0 seconds

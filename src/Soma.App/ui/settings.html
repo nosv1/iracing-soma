@@ -70,6 +70,8 @@ tr.later td{color:var(--soft)}
 .rank button{min-height:32px;min-width:32px;padding:0;font-size:14px;line-height:1}
 .rank button:disabled{opacity:.3;cursor:default}
 tr.group td{text-align:left;font:700 15px "Barlow Condensed",sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;padding-top:18px}
+tr.slot td{border-bottom:0;padding-bottom:0}
+tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .calls{list-style:none;margin:0;padding:0}
 .calls li{display:grid;grid-template-columns:5.5em 6em 1fr;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .calls .t{color:var(--soft);font-variant-numeric:tabular-nums}
@@ -369,14 +371,18 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     $("track").addEventListener("change", e => pickTrack(e.target.value));
   }
 
-  // Lap calls first, in his priority order (settings.lapPriority); the rest after, as listed.
-  const LAP_DEFAULT = ["raceMilestone", "caughtCall", "gapAhead", "slowestAhead"];
-  const lapOrder = () => { const o = state.settings.lapPriority || []; return [...o, ...LAP_DEFAULT.filter(k => !o.includes(k))]; };
+  // Lap call slots first, in his priority order (settings.lapPriority); the rest after, as listed.
+  // The car-ahead calls share one slot (keyed caughtCall): one a lap, the first that applies.
+  const LAP_DEFAULT = ["raceMilestone", "caughtCall"], CAR_AHEAD = ["caughtCall", "slowestAhead", "gapAhead"];
+  const lapOrder = () => { const o = (state.settings.lapPriority || []).filter(k => LAP_DEFAULT.includes(k)); return [...o, ...LAP_DEFAULT.filter(k => !o.includes(k))]; };
 
   function drawGrid() {
     const s = state.settings, order = lapOrder();
-    const lap = order.map(k => state.facts.find(f => f.key === k)).filter(Boolean);
-    const other = state.facts.filter(f => !order.includes(f.key));
+    const slots = order.map(k => k === "caughtCall"
+      ? { key: k, label: "Car ahead", members: CAR_AHEAD.map(m => state.facts.find(f => f.key === m)).filter(Boolean) }
+      : state.facts.find(f => f.key === k)).filter(Boolean);
+    const lap = slots;
+    const other = state.facts.filter(f => !order.includes(f.key) && !CAR_AHEAD.includes(f.key));
     const head = `<thead><tr><th>Fact</th>${MOMENTS.map(([, l]) => `<th>${l}</th>`).join("")}</tr></thead>`;
     const group = label => `<tr class="group"><td colspan="${MOMENTS.length + 1}">${label}</td></tr>`;
     const rank = (f, i) => `<span class="rank"><b>${i + 1}</b><button type="button" data-move="${esc(f.key)}" data-by="-1" aria-label="Say ${esc(f.label)} before the one above"${i === 0 ? " disabled" : ""}>&#9650;</button><button type="button" data-move="${esc(f.key)}" data-by="1" aria-label="Say ${esc(f.label)} after the one below"${i === lap.length - 1 ? " disabled" : ""}>&#9660;</button></span>`;
@@ -390,7 +396,11 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       const lead = i === null ? "" : rank(f, i);
       return `<tr class="${f.built ? "" : "later"}"><td style="text-align:left">${lead}<b>${esc(f.label)}${f.built ? "" : '<span class="tag">later</span>'}</b><small>${esc(f.example)}</small></td>${cells}</tr>`;
     };
-    const rows = group("Lap calls, in priority order") + lap.map(row).join("") + group("Other facts") + other.map(f => row(f, null)).join("");
+    const slot = (sl, i) => sl.members
+      ? `<tr class="slot"><td style="text-align:left" colspan="${MOMENTS.length + 1}">${rank(sl, i)}<b>${esc(sl.label)}</b><small>One call a lap: the first of these that applies and is ticked, top to bottom.</small></td></tr>`
+        + sl.members.map(f => row(f, null).replace('<td style="text-align:left">', '<td style="text-align:left;padding-left:2.2em">')).join("")
+      : row(sl, i);
+    const rows = group("Lap calls, in priority order") + lap.map(slot).join("") + group("Other facts") + other.map(f => row(f, null)).join("");
     $("grid").innerHTML = head + `<tbody>${rows}</tbody>`;
   }
 

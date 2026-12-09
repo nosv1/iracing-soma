@@ -120,6 +120,12 @@ internal static class Handler
             // Nobody caught (Chris, 12-08): the slowest car ahead this lap, and how much quicker it
             // still was. Every car ahead counts, offs included. Not yet: skip cars that pitted.
             facts.Add(new SlowestAheadFact(session.Cars[deltaGaps[0].CarIdx].Position, deltaGaps[0].DeltaGap));
+            // The gap ahead: the car-ahead fallback when slowest ahead is off (Chris, 12-09, (b)).
+            if (session.Positions.TryGetValue(player.Position - 1, out int nextIdx)
+                && player.GetGapTo(session.Cars[nextIdx]) is { } gapNext)
+            {
+                facts.Add(new GapFact(player.Position - 1, Math.Abs(gapNext)));
+            }
             return facts;
         }
 

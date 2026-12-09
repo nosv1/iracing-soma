@@ -56,11 +56,11 @@ internal sealed record SomaSettings
         return merged;
     }
 
-    /// <summary>Rule 5: only lap kinds, each once, in the saved order; any missing go last in the
-    /// default order (a lap call added after the file was saved).</summary>
+    /// <summary>Rule 5: only lap slots (a car-ahead kind counts as its group's), each once, in the
+    /// saved order; any missing go last in the default order.</summary>
     private static FactKind[] CheckedPriority(FactKind[]? saved)
     {
-        IEnumerable<FactKind> kept = (saved ?? []).Take(64).Where(CallScheduler.IsLapKind).Distinct();
+        IEnumerable<FactKind> kept = (saved ?? []).Take(64).Where(CallScheduler.IsLapKind).Select(CallScheduler.SlotOf).Distinct();
         return [.. kept.Concat(CallScheduler.DefaultLapPriority).Distinct()];
     }
 
