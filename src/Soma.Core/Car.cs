@@ -74,12 +74,16 @@ internal sealed class Car
     /// <summary>Cars with a position this frame (position 0 = empty or unscored slot).</summary>
     /// <summary>Cars iRacing has placed. In a race (<paramref name="racersInWorld"/>), also real
     /// drivers in the world but not yet placed: every car is position 0 until its first crossing, so
-    /// lap 1 had no field (12-09: three lap-1 passes never said). Not the pace car or spectators.</summary>
+    /// lap 1 had no field (12-09: three lap-1 passes never said). Not the pace car or spectators.
+    /// His own car always, once it's in the world: in practice and qualifying iRacing gives no
+    /// position until a timed lap, so his out lap had no car (12-09 South Boston: the radio calls came
+    /// two laps late, and the pit and tyre calls couldn't fire).</summary>
     public static Dictionary<int, Car> CarsFromFrame(Frame frame, bool racersInWorld = false)
     {
         ArgumentNullException.ThrowIfNull(frame);
         var cars = new Dictionary<int, Car>();
         HashSet<int> racers = racersInWorld ? [.. frame.Info.Drivers.Where(d => d.IsRacer).Select(d => d.CarIdx)] : [];
+        racers.Add(frame.PlayerCarIdx);
         for (int i = 0; i < frame.CarIdxPosition.Count; i++)
         {
             bool unplacedRacer = racers.Contains(i) && i < frame.CarIdxTrackSurface.Count

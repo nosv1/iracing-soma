@@ -2,10 +2,10 @@ S0    139.02  engineer  Strength of field 2123. You're 8th of 12 by iRating
 S0    139.02  engineer  P7 or better gains iRating
 S0    181.30  engineer  Checkered flag
 S1      1.17  engineer  session changed
-S1    172.87  engineer  Radio call 2
+S1     50.87  engineer  Radio call 2
+S1     82.97  engineer  Radio call 1
 S1    180.07  engineer  5 minutes left in qualifying
 S1    193.87  engineer  P4, 2.7 off P1
-S1    204.17  engineer  Radio call 1
 S1    218.17  engineer  Down to P5
 S1    238.17  engineer  Down to P6
 S1    278.57  engineer  Off track, you're at 1x

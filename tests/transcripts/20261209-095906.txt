@@ -6,18 +6,19 @@ S0    132.72  spotter   Car right
 S0    133.12  engineer  Off track, you're at 1x
 S0    136.72  spotter   Still there
 S0    137.92  spotter   Clear
+S0    148.12  engineer  Radio call 2
 S0    181.32  engineer  Checkered flag
 S1      1.07  engineer  session changed
 S1     63.87  engineer  Off track, you're at 1x
+S1     79.07  engineer  Radio call 2
+S1    128.87  engineer  Radio call 1
 S1    140.87  engineer  Off track, you're at 2x
 S1    180.07  engineer  5 minutes left in qualifying
 S1    330.97  engineer  P12, 2.8 off P1
 S1    333.87  engineer  Off track, you're at 3x
 S1    342.97  engineer  Down to P14
-S1    369.07  engineer  Radio call 2
 S1    391.97  engineer  Down to P15
 S1    410.27  engineer  Off track, you're at 4x
-S1    418.57  engineer  Radio call 1
 S1    451.97  engineer  Down to P16
 S2      1.13  engineer  Strength of field 2456. You're 17th of 22 by iRating
 S2      1.13  engineer  P13 or better gains iRating

@@ -2,15 +2,17 @@ S0     96.05  engineer  Strength of field 1921. You're 12th of 12 by iRating
 S0     96.05  engineer  P6 or better gains iRating
 S0    105.45  engineer  Off track, you're at 1x
 S0    120.05  engineer  1 minute left in practice
+S0    124.95  engineer  Radio call 2
 S0    129.25  engineer  Off track, you're at 2x
+S0    155.65  engineer  Radio call 1
 S0    181.35  engineer  Checkered flag
 S0    193.15  engineer  Off track, you're at 3x
 S1      1.18  engineer  session changed
+S1     63.20  engineer  Radio call 2
 S1     67.70  engineer  Off track, you're at 1x
+S1     92.90  engineer  Radio call 1
 S1    180.10  engineer  5 minutes left in qualifying
-S1    188.20  engineer  Radio call 2
 S1    210.40  engineer  P5, 2.5 off P1
-S1    217.40  engineer  Radio call 1
 S1    255.70  engineer  Loss of control, you're at 3x
 S1    263.30  engineer  Meatball
 S2      1.17  engineer  Strength of field 1921. You're 12th of 12 by iRating

@@ -1,14 +1,15 @@
 S0   2472.13  spotter   Car left
 S0   2472.83  spotter   Clear
 S0   2494.85  engineer  Debris
+S0   2510.55  engineer  Radio call 2
 S0   2526.85  engineer  Debris
 S0   2544.05  engineer  Off track, you're at 1x
+S0   2561.35  engineer  Radio call 1
 S0   2582.45  engineer  Off track, you're at 2x
 S0   2621.75  engineer  Debris
 S0   2667.45  engineer  Off track, you're at 3x
 S0   2691.15  engineer  Debris
 S0   2703.55  spotter   Car right
-S0   2703.85  engineer  Radio call 2
 S0   2706.35  spotter   Clear
 S0   2709.25  spotter   Car left
 S0   2712.65  spotter   Clear
@@ -24,6 +25,8 @@ S0     93.08  engineer  session changed
 S0    120.03  engineer  1 minute left in practice
 S0    181.33  engineer  Checkered flag
 S1      1.17  engineer  session changed
+S1     90.48  engineer  Radio call 2
+S1    139.18  engineer  Radio call 1
 S1    148.58  engineer  Off track, you're at 1x
 S1    180.08  engineer  5 minutes left in qualifying
 S1    332.98  engineer  P12, 2.2 off P1

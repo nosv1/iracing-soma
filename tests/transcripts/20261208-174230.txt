@@ -1,16 +1,17 @@
 S0     15.80  engineer  Strength of field 2010. You're 11th of 15 by iRating
 S0     15.80  engineer  P8 or better gains iRating
 S0     36.85  engineer  session changed
+S0     82.45  engineer  Radio call 2
+S0    106.15  engineer  Radio call 1
 S0    120.05  engineer  1 minute left in practice
 S0    132.55  engineer  Off track, you're at 1x
 S0    157.35  engineer  Off track, you're at 2x
 S0    181.25  engineer  Checkered flag
-S0    183.25  engineer  Radio call 2
 S1      1.10  engineer  session changed
-S1    169.02  engineer  Radio call 2
+S1     69.80  engineer  Radio call 2
+S1     93.20  engineer  Radio call 1
 S1    180.02  engineer  5 minutes left in qualifying
 S1    185.82  engineer  P6, 0.8 off P1
-S1    192.22  engineer  Radio call 1
 S1    217.82  engineer  Down to P7
 S1    227.82  engineer  Down to P8
 S2      1.08  engineer  Strength of field 2010. You're 11th of 15 by iRating

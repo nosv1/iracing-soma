@@ -1,10 +1,10 @@
 S1    119.95  engineer  Strength of field 2015. You're 4th of 7 by iRating
 S1    119.95  engineer  P4 or better gains iRating
+S1    167.50  engineer  Radio call 2
 S1    180.10  engineer  5 minutes left in qualifying
-S1    347.30  engineer  Radio call 2
+S1    214.70  engineer  Radio call 1
 S1    384.40  engineer  P2, 0.7 off P1
 S1    387.60  engineer  Down to P3
-S1    393.70  engineer  Radio call 1
 S2      1.17  engineer  Strength of field 2015. You're 4th of 7 by iRating
 S2      1.17  engineer  P4 or better gains iRating
 S2      1.17  engineer  session changed

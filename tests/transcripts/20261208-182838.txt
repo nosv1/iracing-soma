@@ -1,14 +1,15 @@
 S0   3822.05  engineer  Debris
+S0   3837.75  engineer  Radio call 2
 S0    152.55  engineer  Strength of field 2550. You're 14th of 19 by iRating
 S0    152.55  engineer  P12 or better gains iRating
 S0    153.57  engineer  session changed
 S0    181.27  engineer  Checkered flag
 S1      1.13  engineer  session changed
+S1     94.73  engineer  Radio call 2
 S1    116.33  engineer  Off track, you're at 1x
+S1    141.33  engineer  Radio call 1
 S1    180.03  engineer  5 minutes left in qualifying
 S1    197.03  engineer  Loss of control, you're at 3x
 S1    343.03  engineer  P7, 2.5 off P1
-S1    385.53  engineer  Radio call 2
 S1    413.43  engineer  Off track, you're at 4x
-S1    431.33  engineer  Radio call 1
 frame errors: 0

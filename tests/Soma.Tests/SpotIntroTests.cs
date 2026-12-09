@@ -31,4 +31,26 @@ public class SpotIntroTests
     [Fact]
     public void NotOnThePitLane() =>
         Assert.Empty(Said(new SpotIntro(), OutLapAndMore, surface: TrackSurface.ApproachingPits));
+
+    /// <summary>out_lap_no_position: 12-09 South Boston practice, 104-145 s. Out of the pits, on
+    /// track from 127.5 s; iRacing gives him no position until his first timed lap, so Soma had no
+    /// car for him and both calls came two laps late. Halfway at ~130.8 s, the line at ~139.2 s.</summary>
+    [Fact]
+    public void OutLapWithNoPositionYet()
+    {
+        Session? session = null;
+        var intro = new SpotIntro();
+        var said = new List<(double Time, string Line)>();
+        foreach (Frame frame in Recordings.Loader("out_lap_no_position").Frames())
+        {
+            session = Handler.OnFrame(session, frame, null).Session;
+            if (intro.Update(session, Spots) is { } spot)
+            {
+                said.Add((frame.SessionTime, spot.ToSpeech()));
+            }
+        }
+        Assert.Equal(["Radio call 2", "Radio call 1"], said.Select(s => s.Line));
+        Assert.InRange(said[0].Time, 130, 132);
+        Assert.InRange(said[1].Time, 138.5, 140);
+    }
 }
