@@ -88,7 +88,7 @@ internal sealed class IncidentWatch
         }
         var fact = new IncidentFact(
             _seen - _said, _seen, session.IsRace ? session.IncidentLimits.NextLine(_seen) : null, Budget(session, _seen),
-            session.IsRace ? session.LapsRemaining : null);
+            session.IsRace ? TimeLeftS(session) : null);
         _said = _seen;
         return fact;
     }
@@ -100,6 +100,20 @@ internal sealed class IncidentWatch
             LastLapClean = count == _atLapStart;
             _atLapStart = count;
         }
+    }
+
+    /// <summary>Time left in the race: the clock in a timed race; laps left at his best lap in a
+    /// lap race. Null when unknown (no timed lap yet).</summary>
+    public static double? TimeLeftS(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (session.DurationType == DurationType.Timed)
+        {
+            return session.SessionTimeRemain >= 0 ? session.SessionTimeRemain : null;
+        }
+        return session.LapsRemaining is { } laps && session.PlayerCar?.BestLap(session.SessionNum)?.LapTimeS is { } best
+            ? laps * best
+            : null;
     }
 
     /// <summary>Incidents over (+) or under (-) an even spread of the first line across the race,

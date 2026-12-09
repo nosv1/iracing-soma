@@ -29,6 +29,6 @@ S2    168.18  engineer  Debris
 S2    196.18  engineer  Debris
 S2    216.68  engineer  10 laps to go
 S2    248.48  engineer  Even with P2, the slowest ahead
-S2    255.28  engineer  1x, 1 total. 16 to the DQ, under budget, 1.5 a lap from here
+S2    255.28  engineer  1x, 1 total
 S2    260.78  engineer  Meatball
 frame errors: 0

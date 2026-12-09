@@ -91,56 +91,45 @@ internal sealed record TimeLeftFact(int Seconds, SessionType Type, bool Gridding
     }
 }
 
-/// <summary>Incidents (Chris, 12-09): "2x, 6 total. 11 to the penalty, over budget by 2, 1 every 3
-/// laps from here". <paramref name="Next"/>, <paramref name="OverBudget"/> and <paramref name="LapsLeft"/>
-/// are for races with a limit; the budget from here is per lap (his pick, 12-09).</summary>
-internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? Next, double? OverBudget, int? LapsLeft = null) : EventFact
+/// <summary>Incidents (Chris, 12-09). Far from a line, a feel, not numbers: "2x, 6 total. 1 every 45
+/// minutes from here" (the allowance left over the time left, rounded down to a round span). Close to
+/// one, the specifics: "2x, 14 total. 3 to the penalty". <paramref name="OverBudget"/> is kept, not said.</summary>
+internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? Next, double? OverBudget, double? TimeLeftS = null) : EventFact
 {
-    /// <summary>At this many a lap or more there's room enough not to say it (Claude's number, 12-09).</summary>
-    public const double RoomyPerLap = 2;
+    /// <summary>This close to a line, say how close (Claude's number, 12-09).</summary>
+    public const int CloseToLine = 4;
 
-    /// <summary>The rest of the race's allowance, spread per lap: what stays under the next line
-    /// (the line itself triggers it). Null without a line or laps left, or with nothing to spare.</summary>
-    public string? FromHere()
-    {
-        if (Next is not { } next || LapsLeft is not { } laps || laps <= 0)
-        {
-            return null;
-        }
-        int spare = next.At - 1 - Total;
-        if (spare <= 0)
-        {
-            return null; // "1 to the penalty" already says it
-        }
-        double lapsEach = (double)laps / spare;
-        if (1 / lapsEach >= RoomyPerLap)
-        {
-            return null; // plenty to spare: "12 a lap" says nothing (12-09 sprints)
-        }
-        if (lapsEach >= 1.5)
-        {
-            return $"1 every {(long)Math.Round(lapsEach, MidpointRounding.AwayFromZero)} laps from here";
-        }
-        return lapsEach >= 1 ? "1 a lap from here" : $"{OneDecimal(spare / (double)laps).Replace(".0", "", StringComparison.Ordinal)} a lap from here";
-    }
+    /// <summary>Round spans in minutes, for "1 every ...".</summary>
+    private static readonly int[] RoundMinutes = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120];
 
     public override string ToSpeech()
     {
         string said = $"{Added}x, {Total} total";
-        if (Next is { } next)
+        if (Next is { } next && next.At - Total <= CloseToLine)
         {
-            said += $". {next.At - Total} to the {(next.IsDq ? "DQ" : "penalty")}";
+            return said + $". {next.At - Total} to the {(next.IsDq ? "DQ" : "penalty")}";
         }
-        if (OverBudget is { } over)
+        return FromHere() is { } fromHere ? said + $". {fromHere}" : said;
+    }
+
+    /// <summary>One incident per round span: what stays under the next line (the line itself
+    /// triggers it) over the time left. Null without a line or time, or with nothing to spare.</summary>
+    public string? FromHere()
+    {
+        if (Next is not { } next || TimeLeftS is not { } left || left <= 0 || next.At - 1 - Total <= 0)
         {
-            long by = (long)Math.Round(over, MidpointRounding.AwayFromZero);
-            said += by > 0 ? $", over budget by {by}" : ", under budget";
+            return null;
         }
-        if (FromHere() is { } fromHere)
+        double minutesEach = left / 60 / (next.At - 1 - Total);
+        int span = RoundMinutes.LastOrDefault(m => m <= minutesEach);
+        return span switch
         {
-            said += $", {fromHere}";
-        }
-        return said;
+            0 => null, // under a minute each: the line is close, and that's said instead
+            1 => "1 a minute from here",
+            60 => "1 an hour from here",
+            120 => "1 every 2 hours from here",
+            _ => $"1 every {span} minutes from here",
+        };
     }
 }
 

@@ -90,28 +90,26 @@ public class IncidentTests
         Assert.Null(IncidentWatch.Budget(practice, 3));
     }
 
+    /// <summary>12-09: close to a line (4 or fewer), the specifics.</summary>
     [Theory]
-    [InlineData(2, 6, 17, false, 1.4, "2x, 6 total. 11 to the penalty, over budget by 1")]
-    [InlineData(1, 24, 25, true, 6.2, "1x, 24 total. 1 to the DQ, over budget by 6")]
-    [InlineData(4, 4, 17, false, -0.7, "4x, 4 total. 13 to the penalty, under budget")]
-    public void SaidWithTheLineAndBudget(int added, int total, int at, bool isDq, double over, string said) =>
-        Assert.Equal(said, new IncidentFact(added, total, (at, isDq), over).ToSpeech());
+    [InlineData(1, 24, 25, true, "1x, 24 total. 1 to the DQ")]
+    [InlineData(2, 14, 17, false, "2x, 14 total. 3 to the penalty")]
+    public void CloseToALineSaysHowClose(int added, int total, int at, bool isDq, string said) =>
+        Assert.Equal(said, new IncidentFact(added, total, (at, isDq), 0, 3600).ToSpeech());
 
-    /// <summary>His pick (12-09): the budget from here, per lap. 6 total, penalty at 17: 10 to spare.</summary>
+    /// <summary>12-09: far from it, a feel: 10 to spare (6 of 17) over the time left, rounded down.</summary>
     [Theory]
-    [InlineData(30, "1 every 3 laps from here")]
-    [InlineData(12, "1 a lap from here")]
-    [InlineData(7, "1.4 a lap from here")]
-    public void BudgetFromHereIsPerLap(int lapsLeft, string fromHere) =>
-        Assert.Equal(fromHere, new IncidentFact(2, 6, (17, false), 1.0, lapsLeft).FromHere());
+    [InlineData(27000, "2x, 6 total. 1 every 45 minutes from here")] // 45 min each
+    [InlineData(36000, "2x, 6 total. 1 an hour from here")] // 60
+    [InlineData(32400, "2x, 6 total. 1 every 45 minutes from here")] // 54: down to 45
+    [InlineData(3000, "2x, 6 total. 1 every 5 minutes from here")] // 5
+    [InlineData(100000, "2x, 6 total. 1 every 2 hours from here")] // 166: capped
+    public void FarFromALineSaysOneEverySpan(double timeLeftS, string said) =>
+        Assert.Equal(said, new IncidentFact(2, 6, (17, false), 0, timeLeftS).ToSpeech());
 
     [Fact]
-    public void PlentyToSpareSaysNoBudget() =>
-        Assert.Null(new IncidentFact(2, 6, (17, false), -3.0, 5).FromHere());
-
-    [Fact]
-    public void NothingToSpareSaysNoBudget() =>
-        Assert.Null(new IncidentFact(1, 16, (17, false), 3.0, 5).FromHere());
+    public void NoTimeLeftKnownSaysJustTheCount() =>
+        Assert.Equal("2x, 6 total", new IncidentFact(2, 6, (17, false), 0, null).ToSpeech());
 
     [Fact]
     public void PracticeSaysJustTheCount() =>
