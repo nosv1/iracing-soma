@@ -51,6 +51,18 @@ public class SessionFlagTests
             FlagFactsFor(type, SessionFlags.Green, SessionFlags.Green | SessionFlags.YellowWaving));
     }
 
+    /// <summary>Chris, 12-08: no debris call all night (iRacing raised it 20 times). irsdk:
+    /// red 0x10, debris 0x40.</summary>
+    [Fact]
+    public void DebrisAndRedAreSpoken()
+    {
+        Assert.Equal(SessionFlags.Debris, SessionFlagsExtensions.FromRaw(0x40));
+        Assert.Equal(SessionFlags.Red, SessionFlagsExtensions.FromRaw(0x10));
+        Assert.Equal(
+            [new FlagsChangedFact(SessionFlags.Debris)],
+            FlagFactsFor(SessionType.Race, SessionFlags.Green, SessionFlags.Green | SessionFlags.Debris));
+    }
+
     [Fact]
     public void RaceSaysEveryFlag()
     {

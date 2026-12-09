@@ -1,11 +1,18 @@
 S0   2472.13  spotter   Car left
 S0   2472.83  spotter   Clear
+S0   2494.85  engineer  Debris flag
+S0   2526.85  engineer  Debris flag
+S0   2621.75  engineer  Debris flag
+S0   2691.15  engineer  Debris flag
 S0   2703.55  spotter   Car right
 S0   2706.35  spotter   Clear
 S0   2709.25  spotter   Car left
 S0   2712.65  spotter   Clear
 S0   2712.85  spotter   Car left
 S0   2713.45  spotter   Clear
+S0   2717.75  engineer  Debris flag
+S0   2723.35  engineer  Debris flag
+S0   2733.75  engineer  Debris flag
 S0   2739.15  spotter   Car right
 S0     92.08  engineer  session changed
 S0    181.33  engineer  Checkered flag
@@ -22,6 +29,7 @@ S2    197.07  spotter   Still there
 S2    197.57  spotter   Clear
 S2    207.87  spotter   Car left
 S2    208.97  spotter   Clear
+S2    240.57  engineer  Debris flag
 S2    285.57  spotter   Car left
 S2    289.57  spotter   Still there
 S2    292.07  spotter   Clear
@@ -37,6 +45,7 @@ S2    379.87  spotter   Car left
 S2    383.87  spotter   Still there
 S2    387.87  spotter   Still there
 S2    388.37  spotter   Clear
+S2    417.67  engineer  Debris flag
 S2    422.77  spotter   Car right
 S2    424.47  spotter   Clear
 S2    427.77  engineer  Caught P6 by 0.3 seconds / Gap to P6 is 5.8 seconds
@@ -56,6 +65,7 @@ S2    645.77  spotter   Car left
 S2    646.37  spotter   Clear
 S2    711.47  engineer  Caught P1 by 1.5 seconds / Gap to P1 is 4.3 seconds
 S2    711.47  engineer  Gap to P7 is 0.9 seconds
+S2    798.07  engineer  Debris flag
 S2    805.77  engineer  Caught P6 by 1.8 seconds / Gap to P6 is 1.9 seconds
 S2    805.77  engineer  Gap to P7 is 0.7 seconds
 S2    900.17  engineer  Caught P6 by 0.4 seconds / Gap to P6 is 1.5 seconds
@@ -69,6 +79,7 @@ S2   1011.97  spotter   Car left
 S2   1015.97  spotter   Still there
 S2   1019.97  spotter   Still there
 S2   1022.67  spotter   Clear
+S2   1027.27  engineer  Debris flag
 S2   1065.87  spotter   Car right
 S2   1069.87  spotter   Still there
 S2   1070.97  spotter   Clear

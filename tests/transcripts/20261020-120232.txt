@@ -14,5 +14,7 @@ S2    105.48  spotter   Car left
 S2    109.48  spotter   Still there
 S2    113.48  spotter   Still there
 S2    116.08  spotter   Clear
+S2    168.18  engineer  Debris flag
+S2    196.18  engineer  Debris flag
 S2    216.68  engineer  Even with P2, the slowest ahead
 frame errors: 0

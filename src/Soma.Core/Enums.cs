@@ -9,7 +9,9 @@ internal enum SessionFlags : uint
     White = 0x0002,
     Green = 0x0004,
     Yellow = 0x0008, // assumed full course (10-31)
+    Red = 0x0010,
     Blue = 0x0020,
+    Debris = 0x0040, // surface warning (12-08: never spoken before)
     YellowWaving = 0x0100, // assumed local (10-31)
 }
 
@@ -21,13 +23,16 @@ internal static class SessionFlagsExtensions
         SessionFlags.Checkered,
         SessionFlags.White,
         SessionFlags.Green,
+        SessionFlags.Red,
         SessionFlags.Yellow,
         SessionFlags.YellowWaving,
+        SessionFlags.Debris,
         SessionFlags.Blue,
     ];
 
     private const SessionFlags KnownMask = SessionFlags.Checkered | SessionFlags.White
-        | SessionFlags.Green | SessionFlags.Yellow | SessionFlags.YellowWaving | SessionFlags.Blue;
+        | SessionFlags.Green | SessionFlags.Yellow | SessionFlags.YellowWaving | SessionFlags.Blue
+        | SessionFlags.Red | SessionFlags.Debris;
 
     /// <summary>Keeps only the flags Soma knows; iRacing's other bits are dropped.</summary>
     public static SessionFlags FromRaw(uint raw) => (SessionFlags)raw & KnownMask;

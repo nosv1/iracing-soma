@@ -15,10 +15,12 @@ S2    141.28  spotter   Car left
 S2    141.38  spotter   Two left
 S2    142.48  spotter   Car left
 S2    143.28  spotter   Clear
+S2    156.68  engineer  Debris flag
 S2    157.18  spotter   Car left
 S2    158.48  spotter   Clear
 S2    161.28  spotter   Car left
 S2    163.78  spotter   Clear
+S2    207.88  engineer  Debris flag
 S2    231.38  engineer  Slowest ahead is P5, 0.3 quicker
 S2    281.08  engineer  Slowest ahead is P5, 0.2 quicker
 S2    330.48  engineer  Even with P5, the slowest ahead
@@ -32,8 +34,10 @@ S2    576.70  engineer  Gap to P5 is 9.9 seconds
 S2    626.10  engineer  Slowest ahead is P2, 0.2 quicker
 S2    674.60  engineer  YellowWaving flag
 S2    675.60  engineer  Even with P5, the slowest ahead
+S2    681.00  engineer  Debris flag
 S2    724.00  engineer  YellowWaving flag
 S2    725.00  engineer  Slowest ahead is P2, 0.2 quicker
+S2    729.10  engineer  Debris flag
 S2    773.60  spotter   Car right
 S2    774.40  engineer  Caught P2 by 0.3 seconds / Gap to P2 is 12.3 seconds
 S2    774.40  engineer  Gap to P5 is 10.8 seconds
