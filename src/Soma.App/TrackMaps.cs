@@ -26,12 +26,41 @@ internal sealed class TrackMaps
 
     private readonly string _cacheDir;
     private readonly Lock _lock = new();
+    private readonly string _recordingsDir;
     private readonly Dictionary<int, TrackMap> _maps = [];
+    /// <summary>1 while a background scan runs (startup, or "Look for new tracks").</summary>
+    private int _scanning;
 
-    public TrackMaps(string cacheDir)
+    public bool Scanning => Volatile.Read(ref _scanning) == 1;
+
+    /// <summary>Traces missing tracks from every recording, the live one included (a half-written
+    /// last line ends the read), off the caller's thread. False when a scan is already running.</summary>
+    public bool ScanInBackground()
+    {
+        if (Interlocked.CompareExchange(ref _scanning, 1, 0) != 0)
+        {
+            return false;
+        }
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                BuildMissing(_recordingsDir, skip: null);
+            }
+            finally
+            {
+                Volatile.Write(ref _scanning, 0);
+            }
+        }); // failures per recording are logged in BuildMissing
+        return true;
+    }
+
+    public TrackMaps(string cacheDir, string recordingsDir)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(cacheDir);
+        ArgumentException.ThrowIfNullOrWhiteSpace(recordingsDir);
         _cacheDir = cacheDir;
+        _recordingsDir = recordingsDir;
         Directory.CreateDirectory(cacheDir);
         foreach (string file in Directory.GetFiles(cacheDir, "*.json").Take(MaxRecordings))
         {

@@ -156,8 +156,9 @@ internal static class Program
     private static TrackMaps StartTrackMaps()
     {
         var maps = new TrackMaps(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "soma", "trackmaps"));
-        _ = Task.Run(() => maps.BuildMissing(ResolveFromRepo("recordings"), skip: null));
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "soma", "trackmaps"),
+            ResolveFromRepo("recordings"));
+        maps.ScanInBackground();
         return maps;
     }
 

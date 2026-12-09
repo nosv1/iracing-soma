@@ -160,7 +160,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 
   <section data-page="spots" role="tabpanel">
     <p class="sub">Two places on each track where lap facts can be said (ticked per fact on When it's said).</p>
-    <div class="trackpick"><label for="track"><b>Track</b></label><select id="track"></select><span class="note" id="spots-track" style="margin:0"></span></div>
+    <div class="trackpick"><label for="track"><b>Track</b></label><select id="track"></select><span class="note" id="spots-track" style="margin:0"></span><button type="button" id="scan">Look for new tracks</button></div>
+    <p class="note" id="scan-note" style="margin-top:6px">New track? Drive one clean lap (line to line, off pit road), then press Look for new tracks.</p>
     <svg class="map" id="map" role="img" aria-label="Track map with the two spots"></svg>
     <p class="note" style="margin-top:6px">Drag a numbered spot along the track, or use the sliders. Scroll or pinch to zoom, drag to move, double-click to reset.</p>
     <div class="row">
@@ -305,6 +306,21 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   function drawTrackOptions(now) {
     $("track").innerHTML = tracks.map(t => `<option value="${t.id}"${String(t.id) === picked ? " selected" : ""}>${esc(t.name)}${now && t.id === now.id ? " (now)" : ""}${hasSpots(t.id) ? "" : " · default spots"}</option>`).join("");
   }
+  // "Look for new tracks" (12-09): traces any recorded track without a map, the live run included.
+  let scanning = false;
+  function drawScan() {
+    $("scan").disabled = scanning;
+    $("scan").textContent = scanning ? "Looking..." : "Look for new tracks";
+  }
+  async function scanTracks() {
+    if (!live) { toast("Needs Soma running"); return; }
+    try {
+      const r = await fetch("/api/tracks/scan", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      if (!r.ok) throw new Error(String(r.status));
+      scanning = true; drawScan();
+    } catch (e) { banner("Couldn't start the track scan: is Soma running?"); }
+  }
+
   async function pickTrack(id) {
     picked = id; map = null; view = null;
     if (id) remember("track", id);
@@ -369,6 +385,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     svg.addEventListener("wheel", e => { if (!map) return; e.preventDefault(); const p = svgPoint(svg, e); zoom(svg, p.x, p.y, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
     svg.addEventListener("dblclick", () => { if (map) { view = fullView(); drawMap(); } });
     $("track").addEventListener("change", e => pickTrack(e.target.value));
+    $("scan").addEventListener("click", scanTracks);
   }
 
   // Lap call slots first, in his priority order (settings.lapPriority); the rest after, as listed.
@@ -493,6 +510,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       if (bootStarted && next.status.started !== bootStarted) { location.reload(); return; }
       if (!live) { state = next; live = true; banner(""); drawValues(); drawGrid(); }
       state.status = next.status; drawStatus(); drawCalls(); loadTracks();
+      if (scanning && !next.scanningTracks) { scanning = false; drawScan(); pickTrack(picked); toast("Track maps updated"); }
     } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); }
   }
 

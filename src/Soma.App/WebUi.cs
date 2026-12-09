@@ -184,6 +184,10 @@ internal sealed class WebUi : IDisposable
                 Log.Info("stop requested from the settings page");
                 _requestStop();
                 break;
+            case "/api/tracks/scan":
+                bool started = _maps.ScanInBackground();
+                Respond(context, 202, "application/json", started ? "{\"started\":true}" : "{\"started\":false}");
+                break;
             case "/api/preview":
                 using (JsonDocument doc = JsonDocument.Parse(ReadBody(context)))
                 {
@@ -219,6 +223,7 @@ internal sealed class WebUi : IDisposable
         voices = VoiceBank.EnglishVoices(),
         facts = Catalog,
         status = _status(),
+        scanningTracks = _maps.Scanning,
     }, SettingsStore.Json);
 
     private static string ReadBody(HttpListenerContext context)
