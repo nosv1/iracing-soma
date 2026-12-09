@@ -55,7 +55,7 @@ S2    357.37  spotter   Clear
 S2    359.77  spotter   Car right
 S2    360.37  spotter   Clear
 S2    361.57  spotter   Car right
-S2    362.07  engineer  4x, 5 total. 12 to the DQ, over budget by 1
+S2    362.07  engineer  4x, 5 total. 12 to the DQ, over budget by 1, 1.4 a lap from here
 S2    365.47  spotter   Clear
 S2    378.47  engineer  Caught P13 by 2.6 seconds / Gap to P13 is 1.6 seconds
 S2    379.87  spotter   Car left
@@ -67,7 +67,7 @@ S2    422.77  spotter   Car right
 S2    424.47  spotter   Clear
 S2    427.77  engineer  Caught P6 by 0.3 seconds / Gap to P6 is 5.8 seconds
 S2    437.17  spotter   Car right
-S2    440.67  engineer  1x, 6 total. 11 to the DQ, under budget
+S2    440.67  engineer  1x, 6 total. 11 to the DQ, under budget, 1.4 a lap from here
 S2    441.17  spotter   Still there
 S2    443.57  spotter   Clear
 S2    522.17  engineer  Caught P10 by 4.6 seconds / Gap to P10 is 0.8 seconds

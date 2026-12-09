@@ -86,7 +86,9 @@ internal sealed class IncidentWatch
         {
             return null;
         }
-        var fact = new IncidentFact(_seen - _said, _seen, session.IsRace ? session.IncidentLimits.NextLine(_seen) : null, Budget(session, _seen));
+        var fact = new IncidentFact(
+            _seen - _said, _seen, session.IsRace ? session.IncidentLimits.NextLine(_seen) : null, Budget(session, _seen),
+            session.IsRace ? session.LapsRemaining : null);
         _said = _seen;
         return fact;
     }

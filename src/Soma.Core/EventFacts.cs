@@ -91,10 +91,39 @@ internal sealed record TimeLeftFact(int Seconds, SessionType Type, bool Gridding
     }
 }
 
-/// <summary>Incidents (Chris, 12-09): "2x, 6 total. 11 to the penalty, over budget by 2".
-/// <paramref name="Next"/> and <paramref name="OverBudget"/> are for races with a limit.</summary>
-internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? Next, double? OverBudget) : EventFact
+/// <summary>Incidents (Chris, 12-09): "2x, 6 total. 11 to the penalty, over budget by 2, 1 every 3
+/// laps from here". <paramref name="Next"/>, <paramref name="OverBudget"/> and <paramref name="LapsLeft"/>
+/// are for races with a limit; the budget from here is per lap (his pick, 12-09).</summary>
+internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? Next, double? OverBudget, int? LapsLeft = null) : EventFact
 {
+    /// <summary>At this many a lap or more there's room enough not to say it (Claude's number, 12-09).</summary>
+    public const double RoomyPerLap = 2;
+
+    /// <summary>The rest of the race's allowance, spread per lap: what stays under the next line
+    /// (the line itself triggers it). Null without a line or laps left, or with nothing to spare.</summary>
+    public string? FromHere()
+    {
+        if (Next is not { } next || LapsLeft is not { } laps || laps <= 0)
+        {
+            return null;
+        }
+        int spare = next.At - 1 - Total;
+        if (spare <= 0)
+        {
+            return null; // "1 to the penalty" already says it
+        }
+        double lapsEach = (double)laps / spare;
+        if (1 / lapsEach >= RoomyPerLap)
+        {
+            return null; // plenty to spare: "12 a lap" says nothing (12-09 sprints)
+        }
+        if (lapsEach >= 1.5)
+        {
+            return $"1 every {(long)Math.Round(lapsEach, MidpointRounding.AwayFromZero)} laps from here";
+        }
+        return lapsEach >= 1 ? "1 a lap from here" : $"{OneDecimal(spare / (double)laps).Replace(".0", "", StringComparison.Ordinal)} a lap from here";
+    }
+
     public override string ToSpeech()
     {
         string said = $"{Added}x, {Total} total";
@@ -106,6 +135,10 @@ internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? N
         {
             long by = (long)Math.Round(over, MidpointRounding.AwayFromZero);
             said += by > 0 ? $", over budget by {by}" : ", under budget";
+        }
+        if (FromHere() is { } fromHere)
+        {
+            said += $", {fromHere}";
         }
         return said;
     }

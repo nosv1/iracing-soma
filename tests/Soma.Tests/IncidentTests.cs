@@ -97,6 +97,22 @@ public class IncidentTests
     public void SaidWithTheLineAndBudget(int added, int total, int at, bool isDq, double over, string said) =>
         Assert.Equal(said, new IncidentFact(added, total, (at, isDq), over).ToSpeech());
 
+    /// <summary>His pick (12-09): the budget from here, per lap. 6 total, penalty at 17: 10 to spare.</summary>
+    [Theory]
+    [InlineData(30, "1 every 3 laps from here")]
+    [InlineData(12, "1 a lap from here")]
+    [InlineData(7, "1.4 a lap from here")]
+    public void BudgetFromHereIsPerLap(int lapsLeft, string fromHere) =>
+        Assert.Equal(fromHere, new IncidentFact(2, 6, (17, false), 1.0, lapsLeft).FromHere());
+
+    [Fact]
+    public void PlentyToSpareSaysNoBudget() =>
+        Assert.Null(new IncidentFact(2, 6, (17, false), -3.0, 5).FromHere());
+
+    [Fact]
+    public void NothingToSpareSaysNoBudget() =>
+        Assert.Null(new IncidentFact(1, 16, (17, false), 3.0, 5).FromHere());
+
     [Fact]
     public void PracticeSaysJustTheCount() =>
         Assert.Equal("1x, 3 total", new IncidentFact(1, 3, null, null).ToSpeech());
