@@ -30,8 +30,12 @@ internal sealed record Frame
 internal sealed record SessionInfo(
     WeekendInfo Weekend,
     IReadOnlyList<SessionEntry> Sessions,
-    IReadOnlyList<DriverEntry> Drivers)
+    IReadOnlyList<DriverEntry> Drivers,
+    int DriverCarIdx = -1)
 {
+    /// <summary>The player's own driver entry (YAML DriverCarIdx).</summary>
+    public DriverEntry? Me => Drivers.FirstOrDefault(d => d.CarIdx == DriverCarIdx);
+
     /// <summary>The pace car's CarIdx (YAML CarIsPaceCar), null when the event has none.</summary>
     public int? PaceCarIdx => Drivers.FirstOrDefault(d => d.IsPaceCar)?.CarIdx;
 
@@ -50,9 +54,18 @@ internal sealed record SessionInfo(
 
 /// <summary>TrackId 0 / TrackName "" when the YAML lacks them (hand-made test fixtures).</summary>
 internal sealed record WeekendInfo(
-    int SessionId, int SubSessionId, int TrackId = 0, string TrackName = "", double TrackLengthM = 0);
+    int SessionId, int SubSessionId, int TrackId = 0, string TrackName = "", double TrackLengthM = 0, int SeriesId = 0);
 
 /// <summary><paramref name="SessionLaps"/> is "unlimited" for timed sessions, else a count.</summary>
-internal sealed record SessionEntry(int SessionNum, string SessionType, string SessionLaps);
+internal sealed record SessionEntry(
+    int SessionNum, string SessionType, string SessionLaps, IReadOnlyList<ResultEntry>? Results = null);
 
-internal sealed record DriverEntry(int CarIdx, string UserName, bool IsPaceCar = false);
+internal sealed record DriverEntry(
+    int CarIdx, string UserName, bool IsPaceCar = false, int UserId = 0, int IRating = 0, bool IsSpectator = false)
+{
+    /// <summary>A real driver in a car: not the pace car, not spectating, with an iRacing id.</summary>
+    public bool IsRacer => !IsPaceCar && !IsSpectator && UserId > 0;
+}
+
+/// <summary>A session's results so far (YAML ResultsPositions): position per car.</summary>
+internal sealed record ResultEntry(int CarIdx, int Position);

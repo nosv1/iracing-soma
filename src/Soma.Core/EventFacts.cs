@@ -27,6 +27,22 @@ internal sealed record PaceCarFact(bool Rolling) : EventFact
     public override string ToSpeech() => Rolling ? "Pace car is rolling" : "Pace car in the pits";
 }
 
+/// <summary>On joining (Chris, 12-08): drivers here he has raced before. The three he's raced most
+/// are named; the full list is on the settings page.</summary>
+internal sealed record FamiliarDriversFact(IReadOnlyList<FamiliarDriver> Drivers) : EventFact
+{
+    public const int NamedMax = 3;
+
+    public override string ToSpeech()
+    {
+        string Times(int n) => n switch { 1 => "once", 2 => "twice", _ => $"{n} times" };
+        IEnumerable<string> named = Drivers.Take(NamedMax).Select(d => $"{RaceHistory.SpokenName(d.Name)} {Times(d.Times)}");
+        return Drivers.Count == 1
+            ? $"You've raced {RaceHistory.SpokenName(Drivers[0].Name)} before, {Times(Drivers[0].Times)}"
+            : $"You've raced {Drivers.Count} of these drivers before: {string.Join(", ", named)}";
+    }
+}
+
 internal sealed record GapFact(int Position, double GapSAsPositive) : EventFact
 {
     public override string ToSpeech() => $"Gap to P{Position} is {OneDecimal(GapSAsPositive)} seconds";

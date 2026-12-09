@@ -28,9 +28,13 @@ internal static class SessionInfoYaml
                 && int.TryParse(id, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int trackId)
                 ? trackId : 0,
             TrackName: TrackName(weekend),
-            TrackLengthM: TrackLengthM(OptionalText(weekend, IrsdkVars.TrackLength)));
+            TrackLengthM: TrackLengthM(OptionalText(weekend, IrsdkVars.TrackLength)),
+            SeriesId: OptionalInt(weekend, IrsdkVars.SeriesId) ?? 0);
 
-        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root));
+        int driverCarIdx = Mapping(root, IrsdkVars.DriverInfo) is { } driverInfo
+            ? OptionalInt(driverInfo, IrsdkVars.DriverCarIdx) ?? -1
+            : -1;
+        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx);
     }
 
     /// <summary>"Oulton Park Circuit - International"; just the name when there's no config.</summary>
@@ -49,6 +53,30 @@ internal static class SessionInfoYaml
             && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double km)
             ? km * 1000 : 0;
     }
+
+    /// <summary>ResultsPositions: empty until iRacing has results (a scalar, not a list, then).</summary>
+    private static List<ResultEntry> ReadResults(YamlMappingNode session)
+    {
+        var results = new List<ResultEntry>();
+        if (!session.Children.TryGetValue(new YamlScalarNode(IrsdkVars.ResultsPositions), out YamlNode? node)
+            || node is not YamlSequenceNode list)
+        {
+            return results;
+        }
+        foreach (YamlNode item in list.Take(IrsdkVars.CarSlots))
+        {
+            if (item is YamlMappingNode result
+                && OptionalInt(result, IrsdkVars.CarIdx) is { } carIdx && OptionalInt(result, IrsdkVars.Position) is { } position)
+            {
+                results.Add(new ResultEntry(carIdx, position));
+            }
+        }
+        return results;
+    }
+
+    private static int? OptionalInt(YamlMappingNode map, string key) =>
+        OptionalText(map, key) is { } text && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value)
+            ? value : null;
 
     private static string? OptionalText(YamlMappingNode map, string key) =>
         map.Children.TryGetValue(new YamlScalarNode(key), out YamlNode? node) && node is YamlScalarNode scalar
@@ -74,7 +102,8 @@ internal static class SessionInfoYaml
             sessions.Add(new SessionEntry(
                 SessionNum: Int(entry, "SessionNum"),
                 SessionType: Text(entry, IrsdkVars.SessionType),
-                SessionLaps: Text(entry, IrsdkVars.SessionLaps)));
+                SessionLaps: Text(entry, IrsdkVars.SessionLaps),
+                Results: ReadResults(entry)));
         }
         return sessions;
     }
@@ -97,7 +126,10 @@ internal static class SessionInfoYaml
             }
             drivers.Add(new DriverEntry(
                 Int(entry, IrsdkVars.CarIdx), Text(entry, IrsdkVars.UserName),
-                IsPaceCar: OptionalText(entry, IrsdkVars.CarIsPaceCar) == "1"));
+                IsPaceCar: OptionalText(entry, IrsdkVars.CarIsPaceCar) == "1",
+                UserId: OptionalInt(entry, IrsdkVars.UserId) ?? 0,
+                IRating: OptionalInt(entry, IrsdkVars.IRating) ?? 0,
+                IsSpectator: OptionalText(entry, IrsdkVars.IsSpectator) == "1"));
         }
         return drivers;
     }

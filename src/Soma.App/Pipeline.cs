@@ -3,7 +3,8 @@ namespace Soma.App;
 /// <summary>Frame in, calls out: the spotter first (lowest latency), then the engineer's
 /// facts. Live and replay both feed it.</summary>
 internal sealed class Pipeline(
-    Player player, SettingsStore? settings, Action<SpotterCall, double> onSpotter, Action<EventFact, double> onFact)
+    Player player, SettingsStore? settings, Action<SpotterCall, double> onSpotter, Action<EventFact, double> onFact,
+    RaceHistoryStore? history = null)
 {
     /// <summary>Errors logged in full before going quiet (then every Nth), so a bad var
     /// can't flood the console at 60 Hz.</summary>
@@ -13,6 +14,8 @@ internal sealed class Pipeline(
     private readonly Spotter _spotter = new();
     private readonly CallScheduler _scheduler = new();
     private WeekendInfo? _weekend;
+    private SessionInfo? _lastInfo;
+    private int _joinedSubSession = -1;
 
     /// <summary>The track of the latest frame (the settings page sets its spots); null before one.</summary>
     public WeekendInfo? Weekend => Volatile.Read(ref _weekend);
@@ -22,6 +25,31 @@ internal sealed class Pipeline(
 
     /// <summary>Frames that threw (logged, then skipped). The transcript reports it.</summary>
     public int Errors => _errors;
+
+    /// <summary>Who he races with (Chris, 12-08): each new YAML updates the race record; the first
+    /// frame of a new event says who here he has raced before. Nothing without a history store.</summary>
+    private List<EventFact> HistoryFacts(SessionInfo info)
+    {
+        if (history is null || ReferenceEquals(info, _lastInfo))
+        {
+            return [];
+        }
+        _lastInfo = info;
+        string now = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+        if (RaceHistory.FromSessionInfo(info, now) is { } race)
+        {
+            history.Upsert(race);
+        }
+        if (info.Weekend.SubSessionId == _joinedSubSession || info.Me is null)
+        {
+            return [];
+        }
+        _joinedSubSession = info.Weekend.SubSessionId;
+        List<FamiliarDriver> familiar = RaceHistory.Familiar(history.All(), info);
+        Log.Info($"joined {info.Weekend.TrackName}: {familiar.Count} drivers raced before"
+            + (familiar.Count > 0 ? ": " + string.Join(", ", familiar.Select(f => $"{f.Name} x{f.Times}")) : ""));
+        return familiar.Count > 0 ? [new FamiliarDriversFact(familiar)] : [];
+    }
 
     public void Handle(Frame frame)
     {
@@ -44,10 +72,11 @@ internal sealed class Pipeline(
         {
             StuffPacket packet = Handler.DoStuff(_session, frame, player);
             _session = packet.Session;
+            List<EventFact> facts = [.. packet.EventFacts, .. HistoryFacts(frame.Info)];
             SomaSettings rules = current ?? Defaults;
             double? lapDist = _session.PlayerCar?.LapDist;
             TrackSpots spots = rules.SpotsFor(frame.Info.Weekend.TrackId);
-            foreach (EventFact fact in _scheduler.Due(packet.EventFacts, lapDist, rules.MomentsOf, spots))
+            foreach (EventFact fact in _scheduler.Due(facts, lapDist, rules.MomentsOf, spots))
             {
                 onFact(fact, frame.SessionTime);
             }

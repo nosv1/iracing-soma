@@ -279,6 +279,14 @@ internal static class Program
         return path;
     }
 
+    /// <summary>history/races.json; seeded from the recordings in the background.</summary>
+    private static RaceHistoryStore StartRaceHistory()
+    {
+        var history = new RaceHistoryStore(ResolveFromRepo(Path.Combine("history", "races.json")));
+        _ = Task.Run(() => history.SeedFrom(ResolveFromRepo("recordings")));
+        return history;
+    }
+
     private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings) => new(
         new Player(Constants),
         settings,
@@ -287,7 +295,8 @@ internal static class Program
             audio.PlaySpotter(voice.SpotterClip(call));
             Log.Info($"spotter: {Spotter.Phrase(call)} (session {t.ToString("F2", CultureInfo.InvariantCulture)} s)");
         },
-        (fact, _) => engineer.Say(fact.ToSpeech()));
+        (fact, _) => engineer.Say(fact.ToSpeech()),
+        StartRaceHistory());
 
     private static void Replay(string dir, Pipeline pipeline, bool realtime, CancellationToken stop)
     {

@@ -38,3 +38,6 @@ settings.json.tmp
 
 # Soma run logs
 /logs/
+
+# Who he races with (history/races.json), local like the recordings
+/history/

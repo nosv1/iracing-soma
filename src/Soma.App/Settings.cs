@@ -33,6 +33,7 @@ internal sealed record SomaSettings
         [FactKind.Flags] = [Moment.OnChange],
         [FactKind.SessionChanged] = [Moment.OnChange],
         [FactKind.PaceCar] = [Moment.OnChange],
+        [FactKind.FamiliarDrivers] = [Moment.Joining],
         [FactKind.SomaReady] = [Moment.OnChange],
         [FactKind.Connected] = [Moment.OnChange],
     };

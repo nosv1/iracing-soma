@@ -10,6 +10,7 @@ internal enum FactKind
     Flags,
     SessionChanged,
     PaceCar,
+    FamiliarDrivers,
     SomaReady,
     Connected,
 }
@@ -58,6 +59,7 @@ internal sealed class CallScheduler
         FlagsChangedFact => FactKind.Flags,
         SessionChangedFact => FactKind.SessionChanged,
         PaceCarFact => FactKind.PaceCar,
+        FamiliarDriversFact => FactKind.FamiliarDrivers,
         _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
     };
 
@@ -90,7 +92,7 @@ internal sealed class CallScheduler
             IReadOnlyCollection<Moment> moments = momentsOf(KindOf(fact));
             if (!IsLapFact(fact))
             {
-                if (moments.Contains(Moment.OnChange))
+                if (moments.Contains(fact is FamiliarDriversFact ? Moment.Joining : Moment.OnChange))
                 {
                     due.Add(fact);
                 }

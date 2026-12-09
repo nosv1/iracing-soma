@@ -39,6 +39,13 @@ internal static class IrsdkVars
     public const string Drivers = "Drivers";
     public const string CarIdx = "CarIdx";
     public const string UserName = "UserName";
+    public const string UserId = "UserID";
+    public const string IRating = "IRating";
+    public const string IsSpectator = "IsSpectator";
+    public const string DriverCarIdx = "DriverCarIdx";
+    public const string SeriesId = "SeriesID";
+    public const string ResultsPositions = "ResultsPositions";
+    public const string Position = "Position";
 
     /// <summary>Width of every CarIdx array (slots 64-71 unused; 64 is the pace car).</summary>
     public const int CarSlots = 72;
