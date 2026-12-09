@@ -2,18 +2,18 @@ S0     15.80  engineer  session changed
 S0     15.80  engineer  Strength of field 2010. You're 11th of 15 by iRating
 S0     15.80  engineer  P8 or better gains iRating
 S0    120.05  engineer  1 minute left in practice
-S0    132.55  engineer  1x, 1 total
-S0    157.35  engineer  1x, 2 total
+S0    132.55  engineer  Off track, you're at 1x
+S0    157.35  engineer  Off track, you're at 2x
 S0    181.25  engineer  Checkered flag
 S1      0.08  engineer  session changed
 S1    180.02  engineer  5 minutes left in qualifying
 S1    185.82  engineer  P6, 0.8 off P1
 S1    217.82  engineer  Down to P7
 S1    227.82  engineer  Down to P8
-S2      0.07  engineer  session changed
-S2      0.07  engineer  Gridding has started
 S2      0.07  engineer  Strength of field 2010. You're 11th of 15 by iRating
 S2      0.07  engineer  P8 or better gains iRating
+S2      0.07  engineer  session changed
+S2      0.07  engineer  Gridding has started
 S2     59.08  engineer  1 minute until gridding closes
 S2    109.88  engineer  Gridding has ended
 S2    118.08  engineer  Green
@@ -28,13 +28,13 @@ S2    136.78  spotter   Car left
 S2    138.68  spotter   Two left
 S2    139.98  spotter   Car left
 S2    140.38  spotter   Two left
-S2    141.98  engineer  1x, 1 total
+S2    141.98  engineer  Off track, you're at 1x
 S2    142.78  spotter   Car left
 S2    143.28  spotter   Clear
 S2    156.68  engineer  Debris
 S2    157.18  spotter   Car left
 S2    158.48  spotter   Clear
-S2    160.18  engineer  1x, 2 total
+S2    160.18  engineer  Off track, you're at 2x
 S2    161.28  spotter   Car left
 S2    163.78  spotter   Clear
 S2    164.68  engineer  Gap to P6 is 0.9 seconds

@@ -31,8 +31,8 @@ internal sealed class WebUi : IDisposable
         new("somaReady", "Soma ready", "Said once when Soma starts", true, [Moment.OnChange]),
         new("connected", "Connected", "Said when iRacing connects", true, [Moment.OnChange]),
         new("sessionChanged", "Session changed", "Practice to qualifying, server switch", true, [Moment.OnChange]),
-        new("iRatingLine", "iRating line", "P15 or better gains iRating (estimate, your class)", true, [Moment.Joining]),
-        new("strengthOfField", "Strength of field", "Strength of field 1893. You're 15th of 30 by iRating", true, [Moment.Joining]),
+        new("iRatingLine", "iRating line", "P15 or better gains iRating (estimate, your class; races only)", true, [Moment.Joining, Moment.RaceStart]),
+        new("strengthOfField", "Strength of field", "Strength of field 1893. You're 15th of 30 by iRating (races only)", true, [Moment.Joining, Moment.RaceStart]),
         new("fastCarComing", "Fast car coming through", "P2 is 1.5 s a lap quicker, 12 s back (backlog)", false, [Moment.OnChange, Moment.WhenAsked]),
     ];
 

@@ -1,20 +1,20 @@
 S0     96.05  engineer  Strength of field 1921. You're 12th of 12 by iRating
 S0     96.05  engineer  P6 or better gains iRating
-S0    105.45  engineer  1x, 1 total
+S0    105.45  engineer  Off track, you're at 1x
 S0    120.05  engineer  1 minute left in practice
-S0    129.25  engineer  1x, 2 total
+S0    129.25  engineer  Off track, you're at 2x
 S0    181.35  engineer  Checkered flag
-S0    193.15  engineer  1x, 3 total
+S0    193.15  engineer  Off track, you're at 3x
 S1      0.18  engineer  session changed
-S1     67.70  engineer  1x, 1 total
+S1     67.70  engineer  Off track, you're at 1x
 S1    180.10  engineer  5 minutes left in qualifying
 S1    210.40  engineer  P5, 2.5 off P1
-S1    255.70  engineer  2x, 3 total
+S1    255.70  engineer  Loss of control, you're at 3x
 S1    263.30  engineer  Meatball
-S2      0.15  engineer  session changed
-S2      0.15  engineer  Gridding has started
 S2      0.15  engineer  Strength of field 1921. You're 12th of 12 by iRating
 S2      0.15  engineer  P6 or better gains iRating
+S2      0.15  engineer  session changed
+S2      0.15  engineer  Gridding has started
 S2    101.07  engineer  Gridding has ended
 S2    109.77  engineer  Green
 S2    118.57  spotter   Car alongside
@@ -22,10 +22,10 @@ S2    120.77  spotter   Car left
 S2    124.27  spotter   Clear
 S2    127.77  spotter   Car left
 S2    128.27  spotter   Clear
-S2    130.67  engineer  4x, 4 total
+S2    130.67  engineer  Contact, you're at 4x
 S2    140.97  engineer  Debris
 S2    180.17  engineer  Gap to the P9 to P10 group is 2.4 seconds
-S2    182.07  engineer  4x, 8 total. 1 a minute from here
+S2    182.07  engineer  Contact, you're at 8x. 1 a minute from here
 S2    201.77  engineer  Debris
 S2    255.67  engineer  10 laps to go
 S2    256.17  engineer  Gap to P9 is 3.5 seconds, their last lap was a 1:02.1
@@ -58,13 +58,13 @@ S2    619.07  engineer  Gap to P8 is 0.9 seconds, their last lap was a 1:01.0
 S2    620.27  engineer  Gap to P8 is 0.9 seconds, their last lap was a 1:01.0
 S2    622.87  engineer  Slowest ahead is P7, 0.1 quicker
 S2    683.87  engineer  3 laps to go
-S2    695.67  engineer  1x, 9 total
+S2    695.67  engineer  Off track, you're at 9x
 S2    719.37  engineer  Caught P8 by 0.6 seconds / Gap to P8 is 6.7 seconds
 S2    749.97  engineer  Slowest ahead is P7, 2.8 quicker
 S2    804.97  engineer  White flag
 S2    811.97  engineer  Last lap
 S2    844.27  engineer  Slowest ahead is P8, 0.1 quicker
-S2    848.87  engineer  1x, 10 total
+S2    848.87  engineer  Off track, you're at 10x
 S2    861.67  engineer  Gap to P8 is 2.2 seconds, their last lap was a 1:01.3
 S2    863.87  engineer  Gap to P7 is 1.4 seconds, their last lap was a 1:01.3
 S2    866.77  engineer  Checkered flag

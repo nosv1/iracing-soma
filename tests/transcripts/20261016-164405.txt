@@ -7,13 +7,13 @@ S1    180.05  engineer  5 minutes left in qualifying
 S1    267.65  engineer  P7, 1.4 off P1
 S1    268.55  engineer  Down to P8
 S1    278.55  engineer  Down to P9
-S1    373.05  engineer  1x, 1 total
-S1    376.15  engineer  1x, 2 total
+S1    373.05  engineer  Off track, you're at 1x
+S1    376.15  engineer  Off track, you're at 2x
 S1    383.85  engineer  Meatball
-S2      0.12  engineer  session changed
-S2      0.12  engineer  Gridding has started
 S2      0.12  engineer  Strength of field 2039. You're 13th of 24 by iRating
 S2      0.12  engineer  P13 or better gains iRating
+S2      0.12  engineer  session changed
+S2      0.12  engineer  Gridding has started
 S2    120.23  engineer  Gridding has ended
 S2    129.63  engineer  Green
 S2    142.03  spotter   Car left
@@ -30,20 +30,20 @@ S2    404.03  spotter   Clear
 S2    424.83  engineer  Debris
 S2    469.83  engineer  Slowest ahead is P5, 0.1 quicker
 S2    553.23  engineer  Slowest ahead is P5, 0.1 quicker
-S2    566.83  engineer  1x, 1 total
+S2    566.83  engineer  Off track, you're at 1x
 S2    570.73  spotter   Car right
 S2    574.63  spotter   Clear
 S2    616.63  spotter   Car right
 S2    618.73  spotter   Clear
 S2    640.53  engineer  5 laps to go
 S2    662.93  engineer  Debris
-S2    683.73  engineer  1x, 2 total
+S2    683.73  engineer  Off track, you're at 2x
 S2    685.13  engineer  Slowest ahead is P6, 3.1 quicker
 S2    726.03  engineer  Slowest ahead is P7, 1.5 quicker
 S2    809.33  engineer  3 laps to go
 S2    852.03  engineer  Caught P6 by 0.4 seconds / Gap to P6 is 1.6 seconds
 S2    892.93  engineer  Caught P6 by 0.3 seconds / Gap to P6 is 1.6 seconds
-S2    948.23  engineer  1x, 3 total
+S2    948.23  engineer  Off track, you're at 3x
 S2    967.73  engineer  White flag
 S2    976.73  engineer  Last lap
 S2    987.93  spotter   Car right
@@ -56,7 +56,7 @@ S2   1005.03  spotter   Car right
 S2   1009.03  spotter   Still there
 S2   1010.33  spotter   Clear
 S2   1019.73  engineer  Caught P5 by 0.1 seconds / Gap to P5 is 8.2 seconds
-S2   1032.33  engineer  1x, 4 total
+S2   1032.33  engineer  Off track, you're at 4x
 S2   1052.03  engineer  Checkered flag
 S2   1059.83  engineer  Yellow. P1 caused it
 S2   1063.83  engineer  Yellow cleared

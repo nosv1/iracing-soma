@@ -92,28 +92,36 @@ public class IncidentTests
 
     /// <summary>12-09: close to a line (4 or fewer), the specifics.</summary>
     [Theory]
-    [InlineData(1, 24, 25, true, "1x, 24 total. 1 to the DQ")]
-    [InlineData(2, 14, 17, false, "2x, 14 total. 3 to the penalty")]
+    [InlineData(1, 24, 25, true, "Off track, you're at 24x. 1 to the DQ")]
+    [InlineData(2, 14, 17, false, "Loss of control, you're at 14x. 3 to the penalty")]
     public void CloseToALineSaysHowClose(int added, int total, int at, bool isDq, string said) =>
         Assert.Equal(said, new IncidentFact(added, total, (at, isDq), 0, 3600).ToSpeech());
 
     /// <summary>12-09: far from it, a feel: 10 to spare (6 of 17) over the time left, rounded down.</summary>
     [Theory]
-    [InlineData(27000, "2x, 6 total. 1 every 45 minutes from here")] // 45 min each
-    [InlineData(36000, "2x, 6 total. 1 an hour from here")] // 60
-    [InlineData(32400, "2x, 6 total. 1 every 45 minutes from here")] // 54: down to 45
-    [InlineData(3000, "2x, 6 total. 1 every 5 minutes from here")] // 5
-    [InlineData(100000, "2x, 6 total. 1 every 2 hours from here")] // 166: capped
+    [InlineData(27000, "Loss of control, you're at 6x. 1 every 45 minutes from here")] // 45 min each
+    [InlineData(36000, "Loss of control, you're at 6x. 1 an hour from here")] // 60
+    [InlineData(32400, "Loss of control, you're at 6x. 1 every 45 minutes from here")] // 54: down to 45
+    [InlineData(3000, "Loss of control, you're at 6x. 1 every 5 minutes from here")] // 5
+    [InlineData(100000, "Loss of control, you're at 6x. 1 every 2 hours from here")] // 166: capped
     public void FarFromALineSaysOneEverySpan(double timeLeftS, string said) =>
         Assert.Equal(said, new IncidentFact(2, 6, (17, false), 0, timeLeftS).ToSpeech());
 
     [Fact]
     public void NoTimeLeftKnownSaysJustTheCount() =>
-        Assert.Equal("2x, 6 total", new IncidentFact(2, 6, (17, false), 0, null).ToSpeech());
+        Assert.Equal("Loss of control, you're at 6x", new IncidentFact(2, 6, (17, false), 0, null).ToSpeech());
+
+    /// <summary>12-09: the kind of incident, not the points ("off track, you're at 2x").</summary>
+    [Theory]
+    [InlineData(1, "Off track")]
+    [InlineData(2, "Loss of control")]
+    [InlineData(4, "Contact")]
+    [InlineData(6, "Incidents")]
+    public void KindFromThePoints(int added, string kind) => Assert.Equal(kind, IncidentFact.Kind(added));
 
     [Fact]
     public void PracticeSaysJustTheCount() =>
-        Assert.Equal("1x, 3 total", new IncidentFact(1, 3, null, null).ToSpeech());
+        Assert.Equal("Off track, you're at 3x", new IncidentFact(1, 3, null, null).ToSpeech());
 
     [Fact]
     public void LapWithAnIncidentIsNotClean()

@@ -3,24 +3,24 @@ S0     60.02  engineer  Strength of field 2456. You're 17th of 22 by iRating
 S0     60.02  engineer  P13 or better gains iRating
 S0    120.12  engineer  1 minute left in practice
 S0    132.72  spotter   Car right
-S0    133.12  engineer  1x, 1 total
+S0    133.12  engineer  Off track, you're at 1x
 S0    136.72  spotter   Still there
 S0    137.92  spotter   Clear
 S0    181.32  engineer  Checkered flag
 S1      0.05  engineer  session changed
-S1     63.87  engineer  1x, 1 total
-S1    140.87  engineer  1x, 2 total
+S1     63.87  engineer  Off track, you're at 1x
+S1    140.87  engineer  Off track, you're at 2x
 S1    180.07  engineer  5 minutes left in qualifying
 S1    330.97  engineer  P12, 2.8 off P1
-S1    333.87  engineer  1x, 3 total
+S1    333.87  engineer  Off track, you're at 3x
 S1    342.97  engineer  Down to P14
 S1    391.97  engineer  Down to P15
-S1    410.27  engineer  1x, 4 total
+S1    410.27  engineer  Off track, you're at 4x
 S1    451.97  engineer  Down to P16
-S2      0.12  engineer  session changed
-S2      0.12  engineer  Gridding has started
 S2      0.12  engineer  Strength of field 2456. You're 17th of 22 by iRating
 S2      0.12  engineer  P13 or better gains iRating
+S2      0.12  engineer  session changed
+S2      0.12  engineer  Gridding has started
 S2      5.23  engineer  Set to dry tyres, track is very lightly wet
 S2     59.03  engineer  1 minute until gridding closes
 S2     76.72  engineer  Track is very lightly wet and you're on dry tyres
@@ -47,7 +47,7 @@ S2    182.73  spotter   Clear
 S2    183.53  spotter   Car left
 S2    183.93  spotter   Two left
 S2    184.43  spotter   Clear
-S2    186.63  engineer  4x, 4 total
+S2    186.63  engineer  Contact, you're at 4x
 S2    186.93  spotter   Car right
 S2    187.63  spotter   Three wide
 S2    188.43  spotter   Clear right

@@ -1,3 +1,3 @@
-S0   3881.15  engineer  2x, 2 total
-S0   3922.15  engineer  1x, 3 total
+S0   3881.15  engineer  Loss of control, you're at 2x
+S0   3922.15  engineer  Off track, you're at 3x
 frame errors: 0

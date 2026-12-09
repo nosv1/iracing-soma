@@ -3,16 +3,16 @@ S0    176.13  engineer  P15 or better gains iRating
 S0    181.23  engineer  Checkered flag
 S1      0.07  engineer  session changed
 S1    180.02  engineer  5 minutes left in qualifying
-S1    364.42  engineer  1x, 1 total
+S1    364.42  engineer  Off track, you're at 1x
 S1    420.02  engineer  1 minute left in qualifying
 S1    439.62  engineer  P20, 2.4 off P1, 0.5 off P15 for iRating
 S1    441.12  engineer  Down to P21
 S1    446.12  engineer  Down to P22
 S1    448.12  engineer  Down to P23
-S2      0.15  engineer  session changed
-S2      0.15  engineer  Gridding has started
 S2      0.15  engineer  Strength of field 1893. You're 15th of 30 by iRating
 S2      0.15  engineer  P15 or better gains iRating
+S2      0.15  engineer  session changed
+S2      0.15  engineer  Gridding has started
 S2    105.18  engineer  Gridding has ended
 S2    229.98  engineer  Pace car in the pits
 S2    234.48  engineer  Green
@@ -41,7 +41,7 @@ S2    443.38  spotter   Clear
 S2    445.78  spotter   Car right
 S2    449.78  spotter   Still there
 S2    451.08  spotter   Clear
-S2    478.88  engineer  4x, 4 total
+S2    478.88  engineer  Contact, you're at 4x
 S2    491.18  spotter   Car right
 S2    495.18  spotter   Still there
 S2    495.78  spotter   Clear
@@ -73,7 +73,7 @@ S2   1061.48  spotter   Still there
 S2   1065.48  spotter   Still there
 S2   1065.88  spotter   Clear
 S2   1071.08  engineer  Gap to the P8 to P11 group is 1.1 seconds, P11's last lap was a 2:19.7
-S2   1082.58  engineer  1x, 5 total
+S2   1082.58  engineer  Off track, you're at 5x
 S2   1084.38  engineer  3 laps to go
 S2   1128.82  spotter   Car right
 S2   1129.82  spotter   Clear
@@ -89,7 +89,7 @@ S2   1280.22  spotter   Car left
 S2   1284.22  spotter   Still there
 S2   1286.32  spotter   Clear
 S2   1293.52  spotter   Car left
-S2   1293.52  engineer  1x, 6 total
+S2   1293.52  engineer  Off track, you're at 6x
 S2   1294.22  engineer  Caught P4 by 1.2 seconds / Gap to P4 is 11.0 seconds
 S2   1297.52  spotter   Still there
 S2   1299.12  spotter   Clear

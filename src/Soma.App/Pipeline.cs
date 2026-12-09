@@ -108,11 +108,15 @@ internal sealed class Pipeline(
             StuffPacket packet = Handler.DoStuff(_session, frame, player);
             _session = packet.Session;
             List<EventFact> facts = [.. packet.EventFacts, .. HistoryFacts(frame.Info)];
+            SomaSettings rules = current ?? Defaults;
             if (_session.IsRace && _session.Events.OfType<SessionChanged>().Any())
             {
-                facts.AddRange(FieldFacts(frame.Info)); // again at the grid: the field is final (Chris, 12-09)
+                // Race start (Chris, 12-09: again at the grid, the field is final): said now if ticked.
+                foreach (EventFact fact in FieldFacts(frame.Info).Where(f => rules.MomentsOf(CallScheduler.KindOf(f)).Contains(Moment.RaceStart)))
+                {
+                    onFact(fact, frame.SessionTime);
+                }
             }
-            SomaSettings rules = current ?? Defaults;
             double? lapDist = _session.PlayerCar?.LapDist;
             TrackSpots spots = rules.SpotsFor(frame.Info.Weekend.TrackId);
             foreach (EventFact fact in _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority))

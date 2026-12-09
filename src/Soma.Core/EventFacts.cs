@@ -104,13 +104,23 @@ internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? N
 
     public override string ToSpeech()
     {
-        string said = $"{Added}x, {Total} total";
+        string said = $"{Kind(Added)}, you're at {Total}x";
         if (Next is { } next && next.At - Total <= CloseToLine)
         {
             return said + $". {next.At - Total} to the {(next.IsDq ? "DQ" : "penalty")}";
         }
         return FromHere() is { } fromHere ? said + $". {fromHere}" : said;
     }
+
+    /// <summary>What the points say happened (Chris, 12-09: "off track, you're at 2x"): iRacing gives
+    /// 1x for off track, 2x for loss of control, 4x for contact; anything else is several at once.</summary>
+    public static string Kind(int added) => added switch
+    {
+        1 => "Off track",
+        2 => "Loss of control",
+        4 => "Contact",
+        _ => "Incidents",
+    };
 
     /// <summary>One incident per round span: what stays under the next line (the line itself
     /// triggers it) over the time left. Null without a line or time, or with nothing to spare.</summary>
