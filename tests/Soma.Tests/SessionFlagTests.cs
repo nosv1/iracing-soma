@@ -2,7 +2,8 @@ namespace Soma.Tests;
 
 public class SessionFlagTests
 {
-    internal static Session SessionWith(SessionFlags flags, int sessionNum = 0, int subSessionId = 0) => new()
+    internal static Session SessionWith(
+        SessionFlags flags, int sessionNum = 0, int subSessionId = 0, SessionType type = SessionType.Race) => new()
     {
         SubSessionId = subSessionId,
         SessionUid = 0,
@@ -10,7 +11,7 @@ public class SessionFlagTests
         SessionNum = sessionNum,
         SessionTime = 0,
         SessionTick = 0,
-        SessionType = SessionType.Race,
+        SessionType = type,
         DurationType = DurationType.Timed,
         SessionTimeTotal = 0,
         SessionTimeRemain = 0,
@@ -19,6 +20,44 @@ public class SessionFlagTests
         PlayerCarIdx = 0,
         Flags = flags,
     };
+
+    private static List<EventFact> FlagFactsFor(SessionType type, SessionFlags before, SessionFlags after)
+    {
+        Session session = SessionWith(before, type: type);
+        session.HandleFrame(SessionWith(after, type: type));
+        return Handler.HandleSessionEvents(session);
+    }
+
+    [Fact]
+    public void QualifyingSaysOnlyYellows()
+    {
+        // Chris, 12-08: in qualifying no green, white or checkered; yellow in case of other cars.
+        foreach (SessionType type in new[] { SessionType.LoneQualify, SessionType.OpenQualify })
+        {
+            QualifyingCase(type);
+        }
+    }
+
+    private static void QualifyingCase(SessionType type)
+    {
+        Assert.Empty(FlagFactsFor(type, SessionFlags.None, SessionFlags.Green));
+        Assert.Empty(FlagFactsFor(type, SessionFlags.Green, SessionFlags.Green | SessionFlags.White));
+        Assert.Empty(FlagFactsFor(type, SessionFlags.Green, SessionFlags.Checkered));
+        Assert.Equal(
+            [new FlagsChangedFact(SessionFlags.Yellow)],
+            FlagFactsFor(type, SessionFlags.Green, SessionFlags.Green | SessionFlags.Yellow));
+        Assert.Equal(
+            [new FlagsChangedFact(SessionFlags.YellowWaving)],
+            FlagFactsFor(type, SessionFlags.Green, SessionFlags.Green | SessionFlags.YellowWaving));
+    }
+
+    [Fact]
+    public void RaceSaysEveryFlag()
+    {
+        Assert.Equal(
+            [new FlagsChangedFact(SessionFlags.White)],
+            FlagFactsFor(SessionType.Race, SessionFlags.Green, SessionFlags.Green | SessionFlags.White));
+    }
 
     [Fact]
     public void RawFlagsKeepOnlyNamedOnes()

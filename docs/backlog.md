@@ -143,3 +143,10 @@ Chris's ideas, captured raw. Not prioritized, not specced; expand when picked up
   - **Laps with no catch:** the slowest lap time among the cars ahead and his gap to it, e.g.
     P6: of P1–P5 this lap, the slowest time and how much slower he was. Open: all cars ahead or
     a set number; whether a lap with an off counts as "slowest" (same question as the 7.4 s call).
+- **Flags through the spotter** (12-08, his, mid-race): flag calls in the spotter's voice, with a
+  setting for which voice says them (and the spotter's cut-in priority?). Wording: "yellow", not
+  "YellowWaving flag" (one phrase per flag, the enum name never spoken). Human-sounding phrases
+  later.
+  Later idea (his): time until you reach the yellow, e.g. a yellow 8 seconds ahead. A common
+  spotter feature; our own wording. Needs where the incident is (slow/stopped car ahead, see the
+  safety idea above) and your speed.

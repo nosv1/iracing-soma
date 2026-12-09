@@ -33,6 +33,12 @@ internal static class Handler
         return session;
     }
 
+    /// <summary>Qualifying (Chris, 12-08): only yellows, in case other cars are out; green,
+    /// white and checkered are noise there. Every other session says every flag.</summary>
+    public static bool IsSpokenIn(SessionType type, SessionFlags flag) =>
+        type is not (SessionType.LoneQualify or SessionType.OpenQualify)
+        || flag is SessionFlags.Yellow or SessionFlags.YellowWaving;
+
     public static List<EventFact> HandleSessionEvents(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -42,7 +48,9 @@ internal static class Handler
             switch (sessionEvent)
             {
                 case FlagsChanged flags:
-                    facts.AddRange(flags.NewFlags.Select(flag => new FlagsChangedFact(flag)));
+                    facts.AddRange(flags.NewFlags
+                        .Where(flag => IsSpokenIn(session.SessionType, flag))
+                        .Select(flag => new FlagsChangedFact(flag)));
                     break;
                 case SessionChanged:
                     facts.Add(new SessionChangedFact());
