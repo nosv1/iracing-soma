@@ -13,6 +13,9 @@ namespace Soma.App;
 /// index.json {tick: file}. YAML is saved only on recorded ticks, so every YAML tick is a
 /// frame tick (the loader requires it). The folder is made on the first frame, so a run that
 /// never reaches iRacing leaves nothing behind; the run's log is mirrored into it (soma.log).
+/// One folder per event (12-08): when the session tick restarts (a new event or server), a new
+/// folder starts, so two events' YAML never share one tick index (race 2 of 12-08 did, and its
+/// replay flipped between the two tracks).
 /// </summary>
 internal sealed class Recorder : IDisposable
 {
@@ -27,12 +30,12 @@ internal sealed class Recorder : IDisposable
     // iRacing's session YAML is cp1252; keep the bytes as the Python recorder did.
     private static readonly Encoding Cp1252 = CreateCp1252();
 
-    private readonly BlockingCollection<string> _lines = new(MaxQueued);
+    /// <summary>Frame lines for the writer thread; a Switch item hands it the next folder's file.</summary>
+    private readonly BlockingCollection<(string? Line, StreamWriter? Switch)> _lines = new(MaxQueued);
     private readonly Dictionary<string, string> _yamlIndex = [];
     private readonly string _parentDir;
     private readonly Thread _writer;
     private string? _yamlDir;
-    private StreamWriter? _frames;
     private int _prevTick = int.MinValue;
     private int _prevSessionInfoUpdate = -1;
     private int _dropped;
@@ -61,7 +64,10 @@ internal sealed class Recorder : IDisposable
         }
         _yamlDir = Path.Combine(folder, "yaml_history");
         Directory.CreateDirectory(_yamlDir);
-        _frames = new StreamWriter(Path.Combine(folder, "frames.txt"), append: false, new UTF8Encoding(false));
+        var frames = new StreamWriter(Path.Combine(folder, "frames.txt"), append: false, new UTF8Encoding(false));
+        _lines.Add((null, frames)); // blocks if full: a new folder must not be dropped
+        _yamlIndex.Clear();
+        _prevSessionInfoUpdate = -1; // the new folder needs its own YAML
         Volatile.Write(ref _folder, folder);
         Log.Mirror(Path.Combine(folder, "soma.log"));
         Log.Info($"recording to {folder}");
@@ -75,21 +81,26 @@ internal sealed class Recorder : IDisposable
         {
             return; // a recording must open with its session YAML
         }
-        int tick = data.GetInt(IrsdkVars.SessionTick);
-        if (tick < _prevTick)
+        if (data.GetInt(IrsdkVars.SessionUniqueId) == 0)
         {
-            _prevTick = int.MinValue; // tick restarted (server switch)
+            return; // a blip frame (no session: id 0, tick 0) seen mid-race, 12-08
+        }
+        int tick = data.GetInt(IrsdkVars.SessionTick);
+        bool restarted = tick < _prevTick;
+        if (restarted)
+        {
+            _prevTick = int.MinValue; // tick restarted: a new event or server
         }
         if (_prevTick != int.MinValue && tick < _prevTick + TickStep)
         {
             return;
         }
         _prevTick = tick;
-        if (_frames is null)
+        if (Folder is null || restarted)
         {
             StartFolder();
         }
-        if (!_lines.TryAdd(FrameJson(data)))
+        if (!_lines.TryAdd((FrameJson(data), null)))
         {
             _dropped++;
             return;
@@ -104,7 +115,6 @@ internal sealed class Recorder : IDisposable
         {
             Log.Info("recorder writer did not finish in 10 s");
         }
-        _frames?.Dispose();
         _lines.Dispose();
         if (Folder is not null)
         {
@@ -175,9 +185,20 @@ internal sealed class Recorder : IDisposable
     private void WriteLoop()
     {
         int sinceFlush = 0;
-        foreach (string line in _lines.GetConsumingEnumerable())
+        StreamWriter? frames = null;
+        foreach ((string? line, StreamWriter? next) in _lines.GetConsumingEnumerable())
         {
-            StreamWriter frames = _frames ?? throw new InvalidOperationException("frame before the folder");
+            if (next is not null)
+            {
+                frames?.Dispose(); // flushes the last event's file
+                frames = next;
+                sinceFlush = 0;
+                continue;
+            }
+            if (frames is null)
+            {
+                throw new InvalidOperationException("frame before the folder");
+            }
             frames.WriteLine(line);
             if (++sinceFlush >= FlushEvery)
             {
@@ -185,7 +206,7 @@ internal sealed class Recorder : IDisposable
                 sinceFlush = 0;
             }
         }
-        _frames?.Flush();
+        frames?.Dispose();
     }
 
     private static Encoding CreateCp1252()

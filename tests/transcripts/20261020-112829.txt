@@ -33,5 +33,4 @@ S2    811.97  engineer  5 laps to go
 S2    811.97  engineer  Slowest ahead is P8, 0.1 quicker
 S2    866.77  engineer  Checkered flag
 S2    873.47  engineer  YellowWaving flag
-S2    873.77  engineer  3 laps to go
 frame errors: 0

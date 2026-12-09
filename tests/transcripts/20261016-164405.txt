@@ -45,5 +45,4 @@ S2   1009.03  spotter   Still there
 S2   1010.33  spotter   Clear
 S2   1052.03  engineer  Checkered flag
 S2   1059.83  engineer  YellowWaving flag
-S2   1061.03  engineer  3 laps to go
 frame errors: 0

@@ -18,9 +18,12 @@ internal static class Handler
         facts.AddRange(HandleSessionEvents(session));
         if (player is not null)
         {
-            facts.AddRange(player.Events
-                .Select(reached => MilestoneFact.From(reached.Milestone, session.DurationType, reached.TimeRemaining, session.LapsRemaining))
-                .OfType<MilestoneFact>());
+            if (!session.Flags.HasFlag(SessionFlags.Checkered)) // race over: nothing left to count down
+            {
+                facts.AddRange(player.Events
+                    .Select(reached => MilestoneFact.From(reached.Milestone, session.DurationType, reached.TimeRemaining, session.LapsRemaining))
+                    .OfType<MilestoneFact>());
+            }
             facts.AddRange(HandlePlayerEvents(session));
         }
         return new StuffPacket(session, player, facts);
