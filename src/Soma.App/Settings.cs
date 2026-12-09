@@ -115,14 +115,47 @@ internal sealed class SettingsStore
         }
         try
         {
-            // 12-08: "myCrossing" became spot 1 when the two track spots came in.
-            string text = File.ReadAllText(path).Replace("\"myCrossing\"", "\"spot1\"", StringComparison.Ordinal);
+            string text = KnownFactsOnly(File.ReadAllText(path));
             return (JsonSerializer.Deserialize<SomaSettings>(text, Json) ?? new SomaSettings()).Checked();
         }
         catch (JsonException e)
         {
-            Log.Error($"settings file unreadable, using defaults: {path}", e);
+            // Kept before anything saves over it (12-08: a save after this fallback wiped his spots).
+            File.Copy(path, path + ".bad", overwrite: true);
+            Log.Error($"settings file unreadable, using defaults (kept as {path}.bad)", e);
             return new SomaSettings();
         }
+    }
+
+    /// <summary>A file from a newer Soma can name fact rows or moments this one doesn't know
+    /// (12-08): those are dropped, the rest kept. "myCrossing" (before 12-08) is spot 1.</summary>
+    private static string KnownFactsOnly(string text)
+    {
+        if (System.Text.Json.Nodes.JsonNode.Parse(text) is not System.Text.Json.Nodes.JsonObject root
+            || root["facts"] is not System.Text.Json.Nodes.JsonObject facts)
+        {
+            return text;
+        }
+        HashSet<string> kinds = [.. Enum.GetNames<FactKind>().Select(JsonNamingPolicy.CamelCase.ConvertName)];
+        HashSet<string> moments = [.. Enum.GetNames<Moment>().Select(JsonNamingPolicy.CamelCase.ConvertName)];
+        var known = new System.Text.Json.Nodes.JsonObject();
+        foreach ((string kind, System.Text.Json.Nodes.JsonNode? value) in facts)
+        {
+            if (!kinds.Contains(kind) || value is not System.Text.Json.Nodes.JsonArray list)
+            {
+                continue;
+            }
+            var keep = new System.Text.Json.Nodes.JsonArray();
+            foreach (string moment in list.Select(m => m?.GetValue<string>() == "myCrossing" ? "spot1" : m?.GetValue<string>() ?? ""))
+            {
+                if (moments.Contains(moment))
+                {
+                    keep.Add(moment);
+                }
+            }
+            known[kind] = keep;
+        }
+        root["facts"] = known;
+        return root.ToJsonString();
     }
 }
