@@ -91,7 +91,13 @@ internal static class Program
         var started = DateTime.Now;
         using WebUi? ui = TryStartUi(
             settings,
-            () => new { iracing = live?.IsConnected ?? false, recording = recorder?.Folder, started },
+            () => new
+            {
+                iracing = live?.IsConnected ?? false,
+                recording = recorder?.Folder,
+                started,
+                track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
+            },
             name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)),
             stop.Cancel);
         if (ui is null)

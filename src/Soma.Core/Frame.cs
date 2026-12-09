@@ -43,7 +43,8 @@ internal sealed record SessionInfo(
     }
 }
 
-internal sealed record WeekendInfo(int SessionId, int SubSessionId);
+/// <summary>TrackId 0 / TrackName "" when the YAML lacks them (hand-made test fixtures).</summary>
+internal sealed record WeekendInfo(int SessionId, int SubSessionId, int TrackId = 0, string TrackName = "");
 
 /// <summary><paramref name="SessionLaps"/> is "unlimited" for timed sessions, else a count.</summary>
 internal sealed record SessionEntry(int SessionNum, string SessionType, string SessionLaps);

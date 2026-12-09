@@ -23,10 +23,19 @@ internal static class SessionInfoYaml
             ?? throw new CorruptRecordingException($"session YAML lacks {IrsdkVars.WeekendInfo}");
         var weekendInfo = new WeekendInfo(
             SessionId: Int(weekend, IrsdkVars.SessionId),
-            SubSessionId: Int(weekend, IrsdkVars.SubSessionId));
+            SubSessionId: Int(weekend, IrsdkVars.SubSessionId),
+            TrackId: OptionalText(weekend, IrsdkVars.TrackId) is { } id
+                && int.TryParse(id, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int trackId)
+                ? trackId : 0,
+            TrackName: OptionalText(weekend, IrsdkVars.TrackDisplayName) ?? "");
 
         return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root));
     }
+
+    private static string? OptionalText(YamlMappingNode map, string key) =>
+        map.Children.TryGetValue(new YamlScalarNode(key), out YamlNode? node) && node is YamlScalarNode scalar
+            ? scalar.Value
+            : null;
 
     private static List<SessionEntry> ReadSessions(YamlMappingNode root)
     {

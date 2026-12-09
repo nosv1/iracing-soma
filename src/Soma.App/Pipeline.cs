@@ -11,24 +11,22 @@ internal sealed class Pipeline(
     private const int ErrorLogEvery = 600;
 
     private readonly Spotter _spotter = new();
+    private readonly CallScheduler _scheduler = new();
+    private WeekendInfo? _weekend;
+
+    /// <summary>The track of the latest frame (the settings page sets its spots); null before one.</summary>
+    public WeekendInfo? Weekend => Volatile.Read(ref _weekend);
     private Session? _session;
+    private static readonly SomaSettings Defaults = new();
     private int _errors;
 
     /// <summary>Frames that threw (logged, then skipped). The transcript reports it.</summary>
     public int Errors => _errors;
 
-    private static FactKind KindOf(EventFact fact) => fact switch
-    {
-        CaughtFact or SlowestAheadFact => FactKind.CaughtCall,
-        GapFact => FactKind.GapAhead,
-        FlagsChangedFact => FactKind.Flags,
-        SessionChangedFact => FactKind.SessionChanged,
-        _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
-    };
-
     public void Handle(Frame frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
+        Volatile.Write(ref _weekend, frame.Info.Weekend);
         SomaSettings? current = settings?.Current;
         if (current is not null)
         {
@@ -45,12 +43,12 @@ internal sealed class Pipeline(
         {
             StuffPacket packet = Handler.DoStuff(_session, frame, player);
             _session = packet.Session;
-            foreach (EventFact fact in packet.EventFacts)
+            SomaSettings rules = current ?? Defaults;
+            double? lapDist = _session.PlayerCar?.LapDist;
+            TrackSpots spots = rules.SpotsFor(frame.Info.Weekend.TrackId);
+            foreach (EventFact fact in _scheduler.Due(packet.EventFacts, lapDist, rules.MomentsOf, spots))
             {
-                if (current is null || current.IsOn(KindOf(fact)))
-                {
-                    onFact(fact, frame.SessionTime);
-                }
+                onFact(fact, frame.SessionTime);
             }
         }
         catch (Exception e) when (e is CorruptRecordingException or KeyNotFoundException

@@ -1,0 +1,146 @@
+namespace Soma;
+
+/// <summary>What Soma says, grouped for the settings page. One kind per fact type.</summary>
+internal enum FactKind
+{
+    CaughtCall,
+    GapAhead,
+    Flags,
+    SessionChanged,
+}
+
+/// <summary>When a fact is said (Chris, 12-08). Spot1/Spot2: points on the lap, set per track
+/// (0 = the line); lap facts wait there. OnChange: as soon as it happens. The rest are not built.</summary>
+internal enum Moment
+{
+    Spot1,
+    Spot2,
+    OnChange,
+    Joining,
+    RaceStart,
+    WhenAsked,
+}
+
+/// <summary>A track's two spots, as fractions of the lap (0 = the line, 0.5 = halfway).</summary>
+internal sealed record TrackSpots(double Spot1 = 0.0, double Spot2 = 0.5)
+{
+    public TrackSpots Checked() => new(Clamp(Spot1), Clamp(Spot2));
+
+    private static double Clamp(double value) => double.IsFinite(value) ? Math.Clamp(value, 0, 0.999) : 0;
+}
+
+/// <summary>
+/// Holds facts until their moment. Change facts (flags, session) go out at once if OnChange is
+/// ticked. Lap facts (worked out at the player's line crossing) wait for the spot(s) ticked for
+/// them and go out when the player passes it; a new lap's facts replace any still waiting.
+/// Spot 1 at the line (the default) says them on the crossing frame, as before the scheduler.
+/// </summary>
+internal sealed class CallScheduler
+{
+    /// <summary>Rule 3: facts waiting per spot (one lap's facts are a handful).</summary>
+    public const int MaxPendingPerSpot = 16;
+
+    private readonly List<EventFact> _spot1 = [];
+    private readonly List<EventFact> _spot2 = [];
+    private double? _prevLapDist;
+
+    public static FactKind KindOf(EventFact fact) => fact switch
+    {
+        CaughtFact or SlowestAheadFact => FactKind.CaughtCall,
+        GapFact => FactKind.GapAhead,
+        FlagsChangedFact => FactKind.Flags,
+        SessionChangedFact => FactKind.SessionChanged,
+        _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
+    };
+
+    public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact;
+
+    /// <summary>One frame: this frame's new facts in, the facts to say now out.
+    /// <paramref name="playerLapDist"/> null = no player car (garage, replay gap): spots wait.</summary>
+    public List<EventFact> Due(
+        IReadOnlyList<EventFact> newFacts, double? playerLapDist,
+        Func<FactKind, IReadOnlyCollection<Moment>> momentsOf, TrackSpots spots)
+    {
+        ArgumentNullException.ThrowIfNull(newFacts);
+        ArgumentNullException.ThrowIfNull(momentsOf);
+        ArgumentNullException.ThrowIfNull(spots);
+        // iRacing's "no distance" is -1; a hair below zero at the line (12-08) is the line.
+        double? lapDist = playerLapDist is { } raw && raw > -0.5 ? Math.Max(raw, 0) : null;
+        var due = new List<EventFact>();
+        // Order matters at the line: facts waiting from the last lap go out first if this move
+        // passed their spot (a spot just before the line); this lap's new facts only count the
+        // part of the move after the line, so a spot at the line says them on this frame.
+        Release(_spot1, spots.Spot1, lapDist, due);
+        Release(_spot2, spots.Spot2, lapDist, due);
+        if (newFacts.Any(IsLapFact))
+        {
+            _spot1.Clear(); // not said by the next crossing (a tow, a reset): stale
+            _spot2.Clear();
+        }
+        foreach (EventFact fact in newFacts)
+        {
+            IReadOnlyCollection<Moment> moments = momentsOf(KindOf(fact));
+            if (!IsLapFact(fact))
+            {
+                if (moments.Contains(Moment.OnChange))
+                {
+                    due.Add(fact);
+                }
+                continue;
+            }
+            AddPending(_spot1, fact, moments.Contains(Moment.Spot1));
+            AddPending(_spot2, fact, moments.Contains(Moment.Spot2));
+        }
+        ReleaseSinceLine(_spot1, spots.Spot1, lapDist, due);
+        ReleaseSinceLine(_spot2, spots.Spot2, lapDist, due);
+        if (lapDist is not null)
+        {
+            _prevLapDist = lapDist;
+        }
+        return due;
+    }
+
+    /// <summary>New lap facts arrive on the crossing frame: due now if the spot is between the
+    /// line and where the car is.</summary>
+    private static void ReleaseSinceLine(List<EventFact> pending, double spot, double? lapDist, List<EventFact> due)
+    {
+        if (pending.Count > 0 && lapDist is { } now && spot <= now)
+        {
+            due.AddRange(pending);
+            pending.Clear();
+        }
+    }
+
+    private static void AddPending(List<EventFact> pending, EventFact fact, bool ticked)
+    {
+        if (ticked && pending.Count < MaxPendingPerSpot)
+        {
+            pending.Add(fact);
+        }
+    }
+
+    private void Release(List<EventFact> pending, double spot, double? lapDist, List<EventFact> due)
+    {
+        if (pending.Count == 0 || lapDist is not { } now || _prevLapDist is not { } prev)
+        {
+            return;
+        }
+        if (Passed(prev, now, spot))
+        {
+            due.AddRange(pending);
+            pending.Clear();
+        }
+    }
+
+    /// <summary>From <paramref name="prev"/> to <paramref name="now"/> the car passed
+    /// <paramref name="spot"/>. A drop of over half a lap is the line (wrap); a smaller step back
+    /// (a reset, a tow, reversing) passes nothing.</summary>
+    public static bool Passed(double prev, double now, double spot)
+    {
+        if (now >= prev)
+        {
+            return prev < spot && spot <= now;
+        }
+        return prev - now > 0.5 && (spot > prev || spot <= now);
+    }
+}

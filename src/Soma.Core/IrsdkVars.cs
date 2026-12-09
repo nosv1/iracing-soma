@@ -25,6 +25,8 @@ internal static class IrsdkVars
     public const string WeekendInfo = "WeekendInfo";
     public const string SessionId = "SessionID";
     public const string SubSessionId = "SubSessionID";
+    public const string TrackId = "TrackID";
+    public const string TrackDisplayName = "TrackDisplayName";
     public const string SessionInfo = "SessionInfo";
     public const string Sessions = "Sessions";
     public const string SessionType = "SessionType";

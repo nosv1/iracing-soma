@@ -156,3 +156,7 @@ Chris's ideas, captured raw. Not prioritized, not specced; expand when picked up
   Gap between two cars = time difference at the same point, true at any moment (not only at the
   line). Builds on the on-track order (12-08). Telemetry is 60 Hz: at ~70 m/s a car covers
   ~1.2 m per tick, so crossing times need interpolation between ticks, as the line crossing does.
+- **No spotter on the run to turn 1** (12-08, his report): iRacing reports CarLeftRight "clear"
+  for ~12 s after green in all three 12-08 starts while a car was 0-2 m alongside (race 1:
+  +3.9 to +10.9 s). Soma can see a car alongside from lap distance (no side): a "car alongside"
+  call until CarLeftRight comes on? His design call.

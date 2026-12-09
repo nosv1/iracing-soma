@@ -3,26 +3,6 @@ using System.Text.Json.Serialization;
 
 namespace Soma.App;
 
-/// <summary>What Soma says, grouped for the settings page. One kind per fact type.</summary>
-internal enum FactKind
-{
-    CaughtCall,
-    GapAhead,
-    Flags,
-    SessionChanged,
-}
-
-/// <summary>Moments a fact can be said at. Today each built fact has one natural moment, so its
-/// row is on/off; the other moments wait for the scheduler (backlog, 12-08).</summary>
-internal enum Moment
-{
-    Joining,
-    RaceStart,
-    MyCrossing,
-    OnChange,
-    WhenAsked,
-}
-
 internal sealed record SomaSettings
 {
     public string SpotterVoice { get; init; } = "bf_emma";
@@ -36,16 +16,26 @@ internal sealed record SomaSettings
     /// <summary>Overall volume of both voices: 0 silent, 1 normal, 2 louder (soft-limited).</summary>
     public double Volume { get; init; } = 1;
     public Dictionary<FactKind, Moment[]> Facts { get; init; } = DefaultFacts();
+    /// <summary>Each track's two spots, by iRacing TrackID (Chris, 12-08). A track not listed
+    /// uses the defaults: spot 1 at the line, spot 2 halfway.</summary>
+    public Dictionary<int, TrackSpots> TrackSpots { get; init; } = [];
+
+    /// <summary>Rule 3: tracks remembered (iRacing has a few hundred configurations).</summary>
+    public const int MaxTracks = 1000;
 
     public static Dictionary<FactKind, Moment[]> DefaultFacts() => new()
     {
-        [FactKind.CaughtCall] = [Moment.MyCrossing],
-        [FactKind.GapAhead] = [Moment.MyCrossing],
+        [FactKind.CaughtCall] = [Moment.Spot1],
+        [FactKind.GapAhead] = [Moment.Spot1],
         [FactKind.Flags] = [Moment.OnChange],
         [FactKind.SessionChanged] = [Moment.OnChange],
     };
 
-    public bool IsOn(FactKind kind) => Facts.TryGetValue(kind, out Moment[]? moments) && moments.Length > 0;
+    public IReadOnlyCollection<Moment> MomentsOf(FactKind kind) =>
+        Facts.TryGetValue(kind, out Moment[]? moments) ? moments : [];
+
+    public TrackSpots SpotsFor(int trackId) =>
+        TrackSpots.TryGetValue(trackId, out TrackSpots? spots) ? spots : new TrackSpots();
 
     /// <summary>Rule 5: values from the page or a hand-edited file are clamped, never trusted.</summary>
     public SomaSettings Checked() => this with
@@ -56,6 +46,9 @@ internal sealed record SomaSettings
         Squelch = Math.Clamp(double.IsFinite(Squelch) ? Squelch : 0.5, 0, 1),
         Volume = Math.Clamp(double.IsFinite(Volume) ? Volume : 1, 0, 2),
         Facts = Facts.Count > 16 ? DefaultFacts() : Facts,
+        TrackSpots = TrackSpots.Count > MaxTracks
+            ? []
+            : TrackSpots.ToDictionary(pair => pair.Key, pair => pair.Value.Checked()),
     };
 }
 
@@ -103,7 +96,9 @@ internal sealed class SettingsStore
         }
         try
         {
-            return (JsonSerializer.Deserialize<SomaSettings>(File.ReadAllText(path), Json) ?? new SomaSettings()).Checked();
+            // 12-08: "myCrossing" became spot 1 when the two track spots came in.
+            string text = File.ReadAllText(path).Replace("\"myCrossing\"", "\"spot1\"", StringComparison.Ordinal);
+            return (JsonSerializer.Deserialize<SomaSettings>(text, Json) ?? new SomaSettings()).Checked();
         }
         catch (JsonException e)
         {
