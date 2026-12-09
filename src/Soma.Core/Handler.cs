@@ -18,6 +18,7 @@ internal static class Handler
         facts.AddRange(HandleSessionEvents(session));
         if (player is not null)
         {
+            facts.AddRange(player.Events.Select(reached => new MilestoneFact(reached.Milestone)));
             facts.AddRange(HandlePlayerEvents(session));
         }
         return new StuffPacket(session, player, facts);

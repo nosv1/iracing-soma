@@ -37,7 +37,7 @@ internal sealed class Player
         {
             throw new InvalidOperationException("no milestone left to reach");
         }
-        Events.Add(new ReachedRaceDistanceMilestone(timeRemaining, lapsRemaining));
+        Events.Add(new ReachedRaceDistanceMilestone(_raceMilestones[0], timeRemaining, lapsRemaining));
         _raceMilestones.RemoveAt(0);
     }
 

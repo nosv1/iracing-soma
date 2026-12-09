@@ -14,9 +14,13 @@ internal sealed class WebUi : IDisposable
 
     private static readonly FactInfo[] Catalog =
     [
-        new("caughtCall", "Caught call", "Caught P5 by 0.4 seconds, gap 1.3; or the slowest car ahead", true, [Moment.Spot1, Moment.Spot2]),
+        new("caughtCall", "Caught call", "Caught P5 by 0.4 seconds, gap 1.3", true, [Moment.Spot1, Moment.Spot2]),
+        new("slowestAhead", "Slowest car ahead", "Slowest ahead is P3, 0.2 quicker (laps you caught nobody)", true, [Moment.Spot1, Moment.Spot2]),
+        new("raceMilestone", "Race milestones", "Halfway, 25 percent to go, 5 laps to go, Last lap", true, [Moment.Spot1, Moment.Spot2]),
         new("gapAhead", "Gap to the car ahead", "Gap to P4 is 0.9 seconds (when it isn't the caught car)", true, [Moment.Spot1, Moment.Spot2]),
         new("flags", "Flags", "Green flag, Yellow flag, White flag...", true, [Moment.OnChange]),
+        new("somaReady", "Soma ready", "Said once when Soma starts", true, [Moment.OnChange]),
+        new("connected", "Connected", "Said when iRacing connects", true, [Moment.OnChange]),
         new("sessionChanged", "Session changed", "Practice to qualifying, server switch", true, [Moment.OnChange]),
         new("iratingLine", "iRating line", "P8 or better to gain (backlog)", false, [Moment.Joining, Moment.RaceStart, Moment.WhenAsked]),
         new("strengthOfField", "Strength of field", "SoF 2,140, you're 9th of 24 (backlog)", false, [Moment.Joining, Moment.WhenAsked]),

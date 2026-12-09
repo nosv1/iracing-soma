@@ -4,9 +4,13 @@ namespace Soma;
 internal enum FactKind
 {
     CaughtCall,
+    SlowestAhead,
     GapAhead,
+    RaceMilestone,
     Flags,
     SessionChanged,
+    SomaReady,
+    Connected,
 }
 
 /// <summary>When a fact is said (Chris, 12-08). Spot1/Spot2: points on the lap, set per track
@@ -46,14 +50,16 @@ internal sealed class CallScheduler
 
     public static FactKind KindOf(EventFact fact) => fact switch
     {
-        CaughtFact or SlowestAheadFact => FactKind.CaughtCall,
+        CaughtFact => FactKind.CaughtCall,
+        SlowestAheadFact => FactKind.SlowestAhead,
+        MilestoneFact => FactKind.RaceMilestone,
         GapFact => FactKind.GapAhead,
         FlagsChangedFact => FactKind.Flags,
         SessionChangedFact => FactKind.SessionChanged,
         _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
     };
 
-    public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact;
+    public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact or MilestoneFact;
 
     /// <summary>One frame: this frame's new facts in, the facts to say now out.
     /// <paramref name="playerLapDist"/> null = no player car (garage, replay gap): spots wait.</summary>

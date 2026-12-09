@@ -110,8 +110,11 @@ internal static class Program
         OpenSettingsPage();
         // Startup line (Chris, 12-08): picked by ear from five takes; the period and 1.2x pace
         // stop Kokoro dragging out "ready".
-        engineer.Say("Soma ready.", 1.2);
-        live = new LiveSource(pipeline.Handle, line => engineer.Say(line), recorder);
+        if (settings.Current.MomentsOf(FactKind.SomaReady).Count > 0)
+        {
+            engineer.Say("Soma ready.", 1.2);
+        }
+        live = new LiveSource(pipeline.Handle, line => SayIfOn(settings, engineer, FactKind.Connected, line), recorder);
         using (live)
         {
             live.Start();
@@ -154,6 +157,15 @@ internal static class Program
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "soma", "trackmaps"));
         _ = Task.Run(() => maps.BuildMissing(ResolveFromRepo("recordings"), skip: null));
         return maps;
+    }
+
+    /// <summary>Lines outside the frame pipeline (startup, connect): said if their row is ticked.</summary>
+    private static void SayIfOn(SettingsStore settings, Engineer engineer, FactKind kind, string line)
+    {
+        if (settings.Current.MomentsOf(kind).Count > 0)
+        {
+            engineer.Say(line);
+        }
     }
 
     private static VoiceBank LoadVoice(Options options, SomaSettings start)

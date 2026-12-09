@@ -36,6 +36,7 @@ S2    674.60  engineer  YellowWaving flag
 S2    675.60  engineer  Even with P5, the slowest ahead
 S2    681.00  engineer  Debris flag
 S2    724.00  engineer  YellowWaving flag
+S2    725.00  engineer  Halfway
 S2    725.00  engineer  Slowest ahead is P2, 0.2 quicker
 S2    729.10  engineer  Debris flag
 S2    773.60  spotter   Car right
@@ -50,19 +51,24 @@ S2    873.50  engineer  Slowest ahead is P3, 0.2 quicker
 S2    922.60  engineer  Caught P5 by 0.1 seconds / Gap to P5 is 12.0 seconds
 S2    971.90  engineer  Caught P4 by 1.1 seconds / Gap to P4 is 11.4 seconds
 S2    971.90  engineer  Gap to P5 is 11.1 seconds
+S2   1021.30  engineer  25 percent to go
 S2   1021.30  engineer  Caught P5 by 0.6 seconds / Gap to P5 is 10.5 seconds
 S2   1050.70  spotter   Car left
 S2   1052.50  spotter   Clear
+S2   1071.10  engineer  10 laps to go
 S2   1071.10  engineer  Slowest ahead is P3, 0.3 quicker
+S2   1120.50  engineer  5 laps to go
 S2   1120.50  engineer  Caught P3 by 0.3 seconds / Gap to P3 is 12.9 seconds
 S2   1120.50  engineer  Gap to P5 is 10.9 seconds
 S2   1169.70  engineer  Caught P3 by 0.2 seconds / Gap to P3 is 12.6 seconds
 S2   1169.70  engineer  Gap to P5 is 10.8 seconds
+S2   1219.00  engineer  3 laps to go
 S2   1219.00  engineer  Caught P1 by 0.6 seconds / Gap to P1 is 19.8 seconds
 S2   1219.00  engineer  Gap to P5 is 11.1 seconds
 S2   1268.50  engineer  Caught P3 by 0.6 seconds / Gap to P3 is 12.2 seconds
 S2   1268.50  engineer  Gap to P5 is 10.9 seconds
 S2   1311.70  engineer  White flag
+S2   1318.10  engineer  Last lap
 S2   1318.10  engineer  Slowest ahead is P3, 0.3 quicker
 S2   1361.50  engineer  Checkered flag
 S2   1367.50  engineer  YellowWaving flag

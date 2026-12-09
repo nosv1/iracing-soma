@@ -26,10 +26,25 @@ internal sealed record SomaSettings
     public static Dictionary<FactKind, Moment[]> DefaultFacts() => new()
     {
         [FactKind.CaughtCall] = [Moment.Spot1],
+        [FactKind.SlowestAhead] = [Moment.Spot1],
         [FactKind.GapAhead] = [Moment.Spot1],
+        [FactKind.RaceMilestone] = [Moment.Spot1],
         [FactKind.Flags] = [Moment.OnChange],
         [FactKind.SessionChanged] = [Moment.OnChange],
+        [FactKind.SomaReady] = [Moment.OnChange],
+        [FactKind.Connected] = [Moment.OnChange],
     };
+
+    /// <summary>A fact added after the settings file was saved starts at its default, not off.</summary>
+    private static Dictionary<FactKind, Moment[]> WithNewKinds(Dictionary<FactKind, Moment[]> facts)
+    {
+        var merged = new Dictionary<FactKind, Moment[]>(facts);
+        foreach ((FactKind kind, Moment[] moments) in DefaultFacts())
+        {
+            merged.TryAdd(kind, moments);
+        }
+        return merged;
+    }
 
     public IReadOnlyCollection<Moment> MomentsOf(FactKind kind) =>
         Facts.TryGetValue(kind, out Moment[]? moments) ? moments : [];
@@ -45,7 +60,7 @@ internal sealed record SomaSettings
         RadioEffect = Math.Clamp(double.IsFinite(RadioEffect) ? RadioEffect : 0.5, 0, 1),
         Squelch = Math.Clamp(double.IsFinite(Squelch) ? Squelch : 0.5, 0, 1),
         Volume = Math.Clamp(double.IsFinite(Volume) ? Volume : 1, 0, 2),
-        Facts = Facts.Count > 16 ? DefaultFacts() : Facts,
+        Facts = Facts.Count > 16 ? DefaultFacts() : WithNewKinds(Facts),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []
             : TrackSpots.ToDictionary(pair => pair.Key, pair => pair.Value.Checked()),

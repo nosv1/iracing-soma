@@ -37,6 +37,20 @@ internal sealed record SlowestAheadFact(int Position, double QuickerSAsPositive)
         : $"Slowest ahead is P{Position}, {OneDecimal(QuickerSAsPositive)} quicker";
 }
 
+/// <summary>A race milestone reached at the player's crossing (Program.Constants: halfway, 25%
+/// left, 10/5/3/1 laps to go). Wording is a placeholder until his phrases (12-08).</summary>
+internal sealed record MilestoneFact(RaceDistanceMilestone Milestone) : EventFact
+{
+    public override string ToSpeech() => Milestone switch
+    {
+        LapsRemainingMilestone { LapsRemaining: 1 } => "Last lap",
+        LapsRemainingMilestone laps => $"{laps.LapsRemaining} laps to go",
+        PercentRemainingMilestone { PercentRemaining: 0.5 } => "Halfway",
+        PercentRemainingMilestone pct => $"{Math.Round(pct.PercentRemaining * 100)} percent to go",
+        _ => throw new InvalidOperationException($"unknown milestone {Milestone}"),
+    };
+}
+
 internal sealed record CaughtFact(int Position, double GainSAsPositive, GapFact Gap) : EventFact
 {
     public override string ToSpeech() =>

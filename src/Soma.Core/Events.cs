@@ -24,4 +24,5 @@ internal sealed record FlagsChanged(SessionFlags OldFlags, SessionFlags CurFlags
     }
 }
 
-internal sealed record ReachedRaceDistanceMilestone(double? TimeRemaining, double? LapsRemaining);
+internal sealed record ReachedRaceDistanceMilestone(
+    RaceDistanceMilestone Milestone, double? TimeRemaining, double? LapsRemaining);
