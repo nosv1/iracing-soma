@@ -18,6 +18,7 @@ internal enum FactKind
     LappedComing,
     QualifyingResult,
     SpotIntro,
+    FastestBehind,
     FamiliarDrivers,
     StrengthOfField,
     IRatingLine,
@@ -64,9 +65,9 @@ internal sealed class CallScheduler
     public static readonly IReadOnlyList<FactKind> CarAheadGroup = [FactKind.CaughtCall, FactKind.SlowestAhead, FactKind.GapAhead];
 
     /// <summary>Lap call slots, most important first (Chris, 12-09: a milestone beats the caught call).</summary>
-    public static readonly IReadOnlyList<FactKind> DefaultLapPriority = [FactKind.RaceMilestone, FactKind.CaughtCall];
+    public static readonly IReadOnlyList<FactKind> DefaultLapPriority = [FactKind.RaceMilestone, FactKind.CaughtCall, FactKind.FastestBehind];
 
-    public static bool IsLapKind(FactKind kind) => kind == FactKind.RaceMilestone || CarAheadGroup.Contains(kind);
+    public static bool IsLapKind(FactKind kind) => kind is FactKind.RaceMilestone or FactKind.FastestBehind || CarAheadGroup.Contains(kind);
 
     /// <summary>The priority slot a lap kind sits in: the car-ahead calls share CaughtCall's.</summary>
     public static FactKind SlotOf(FactKind kind) => CarAheadGroup.Contains(kind) ? FactKind.CaughtCall : kind;
@@ -92,6 +93,7 @@ internal sealed class CallScheduler
         BlueFact => FactKind.LappedComing,
         QualifyingFact => FactKind.QualifyingResult,
         SpotFact => FactKind.SpotIntro,
+        BehindFact => FactKind.FastestBehind,
         FamiliarDriversFact => FactKind.FamiliarDrivers,
         StrengthOfFieldFact => FactKind.StrengthOfField,
         IRatingLineFact => FactKind.IRatingLine,
@@ -101,7 +103,7 @@ internal sealed class CallScheduler
     /// <summary>Said once per event, on joining.</summary>
     public static bool IsJoinFact(EventFact fact) => fact is FamiliarDriversFact or StrengthOfFieldFact or IRatingLineFact;
 
-    public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact or MilestoneFact;
+    public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact or MilestoneFact or BehindFact;
 
     /// <summary>One frame: this frame's new facts in, the facts to say now out.
     /// <paramref name="playerLapDist"/> null = no player car (garage, replay gap): spots wait.</summary>

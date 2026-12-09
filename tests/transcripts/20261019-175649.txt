@@ -83,11 +83,13 @@ S2    440.67  engineer  Off track, you're at 6x
 S2    441.17  spotter   Still there
 S2    443.57  spotter   Clear
 S2    471.47  engineer  Gap to P12 is 1.0 seconds, their last lap was a 1:34.3
+S2    473.87  engineer  Fastest behind is P21, 0.5 slower
 S2    476.47  engineer  Gap to the P10 to P11 group is 0.5 seconds, P11's last lap was a 1:35.1
 S2    478.37  engineer  Gap to P10 is 0.9 seconds, their last lap was a 1:34.3
 S2    517.17  engineer  Gap to P10 is 0.7 seconds, their last lap was a 1:34.3
 S2    522.17  engineer  Caught P10 by 4.6 seconds / Gap to P10 is 0.8 seconds
 S2    566.17  engineer  Yellow. P9 caused it
+S2    568.17  engineer  P14 gained 0.1, 2.2 behind
 S2    569.17  engineer  Gap to P9 is 1.0 seconds, their last lap was a 1:39.0
 S2    574.87  engineer  Yellow cleared
 S2    582.97  engineer  Gap to P8 is 1.1 seconds, their last lap was a 1:39.0
@@ -101,6 +103,7 @@ S2    645.77  spotter   Car left
 S2    646.37  spotter   Clear
 S2    663.07  engineer  Caught P2 by 2.8 seconds / Gap to P2 is 4.9 seconds
 S2    711.47  engineer  Caught P1 by 1.5 seconds / Gap to P1 is 4.3 seconds
+S2    757.37  engineer  P11 gained 0.4, 9.4 behind
 S2    798.07  engineer  Debris
 S2    805.77  engineer  3 laps to go
 S2    851.47  engineer  Caught P6 by 1.8 seconds / Gap to P6 is 1.6 seconds
@@ -108,6 +111,7 @@ S2    864.97  engineer  Gap to the P2 to P6 group is 1.6 seconds, P6's last lap 
 S2    900.17  engineer  Caught P6 by 0.4 seconds / Gap to P6 is 1.5 seconds
 S2    932.17  spotter   Car left
 S2    933.47  spotter   Clear
+S2    946.57  engineer  P9 gained 0.1, 1.1 behind
 S2    948.17  engineer  Off track, you're at 7x
 S2    986.47  engineer  White flag
 S2    995.17  engineer  Last lap

@@ -41,7 +41,7 @@ public sealed class SettingsStoreTests : IDisposable
             """);
         SomaSettings loaded = new SettingsStore(FilePath).Current;
         Assert.Equal(
-            [FactKind.CaughtCall, FactKind.RaceMilestone],
+            [FactKind.CaughtCall, FactKind.RaceMilestone, FactKind.FastestBehind],
             loaded.LapPriority);
     }
 

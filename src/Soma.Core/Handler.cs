@@ -24,7 +24,7 @@ internal static class Handler
                     .Select(reached => MilestoneFact.From(reached.Milestone, session.DurationType, reached.TimeRemaining, session.LapsRemaining))
                     .OfType<MilestoneFact>());
             }
-            facts.AddRange(HandlePlayerEvents(session));
+            facts.AddRange(HandlePlayerEvents(session, player.Pace));
             if (player.NewIncidents is { } incidents)
             {
                 facts.Add(incidents);
@@ -134,17 +134,23 @@ internal static class Handler
             GapFact gap when session.PlayerCar is { } me && session.Cars.TryGetValue(gap.CarIdx, out Car? car)
                 && Gaps.LiveS(session, car, me) is { } live && live > 0
                 => gap with { Position = car.Position, GapSAsPositive = live },
+            BehindFact behind when session.PlayerCar is { } me && session.Cars.TryGetValue(behind.CarIdx, out Car? car)
+                && Gaps.LiveS(session, me, car) is { } live && live > 0
+                => behind with { Position = car.Position, GapS = live },
             _ => fact,
         };
     }
 
     /// <summary>The caught call: at the player's crossing, the car ahead gained on most.</summary>
-    public static List<EventFact> HandlePlayerEvents(Session session)
+    /// <summary>Lap calls at his crossing: the cars ahead (caught, slowest ahead, gap ahead) and the
+    /// fastest car behind. <paramref name="pace"/> carries catching vs managing across laps; without
+    /// it every lap is said.</summary>
+    public static List<EventFact> HandlePlayerEvents(Session session, PaceWatch? pace = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         var facts = new List<EventFact>();
         Car? player = session.PlayerCar;
-        if (!session.IsRace || player is null || player.IsP1 || !player.NewLapDetected || !player.IsPastLapOne)
+        if (!session.IsRace || player is null || !player.NewLapDetected || !player.IsPastLapOne)
         {
             return facts;
         }
@@ -152,6 +158,21 @@ internal static class Handler
         {
             return facts; // race over (Chris, 12-08): no caught calls or gaps after the checkered flag
         }
+        pace ??= new PaceWatch { QuietAfterLaps = int.MaxValue };
+        if (!player.IsP1)
+        {
+            facts.AddRange(AheadFacts(session, player, pace));
+        }
+        if (pace.Behind(session, player) is { } behind)
+        {
+            facts.Add(behind);
+        }
+        return facts;
+    }
+
+    private static List<EventFact> AheadFacts(Session session, Car player, PaceWatch pace)
+    {
+        var facts = new List<EventFact>();
         List<CarDeltaGap> deltaGaps = player.GetDeltaGapsAhead(session.Cars, session.Positions);
         if (deltaGaps.Count == 0)
         {
@@ -159,6 +180,10 @@ internal static class Handler
         }
         if (deltaGaps[0].DeltaGap > 0)
         {
+            if (!pace.StillCatching())
+            {
+                return facts; // managing, not catching (Chris, 12-09): nothing about the cars ahead
+            }
             // Nobody caught (Chris, 12-08): the slowest car ahead this lap, and how much quicker it
             // still was. Every car ahead counts, offs included. Not yet: skip cars that pitted.
             facts.Add(new SlowestAheadFact(session.Cars[deltaGaps[0].CarIdx].Position, deltaGaps[0].DeltaGap));
@@ -171,6 +196,7 @@ internal static class Handler
             return facts;
         }
 
+        pace.Caught();
         Car caught = session.Cars[deltaGaps[0].CarIdx];
         if (player.GetGapTo(caught) is { } gapToCaught)
         {

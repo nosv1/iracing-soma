@@ -40,6 +40,8 @@ internal sealed class Player
     public PitStopWatch PitStop { get; } = new();
     public BlueFlagWatch BlueFlags { get; } = new();
     public QualifyingWatch Qualifying { get; } = new();
+    /// <summary>Catching or managing, across laps (lap calls).</summary>
+    public PaceWatch Pace { get; } = new();
     /// <summary>A qualifying wrap-up or drop to say this frame; null most frames.</summary>
     public QualifyingFact? NewQualifying { get; private set; }
     /// <summary>A lapping car's countdown call this frame; null most frames.</summary>

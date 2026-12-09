@@ -311,6 +311,15 @@ internal sealed record GapFact(int Position, double GapSAsPositive, int CarIdx =
     public override string ToSpeech() => $"Gap to P{Position} is {OneDecimal(GapSAsPositive)} seconds";
 }
 
+/// <summary>The fastest car behind (Chris, 12-09): "P5 gained 0.4, 1.8 behind", or when nobody
+/// gained, "Fastest behind is P5, 0.2 slower". Placeholder wording.</summary>
+internal sealed record BehindFact(int Position, double GainedS, double GapS, int CarIdx = -1) : EventFact
+{
+    public override string ToSpeech() => GainedS >= PaceWatch.GainedS
+        ? $"P{Position} gained {OneDecimal(GainedS)}, {OneDecimal(GapS)} behind"
+        : $"Fastest behind is P{Position}, {OneDecimal(Math.Abs(GainedS))} slower";
+}
+
 /// <summary>No car ahead was caught: the slowest of them was still this much quicker.</summary>
 internal sealed record SlowestAheadFact(int Position, double QuickerSAsPositive) : EventFact
 {

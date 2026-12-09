@@ -98,3 +98,20 @@ After his checkered in qualifying, once his result reaches the YAML (`ResultsPos
 later in a lone qualifying): "P6, 3.5 off P1" ("P1, 0.7 clear of P2" when on pole), plus "0.5 off
 P15 for iRating" when the iRating line (break-even position) is ahead of him. Then, until the session
 ends, each drop as later runners post times: "Down to P7". Fixture `quali_wrap`.
+
+## Catching or managing; fastest behind (12-09)
+
+At his crossing: after `QuietAfterLaps` (3, a setting) laps without catching anyone, slowest ahead and
+the gap ahead fall silent; a caught call brings them back. The fastest car behind (within 10 s, the
+car that gained most over the last lap both completed) is its own lap call, Spot 2 by default: "P5
+gained 0.4, 1.8 behind", or "Fastest behind is P5, 0.2 slower" when nobody gained, which falls silent
+after the same number of laps until a car gains. Gap measured when said.
+
+## Radio calls on the first lap (12-09)
+
+First lap of each practice and qualifying session: "Radio call 1", "Radio call 2" as he passes the
+spots, on track only, once per session.
+
+Incidents are said by kind and total (12-09): "Off track, you're at 2x" (1x off track, 2x loss of
+control, 4x contact). Strength of field and the iRating line: on joining and at Race start (the grid),
+races only.

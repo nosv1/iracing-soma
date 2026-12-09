@@ -37,16 +37,19 @@ S2    315.13  engineer  Gap to P5 is 0.9 seconds, their last lap was a 59.9
 S2    315.93  engineer  10 laps to go
 S2    344.33  engineer  Slowest ahead is P5, 0.4 quicker
 S2    375.33  engineer  Caught P4 by 2.5 seconds / Gap to P4 is 1.0 seconds
+S2    403.43  engineer  Fastest behind is P7, 0.0 slower
 S2    434.33  engineer  Caught P5 by 0.9 seconds / Gap to P5 is 0.2 seconds
 S2    457.53  spotter   Car right
 S2    460.23  spotter   Clear
 S2    462.33  engineer  Contact, you're at 8x
+S2    463.33  engineer  Fastest behind is P7, 0.9 slower
 S2    494.13  engineer  6 minutes left
 S2    504.23  spotter   Car left
 S2    505.03  spotter   Clear
 S2    505.73  engineer  Gap to P3 is 3.4 seconds, their last lap was a 59.2
 S2    522.53  engineer  Caught P5 by 0.5 seconds / Gap to P5 is 0.3 seconds
 S2    553.43  engineer  Even with P3, the slowest ahead
+S2    581.83  engineer  P6 gained 0.8, 1.1 behind
 S2    612.73  engineer  5 laps to go
 S2    640.83  engineer  Slowest ahead is P3, 0.3 quicker
 S2    671.63  engineer  3 minutes left
@@ -54,6 +57,7 @@ S2    699.73  engineer  Caught P3 by 0.1 seconds / Gap to P3 is 3.5 seconds
 S2    730.43  engineer  3 laps to go
 S2    758.73  engineer  Caught P3 by 0.2 seconds / Gap to P3 is 3.6 seconds
 S2    789.53  engineer  Slowest ahead is P3, 0.1 quicker
+S2    817.53  engineer  Fastest behind is P6, 0.0 slower
 S2    838.43  engineer  White flag
 S2    848.43  engineer  Last lap
 S2    876.33  engineer  Caught P3 by 0.1 seconds / Gap to P3 is 3.3 seconds
