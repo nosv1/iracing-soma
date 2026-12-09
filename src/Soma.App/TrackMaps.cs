@@ -127,6 +127,13 @@ internal sealed class TrackMaps
             return;
         }
         SortedList<int, WeekendInfo> tracks = TracksByTick(dir, index);
+        if (!OneTrack(tracks.Values))
+        {
+            // 12-09: 20261208-213203 (Bugatti, then Daytona on another server) gave Daytona a Bugatti
+            // map: the two servers' ticks overlap, so a lap can't be matched to its track by tick.
+            Log.Info($"track map: {Path.GetFileName(dir)} skipped, it holds more than one track");
+            return;
+        }
         if (tracks.Values.All(t => t.TrackId == 0 || t.TrackLengthM <= 0 || Get(t.TrackId) is not null))
         {
             return; // nothing new here
@@ -141,6 +148,13 @@ internal sealed class TrackMaps
                 Log.Info($"track map: {map.Name} traced from {Path.GetFileName(dir)} (closes within {map.ClosureM:F0} m)");
             }
         }
+    }
+
+    /// <summary>True when every session YAML in a recording names the same track (0 = unknown, ignored).</summary>
+    public static bool OneTrack(IEnumerable<WeekendInfo> tracks)
+    {
+        ArgumentNullException.ThrowIfNull(tracks);
+        return tracks.Select(t => t.TrackId).Where(id => id != 0).Distinct().Take(2).Count() <= 1;
     }
 
     private static SortedList<int, WeekendInfo> TracksByTick(string dir, string indexPath)
