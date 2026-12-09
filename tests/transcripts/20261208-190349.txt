@@ -1,0 +1,128 @@
+S0    181.23  engineer  Checkered flag
+S0    192.45  engineer  session changed
+S1      0.07  engineer  session changed
+S1      1.08  engineer  session changed
+S1      1.38  engineer  session changed
+S1      2.08  engineer  session changed
+S1      3.38  engineer  session changed
+S1      5.08  engineer  session changed
+S1      5.38  engineer  session changed
+S1     12.10  engineer  session changed
+S1     81.42  engineer  session changed
+S1    288.12  engineer  session changed
+S1    289.42  engineer  session changed
+S1    292.12  engineer  session changed
+S1    311.42  engineer  session changed
+S1    312.12  engineer  session changed
+S2      0.15  engineer  session changed
+S2    234.48  engineer  Green flag
+S2    246.48  spotter   Car left
+S2    247.58  spotter   Three wide
+S2    247.88  spotter   Clear left
+S2    251.68  spotter   Clear
+S2    276.38  engineer  YellowWaving flag
+S2    373.98  spotter   Car left
+S2    377.98  spotter   Still there
+S2    380.48  spotter   Clear
+S2    392.88  spotter   Car right
+S2    395.08  spotter   Clear
+S2    438.58  spotter   Car left
+S2    442.58  spotter   Still there
+S2    443.38  spotter   Clear
+S2    445.78  spotter   Car right
+S2    449.78  spotter   Still there
+S2    451.08  spotter   Clear
+S2    491.18  spotter   Car right
+S2    495.18  spotter   Still there
+S2    495.78  spotter   Clear
+S2    517.18  engineer  YellowWaving flag
+S2    528.78  engineer  Caught P17 by 2.0 seconds / Gap to P17 is 3.5 seconds
+S2    667.88  engineer  Caught P17 by 1.7 seconds / Gap to P17 is 1.8 seconds
+S2    806.88  engineer  Caught P3 by 1.5 seconds / Gap to P3 is 12.7 seconds
+S2    806.88  engineer  Gap to P16 is 2.6 seconds
+S2    945.48  engineer  Caught P14 by 3.5 seconds / Gap to P14 is 0.9 seconds
+S2    945.48  engineer  Gap to P15 is 0.4 seconds
+S2    989.18  spotter   Car left
+S2    990.08  spotter   Clear
+S2   1013.28  engineer  YellowWaving flag
+S2   1057.48  spotter   Car right
+S2   1061.48  spotter   Still there
+S2   1065.48  spotter   Still there
+S2   1065.88  spotter   Clear
+S2   1084.38  engineer  Caught P8 by 7.0 seconds / Gap to P8 is 2.1 seconds
+S2   1084.38  engineer  Gap to P11 is 0.7 seconds
+S0      0.00  engineer  session changed
+S2   1097.12  engineer  session changed
+S2   1128.82  spotter   Car right
+S2   1129.82  spotter   Clear
+S2   1140.62  spotter   Car right
+S2   1144.72  spotter   Clear
+S2   1223.52  engineer  Caught P3 by 1.2 seconds / Gap to P3 is 11.0 seconds
+S2   1223.52  engineer  Gap to P11 is 0.5 seconds
+S2   1280.22  spotter   Car left
+S2   1284.22  spotter   Still there
+S2   1286.32  spotter   Clear
+S2   1293.52  spotter   Car left
+S2   1297.52  spotter   Still there
+S2   1299.12  spotter   Clear
+S2   1306.42  spotter   Car right
+S2   1310.42  spotter   Still there
+S2   1314.42  spotter   Still there
+S2   1315.52  spotter   Clear
+S2   1321.92  spotter   Car left
+S2   1323.32  spotter   Clear
+S2   1352.32  engineer  White flag
+S2   1352.52  spotter   Car left
+S2   1354.92  spotter   Clear
+S2   1363.62  engineer  Caught P5 by 0.5 seconds / Gap to P5 is 10.6 seconds
+S2   1363.62  engineer  Gap to P10 is 1.8 seconds
+S2   1491.52  engineer  Checkered flag
+S0   3841.35  engineer  session changed
+S0   3859.15  engineer  session changed
+S0   3867.15  engineer  session changed
+S0   3951.15  engineer  session changed
+S0   3965.15  engineer  session changed
+S0    181.25  engineer  Checkered flag
+S1      0.90  engineer  session changed
+S2      0.10  engineer  session changed
+S2    129.53  engineer  Green flag
+S2    140.63  spotter   Car right
+S2    144.33  spotter   Clear
+S2    144.53  spotter   Car right
+S2    147.23  spotter   Clear
+S2    181.83  spotter   Car right
+S2    184.63  spotter   Clear
+S2    318.03  engineer  Caught P6 by 0.1 seconds / Gap to P6 is 1.9 seconds
+S2    318.03  engineer  Gap to P7 is 0.8 seconds
+S2    373.93  spotter   Car left
+S2    377.93  spotter   Still there
+S2    381.93  spotter   Still there
+S2    383.13  spotter   Clear
+S2    407.13  spotter   Car right
+S2    408.53  engineer  Caught P7 by 0.7 seconds / Gap to P7 is 0.0 seconds
+S2    411.13  spotter   Still there
+S2    415.33  spotter   Clear
+S2    498.63  engineer  Slowest ahead is P3, 0.3 quicker
+S2    548.13  spotter   Car right
+S2    548.93  spotter   Clear
+S2    557.43  spotter   Car right
+S2    561.43  spotter   Still there
+S2    562.43  spotter   Clear
+S2    589.03  engineer  Slowest ahead is P6, 0.5 quicker
+S2    678.23  engineer  Caught P6 by 1.0 seconds / Gap to P6 is 2.3 seconds
+S2    678.23  engineer  Gap to P7 is 1.6 seconds
+S2    768.13  engineer  Caught P7 by 0.2 seconds / Gap to P7 is 2.0 seconds
+S2    832.73  engineer  YellowWaving flag
+S2    834.73  engineer  YellowWaving flag
+S2    857.63  engineer  Caught P4 by 3.6 seconds / Gap to P4 is 2.2 seconds
+S2    857.63  engineer  Gap to P5 is 0.7 seconds
+S2    946.83  spotter   Car right
+S2    947.63  spotter   Clear
+S2    958.33  engineer  Slowest ahead is P4, 10.6 quicker
+S2   1049.83  engineer  Slowest ahead is P4, 1.6 quicker
+S2   1140.43  engineer  Slowest ahead is P4, 0.5 quicker
+S2   1230.83  engineer  Slowest ahead is P4, 0.6 quicker
+S2   1311.43  engineer  White flag
+S2   1321.03  engineer  Slowest ahead is P3, 0.2 quicker
+S2   1402.43  engineer  Checkered flag
+frame errors: 8
