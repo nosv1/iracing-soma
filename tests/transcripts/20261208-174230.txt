@@ -9,11 +9,9 @@ S2    133.08  spotter   Still there
 S2    134.08  spotter   Clear
 S2    136.78  spotter   Car left
 S2    138.68  spotter   Two left
-S2    139.68  spotter   Car left
+S2    139.98  spotter   Car left
 S2    140.38  spotter   Two left
-S2    141.28  spotter   Car left
-S2    141.38  spotter   Two left
-S2    142.48  spotter   Car left
+S2    142.78  spotter   Car left
 S2    143.28  spotter   Clear
 S2    156.68  engineer  Debris flag
 S2    157.18  spotter   Car left

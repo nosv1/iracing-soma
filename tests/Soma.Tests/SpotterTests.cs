@@ -117,3 +117,69 @@ public class SpotterTests
         Assert.Equal(expected, calls);
     }
 }
+
+/// <summary>Chris, 12-08 oval: "car left" and "two left" swapped within 0.1 s as a second car hovered
+/// at the edge of a three-wide (289.47 / 289.72 / 292.45 / 292.53 s). Fewer cars alongside waits
+/// for the count-drop hold (his slider); more cars is called at once.</summary>
+public class SpotterCountDropTests
+{
+    private static List<(double T, SpotterCall Call)> Run(Spotter spotter, IEnumerable<(double T, CarLeftRight State)> frames)
+    {
+        var calls = new List<(double, SpotterCall)>();
+        foreach ((double t, CarLeftRight state) in frames)
+        {
+            if (spotter.Update(state, t) is { } call)
+            {
+                calls.Add((t, call));
+            }
+        }
+        return calls;
+    }
+
+    /// <summary>10 Hz frames holding <paramref name="state"/> from <paramref name="from"/> to <paramref name="to"/>.</summary>
+    private static IEnumerable<(double, CarLeftRight)> Hold(CarLeftRight state, double from, double to)
+    {
+        for (int i = 0; from + i * 0.1 <= to + 1e-9; i++)
+        {
+            yield return (Math.Round(from + i * 0.1, 2), state);
+        }
+    }
+
+    [Fact]
+    public void ASecondCarFlickeringAtTheEdgeIsNotCalledAgain()
+    {
+        var spotter = new Spotter { StillThereIntervalS = 0 };
+        var frames = new List<(double, CarLeftRight)> { (289.47, CarLeftRight.CarLeft), (289.72, CarLeftRight.TwoCarsLeft) };
+        frames.AddRange(Hold(CarLeftRight.TwoCarsLeft, 289.8, 292.4));
+        frames.Add((292.45, CarLeftRight.CarLeft)); // the second car drops back for 0.08 s
+        frames.AddRange(Hold(CarLeftRight.TwoCarsLeft, 292.53, 293.5));
+        Assert.Equal([(289.47, SpotterCall.CarLeft), (289.72, SpotterCall.TwoLeft)], Run(spotter, frames));
+    }
+
+    [Fact]
+    public void ADropThatHoldsIsCalledAfterTheHold()
+    {
+        var spotter = new Spotter { StillThereIntervalS = 0, CountDropHoldS = 0.3 };
+        var frames = new List<(double, CarLeftRight)> { (10.0, CarLeftRight.TwoCarsLeft) };
+        frames.AddRange(Hold(CarLeftRight.CarLeft, 11.0, 12.0));
+        Assert.Equal([(10.0, SpotterCall.TwoLeft), (11.3, SpotterCall.CarLeft)], Run(spotter, frames));
+    }
+
+    [Fact]
+    public void MoreCarsIsCalledAtOnce()
+    {
+        var spotter = new Spotter { StillThereIntervalS = 0, CountDropHoldS = 1.0 };
+        Assert.Equal(
+            [(1.0, SpotterCall.CarLeft), (1.1, SpotterCall.ThreeWide)],
+            Run(spotter, [(1.0, CarLeftRight.CarLeft), (1.1, CarLeftRight.CarLeftRight)]));
+    }
+
+    [Fact]
+    public void ZeroHoldCallsEveryChange()
+    {
+        var spotter = new Spotter { StillThereIntervalS = 0, CountDropHoldS = 0 };
+        Assert.Equal(
+            [(1.0, SpotterCall.TwoLeft), (1.1, SpotterCall.CarLeft)],
+            Run(spotter, [(1.0, CarLeftRight.TwoCarsLeft), (1.1, CarLeftRight.CarLeft)]));
+    }
+}

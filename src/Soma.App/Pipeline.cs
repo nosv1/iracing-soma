@@ -32,6 +32,7 @@ internal sealed class Pipeline(
         {
             _spotter.ClearHoldS = current.ClearHoldS;
             _spotter.StillThereIntervalS = current.StillThereS;
+            _spotter.CountDropHoldS = current.CountDropHoldS;
         }
         if (_spotter.Update((CarLeftRight)frame.CarLeftRight, frame.SessionTime, frame.IsOnTrack) is { } call)
         {

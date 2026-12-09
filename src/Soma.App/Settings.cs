@@ -9,6 +9,7 @@ internal sealed record SomaSettings
     public string EngineerVoice { get; init; } = "bf_emma";
     public double ClearHoldS { get; init; } = Spotter.DefaultClearHoldS;
     public double StillThereS { get; init; } = Spotter.DefaultStillThereIntervalS;
+    public double CountDropHoldS { get; init; } = Spotter.DefaultCountDropHoldS;
     /// <summary>0 = clean voice, 1 = full team radio (band-limited, drive, squelch).</summary>
     public double RadioEffect { get; init; } = 0.5;
     /// <summary>Squelch static at the start and end of each call: 0 none, 1 loud.</summary>
@@ -58,6 +59,7 @@ internal sealed record SomaSettings
     {
         ClearHoldS = Math.Clamp(double.IsFinite(ClearHoldS) ? ClearHoldS : Spotter.DefaultClearHoldS, 0, 2),
         StillThereS = Math.Clamp(double.IsFinite(StillThereS) ? StillThereS : Spotter.DefaultStillThereIntervalS, 0, 30),
+        CountDropHoldS = Math.Clamp(double.IsFinite(CountDropHoldS) ? CountDropHoldS : Spotter.DefaultCountDropHoldS, 0, 2),
         RadioEffect = Math.Clamp(double.IsFinite(RadioEffect) ? RadioEffect : 0.5, 0, 1),
         Squelch = Math.Clamp(double.IsFinite(Squelch) ? Squelch : 0.5, 0, 1),
         Volume = Math.Clamp(double.IsFinite(Volume) ? Volume : 1, 0, 2),

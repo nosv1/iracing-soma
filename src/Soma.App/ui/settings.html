@@ -129,6 +129,11 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       <input type="range" id="hold" min="0" max="1" step="0.05">
     </div>
     <div class="row">
+      <label for="drop">Fewer cars hold<small>Two left becoming one must hold this long before "car left". Stops a car flickering at the edge of a three-wide from re-calling. More cars is always called at once. All the way left = call every change.</small></label>
+      <span class="val" id="drop-v"></span>
+      <input type="range" id="drop" min="0" max="1" step="0.05">
+    </div>
+    <div class="row">
       <label for="still">"Still there" every<small>During one long overlap. All the way left = never.</small></label>
       <span class="val" id="still-v"></span>
       <input type="range" id="still" min="0" max="10" step="0.5">
@@ -159,7 +164,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 {
   const MOMENTS = [["spot1","Spot 1"],["spot2","Spot 2"],["onChange","On change"],["joining","Joining"],["raceStart","Race start"],["whenAsked","When asked"]];
   const SAMPLE = {
-    settings:{spotterVoice:"bf_emma",engineerVoice:"bf_emma",clearHoldS:0.3,stillThereS:4,radioEffect:0.5,squelch:0.5,volume:1,facts:{caughtCall:["spot1"],gapAhead:["spot1"],flags:["onChange"],sessionChanged:["onChange"]},trackSpots:{}},
+    settings:{spotterVoice:"bf_emma",engineerVoice:"bf_emma",clearHoldS:0.3,countDropHoldS:0.3,stillThereS:4,radioEffect:0.5,squelch:0.5,volume:1,facts:{caughtCall:["spot1"],gapAhead:["spot1"],flags:["onChange"],sessionChanged:["onChange"]},trackSpots:{}},
     voices:["af_alloy","af_aoede","af_bella","af_heart","af_jessica","af_kore","af_nicole","af_nova","af_river","af_sarah","af_sky","am_adam","am_echo","am_eric","am_fenrir","am_liam","am_michael","am_onyx","am_puck","am_santa","bf_alice","bf_emma","bf_isabella","bf_lily","bm_daniel","bm_fable","bm_george","bm_lewis"],
     facts:[
       {key:"caughtCall",label:"Caught call",example:"Caught P5 by 0.4 seconds, gap 1.3",built:true,moments:["spot1","spot2"]},
@@ -208,6 +213,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 
   function drawValues() {
     const s = state.settings;
+    $("drop").value = s.countDropHoldS; $("drop-v").textContent = s.countDropHoldS > 0 ? `${s.countDropHoldS.toFixed(2)} s` : "off";
     $("hold").value = s.clearHoldS; $("hold-v").textContent = `${s.clearHoldS.toFixed(2)} s`;
     $("radio").value = s.radioEffect; $("radio-v").textContent = s.radioEffect > 0 ? `${Math.round(s.radioEffect * 100)}%` : "off";
     $("volume").value = s.volume; $("volume-v").textContent = `${Math.round(s.volume * 100)}%`;
@@ -378,6 +384,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     $("volume").addEventListener("input", e => { state.settings.volume = +e.target.value; drawValues(); save(false); });
     for (const k of ["spot1", "spot2"]) $(k).addEventListener("input", e => setSpot(k, +e.target.value));
     $("squelch").addEventListener("input", e => { state.settings.squelch = +e.target.value; drawValues(); save(false); });
+    $("drop").addEventListener("input", e => { state.settings.countDropHoldS = +e.target.value; drawValues(); save(false); });
     $("still").addEventListener("input", e => { state.settings.stillThereS = +e.target.value; drawValues(); save(false); });
     $("sv").addEventListener("change", e => { state.settings.spotterVoice = e.target.value; save(true); });
     $("ev").addEventListener("change", e => { state.settings.engineerVoice = e.target.value; save(true); });

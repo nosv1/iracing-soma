@@ -8,7 +8,6 @@ S2    142.03  spotter   Car left
 S2    143.93  spotter   Clear
 S2    144.33  spotter   Car left
 S2    147.83  spotter   Two left
-S2    148.43  spotter   Car left
 S2    148.83  spotter   Clear
 S2    303.23  engineer  Slowest ahead is P5, 0.7 quicker
 S2    386.63  engineer  Caught P5 by 0.2 seconds / Gap to P5 is 1.3 seconds

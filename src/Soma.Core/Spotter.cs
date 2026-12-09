@@ -21,11 +21,18 @@ internal sealed class Spotter
     /// happen, e.g. 2 of 22 overlaps on 10-19). A car back within it gets no new call.</summary>
     public const double DefaultClearHoldS = 0.3;
 
+    /// <summary>Fewer cars alongside (not clear) must hold this long before it's called (Chris,
+    /// 12-08 oval: a second car flickering at the edge of a three-wide). More cars: at once.</summary>
+    public const double DefaultCountDropHoldS = 0.3;
+
     /// <summary>"Still there" repeats this often during one overlap.</summary>
     public const double DefaultStillThereIntervalS = 4.0;
 
     /// <summary>Set from the settings page while running.</summary>
     public double ClearHoldS { get; set; } = DefaultClearHoldS;
+
+    /// <summary>Set from the settings page while running; 0 calls every change.</summary>
+    public double CountDropHoldS { get; set; } = DefaultCountDropHoldS;
 
     /// <summary>0 or less: never say "still there".</summary>
     public double StillThereIntervalS { get; set; } = DefaultStillThereIntervalS;
@@ -36,6 +43,7 @@ internal sealed class Spotter
     private CarLeftRight _called = CarLeftRight.Clear;
     private double _lastCallTime;
     private double? _clearSince;
+    private (CarLeftRight State, double Since)? _drop;
     private double _lastTime = double.NegativeInfinity;
 
     public static string Phrase(SpotterCall call) => call switch
@@ -71,12 +79,14 @@ internal sealed class Spotter
         }
         if (now == CarLeftRight.Clear)
         {
+            _drop = null; // clear has its own hold
             return OnClear(time);
         }
 
         _clearSince = null;
         if (now == _called)
         {
+            _drop = null; // the car that dropped back is alongside again: nothing to say
             if (StillThereIntervalS <= 0 || time - _lastCallTime < StillThereIntervalS - TimeEpsilon)
             {
                 return null;
@@ -85,6 +95,11 @@ internal sealed class Spotter
             return SpotterCall.StillThere;
         }
 
+        if (CarsAlongside(now) < CarsAlongside(_called) && !DropHeld(now, time))
+        {
+            return null;
+        }
+        _drop = null;
         SpotterCall call = CallFor(_called, now);
         _called = now;
         _lastCallTime = time;
@@ -117,10 +132,28 @@ internal sealed class Spotter
         _ => throw new ArgumentOutOfRangeException(nameof(now), now, "not an overlap"),
     };
 
+    /// <summary>A drop to <paramref name="now"/> counts once it has lasted the hold.</summary>
+    private bool DropHeld(CarLeftRight now, double time)
+    {
+        if (_drop is not { } drop || drop.State != now)
+        {
+            _drop = (now, time);
+        }
+        return time - _drop.Value.Since >= CountDropHoldS - TimeEpsilon;
+    }
+
+    private static int CarsAlongside(CarLeftRight state) => state switch
+    {
+        CarLeftRight.CarLeft or CarLeftRight.CarRight => 1,
+        CarLeftRight.CarLeftRight or CarLeftRight.TwoCarsLeft or CarLeftRight.TwoCarsRight => 2,
+        _ => 0,
+    };
+
     private void Reset()
     {
         _called = CarLeftRight.Clear;
         _clearSince = null;
+        _drop = null;
         _lastCallTime = 0;
     }
 }
