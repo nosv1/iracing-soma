@@ -1,3 +1,5 @@
+S0   2459.42  engineer  Strength of field 1462. You're 9th of 60 by iRating
+S0   2459.42  engineer  P22 or better gains iRating
 S0   2472.13  spotter   Car left
 S0   2472.83  spotter   Clear
 S0   2494.85  engineer  Debris flag
@@ -15,6 +17,8 @@ S0   2723.35  engineer  Debris flag
 S0   2733.75  engineer  Debris flag
 S0   2739.15  spotter   Car right
 S0     92.08  engineer  session changed
+S0     92.08  engineer  Strength of field 2911. You're 19th of 24 by iRating
+S0     92.08  engineer  P15 or better gains iRating
 S0    181.33  engineer  Checkered flag
 S1      0.15  engineer  session changed
 S2      0.15  engineer  session changed

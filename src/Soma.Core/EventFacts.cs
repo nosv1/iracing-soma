@@ -43,6 +43,29 @@ internal sealed record FamiliarDriversFact(IReadOnlyList<FamiliarDriver> Drivers
     }
 }
 
+/// <summary>On joining (Chris, 12-08): the field's strength and where his iRating ranks in it.</summary>
+internal sealed record StrengthOfFieldFact(int Sof, int MyRank, int Field) : EventFact
+{
+    public override string ToSpeech() => $"Strength of field {Sof}. You're {Ordinal(MyRank)} of {Field} by iRating";
+
+    private static string Ordinal(int n) => (n % 100) switch
+    {
+        11 or 12 or 13 => $"{n}th",
+        _ => (n % 10) switch { 1 => $"{n}st", 2 => $"{n}nd", 3 => $"{n}rd", _ => $"{n}th" },
+    };
+}
+
+/// <summary>On joining (Chris, 12-08): the worst finish that still gains iRating (broadcast math).</summary>
+internal sealed record IRatingLineFact(int BreakEven, int Field) : EventFact
+{
+    public override string ToSpeech() => BreakEven switch
+    {
+        0 => "Even a win loses iRating here",
+        _ when BreakEven >= Field => "Any finish gains iRating",
+        _ => $"P{BreakEven} or better gains iRating",
+    };
+}
+
 internal sealed record GapFact(int Position, double GapSAsPositive) : EventFact
 {
     public override string ToSpeech() => $"Gap to P{Position} is {OneDecimal(GapSAsPositive)} seconds";

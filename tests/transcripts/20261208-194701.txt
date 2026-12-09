@@ -1,3 +1,5 @@
+S0    100.58  engineer  Strength of field 1719. You're 6th of 17 by iRating
+S0    100.58  engineer  P8 or better gains iRating
 S0    181.25  engineer  Checkered flag
 S1      0.07  engineer  session changed
 S2      0.10  engineer  session changed

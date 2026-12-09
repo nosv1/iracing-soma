@@ -26,17 +26,17 @@ internal sealed class Pipeline(
     /// <summary>Frames that threw (logged, then skipped). The transcript reports it.</summary>
     public int Errors => _errors;
 
-    /// <summary>Who he races with (Chris, 12-08): each new YAML updates the race record; the first
-    /// frame of a new event says who here he has raced before. Nothing without a history store.</summary>
+    /// <summary>On each new YAML: the race record updates (who he races with, 12-08). On the first
+    /// frame of a new event: the join facts (strength of field, iRating line, drivers raced before).</summary>
     private List<EventFact> HistoryFacts(SessionInfo info)
     {
-        if (history is null || ReferenceEquals(info, _lastInfo))
+        if (ReferenceEquals(info, _lastInfo))
         {
             return [];
         }
         _lastInfo = info;
         string now = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
-        if (RaceHistory.FromSessionInfo(info, now) is { } race)
+        if (history is not null && RaceHistory.FromSessionInfo(info, now) is { } race)
         {
             history.Upsert(race);
         }
@@ -45,10 +45,24 @@ internal sealed class Pipeline(
             return [];
         }
         _joinedSubSession = info.Weekend.SubSessionId;
+        List<EventFact> join = [];
+        if (FieldRatings.From(info) is { } field)
+        {
+            join.Add(new StrengthOfFieldFact(field.StrengthOfField, field.MyRank, field.Ratings.Count));
+            join.Add(new IRatingLineFact(IRating.BreakEvenPosition(field.Ratings, field.Me), field.Ratings.Count));
+        }
+        if (history is null)
+        {
+            return join;
+        }
         List<FamiliarDriver> familiar = RaceHistory.Familiar(history.All(), info);
         Log.Info($"joined {info.Weekend.TrackName}: {familiar.Count} drivers raced before"
             + (familiar.Count > 0 ? ": " + string.Join(", ", familiar.Select(f => $"{f.Name} x{f.Times}")) : ""));
-        return familiar.Count > 0 ? [new FamiliarDriversFact(familiar)] : [];
+        if (familiar.Count > 0)
+        {
+            join.Add(new FamiliarDriversFact(familiar));
+        }
+        return join;
     }
 
     public void Handle(Frame frame)

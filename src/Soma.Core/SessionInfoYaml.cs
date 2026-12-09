@@ -129,7 +129,8 @@ internal static class SessionInfoYaml
                 IsPaceCar: OptionalText(entry, IrsdkVars.CarIsPaceCar) == "1",
                 UserId: OptionalInt(entry, IrsdkVars.UserId) ?? 0,
                 IRating: OptionalInt(entry, IrsdkVars.IRating) ?? 0,
-                IsSpectator: OptionalText(entry, IrsdkVars.IsSpectator) == "1"));
+                IsSpectator: OptionalText(entry, IrsdkVars.IsSpectator) == "1",
+                CarClassId: OptionalInt(entry, IrsdkVars.CarClassId) ?? 0));
         }
         return drivers;
     }

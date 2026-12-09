@@ -11,6 +11,8 @@ internal enum FactKind
     SessionChanged,
     PaceCar,
     FamiliarDrivers,
+    StrengthOfField,
+    IRatingLine,
     SomaReady,
     Connected,
 }
@@ -60,8 +62,13 @@ internal sealed class CallScheduler
         SessionChangedFact => FactKind.SessionChanged,
         PaceCarFact => FactKind.PaceCar,
         FamiliarDriversFact => FactKind.FamiliarDrivers,
+        StrengthOfFieldFact => FactKind.StrengthOfField,
+        IRatingLineFact => FactKind.IRatingLine,
         _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
     };
+
+    /// <summary>Said once per event, on joining.</summary>
+    public static bool IsJoinFact(EventFact fact) => fact is FamiliarDriversFact or StrengthOfFieldFact or IRatingLineFact;
 
     public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact or MilestoneFact;
 
@@ -92,7 +99,7 @@ internal sealed class CallScheduler
             IReadOnlyCollection<Moment> moments = momentsOf(KindOf(fact));
             if (!IsLapFact(fact))
             {
-                if (moments.Contains(fact is FamiliarDriversFact ? Moment.Joining : Moment.OnChange))
+                if (moments.Contains(IsJoinFact(fact) ? Moment.Joining : Moment.OnChange))
                 {
                     due.Add(fact);
                 }

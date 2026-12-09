@@ -1,3 +1,5 @@
+S0    117.77  engineer  Strength of field 1780. You're 7th of 12 by iRating
+S0    117.77  engineer  P6 or better gains iRating
 S0    181.47  engineer  Checkered flag
 S1      0.20  engineer  session changed
 S1    260.32  engineer  Meatball flag

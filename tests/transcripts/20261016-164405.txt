@@ -1,3 +1,5 @@
+S0    116.58  engineer  Strength of field 2039. You're 13th of 24 by iRating
+S0    116.58  engineer  P13 or better gains iRating
 S0    181.50  engineer  Checkered flag
 S1      0.13  engineer  session changed
 S1    383.85  engineer  Meatball flag
