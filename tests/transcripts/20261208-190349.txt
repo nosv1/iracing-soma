@@ -3,6 +3,7 @@ S0    176.13  engineer  P15 or better gains iRating
 S0    181.23  engineer  Checkered flag
 S1      0.07  engineer  session changed
 S1    180.02  engineer  5 minutes left in qualifying
+S1    364.42  engineer  1x, 1 total
 S1    420.02  engineer  1 minute left in qualifying
 S2      0.15  engineer  session changed
 S2      0.15  engineer  Time to grid up
@@ -30,6 +31,7 @@ S2    443.38  spotter   Clear
 S2    445.78  spotter   Car right
 S2    449.78  spotter   Still there
 S2    451.08  spotter   Clear
+S2    478.88  engineer  4x, 4 total
 S2    491.18  spotter   Car right
 S2    495.18  spotter   Still there
 S2    495.78  spotter   Clear
@@ -52,6 +54,7 @@ S2   1057.48  spotter   Car right
 S2   1061.48  spotter   Still there
 S2   1065.48  spotter   Still there
 S2   1065.88  spotter   Clear
+S2   1082.58  engineer  1x, 5 total
 S2   1084.38  engineer  3 laps to go
 S2   1128.82  spotter   Car right
 S2   1129.82  spotter   Clear
@@ -66,6 +69,7 @@ S2   1280.22  spotter   Car left
 S2   1284.22  spotter   Still there
 S2   1286.32  spotter   Clear
 S2   1293.52  spotter   Car left
+S2   1293.52  engineer  1x, 6 total
 S2   1294.22  engineer  Caught P3 by 1.2 seconds / Gap to P3 is 11.0 seconds
 S2   1297.52  spotter   Still there
 S2   1299.12  spotter   Clear

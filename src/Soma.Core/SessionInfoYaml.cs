@@ -29,12 +29,27 @@ internal static class SessionInfoYaml
                 ? trackId : 0,
             TrackName: TrackName(weekend),
             TrackLengthM: TrackLengthM(OptionalText(weekend, IrsdkVars.TrackLength)),
-            SeriesId: OptionalInt(weekend, IrsdkVars.SeriesId) ?? 0);
+            SeriesId: OptionalInt(weekend, IrsdkVars.SeriesId) ?? 0,
+            Incidents: Limits(Mapping(weekend, IrsdkVars.WeekendOptions)));
 
         int driverCarIdx = Mapping(root, IrsdkVars.DriverInfo) is { } driverInfo
             ? OptionalInt(driverInfo, IrsdkVars.DriverCarIdx) ?? -1
             : -1;
         return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx);
+    }
+
+    /// <summary>Incident lines (12-09): a number, or "unlimited" (null).</summary>
+    private static IncidentLimits Limits(YamlMappingNode? options)
+    {
+        if (options is null)
+        {
+            return IncidentLimits.None;
+        }
+        int? Line(string key) => OptionalText(options, key) is { } text
+            && int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int n)
+            && n > 0 ? n : null;
+        return new IncidentLimits(
+            Line(IrsdkVars.IncidentLimit), Line(IrsdkVars.IncidentWarningInitialLimit), Line(IrsdkVars.IncidentWarningSubsequentLimit));
     }
 
     /// <summary>"Oulton Park Circuit - International"; just the name when there's no config.</summary>

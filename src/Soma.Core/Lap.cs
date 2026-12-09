@@ -11,6 +11,10 @@ internal sealed record Lap(
     double SessionTime,
     double EstimatedTimestamp)
 {
+    /// <summary>The player's laps only (Chris, 12-09): no incident during it. Null for other
+    /// cars (iRacing hides their counts live) and laps Soma didn't see whole.</summary>
+    public bool? Clean { get; init; }
+
     /// <summary>When the car crossed the line, interpolated across the lap-pct wrap:
     /// t_cross = t1 - p1 * (t1 - t0) / (p1 + 1 - p0).</summary>
     public static double EstimateTimestamp(

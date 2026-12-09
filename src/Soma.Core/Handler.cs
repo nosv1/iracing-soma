@@ -25,6 +25,10 @@ internal static class Handler
                     .OfType<MilestoneFact>());
             }
             facts.AddRange(HandlePlayerEvents(session));
+            if (player.NewIncidents is { } incidents)
+            {
+                facts.Add(incidents);
+            }
         }
         return new StuffPacket(session, player, facts);
     }

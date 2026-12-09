@@ -6,5 +6,8 @@ S0    152.55  engineer  Strength of field 2550. You're 14th of 19 by iRating
 S0    152.55  engineer  P12 or better gains iRating
 S0    181.27  engineer  Checkered flag
 S1      0.12  engineer  session changed
+S1    116.33  engineer  1x, 1 total
 S1    180.03  engineer  5 minutes left in qualifying
+S1    197.03  engineer  2x, 3 total
+S1    413.43  engineer  1x, 4 total
 frame errors: 0

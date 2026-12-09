@@ -4,7 +4,10 @@ S0   2472.13  spotter   Car left
 S0   2472.83  spotter   Clear
 S0   2494.85  engineer  Debris
 S0   2526.85  engineer  Debris
+S0   2544.05  engineer  1x, 1 total
+S0   2582.45  engineer  1x, 2 total
 S0   2621.75  engineer  Debris
+S0   2667.45  engineer  1x, 3 total
 S0   2691.15  engineer  Debris
 S0   2703.55  spotter   Car right
 S0   2706.35  spotter   Clear
@@ -22,7 +25,9 @@ S0     92.08  engineer  P15 or better gains iRating
 S0    120.03  engineer  1 minute left in practice
 S0    181.33  engineer  Checkered flag
 S1      0.15  engineer  session changed
+S1    148.58  engineer  1x, 1 total
 S1    180.08  engineer  5 minutes left in qualifying
+S1    339.48  engineer  1x, 2 total
 S2      0.15  engineer  session changed
 S2      0.15  engineer  Time to grid up
 S2    129.07  engineer  Green
@@ -33,6 +38,7 @@ S2    144.77  spotter   Car left
 S2    148.77  spotter   Still there
 S2    152.77  spotter   Still there
 S2    153.47  spotter   Clear
+S2    156.67  engineer  1x, 1 total. 16 to the DQ, under budget
 S2    193.07  spotter   Car left
 S2    197.07  spotter   Still there
 S2    197.57  spotter   Clear
@@ -48,6 +54,7 @@ S2    357.37  spotter   Clear
 S2    359.77  spotter   Car right
 S2    360.37  spotter   Clear
 S2    361.57  spotter   Car right
+S2    362.07  engineer  4x, 5 total. 12 to the DQ, over budget by 1
 S2    365.47  spotter   Clear
 S2    378.47  engineer  Caught P13 by 2.6 seconds / Gap to P13 is 1.6 seconds
 S2    379.87  spotter   Car left
@@ -59,6 +66,7 @@ S2    422.77  spotter   Car right
 S2    424.47  spotter   Clear
 S2    427.77  engineer  Caught P6 by 0.3 seconds / Gap to P6 is 5.8 seconds
 S2    437.17  spotter   Car right
+S2    440.67  engineer  1x, 6 total. 11 to the DQ, under budget
 S2    441.17  spotter   Still there
 S2    443.57  spotter   Clear
 S2    473.87  engineer  Gap to P13 is 0.3 seconds
@@ -80,6 +88,7 @@ S2    851.47  engineer  Caught P6 by 1.8 seconds / Gap to P6 is 1.9 seconds
 S2    900.17  engineer  Caught P6 by 0.4 seconds / Gap to P6 is 1.5 seconds
 S2    932.17  spotter   Car left
 S2    933.47  spotter   Clear
+S2    948.17  engineer  1x, 7 total. 10 to the DQ, under budget
 S2    986.47  engineer  White flag
 S2    995.17  engineer  Last lap
 S2   1007.77  spotter   Car left

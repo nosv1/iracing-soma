@@ -69,6 +69,26 @@ internal sealed record TimeLeftFact(int Minutes, SessionType Type, bool Gridding
     }
 }
 
+/// <summary>Incidents (Chris, 12-09): "2x, 6 total. 11 to the penalty, over budget by 2".
+/// <paramref name="Next"/> and <paramref name="OverBudget"/> are for races with a limit.</summary>
+internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? Next, double? OverBudget) : EventFact
+{
+    public override string ToSpeech()
+    {
+        string said = $"{Added}x, {Total} total";
+        if (Next is { } next)
+        {
+            said += $". {next.At - Total} to the {(next.IsDq ? "DQ" : "penalty")}";
+        }
+        if (OverBudget is { } over)
+        {
+            long by = (long)Math.Round(over, MidpointRounding.AwayFromZero);
+            said += by > 0 ? $", over budget by {by}" : ", under budget";
+        }
+        return said;
+    }
+}
+
 /// <summary>On joining (Chris, 12-08): drivers here he has raced before. The three he's raced most
 /// are named; the full list is on the settings page.</summary>
 internal sealed record FamiliarDriversFact(IReadOnlyList<FamiliarDriver> Drivers) : EventFact

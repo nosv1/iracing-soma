@@ -47,6 +47,10 @@ internal static class IrsdkVars
     public const string IsSpectator = "IsSpectator";
     public const string DriverCarIdx = "DriverCarIdx";
     public const string SeriesId = "SeriesID";
+    public const string WeekendOptions = "WeekendOptions";
+    public const string IncidentLimit = "IncidentLimit";
+    public const string IncidentWarningInitialLimit = "IncidentWarningInitialLimit";
+    public const string IncidentWarningSubsequentLimit = "IncidentWarningSubsequentLimit";
     public const string ResultsPositions = "ResultsPositions";
     public const string Position = "Position";
 

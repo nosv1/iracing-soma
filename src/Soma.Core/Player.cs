@@ -23,6 +23,9 @@ internal sealed class Player
     public PlayerConstants Constants { get; }
     public IReadOnlyList<RaceDistanceMilestone> RaceMilestones => _raceMilestones;
     public List<ReachedRaceDistanceMilestone> Events { get; } = [];
+    public IncidentWatch Incidents { get; } = new();
+    /// <summary>Incidents to say this frame, once settled; null most frames.</summary>
+    public IncidentFact? NewIncidents { get; private set; }
 
     /// <summary>Re-arms every milestone from the constants (the constants never change).</summary>
     public void HandleSessionChange()
@@ -50,6 +53,20 @@ internal sealed class Player
             HandleSessionChange();
         }
         CheckForLapMilestones(session);
+        NewIncidents = Incidents.Update(session);
+        MarkLapClean(session);
+    }
+
+    /// <summary>Stamps the lap the player just finished clean or not.</summary>
+    private void MarkLapClean(Session session)
+    {
+        if (Incidents.LastLapClean is not { } clean || session.PlayerCar is not { } car
+            || !car.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps)
+            || !laps.TryGetValue(car.EventLapsCompleted, out Lap? lap))
+        {
+            return;
+        }
+        laps[lap.LapNumber] = lap with { Clean = clean };
     }
 
     /// <summary>At the player's crossing, every reached milestone is dropped and only the most

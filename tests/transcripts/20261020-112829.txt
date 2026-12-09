@@ -1,9 +1,14 @@
 S0     96.05  engineer  Strength of field 1921. You're 12th of 12 by iRating
 S0     96.05  engineer  P6 or better gains iRating
+S0    105.45  engineer  1x, 1 total
 S0    120.05  engineer  1 minute left in practice
+S0    129.25  engineer  1x, 2 total
 S0    181.35  engineer  Checkered flag
+S0    193.15  engineer  1x, 3 total
 S1      0.18  engineer  session changed
+S1     67.70  engineer  1x, 1 total
 S1    180.10  engineer  5 minutes left in qualifying
+S1    255.70  engineer  2x, 3 total
 S1    263.30  engineer  Meatball
 S2      0.15  engineer  session changed
 S2      0.15  engineer  Time to grid up
@@ -14,7 +19,9 @@ S2    120.77  spotter   Car left
 S2    124.27  spotter   Clear
 S2    127.77  spotter   Car left
 S2    128.27  spotter   Clear
+S2    130.67  engineer  4x, 4 total. 13 to the DQ, over budget by 4
 S2    140.97  engineer  Debris
+S2    182.07  engineer  4x, 8 total. 9 to the DQ, over budget by 6
 S2    201.77  engineer  Debris
 S2    255.67  engineer  10 laps to go
 S2    288.07  engineer  Caught P6 by 0.9 seconds / Gap to P6 is 8.5 seconds
@@ -30,11 +37,13 @@ S2    561.57  engineer  5 laps to go
 S2    593.87  engineer  Caught P7 by 0.1 seconds / Gap to P7 is 5.8 seconds
 S2    622.87  engineer  Slowest ahead is P7, 0.1 quicker
 S2    683.87  engineer  3 laps to go
+S2    695.67  engineer  1x, 9 total. 8 to the DQ, under budget
 S2    719.37  engineer  Caught P8 by 0.6 seconds / Gap to P8 is 5.3 seconds
 S2    749.97  engineer  Slowest ahead is P7, 2.8 quicker
 S2    804.97  engineer  White flag
 S2    811.97  engineer  Last lap
 S2    844.27  engineer  Slowest ahead is P8, 0.1 quicker
+S2    848.87  engineer  1x, 10 total. 7 to the DQ, under budget
 S2    866.77  engineer  Checkered flag
 S2    873.47  engineer  Yellow
 frame errors: 0
