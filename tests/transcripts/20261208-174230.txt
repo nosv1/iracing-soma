@@ -62,5 +62,4 @@ S2   1311.70  engineer  White flag
 S2   1318.10  engineer  Slowest ahead is P3, 0.3 quicker
 S2   1361.50  engineer  Checkered flag
 S2   1367.50  engineer  YellowWaving flag
-S2   1367.80  engineer  Slowest ahead is P3, 0.5 quicker
 frame errors: 0

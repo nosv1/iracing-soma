@@ -34,5 +34,4 @@ S2    789.53  engineer  Slowest ahead is P3, 0.1 quicker
 S2    838.43  engineer  White flag
 S2    848.43  engineer  Caught P3 by 0.1 seconds / Gap to P3 is 3.5 seconds
 S2    897.23  engineer  Checkered flag
-S2    907.03  engineer  Caught P3 by 0.1 seconds / Gap to P3 is 3.4 seconds
 frame errors: 0

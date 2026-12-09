@@ -73,6 +73,5 @@ S2   1065.87  spotter   Car right
 S2   1069.87  spotter   Still there
 S2   1070.97  spotter   Clear
 S2   1081.97  engineer  Checkered flag
-S2   1090.77  engineer  Caught P6 by 1.9 seconds / Gap to P6 is 3.3 seconds
 S2   1091.37  engineer  YellowWaving flag
 frame errors: 0

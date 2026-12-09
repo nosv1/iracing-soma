@@ -72,6 +72,10 @@ internal static class Handler
         {
             return facts;
         }
+        if (session.Flags.HasFlag(SessionFlags.Checkered))
+        {
+            return facts; // race over (Chris, 12-08): no caught calls or gaps after the checkered flag
+        }
         List<CarDeltaGap> deltaGaps = player.GetDeltaGapsAhead(session.Cars, session.Positions);
         if (deltaGaps.Count == 0)
         {
