@@ -19,10 +19,10 @@ internal sealed class WebUi : IDisposable
     [
         new("caughtCall", "Caught call", Ex("only a car you'll reach before the flag at that rate", new CaughtFact(5, 0.4, new GapFact(5, 2.3), new CatchProjection(3, 1))), true, [Moment.Spot1, Moment.Spot2]),
         new("slowestAhead", "Slowest car ahead", Ex("laps you caught nobody, only when that car was quicker by at most 1 % of your lap", new SlowestAheadFact(3, 0.2)), true, [Moment.Spot1, Moment.Spot2]),
-        new("raceMilestone", "Race milestones", Ex(null,
+        new("raceMilestone", "Race milestones", Ex("always at the line",
             new MilestoneFact(new PercentRemainingMilestone(0.5), DurationType.Timed, 900, null),
             new MilestoneFact(new LapsRemainingMilestone(5), DurationType.Laps, null, 5),
-            new MilestoneFact(new LapsRemainingMilestone(1), DurationType.Laps, null, 1)), true, [Moment.Spot1, Moment.Spot2]),
+            new MilestoneFact(new LapsRemainingMilestone(1), DurationType.Laps, null, 1)), true, [Moment.OnChange]),
         new("fastestBehind", "Fastest car behind", Ex("only a car that reaches you before the flag at that rate", new BehindFact(5, 0.4, 1.8, Projection: new CatchProjection(6, 1))), true, [Moment.Spot1, Moment.Spot2]),
         new("gapAhead", "Gap to the car ahead", Ex("the fallback when Slowest car ahead is off", new GapFact(4, 0.9)), true, [Moment.Spot1, Moment.Spot2]),
         new("flags", "Flags", Ex(null, new FlagsChangedFact(SessionFlags.Green), new FlagsChangedFact(SessionFlags.YellowWaving, new YellowCause(4, false)),

@@ -40,9 +40,19 @@ public sealed class SettingsStoreTests : IDisposable
             { "lapPriority": ["gapAhead", "someFutureFact", "flags", "caughtCall", "gapAhead"] }
             """);
         SomaSettings loaded = new SettingsStore(FilePath).Current;
-        Assert.Equal(
-            [FactKind.CaughtCall, FactKind.RaceMilestone, FactKind.FastestBehind],
-            loaded.LapPriority);
+        Assert.Equal([FactKind.CaughtCall, FactKind.FastestBehind], loaded.LapPriority);
+    }
+
+    /// <summary>12-09: milestones moved to the line; a file with them on a spot keeps them on.</summary>
+    [Fact]
+    public void MilestonesOnASpotMoveToTheLine()
+    {
+        File.WriteAllText(FilePath, """
+            { "facts": { "raceMilestone": ["spot2"] }, "lapPriority": ["raceMilestone", "caughtCall"] }
+            """);
+        SomaSettings loaded = new SettingsStore(FilePath).Current;
+        Assert.Equal([Moment.OnChange], loaded.Facts[FactKind.RaceMilestone]);
+        Assert.Equal([FactKind.CaughtCall, FactKind.FastestBehind], loaded.LapPriority);
     }
 
     /// <summary>12-09: his milestones, in range, each once, largest first.</summary>

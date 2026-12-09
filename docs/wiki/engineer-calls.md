@@ -9,7 +9,7 @@ Facts are worked out when their data is ready; a scheduler says them at the mome
 | Caught call | Spot 1 / 2 | the car ahead he gained on most this lap that he'll reach before the flag at that rate, and the gap |
 | Slowest car ahead | Spot 1 / 2 | laps he caught nobody: "Slowest ahead is P3, 0.2 quicker", only when that car was quicker by at most 1 % of his lap (a setting, 12-09: how far off the pace; push a little); a tie is "Even with P3" |
 | Gap to the car ahead | Spot 1 / 2 | when it isn't the caught car |
-| Race milestones | Spot 1 / 2 | see [laps and milestones](laps-and-milestones.md) |
+| Race milestones | At the line | always at the line (12-09); see [laps and milestones](laps-and-milestones.md) |
 | Flags | On change | rules below |
 | Pace car | On change | "Pace car is rolling" (leaves pit road), "Pace car in the pits" |
 | Session changed | On change | |
@@ -25,7 +25,8 @@ there, the new lap's wait a full lap. A tow or reset drops facts never said. Set
 spots** tab: a traced map of the track (from a recorded lap) with both spots, drag or slide.
 
 **One call per spot, by priority (12-09).** Lap calls sit in slots, his order on the page
-(default: milestone, then car ahead). Spot 1 takes the highest slot ticked for it; spot 2 the next
+(default: car ahead, then fastest behind). Race milestones aren't in it: always said at the
+line, whatever the spots (his, 12-09). Spot 1 takes the highest slot ticked for it; spot 2 the next
 (bumped from spot 1, or ticked for spot 2); the rest are dropped for the lap. A call is said once a
 lap; ticking both spots means either. **Car ahead** is one slot: caught call, else slowest ahead,
 else gap ahead (his (b): the gap is the fallback when slowest ahead is off).

@@ -408,7 +408,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 
   // Lap call slots first, in his priority order (settings.lapPriority); the rest after, as listed.
   // The car-ahead calls share one slot (keyed caughtCall): one a lap, the first that applies.
-  const LAP_DEFAULT = ["raceMilestone", "caughtCall", "fastestBehind"], CAR_AHEAD = ["caughtCall", "slowestAhead", "gapAhead"];
+  const LAP_DEFAULT = ["caughtCall", "fastestBehind"], CAR_AHEAD = ["caughtCall", "slowestAhead", "gapAhead"];
   const lapOrder = () => { const o = (state.settings.lapPriority || []).filter(k => LAP_DEFAULT.includes(k)); return [...o, ...LAP_DEFAULT.filter(k => !o.includes(k))]; };
 
   function drawGrid() {

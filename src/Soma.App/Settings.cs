@@ -59,7 +59,7 @@ internal sealed record SomaSettings
         [FactKind.CaughtCall] = [Moment.Spot1],
         [FactKind.SlowestAhead] = [Moment.Spot1],
         [FactKind.GapAhead] = [Moment.Spot1],
-        [FactKind.RaceMilestone] = [Moment.Spot1],
+        [FactKind.RaceMilestone] = [Moment.OnChange],
         [FactKind.Flags] = [Moment.OnChange],
         [FactKind.SessionChanged] = [Moment.OnChange],
         [FactKind.PaceCar] = [Moment.OnChange],
@@ -90,6 +90,17 @@ internal sealed record SomaSettings
             merged.TryAdd(kind, moments);
         }
         return merged;
+    }
+
+    /// <summary>Milestones are said at the line (12-09); a file from before, with them ticked for a
+    /// spot, keeps them on rather than silencing them.</summary>
+    private static Dictionary<FactKind, Moment[]> MilestonesAtTheLine(Dictionary<FactKind, Moment[]> facts)
+    {
+        if (facts.TryGetValue(FactKind.RaceMilestone, out Moment[]? moments) && moments.Any(m => m is Moment.Spot1 or Moment.Spot2))
+        {
+            facts[FactKind.RaceMilestone] = [Moment.OnChange];
+        }
+        return facts;
     }
 
     /// <summary>Rule 5: only lap slots (a car-ahead kind counts as its group's), each once, in the
@@ -128,7 +139,7 @@ internal sealed record SomaSettings
         SpotterSpeed = Math.Clamp(double.IsFinite(SpotterSpeed) ? SpotterSpeed : 1.0, VoiceBank.MinSpeed, VoiceBank.MaxSpeed),
         EngineerSpeed = Math.Clamp(double.IsFinite(EngineerSpeed) ? EngineerSpeed : 1.0, VoiceBank.MinSpeed, VoiceBank.MaxSpeed),
         Volume = Math.Clamp(double.IsFinite(Volume) ? Volume : 1, 0, 2),
-        Facts = Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts),
+        Facts = MilestonesAtTheLine(Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts)),
         LapPriority = CheckedPriority(LapPriority),
         MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),
         PassClearS = Math.Clamp(double.IsFinite(PassClearS) ? PassClearS : PassWatch.DefaultClearOfPassedS, 0.1, 5),

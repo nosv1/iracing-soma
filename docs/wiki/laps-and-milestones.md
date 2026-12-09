@@ -27,4 +27,6 @@ His to set on the page (12-09): laps left (default 10 / 5 / 3 / 1) and percent o
   left" (the 50 percent milestone).
 - At a crossing every reached milestone is dropped and only the most current is said (fewest laps,
   else smallest share), with the laps actually left (12-09; the late "10 laps to go" at Spa).
+- **Always at the line** (his, 12-09), whatever the spots; not in the lap-call priority. A settings
+  file with them on a spot keeps them on.
 - None after the checkered flag.

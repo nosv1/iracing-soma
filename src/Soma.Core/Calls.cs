@@ -66,10 +66,11 @@ internal sealed class CallScheduler
     /// ticked, in this order. They share one place in the priority, under CaughtCall.</summary>
     public static readonly IReadOnlyList<FactKind> CarAheadGroup = [FactKind.CaughtCall, FactKind.SlowestAhead, FactKind.GapAhead];
 
-    /// <summary>Lap call slots, most important first (Chris, 12-09: a milestone beats the caught call).</summary>
-    public static readonly IReadOnlyList<FactKind> DefaultLapPriority = [FactKind.RaceMilestone, FactKind.CaughtCall, FactKind.FastestBehind];
+    /// <summary>Lap call slots, most important first. Race milestones aren't lap calls: always said at
+    /// the line, whatever the spots (Chris, 12-09).</summary>
+    public static readonly IReadOnlyList<FactKind> DefaultLapPriority = [FactKind.CaughtCall, FactKind.FastestBehind];
 
-    public static bool IsLapKind(FactKind kind) => kind is FactKind.RaceMilestone or FactKind.FastestBehind || CarAheadGroup.Contains(kind);
+    public static bool IsLapKind(FactKind kind) => kind is FactKind.FastestBehind || CarAheadGroup.Contains(kind);
 
     /// <summary>The priority slot a lap kind sits in: the car-ahead calls share CaughtCall's.</summary>
     public static FactKind SlotOf(FactKind kind) => CarAheadGroup.Contains(kind) ? FactKind.CaughtCall : kind;
@@ -107,7 +108,7 @@ internal sealed class CallScheduler
     /// <summary>Said once per event, on joining.</summary>
     public static bool IsJoinFact(EventFact fact) => fact is FamiliarDriversFact or StrengthOfFieldFact or IRatingLineFact;
 
-    public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact or MilestoneFact or BehindFact;
+    public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact or BehindFact;
 
     /// <summary>One frame: this frame's new facts in, the facts to say now out.
     /// <paramref name="playerLapDist"/> null = no player car (garage, replay gap): spots wait.</summary>
