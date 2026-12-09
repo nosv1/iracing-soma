@@ -150,3 +150,5 @@ Chris's ideas, captured raw. Not prioritized, not specced; expand when picked up
   Later idea (his): time until you reach the yellow, e.g. a yellow 8 seconds ahead. A common
   spotter feature; our own wording. Needs where the incident is (slow/stopped car ahead, see the
   safety idea above) and your speed.
+- **Kokoro dials on the settings page** (12-08, his): expose what Kokoro can tune per voice:
+  speed (the 1.2x "Soma ready." showed it matters), maybe voice blends. Lives on Voices & sound.

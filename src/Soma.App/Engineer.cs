@@ -13,7 +13,7 @@ internal sealed class Engineer : IDisposable
     private const int MaxWaitPolls = 100;
     private const int PollMs = 50;
 
-    private readonly BlockingCollection<(string Text, double Speed)> _lines = new(MaxQueued);
+    private readonly BlockingCollection<(string Text, double Speed, bool Retry)> _lines = new(MaxQueued);
     private readonly VoiceBank _voice;
     private readonly AudioOut _audio;
     private readonly Thread _thread;
@@ -30,7 +30,7 @@ internal sealed class Engineer : IDisposable
     public void Say(string line, double speed = 1.0)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(line);
-        if (!_lines.TryAdd((line, speed)))
+        if (!_lines.TryAdd((line, speed, false)))
         {
             Log.Info($"engineer queue full, dropped: {line}");
         }
@@ -48,11 +48,11 @@ internal sealed class Engineer : IDisposable
 
     private void Run()
     {
-        foreach ((string line, double speed) in _lines.GetConsumingEnumerable())
+        foreach ((string line, double speed, bool retry) in _lines.GetConsumingEnumerable())
         {
             try
             {
-                SayNow(line, speed);
+                SayNow(line, speed, retry);
             }
             catch (Exception e) when (e is IOException or InvalidOperationException or NAudio.MmException)
             {
@@ -61,12 +61,33 @@ internal sealed class Engineer : IDisposable
         }
     }
 
-    private void SayNow(string line, double speed)
+    private void Retry(string line, double speed)
+    {
+        bool queued;
+        try
+        {
+            queued = _lines.TryAdd((line, speed, true));
+        }
+        catch (InvalidOperationException)
+        {
+            queued = false; // shutting down
+        }
+        if (!queued)
+        {
+            Log.Info($"engineer cut off, not said again (queue full or stopping): {line}");
+            return;
+        }
+        Log.Info($"engineer cut off by the spotter, saying it again: {line.ReplaceLineEndings(" / ")}");
+    }
+
+    private void SayNow(string line, double speed, bool retry)
     {
         byte[] wav = _voice.Synthesize(line, speed);
+        // Cut off by the spotter (Chris, 12-08): said once more, after the spotter; never a third time.
+        Action? onCut = retry ? null : () => Retry(line, speed);
         for (int poll = 0; poll < MaxWaitPolls; poll++)
         {
-            if (_audio.TryPlayEngineer(wav))
+            if (_audio.TryPlayEngineer(wav, onCut))
             {
                 Log.Info($"engineer: {line.ReplaceLineEndings(" / ")}");
                 return;

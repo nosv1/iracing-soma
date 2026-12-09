@@ -12,6 +12,7 @@ internal sealed class AudioOut : IDisposable
     private readonly Lock _lock = new();
     private WaveOutEvent? _output;
     private WaveFileReader? _reader;
+    private Action? _onEngineerCut; // set while an engineer line plays
     private double _radioAmount;
     private double _squelch;
     private double _volume = 1;
@@ -66,13 +67,16 @@ internal sealed class AudioOut : IDisposable
         ArgumentNullException.ThrowIfNull(wav);
         lock (_lock)
         {
+            Action? cut = _output is { PlaybackState: PlaybackState.Playing } ? _onEngineerCut : null;
             StopLocked();
             StartLocked(wav);
+            cut?.Invoke(); // only queues the retry: safe under the lock
         }
     }
 
-    /// <summary>False if something is playing; the caller waits and tries again.</summary>
-    public bool TryPlayEngineer(byte[] wav)
+    /// <summary>False if something is playing; the caller waits and tries again.
+    /// <paramref name="onCut"/> runs if the spotter cuts this line off.</summary>
+    public bool TryPlayEngineer(byte[] wav, Action? onCut = null)
     {
         ArgumentNullException.ThrowIfNull(wav);
         lock (_lock)
@@ -83,6 +87,7 @@ internal sealed class AudioOut : IDisposable
             }
             StopLocked();
             StartLocked(wav);
+            _onEngineerCut = onCut;
             return true;
         }
     }
@@ -112,6 +117,7 @@ internal sealed class AudioOut : IDisposable
 
     private void StopLocked()
     {
+        _onEngineerCut = null;
         _output?.Stop();
         _output?.Dispose();
         _output = null;
