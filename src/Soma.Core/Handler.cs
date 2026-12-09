@@ -142,13 +142,23 @@ internal static class Handler
         ArgumentNullException.ThrowIfNull(session);
         return fact switch
         {
-            CaughtFact caught when AtSayTime(caught.Gap, session) is GapFact now => caught with { Gap = now, Position = now.Position },
+            CaughtFact caught when AtSayTime(caught.Gap, session) is GapFact now => caught with
+            {
+                Gap = now,
+                Position = now.Position,
+                Projection = caught.Projection is { } p ? Project(now.GapSAsPositive, caught.GainSAsPositive, session.LapsRemaining, p.SettingS) : null,
+            },
             GapFact gap when session.PlayerCar is { } me && session.Cars.TryGetValue(gap.CarIdx, out Car? car)
                 && Gaps.LiveS(session, car, me) is { } live && live > 0
                 => gap with { Position = car.Position, GapSAsPositive = live },
             BehindFact behind when session.PlayerCar is { } me && session.Cars.TryGetValue(behind.CarIdx, out Car? car)
                 && Gaps.LiveS(session, me, car) is { } live && live > 0
-                => behind with { Position = car.Position, GapS = live },
+                => behind with
+                {
+                    Position = car.Position,
+                    GapS = live,
+                    Projection = behind.Projection is { } p ? Project(live, behind.GainedS, session.LapsRemaining, p.SettingS) : null,
+                },
             _ => fact,
         };
     }
@@ -188,6 +198,32 @@ internal static class Handler
     public static bool CatchesBeforeFlag(double gapS, double gainPerLapS, int? lapsLeft) =>
         gainPerLapS > 0 && (lapsLeft is not { } laps || Math.Abs(gapS) <= gainPerLapS * laps);
 
+    /// <summary>Laps to go when the gap is down to <paramref name="withinS"/> (or to nothing, if
+    /// it's already that close) at this gain per lap; null when laps left aren't known or no gain.</summary>
+    public static CatchProjection? Project(double gapS, double gainPerLapS, int? lapsLeft, double withinS)
+    {
+        if (lapsLeft is not { } left || gainPerLapS <= 0 || !double.IsFinite(gapS))
+        {
+            return null;
+        }
+        double gap = Math.Abs(gapS), target = gap > withinS ? Math.Max(withinS, 0) : 0;
+        int laps = (int)Math.Ceiling((gap - target) / gainPerLapS);
+        return new CatchProjection(Math.Max(0, left - laps), target, withinS);
+    }
+
+    /// <summary>The car ahead that was quickest by least this lap, if within <paramref name="percent"/>
+    /// of his last lap; null when every car ahead was further off or he has no lap time.</summary>
+    private static SlowestAheadFact? SlowestAhead(Session session, Car player, List<CarDeltaGap> deltaGaps, double percent)
+    {
+        CarDeltaGap? slowest = deltaGaps.FirstOrDefault(d => d.DeltaGap >= 0);
+        double? lapS = player.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps) && laps.Count > 0
+            ? laps[laps.Keys.Max()].LapTimeS
+            : null;
+        return slowest is not null && lapS is > 0 && slowest.DeltaGap <= lapS.Value * percent / 100
+            ? new SlowestAheadFact(session.Cars[slowest.CarIdx].Position, slowest.DeltaGap)
+            : null;
+    }
+
     private static List<EventFact> AheadFacts(Session session, Car player, PaceWatch pace)
     {
         var facts = new List<EventFact>();
@@ -206,8 +242,14 @@ internal static class Handler
             {
                 return facts; // managing, not catching (Chris, 12-09): nothing about the cars ahead
             }
-            // Slowest ahead (12-08) is gone under the catch rule (12-09): a car pulling away is
-            // never reached. The gap ahead stays (a gap, not a delta).
+            // Slowest ahead (12-08), back on his rule (12-09): how far off the pace he is, said only
+            // when the slowest car ahead was quicker by at most SlowestAheadPercent of his lap ("close
+            // to the pace: push a little"). Cars he gained on but won't reach don't count.
+            if (SlowestAhead(session, player, deltaGaps, pace.SlowestAheadPercent) is { } slowest)
+            {
+                facts.Add(slowest);
+            }
+            // The gap ahead: the car-ahead fallback when slowest ahead is off or not said.
             if (session.Positions.TryGetValue(player.Position - 1, out int nextIdx)
                 && player.GetGapTo(session.Cars[nextIdx]) is { } gapNext)
             {
@@ -223,7 +265,8 @@ internal static class Handler
             facts.Add(new CaughtFact(
                 Position: caught.Position,
                 GainSAsPositive: Math.Abs(catching.DeltaGap),
-                Gap: new GapFact(caught.Position, Math.Abs(gapToCaught), caught.Idx)));
+                Gap: new GapFact(caught.Position, Math.Abs(gapToCaught), caught.Idx),
+                Projection: Project(gapToCaught, -catching.DeltaGap, lapsLeft, pace.CatchWithinS)));
         }
         if (session.Positions.TryGetValue(player.Position - 1, out int aheadIdx)
             && aheadIdx != caught.Idx

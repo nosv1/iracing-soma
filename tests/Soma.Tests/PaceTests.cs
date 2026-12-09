@@ -53,4 +53,30 @@ public class PaceTests
     [Fact]
     public void UnknownLapsLeftAnyGainCounts() =>
         Assert.True(Handler.CatchesBeforeFlag(30, 0.01, null));
+
+    /// <summary>The catch projection (Chris, 12-09): laps to go when the gap is down to "within".</summary>
+    [Theory]
+    [InlineData(2.5, 0.5, 10, 1.0, 7, 1.0)] // 1.5 s to make up at 0.5 a lap: 3 laps, 7 to go
+    [InlineData(0.8, 0.2, 10, 1.0, 6, 0.0)] // already within 1 s: on them in 4, 6 to go
+    [InlineData(2.0, 0.5, 10, 0.0, 6, 0.0)] // within 0 = catch: 4 laps
+    [InlineData(2.0, 0.3, 4, 1.0, 0, 1.0)]  // just makes it at the flag
+    public void ProjectsLapsToGo(double gapS, double gainS, int lapsLeft, double withinS, int toGo, double target) =>
+        Assert.Equal(new CatchProjection(toGo, target, withinS), Handler.Project(gapS, gainS, lapsLeft, withinS));
+
+    [Fact]
+    public void NoProjectionWithoutLapsLeft() => Assert.Null(Handler.Project(2, 0.5, null, 1));
+
+    [Fact]
+    public void CaughtCallSaysWhenHeGetsThere() =>
+        Assert.Equal("Caught P5 by 0.5 seconds\nGap to P5 is 2.5 seconds\nYou'll be within 1 second with 7 to go",
+            new CaughtFact(5, 0.5, new GapFact(5, 2.5), new CatchProjection(7, 1)).ToSpeech());
+
+    [Fact]
+    public void BehindSaysWhenTheyGetThere()
+    {
+        Assert.Equal("P8 gained 0.4, 1.8 behind\nThey'll catch you with 3 to go",
+            new BehindFact(8, 0.4, 1.8, Projection: new CatchProjection(3, 0)).ToSpeech());
+        Assert.Equal("P8 gained 0.4, 1.8 behind\nThey'll be within 0.5 seconds at the flag",
+            new BehindFact(8, 0.4, 1.8, Projection: new CatchProjection(0, 0.5)).ToSpeech());
+    }
 }

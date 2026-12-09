@@ -44,10 +44,10 @@ S2    163.78  spotter   Clear
 S2    167.68  engineer  Gap to P6 is 1.0 seconds, plus 35 iRating available
 S2    178.68  engineer  Gap to the P1 to P5 group is 7.3 seconds, plus 49 iRating available
 S2    207.88  engineer  Debris
-S2    231.38  engineer  Gap to P5 is 7.8 seconds
+S2    231.38  engineer  Slowest ahead is P5, 0.3 quicker
 S2    248.78  engineer  P4 lapping you, 1 second back
-S2    281.08  engineer  Gap to P5 is 8.0 seconds
-S2    330.48  engineer  Gap to P5 is 8.4 seconds
+S2    281.08  engineer  Slowest ahead is P5, 0.2 quicker
+S2    330.48  engineer  Even with P5, the slowest ahead
 S2    347.68  engineer  P4 lapping you, 1 second back
 S2    446.40  engineer  P4 lapping you, 1 second back
 S2    674.60  engineer  Yellow. P10 caused it, lapped car

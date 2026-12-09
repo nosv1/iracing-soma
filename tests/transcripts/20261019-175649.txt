@@ -70,7 +70,7 @@ S2    360.37  spotter   Clear
 S2    361.57  spotter   Car right
 S2    362.07  engineer  Contact, you're at 5x. 1 a minute from here
 S2    365.47  spotter   Clear
-S2    378.47  engineer  Caught P11 by 2.6 seconds / Gap to P11 is 2.7 seconds
+S2    378.47  engineer  Caught P11 by 2.6 seconds / Gap to P11 is 2.7 seconds / You'll be within 1 second with 7 to go
 S2    379.87  spotter   Car left
 S2    383.87  spotter   Still there
 S2    387.87  spotter   Still there
@@ -79,14 +79,14 @@ S2    413.37  engineer  P22 lapping you, 1 second back
 S2    417.67  engineer  Debris
 S2    422.77  spotter   Car right
 S2    424.47  spotter   Clear
-S2    427.77  engineer  Caught P13 by 0.1 seconds / Gap to P13 is 0.3 seconds
+S2    427.77  engineer  Caught P13 by 0.1 seconds / Gap to P13 is 0.3 seconds / You'll catch them with 3 to go
 S2    437.17  spotter   Car right
 S2    440.67  engineer  Off track, you're at 6x
 S2    441.17  spotter   Still there
 S2    443.57  spotter   Clear
 S2    471.47  engineer  Gap to P12 is 1.0 seconds, their last lap was a 1:34.3, plus 30 iRating available
 S2    482.47  engineer  Gap to P10 is 0.8 seconds, their last lap was a 1:34.3, plus 47 iRating available
-S2    522.17  engineer  Caught P10 by 4.6 seconds / Gap to P10 is 0.8 seconds
+S2    522.17  engineer  Caught P10 by 4.6 seconds / Gap to P10 is 0.8 seconds / You'll catch them with 5 to go
 S2    522.27  engineer  Gap to P10 is 0.8 seconds, their last lap was a 1:39.0, plus 47 iRating available
 S2    566.17  engineer  Yellow. P9 caused it
 S2    573.77  engineer  Gap to P9 is 1.0 seconds, their last lap was a 1:39.0, plus 55 iRating available
@@ -100,13 +100,13 @@ S2    642.07  spotter   Still there
 S2    645.67  spotter   Clear
 S2    645.77  spotter   Car left
 S2    646.37  spotter   Clear
-S2    663.07  engineer  Caught P2 by 2.8 seconds / Gap to P2 is 4.9 seconds
-S2    711.47  engineer  Caught P1 by 1.5 seconds / Gap to P1 is 4.3 seconds
+S2    663.07  engineer  Caught P2 by 2.8 seconds / Gap to P2 is 4.9 seconds / You'll be within 1 second with 3 to go
+S2    711.47  engineer  Caught P1 by 1.5 seconds / Gap to P1 is 4.3 seconds / You'll be within 1 second with 1 to go
 S2    798.07  engineer  Debris
 S2    805.77  engineer  3 laps to go
-S2    851.47  engineer  Caught P6 by 1.8 seconds / Gap to P6 is 1.6 seconds
+S2    851.47  engineer  Caught P6 by 1.8 seconds / Gap to P6 is 1.6 seconds / You'll be within 1 second with 2 to go
 S2    868.87  engineer  Gap to the P2 to P6 group is 1.6 seconds, P6's last lap was a 1:36.1, plus 80 iRating available
-S2    900.17  engineer  Gap to P6 is 1.5 seconds
+S2    900.17  engineer  Slowest ahead is P3, 0.4 quicker
 S2    932.17  spotter   Car left
 S2    933.47  spotter   Clear
 S2    948.17  engineer  Off track, you're at 7x
@@ -119,7 +119,7 @@ S2   1015.97  spotter   Still there
 S2   1019.97  spotter   Still there
 S2   1022.67  spotter   Clear
 S2   1027.27  engineer  Debris
-S2   1041.87  engineer  Gap to P5 is 3.5 seconds
+S2   1041.87  engineer  Slowest ahead is P6, 0.8 quicker
 S2   1065.87  spotter   Car right
 S2   1069.87  spotter   Still there
 S2   1070.97  spotter   Clear

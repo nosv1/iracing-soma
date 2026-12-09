@@ -366,11 +366,12 @@ internal sealed record GapFact(int Position, double GapSAsPositive, int CarIdx =
 
 /// <summary>The fastest car behind (Chris, 12-09): "P5 gained 0.4, 1.8 behind", or when nobody
 /// gained, "Fastest behind is P5, 0.2 slower". Placeholder wording.</summary>
-internal sealed record BehindFact(int Position, double GainedS, double GapS, int CarIdx = -1) : EventFact
+internal sealed record BehindFact(int Position, double GainedS, double GapS, int CarIdx = -1, CatchProjection? Projection = null) : EventFact
 {
-    public override string ToSpeech() => GainedS >= PaceWatch.GainedS
+    public override string ToSpeech() => (GainedS >= PaceWatch.GainedS
         ? $"P{Position} gained {OneDecimal(GainedS)}, {OneDecimal(GapS)} behind"
-        : $"Fastest behind is P{Position}, {OneDecimal(Math.Abs(GainedS))} slower";
+        : $"Fastest behind is P{Position}, {OneDecimal(Math.Abs(GainedS))} slower")
+        + (Projection is { } p ? $"\n{p.Say(ahead: false)}" : "");
 }
 
 /// <summary>No car ahead was caught: the slowest of them was still this much quicker.</summary>
@@ -424,8 +425,31 @@ internal sealed record MilestoneFact(
     }
 }
 
-internal sealed record CaughtFact(int Position, double GainSAsPositive, GapFact Gap) : EventFact
+internal sealed record CaughtFact(int Position, double GainSAsPositive, GapFact Gap, CatchProjection? Projection = null) : EventFact
 {
     public override string ToSpeech() =>
-        $"Caught P{Position} by {OneDecimal(GainSAsPositive)} seconds\n{Gap.ToSpeech()}";
+        $"Caught P{Position} by {OneDecimal(GainSAsPositive)} seconds\n{Gap.ToSpeech()}"
+        + (Projection is { } p ? $"\n{p.Say(ahead: true)}" : "");
+}
+
+/// <summary>Where the gain, kept up, gets him (Chris, 12-09): within <paramref name="WithinS"/> of the
+/// car (0 = on them) with <paramref name="ToGo"/> laps to go. Worked out again from the gap measured
+/// when it's said, so the two agree; <paramref name="SettingS"/> is the "within" setting it came from.</summary>
+internal sealed record CatchProjection(int ToGo, double WithinS, double SettingS = 1.0)
+{
+    public string Say(bool ahead)
+    {
+        string when = ToGo <= 0 ? "at the flag" : $"with {ToGo} to go";
+        string within = WithinS == 1 ? "1 second" : $"{OneDecimalOrWhole(WithinS)} seconds";
+        return (ahead, WithinS > 0) switch
+        {
+            (true, false) => $"You'll catch them {when}",
+            (true, true) => $"You'll be within {within} {when}",
+            (false, false) => $"They'll catch you {when}",
+            (false, true) => $"They'll be within {within} {when}",
+        };
+    }
+
+    private static string OneDecimalOrWhole(double s) =>
+        s == Math.Floor(s) ? s.ToString("0", System.Globalization.CultureInfo.InvariantCulture) : s.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
 }

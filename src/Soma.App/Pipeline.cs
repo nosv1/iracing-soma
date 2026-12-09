@@ -99,6 +99,8 @@ internal sealed class Pipeline(
             player.Passes.SettleS = current.PassSettleS;
             player.Pace.QuietAfterLaps = current.QuietAfterLaps;
             player.Pace.BehindRangeS = current.BehindRangeS;
+            player.Pace.CatchWithinS = current.CatchWithinS;
+            player.Pace.SlowestAheadPercent = current.SlowestAheadPercent;
             player.PitBox.MarksS = current.PitBoxMarksS;
         }
         if (current is not null)

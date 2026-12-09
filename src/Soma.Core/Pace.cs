@@ -19,6 +19,18 @@ internal sealed class PaceWatch
 
     public int QuietAfterLaps { get; set; } = DefaultQuietAfterLaps;
 
+    /// <summary>Slowest ahead: said only when that car was quicker by at most this percent of his
+    /// lap (his rule, 12-09; 1 % is Claude's default); set on the page.</summary>
+    public double SlowestAheadPercent { get; set; } = DefaultSlowestAheadPercent;
+
+    public const double DefaultSlowestAheadPercent = 1.0;
+
+    /// <summary>Default for the catch projection (his number, 12-09).</summary>
+    public const double DefaultCatchWithinS = 1.0;
+
+    /// <summary>Caught / fastest behind say when the gap will be down to this (0 = caught); set on the page.</summary>
+    public double CatchWithinS { get; set; } = DefaultCatchWithinS;
+
     private int _lapsNotCatching;
 
     /// <summary>A lap where he caught someone.</summary>
@@ -46,6 +58,11 @@ internal sealed class PaceWatch
             fastest = car;
             best = gained; // + = he was slower than this car: it gained
         }
-        return fastest is null ? null : new BehindFact(fastest.Position, best, Gaps.LiveS(session, me, fastest) ?? 0, fastest.Idx);
+        if (fastest is null)
+        {
+            return null;
+        }
+        double gapS = Gaps.LiveS(session, me, fastest) ?? 0;
+        return new BehindFact(fastest.Position, best, gapS, fastest.Idx, Handler.Project(gapS, best, session.LapsRemaining, CatchWithinS));
     }
 }

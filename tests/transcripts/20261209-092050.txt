@@ -31,12 +31,12 @@ S2    281.98  engineer  Gap to P2 is 2.4 seconds, plus 62 iRating available
 S2    304.38  engineer  Gap to P2 is 2.9 seconds
 S2    393.18  engineer  Gap to P2 is 4.1 seconds
 S2    481.78  engineer  10 laps to go
-S2    524.48  engineer  Gap to P2 is 4.7 seconds
+S2    524.48  engineer  Slowest ahead is P2, 0.4 quicker
 S2    748.68  engineer  Halfway home, 10 minutes left
 S2    926.78  engineer  5 laps to go
 S2    958.28  engineer  Off track, you're at 1x
 S2   1105.68  engineer  3 laps to go
-S2   1148.28  engineer  P4 gained 1.4, 2.3 behind
+S2   1148.28  engineer  P4 gained 1.4, 2.3 behind / They'll be within 1 second with 2 to go
 S2   1190.78  engineer  Off track, you're at 2x
 S2   1274.18  engineer  White flag
 S2   1280.58  engineer  Off track, you're at 3x

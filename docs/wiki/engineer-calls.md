@@ -7,7 +7,7 @@ Facts are worked out when their data is ready; a scheduler says them at the mome
 | Fact | Moment(s) | Notes |
 | --- | --- | --- |
 | Caught call | Spot 1 / 2 | the car ahead he gained on most this lap that he'll reach before the flag at that rate, and the gap |
-| Slowest car ahead | Spot 1 / 2 | silent since 12-09 (catch rule: a car pulling away is never reached); was "Slowest ahead is P3, 0.2 quicker" |
+| Slowest car ahead | Spot 1 / 2 | laps he caught nobody: "Slowest ahead is P3, 0.2 quicker", only when that car was quicker by at most 1 % of his lap (a setting, 12-09: how far off the pace; push a little); a tie is "Even with P3" |
 | Gap to the car ahead | Spot 1 / 2 | when it isn't the caught car |
 | Race milestones | Spot 1 / 2 | see [laps and milestones](laps-and-milestones.md) |
 | Flags | On change | rules below |
@@ -127,9 +127,11 @@ ends, each drop as later runners post times: "Down to P7". Fixture `quali_wrap`.
 
 **The catch rule** (his, 12-09): a gain is said only if, kept up, it closes the gap before the flag:
 gap ≤ gain per lap × laps left (laps left unknown: any gain). "0.1 faster but I won't catch them by
-the end: not said; 0.05 and I will: said." Forward and backward. Replayed over his races: 30
-slowest-ahead, 20 fastest-behind and 9 "gained" lines gone, 23 fewer caught calls; the gap ahead
-takes the slot.
+the end: not said; 0.05 and I will: said." Forward and backward. Replayed over his races: 20
+fastest-behind and 9 "gained" lines gone, 23 fewer caught calls. **Projection** (12-09): the caught and
+fastest-behind calls add when the gap will be down to 1 s (a setting; 0 = caught) at that rate:
+"You'll be within 1 second with 3 to go", "They'll catch you with 5 to go", "... at the flag";
+worked out from the gap measured when it's said.
 
 At his crossing: after `QuietAfterLaps` (3, a setting) laps without catching anyone, the gap ahead
 falls silent; a caught call brings it back. The fastest car behind (within 10 s, the car that gained
