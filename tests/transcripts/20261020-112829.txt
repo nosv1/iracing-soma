@@ -28,7 +28,8 @@ S2    288.07  engineer  Caught P6 by 0.9 seconds / Gap to P6 is 8.5 seconds
 S2    317.37  engineer  Caught P5 by 0.5 seconds / Gap to P5 is 8.5 seconds
 S2    349.57  engineer  Gap to P9 is 4.3 seconds
 S2    378.67  engineer  Caught P7 by 0.6 seconds / Gap to P7 is 7.5 seconds
-S2    386.97  engineer  Yellow
+S2    386.97  engineer  Yellow. P8 caused it
+S2    390.57  engineer  Yellow cleared
 S2    410.87  engineer  Gap to P9 is 4.7 seconds
 S2    439.77  engineer  Caught P9 by 7.4 seconds / Gap to P9 is 0.6 seconds
 S2    500.37  engineer  5 minutes left
@@ -45,5 +46,6 @@ S2    811.97  engineer  Last lap
 S2    844.27  engineer  Slowest ahead is P8, 0.1 quicker
 S2    848.87  engineer  1x, 10 total. 7 to the DQ, under budget
 S2    866.77  engineer  Checkered flag
-S2    873.47  engineer  Yellow
+S2    873.47  engineer  Yellow. P4 caused it
+S2    877.37  engineer  Yellow cleared
 frame errors: 0

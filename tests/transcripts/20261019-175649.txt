@@ -71,7 +71,8 @@ S2    441.17  spotter   Still there
 S2    443.57  spotter   Clear
 S2    473.87  engineer  Gap to P13 is 0.3 seconds
 S2    522.17  engineer  Caught P10 by 4.6 seconds / Gap to P10 is 0.8 seconds
-S2    566.17  engineer  Yellow
+S2    566.17  engineer  Yellow. P9 caused it
+S2    574.87  engineer  Yellow cleared
 S2    616.97  engineer  5 laps to go
 S2    634.07  spotter   Car left
 S2    638.07  spotter   Still there
@@ -103,5 +104,6 @@ S2   1065.87  spotter   Car right
 S2   1069.87  spotter   Still there
 S2   1070.97  spotter   Clear
 S2   1081.97  engineer  Checkered flag
-S2   1091.37  engineer  Yellow
+S2   1091.37  engineer  Yellow. P6 caused it
+S2   1095.97  engineer  Yellow cleared
 frame errors: 0

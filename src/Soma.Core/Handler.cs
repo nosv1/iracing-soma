@@ -50,6 +50,22 @@ internal static class Handler
         type is not (SessionType.LoneQualify or SessionType.OpenQualify)
         || flag is SessionFlags.Yellow or SessionFlags.YellowWaving or SessionFlags.Black or SessionFlags.Meatball;
 
+    /// <summary>New flags, one phrase each; a yellow names its cause when one fits; the last
+    /// yellow going off is said too (Chris, 12-09).</summary>
+    private static List<EventFact> FlagFacts(Session session, FlagsChanged flags)
+    {
+        YellowCause? cause = (flags.CurFlags & ~flags.OldFlags & Yellows.Mask) != 0 ? Yellows.Find(session) : null;
+        List<EventFact> facts = [.. flags.NewFlags
+            .Where(flag => IsSpokenIn(session.SessionType, flag))
+            .Select(flag => new FlagsChangedFact(flag, (flag & Yellows.Mask) != 0 ? cause : null))
+            .DistinctBy(fact => fact.ToSpeech())]; // both yellows on one frame: one "Yellow"
+        if ((flags.OldFlags & Yellows.Mask) != 0 && (flags.CurFlags & Yellows.Mask) == 0)
+        {
+            facts.Add(new YellowClearedFact());
+        }
+        return facts;
+    }
+
     public static List<EventFact> HandleSessionEvents(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -59,10 +75,7 @@ internal static class Handler
             switch (sessionEvent)
             {
                 case FlagsChanged flags:
-                    facts.AddRange(flags.NewFlags
-                        .Where(flag => IsSpokenIn(session.SessionType, flag))
-                        .Select(flag => new FlagsChangedFact(flag))
-                        .DistinctBy(fact => fact.ToSpeech())); // both yellows on one frame: one "Yellow"
+                    facts.AddRange(FlagFacts(session, flags));
                     break;
                 case SessionChanged:
                     facts.Add(new SessionChangedFact());

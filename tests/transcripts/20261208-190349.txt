@@ -17,8 +17,9 @@ S2    246.48  spotter   Car left
 S2    247.58  spotter   Three wide
 S2    248.18  spotter   Clear left
 S2    251.68  spotter   Clear
-S2    276.38  engineer  Yellow
+S2    276.38  engineer  Yellow. P20 caused it
 S2    277.38  engineer  Debris
+S2    280.58  engineer  Yellow cleared
 S2    373.98  spotter   Car left
 S2    377.98  spotter   Still there
 S2    380.48  spotter   Clear
@@ -35,7 +36,8 @@ S2    478.88  engineer  4x, 4 total
 S2    491.18  spotter   Car right
 S2    495.18  spotter   Still there
 S2    495.78  spotter   Clear
-S2    517.18  engineer  Yellow
+S2    517.18  engineer  Yellow. P17 caused it
+S2    528.38  engineer  Yellow cleared
 S2    528.78  engineer  7 laps to go
 S2    599.28  engineer  Caught P17 by 2.0 seconds / Gap to P17 is 3.5 seconds
 S2    617.38  engineer  Debris
@@ -48,8 +50,9 @@ S2    945.48  engineer  8 minutes left
 S2    989.18  spotter   Car left
 S2    990.08  spotter   Clear
 S2   1010.38  engineer  Debris
-S2   1013.28  engineer  Yellow
+S2   1013.28  engineer  Yellow. P10 caused it
 S2   1015.68  engineer  Caught P14 by 3.5 seconds / Gap to P14 is 0.9 seconds
+S2   1019.48  engineer  Yellow cleared
 S2   1057.48  spotter   Car right
 S2   1061.48  spotter   Still there
 S2   1065.48  spotter   Still there

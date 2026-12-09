@@ -51,8 +51,10 @@ S2    678.23  engineer  Caught P6 by 1.0 seconds / Gap to P6 is 2.3 seconds
 S2    721.53  engineer  Gap to P7 is 1.6 seconds
 S2    768.13  engineer  9 minutes left
 S2    811.13  engineer  Caught P7 by 0.2 seconds / Gap to P7 is 2.0 seconds
-S2    832.73  engineer  Yellow
-S2    834.73  engineer  Yellow
+S2    832.73  engineer  Yellow. P6 caused it
+S2    833.53  engineer  Yellow cleared
+S2    834.73  engineer  Yellow. P7 caused it
+S2    839.93  engineer  Yellow cleared
 S2    850.33  engineer  Debris
 S2    857.63  engineer  Caught P4 by 3.6 seconds / Gap to P4 is 2.2 seconds
 S2    883.73  engineer  Debris

@@ -46,11 +46,13 @@ S2    553.70  engineer  Gap to P5 is 9.8 seconds
 S2    576.70  engineer  Caught P4 by 0.1 seconds / Gap to P4 is 10.2 seconds
 S2    603.20  engineer  Gap to P5 is 9.9 seconds
 S2    626.10  engineer  Slowest ahead is P2, 0.2 quicker
-S2    674.60  engineer  Yellow
+S2    674.60  engineer  Yellow. P10 caused it, lapped car
 S2    675.60  engineer  Even with P5, the slowest ahead
+S2    680.00  engineer  Yellow cleared
 S2    681.00  engineer  Debris
-S2    724.00  engineer  Yellow
+S2    724.00  engineer  Yellow. P11 caused it, lapped car
 S2    725.00  engineer  10 minutes left
+S2    727.70  engineer  Yellow cleared
 S2    729.10  engineer  Debris
 S2    751.60  engineer  Slowest ahead is P2, 0.2 quicker
 S2    773.60  spotter   Car right
@@ -83,5 +85,6 @@ S2   1311.70  engineer  White flag
 S2   1318.10  engineer  Last lap
 S2   1344.80  engineer  Slowest ahead is P3, 0.3 quicker
 S2   1361.50  engineer  Checkered flag
-S2   1367.50  engineer  Yellow
+S2   1367.50  engineer  Yellow. P6 caused it, lapped car
+S2   1369.20  engineer  Yellow cleared
 frame errors: 0

@@ -17,9 +17,12 @@ internal sealed record SessionChangedFact : EventFact
 }
 
 /// <summary>One phrase per flag (Chris, 12-09: "yellow", not "YellowWaving flag").</summary>
-internal sealed record FlagsChangedFact(SessionFlags NewFlag) : EventFact
+internal sealed record FlagsChangedFact(SessionFlags NewFlag, YellowCause? Cause = null) : EventFact
 {
-    public override string ToSpeech() => Phrase(NewFlag);
+    /// <summary>Placeholder wording for the cause (Chris, 12-09: phrasing later).</summary>
+    public override string ToSpeech() => Cause is { } cause
+        ? $"{Phrase(NewFlag)}. P{cause.Position} caused it{(cause.Lapped ? ", lapped car" : "")}"
+        : Phrase(NewFlag);
 
     public static string Phrase(SessionFlags flag) => flag switch
     {
@@ -40,6 +43,12 @@ internal sealed record FlagsChangedFact(SessionFlags NewFlag) : EventFact
 internal sealed record PaceCarFact(bool Rolling) : EventFact
 {
     public override string ToSpeech() => Rolling ? "Pace car is rolling" : "Pace car in the pits";
+}
+
+/// <summary>His yellow went off: past the incident (Chris, 12-09). Placeholder wording.</summary>
+internal sealed record YellowClearedFact : EventFact
+{
+    public override string ToSpeech() => "Yellow cleared";
 }
 
 /// <summary>Session timing (Chris, 12-09): the race session opened for gridding.</summary>

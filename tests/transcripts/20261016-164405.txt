@@ -53,5 +53,6 @@ S2   1010.33  spotter   Clear
 S2   1019.73  engineer  Caught P5 by 0.1 seconds / Gap to P5 is 8.3 seconds
 S2   1032.33  engineer  1x, 4 total. 13 to the DQ, under budget
 S2   1052.03  engineer  Checkered flag
-S2   1059.83  engineer  Yellow
+S2   1059.83  engineer  Yellow. P1 caused it
+S2   1063.83  engineer  Yellow cleared
 frame errors: 0

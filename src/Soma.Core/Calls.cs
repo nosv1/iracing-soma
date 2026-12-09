@@ -69,7 +69,7 @@ internal sealed class CallScheduler
         SlowestAheadFact => FactKind.SlowestAhead,
         MilestoneFact => FactKind.RaceMilestone,
         GapFact => FactKind.GapAhead,
-        FlagsChangedFact => FactKind.Flags,
+        FlagsChangedFact or YellowClearedFact => FactKind.Flags,
         SessionChangedFact => FactKind.SessionChanged,
         PaceCarFact => FactKind.PaceCar,
         GridUpFact or TimeLeftFact => FactKind.SessionTiming,

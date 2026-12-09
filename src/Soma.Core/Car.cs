@@ -32,6 +32,9 @@ internal sealed class Car
     public double SessionTime { get; set; }
     public TrackSurface TrackSurface { get; set; }
     public double LapDist { get; set; }
+    /// <summary>Signed speed in laps a second since the last frame (negative: going backwards);
+    /// null on its first frame in the world.</summary>
+    public double? LapsPerS { get; private set; }
     /// <summary>CarIdxLapCompleted: -1 until the first crossing, resets per session.</summary>
     public int EventLapsCompleted { get; set; }
     public int PrevSessionLapNum { get; set; }
@@ -89,13 +92,30 @@ internal sealed class Car
         UpdateCar(newCar);
     }
 
+    /// <summary>Lap distance moved over time, the line wrap taken out (a step of over half a lap
+    /// is the wrap, either way).</summary>
+    private double? SpeedSince(Car newCar)
+    {
+        double dt = newCar.SessionTime - SessionTime;
+        if (dt <= 0 || LapDist < 0 || newCar.LapDist < 0)
+        {
+            return null;
+        }
+        double moved = newCar.LapDist - LapDist;
+        moved += moved < -0.5 ? 1 : moved > 0.5 ? -1 : 0;
+        return moved / dt;
+    }
+
     public void UpdateCar(Car newCar)
     {
         ArgumentNullException.ThrowIfNull(newCar);
+        TrackSurface = newCar.TrackSurface; // 12-09: was never updated after the first frame
         if (newCar.TrackSurface == TrackSurface.NotInWorld)
         {
+            LapsPerS = null;
             return;
         }
+        LapsPerS = SpeedSince(newCar);
         SessionTime = newCar.SessionTime;
         SessionNum = newCar.SessionNum;
         Position = newCar.Position;

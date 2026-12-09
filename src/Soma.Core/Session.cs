@@ -26,6 +26,8 @@ internal sealed class Session
     /// <summary>The player's own incident count this session; -1 unknown (trimmed fixtures).</summary>
     public int PlayerIncidents { get; set; } = -1;
     public IncidentLimits IncidentLimits { get; set; } = IncidentLimits.None;
+    /// <summary>Metres; 0 when the YAML lacks it (hand-made fixtures).</summary>
+    public double TrackLengthM { get; set; }
     public Dictionary<int, Car> Cars { get; init; } = [];
     public Dictionary<int, Driver> Drivers { get; init; } = [];
     /// <summary>{position: car idx}</summary>
@@ -121,6 +123,7 @@ internal sealed class Session
             PlayerInCar = frame.IsOnTrack,
             PlayerIncidents = frame.PlayerIncidents,
             IncidentLimits = frame.Info.Weekend.Incidents ?? IncidentLimits.None,
+            TrackLengthM = frame.Info.Weekend.TrackLengthM,
         };
     }
 
@@ -172,6 +175,7 @@ internal sealed class Session
         PlayerInCar = newSession.PlayerInCar;
         PlayerIncidents = newSession.PlayerIncidents;
         IncidentLimits = newSession.IncidentLimits;
+        TrackLengthM = newSession.TrackLengthM;
         Positions = PositionsOf(newSession.Cars);
         PaceCarOnPitRoad = newSession.PaceCarOnPitRoad;
         foreach ((int idx, Driver driver) in newSession.Drivers)
