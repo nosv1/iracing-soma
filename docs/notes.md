@@ -597,7 +597,41 @@ the order on track), no debris / meatball calls, no spotter to turn 1 (iRacing's
 a multi-event recording mixing two tracks, an older build wiping his settings. Last commit
 f9753c4 + docs d68c523. `main` is still the Python version: merging the branch is his call.
 
+### 2026-12-09: QoL, race-day calls, three races (Claude builds, he designs)
+
+Morning session, ~5% of his weekly budget by 08:20 (70% → 75%), then "use as many as we need".
+Built and pinned by tests and golden transcripts (212 tests; 14 recordings, 11 transcripts):
+
+- Milestones say only the most current (the late "10 laps to go"); set on the page (laps, percent).
+- Flags as one phrase ("Yellow"); yellow names the car that caused it and says when it clears.
+- Session timing: gridding started / countdown 1 min .. 1 / ended; minutes left in practice, quali.
+- Lap calls by priority, one per spot; caught / slowest ahead / gap ahead are one "Car ahead" slot.
+- Incidents: settled count, then a feel far from a line ("1 every 45 minutes from here"), specifics
+  within 4 ("3 to the penalty"). Other cars' counts are hidden live (-1), shown after the flag.
+- After a pass: gap to the car or group ahead once 0.5 s clear (both numbers settings).
+- Tyres vs track (wetness 3+ on slicks, 2- on wets), pit repairs countdown, lapping-car countdown,
+  qualifying result (position, off P1, off the iRating line; drops after).
+- Gaps from `CarIdxEstTime` (matches the relative), measured when said; lap-1 field and passes.
+- Page: tap a call for its fields, What Soma said tab, Look for new tracks, build chip.
+- Hub: `UI.md` (WCAG 2.2 AA + Nielsen + voice), read only for UI work.
+
+**Lesson (mine):** his 09:20 race ran on the 12-08 22:47 release build; I knew it was stale and said
+so mid-race. Publish (`dotnet publish src/Soma.App -c Release -o publish/working`, Soma closed)
+after every batch; the build chip now shows it. Also: a headless screenshot of the live page sent
+the close beacon and ended his dev Soma (debt in backlog). Editing the repo while `dotnet watch`
+runs restarts Soma: use a worktree during his races.
+
+His race reports, checked on the recordings with today's build: most were the stale build; real
+and fixed: stale gap at spot 1 (10.1 vs 9.7), lap-1 passes, lap-1 "Blue flag", no tyre call at
+wetness 3, a false whole lap in side-by-side gaps.
+
 ## Next
+
+**12-09:** waiting on his answers: (1) incident type named ("1x off track")? (2) management phase:
+after 3 laps with no caught call, fastest-behind replaces slowest-ahead; back on a catch? (3) fastest
+behind only when someone gained? (4) a within-1-second warning for a car closing behind? (5) spot
+announcements on the first lap of practice / qualifying, or every out lap? Also: hold / repeat
+(wheel or Stream Deck), CLAUDE.md's Check line still lists the Python checks (CI is dotnet only).
 
 **12-08 (C#):** open design calls are at the top of the [backlog](backlog.md) (passed milestones,
 laps-left estimate, join-fact timing, facts per session type). Next facts he named: session timing
