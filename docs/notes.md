@@ -628,6 +628,10 @@ catching vs managing (car-ahead calls quiet after 3 laps without a catch) and th
 estimate for the place ahead, in total); wiki page [How the code works](wiki/how-the-code-works.md);
 `DoStuff` / `StuffPacket` renamed `OnFrame` / `FrameResult`. 226 tests, release build 12-09 10:50.
 Budget: 70% → 80% over ~5 h, 81% at sign-off (10:52).
+After sign-off (10:55–11:05): fastest-behind range a setting; his rule "every hard-coded number a
+setting" (the rest listed in the backlog); Kokoro speed for spotter and engineer (Voices & sound);
+"When it's said" examples now come from each call's own wording, and tests fail if a call has no row
+or a panel field isn't a setting (his "make sure the UI never falls behind"). Release build 11:03.
 
 His race reports, checked on the recordings with today's build: most were the stale build; real
 and fixed: stale gap at spot 1 (10.1 vs 9.7), lap-1 passes, lap-1 "Blue flag", no tyre call at
