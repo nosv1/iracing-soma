@@ -39,7 +39,7 @@ public class SessionTests
         Session? session = null;
         foreach (Frame frame in Recordings.Loader("rolling_start").Frames())
         {
-            session = Handler.DoStuff(session, frame, null).Session;
+            session = Handler.OnFrame(session, frame, null).Session;
             Assert.DoesNotContain(session.Events, e => e is SessionChanged);
         }
     }

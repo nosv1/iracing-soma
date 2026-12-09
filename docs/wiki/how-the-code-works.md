@@ -16,7 +16,7 @@ each call does and *why*; this one is the map of the code. File and type names a
                    │                    │
                    │ spotter first      │ then the engineer
                    ▼                    ▼
-        Spotter.Update ──►     Handler.DoStuff(session, frame, player)     (Soma.Core, pure)
+        Spotter.Update ──►     Handler.OnFrame(session, frame, player)     (Soma.Core, pure)
         "Car left"             │  Session.FromFrame + Session.HandleFrame   → session events
                                │  Player.HandleFrame (milestones and the watches)
                                │  → a list of EventFacts: what could be said this frame
@@ -58,7 +58,7 @@ anything else (lowest latency). `StartWindow` and `Proximity` patch the ~12 s af
 where iRacing says "clear" with cars alongside. Spotter calls go straight to audio and cut off the
 engineer.
 
-**3. The session updates.** `Handler.DoStuff` builds a throwaway `Session` from the frame
+**3. The session updates.** `Handler.OnFrame` builds a throwaway `Session` from the frame
 (`Session.FromFrame`) and merges it into the one that lives for the whole run (`Session.HandleFrame`).
 Merging is where *changes* are noticed and recorded as **session events** (`Events.cs`): the session
 changed, flags changed, the pace car moved, gridding opened or closed, a minute mark passed. In a race
@@ -157,7 +157,7 @@ the unit tests and fixtures).
 ## Where to start reading
 
 1. `Frame.cs`: what one tick holds.
-2. `Handler.cs`: `DoStuff`, the frame-to-facts path, about 200 lines.
+2. `Handler.cs`: `OnFrame`, the frame-to-facts path, about 200 lines.
 3. `Session.cs` → `HandleFrame` and the `Detect…` methods: how changes become events.
 4. One watch end to end, e.g. `Tyres.cs` (40 lines) with `TyreTests.cs` and its fixture.
 5. `Calls.cs`: `CallScheduler`, the timing and priority rules.

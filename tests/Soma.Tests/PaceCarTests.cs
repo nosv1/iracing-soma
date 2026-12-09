@@ -12,7 +12,7 @@ public class PaceCarTests
         Session? session = null;
         foreach (Frame frame in Recordings.Loader(fixture).Frames())
         {
-            StuffPacket packet = Handler.DoStuff(session, frame, null);
+            FrameResult packet = Handler.OnFrame(session, frame, null);
             session = packet.Session;
             said.AddRange(packet.EventFacts.OfType<PaceCarFact>().Select(f => (frame.SessionTime, (EventFact)f)));
         }

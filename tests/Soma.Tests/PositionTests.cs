@@ -16,7 +16,7 @@ public class PositionTests
         Session? atCrossing = null;
         foreach (Frame frame in Recordings.Loader("position_lag").Frames())
         {
-            session = Handler.DoStuff(session, frame, null).Session;
+            session = Handler.OnFrame(session, frame, null).Session;
             if (session.PlayerCar is { NewLapDetected: true })
             {
                 atCrossing = session;

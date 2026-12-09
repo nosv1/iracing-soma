@@ -12,7 +12,7 @@ public class YellowTests
         var said = new List<string>();
         foreach (Frame frame in Recordings.Loader("yellow_cause").Frames())
         {
-            StuffPacket packet = Handler.DoStuff(session, frame, null);
+            FrameResult packet = Handler.OnFrame(session, frame, null);
             session = packet.Session;
             said.AddRange(packet.EventFacts.Where(f => f is FlagsChangedFact or YellowClearedFact).Select(f => f.ToSpeech()));
         }

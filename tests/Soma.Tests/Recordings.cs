@@ -14,13 +14,13 @@ internal static class Recordings
 
     public static List<Frame> Frames(string name) => [.. Loader(name).Frames()];
 
-    /// <summary>Every frame through Handler.DoStuff; the session at the end.</summary>
+    /// <summary>Every frame through Handler.OnFrame; the session at the end.</summary>
     public static Session Replay(string name, Player? player = null)
     {
         Session? session = null;
         foreach (Frame frame in Loader(name).Frames())
         {
-            session = Handler.DoStuff(session, frame, player).Session;
+            session = Handler.OnFrame(session, frame, player).Session;
         }
         return session ?? throw new InvalidOperationException($"{name} has no frames");
     }

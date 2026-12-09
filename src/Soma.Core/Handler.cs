@@ -1,17 +1,17 @@
 namespace Soma;
 
-internal sealed record StuffPacket(Session Session, Player? Player, IReadOnlyList<EventFact> EventFacts);
+internal sealed record FrameResult(Session Session, Player? Player, IReadOnlyList<EventFact> EventFacts);
 
 /// <summary>Frame in, facts out. The same path runs live and on recordings.</summary>
 internal static class Handler
 {
-    public static StuffPacket DoStuff(Session? oldSession, Frame frame, Player? player)
+    public static FrameResult OnFrame(Session? oldSession, Frame frame, Player? player)
     {
         ArgumentNullException.ThrowIfNull(frame);
         if (oldSession is not null && frame.SessionTick == oldSession.SessionTick)
         {
             // Live, the loop can see the same tick twice: nothing new happened.
-            return new StuffPacket(oldSession, player, []);
+            return new FrameResult(oldSession, player, []);
         }
         Session session = HandleFrame(oldSession, player, frame);
         var facts = new List<EventFact>();
@@ -50,7 +50,7 @@ internal static class Handler
                 facts.Add(pass);
             }
         }
-        return new StuffPacket(session, player, facts);
+        return new FrameResult(session, player, facts);
     }
 
     public static Session HandleFrame(Session? oldSession, Player? player, Frame frame)

@@ -34,7 +34,7 @@ public class RaceStartTests
         var player = new Player(new PlayerConstants([]));
         foreach (Frame frame in Recordings.Loader("rolling_start").Frames())
         {
-            StuffPacket packet = Handler.DoStuff(session, frame, player);
+            FrameResult packet = Handler.OnFrame(session, frame, player);
             session = packet.Session;
             Car? me = session.PlayerCar;
             bool onLapOneOrLess = me is null || !me.Laps.TryGetValue(session.SessionNum, out var laps) || laps.Count < 2;

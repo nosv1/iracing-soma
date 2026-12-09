@@ -12,7 +12,7 @@ public class TyreTests
         var said = new List<string>();
         foreach (Frame frame in Recordings.Loader("wet_on_slicks").Frames())
         {
-            StuffPacket packet = Handler.DoStuff(session, frame, player);
+            FrameResult packet = Handler.OnFrame(session, frame, player);
             session = packet.Session;
             said.AddRange(packet.EventFacts.OfType<TyreFact>().Select(f => f.ToSpeech()));
         }

@@ -101,7 +101,7 @@ public class SessionFlagTests
         int frames = 0;
         foreach (Frame frame in Recordings.Loader("rolling_start").Frames())
         {
-            session = Handler.DoStuff(session, frame, null).Session;
+            session = Handler.OnFrame(session, frame, null).Session;
             if (session.SessionTime > 74.8)
             {
                 break;
@@ -120,7 +120,7 @@ public class SessionFlagTests
         int greens = 0;
         foreach (Frame frame in Recordings.Loader("rolling_start").Frames())
         {
-            StuffPacket packet = Handler.DoStuff(session, frame, null);
+            FrameResult packet = Handler.OnFrame(session, frame, null);
             session = packet.Session;
             greens += packet.EventFacts.Count(f => f is FlagsChangedFact { NewFlag: SessionFlags.Green });
         }
@@ -133,11 +133,11 @@ public class SessionFlagTests
         // rolling_start: green off at 112.48 s
         Session? session = null;
         SessionFlags before = SessionFlags.None;
-        StuffPacket? packet = null;
+        FrameResult? packet = null;
         foreach (Frame frame in Recordings.Loader("rolling_start").Frames())
         {
             before = session?.Flags ?? SessionFlags.None;
-            packet = Handler.DoStuff(session, frame, null);
+            packet = Handler.OnFrame(session, frame, null);
             session = packet.Session;
             if (session.SessionTime >= 112.48)
             {

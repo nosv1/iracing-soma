@@ -62,7 +62,7 @@ public class PlayerTests
         Player player = PlayerWith();
         foreach (Frame frame in Recordings.Loader("laps_p3").Frames())
         {
-            session = Handler.DoStuff(session, frame, player).Session;
+            session = Handler.OnFrame(session, frame, player).Session;
             Assert.Empty(player.Events);
         }
     }
@@ -124,8 +124,8 @@ public class PlayerTests
         Session? session = null;
         foreach (Frame frame in Recordings.Loader("rolling_start").Frames())
         {
-            StuffPacket first = Handler.DoStuff(session, frame, null);
-            StuffPacket again = Handler.DoStuff(first.Session, frame, null);
+            FrameResult first = Handler.OnFrame(session, frame, null);
+            FrameResult again = Handler.OnFrame(first.Session, frame, null);
             Assert.Empty(again.EventFacts);
             session = first.Session;
         }

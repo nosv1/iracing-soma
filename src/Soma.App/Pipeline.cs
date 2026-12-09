@@ -107,7 +107,7 @@ internal sealed class Pipeline(
         // A bad frame costs the engineer one frame, never the spotter or the run.
         try
         {
-            StuffPacket packet = Handler.DoStuff(_session, frame, player);
+            FrameResult packet = Handler.OnFrame(_session, frame, player);
             _session = packet.Session;
             List<EventFact> facts = [.. packet.EventFacts, .. HistoryFacts(frame.Info)];
             SomaSettings rules = current ?? Defaults;
