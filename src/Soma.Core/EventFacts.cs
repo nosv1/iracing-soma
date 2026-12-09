@@ -51,6 +51,12 @@ internal sealed record YellowClearedFact : EventFact
     public override string ToSpeech() => "Yellow cleared";
 }
 
+/// <summary>Session timing (Chris, 12-09): gridding is over, a heads up in or out of the car.</summary>
+internal sealed record GriddingClosedFact : EventFact
+{
+    public override string ToSpeech() => "Gridding has ended";
+}
+
 /// <summary>Session timing (Chris, 12-09): the race session opened for gridding.</summary>
 internal sealed record GridUpFact : EventFact
 {

@@ -7,6 +7,7 @@ S1    364.42  engineer  1x, 1 total
 S1    420.02  engineer  1 minute left in qualifying
 S2      0.15  engineer  session changed
 S2      0.15  engineer  Gridding has started
+S2    105.18  engineer  Gridding has ended
 S2    229.98  engineer  Pace car in the pits
 S2    234.48  engineer  Green
 S2    236.48  spotter   Car alongside

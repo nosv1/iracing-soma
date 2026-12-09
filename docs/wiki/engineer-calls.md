@@ -51,7 +51,7 @@ compass) stepped by lap distance, the clean lap that closes best kept. Spa close
 
 From `SessionState` (in a race, GetInCar = gridding, ~2 min) and `SessionTimeRemain`, which counts
 gridding down only in timed races (lap races hold 604800). Out of the car: "Gridding has started",
-then 1 minute, 30, 15, 10, 5 seconds, 3, 2, 1. Practice and qualifying: 10, 5, 1 minutes left.
+then 1 minute, 30, 15, 10, 5 seconds, 3, 2, 1; "Gridding has ended" in or out of the car. Practice and qualifying: 10, 5, 1 minutes left.
 
 ## Incidents (12-09)
 

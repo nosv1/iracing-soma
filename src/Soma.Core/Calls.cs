@@ -78,7 +78,7 @@ internal sealed class CallScheduler
         FlagsChangedFact or YellowClearedFact => FactKind.Flags,
         SessionChangedFact => FactKind.SessionChanged,
         PaceCarFact => FactKind.PaceCar,
-        GridUpFact or TimeLeftFact => FactKind.SessionTiming,
+        GridUpFact or GriddingClosedFact or TimeLeftFact => FactKind.SessionTiming,
         IncidentFact => FactKind.Incidents,
         FamiliarDriversFact => FactKind.FamiliarDrivers,
         StrengthOfFieldFact => FactKind.StrengthOfField,

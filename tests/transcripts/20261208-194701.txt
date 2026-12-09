@@ -14,6 +14,7 @@ S1    373.15  engineer  1x, 7 total
 S1    447.05  engineer  2x, 9 total
 S2      0.10  engineer  session changed
 S2      0.10  engineer  Gridding has started
+S2    120.13  engineer  Gridding has ended
 S2    129.53  engineer  Green
 S2    132.23  spotter   Car alongside
 S2    135.63  spotter   Clear

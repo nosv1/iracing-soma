@@ -220,6 +220,11 @@ internal sealed class Session
         {
             Events.Add(new GriddingOpened());
         }
+        if (newSession.IsRace && State == SessionState.GetInCar && newSession.State != SessionState.GetInCar
+            && !Events.OfType<SessionChanged>().Any())
+        {
+            Events.Add(new GriddingClosed()); // a heads up in or out of the car (Chris, 12-09)
+        }
         if (Events.OfType<SessionChanged>().Any() || SessionTimeRemain < 0 || newSession.SessionTimeRemain < 0)
         {
             return;

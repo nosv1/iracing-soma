@@ -86,6 +86,9 @@ internal static class Handler
                 case GriddingOpened:
                     facts.Add(new GridUpFact());
                     break;
+                case GriddingClosed:
+                    facts.Add(new GriddingClosedFact());
+                    break;
                 case TimeLeftPassed left:
                     facts.Add(new TimeLeftFact(left.Seconds, left.Type, left.Gridding));
                     break;

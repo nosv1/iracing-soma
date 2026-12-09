@@ -12,6 +12,7 @@ S1    255.70  engineer  2x, 3 total
 S1    263.30  engineer  Meatball
 S2      0.15  engineer  session changed
 S2      0.15  engineer  Gridding has started
+S2    101.07  engineer  Gridding has ended
 S2    109.77  engineer  Green
 S2    116.77  engineer  Blue flag
 S2    118.57  spotter   Car alongside

@@ -45,6 +45,13 @@ public class SessionTimingTests
         Assert.Equal([said], Said(
             At(SessionType.Race, SessionState.GetInCar, before), At(SessionType.Race, SessionState.GetInCar, after)));
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GriddingEndedIsSaidInOrOutOfTheCar(bool inCar) =>
+        Assert.Equal(["Gridding has ended"], Said(
+            At(SessionType.Race, SessionState.GetInCar, 0.5, inCar: inCar), At(SessionType.Race, SessionState.Warmup, -1, inCar: inCar)));
+
     [Fact]
     public void GriddingClosingNotSaidInTheCar() =>
         Assert.Empty(Said(

@@ -17,6 +17,9 @@ internal sealed record PaceCarMoved(bool Rolling) : SessionEvent;
 /// <summary>A race session started gridding with the player out of the car.</summary>
 internal sealed record GriddingOpened : SessionEvent;
 
+/// <summary>A race session left gridding (GetInCar to warmup, parade or racing).</summary>
+internal sealed record GriddingClosed : SessionEvent;
+
 /// <summary>The session clock passed a minute mark: gridding closing, or practice / qualifying
 /// running out.</summary>
 internal sealed record TimeLeftPassed(int Seconds, SessionType Type, bool Gridding) : SessionEvent;

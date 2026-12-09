@@ -30,6 +30,7 @@ S1    180.08  engineer  5 minutes left in qualifying
 S1    339.48  engineer  1x, 2 total
 S2      0.15  engineer  session changed
 S2      0.15  engineer  Gridding has started
+S2    120.17  engineer  Gridding has ended
 S2    129.07  engineer  Green
 S2    136.87  engineer  Blue flag
 S2    139.47  spotter   Car alongside
