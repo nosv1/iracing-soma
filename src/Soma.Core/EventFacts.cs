@@ -37,18 +37,38 @@ internal sealed record SlowestAheadFact(int Position, double QuickerSAsPositive)
         : $"Slowest ahead is P{Position}, {OneDecimal(QuickerSAsPositive)} quicker";
 }
 
-/// <summary>A race milestone reached at the player's crossing (Program.Constants: halfway, 25%
-/// left, 10/5/3/1 laps to go). Wording is a placeholder until his phrases (12-08).</summary>
-internal sealed record MilestoneFact(RaceDistanceMilestone Milestone) : EventFact
+/// <summary>A race milestone reached at the player's crossing (Program.Constants: half and a
+/// quarter left, 10/5/3/1 laps to go). Never said as a percentage (Chris, 12-08): a percentage
+/// milestone is the time left in a timed race, the laps left in a lap race, as they stand at the
+/// crossing. Placeholder wording until his phrases.</summary>
+internal sealed record MilestoneFact(
+    RaceDistanceMilestone Milestone, DurationType Duration, double? TimeLeftS, int? LapsLeft) : EventFact
 {
+    /// <summary>Null when a percentage milestone has no time or laps to say it with.</summary>
+    public static MilestoneFact? From(RaceDistanceMilestone milestone, DurationType duration, double? timeLeftS, int? lapsLeft)
+    {
+        ArgumentNullException.ThrowIfNull(milestone);
+        bool sayable = milestone is LapsRemainingMilestone
+            || (duration == DurationType.Timed && timeLeftS is >= 0)
+            || (duration == DurationType.Laps && lapsLeft is >= 1);
+        return sayable ? new MilestoneFact(milestone, duration, timeLeftS, lapsLeft) : null;
+    }
+
     public override string ToSpeech() => Milestone switch
     {
-        LapsRemainingMilestone { LapsRemaining: 1 } => "Last lap",
-        LapsRemainingMilestone laps => $"{laps.LapsRemaining} laps to go",
-        PercentRemainingMilestone { PercentRemaining: 0.5 } => "Halfway",
-        PercentRemainingMilestone pct => $"{Math.Round(pct.PercentRemaining * 100)} percent to go",
-        _ => throw new InvalidOperationException($"unknown milestone {Milestone}"),
+        LapsRemainingMilestone laps => Laps(laps.LapsRemaining),
+        PercentRemainingMilestone when Duration == DurationType.Laps && LapsLeft is { } laps => Laps(laps),
+        PercentRemainingMilestone when Duration == DurationType.Timed && TimeLeftS is { } s => Minutes(s),
+        _ => throw new InvalidOperationException($"milestone {Milestone} has nothing to say it with"),
     };
+
+    private static string Laps(int laps) => laps == 1 ? "Last lap" : $"{laps} laps to go";
+
+    private static string Minutes(double seconds)
+    {
+        long minutes = Math.Max(1, (long)Math.Round(seconds / 60));
+        return minutes == 1 ? "1 minute left" : $"{minutes} minutes left";
+    }
 }
 
 internal sealed record CaughtFact(int Position, double GainSAsPositive, GapFact Gap) : EventFact

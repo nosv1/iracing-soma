@@ -55,7 +55,7 @@ S2    441.17  spotter   Still there
 S2    443.57  spotter   Clear
 S2    522.17  engineer  Caught P10 by 4.6 seconds / Gap to P10 is 0.8 seconds
 S2    566.17  engineer  YellowWaving flag
-S2    616.97  engineer  Halfway
+S2    616.97  engineer  7 minutes left
 S2    616.97  engineer  Caught P2 by 2.8 seconds / Gap to P2 is 5.4 seconds
 S2    616.97  engineer  Gap to P7 is 1.0 seconds
 S2    634.07  spotter   Car left
@@ -67,7 +67,7 @@ S2    646.37  spotter   Clear
 S2    711.47  engineer  Caught P1 by 1.5 seconds / Gap to P1 is 4.3 seconds
 S2    711.47  engineer  Gap to P7 is 0.9 seconds
 S2    798.07  engineer  Debris flag
-S2    805.77  engineer  25 percent to go
+S2    805.77  engineer  4 minutes left
 S2    805.77  engineer  Caught P6 by 1.8 seconds / Gap to P6 is 1.9 seconds
 S2    805.77  engineer  Gap to P7 is 0.7 seconds
 S2    900.17  engineer  10 laps to go

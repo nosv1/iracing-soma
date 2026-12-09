@@ -45,7 +45,7 @@ S2    667.88  engineer  Caught P17 by 1.7 seconds / Gap to P17 is 1.8 seconds
 S2    806.88  engineer  Caught P3 by 1.5 seconds / Gap to P3 is 12.7 seconds
 S2    806.88  engineer  Gap to P16 is 2.6 seconds
 S2    930.18  engineer  Debris flag
-S2    945.48  engineer  Halfway
+S2    945.48  engineer  8 minutes left
 S2    945.48  engineer  Caught P14 by 3.5 seconds / Gap to P14 is 0.9 seconds
 S2    945.48  engineer  Gap to P15 is 0.4 seconds
 S2    989.18  spotter   Car left
@@ -65,7 +65,7 @@ S2   1129.82  spotter   Clear
 S2   1140.62  spotter   Car right
 S2   1144.72  spotter   Clear
 S2   1149.92  engineer  Debris flag
-S2   1223.52  engineer  Halfway
+S2   1223.52  engineer  4 minutes left
 S2   1223.52  engineer  Caught P3 by 1.2 seconds / Gap to P3 is 11.0 seconds
 S2   1223.52  engineer  Gap to P11 is 0.5 seconds
 S2   1264.02  engineer  Debris flag
@@ -85,7 +85,7 @@ S2   1323.32  spotter   Clear
 S2   1352.32  engineer  White flag
 S2   1352.52  spotter   Car left
 S2   1354.92  spotter   Clear
-S2   1363.62  engineer  25 percent to go
+S2   1363.62  engineer  1 minute left
 S2   1363.62  engineer  Caught P5 by 0.5 seconds / Gap to P5 is 10.6 seconds
 S2   1363.62  engineer  Gap to P10 is 1.8 seconds
 S2   1404.32  engineer  Debris flag
@@ -126,7 +126,7 @@ S2    562.43  spotter   Clear
 S2    589.03  engineer  Slowest ahead is P6, 0.5 quicker
 S2    678.23  engineer  Caught P6 by 1.0 seconds / Gap to P6 is 2.3 seconds
 S2    678.23  engineer  Gap to P7 is 1.6 seconds
-S2    768.13  engineer  Halfway
+S2    768.13  engineer  9 minutes left
 S2    768.13  engineer  Caught P7 by 0.2 seconds / Gap to P7 is 2.0 seconds
 S2    832.73  engineer  YellowWaving flag
 S2    834.73  engineer  YellowWaving flag
@@ -138,7 +138,7 @@ S2    946.83  spotter   Car right
 S2    947.63  spotter   Clear
 S2    958.33  engineer  Slowest ahead is P4, 10.6 quicker
 S2   1035.33  engineer  Debris flag
-S2   1049.83  engineer  25 percent to go
+S2   1049.83  engineer  5 minutes left
 S2   1049.83  engineer  Slowest ahead is P4, 1.6 quicker
 S2   1125.83  engineer  Debris flag
 S2   1140.43  engineer  Slowest ahead is P4, 0.5 quicker
