@@ -28,6 +28,8 @@ internal sealed record SomaSettings
     public double PassGroupS { get; init; } = PassWatch.DefaultGroupGapS;
     /// <summary>Laps without catching anyone (or anyone catching him) before those calls fall silent.</summary>
     public int QuietAfterLaps { get; init; } = PaceWatch.DefaultQuietAfterLaps;
+    /// <summary>Fastest car behind: only cars within this many seconds count.</summary>
+    public double BehindRangeS { get; init; } = PaceWatch.DefaultBehindRangeS;
 
     /// <summary>Rule 3: milestones of each kind.</summary>
     public const int MaxMilestones = 16;
@@ -116,6 +118,7 @@ internal sealed record SomaSettings
         MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),
         PassClearS = Math.Clamp(double.IsFinite(PassClearS) ? PassClearS : PassWatch.DefaultClearOfPassedS, 0.1, 5),
         QuietAfterLaps = Math.Clamp(QuietAfterLaps, 1, 99),
+        BehindRangeS = Math.Clamp(double.IsFinite(BehindRangeS) ? BehindRangeS : PaceWatch.DefaultBehindRangeS, 1, 60),
         PassGroupS = Math.Clamp(double.IsFinite(PassGroupS) ? PassGroupS : PassWatch.DefaultGroupGapS, 0, 5),
         MilestonePercents = CheckedMarks(MilestonePercents, 1, 99),
         TrackSpots = TrackSpots.Count > MaxTracks

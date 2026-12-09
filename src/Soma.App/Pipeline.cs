@@ -91,6 +91,7 @@ internal sealed class Pipeline(
             player.Passes.ClearOfPassedS = current.PassClearS;
             player.Passes.GroupGapS = current.PassGroupS;
             player.Pace.QuietAfterLaps = current.QuietAfterLaps;
+            player.Pace.BehindRangeS = current.BehindRangeS;
         }
         if (current is not null)
         {

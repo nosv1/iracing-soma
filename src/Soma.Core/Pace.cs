@@ -8,8 +8,11 @@ internal sealed class PaceWatch
 {
     public const int DefaultQuietAfterLaps = 3;
 
-    /// <summary>Cars further back than this don't count as catching him (Claude's number).</summary>
-    public const double BehindRangeS = 10;
+    /// <summary>Default: cars further back than this don't count as catching him.</summary>
+    public const double DefaultBehindRangeS = 10;
+
+    /// <summary>Cars further back than this (seconds) don't count as catching him; set on the page.</summary>
+    public double BehindRangeS { get; set; } = DefaultBehindRangeS;
 
     /// <summary>Under this a car behind hasn't gained (spoken as 0.0).</summary>
     public const double GainedS = 0.05;
