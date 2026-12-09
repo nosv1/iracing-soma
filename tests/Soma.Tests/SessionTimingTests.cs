@@ -22,7 +22,7 @@ public class SessionTimingTests
 
     [Fact]
     public void GriddingOpensOutOfTheCar() =>
-        Assert.Equal(["Time to grid up"], Said(
+        Assert.Equal(["Gridding has started"], Said(
             At(SessionType.Race, SessionState.CoolDown, -1), At(SessionType.Race, SessionState.GetInCar, 119)));
 
     [Fact]
@@ -34,6 +34,16 @@ public class SessionTimingTests
     public void GriddingClosingInATimedRace() =>
         Assert.Equal(["1 minute until gridding closes"], Said(
             At(SessionType.Race, SessionState.GetInCar, 60.4), At(SessionType.Race, SessionState.GetInCar, 59.9)));
+
+    [Theory]
+    [InlineData(30.2, 29.9, "30 seconds")]
+    [InlineData(5.05, 4.95, "5 seconds")]
+    [InlineData(3.1, 2.95, "3")]
+    [InlineData(1.05, 0.98, "1")]
+    [InlineData(16.0, 9.0, "10 seconds")] // a stall past 15 and 10: only the current one
+    public void GriddingCountsDown(double before, double after, string said) =>
+        Assert.Equal([said], Said(
+            At(SessionType.Race, SessionState.GetInCar, before), At(SessionType.Race, SessionState.GetInCar, after)));
 
     [Fact]
     public void GriddingClosingNotSaidInTheCar() =>

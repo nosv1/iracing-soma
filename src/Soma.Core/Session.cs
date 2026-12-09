@@ -203,11 +203,11 @@ internal sealed class Session
         }
     }
 
-    /// <summary>Minute marks said in practice and qualifying (Chris, 12-09; the marks are Claude's).</summary>
-    public static readonly IReadOnlyList<int> SessionMinuteMarks = [10, 5, 1];
+    /// <summary>Marks said in practice and qualifying, in seconds left (Chris, 12-09; the marks are Claude's).</summary>
+    public static readonly IReadOnlyList<int> SessionMarksS = [600, 300, 60];
 
-    /// <summary>The gridding minute mark: said only while he's out of the car.</summary>
-    public const int GriddingMinuteMark = 1;
+    /// <summary>The gridding countdown, in seconds left (Chris, 12-09): said only while he's out of the car.</summary>
+    public static readonly IReadOnlyList<int> GriddingMarksS = [60, 30, 15, 10, 5, 3, 2, 1];
 
     /// <summary>Session timing (Chris, 12-09, DRE-style). Recordings 12-08: a race's gridding is
     /// SessionState GetInCar, about two minutes; SessionTimeRemain counts it down in a timed race
@@ -226,17 +226,16 @@ internal sealed class Session
         }
         IReadOnlyList<int> marks = (gridding, newSession.IsRace, newSession.State) switch
         {
-            (true, _, _) when !newSession.PlayerInCar && newSession.SessionTimeRemain < newSession.SessionTimeTotal => [GriddingMinuteMark],
-            (false, false, SessionState.Racing) => SessionMinuteMarks,
+            (true, _, _) when !newSession.PlayerInCar && newSession.SessionTimeRemain < newSession.SessionTimeTotal => GriddingMarksS,
+            (false, false, SessionState.Racing) => SessionMarksS,
             _ => [],
         };
-        foreach (int minutes in marks)
+        // Several marks passed in one step (a stall): only the last is current.
+        int? passed = marks.Where(markS => SessionTimeRemain > markS && newSession.SessionTimeRemain <= markS)
+            .Select(markS => (int?)markS).Min();
+        if (passed is { } seconds)
         {
-            double markS = minutes * 60.0;
-            if (SessionTimeRemain > markS && newSession.SessionTimeRemain <= markS)
-            {
-                Events.Add(new TimeLeftPassed(minutes, newSession.SessionType, gridding));
-            }
+            Events.Add(new TimeLeftPassed(seconds, newSession.SessionType, gridding));
         }
     }
 

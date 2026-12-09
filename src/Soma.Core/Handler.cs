@@ -87,7 +87,7 @@ internal static class Handler
                     facts.Add(new GridUpFact());
                     break;
                 case TimeLeftPassed left:
-                    facts.Add(new TimeLeftFact(left.Minutes, left.Type, left.Gridding));
+                    facts.Add(new TimeLeftFact(left.Seconds, left.Type, left.Gridding));
                     break;
                 default:
                     throw new InvalidOperationException($"unhandled session event {sessionEvent}");

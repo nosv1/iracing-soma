@@ -8,7 +8,7 @@ S1    373.05  engineer  1x, 1 total
 S1    376.15  engineer  1x, 2 total
 S1    383.85  engineer  Meatball
 S2      0.12  engineer  session changed
-S2      0.12  engineer  Time to grid up
+S2      0.12  engineer  Gridding has started
 S2    129.63  engineer  Green
 S2    134.83  engineer  Blue flag
 S2    142.03  spotter   Car left

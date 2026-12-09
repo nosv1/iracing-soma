@@ -19,7 +19,7 @@ internal sealed record GriddingOpened : SessionEvent;
 
 /// <summary>The session clock passed a minute mark: gridding closing, or practice / qualifying
 /// running out.</summary>
-internal sealed record TimeLeftPassed(int Minutes, SessionType Type, bool Gridding) : SessionEvent;
+internal sealed record TimeLeftPassed(int Seconds, SessionType Type, bool Gridding) : SessionEvent;
 
 internal sealed record FlagsChanged(SessionFlags OldFlags, SessionFlags CurFlags) : SessionEvent
 {

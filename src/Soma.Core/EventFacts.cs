@@ -54,20 +54,27 @@ internal sealed record YellowClearedFact : EventFact
 /// <summary>Session timing (Chris, 12-09): the race session opened for gridding.</summary>
 internal sealed record GridUpFact : EventFact
 {
-    public override string ToSpeech() => "Time to grid up";
+    public override string ToSpeech() => "Gridding has started";
 }
 
-/// <summary>Session timing (Chris, 12-09): a minute mark in practice or qualifying, or gridding
-/// about to close.</summary>
-internal sealed record TimeLeftFact(int Minutes, SessionType Type, bool Gridding) : EventFact
+/// <summary>Session timing (Chris, 12-09): a mark in practice or qualifying, or the gridding
+/// countdown (1 minute, 30, 15, 10, 5 seconds, then 3, 2, 1).</summary>
+internal sealed record TimeLeftFact(int Seconds, SessionType Type, bool Gridding) : EventFact
 {
     public override string ToSpeech()
     {
-        string time = Minutes == 1 ? "1 minute" : $"{Minutes} minutes";
         if (Gridding)
         {
-            return $"{time} until gridding closes";
+            return Seconds switch
+            {
+                60 => "1 minute until gridding closes",
+                <= 3 => $"{Seconds}",
+                < 60 => $"{Seconds} seconds",
+                _ => $"{Seconds / 60} minutes until gridding closes",
+            };
         }
+        int minutes = Math.Max(1, Seconds / 60);
+        string time = minutes == 1 ? "1 minute" : $"{minutes} minutes";
         string session = Type switch
         {
             SessionType.Practice => "practice",
