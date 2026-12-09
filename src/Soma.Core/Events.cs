@@ -14,6 +14,13 @@ internal sealed record SessionChanged(int OldSessionUid, int NewSessionUid) : Se
 /// <summary>The pace car left pit road (rolling) or entered it.</summary>
 internal sealed record PaceCarMoved(bool Rolling) : SessionEvent;
 
+/// <summary>A race session started gridding with the player out of the car.</summary>
+internal sealed record GriddingOpened : SessionEvent;
+
+/// <summary>The session clock passed a minute mark: gridding closing, or practice / qualifying
+/// running out.</summary>
+internal sealed record TimeLeftPassed(int Minutes, SessionType Type, bool Gridding) : SessionEvent;
+
 internal sealed record FlagsChanged(SessionFlags OldFlags, SessionFlags CurFlags) : SessionEvent
 {
     /// <summary>Flags on now that weren't before, in speaking order.</summary>

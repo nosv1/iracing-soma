@@ -85,6 +85,8 @@ internal sealed class LiveSource : IDisposable
             CarIdxOnPitRoad = BoolArray(data, IrsdkVars.CarIdxOnPitRoad),
             CarLeftRight = data.GetInt(IrsdkVars.CarLeftRight),
             IsOnTrack = data.GetBool(IrsdkVars.IsOnTrack),
+            SessionState = (SessionState)data.GetInt(IrsdkVars.SessionState),
+            PlayerIncidents = data.GetInt(IrsdkVars.PlayerCarMyIncidentCount),
             Info = info,
         };
     }

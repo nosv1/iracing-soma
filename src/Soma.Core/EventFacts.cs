@@ -42,6 +42,33 @@ internal sealed record PaceCarFact(bool Rolling) : EventFact
     public override string ToSpeech() => Rolling ? "Pace car is rolling" : "Pace car in the pits";
 }
 
+/// <summary>Session timing (Chris, 12-09): the race session opened for gridding.</summary>
+internal sealed record GridUpFact : EventFact
+{
+    public override string ToSpeech() => "Time to grid up";
+}
+
+/// <summary>Session timing (Chris, 12-09): a minute mark in practice or qualifying, or gridding
+/// about to close.</summary>
+internal sealed record TimeLeftFact(int Minutes, SessionType Type, bool Gridding) : EventFact
+{
+    public override string ToSpeech()
+    {
+        string time = Minutes == 1 ? "1 minute" : $"{Minutes} minutes";
+        if (Gridding)
+        {
+            return $"{time} until gridding closes";
+        }
+        string session = Type switch
+        {
+            SessionType.Practice => "practice",
+            SessionType.LoneQualify or SessionType.OpenQualify => "qualifying",
+            _ => "the session",
+        };
+        return $"{time} left in {session}";
+    }
+}
+
 /// <summary>On joining (Chris, 12-08): drivers here he has raced before. The three he's raced most
 /// are named; the full list is on the settings page.</summary>
 internal sealed record FamiliarDriversFact(IReadOnlyList<FamiliarDriver> Drivers) : EventFact

@@ -1,8 +1,11 @@
 S0    100.58  engineer  Strength of field 1719. You're 6th of 17 by iRating
 S0    100.58  engineer  P8 or better gains iRating
+S0    120.03  engineer  1 minute left in practice
 S0    181.25  engineer  Checkered flag
 S1      0.07  engineer  session changed
+S1    180.03  engineer  5 minutes left in qualifying
 S2      0.10  engineer  session changed
+S2      0.10  engineer  Time to grid up
 S2    129.53  engineer  Green
 S2    132.23  spotter   Car alongside
 S2    135.63  spotter   Clear

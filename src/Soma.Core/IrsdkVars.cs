@@ -21,6 +21,8 @@ internal static class IrsdkVars
     public const string CarIdxOnPitRoad = "CarIdxOnPitRoad";
     public const string CarLeftRight = "CarLeftRight";
     public const string IsOnTrack = "IsOnTrack";
+    public const string SessionState = "SessionState";
+    public const string PlayerCarMyIncidentCount = "PlayerCarMyIncidentCount";
 
     // Session info (YAML)
     public const string WeekendInfo = "WeekendInfo";

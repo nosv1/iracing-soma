@@ -23,6 +23,10 @@ internal sealed record Frame
     public required int CarLeftRight { get; init; }
     /// <summary>The player is in the car with physics running (false in the garage).</summary>
     public required bool IsOnTrack { get; init; }
+    /// <summary>Invalid in trimmed fixtures that lack it.</summary>
+    public SessionState SessionState { get; init; } = SessionState.Invalid;
+    /// <summary>The player's own incident count this session; -1 in trimmed fixtures that lack it.</summary>
+    public int PlayerIncidents { get; init; } = -1;
     public required SessionInfo Info { get; init; }
 }
 

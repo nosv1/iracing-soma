@@ -20,6 +20,11 @@ internal sealed class Session
     public required int SessionLapsRemain { get; set; }
     public required int PlayerCarIdx { get; set; }
     public SessionFlags Flags { get; set; }
+    public SessionState State { get; set; }
+    /// <summary>The player is in the car (IsOnTrack): false in the garage or the menus.</summary>
+    public bool PlayerInCar { get; set; }
+    /// <summary>The player's own incident count this session; -1 unknown (trimmed fixtures).</summary>
+    public int PlayerIncidents { get; set; } = -1;
     public Dictionary<int, Car> Cars { get; init; } = [];
     public Dictionary<int, Driver> Drivers { get; init; } = [];
     /// <summary>{position: car idx}</summary>
@@ -111,6 +116,9 @@ internal sealed class Session
             Drivers = Driver.FromInfo(frame.Info),
             Positions = PositionsOf(cars),
             PaceCarOnPitRoad = PaceCarOnPitRoadOf(frame),
+            State = frame.SessionState,
+            PlayerInCar = frame.IsOnTrack,
+            PlayerIncidents = frame.PlayerIncidents,
         };
     }
 
@@ -121,6 +129,7 @@ internal sealed class Session
         DetectSessionChange(newSession);
         DetectFlagChanges(newSession);
         DetectPaceCar(newSession);
+        DetectSessionTiming(newSession);
         UpdateSession(newSession);
 
         foreach ((int idx, Car newCar) in newSession.Cars)
@@ -157,6 +166,9 @@ internal sealed class Session
         SessionLapsRemain = newSession.SessionLapsRemain;
         PlayerCarIdx = newSession.PlayerCarIdx;
         Flags = newSession.Flags;
+        State = newSession.State;
+        PlayerInCar = newSession.PlayerInCar;
+        PlayerIncidents = newSession.PlayerIncidents;
         Positions = PositionsOf(newSession.Cars);
         PaceCarOnPitRoad = newSession.PaceCarOnPitRoad;
         foreach ((int idx, Driver driver) in newSession.Drivers)
@@ -181,6 +193,43 @@ internal sealed class Session
             && !Events.OfType<SessionChanged>().Any())
         {
             Events.Add(new PaceCarMoved(Rolling: !now));
+        }
+    }
+
+    /// <summary>Minute marks said in practice and qualifying (Chris, 12-09; the marks are Claude's).</summary>
+    public static readonly IReadOnlyList<int> SessionMinuteMarks = [10, 5, 1];
+
+    /// <summary>The gridding minute mark: said only while he's out of the car.</summary>
+    public const int GriddingMinuteMark = 1;
+
+    /// <summary>Session timing (Chris, 12-09, DRE-style). Recordings 12-08: a race's gridding is
+    /// SessionState GetInCar, about two minutes; SessionTimeRemain counts it down in a timed race
+    /// only (a lap race holds 604800 there). Practice and qualifying count down while Racing.
+    /// -1 is iRacing's "no time" for a frame or two at a session start.</summary>
+    private void DetectSessionTiming(Session newSession)
+    {
+        bool gridding = newSession.IsRace && newSession.State == SessionState.GetInCar;
+        if (gridding && State != SessionState.GetInCar && !newSession.PlayerInCar)
+        {
+            Events.Add(new GriddingOpened());
+        }
+        if (Events.OfType<SessionChanged>().Any() || SessionTimeRemain < 0 || newSession.SessionTimeRemain < 0)
+        {
+            return;
+        }
+        IReadOnlyList<int> marks = (gridding, newSession.IsRace, newSession.State) switch
+        {
+            (true, _, _) when !newSession.PlayerInCar && newSession.SessionTimeRemain < newSession.SessionTimeTotal => [GriddingMinuteMark],
+            (false, false, SessionState.Racing) => SessionMinuteMarks,
+            _ => [],
+        };
+        foreach (int minutes in marks)
+        {
+            double markS = minutes * 60.0;
+            if (SessionTimeRemain > markS && newSession.SessionTimeRemain <= markS)
+            {
+                Events.Add(new TimeLeftPassed(minutes, newSession.SessionType, gridding));
+            }
         }
     }
 

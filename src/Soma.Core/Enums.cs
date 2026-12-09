@@ -42,6 +42,18 @@ internal static class SessionFlagsExtensions
     public static SessionFlags FromRaw(uint raw) => (SessionFlags)raw & KnownMask;
 }
 
+/// <summary>irsdk_SessionState. In a race, GetInCar is gridding (12-09, recordings).</summary>
+internal enum SessionState
+{
+    Invalid = 0,
+    GetInCar = 1,
+    Warmup = 2,
+    ParadeLaps = 3,
+    Racing = 4,
+    Checkered = 5,
+    CoolDown = 6,
+}
+
 internal enum SessionType
 {
     Unknown,

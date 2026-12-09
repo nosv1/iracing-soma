@@ -1,9 +1,12 @@
 S0     96.05  engineer  Strength of field 1921. You're 12th of 12 by iRating
 S0     96.05  engineer  P6 or better gains iRating
+S0    120.05  engineer  1 minute left in practice
 S0    181.35  engineer  Checkered flag
 S1      0.18  engineer  session changed
+S1    180.10  engineer  5 minutes left in qualifying
 S1    263.30  engineer  Meatball
 S2      0.15  engineer  session changed
+S2      0.15  engineer  Time to grid up
 S2    109.77  engineer  Green
 S2    116.77  engineer  Blue flag
 S2    118.57  spotter   Car alongside

@@ -66,6 +66,12 @@ internal static class Handler
                 case PaceCarMoved pace:
                     facts.Add(new PaceCarFact(pace.Rolling));
                     break;
+                case GriddingOpened:
+                    facts.Add(new GridUpFact());
+                    break;
+                case TimeLeftPassed left:
+                    facts.Add(new TimeLeftFact(left.Minutes, left.Type, left.Gridding));
+                    break;
                 default:
                     throw new InvalidOperationException($"unhandled session event {sessionEvent}");
             }

@@ -41,6 +41,8 @@ internal static class FrameJson
             CarIdxOnPitRoad = ReadOptionalBoolArray(root, IrsdkVars.CarIdxOnPitRoad, tick),
             CarLeftRight = ReadInt(root, IrsdkVars.CarLeftRight, tick),
             IsOnTrack = Required(root, IrsdkVars.IsOnTrack, tick).GetBoolean(),
+            SessionState = (SessionState)ReadOptionalInt(root, IrsdkVars.SessionState, (int)SessionState.Invalid),
+            PlayerIncidents = ReadOptionalInt(root, IrsdkVars.PlayerCarMyIncidentCount, -1),
             Info = info,
         };
     }
@@ -53,6 +55,12 @@ internal static class FrameJson
         }
         return value;
     }
+
+    /// <summary>A var older trimmed fixtures may lack: <paramref name="missing"/> when absent.</summary>
+    private static int ReadOptionalInt(JsonElement root, string name, int missing) =>
+        root.ValueKind == JsonValueKind.Object && root.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number
+            ? value.GetInt32()
+            : missing;
 
     private static int ReadInt(JsonElement root, string name, int tick) =>
         Required(root, name, tick).GetInt32();

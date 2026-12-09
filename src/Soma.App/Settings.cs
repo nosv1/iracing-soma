@@ -33,6 +33,7 @@ internal sealed record SomaSettings
         [FactKind.Flags] = [Moment.OnChange],
         [FactKind.SessionChanged] = [Moment.OnChange],
         [FactKind.PaceCar] = [Moment.OnChange],
+        [FactKind.SessionTiming] = [Moment.OnChange],
         [FactKind.FamiliarDrivers] = [Moment.Joining],
         [FactKind.StrengthOfField] = [Moment.Joining],
         [FactKind.IRatingLine] = [Moment.Joining],
@@ -66,7 +67,7 @@ internal sealed record SomaSettings
         RadioEffect = Math.Clamp(double.IsFinite(RadioEffect) ? RadioEffect : 0.5, 0, 1),
         Squelch = Math.Clamp(double.IsFinite(Squelch) ? Squelch : 0.5, 0, 1),
         Volume = Math.Clamp(double.IsFinite(Volume) ? Volume : 1, 0, 2),
-        Facts = Facts.Count > 16 ? DefaultFacts() : WithNewKinds(Facts),
+        Facts = Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []
             : TrackSpots.ToDictionary(pair => pair.Key, pair => pair.Value.Checked()),
