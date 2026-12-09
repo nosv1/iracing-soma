@@ -163,6 +163,34 @@ internal sealed record PassFact(int Position, int GroupFront, double GapS, doubl
     }
 }
 
+/// <summary>Repairs in the stall (Chris, 12-09). Placeholder wording.</summary>
+internal sealed record PitFact(PitMoment Moment, double RequiredS, double OptionalS, bool Optional = false) : EventFact
+{
+    public override string ToSpeech() => Moment switch
+    {
+        PitMoment.Stopped when RequiredS <= 0 => $"Optional repairs {Span(OptionalS)}",
+        PitMoment.Stopped => OptionalS > 0
+            ? $"Repairs {Span(RequiredS)}, optional {Span(OptionalS)}"
+            : $"Repairs {Span(RequiredS)}",
+        PitMoment.RequiredDone => OptionalS > 0
+            ? $"Required repairs done, optional {Span(OptionalS)} left"
+            : "Repairs done",
+        PitMoment.OptionalDone => "Optional repairs done",
+        PitMoment.Countdown when RequiredS <= 3 => $"{RequiredS:0}",
+        PitMoment.Countdown => Span(RequiredS),
+        _ => throw new InvalidOperationException($"pit moment {Moment}"),
+    };
+
+    /// <summary>"6 minutes 33", "2 minutes", "30 seconds".</summary>
+    public static string Span(double seconds)
+    {
+        long s = (long)Math.Ceiling(Math.Max(0, seconds));
+        long minutes = s / 60, rest = s % 60;
+        string m = minutes == 1 ? "1 minute" : $"{minutes} minutes";
+        return minutes == 0 ? $"{rest} seconds" : rest == 0 ? m : $"{m} {rest}";
+    }
+}
+
 /// <summary>Tyres against the track (Chris, 12-09). Placeholder wording.</summary>
 internal sealed record TyreFact(int Wetness, bool OnWets) : EventFact
 {

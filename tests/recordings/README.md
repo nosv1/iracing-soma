@@ -13,6 +13,8 @@ Fixtures in the recorder's format (`frames.txt` + `yaml_history/`), read with `L
 | `split_crossing` | 10-20 race 1, 550–690 s: car 3 flickers not-in-world across its lap 8 crossing; wrap and count arrive 1.6 s apart | `trim_recording.py` |
 | `yellow_cause` | 12-08 19:03 race, 268–284 s: his local yellow on at 276.4 s for a car crawling ~170 m ahead (P20 on track), off at 280.6 s | `trim_recording.py` |
 | `wet_on_slicks` | 12-09 practice, 85–110 s: track moderately wet, declared wet; he gets in on dry tyres at 96 s | `trim_recording.py` |
+| `pit_stop_in` | 12-09 race, 265–272 s: his meatball stop, in the stall at 267.9 s with 393 s required and 132 s optional repair | `trim_recording.py` |
+| `pit_repairs_done` | 12-09 race, 660–668 s: required repairs reach 0 at 664.2 s, still in the stall | `trim_recording.py` |
 
 ## Cutting a fixture from a real recording
 

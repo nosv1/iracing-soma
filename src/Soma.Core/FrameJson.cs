@@ -45,6 +45,9 @@ internal static class FrameJson
             PlayerIncidents = ReadOptionalInt(root, IrsdkVars.PlayerCarMyIncidentCount, -1),
             TrackWetness = ReadOptionalInt(root, IrsdkVars.TrackWetness, 0),
             PlayerTireCompound = ReadOptionalInt(root, IrsdkVars.PlayerTireCompound, -1),
+            InPitStall = root.TryGetProperty(IrsdkVars.PlayerCarInPitStall, out JsonElement stall) && stall.ValueKind == JsonValueKind.True,
+            PitRepairLeftS = ReadOptionalDouble(root, IrsdkVars.PitRepairLeft),
+            PitOptRepairLeftS = ReadOptionalDouble(root, IrsdkVars.PitOptRepairLeft),
             Info = info,
         };
     }
@@ -63,6 +66,12 @@ internal static class FrameJson
         root.ValueKind == JsonValueKind.Object && root.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number
             ? value.GetInt32()
             : missing;
+
+    /// <summary>A number older trimmed fixtures may lack: 0 when absent.</summary>
+    private static double ReadOptionalDouble(JsonElement root, string name) =>
+        root.ValueKind == JsonValueKind.Object && root.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number
+            ? value.GetDouble()
+            : 0;
 
     private static int ReadInt(JsonElement root, string name, int tick) =>
         Required(root, name, tick).GetInt32();

@@ -31,6 +31,10 @@ internal sealed record Frame
     public int TrackWetness { get; init; }
     /// <summary>The tyre compound he's on (an index into the YAML DriverTires); -1 unknown.</summary>
     public int PlayerTireCompound { get; init; } = -1;
+    public bool InPitStall { get; init; }
+    /// <summary>Seconds of required / optional repair left (0 when none, and on track).</summary>
+    public double PitRepairLeftS { get; init; }
+    public double PitOptRepairLeftS { get; init; }
     public required SessionInfo Info { get; init; }
 }
 

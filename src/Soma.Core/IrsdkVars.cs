@@ -25,6 +25,9 @@ internal static class IrsdkVars
     public const string PlayerCarMyIncidentCount = "PlayerCarMyIncidentCount";
     public const string TrackWetness = "TrackWetness";
     public const string PlayerTireCompound = "PlayerTireCompound";
+    public const string PlayerCarInPitStall = "PlayerCarInPitStall";
+    public const string PitRepairLeft = "PitRepairLeft";
+    public const string PitOptRepairLeft = "PitOptRepairLeft";
 
     // Session info (YAML)
     public const string WeekendInfo = "WeekendInfo";
