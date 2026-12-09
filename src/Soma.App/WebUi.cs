@@ -35,6 +35,9 @@ internal sealed class WebUi : IDisposable
     /// <summary>A closed window gets this long for a page to come back (a reload) before Soma stops.</summary>
     public const int CloseGraceMs = 5000;
 
+    /// <summary>Soma is stopping because its window closed (not a stop request or Ctrl+C).</summary>
+    public bool ClosedByWindow { get; private set; }
+
     /// <summary>Milliseconds since a page last asked for the state; null if none has.</summary>
     public long? MsSinceLastPage =>
         Volatile.Read(ref _lastPageMs) is var last and > 0 ? Environment.TickCount64 - last : null;
@@ -196,6 +199,7 @@ internal sealed class WebUi : IDisposable
             if (Volatile.Read(ref _lastPageMs) < closedAt)
             {
                 Log.Info("settings window closed");
+                ClosedByWindow = true;
                 _requestStop();
             }
         }, TaskScheduler.Default);

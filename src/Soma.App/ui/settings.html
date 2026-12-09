@@ -70,7 +70,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 .toast.show{opacity:1}
 .note{font-size:14px;color:var(--soft);margin:12px 0 0}
 .trackpick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}
-.map{display:block;width:100%;height:clamp(240px,48vh,440px);background:var(--panel);border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:grab}
+.map{user-select:none;-webkit-user-select:none;display:block;width:100%;height:clamp(240px,48vh,440px);background:var(--panel);border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:grab}
 .map .road{fill:none;stroke:var(--ink);stroke-width:7;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .map .spot{cursor:pointer}
 .map text{font:700 15px "Barlow Condensed",sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
@@ -225,6 +225,10 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 
   // The picked track's two spots (settings.trackSpots by iRacing TrackID; default line + halfway).
   let tracks = [], picked = null, map = null, view = null, fromSample = false;
+  // Page state kept between visits (the app window opens without the #tab): tab and track.
+  const remember = (k, v) => { try { localStorage.setItem(`soma.${k}`, v); } catch (e) { /* private mode */ } };
+  const recall = k => { try { return localStorage.getItem(`soma.${k}`); } catch (e) { return null; } };
+  const hasSpots = id => !!(state.settings.trackSpots || {})[String(id)];
   const trackId = () => picked;
   function spotsNow() {
     const id = trackId(), all = state.settings.trackSpots || {};
@@ -242,7 +246,9 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   function setSpot(k, v) {
     const id = trackId(); if (!id) return;
     state.settings.trackSpots = state.settings.trackSpots || {};
+    const first = !hasSpots(id);
     state.settings.trackSpots[id] = Object.assign({}, spotsNow(), { [k]: v });
+    if (first) drawTrackOptions(state.status && state.status.track);
     drawSpots(); save(false);
   }
 
@@ -257,12 +263,17 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     if (list.length === tracks.length && list.every((t, i) => t.id === tracks[i].id)) return;
     tracks = list;
     if (!picked && now) picked = String(now.id);
+    if (!picked && list.some(t => String(t.id) === recall("track"))) picked = recall("track");
     if (!picked && tracks.length) picked = String(tracks[0].id);
-    $("track").innerHTML = tracks.map(t => `<option value="${t.id}"${String(t.id) === picked ? " selected" : ""}>${esc(t.name)}${now && t.id === now.id ? " (now)" : ""}</option>`).join("");
+    drawTrackOptions(now);
     await pickTrack(picked);
+  }
+  function drawTrackOptions(now) {
+    $("track").innerHTML = tracks.map(t => `<option value="${t.id}"${String(t.id) === picked ? " selected" : ""}>${esc(t.name)}${now && t.id === now.id ? " (now)" : ""}${hasSpots(t.id) ? "" : " · default spots"}</option>`).join("");
   }
   async function pickTrack(id) {
     picked = id; map = null; view = null;
+    if (id) remember("track", id);
     if (id) {
       try { const r = await fetch(`/api/trackmap?id=${encodeURIComponent(id)}`, { cache: "no-store" }); if (r.ok) map = await r.json(); } catch (e) { /* no map */ }
     }
@@ -304,7 +315,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     let drag = null, pinch = 0;
     svg.addEventListener("pointerdown", e => {
       if (!map) return;
-      svg.setPointerCapture(e.pointerId); pointers.set(e.pointerId, e);
+      e.preventDefault(); svg.setPointerCapture(e.pointerId); pointers.set(e.pointerId, e);
       const spot = e.target.closest(".spot");
       drag = pointers.size === 1 ? (spot ? { spot: spot.dataset.spot } : { pan: svgPoint(svg, e) }) : null;
     });
@@ -421,9 +432,10 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     for (const t of tabs) t.setAttribute("aria-selected", String(t.dataset.page === name));
     for (const s of document.querySelectorAll("section[data-page]")) s.hidden = s.dataset.page !== name;
     history.replaceState(null, "", `#${name}`);
+    remember("page", name);
   }
   for (const t of document.querySelectorAll(".tabs button")) t.addEventListener("click", () => showPage(t.dataset.page));
-  showPage(location.hash.slice(1));
+  showPage(location.hash.slice(1) || recall("page"));
 
   bind(); bindMap();
   // The X closes Soma (Chris, 12-08): tell it. A reload sends this too; Soma waits 5 s for a page.

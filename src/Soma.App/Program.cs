@@ -14,6 +14,9 @@ internal static class Program
 {
     private const string DefaultModel = "voices/kokoro-v1.0.int8.onnx";
 
+    /// <summary>Exit code when the Soma window closed it (a dev run then ends dotnet watch).</summary>
+    private const int ExitWindowClosed = 3;
+
     /// <summary>Race milestones (as in the Python main): said as the race distance passes them.</summary>
     internal static readonly PlayerConstants Constants = new(
     [
@@ -45,14 +48,20 @@ internal static class Program
         {
             Log.Info($"log file: {Log.OpenFile(ResolveFromRepo("logs"))}");
         }
+        int code = 1;
         try
         {
-            return Run(options, stop);
+            code = Run(options, stop);
+            return code;
         }
         finally
         {
-            Log.CloseFile();
             finished.Set();
+            if (code == ExitWindowClosed)
+            {
+                DevWatch.EndWatch(); // dev only: the terminal goes with the window
+            }
+            Log.CloseFile();
         }
     }
 
@@ -110,7 +119,7 @@ internal static class Program
             WaitUntilStopped(stop, live, ui);
             Log.Info("stopping");
         }
-        return 0;
+        return ui.ClosedByWindow ? ExitWindowClosed : 0;
     }
 
     /// <summary>Backstop for a window that vanished without saying so (Edge crashed): no page

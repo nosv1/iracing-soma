@@ -8,6 +8,9 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>Soma.App</RootNamespace>
     <AssemblyName>Soma</AssemblyName>
+    <!-- LibraryImport (DevWatch: the parent process id) generates unsafe marshalling glue;
+         Soma's own code has no unsafe blocks. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Soma.Tests" />
