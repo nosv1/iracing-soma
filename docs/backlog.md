@@ -20,16 +20,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   human phrases later.
 - **Yellow wording** (12-09): placeholder "Yellow. P4 caused it[, lapped car]" and "Yellow cleared";
   his phrasing. Check the named cars against what he saw.
-- **Incident budget unit** (12-09): after an incident, the budget left from here: per lap, minute,
-  hour or stint? Today "over budget by N" against an even spread. Claude's pick: per lap (timed races
-  have the laps-left estimate), "1 every 3 laps from here".
 - **Flags through the spotter** (12-08): a setting for which voice says flags; does a flag cut the
   engineer off like a spotter call?
 
 ## Calls to build
 
-- **Pit stop countdown** (12-09): time left in the stall, required vs optional repair
-  (`PitRepairLeft`, `PitOptRepairLeft`); later feeds strategy. Needs a recorded pit stop (he'll get one).
 - **Gridding countdown in lap races** (12-09): SessionTimeRemain holds 604800 there; gridding lasted
   ~120 s in both 12-08 recordings. Count from GetInCar's start if that holds across more recordings.
 - **Next car ahead, after a pass** (12-08): once a pass holds a few seconds (his number), the new car
@@ -50,8 +45,6 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Which split am I in**: the YAML has no split number; needs iRacing's data API (paused 12-01).
 - **Other cars' flags** (`CarIdxSessionFlags`): "P5 has the meatball", damaged and catchable; may
   explain outlier catches (the 7.4 s one).
-- **Repair time** before committing to the pit (`PitRepairLeft`, `PitOptRepairLeft`;
-  `EngineWarnings` 0x0080 / 0x0100).
 - **Oil pressure warning** (`EngineWarnings & 0x0004`, `OilPress`); check it doesn't fire on start.
 - **Water temp in the draft (ovals)**: call the rate of rise before the light (`WaterTemp`,
   `EngineWarnings & 0x0001`). Threshold per car unknown.
@@ -80,6 +73,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Voice and app
 
+- **Hold and repeat** (12-09): Soma steps on him in voice chat. A wheel or Stream Deck button holds
+  the engineer (calls queue, stale ones dropped); another repeats the last or the held calls. Then
+  automatic: wait while anyone transmits on iRacing radio (`RadioTransmitCarIdx`), or on his mic
+  for Discord. "Soma, stop" by voice needs the router. Open: wheel or Stream Deck.
+- **Tap-to-edit fields per call** (12-09, built for milestones and After a pass): more calls get
+  their numbers there (incident close-to-line 4, tyre thresholds, yellow range, pit marks).
 - **Chat out of the seat** (12-09): the What Soma said tab becomes a conversation, e.g. strategy
   before a race. Needs the voice router / LLM.
 - **Track map from a live lap** (12-09): maps are traced only at startup from recordings; trace his
@@ -96,6 +95,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Debt
 
+- **Closing any copy of the page can end Soma** (12-09): the close beacon stops Soma unless a page
+  polls within 5 s; a minimized window's timers are throttled, so a second page (a reload, a headless
+  screenshot) closing ended it at 08:26. Count open pages, or have only the app window send it.
+- **Ruff over baseline in the old Python** (12-09): `src/soma/player.py` SIM102, `src/soma/session.py`
+  PLR0911 + SIM102 (his WIP `f9a10f5`), so CI's ruff step fails. His code; or delete `src/soma`
+  (reference only since C#).
 - **A second event in one run gets no soma.log** of its own (one log mirror per run).
 - **Session YAML lags telemetry ~0.8 s at an event start**: those frames are skipped and counted as
   frame errors (12-08 race 2); harmless, could be expected rather than an error.
