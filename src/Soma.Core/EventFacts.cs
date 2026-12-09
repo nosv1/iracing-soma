@@ -21,6 +21,12 @@ internal sealed record FlagsChangedFact(SessionFlags NewFlag) : EventFact
     public override string ToSpeech() => $"{NewFlag} flag";
 }
 
+/// <summary>Chris, 12-08: when the pace car starts rolling and when it enters pit lane.</summary>
+internal sealed record PaceCarFact(bool Rolling) : EventFact
+{
+    public override string ToSpeech() => Rolling ? "Pace car is rolling" : "Pace car in the pits";
+}
+
 internal sealed record GapFact(int Position, double GapSAsPositive) : EventFact
 {
     public override string ToSpeech() => $"Gap to P{Position} is {OneDecimal(GapSAsPositive)} seconds";

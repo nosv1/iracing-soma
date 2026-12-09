@@ -82,6 +82,7 @@ internal sealed class LiveSource : IDisposable
             CarIdxLapCompleted = IntArray(data, IrsdkVars.CarIdxLapCompleted),
             CarIdxLapDistPct = FloatArray(data, IrsdkVars.CarIdxLapDistPct),
             CarIdxTrackSurface = IntArray(data, IrsdkVars.CarIdxTrackSurface),
+            CarIdxOnPitRoad = BoolArray(data, IrsdkVars.CarIdxOnPitRoad),
             CarLeftRight = data.GetInt(IrsdkVars.CarLeftRight),
             IsOnTrack = data.GetBool(IrsdkVars.IsOnTrack),
             Info = info,
@@ -95,6 +96,16 @@ internal sealed class LiveSource : IDisposable
     {
         int[] values = new int[SlotCount(data, name)];
         data.GetIntArray(name, values, 0, values.Length);
+        return values;
+    }
+
+    private static bool[] BoolArray(IRacingSdkData data, string name)
+    {
+        bool[] values = new bool[SlotCount(data, name)];
+        for (int i = 0; i < values.Length; i++)
+        {
+            values[i] = data.GetBool(name, i);
+        }
         return values;
     }
 

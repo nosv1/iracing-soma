@@ -39,11 +39,12 @@ internal static class Handler
         return session;
     }
 
-    /// <summary>Qualifying (Chris, 12-08): only yellows, in case other cars are out; green,
-    /// white and checkered are noise there. Every other session says every flag.</summary>
+    /// <summary>Qualifying (Chris, 12-08): only yellows, in case other cars are out, and his own
+    /// black and meatball; green, white and checkered are noise there. Every other session says
+    /// every flag.</summary>
     public static bool IsSpokenIn(SessionType type, SessionFlags flag) =>
         type is not (SessionType.LoneQualify or SessionType.OpenQualify)
-        || flag is SessionFlags.Yellow or SessionFlags.YellowWaving;
+        || flag is SessionFlags.Yellow or SessionFlags.YellowWaving or SessionFlags.Black or SessionFlags.Meatball;
 
     public static List<EventFact> HandleSessionEvents(Session session)
     {
@@ -60,6 +61,9 @@ internal static class Handler
                     break;
                 case SessionChanged:
                     facts.Add(new SessionChangedFact());
+                    break;
+                case PaceCarMoved pace:
+                    facts.Add(new PaceCarFact(pace.Rolling));
                     break;
                 default:
                     throw new InvalidOperationException($"unhandled session event {sessionEvent}");

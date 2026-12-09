@@ -18,6 +18,8 @@ internal sealed record Frame
     public required IReadOnlyList<int> CarIdxLapCompleted { get; init; }
     public required IReadOnlyList<double> CarIdxLapDistPct { get; init; }
     public required IReadOnlyList<int> CarIdxTrackSurface { get; init; }
+    /// <summary>Empty in recordings from before 12-08 that lack it.</summary>
+    public IReadOnlyList<bool> CarIdxOnPitRoad { get; init; } = [];
     public required int CarLeftRight { get; init; }
     /// <summary>The player is in the car with physics running (false in the garage).</summary>
     public required bool IsOnTrack { get; init; }
@@ -30,6 +32,9 @@ internal sealed record SessionInfo(
     IReadOnlyList<SessionEntry> Sessions,
     IReadOnlyList<DriverEntry> Drivers)
 {
+    /// <summary>The pace car's CarIdx (YAML CarIsPaceCar), null when the event has none.</summary>
+    public int? PaceCarIdx => Drivers.FirstOrDefault(d => d.IsPaceCar)?.CarIdx;
+
     public SessionEntry? FindSession(int sessionNum)
     {
         foreach (SessionEntry entry in Sessions)
@@ -50,4 +55,4 @@ internal sealed record WeekendInfo(
 /// <summary><paramref name="SessionLaps"/> is "unlimited" for timed sessions, else a count.</summary>
 internal sealed record SessionEntry(int SessionNum, string SessionType, string SessionLaps);
 
-internal sealed record DriverEntry(int CarIdx, string UserName);
+internal sealed record DriverEntry(int CarIdx, string UserName, bool IsPaceCar = false);

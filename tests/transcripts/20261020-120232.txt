@@ -1,5 +1,6 @@
 S0    181.47  engineer  Checkered flag
 S1      0.20  engineer  session changed
+S1    260.32  engineer  Meatball flag
 S2      0.17  engineer  session changed
 S2     83.88  engineer  Green flag
 S2     91.88  engineer  Blue flag
@@ -17,4 +18,5 @@ S2    116.08  spotter   Clear
 S2    168.18  engineer  Debris flag
 S2    196.18  engineer  Debris flag
 S2    216.68  engineer  Even with P2, the slowest ahead
+S2    260.78  engineer  Meatball flag
 frame errors: 0

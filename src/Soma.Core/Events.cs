@@ -11,6 +11,9 @@ internal abstract record SessionEvent;
 
 internal sealed record SessionChanged(int OldSessionUid, int NewSessionUid) : SessionEvent;
 
+/// <summary>The pace car left pit road (rolling) or entered it.</summary>
+internal sealed record PaceCarMoved(bool Rolling) : SessionEvent;
+
 internal sealed record FlagsChanged(SessionFlags OldFlags, SessionFlags CurFlags) : SessionEvent
 {
     /// <summary>Flags on now that weren't before, in speaking order.</summary>

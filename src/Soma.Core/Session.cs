@@ -28,6 +28,9 @@ internal sealed class Session
     public List<SessionEvent> Events { get; } = [];
 
     public Car? PlayerCar => Cars.GetValueOrDefault(PlayerCarIdx);
+    /// <summary>The pace car is on pit road; null when there's none, it's not in the world, or the
+    /// recording predates CarIdxOnPitRoad.</summary>
+    public bool? PaceCarOnPitRoad { get; set; }
     public bool IsRace => SessionType.IsRace();
 
     public int? LapsRemaining => DurationType switch
@@ -107,6 +110,7 @@ internal sealed class Session
             Cars = cars,
             Drivers = Driver.FromInfo(frame.Info),
             Positions = PositionsOf(cars),
+            PaceCarOnPitRoad = PaceCarOnPitRoadOf(frame),
         };
     }
 
@@ -116,6 +120,7 @@ internal sealed class Session
         Events.Clear();
         DetectSessionChange(newSession);
         DetectFlagChanges(newSession);
+        DetectPaceCar(newSession);
         UpdateSession(newSession);
 
         foreach ((int idx, Car newCar) in newSession.Cars)
@@ -153,6 +158,7 @@ internal sealed class Session
         PlayerCarIdx = newSession.PlayerCarIdx;
         Flags = newSession.Flags;
         Positions = PositionsOf(newSession.Cars);
+        PaceCarOnPitRoad = newSession.PaceCarOnPitRoad;
         foreach ((int idx, Driver driver) in newSession.Drivers)
         {
             Drivers[idx] = driver;
@@ -165,6 +171,26 @@ internal sealed class Session
         {
             Events.Add(new SessionChanged(SessionUid, newSession.SessionUid));
         }
+    }
+
+    /// <summary>Pace car off pit road = rolling; onto it = in (Chris, 12-08). Not across a
+    /// session change, and not through a frame where it's not in the world.</summary>
+    private void DetectPaceCar(Session newSession)
+    {
+        if (PaceCarOnPitRoad is { } was && newSession.PaceCarOnPitRoad is { } now && was != now
+            && !Events.OfType<SessionChanged>().Any())
+        {
+            Events.Add(new PaceCarMoved(Rolling: !now));
+        }
+    }
+
+    private static bool? PaceCarOnPitRoadOf(Frame frame)
+    {
+        if (frame.Info.PaceCarIdx is not { } idx || idx >= frame.CarIdxOnPitRoad.Count || idx >= frame.CarIdxTrackSurface.Count)
+        {
+            return null;
+        }
+        return (TrackSurface)frame.CarIdxTrackSurface[idx] == TrackSurface.NotInWorld ? null : frame.CarIdxOnPitRoad[idx];
     }
 
     private void DetectFlagChanges(Session newSession)

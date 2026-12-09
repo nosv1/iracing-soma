@@ -1,5 +1,6 @@
 S0    181.35  engineer  Checkered flag
 S1      0.18  engineer  session changed
+S1    263.30  engineer  Meatball flag
 S2      0.15  engineer  session changed
 S2    109.77  engineer  Green flag
 S2    116.77  engineer  Blue flag

@@ -31,6 +31,7 @@ internal sealed record SomaSettings
         [FactKind.RaceMilestone] = [Moment.Spot1],
         [FactKind.Flags] = [Moment.OnChange],
         [FactKind.SessionChanged] = [Moment.OnChange],
+        [FactKind.PaceCar] = [Moment.OnChange],
         [FactKind.SomaReady] = [Moment.OnChange],
         [FactKind.Connected] = [Moment.OnChange],
     };

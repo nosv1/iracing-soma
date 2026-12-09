@@ -18,6 +18,7 @@ internal static class IrsdkVars
     public const string CarIdxLapCompleted = "CarIdxLapCompleted";
     public const string CarIdxLapDistPct = "CarIdxLapDistPct";
     public const string CarIdxTrackSurface = "CarIdxTrackSurface";
+    public const string CarIdxOnPitRoad = "CarIdxOnPitRoad";
     public const string CarLeftRight = "CarLeftRight";
     public const string IsOnTrack = "IsOnTrack";
 
@@ -26,6 +27,7 @@ internal static class IrsdkVars
     public const string SessionId = "SessionID";
     public const string SubSessionId = "SubSessionID";
     public const string TrackId = "TrackID";
+    public const string CarIsPaceCar = "CarIsPaceCar";
     public const string TrackDisplayName = "TrackDisplayName";
     public const string TrackConfigName = "TrackConfigName";
     public const string TrackLength = "TrackLength";

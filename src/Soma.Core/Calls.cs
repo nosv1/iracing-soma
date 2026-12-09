@@ -9,6 +9,7 @@ internal enum FactKind
     RaceMilestone,
     Flags,
     SessionChanged,
+    PaceCar,
     SomaReady,
     Connected,
 }
@@ -56,6 +57,7 @@ internal sealed class CallScheduler
         GapFact => FactKind.GapAhead,
         FlagsChangedFact => FactKind.Flags,
         SessionChangedFact => FactKind.SessionChanged,
+        PaceCarFact => FactKind.PaceCar,
         _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
     };
 

@@ -95,7 +95,9 @@ internal static class SessionInfoYaml
             {
                 throw new CorruptRecordingException("session YAML: a Drivers entry is not a mapping");
             }
-            drivers.Add(new DriverEntry(Int(entry, IrsdkVars.CarIdx), Text(entry, IrsdkVars.UserName)));
+            drivers.Add(new DriverEntry(
+                Int(entry, IrsdkVars.CarIdx), Text(entry, IrsdkVars.UserName),
+                IsPaceCar: OptionalText(entry, IrsdkVars.CarIsPaceCar) == "1"));
         }
         return drivers;
     }

@@ -63,6 +63,22 @@ public class SessionFlagTests
             FlagFactsFor(SessionType.Race, SessionFlags.Green, SessionFlags.Green | SessionFlags.Debris));
     }
 
+    /// <summary>Chris, 12-08: no meatball after his oval crash (iRacing raised black at 318.1 s and
+    /// repair at 328.0 s). They're about him, so every session says them, qualifying too.</summary>
+    [Fact]
+    public void BlackAndMeatballAreSpokenEverywhere()
+    {
+        Assert.Equal(SessionFlags.Black, SessionFlagsExtensions.FromRaw(0x10000));
+        Assert.Equal(SessionFlags.Meatball, SessionFlagsExtensions.FromRaw(0x100000));
+        foreach (SessionType type in new[] { SessionType.Race, SessionType.LoneQualify, SessionType.Practice })
+        {
+            Assert.Equal([new FlagsChangedFact(SessionFlags.Meatball)],
+                FlagFactsFor(type, SessionFlags.Green, SessionFlags.Green | SessionFlags.Meatball));
+            Assert.Equal([new FlagsChangedFact(SessionFlags.Black)],
+                FlagFactsFor(type, SessionFlags.Green, SessionFlags.Green | SessionFlags.Black));
+        }
+    }
+
     [Fact]
     public void RaceSaysEveryFlag()
     {
