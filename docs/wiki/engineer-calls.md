@@ -20,9 +20,15 @@ Facts are worked out when their data is ready; a scheduler says them at the mome
 
 Two places per track (fractions of the lap, saved per iRacing TrackID; default the line and
 halfway). Lap facts are worked out at his line crossing and said when he passes the spot ticked
-for them; ticking both says them twice. A spot just before the line: the old lap's facts go out
+for them. A spot just before the line: the old lap's facts go out
 there, the new lap's wait a full lap. A tow or reset drops facts never said. Set on the **Track
 spots** tab: a traced map of the track (from a recorded lap) with both spots, drag or slide.
+
+**One call per spot, by priority (12-09).** Lap calls sit in slots, his order on the page
+(default: milestone, then car ahead). Spot 1 takes the highest slot ticked for it; spot 2 the next
+(bumped from spot 1, or ticked for spot 2); the rest are dropped for the lap. A call is said once a
+lap; ticking both spots means either. **Car ahead** is one slot: caught call, else slowest ahead,
+else gap ahead (his (b): the gap is the fallback when slowest ahead is off).
 
 **Track maps**: iRacing sends no position live; a lap is traced from his heading (`YawNorth`,
 compass) stepped by lap distance, the clean lap that closes best kept. Spa closes within 4 m of
@@ -35,4 +41,23 @@ compass) stepped by lap distance, the clean lap that closes best kept. Spa close
   oval crash) were added after he noticed silence.
 - **Qualifying**: only yellows, black, meatball (12-08: green / white / checkered are noise there).
 - **After the checkered flag**: no caught calls, gaps or milestones (12-08).
-- Wording is still the flag's code name ("YellowWaving flag"); phrases are open (backlog).
+- One phrase per flag (12-09): "Yellow", "Green", "Debris", "Meatball", "White flag"...
+- **Yellow cause and clear** (12-09): his yellow bit is local, on approaching the incident and off a
+  few seconds past it. When it comes on, the nearest car ahead within 600 m that's off track or
+  under 15 m/s is named by on-track position ("Yellow. P20 caused it", ", lapped car" when lapped);
+  "Yellow cleared" when it goes off. Fixture `yellow_cause`. Wording is a placeholder.
+
+## Session timing (12-09)
+
+From `SessionState` (in a race, GetInCar = gridding, ~2 min) and `SessionTimeRemain`, which counts
+gridding down only in timed races (lap races hold 604800). Out of the car: "Gridding has started",
+then 1 minute, 30, 15, 10, 5 seconds, 3, 2, 1. Practice and qualifying: 10, 5, 1 minutes left.
+
+## Incidents (12-09)
+
+`PlayerCarMyIncidentCount` (resets every session), said 2 s after it stops climbing: "2x, 6 total".
+In a race with limits (YAML `WeekendOptions`: `IncidentLimit` = DQ, `IncidentWarningInitialLimit` =
+first penalty, `IncidentWarningSubsequentLimit` = every N after; any may be "unlimited") it adds the
+nearest line ("11 to the penalty") and the budget: the first line spread evenly over the race, per
+lap or per minute, "over budget by 2" / "under budget". His laps are stamped `Clean`. Other cars'
+counts are hidden live (`-1`) and appear only in the YAML after the flag.

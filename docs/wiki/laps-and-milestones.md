@@ -23,5 +23,6 @@ Program constants: half and a quarter left, 10 / 5 / 3 / 1 laps to go, checked a
 - **Never as a percentage** (12-08): a percentage milestone is the time left in a timed race
   ("15 minutes left") or the laps left in a lap race ("25 laps to go"); halfway too. 1 lap: "Last
   lap".
-- One milestone per crossing, in order; a passed one is said late (open, backlog).
+- At a crossing every reached milestone is dropped and only the most current is said (fewest laps,
+  else smallest share), with the laps actually left (12-09; the late "10 laps to go" at Spa).
 - None after the checkered flag.

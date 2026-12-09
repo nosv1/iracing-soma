@@ -5,9 +5,6 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Open design calls (his)
 
-- **Passed milestones**: in short timed races "10 laps to go" comes after the time-based ones and is
-  said a lap late ("10 laps to go" after the white flag at Spa, 12-08). Claude's pick: say only the
-  most current milestone, skip passed ones.
 - **Laps left in timed races**: the estimate uses the leader's best lap (runs a lap high) and the
   leader's laps, not his (a lap down runs one fewer). Claude's pick: leader's recent average; his
   own laps when lapped. Was his design ([wiki/laps-and-milestones.md](wiki/laps-and-milestones.md)).
@@ -19,15 +16,22 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   qualifying flag rule exists (yellows, black, meatball).
 - **Slowest car ahead**: skip cars that pitted that lap (his rule, not built).
 - **Which flags**: black, meatball, debris, red are spoken; still silent: furled (black flag
-  warning), one lap to green, caution flags, crossed. Wording is the enum name ("YellowWaving
-  flag"): one phrase per flag, e.g. "yellow" (his, 12-08); human phrases later.
+  warning), one lap to green, caution flags, crossed. One phrase per flag since 12-09 ("Yellow");
+  human phrases later.
+- **Yellow wording** (12-09): placeholder "Yellow. P4 caused it[, lapped car]" and "Yellow cleared";
+  his phrasing. Check the named cars against what he saw.
+- **Incident budget unit** (12-09): after an incident, the budget left from here: per lap, minute,
+  hour or stint? Today "over budget by N" against an even spread. Claude's pick: per lap (timed races
+  have the laps-left estimate), "1 every 3 laps from here".
 - **Flags through the spotter** (12-08): a setting for which voice says flags; does a flag cut the
   engineer off like a spotter call?
 
 ## Calls to build
 
-- **Session timing, DRE-style** (12-08, next up): "time to grid up", "1 minute until gridding
-  closes", "N minutes left in practice". `SessionTimeRemain`, `SessionState`, session YAML.
+- **Pit stop countdown** (12-09): time left in the stall, required vs optional repair
+  (`PitRepairLeft`, `PitOptRepairLeft`); later feeds strategy. Needs a recorded pit stop (he'll get one).
+- **Gridding countdown in lap races** (12-09): SessionTimeRemain holds 604800 there; gridding lasted
+  ~120 s in both 12-08 recordings. Count from GetInCar's start if that holds across more recordings.
 - **Next car ahead, after a pass** (12-08): once a pass holds a few seconds (his number), the new car
   ahead: name, iRating vs his, gap, faster or not (recent laps). Claude's additions, his to cut:
   same lap or lapped; pitted / when (`CarIdxOnPitRoad`, now recorded); raced before (history).
@@ -36,8 +40,6 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Time until the yellow** (12-08): "yellow in 8 seconds". Needs where the incident is (a slow or
   stopped car ahead) and his speed. Our own wording (a common spotter feature).
 - **Slow or stopped car ahead** (Claude, 12-08): `CarIdxTrackSurface`, speed near him. Safety.
-- **Incidents** (Claude): "that's a 4x, you're at 12 of 17" (`PlayerCarMyIncidentCount`, limit in
-  YAML); warn one before the DQ limit.
 - **Fuel** (Claude): "fuel to the end" / "short by 2 laps" (`FuelLevel`, use per lap measured);
   practice reminder before qualifying.
 - **Pit road** (Claude): "limiter" if he enters without it (`OnPitRoad` + `EngineWarnings` bit);
@@ -74,10 +76,17 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Voice and app
 
+- **Chat out of the seat** (12-09): the What Soma said tab becomes a conversation, e.g. strategy
+  before a race. Needs the voice router / LLM.
+- **Track map from a live lap** (12-09): maps are traced only at startup from recordings; trace his
+  first clean lap live so practice shows the map at once.
+- **Incident debrief** (12-09, not priority): min / max / median incidents after the race (others'
+  counts arrive in the last YAML, after the flag), or a race debrief page.
+- **Race prep / practice** (12-09, later): what Soma does outside the race; his officials serve as
+  practice for the endurance races.
 - **Kokoro dials** (12-08): per-voice speed (the 1.2x "Soma ready." showed it matters), blends.
 - **Australian voice** (12-08): Kokoro has only American and British English; look at other engines.
 - **Voice personalities**: traits → voice, speed, and a wording set; wording is the bigger part.
-- **"What Soma said" in the app** (12-08): the log's call list in the window.
 - **Tester warnings**: when Soma meets something it doesn't handle (an unknown session type),
   say it once, log it, list it at shutdown; switchable.
 
