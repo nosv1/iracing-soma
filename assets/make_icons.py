@@ -1,5 +1,6 @@
 """Stream Deck key icons for Soma (144x144). Run: python assets/make_icons.py"""
 from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
 
 SIZE = 576  # draw at 4x, downsample for smooth edges
