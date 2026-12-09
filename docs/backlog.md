@@ -56,6 +56,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Water temp in the draft (ovals)**: call the rate of rise before the light (`WaterTemp`,
   `EngineWarnings & 0x0001`). Threshold per car unknown.
 
+- **Spot reminders** (12-09, design): his own points on the track map with a word to say there, as in
+  the ACC Soma ("TC" where he needed min TC at x). The map and spot picking become part of the
+  design, not just the two lap-call spots. Related: corner reminders (11-14 notes).
+
 ## Driving feedback
 
 - **Watch my splits**: projected lap ≈ reference + live delta (`LapDeltaToBestLap` and siblings,

@@ -35,6 +35,17 @@ public class PlayerTests
         Assert.Equal(2, player.Constants.RaceMilestones.Count);
     }
 
+    /// <summary>12-09: milestones changed on the page arm at the next session, never mid-race.</summary>
+    [Fact]
+    public void NewMilestonesWaitForTheNextSession()
+    {
+        Player player = PlayerWith(new LapsRemainingMilestone(5));
+        player.UseConstants(new PlayerConstants([new LapsRemainingMilestone(2)]));
+        Assert.Equal([new LapsRemainingMilestone(5)], player.RaceMilestones);
+        player.HandleSessionChange();
+        Assert.Equal([new LapsRemainingMilestone(2)], player.RaceMilestones);
+    }
+
     [Fact]
     public void SessionChangeResetsMilestones()
     {

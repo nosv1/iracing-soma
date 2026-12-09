@@ -17,10 +17,21 @@ internal sealed class Player
     {
         ArgumentNullException.ThrowIfNull(constants);
         Constants = constants;
+        _next = constants;
         HandleSessionChange();
     }
 
-    public PlayerConstants Constants { get; }
+    public PlayerConstants Constants { get; private set; }
+
+    /// <summary>Milestones to arm at the next session change (Chris, 12-09: set on the page).
+    /// Not mid-session: re-arming would say passed milestones again.</summary>
+    private PlayerConstants _next;
+
+    public void UseConstants(PlayerConstants constants)
+    {
+        ArgumentNullException.ThrowIfNull(constants);
+        _next = constants;
+    }
     public IReadOnlyList<RaceDistanceMilestone> RaceMilestones => _raceMilestones;
     public List<ReachedRaceDistanceMilestone> Events { get; } = [];
     public IncidentWatch Incidents { get; } = new();
@@ -30,6 +41,7 @@ internal sealed class Player
     /// <summary>Re-arms every milestone from the constants (the constants never change).</summary>
     public void HandleSessionChange()
     {
+        Constants = _next;
         _raceMilestones.Clear();
         _raceMilestones.AddRange(Constants.RaceMilestones);
     }

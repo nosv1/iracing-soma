@@ -15,6 +15,8 @@ internal sealed class Pipeline(
     private readonly CallScheduler _scheduler = new();
     private readonly StartWindow _startWindow = new();
     private WeekendInfo? _weekend;
+    /// <summary>The settings last applied to the player's milestones (swapped whole on a change).</summary>
+    private SomaSettings? _rulesSeen;
     private SessionInfo? _lastInfo;
     private int _joinedSubSession = -1;
 
@@ -71,6 +73,11 @@ internal sealed class Pipeline(
         ArgumentNullException.ThrowIfNull(frame);
         Volatile.Write(ref _weekend, frame.Info.Weekend);
         SomaSettings? current = settings?.Current;
+        if (current is not null && !ReferenceEquals(current, _rulesSeen))
+        {
+            _rulesSeen = current;
+            player.UseConstants(current.Milestones()); // from the next session
+        }
         if (current is not null)
         {
             _spotter.ClearHoldS = current.ClearHoldS;

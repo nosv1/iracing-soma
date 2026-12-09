@@ -51,6 +51,7 @@ section[hidden]{display:none}
 .val{font:700 22px/1 "Barlow Condensed",sans-serif;min-width:4.2em;text-align:right;white-space:nowrap}
 input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--red);height:32px}
 .voice{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text]{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:9em}
 select{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;min-width:12em}
 button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
 button:hover{background:var(--panel)}
@@ -180,6 +181,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     <p class="sub">Tick the moments each fact is said. Nothing ticked = never. Lap calls are worked out at the line and said at a track spot, one call per spot: the highest in the list takes spot 1, the next moves to spot 2, the rest wait for next lap. Reorder with the arrows.</p>
     <div class="scroll"><table id="grid"></table></div>
     <p class="note">Grey rows and the Joining, Race start and When asked columns are not built yet.</p>
+    <div class="row"><label for="ms-laps">Race milestones: laps left<small>Comma-separated, e.g. 10, 5, 3, 1. From the next session.</small></label><input type="text" id="ms-laps" inputmode="numeric" autocomplete="off"></div>
+    <div class="row"><label for="ms-pct">Race milestones: percent of the race left<small>e.g. 50, 25. Said as the time left in a timed race, the laps left in a lap race.</small></label><input type="text" id="ms-pct" inputmode="numeric" autocomplete="off"></div>
   </section>
 
   <section data-page="said" role="tabpanel">
@@ -386,6 +389,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     svg.addEventListener("dblclick", () => { if (map) { view = fullView(); drawMap(); } });
     $("track").addEventListener("change", e => pickTrack(e.target.value));
     $("scan").addEventListener("click", scanTracks);
+    $("ms-laps").addEventListener("change", e => { state.settings.milestoneLaps = numbers(e.target.value).filter(n => n <= 999); drawMilestones(); save(true); });
+    $("ms-pct").addEventListener("change", e => { state.settings.milestonePercents = numbers(e.target.value).filter(n => n < 100); drawMilestones(); save(true); });
   }
 
   // Lap call slots first, in his priority order (settings.lapPriority); the rest after, as listed.
@@ -420,6 +425,12 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     const rows = group("Lap calls, in priority order") + lap.map(slot).join("") + group("Other facts") + other.map(f => row(f, null)).join("");
     $("grid").innerHTML = head + `<tbody>${rows}</tbody>`;
   }
+
+  function drawMilestones() {
+    $("ms-laps").value = (state.settings.milestoneLaps || []).join(", ");
+    $("ms-pct").value = (state.settings.milestonePercents || []).join(", ");
+  }
+  const numbers = text => [...new Set(text.split(/[\s,]+/).map(Number).filter(n => Number.isInteger(n) && n > 0))].sort((a, b) => b - a);
 
   function moveLapCall(key, by) {
     const order = lapOrder(), i = order.indexOf(key), j = i + by;
@@ -496,7 +507,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       banner(fromSoma ? "Soma is restarting or closed. Reconnecting..." : "Preview: Soma isn't running here, so these are sample settings and changes aren't saved.");
       live = false;
     }
-    drawValues(); drawGrid(); drawStatus(); drawCalls();
+    drawValues(); drawGrid(); drawMilestones(); drawStatus(); drawCalls();
   }
 
   async function poll() {
@@ -508,7 +519,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       if (fromSample) { location.reload(); return; } // first real answer: load the real settings
       // A new Soma process (e.g. dotnet watch after a rebuild) may serve a newer page: load it.
       if (bootStarted && next.status.started !== bootStarted) { location.reload(); return; }
-      if (!live) { state = next; live = true; banner(""); drawValues(); drawGrid(); }
+      if (!live) { state = next; live = true; banner(""); drawValues(); drawGrid(); drawMilestones(); }
       state.status = next.status; drawStatus(); drawCalls(); loadTracks();
       if (scanning && !next.scanningTracks) { scanning = false; drawScan(); pickTrack(picked); toast("Track maps updated"); }
     } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); }

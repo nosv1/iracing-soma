@@ -17,16 +17,9 @@ internal static class Program
     /// <summary>Exit code when the Soma window closed it (a dev run then ends dotnet watch).</summary>
     private const int ExitWindowClosed = 3;
 
-    /// <summary>Race milestones (as in the Python main): said as the race distance passes them.</summary>
-    internal static readonly PlayerConstants Constants = new(
-    [
-        new PercentRemainingMilestone(0.5),
-        new PercentRemainingMilestone(0.25),
-        new LapsRemainingMilestone(10),
-        new LapsRemainingMilestone(5),
-        new LapsRemainingMilestone(3),
-        new LapsRemainingMilestone(1),
-    ]);
+    /// <summary>Default race milestones (half, a quarter, 10 / 5 / 3 / 1 laps): the golden
+    /// transcripts use these; live, the settings page's take over from the next session.</summary>
+    internal static readonly PlayerConstants Constants = new SomaSettings().Milestones();
 
     public static int Main(string[] args)
     {

@@ -45,6 +45,21 @@ public sealed class SettingsStoreTests : IDisposable
             loaded.LapPriority);
     }
 
+    /// <summary>12-09: his milestones, in range, each once, largest first.</summary>
+    [Fact]
+    public void MilestonesAreCheckedAndSorted()
+    {
+        File.WriteAllText(FilePath, """
+            { "milestoneLaps": [5, 0, 10, 5, -1, 1000], "milestonePercents": [25, 150, 50] }
+            """);
+        SomaSettings loaded = new SettingsStore(FilePath).Current;
+        Assert.Equal([10, 5], loaded.MilestoneLaps);
+        Assert.Equal([50, 25], loaded.MilestonePercents);
+        Assert.Equal(
+            [new PercentRemainingMilestone(0.5), new PercentRemainingMilestone(0.25), new LapsRemainingMilestone(10), new LapsRemainingMilestone(5)],
+            loaded.Milestones().RaceMilestones);
+    }
+
     [Fact]
     public void AnUnreadableFileIsKeptBeforeAnythingIsSaved()
     {

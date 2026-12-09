@@ -19,7 +19,8 @@ counts as the line; iRacing's "none" is -1.
 
 ## Milestones
 
-Program constants: half and a quarter left, 10 / 5 / 3 / 1 laps to go, checked at his crossing.
+His to set on the page (12-09): laps left (default 10 / 5 / 3 / 1) and percent of the race left
+(default 50 / 25), checked at his crossing; a change arms at the next session, never mid-race.
 - **Never as a percentage** (12-08): a percentage milestone is the time left in a timed race
   ("15 minutes left") or the laps left in a lap race ("25 laps to go"); halfway too. 1 lap: "Last
   lap".

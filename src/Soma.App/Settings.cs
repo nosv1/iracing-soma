@@ -18,6 +18,13 @@ internal sealed record SomaSettings
     /// <summary>Overall volume of both voices: 0 silent, 1 normal, 2 louder (soft-limited).</summary>
     public double Volume { get; init; } = 1;
     public Dictionary<FactKind, Moment[]> Facts { get; init; } = DefaultFacts();
+    /// <summary>Race milestones (Chris, 12-09: his to set): laps left, and percent of the race left.</summary>
+    public int[] MilestoneLaps { get; init; } = [10, 5, 3, 1];
+    public int[] MilestonePercents { get; init; } = [50, 25];
+
+    /// <summary>Rule 3: milestones of each kind.</summary>
+    public const int MaxMilestones = 16;
+
     /// <summary>Lap calls, most important first: one call per spot (Chris, 12-09).</summary>
     public FactKind[] LapPriority { get; init; } = [.. CallScheduler.DefaultLapPriority];
     /// <summary>Each track's two spots, by iRacing TrackID (Chris, 12-08). A track not listed
@@ -64,6 +71,17 @@ internal sealed record SomaSettings
         return [.. kept.Concat(CallScheduler.DefaultLapPriority).Distinct()];
     }
 
+    /// <summary>Rule 5: in range, each once, largest first, at most <see cref="MaxMilestones"/>.</summary>
+    private static int[] CheckedMarks(int[]? marks, int min, int max) =>
+        [.. (marks ?? []).Take(64).Where(m => m >= min && m <= max).Distinct().OrderDescending().Take(MaxMilestones)];
+
+    /// <summary>The player's milestones from these settings: shares first, then laps.</summary>
+    public PlayerConstants Milestones() => new(
+    [
+        .. MilestonePercents.Select(p => (RaceDistanceMilestone)new PercentRemainingMilestone(p / 100.0)),
+        .. MilestoneLaps.Select(l => (RaceDistanceMilestone)new LapsRemainingMilestone(l)),
+    ]);
+
     public IReadOnlyCollection<Moment> MomentsOf(FactKind kind) =>
         Facts.TryGetValue(kind, out Moment[]? moments) ? moments : [];
 
@@ -81,6 +99,8 @@ internal sealed record SomaSettings
         Volume = Math.Clamp(double.IsFinite(Volume) ? Volume : 1, 0, 2),
         Facts = Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts),
         LapPriority = CheckedPriority(LapPriority),
+        MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),
+        MilestonePercents = CheckedMarks(MilestonePercents, 1, 99),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []
             : TrackSpots.ToDictionary(pair => pair.Key, pair => pair.Value.Checked()),
