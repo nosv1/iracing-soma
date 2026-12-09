@@ -7,6 +7,9 @@ internal static class Recordings
 
     public static string Root { get; } = FindRoot();
 
+    /// <summary>The repo root (Soma.slnx), two levels above tests/recordings.</summary>
+    public static string RepoRoot { get; } = Path.GetFullPath(Path.Combine(Root, "..", ".."));
+
     public static RecordingLoader Loader(string name) => new(Path.Combine(Root, name));
 
     public static List<Frame> Frames(string name) => [.. Loader(name).Frames()];

@@ -14,6 +14,9 @@ internal sealed class Pipeline(
     private Session? _session;
     private int _errors;
 
+    /// <summary>Frames that threw (logged, then skipped). The transcript reports it.</summary>
+    public int Errors => _errors;
+
     private static FactKind KindOf(EventFact fact) => fact switch
     {
         CaughtFact or SlowestAheadFact => FactKind.CaughtCall,

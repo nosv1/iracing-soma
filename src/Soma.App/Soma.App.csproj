@@ -7,6 +7,9 @@
     <AssemblyName>Soma</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Soma.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="IRSDKSharper" Version="1.3.0" />
     <PackageReference Include="KokoroSharp.CPU" Version="0.8.5" />
   </ItemGroup>

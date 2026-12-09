@@ -1,0 +1,71 @@
+using Soma.App;
+using Xunit.Abstractions;
+
+namespace Soma.Tests;
+
+/// <summary>
+/// Golden transcripts (Chris, 12-08: recorded data drives development). Every file in
+/// tests/transcripts is what Soma said over the recording of the same name in recordings/:
+/// replayed and compared line for line, so any change in what Soma says shows up as a diff
+/// he approves or rejects. Full recordings are local (gitignored, 100s of MB): one that isn't
+/// on this machine is listed in the output, not failed. To accept a change on purpose:
+/// set SOMA_GOLDEN=update, run the tests, review the diff in git, commit.
+/// </summary>
+public class GoldenTranscriptTests(ITestOutputHelper output)
+{
+    private const int MaxDiffLinesShown = 20;
+
+    private static string TranscriptDir => Path.Combine(Recordings.RepoRoot, "tests", "transcripts");
+
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void EveryRecordingSaysWhatItSaid()
+    {
+        bool update = Environment.GetEnvironmentVariable("SOMA_GOLDEN") == "update";
+        string[] goldens = Directory.GetFiles(TranscriptDir, "*.txt");
+        Assert.NotEmpty(goldens);
+        var failures = new List<string>();
+        int checkedCount = 0;
+        foreach (string golden in goldens)
+        {
+            string name = Path.GetFileNameWithoutExtension(golden);
+            string recording = Path.Combine(Recordings.RepoRoot, "recordings", name);
+            if (!Directory.Exists(recording))
+            {
+                output.WriteLine($"not on this machine, not checked: {name}");
+                continue;
+            }
+            List<string> now = Transcript.Of(recording, Program.Constants);
+            checkedCount++;
+            if (update)
+            {
+                File.WriteAllLines(golden, now);
+                continue;
+            }
+            string? diff = Diff(File.ReadAllLines(golden), now);
+            if (diff is not null)
+            {
+                failures.Add($"{name}:\n{diff}");
+            }
+        }
+        output.WriteLine($"checked {checkedCount} of {goldens.Length}");
+        Assert.True(failures.Count == 0, string.Join("\n\n", failures));
+    }
+
+    /// <summary>The first differing lines, or null if equal.</summary>
+    private static string? Diff(string[] expected, List<string> actual)
+    {
+        var lines = new List<string>();
+        int n = Math.Max(expected.Length, actual.Count);
+        for (int i = 0; i < n && lines.Count < MaxDiffLinesShown; i++)
+        {
+            string? want = i < expected.Length ? expected[i] : null;
+            string? got = i < actual.Count ? actual[i] : null;
+            if (want != got)
+            {
+                lines.Add($"  line {i + 1}\n    was: {want ?? "(none)"}\n    now: {got ?? "(none)"}");
+            }
+        }
+        return lines.Count == 0 ? null : string.Join('\n', lines);
+    }
+}

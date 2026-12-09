@@ -1,0 +1,4 @@
+S0    152.55  engineer  session changed
+S0    181.27  engineer  Checkered flag
+S1      0.12  engineer  session changed
+frame errors: 0

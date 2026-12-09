@@ -1,0 +1,43 @@
+using System.Globalization;
+
+namespace Soma.App;
+
+/// <summary>What Soma says over a recording, one line per call: session number, session time,
+/// who, words. The replay prints it; the golden test compares it with tests/transcripts.
+/// Default settings (every fact on), no audio.</summary>
+internal static class Transcript
+{
+    /// <summary>Rule 3: a recording far longer than any session still ends.</summary>
+    public const int MaxLines = 100_000;
+
+    public static List<string> Of(string recordingDir, PlayerConstants constants)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(recordingDir);
+        ArgumentNullException.ThrowIfNull(constants);
+        var lines = new List<string>();
+        int sessionNum = 0;
+        void Add(string who, string text, double t)
+        {
+            if (lines.Count >= MaxLines)
+            {
+                throw new InvalidOperationException($"transcript over {MaxLines} lines: {recordingDir}");
+            }
+            lines.Add(Line(sessionNum, t, who, text));
+        }
+        var pipeline = new Pipeline(
+            new Player(constants),
+            null,
+            (call, t) => Add("spotter", Spotter.Phrase(call), t),
+            (fact, t) => Add("engineer", fact.ToSpeech(), t));
+        foreach (Frame frame in new RecordingLoader(recordingDir).Frames())
+        {
+            sessionNum = frame.SessionNum;
+            pipeline.Handle(frame);
+        }
+        lines.Add($"frame errors: {pipeline.Errors}");
+        return lines;
+    }
+
+    public static string Line(int sessionNum, double t, string who, string text) =>
+        string.Create(CultureInfo.InvariantCulture, $"S{sessionNum} {t,9:F2}  {who,-8}  {text.ReplaceLineEndings(" / ")}");
+}
