@@ -294,22 +294,27 @@ internal static class Program
         return history;
     }
 
-    private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said) => new(
+    private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said)
+    {
+        Pipeline? pipeline = null; // the calls below run inside pipeline.Handle, after it's assigned
+        pipeline = new(
         new Player(Constants),
         settings,
         (call, t) =>
         {
             audio.PlaySpotter(voice.SpotterClip(call));
-            said.Add("spotter", Spotter.Phrase(call), t);
+            said.Add("spotter", Spotter.Phrase(call), t, pipeline?.Clock);
             Log.Info($"spotter: {Spotter.Phrase(call)} (session {t.ToString("F2", CultureInfo.InvariantCulture)} s)");
         },
         (fact, t) =>
         {
             string line = fact.ToSpeech();
-            said.Add("engineer", line.Replace('\n', ' '), t);
+            said.Add("engineer", line.Replace('\n', ' '), t, pipeline?.Clock);
             engineer.Say(line);
         },
         StartRaceHistory());
+        return pipeline;
+    }
 
     private static void Replay(string dir, Pipeline pipeline, bool realtime, CancellationToken stop)
     {

@@ -203,7 +203,8 @@ the unit tests and fixtures).
 | `Yellows.cs` | Which car caused the yellow |
 | **Soma.App** | |
 | `AudioOut.cs` | One output device; spotter cuts off the engineer |
-| `CallLog.cs` | Last 200 calls for the page |
+| `CallLog.cs` | Last 200 calls for the page, each with his lap and time left (`RaceClock.cs`) |
+| `RaceClock.cs` | Lap and time / laps left when a call was made |
 | `DevWatch.cs` | Ends `dotnet watch` with the dev window |
 | `Engineer.cs` | Speaks engineer lines on its own thread |
 | `LiveSource.cs` | iRacing shared memory → frames |

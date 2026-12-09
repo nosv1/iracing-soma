@@ -79,7 +79,7 @@ tr.detail .row{grid-template-columns:minmax(0,1fr) 9em}
 input[type=number]{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:9em}
 tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .calls{list-style:none;margin:0;padding:0}
-.calls li{display:grid;grid-template-columns:5.5em 6em 1fr;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.calls li{display:grid;grid-template-columns:5.5em 11em 6em 1fr;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .calls .t{color:var(--soft);font-variant-numeric:tabular-nums}
 .calls .who{font-weight:600;color:var(--soft)}
 .calls .who.spotter{color:var(--red)}
@@ -498,7 +498,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   function drawCalls() {
     const calls = ((state.status || {}).calls || []).slice().reverse();
     $("calls-empty").hidden = calls.length > 0;
-    $("calls").innerHTML = calls.map(c => `<li><span class="t">${esc(c.at)}</span><span class="who ${esc(c.who)}">${esc(c.who)}</span><span>${esc(c.text)}</span></li>`).join("");
+    $("calls").innerHTML = calls.map(c => `<li><span class="t">${esc(c.at)}</span><span class="t">${esc(c.clock || "")}</span><span class="who ${esc(c.who)}">${esc(c.who)}</span><span>${esc(c.text)}</span></li>`).join("");
   }
 
   function drawStatus() {

@@ -10,7 +10,7 @@ internal sealed class CallLog
     private readonly Queue<SaidCall> _calls = new();
     private readonly Lock _lock = new();
 
-    public void Add(string who, string text, double sessionTimeS)
+    public void Add(string who, string text, double sessionTimeS, RaceClock? clock = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(who);
         ArgumentNullException.ThrowIfNull(text);
@@ -20,7 +20,7 @@ internal sealed class CallLog
             {
                 _calls.Dequeue();
             }
-            _calls.Enqueue(new SaidCall(DateTime.Now.ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture), who, text, Math.Round(sessionTimeS, 1)));
+            _calls.Enqueue(new SaidCall(DateTime.Now.ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture), who, text, Math.Round(sessionTimeS, 1), clock?.Label() ?? ""));
         }
     }
 
@@ -33,5 +33,6 @@ internal sealed class CallLog
     }
 }
 
-/// <summary>One call: wall-clock time, spotter or engineer, the words, session time.</summary>
-internal sealed record SaidCall(string At, string Who, string Text, double SessionS);
+/// <summary>One call: wall-clock time, spotter or engineer, the words, session time, and his lap
+/// and what was left then ("Lap 5 · 12:34 left").</summary>
+internal sealed record SaidCall(string At, string Who, string Text, double SessionS, string Clock);

@@ -23,6 +23,12 @@ internal sealed class Pipeline(
 
     /// <summary>The track of the latest frame (the settings page sets its spots); null before one.</summary>
     public WeekendInfo? Weekend => Volatile.Read(ref _weekend);
+
+    private RaceClock? _clock;
+
+    /// <summary>His lap and what's left of the session as of the latest frame, for "What Soma said"
+    /// (Chris, 12-09). Calls made while handling a frame see that frame's clock.</summary>
+    public RaceClock? Clock => Volatile.Read(ref _clock);
     private Session? _session;
     private static readonly SomaSettings Defaults = new();
     private int _errors;
@@ -112,6 +118,7 @@ internal sealed class Pipeline(
         {
             FrameResult packet = Handler.OnFrame(_session, frame, player);
             _session = packet.Session;
+            Volatile.Write(ref _clock, RaceClock.Of(_session));
             if (_session.Events.OfType<SessionChanged>().Any())
             {
                 Log.Info($"session changed to {_session.SessionNum} ({_session.SessionType}), sub-session {_session.SubSessionId}, tick {frame.SessionTick}");
