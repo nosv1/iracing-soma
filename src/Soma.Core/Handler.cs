@@ -119,6 +119,23 @@ internal static class Handler
         return facts;
     }
 
+    /// <summary>A gap is said as it is when it's said (12-09: measured at the line, said at spot 1
+    /// halfway round, it was 0.4 s stale). Gap and caught calls get the car's position and live gap
+    /// now; anything else, or a gap that can't be measured, is said as it was.</summary>
+    public static EventFact AtSayTime(EventFact fact, Session session)
+    {
+        ArgumentNullException.ThrowIfNull(fact);
+        ArgumentNullException.ThrowIfNull(session);
+        return fact switch
+        {
+            CaughtFact caught when AtSayTime(caught.Gap, session) is GapFact now => caught with { Gap = now, Position = now.Position },
+            GapFact gap when session.PlayerCar is { } me && session.Cars.TryGetValue(gap.CarIdx, out Car? car)
+                && Gaps.LiveS(session, car, me) is { } live && live > 0
+                => gap with { Position = car.Position, GapSAsPositive = live },
+            _ => fact,
+        };
+    }
+
     /// <summary>The caught call: at the player's crossing, the car ahead gained on most.</summary>
     public static List<EventFact> HandlePlayerEvents(Session session)
     {
@@ -147,7 +164,7 @@ internal static class Handler
             if (session.Positions.TryGetValue(player.Position - 1, out int nextIdx)
                 && player.GetGapTo(session.Cars[nextIdx]) is { } gapNext)
             {
-                facts.Add(new GapFact(player.Position - 1, Math.Abs(gapNext)));
+                facts.Add(new GapFact(player.Position - 1, Math.Abs(gapNext), nextIdx));
             }
             return facts;
         }
@@ -158,13 +175,13 @@ internal static class Handler
             facts.Add(new CaughtFact(
                 Position: caught.Position,
                 GainSAsPositive: Math.Abs(deltaGaps[0].DeltaGap),
-                Gap: new GapFact(caught.Position, Math.Abs(gapToCaught))));
+                Gap: new GapFact(caught.Position, Math.Abs(gapToCaught), caught.Idx)));
         }
         if (session.Positions.TryGetValue(player.Position - 1, out int aheadIdx)
             && aheadIdx != caught.Idx
             && player.GetGapTo(session.Cars[aheadIdx]) is { } gapAhead)
         {
-            facts.Add(new GapFact(player.Position - 1, Math.Abs(gapAhead)));
+            facts.Add(new GapFact(player.Position - 1, Math.Abs(gapAhead), aheadIdx));
         }
         return facts;
     }

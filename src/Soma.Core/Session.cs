@@ -101,7 +101,7 @@ internal sealed class Session
                 $"tick {frame.SessionTick}: no YAML session for SessionNum {frame.SessionNum}");
         DurationType duration = DurationTypes.Parse(entry.SessionLaps);
         SessionType type = SessionTypes.Parse(entry.SessionType);
-        Dictionary<int, Car> cars = Car.CarsFromFrame(frame);
+        Dictionary<int, Car> cars = Car.CarsFromFrame(frame, racersInWorld: type.IsRace());
         if (type.IsRace())
         {
             RankOnTrack(cars);

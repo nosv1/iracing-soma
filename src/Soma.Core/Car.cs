@@ -35,6 +35,8 @@ internal sealed class Car
     /// <summary>Signed speed in laps a second since the last frame (negative: going backwards);
     /// null on its first frame in the world.</summary>
     public double? LapsPerS { get; private set; }
+    /// <summary>iRacing's CarIdxEstTime for this car; null when not recorded or not in the world.</summary>
+    public double? EstTimeS { get; set; }
     /// <summary>CarIdxLapCompleted: -1 until the first crossing, resets per session.</summary>
     public int EventLapsCompleted { get; set; }
     public int PrevSessionLapNum { get; set; }
@@ -63,17 +65,26 @@ internal sealed class Car
             sessionTime: frame.SessionTime,
             trackSurface: (TrackSurface)frame.CarIdxTrackSurface[idx],
             lapDist: frame.CarIdxLapDistPct[idx],
-            eventLapsCompleted: frame.CarIdxLapCompleted[idx]);
+            eventLapsCompleted: frame.CarIdxLapCompleted[idx])
+        {
+            EstTimeS = idx < frame.CarIdxEstTime.Count && frame.CarIdxLapDistPct[idx] >= 0 ? frame.CarIdxEstTime[idx] : null,
+        };
     }
 
     /// <summary>Cars with a position this frame (position 0 = empty or unscored slot).</summary>
-    public static Dictionary<int, Car> CarsFromFrame(Frame frame)
+    /// <summary>Cars iRacing has placed. In a race (<paramref name="racersInWorld"/>), also real
+    /// drivers in the world but not yet placed: every car is position 0 until its first crossing, so
+    /// lap 1 had no field (12-09: three lap-1 passes never said). Not the pace car or spectators.</summary>
+    public static Dictionary<int, Car> CarsFromFrame(Frame frame, bool racersInWorld = false)
     {
         ArgumentNullException.ThrowIfNull(frame);
         var cars = new Dictionary<int, Car>();
+        HashSet<int> racers = racersInWorld ? [.. frame.Info.Drivers.Where(d => d.IsRacer).Select(d => d.CarIdx)] : [];
         for (int i = 0; i < frame.CarIdxPosition.Count; i++)
         {
-            if (frame.CarIdxPosition[i] > 0)
+            bool unplacedRacer = racers.Contains(i) && i < frame.CarIdxTrackSurface.Count
+                && (TrackSurface)frame.CarIdxTrackSurface[i] != TrackSurface.NotInWorld && frame.CarIdxLapDistPct[i] > -0.5;
+            if (frame.CarIdxPosition[i] > 0 || unplacedRacer)
             {
                 cars[i] = FromFrame(frame, i);
             }
@@ -116,6 +127,7 @@ internal sealed class Car
             return;
         }
         LapsPerS = SpeedSince(newCar);
+        EstTimeS = newCar.EstTimeS;
         SessionTime = newCar.SessionTime;
         SessionNum = newCar.SessionNum;
         Position = newCar.Position;

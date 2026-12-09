@@ -20,6 +20,9 @@ internal sealed record Frame
     public required IReadOnlyList<int> CarIdxTrackSurface { get; init; }
     /// <summary>Empty in recordings from before 12-08 that lack it.</summary>
     public IReadOnlyList<bool> CarIdxOnPitRoad { get; init; } = [];
+    /// <summary>iRacing's estimated time to reach each car's spot from the line (what the relative
+    /// uses); empty in fixtures that lack it.</summary>
+    public IReadOnlyList<double> CarIdxEstTime { get; init; } = [];
     public required int CarLeftRight { get; init; }
     /// <summary>The player is in the car with physics running (false in the garage).</summary>
     public required bool IsOnTrack { get; init; }
@@ -44,7 +47,8 @@ internal sealed record SessionInfo(
     IReadOnlyList<SessionEntry> Sessions,
     IReadOnlyList<DriverEntry> Drivers,
     int DriverCarIdx = -1,
-    IReadOnlyList<int>? WetCompounds = null)
+    IReadOnlyList<int>? WetCompounds = null,
+    double EstLapTimeS = 0)
 {
     /// <summary>The player's own driver entry (YAML DriverCarIdx).</summary>
     public DriverEntry? Me => Drivers.FirstOrDefault(d => d.CarIdx == DriverCarIdx);

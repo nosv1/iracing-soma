@@ -103,7 +103,7 @@ internal sealed class Pipeline(
             TrackSpots spots = rules.SpotsFor(frame.Info.Weekend.TrackId);
             foreach (EventFact fact in _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority))
             {
-                onFact(fact, frame.SessionTime);
+                onFact(Handler.AtSayTime(fact, _session), frame.SessionTime);
             }
         }
         catch (Exception e) when (e is CorruptRecordingException or KeyNotFoundException

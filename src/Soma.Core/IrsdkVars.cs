@@ -19,6 +19,7 @@ internal static class IrsdkVars
     public const string CarIdxLapDistPct = "CarIdxLapDistPct";
     public const string CarIdxTrackSurface = "CarIdxTrackSurface";
     public const string CarIdxOnPitRoad = "CarIdxOnPitRoad";
+    public const string CarIdxEstTime = "CarIdxEstTime";
     public const string CarLeftRight = "CarLeftRight";
     public const string IsOnTrack = "IsOnTrack";
     public const string SessionState = "SessionState";
@@ -54,6 +55,7 @@ internal static class IrsdkVars
     public const string SeriesId = "SeriesID";
     public const string WeekendOptions = "WeekendOptions";
     public const string DriverTires = "DriverTires";
+    public const string DriverCarEstLapTime = "DriverCarEstLapTime";
     public const string TireIndex = "TireIndex";
     public const string TireCompoundType = "TireCompoundType";
     public const string IncidentLimit = "IncidentLimit";

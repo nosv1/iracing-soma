@@ -23,48 +23,49 @@ S2    127.77  spotter   Car left
 S2    128.27  spotter   Clear
 S2    130.67  engineer  4x, 4 total
 S2    140.97  engineer  Debris
+S2    180.17  engineer  Gap to the P9 to P10 group is 2.4 seconds
 S2    182.07  engineer  4x, 8 total. 1 a minute from here
 S2    201.77  engineer  Debris
 S2    255.67  engineer  10 laps to go
-S2    255.87  engineer  Gap to P9 is 5.2 seconds, their last lap was a 1:02.1
-S2    280.47  engineer  Gap to P8 is 5.3 seconds, their last lap was a 1:01.6
-S2    281.27  engineer  Gap to P8 is 5.5 seconds, their last lap was a 1:01.6
-S2    281.97  engineer  Gap to P8 is 5.5 seconds, their last lap was a 1:01.6
-S2    282.77  engineer  Gap to P8 is 5.4 seconds, their last lap was a 1:01.6
-S2    283.57  engineer  Gap to P8 is 5.1 seconds, their last lap was a 1:01.6
-S2    284.37  engineer  Gap to P8 is 4.6 seconds, their last lap was a 1:01.6
-S2    285.97  engineer  Gap to P8 is 3.8 seconds, their last lap was a 1:01.6
-S2    288.07  engineer  Caught P6 by 0.9 seconds / Gap to P6 is 8.5 seconds
-S2    317.37  engineer  Caught P5 by 0.5 seconds / Gap to P5 is 8.5 seconds
-S2    378.67  engineer  Caught P7 by 0.6 seconds / Gap to P7 is 7.5 seconds
+S2    256.17  engineer  Gap to P9 is 3.5 seconds, their last lap was a 1:02.1
+S2    280.47  engineer  Gap to P8 is 4.7 seconds, their last lap was a 1:01.6
+S2    281.27  engineer  Gap to P8 is 4.7 seconds, their last lap was a 1:01.6
+S2    281.97  engineer  Gap to P8 is 4.7 seconds, their last lap was a 1:01.6
+S2    282.77  engineer  Gap to P8 is 4.7 seconds, their last lap was a 1:01.6
+S2    283.57  engineer  Gap to P8 is 4.7 seconds, their last lap was a 1:01.6
+S2    284.37  engineer  Gap to P8 is 4.7 seconds, their last lap was a 1:01.6
+S2    285.97  engineer  Gap to P8 is 4.6 seconds, their last lap was a 1:01.6
+S2    288.07  engineer  Caught P6 by 0.9 seconds / Gap to P6 is 7.5 seconds
+S2    317.37  engineer  Caught P5 by 0.5 seconds / Gap to P5 is 8.0 seconds
+S2    378.67  engineer  Caught P7 by 0.6 seconds / Gap to P7 is 7.0 seconds
 S2    386.97  engineer  Yellow. P8 caused it
 S2    390.57  engineer  Yellow cleared
-S2    392.97  engineer  Gap to P8 is 1.2 seconds, their last lap was a 1:01.3
-S2    414.37  engineer  Gap to P8 is 0.5 seconds, their last lap was a 1:01.3
-S2    415.07  engineer  Gap to P8 is 0.5 seconds, their last lap was a 1:01.3
+S2    392.97  engineer  Gap to P8 is 1.1 seconds, their last lap was a 1:01.3
+S2    414.37  engineer  Gap to P8 is 0.6 seconds, their last lap was a 1:01.3
+S2    415.07  engineer  Gap to P8 is 0.6 seconds, their last lap was a 1:01.3
 S2    415.87  engineer  Gap to P8 is 0.5 seconds, their last lap was a 1:01.3
-S2    419.87  engineer  Gap to P8 is 0.5 seconds, their last lap was a 1:01.3
+S2    419.87  engineer  Gap to P8 is 0.4 seconds, their last lap was a 1:01.3
 S2    439.77  engineer  Caught P9 by 7.4 seconds / Gap to P9 is 0.6 seconds
 S2    500.37  engineer  5 minutes left
-S2    532.37  engineer  Caught P5 by 0.7 seconds / Gap to P5 is 7.0 seconds
+S2    532.37  engineer  Caught P5 by 0.7 seconds / Gap to P5 is 6.1 seconds
 S2    561.57  engineer  5 laps to go
-S2    593.87  engineer  Caught P7 by 0.1 seconds / Gap to P7 is 5.8 seconds
-S2    615.17  engineer  Gap to P8 is 1.0 seconds, their last lap was a 1:01.0
-S2    615.97  engineer  Gap to P8 is 1.0 seconds, their last lap was a 1:01.0
-S2    616.67  engineer  Gap to P8 is 1.1 seconds, their last lap was a 1:01.0
-S2    619.07  engineer  Gap to P8 is 1.2 seconds, their last lap was a 1:01.0
-S2    620.27  engineer  Gap to P8 is 1.3 seconds, their last lap was a 1:01.0
+S2    593.87  engineer  Caught P7 by 0.1 seconds / Gap to P7 is 5.4 seconds
+S2    615.17  engineer  Gap to P8 is 0.7 seconds, their last lap was a 1:01.0
+S2    615.97  engineer  Gap to P8 is 0.8 seconds, their last lap was a 1:01.0
+S2    616.67  engineer  Gap to P8 is 0.8 seconds, their last lap was a 1:01.0
+S2    619.07  engineer  Gap to P8 is 0.9 seconds, their last lap was a 1:01.0
+S2    620.27  engineer  Gap to P8 is 0.9 seconds, their last lap was a 1:01.0
 S2    622.87  engineer  Slowest ahead is P7, 0.1 quicker
 S2    683.87  engineer  3 laps to go
 S2    695.67  engineer  1x, 9 total
-S2    719.37  engineer  Caught P8 by 0.6 seconds / Gap to P8 is 5.3 seconds
+S2    719.37  engineer  Caught P8 by 0.6 seconds / Gap to P8 is 6.7 seconds
 S2    749.97  engineer  Slowest ahead is P7, 2.8 quicker
 S2    804.97  engineer  White flag
 S2    811.97  engineer  Last lap
 S2    844.27  engineer  Slowest ahead is P8, 0.1 quicker
 S2    848.87  engineer  1x, 10 total
-S2    861.67  engineer  Gap to P8 is 3.0 seconds, their last lap was a 1:01.3
-S2    863.87  engineer  Gap to P7 is 1.8 seconds, their last lap was a 1:01.3
+S2    861.67  engineer  Gap to P8 is 2.2 seconds, their last lap was a 1:01.3
+S2    863.87  engineer  Gap to P7 is 1.4 seconds, their last lap was a 1:01.3
 S2    866.77  engineer  Checkered flag
 S2    873.47  engineer  Yellow. P4 caused it
 S2    877.37  engineer  Yellow cleared

@@ -53,8 +53,13 @@ internal sealed class PassWatch
             return null;
         }
         _passedIdx = null;
-        return AheadOf(session, me, GroupGapS);
+        // Still in a pack (12-09: "Gap to the P17 to P21 group is 0.0 seconds", four cars in 4 m on
+        // lap 3 at Spa): not clear of anything, so nothing to say.
+        return AheadOf(session, me, GroupGapS) is { } ahead && ahead.GapS >= InAFightS ? ahead : null;
     }
+
+    /// <summary>A car ahead this close means he's in a fight, not clear (Claude's number, 12-09).</summary>
+    public const double InAFightS = 0.3;
 
     /// <summary>The car or group ahead, the gap to its nearest car and that car's last lap. Null
     /// when he leads or no gap is known yet.</summary>
@@ -81,17 +86,8 @@ internal sealed class PassWatch
         return new PassFact(nearest.Position, front, gap, lastLap);
     }
 
-    /// <summary>Seconds <paramref name="ahead"/> is in front of <paramref name="behind"/>: the
-    /// distance between them at his last lap's pace (his best if none). Null before he has a lap.</summary>
-    public static double? LiveGapS(Session session, Car ahead, Car behind)
-    {
-        ArgumentNullException.ThrowIfNull(session);
-        ArgumentNullException.ThrowIfNull(ahead);
-        ArgumentNullException.ThrowIfNull(behind);
-        Car? me = session.PlayerCar;
-        double? pace = me is null ? null : LastLapS(me, session.SessionNum) ?? me.BestLap(session.SessionNum)?.LapTimeS;
-        return pace is { } lapS && lapS > 0 ? (ahead.RaceDistance - behind.RaceDistance) * lapS : null;
-    }
+    /// <summary>Seconds <paramref name="ahead"/> is in front of <paramref name="behind"/> (see <see cref="Gaps"/>).</summary>
+    public static double? LiveGapS(Session session, Car ahead, Car behind) => Gaps.LiveS(session, ahead, behind);
 
     private static double? LastLapS(Car car, int sessionNum) =>
         car.Laps.TryGetValue(sessionNum, out Dictionary<int, Lap>? laps) && laps.Count > 0

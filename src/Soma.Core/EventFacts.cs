@@ -289,7 +289,8 @@ internal sealed record IRatingLineFact(int BreakEven, int Field) : EventFact
     };
 }
 
-internal sealed record GapFact(int Position, double GapSAsPositive) : EventFact
+/// <summary><paramref name="CarIdx"/>: the car, so the gap can be measured again when it's said; -1 unknown.</summary>
+internal sealed record GapFact(int Position, double GapSAsPositive, int CarIdx = -1) : EventFact
 {
     public override string ToSpeech() => $"Gap to P{Position} is {OneDecimal(GapSAsPositive)} seconds";
 }

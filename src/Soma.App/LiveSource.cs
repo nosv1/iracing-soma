@@ -83,6 +83,7 @@ internal sealed class LiveSource : IDisposable
             CarIdxLapDistPct = FloatArray(data, IrsdkVars.CarIdxLapDistPct),
             CarIdxTrackSurface = IntArray(data, IrsdkVars.CarIdxTrackSurface),
             CarIdxOnPitRoad = BoolArray(data, IrsdkVars.CarIdxOnPitRoad),
+            CarIdxEstTime = FloatArray(data, IrsdkVars.CarIdxEstTime),
             CarLeftRight = data.GetInt(IrsdkVars.CarLeftRight),
             IsOnTrack = data.GetBool(IrsdkVars.IsOnTrack),
             SessionState = (SessionState)data.GetInt(IrsdkVars.SessionState),

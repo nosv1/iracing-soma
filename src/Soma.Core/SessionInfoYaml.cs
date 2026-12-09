@@ -35,7 +35,10 @@ internal static class SessionInfoYaml
         int driverCarIdx = Mapping(root, IrsdkVars.DriverInfo) is { } driverInfo
             ? OptionalInt(driverInfo, IrsdkVars.DriverCarIdx) ?? -1
             : -1;
-        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx, WetCompounds(root));
+        double estLap = Mapping(root, IrsdkVars.DriverInfo) is { } di && OptionalText(di, IrsdkVars.DriverCarEstLapTime) is { } est
+            && double.TryParse(est, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double s)
+            && s > 0 ? s : 0;
+        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx, WetCompounds(root), estLap);
     }
 
     /// <summary>Incident lines (12-09): a number, or "unlimited" (null).</summary>

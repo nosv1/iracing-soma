@@ -1,0 +1,45 @@
+namespace Soma;
+
+/// <summary>Live time gaps (12-09: a caught call said "10.1" where the relative showed less; the gap
+/// had been measured at the line, said at spot 1 halfway round). iRacing's CarIdxEstTime, what the
+/// relative uses: the time from the line to each car's spot on a reference lap. Falls back to the
+/// distance apart at his lap pace when a recording lacks it.</summary>
+internal static class Gaps
+{
+    /// <summary>Seconds <paramref name="ahead"/> leads <paramref name="behind"/> in the race (laps
+    /// included); null when unknown.</summary>
+    public static double? LiveS(Session session, Car ahead, Car behind)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(ahead);
+        ArgumentNullException.ThrowIfNull(behind);
+        double laps = ahead.RaceDistance - behind.RaceDistance;
+        double estLap = session.Info?.EstLapTimeS ?? 0;
+        if (ahead.EstTimeS is { } a && behind.EstTimeS is { } b && estLap > 0)
+        {
+            // Which side of the line goes by track position: side by side, the two estimates can
+            // disagree by a hair, which once read as a whole lap (12-09, "133.6 seconds" at Spa).
+            double onTrack = ahead.LapDist >= behind.LapDist ? Math.Max(0, a - b) : a + estLap - b;
+            double frac = (((ahead.LapDist - behind.LapDist) % 1) + 1) % 1;
+            // Lap 1 mixes cars on lap -1 and 0 around the line: no whole laps between anyone then.
+            double whole = ahead.EventLapsCompleted < 0 || behind.EventLapsCompleted < 0 ? 0 : Math.Round(laps - frac);
+            return Math.Max(0, onTrack) + (whole * estLap);
+        }
+        return Pace(session) is { } pace ? laps * pace : null;
+    }
+
+    /// <summary>His last lap, else his best: the fallback pace.</summary>
+    public static double? Pace(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (session.PlayerCar is not { } me)
+        {
+            return null;
+        }
+        double? last = me.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps) && laps.Count > 0
+            ? laps[laps.Keys.Max()].LapTimeS
+            : null;
+        double? pace = last ?? me.BestLap(session.SessionNum)?.LapTimeS;
+        return pace is > 0 ? pace : null;
+    }
+}

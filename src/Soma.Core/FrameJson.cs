@@ -39,6 +39,7 @@ internal static class FrameJson
             CarIdxLapDistPct = lapDist,
             CarIdxTrackSurface = surfaces,
             CarIdxOnPitRoad = ReadOptionalBoolArray(root, IrsdkVars.CarIdxOnPitRoad, tick),
+            CarIdxEstTime = ReadOptionalDoubleArray(root, IrsdkVars.CarIdxEstTime, tick),
             CarLeftRight = ReadInt(root, IrsdkVars.CarLeftRight, tick),
             IsOnTrack = Required(root, IrsdkVars.IsOnTrack, tick).GetBoolean(),
             SessionState = (SessionState)ReadOptionalInt(root, IrsdkVars.SessionState, (int)SessionState.Invalid),
@@ -96,6 +97,25 @@ internal static class FrameJson
     }
 
     /// <summary>Empty when the recording predates the var (not an error: added 12-08).</summary>
+    private static double[] ReadOptionalDoubleArray(JsonElement root, string name, int tick)
+    {
+        if (!root.TryGetProperty(name, out JsonElement array))
+        {
+            return [];
+        }
+        int length = array.GetArrayLength();
+        if (length > IrsdkVars.CarSlots)
+        {
+            throw new CorruptRecordingException($"tick {tick}: {name} has {length} slots");
+        }
+        double[] values = new double[length];
+        for (int i = 0; i < length; i++)
+        {
+            values[i] = array[i].GetDouble();
+        }
+        return values;
+    }
+
     private static bool[] ReadOptionalBoolArray(JsonElement root, string name, int tick)
     {
         if (!root.TryGetProperty(name, out JsonElement array))
