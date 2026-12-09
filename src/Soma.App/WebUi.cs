@@ -100,64 +100,80 @@ internal sealed class WebUi : IDisposable
     private void Handle(HttpListenerContext context)
     {
         string path = context.Request.Url?.AbsolutePath ?? "/";
-        bool post = context.Request.HttpMethod == "POST";
+        if (context.Request.HttpMethod != "POST")
+        {
+            HandleGet(context, path);
+        }
+        else if (IsJson(context.Request))
+        {
+            HandlePost(context, path);
+        }
+        else
+        {
+            // Every POST is JSON: a page on another site can't send that without a preflight the
+            // listener never answers, so it can't change settings or stop Soma.
+            Respond(context, 415, "text/plain", "JSON only");
+        }
+    }
+
+    private void HandleGet(HttpListenerContext context, string path)
+    {
         switch (path)
         {
-            case "/" when !post:
+            case "/":
                 Respond(context, 200, "text/html; charset=utf-8", File.ReadAllText(_pagePath));
                 break;
             // The installed app's name and icon; fixed names only, nothing from the request reaches the disk.
-            case "/manifest.webmanifest" when !post:
+            case "/manifest.webmanifest":
                 RespondFile(context, "application/manifest+json", "manifest.webmanifest");
                 break;
-            case "/icon-192.png" when !post:
+            case "/icon-192.png":
                 RespondFile(context, "image/png", "icon-192.png");
                 break;
-            case "/icon-512.png" when !post:
+            case "/icon-512.png":
                 RespondFile(context, "image/png", "icon-512.png");
                 break;
-            case "/api/tracks" when !post:
+            case "/api/tracks":
                 Respond(context, 200, "application/json", JsonSerializer.Serialize(
                     _maps.Known().Select(t => new { id = t.Id, name = t.Name }), SettingsStore.Json));
                 break;
-            case "/api/trackmap" when !post:
+            case "/api/trackmap":
                 int trackId = int.TryParse(context.Request.QueryString["id"], System.Globalization.NumberStyles.Integer,
                     System.Globalization.CultureInfo.InvariantCulture, out int id) ? id : 0;
-                Respond(context, _maps.Get(trackId) is null ? 404 : 200, "application/json",
-                    JsonSerializer.Serialize(_maps.Get(trackId), SettingsStore.Json));
+                TrackMap? map = _maps.Get(trackId);
+                Respond(context, map is null ? 404 : 200, "application/json", JsonSerializer.Serialize(map, SettingsStore.Json));
                 break;
-            case "/api/state" when !post:
+            case "/api/state":
                 Volatile.Write(ref _lastPageMs, Environment.TickCount64);
                 Respond(context, 200, "application/json", State());
                 break;
-            // The window is closing (Chris, 12-08: the X closes Soma). A reload sends this too, so
-            // stop only if no page asks for the state within the grace period.
-            case "/api/closing" when post && IsJson(context.Request):
-                Respond(context, 200, "application/json", "{}");
-                long closedAt = Environment.TickCount64;
-                _ = Task.Delay(CloseGraceMs).ContinueWith(_ =>
-                {
-                    if (Volatile.Read(ref _lastPageMs) < closedAt)
-                    {
-                        Log.Info("settings window closed");
-                        _requestStop();
-                    }
-                }, TaskScheduler.Default);
+            default:
+                Respond(context, 404, "text/plain", "not found");
                 break;
-            case "/api/settings" when post:
+        }
+    }
+
+    private void HandlePost(HttpListenerContext context, string path)
+    {
+        switch (path)
+        {
+            case "/api/closing":
+                Respond(context, 200, "application/json", "{}");
+                StopIfNoPageReturns();
+                break;
+            case "/api/settings":
                 SomaSettings next = JsonSerializer.Deserialize<SomaSettings>(ReadBody(context), SettingsStore.Json)
                     ?? throw new ArgumentException("empty settings");
                 _settings.Update(next);
                 Respond(context, 200, "application/json", State());
                 break;
-            // Stop Soma cleanly (recording flushed), for restarts from scripts. JSON only: a page
-            // on another site can't send that without a preflight the listener never answers.
-            case "/api/stop" when post && IsJson(context.Request):
+            // Stop Soma cleanly (recording flushed), for restarts from scripts.
+            case "/api/stop":
                 Respond(context, 200, "application/json", "{}");
                 Log.Info("stop requested from the settings page");
                 _requestStop();
                 break;
-            case "/api/preview" when post:
+            case "/api/preview":
                 using (JsonDocument doc = JsonDocument.Parse(ReadBody(context)))
                 {
                     _preview(doc.RootElement.GetProperty("voice").GetString() ?? throw new ArgumentException("no voice"));
@@ -168,6 +184,21 @@ internal sealed class WebUi : IDisposable
                 Respond(context, 404, "text/plain", "not found");
                 break;
         }
+    }
+
+    /// <summary>The window is closing (Chris, 12-08: the X closes Soma). A reload sends this too,
+    /// so stop only if no page asks for the state within <see cref="CloseGraceMs"/>.</summary>
+    private void StopIfNoPageReturns()
+    {
+        long closedAt = Environment.TickCount64;
+        _ = Task.Delay(CloseGraceMs).ContinueWith(_ =>
+        {
+            if (Volatile.Read(ref _lastPageMs) < closedAt)
+            {
+                Log.Info("settings window closed");
+                _requestStop();
+            }
+        }, TaskScheduler.Default);
     }
 
     private string State() => JsonSerializer.Serialize(new
