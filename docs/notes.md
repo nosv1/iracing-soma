@@ -31,6 +31,23 @@ Claude's notes for this repo. Cross-project context lives in the hub:
   example values and keep each example's reply consistent with its facts; ambiguous keys
   (`position`, `driver`) get misread.
 
+### Recorded data drives development (2026-12-08, pinned, his rule)
+
+> "For efficiency and accuracy a priority of this development needs to be recording data and testing it,
+> this is literally the epitome of mission-critical code development."
+
+The loop, every session he drives:
+
+1. **Record every live run.** A recording plus its log, same timestamp. A run that never connects leaves
+   nothing behind.
+2. **Replay it the same night.** Soma's call transcript (every call, session time, why) next to the log;
+   he flags wrong, late, missing or extra calls.
+3. **Each flag becomes a test first:** trim the moment into a fixture (`tests/recordings/trim_recording.py`),
+   write the failing test, then fix. No fix without the test that caught it.
+4. **Golden transcripts:** every full recording's transcript is kept in the repo; a test replays them all and
+   diffs. Any behavior change shows up as a diff he approves or rejects. Full recordings stay local
+   (100s of MB, gitignored); trimmed fixtures and transcripts are committed.
+
 ### Design direction (2026-10-11, pinned)
 
 - Fixed-shape reports (caught call) start as **templates**: LLM phrasing needs examples + check +
@@ -567,7 +584,25 @@ Passes already: no recursion (1), every function ≤ 60 lines (4), no metaprogra
 - Rule 9: `recorder.py:61-63` reads pyirsdk privates (`_header`, `_shared_mem`).
 - Bounds to write down: `Car.laps` grows with race length, cars ≤ 64 slots.
 
+### 2026-12-08: Soma rewritten in C#, Claude builds, he designs
+
+New arrangement (his, 12-08): Claude develops on `claude/soma-build`, he designs. C# / .NET 10
+(he reads C#; SimHub and IRSDKSharper are .NET). One evening: every Python behaviour ported with
+tests, then the spotter (DRE replaced), Kokoro voice, settings app, and a run of features from two
+live races (Tsukuba, Spa) and an oval. How it all works and why: [wiki](wiki/README.md); open
+items: [backlog](backlog.md). 120 tests, 10 recordings with golden transcripts, CI green.
+
+Found from his reports, each pinned by a test from the recording: positions lagged passes (now
+the order on track), no debris / meatball calls, no spotter to turn 1 (iRacing's start window),
+a multi-event recording mixing two tracks, an older build wiping his settings. Last commit
+f9753c4 + docs d68c523. `main` is still the Python version: merging the branch is his call.
+
 ## Next
+
+**12-08 (C#):** open design calls are at the top of the [backlog](backlog.md) (passed milestones,
+laps-left estimate, join-fact timing, facts per session type). Next facts he named: session timing
+calls, next car ahead after a pass. Everything below is the Python-era plan, kept for history.
+
 
 **12-06 (hub session):** a friend he races with is building an AI race strategy engineer. **Soma is parked**
 until he sees what that covers; then decide what to build, and whether he or Claude builds it (Soma was his
