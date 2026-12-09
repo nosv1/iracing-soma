@@ -65,6 +65,16 @@ thead th{font-size:14px;color:var(--soft);font-weight:600}
 td:first-child b{display:block}
 td:first-child small{color:var(--soft)}
 tr.later td{color:var(--soft)}
+.rank{display:inline-flex;align-items:center;gap:4px;margin-right:8px;vertical-align:middle}
+.rank b{display:inline-block;min-width:1.4em;font:700 18px "Barlow Condensed",sans-serif;color:var(--red)}
+.rank button{min-height:32px;min-width:32px;padding:0;font-size:14px;line-height:1}
+.rank button:disabled{opacity:.3;cursor:default}
+tr.group td{text-align:left;font:700 15px "Barlow Condensed",sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;padding-top:18px}
+.calls{list-style:none;margin:0;padding:0}
+.calls li{display:grid;grid-template-columns:5.5em 6em 1fr;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.calls .t{color:var(--soft);font-variant-numeric:tabular-nums}
+.calls .who{font-weight:600;color:var(--soft)}
+.calls .who.spotter{color:var(--red)}
 .tag{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-left:6px;white-space:nowrap}
 input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 .dash{color:var(--line)}
@@ -93,6 +103,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     <button type="button" role="tab" data-page="spotter">Spotter timing</button>
     <button type="button" role="tab" data-page="spots">Track spots</button>
     <button type="button" role="tab" data-page="facts">When it's said</button>
+    <button type="button" role="tab" data-page="said">What Soma said</button>
   </nav>
   </header>
 
@@ -163,9 +174,15 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   </section>
 
   <section data-page="facts" role="tabpanel">
-    <p class="sub">Tick the moments each fact is said. Nothing ticked = never. Lap facts are worked out at the line and said when you pass the spot ticked for them (Track spots).</p>
+    <p class="sub">Tick the moments each fact is said. Nothing ticked = never. Lap calls are worked out at the line and said at a track spot, one call per spot: the highest in the list takes spot 1, the next moves to spot 2, the rest wait for next lap. Reorder with the arrows.</p>
     <div class="scroll"><table id="grid"></table></div>
     <p class="note">Grey rows and the Joining, Race start and When asked columns are not built yet.</p>
+  </section>
+
+  <section data-page="said" role="tabpanel">
+    <p class="sub">Every call this run, newest first (the last 200).</p>
+    <ul class="calls" id="calls"></ul>
+    <p class="note" id="calls-empty">Nothing said yet.</p>
   </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -352,19 +369,44 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     $("track").addEventListener("change", e => pickTrack(e.target.value));
   }
 
+  // Lap calls first, in his priority order (settings.lapPriority); the rest after, as listed.
+  const LAP_DEFAULT = ["raceMilestone", "caughtCall", "gapAhead", "slowestAhead"];
+  const lapOrder = () => { const o = state.settings.lapPriority || []; return [...o, ...LAP_DEFAULT.filter(k => !o.includes(k))]; };
+
   function drawGrid() {
-    const s = state.settings;
+    const s = state.settings, order = lapOrder();
+    const lap = order.map(k => state.facts.find(f => f.key === k)).filter(Boolean);
+    const other = state.facts.filter(f => !order.includes(f.key));
     const head = `<thead><tr><th>Fact</th>${MOMENTS.map(([, l]) => `<th>${l}</th>`).join("")}</tr></thead>`;
-    const rows = state.facts.map(f => {
+    const group = label => `<tr class="group"><td colspan="${MOMENTS.length + 1}">${label}</td></tr>`;
+    const rank = (f, i) => `<span class="rank"><b>${i + 1}</b><button type="button" data-move="${esc(f.key)}" data-by="-1" aria-label="Say ${esc(f.label)} before the one above"${i === 0 ? " disabled" : ""}>&#9650;</button><button type="button" data-move="${esc(f.key)}" data-by="1" aria-label="Say ${esc(f.label)} after the one below"${i === lap.length - 1 ? " disabled" : ""}>&#9660;</button></span>`;
+    const row = (f, i) => {
       const on = (s.facts[f.key] || []);
       const cells = MOMENTS.map(([m, l]) => {
         if (!f.moments.includes(m)) return `<td><span class="dash" aria-hidden="true">&ndash;</span></td>`;
         const checked = f.built ? on.includes(m) : false;
         return `<td><input type="checkbox" id="f-${esc(f.key)}-${m}" data-fact="${esc(f.key)}" data-moment="${m}" aria-label="${esc(f.label)} at ${l}"${checked ? " checked" : ""}${f.built ? "" : " disabled"}></td>`;
       }).join("");
-      return `<tr class="${f.built ? "" : "later"}"><td><b>${esc(f.label)}${f.built ? "" : '<span class="tag">later</span>'}</b><small>${esc(f.example)}</small></td>${cells}</tr>`;
-    }).join("");
+      const lead = i === null ? "" : rank(f, i);
+      return `<tr class="${f.built ? "" : "later"}"><td style="text-align:left">${lead}<b>${esc(f.label)}${f.built ? "" : '<span class="tag">later</span>'}</b><small>${esc(f.example)}</small></td>${cells}</tr>`;
+    };
+    const rows = group("Lap calls, in priority order") + lap.map(row).join("") + group("Other facts") + other.map(f => row(f, null)).join("");
     $("grid").innerHTML = head + `<tbody>${rows}</tbody>`;
+  }
+
+  function moveLapCall(key, by) {
+    const order = lapOrder(), i = order.indexOf(key), j = i + by;
+    if (i < 0 || j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]];
+    state.settings.lapPriority = order; drawGrid(); save(true);
+    const again = document.querySelector(`button[data-move="${key}"][data-by="${by}"]`);
+    if (again && !again.disabled) again.focus();
+  }
+
+  function drawCalls() {
+    const calls = ((state.status || {}).calls || []).slice().reverse();
+    $("calls-empty").hidden = calls.length > 0;
+    $("calls").innerHTML = calls.map(c => `<li><span class="t">${esc(c.at)}</span><span class="who ${esc(c.who)}">${esc(c.who)}</span><span>${esc(c.text)}</span></li>`).join("");
   }
 
   function drawStatus() {
@@ -397,6 +439,9 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     $("still").addEventListener("input", e => { state.settings.stillThereS = +e.target.value; drawValues(); save(false); });
     $("sv").addEventListener("change", e => { state.settings.spotterVoice = e.target.value; save(true); });
     $("ev").addEventListener("change", e => { state.settings.engineerVoice = e.target.value; save(true); });
+    $("grid").addEventListener("click", e => {
+      const b = e.target.closest("button[data-move]"); if (b) moveLapCall(b.dataset.move, +b.dataset.by);
+    });
     $("grid").addEventListener("change", e => {
       const box = e.target.closest("input[data-fact]"); if (!box) return;
       const key = box.dataset.fact, m = box.dataset.moment, list = new Set(state.settings.facts[key] || []);
@@ -424,7 +469,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       banner(fromSoma ? "Soma is restarting or closed. Reconnecting..." : "Preview: Soma isn't running here, so these are sample settings and changes aren't saved.");
       live = false;
     }
-    drawValues(); drawGrid(); drawStatus();
+    drawValues(); drawGrid(); drawStatus(); drawCalls();
   }
 
   async function poll() {
@@ -437,7 +482,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       // A new Soma process (e.g. dotnet watch after a rebuild) may serve a newer page: load it.
       if (bootStarted && next.status.started !== bootStarted) { location.reload(); return; }
       if (!live) { state = next; live = true; banner(""); drawValues(); drawGrid(); }
-      state.status = next.status; drawStatus(); loadTracks();
+      state.status = next.status; drawStatus(); drawCalls(); loadTracks();
     } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); }
   }
 

@@ -31,6 +31,20 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(new TrackSpots(0.15, 0.62), loaded.SpotsFor(523));
     }
 
+    /// <summary>12-09: his lap call order is kept; a kind from a newer Soma or a non-lap kind is
+    /// dropped, a missing lap kind goes last.</summary>
+    [Fact]
+    public void LapPriorityKeepsHisOrderAndFillsTheRest()
+    {
+        File.WriteAllText(FilePath, """
+            { "lapPriority": ["gapAhead", "someFutureFact", "flags", "caughtCall", "gapAhead"] }
+            """);
+        SomaSettings loaded = new SettingsStore(FilePath).Current;
+        Assert.Equal(
+            [FactKind.GapAhead, FactKind.CaughtCall, FactKind.RaceMilestone, FactKind.SlowestAhead],
+            loaded.LapPriority);
+    }
+
     [Fact]
     public void AnUnreadableFileIsKeptBeforeAnythingIsSaved()
     {

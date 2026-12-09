@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace Soma.App;
@@ -142,34 +143,42 @@ internal sealed class SettingsStore
     }
 
     /// <summary>A file from a newer Soma can name fact rows or moments this one doesn't know
-    /// (12-08): those are dropped, the rest kept. "myCrossing" (before 12-08) is spot 1.</summary>
+    /// (12-08): those are dropped, the rest kept. "myCrossing" (before 12-08) is spot 1. Same for
+    /// the lap call order (12-09).</summary>
     private static string KnownFactsOnly(string text)
     {
-        if (System.Text.Json.Nodes.JsonNode.Parse(text) is not System.Text.Json.Nodes.JsonObject root
-            || root["facts"] is not System.Text.Json.Nodes.JsonObject facts)
+        if (JsonNode.Parse(text) is not JsonObject root)
         {
             return text;
         }
         HashSet<string> kinds = [.. Enum.GetNames<FactKind>().Select(JsonNamingPolicy.CamelCase.ConvertName)];
-        HashSet<string> moments = [.. Enum.GetNames<Moment>().Select(JsonNamingPolicy.CamelCase.ConvertName)];
-        var known = new System.Text.Json.Nodes.JsonObject();
-        foreach ((string kind, System.Text.Json.Nodes.JsonNode? value) in facts)
+        if (root["facts"] is JsonObject facts)
         {
-            if (!kinds.Contains(kind) || value is not System.Text.Json.Nodes.JsonArray list)
-            {
-                continue;
-            }
-            var keep = new System.Text.Json.Nodes.JsonArray();
-            foreach (string moment in list.Select(m => m?.GetValue<string>() == "myCrossing" ? "spot1" : m?.GetValue<string>() ?? ""))
-            {
-                if (moments.Contains(moment))
-                {
-                    keep.Add(moment);
-                }
-            }
-            known[kind] = keep;
+            root["facts"] = KnownMoments(facts, kinds);
         }
-        root["facts"] = known;
+        if (root["lapPriority"] is JsonArray order)
+        {
+            root["lapPriority"] = new JsonArray([.. Strings(order).Where(kinds.Contains).Select(k => JsonValue.Create(k))]);
+        }
         return root.ToJsonString();
     }
+
+    private static JsonObject KnownMoments(JsonObject facts, HashSet<string> kinds)
+    {
+        HashSet<string> moments = [.. Enum.GetNames<Moment>().Select(JsonNamingPolicy.CamelCase.ConvertName)];
+        var known = new JsonObject();
+        foreach ((string kind, JsonNode? value) in facts)
+        {
+            if (kinds.Contains(kind) && value is JsonArray list)
+            {
+                IEnumerable<string> said = Strings(list).Select(m => m == "myCrossing" ? "spot1" : m).Where(moments.Contains);
+                known[kind] = new JsonArray([.. said.Select(m => JsonValue.Create(m))]);
+            }
+        }
+        return known;
+    }
+
+    /// <summary>The array's strings; anything else (a number, null) is skipped.</summary>
+    private static IEnumerable<string> Strings(JsonArray array) =>
+        array.Select(node => node is JsonValue v && v.TryGetValue(out string? text) ? text : null).OfType<string>();
 }

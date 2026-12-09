@@ -83,7 +83,8 @@ internal static class Program
         using var engineer = new Engineer(voice, audio);
         ApplySound(audio, start);
         settings.Changed += (before, after) => OnSettingsChanged(voice, audio, before, after);
-        Pipeline pipeline = Speak(voice, audio, engineer, settings);
+        var said = new CallLog();
+        Pipeline pipeline = Speak(voice, audio, engineer, settings, said);
 
         LiveSource? live = null;
         using Recorder? recorder = options.Record && options.ReplayDir is null
@@ -92,7 +93,7 @@ internal static class Program
         var started = DateTime.Now;
         using WebUi? ui = TryStartUi(
             settings,
-            () => Status(live, recorder, started, pipeline),
+            () => Status(live, recorder, started, pipeline, said),
             name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)),
             stop.Cancel,
             StartTrackMaps());
@@ -142,12 +143,13 @@ internal static class Program
     }
 
     /// <summary>What the settings page shows at the top, and the track it sets spots for.</summary>
-    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline) => new
+    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said) => new
     {
         iracing = live?.IsConnected ?? false,
         recording = recorder?.Folder,
         started,
         track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
+        calls = said.Recent(),
     };
 
     /// <summary>Cached maps now; missing ones traced in the background (seconds per recording).</summary>
@@ -287,15 +289,21 @@ internal static class Program
         return history;
     }
 
-    private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings) => new(
+    private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said) => new(
         new Player(Constants),
         settings,
         (call, t) =>
         {
             audio.PlaySpotter(voice.SpotterClip(call));
+            said.Add("spotter", Spotter.Phrase(call), t);
             Log.Info($"spotter: {Spotter.Phrase(call)} (session {t.ToString("F2", CultureInfo.InvariantCulture)} s)");
         },
-        (fact, _) => engineer.Say(fact.ToSpeech()),
+        (fact, t) =>
+        {
+            string line = fact.ToSpeech();
+            said.Add("engineer", line.Replace('\n', ' '), t);
+            engineer.Say(line);
+        },
         StartRaceHistory());
 
     private static void Replay(string dir, Pipeline pipeline, bool realtime, CancellationToken stop)
