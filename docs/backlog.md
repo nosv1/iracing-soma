@@ -62,6 +62,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Pre-race readiness** (12-10, his idea on a drive): before a race, the engineer says what's missing for
   this track: no clean lap (no track map), pit exit not learned, no fuel burn. Needs per-track memory: today
   the burn and pit exit restart every session; only maps persist. Then "carry practice burn into the race".
+- **Track and car memory** (12-10, his rule: "any data we get from a race, save it for future races"):
+  per track + car, kept across sessions: pit loss (drive-through, stop), pit exit, fuel L/min, lap times
+  with conditions (track temp, wetness, weather), incident spots. Every live run is already recorded, so
+  the store is built from recordings, and the old ones backfill it. Feeds pre-race readiness, the pit
+  margin and fuel from the first lap. Only maps (`TrackMaps.cs`) and race history persist today.
 - **Strategy math sign-off** (12-10, his rule: "if I know the math and agree to it, it's still my plan"):
   [wiki/strategy-math.md](wiki/strategy-math.md) lists every formula with **?** on Claude's unapproved
   choices. Go through them with him; each answer becomes a setting or a test.
