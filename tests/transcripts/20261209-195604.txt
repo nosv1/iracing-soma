@@ -292,17 +292,11 @@ S2   3459.08  engineer  1
 S2   3607.08  engineer  Halfway home, 40 laps to go
 S2   3709.08  engineer  Pace car in the pits
 S2   3711.18  engineer  Green
-S2   3711.18  engineer  P18 lapping you, 1 second back
-S2   3713.58  engineer  P19 lapping you, 1 second back
-S2   3721.08  engineer  P21 lapping you, 1 second back
 S2   3722.18  spotter   Car right
-S2   3723.78  engineer  P18 lapping you, 1 second back
 S2   3726.18  spotter   Still there
-S2   3727.88  engineer  P21 lapping you, 1 second back
 S2   3730.18  spotter   Still there
 S2   3731.28  spotter   Clear
 S2   3744.28  spotter   Car right
-S2   3746.88  engineer  P22 lapping you, 1 second back
 S2   3748.28  spotter   Still there
 S2   3752.18  spotter   Two right
 S2   3756.18  spotter   Still there
@@ -310,44 +304,35 @@ S2   3757.48  spotter   Car right
 S2   3761.48  spotter   Still there
 S2   3765.08  spotter   Clear
 S2   3785.88  spotter   Car left
-S2   3788.38  engineer  P20 lapping you, 1 second back
 S2   3788.58  spotter   Clear
 S2   3789.28  engineer  Caution. Short 24 laps on fuel, a fill won't reach the end
 S2   3793.98  engineer  Contact, you're at 17x
 S2   3821.58  engineer  Pace car is rolling, 26 seconds ahead
 S2   4165.58  engineer  Pace car in the pits
 S2   4167.48  engineer  Green
-S2   4167.48  engineer  P21 lapping you, 1 second back
-S2   4169.38  engineer  P20 lapping you, 1 second back
-S2   4170.18  engineer  P19 lapping you, 1 second back
 S2   4173.78  spotter   Car left
-S2   4174.08  engineer  P18 lapping you, 1 second back
 S2   4175.38  spotter   Clear
 S2   4177.20  spotter   Car right
-S2   4178.80  engineer  P17 lapping you, 1 second back
 S2   4180.50  spotter   Clear
 S2   4205.00  spotter   Car right
-S2   4207.00  engineer  P16 lapping you, 1 second back
 S2   4209.00  spotter   Still there
 S2   4212.10  spotter   Clear
 S2   4215.60  spotter   Car right
 S2   4216.30  spotter   Clear
 S2   4220.70  spotter   Car right
-S2   4223.80  engineer  P15 lapping you, 1 second back
 S2   4224.70  spotter   Still there
 S2   4228.70  spotter   Still there
 S2   4232.70  spotter   Still there
 S2   4235.80  spotter   Clear
 S2   4236.40  spotter   Car right
 S2   4239.90  spotter   Clear
+S2   4241.20  engineer  P22 lapping you, 5 seconds back
 S2   4250.40  spotter   Car left
 S2   4254.40  spotter   Still there
 S2   4258.20  spotter   Clear
-S2   4266.00  engineer  P16 lapping you, 1 second back
 S2   4281.90  engineer  Caught P22 by 5.7 seconds / Gap to P22 is 46.5 seconds / You'll be within 1 second in 9 laps
 S2   4305.00  spotter   Car right
 S2   4309.00  spotter   Still there
-S2   4311.50  engineer  P15 lapping you, 1 second back
 S2   4313.00  spotter   Still there
 S2   4313.60  spotter   Clear
 S2   4325.80  spotter   Car right
@@ -355,7 +340,6 @@ S2   4329.80  spotter   Still there
 S2   4331.70  spotter   Clear
 S2   4334.70  engineer  Caught P23 by 2.7 seconds / Gap to P23 is 43.0 seconds / You'll be within 1 second in 16 laps
 S2   4344.70  spotter   Car right
-S2   4345.60  engineer  P14 lapping you, 1 second back
 S2   4346.90  spotter   Clear
 S2   4347.80  spotter   Car right
 S2   4349.60  spotter   Three wide
@@ -363,43 +347,35 @@ S2   4351.40  spotter   Clear left
 S2   4352.60  spotter   Clear
 S2   4367.40  spotter   Car right
 S2   4369.70  spotter   Clear
-S2   4374.20  engineer  P15 lapping you, 1 second back
 S2   4375.30  spotter   Car right
 S2   4379.30  spotter   Still there
-S2   4380.40  engineer  P13 lapping you, 1 second back
 S2   4383.30  spotter   Still there
 S2   4387.30  spotter   Still there
 S2   4387.70  engineer  Caught P22 by 2.8 seconds / Gap to P22 is 42.9 seconds / You'll be within 1 second in 15 laps
 S2   4389.80  spotter   Clear
 S2   4420.20  spotter   Car left
-S2   4422.30  engineer  P15 lapping you, 1 second back
 S2   4424.20  spotter   Still there
-S2   4425.20  engineer  P16 lapping you, 1 second back
 S2   4428.30  spotter   Clear
 S2   4432.30  spotter   Car right
 S2   4436.30  spotter   Still there
 S2   4437.00  spotter   Clear
 S2   4441.40  engineer  Caught P22 by 2.0 seconds / Gap to P22 is 41.1 seconds / You'll be within 1 second in 20 laps
 S2   4479.00  spotter   Car right
-S2   4481.70  engineer  P14 lapping you, 1 second back
 S2   4483.10  spotter   Clear
 S2   4483.70  spotter   Car right
 S2   4485.70  spotter   Clear
 S2   4487.60  spotter   Car right
-S2   4491.00  engineer  P15 lapping you, 1 second back
 S2   4491.60  spotter   Still there
 S2   4494.40  engineer  Caught P23 by 2.8 seconds / Gap to P23 is 38.1 seconds / You'll be within 1 second in 14 laps
 S2   4494.90  spotter   Clear
 S2   4525.60  spotter   Car right
 S2   4528.80  spotter   Clear
 S2   4539.60  spotter   Car right
-S2   4541.80  engineer  P14 lapping you, 1 second back
 S2   4543.60  spotter   Still there
 S2   4547.50  engineer  Caught P23 by 3.1 seconds / Gap to P23 is 35.6 seconds / You'll be within 1 second in 12 laps
 S2   4547.60  spotter   Still there
 S2   4551.60  spotter   Still there
 S2   4555.60  spotter   Still there
-S2   4559.20  engineer  P13 lapping you, 1 second back
 S2   4559.60  spotter   Still there
 S2   4563.60  spotter   Still there
 S2   4567.60  spotter   Still there
@@ -410,7 +386,6 @@ S2   4583.20  spotter   Car right
 S2   4587.20  spotter   Still there
 S2   4591.00  spotter   Clear
 S2   4601.00  engineer  Caught P23 by 2.3 seconds / Gap to P23 is 33.2 seconds / You'll be within 1 second in 14 laps
-S2   4601.90  engineer  P13 lapping you, 1 second back
 S2   4653.90  engineer  Caught P22 by 3.3 seconds / Gap to P22 is 30.3 seconds / You'll be within 1 second in 9 laps
 S2   4666.20  spotter   Car left
 S2   4666.60  spotter   Clear
@@ -421,11 +396,8 @@ S2   4750.90  spotter   Clear
 S2   4757.30  spotter   Car left
 S2   4761.30  spotter   Still there
 S2   4761.30  engineer  Caught P21 by 2.6 seconds / Gap to P21 is 25.3 seconds / You'll be within 1 second in 10 laps
-S2   4763.00  engineer  P11 lapping you, 1 second back
 S2   4765.30  spotter   Still there
 S2   4768.50  spotter   Clear
-S2   4768.80  engineer  P12 lapping you, 1 second back
-S2   4796.40  engineer  P12 lapping you, 1 second back
 S2   4797.50  engineer  Contact, you're at 21x
 S2   4798.10  engineer  Caution. Short 23 laps on fuel, a fill won't reach the end
 S2   4805.10  engineer  Pace car is rolling, 22 seconds ahead
@@ -439,10 +411,8 @@ S2   4969.60  engineer  2 minutes
 S2   5084.00  engineer  20 laps to go
 S2   5149.10  engineer  Pace car in the pits
 S2   5150.90  engineer  Green
-S2   5150.90  engineer  P21 lapping you, 1 second back
 S2   5157.50  spotter   Car left
 S2   5161.50  spotter   Still there
-S2   5164.20  engineer  P22 lapping you, 1 second back
 S2   5165.50  spotter   Still there
 S2   5167.20  spotter   Clear
 S2   5168.50  spotter   Car left
@@ -456,7 +426,6 @@ S2   5191.60  spotter   Clear
 S2   5266.40  engineer  Caught P23 by 3.3 seconds / Gap to P23 is 50.2 seconds / You'll be within 1 second in 15 laps
 S2   5299.00  spotter   Car left
 S2   5303.00  spotter   Still there
-S2   5303.40  engineer  P22 lapping you, 1 second back
 S2   5307.00  spotter   Still there
 S2   5308.00  spotter   Clear
 S2   5320.40  engineer  Slowest ahead is P15, 0.1 quicker
@@ -464,19 +433,14 @@ S2   5334.90  spotter   Car left
 S2   5338.90  spotter   Still there
 S2   5342.90  spotter   Still there
 S2   5346.90  spotter   Still there
-S2   5348.60  engineer  P22 lapping you, 3 seconds back
 S2   5350.90  spotter   Still there
 S2   5353.60  spotter   Clear
-S2   5363.50  engineer  P21 lapping you, 1 second back
 S2   5367.60  spotter   Car left
-S2   5368.40  engineer  P20 lapping you, 1 second back
 S2   5368.50  spotter   Car right
 S2   5368.50  engineer  Off track, you're at 22x
 S2   5370.50  spotter   Clear
-S2   5373.30  engineer  P23 lapping you, 1 second back
 S2   5376.10  engineer  Gap to P24 is 24.5 seconds
 S2   5432.20  engineer  Gap to P24 is 24.3 seconds
-S2   5563.10  engineer  P17 lapping you, 1 second back
 S2   5622.50  engineer  Caution. Short 5 laps on fuel, a fill now gets you to the end
 S2   5631.40  engineer  Pace car is rolling, 24 seconds ahead
 S2   5656.30  engineer  10 laps to go
@@ -498,10 +462,8 @@ S2   5844.30  engineer  Optional repairs done
 S2   5909.70  engineer  Fuel to the end, 2 laps spare
 S2   5975.40  engineer  Pace car in the pits
 S2   5977.60  engineer  Green
-S2   5977.60  engineer  P20 lapping you, 1 second back
 S2   5987.00  spotter   Car left
 S2   5989.60  spotter   Two left
-S2   5990.00  engineer  P21 lapping you, 3 seconds back
 S2   5992.70  spotter   Car left
 S2   5996.70  spotter   Still there
 S2   5999.90  spotter   Clear
@@ -526,7 +488,6 @@ S2   6378.50  engineer  Green
 S2   6384.40  engineer  3 laps to go
 S2   6386.90  engineer  P22 lapping you, 5 seconds back
 S2   6389.50  engineer  3 seconds
-S2   6398.50  engineer  P21 lapping you, 1 second back
 S2   6398.80  engineer  Caution. Fuel to the end, 12 laps spare
 S2   6401.00  engineer  Pace car is rolling, 21 seconds behind you
 S2   6744.30  engineer  Pace car in the pits

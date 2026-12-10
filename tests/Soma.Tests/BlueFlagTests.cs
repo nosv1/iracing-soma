@@ -23,18 +23,18 @@ public class BlueFlagTests
     [Fact]
     public void CountsTheLapperIn() =>
         Assert.Equal(["P1 lapping you, 5 seconds back", "3 seconds", "1 second"],
-            Said(new BlueFlagWatch(), (0, 0.07), (1, 0.055), (2, 0.03), (3, 0.01)));
+            Said(new BlueFlagWatch(), (-1, 0.1), (0, 0.07), (1, 0.055), (2, 0.03), (3, 0.01)));
 
     [Fact]
     public void HoveringAtAMarkSaysItOnce() =>
         Assert.Equal(["P1 lapping you, 5 seconds back", "1 second"],
-            Said(new BlueFlagWatch(), (0, 0.07), (1, 0.05), (2, 0.009), (3, 0.013), (4, 0.008)));
+            Said(new BlueFlagWatch(), (-1, 0.1), (0, 0.07), (1, 0.05), (2, 0.009), (3, 0.013), (4, 0.008)));
 
     [Fact]
     public void SameCarIsQuietForAMinute()
     {
         var watch = new BlueFlagWatch();
-        Assert.Equal(["P1 lapping you, 5 seconds back"], Said(watch, (0, 0.07), (1, 0.05)));
+        Assert.Equal(["P1 lapping you, 5 seconds back"], Said(watch, (-1, 0.1), (0, 0.07), (1, 0.05)));
         Assert.Empty(Said(watch, (10, 0.2), (20, 0.07), (21, 0.05))); // gone past, back within 60 s
         Assert.Equal(["P1 lapping you, 5 seconds back"], Said(watch, (80, 0.2), (90, 0.07), (91, 0.05)));
     }
@@ -46,5 +46,15 @@ public class BlueFlagTests
     {
         var watch = new BlueFlagWatch();
         Assert.Empty(Closing.Select((b, i) => watch.Update(At(i, b, lapperLapsUp: 0))).OfType<BlueFact>());
+    }
+
+    /// <summary>12-09 Pocono: restarting beside the leaders, each car already a second back was
+    /// counted in, 41 times. A car first seen inside the window is ignored until it drops back out.</summary>
+    [Fact]
+    public void FirstSeenInsideTheWindowIsNotCountedUntilItDropsOut()
+    {
+        var watch = new BlueFlagWatch();
+        Assert.Empty(Said(watch, (0, 0.03), (1, 0.01), (2, 0.005)));          // restart: right behind
+        Assert.Equal(["P1 lapping you, 5 seconds back"], Said(watch, (10, 0.12), (11, 0.05))); // dropped out, came back
     }
 }

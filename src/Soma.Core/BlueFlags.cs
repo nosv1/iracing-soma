@@ -8,8 +8,17 @@ internal sealed class BlueFlagWatch
     /// <summary>Marks in seconds behind (Claude's, like gridding).</summary>
     public static readonly IReadOnlyList<int> MarksS = [5, 3, 1];
 
-    /// <summary>A car further back than this is not coming yet; its countdown re-arms.</summary>
-    public const double ReArmS = 8;
+    /// <summary>Default window, seconds behind (12-09).</summary>
+    public const double DefaultWindowS = 8;
+
+    /// <summary>The watch window (Chris, 12-09 after Pocono): a car first seen inside it (a restart
+    /// beside the leaders, merging off pit road, lapped while he pitted) is never counted in until
+    /// it has dropped back out; a car beyond it is not coming yet. Set on the page.</summary>
+    public double WindowS { get; set; } = DefaultWindowS;
+
+    /// <summary>Lappers seen beyond the window since they were last inside it: only these are
+    /// counted in. Rule 3: the field at most.</summary>
+    private readonly HashSet<int> _armed = [];
 
     /// <summary>A car counted in isn't counted again for this long (12-09: P14 and he swapped
     /// places three times in two minutes after his long repair).</summary>
@@ -32,10 +41,11 @@ internal sealed class BlueFlagWatch
             || session.Flags.HasFlag(SessionFlags.Checkered) || session.CautionOut)
         {
             _carIdx = null;
+            _armed.Clear(); // a caution, the flag: everyone is first seen again after it
             return null;
         }
         (Car car, double gapS)? lapper = NearestLapper(session, me);
-        if (lapper is not { } l || l.gapS > ReArmS)
+        if (lapper is not { } l || l.gapS > WindowS)
         {
             _carIdx = null;
             _gapS = double.MaxValue;
@@ -71,7 +81,7 @@ internal sealed class BlueFlagWatch
     /// <summary>Cars behind him on track (within half a lap) that are at least half a lap ahead in
     /// the race, nearest first; the gap is the distance between them at the lapping car's pace (it's
     /// the one closing), his own if it has no lap yet.</summary>
-    private static (Car car, double gapS)? NearestLapper(Session session, Car me)
+    private (Car car, double gapS)? NearestLapper(Session session, Car me)
     {
         (Car, double)? nearest = null;
         foreach (Car car in session.Cars.Values)
@@ -85,6 +95,14 @@ internal sealed class BlueFlagWatch
             if (behindLaps >= 0.5 || (Pace(session, car) ?? Pace(session, me)) is not { } paceS)
             {
                 continue;
+            }
+            if (behindLaps * paceS > WindowS && _armed.Count < MaxRemembered)
+            {
+                _armed.Add(car.Idx); // seen beyond the window: it may be counted in from here
+            }
+            if (!_armed.Contains(car.Idx))
+            {
+                continue; // first seen inside the window: not counted in until it drops back out
             }
             if (nearest is null || behindLaps * paceS < nearest.Value.Item2)
             {

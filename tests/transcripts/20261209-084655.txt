@@ -77,9 +77,6 @@ S2    793.28  engineer  3
 S2    794.28  engineer  2
 S2    795.28  engineer  1
 S2    796.28  engineer  Optional repairs done
-S2    827.08  engineer  P12 lapping you, 5 seconds back
-S2    828.38  engineer  3 seconds
-S2    829.78  engineer  1 second
 S2    832.88  engineer  P13 lapping you, 5 seconds back
 S2    834.38  engineer  3 seconds
 S2    835.88  engineer  1 second

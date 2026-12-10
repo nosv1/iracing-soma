@@ -45,6 +45,8 @@ internal sealed record SomaSettings
     public int[] PitBoxMarksS { get; init; } = [.. PitBoxWatch.DefaultMarksS];
     /// <summary>Fuel to the end: said again at the line this often (laps).</summary>
     public int FuelEveryLaps { get; init; } = FuelWatch.DefaultEveryLaps;
+    /// <summary>Car lapping you: cars first seen inside this window aren't counted in until they drop out.</summary>
+    public double LappingWindowS { get; init; } = BlueFlagWatch.DefaultWindowS;
 
     /// <summary>Rule 3: milestones of each kind.</summary>
     public const int MaxMilestones = 16;
@@ -158,6 +160,7 @@ internal sealed record SomaSettings
         MilestonePercents = CheckedMarks(MilestonePercents, 1, 99),
         PitBoxMarksS = CheckedMarks(PitBoxMarksS, 1, 30),
         FuelEveryLaps = Math.Clamp(FuelEveryLaps, 1, 99),
+        LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []
             : TrackSpots.ToDictionary(pair => pair.Key, pair => pair.Value.Checked()),
