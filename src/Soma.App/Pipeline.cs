@@ -102,6 +102,7 @@ internal sealed class Pipeline(
             player.Pace.CatchWithinS = current.CatchWithinS;
             player.Pace.SlowestAheadPercent = current.SlowestAheadPercent;
             player.PitBox.MarksS = current.PitBoxMarksS;
+            player.Fuel.EveryLaps = current.FuelEveryLaps;
         }
         if (current is not null)
         {

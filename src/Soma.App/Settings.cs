@@ -41,6 +41,8 @@ internal sealed record SomaSettings
     public double SlowestAheadPercent { get; init; } = PaceWatch.DefaultSlowestAheadPercent;
     /// <summary>Pit box countdown (Chris, 12-09): seconds to the box at the pit speed limit.</summary>
     public int[] PitBoxMarksS { get; init; } = [.. PitBoxWatch.DefaultMarksS];
+    /// <summary>Fuel to the end: said again at the line this often (laps).</summary>
+    public int FuelEveryLaps { get; init; } = FuelWatch.DefaultEveryLaps;
 
     /// <summary>Rule 3: milestones of each kind.</summary>
     public const int MaxMilestones = 16;
@@ -70,6 +72,7 @@ internal sealed record SomaSettings
         [FactKind.PitStop] = [Moment.OnChange],
         [FactKind.PitBox] = [Moment.OnChange],
         [FactKind.PitService] = [Moment.OnChange],
+        [FactKind.Fuel] = [Moment.OnChange],
         [FactKind.LappedComing] = [Moment.OnChange],
         [FactKind.QualifyingResult] = [Moment.OnChange],
         [FactKind.SpotIntro] = [Moment.OnChange],
@@ -151,6 +154,7 @@ internal sealed record SomaSettings
         PassGroupS = Math.Clamp(double.IsFinite(PassGroupS) ? PassGroupS : PassWatch.DefaultGroupGapS, 0, 5),
         MilestonePercents = CheckedMarks(MilestonePercents, 1, 99),
         PitBoxMarksS = CheckedMarks(PitBoxMarksS, 1, 30),
+        FuelEveryLaps = Math.Clamp(FuelEveryLaps, 1, 99),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []
             : TrackSpots.ToDictionary(pair => pair.Key, pair => pair.Value.Checked()),

@@ -45,6 +45,10 @@ internal static class Handler
             {
                 facts.Add(blue);
             }
+            if (player.NewFuel is { } fuel)
+            {
+                facts.Add(fuel);
+            }
             if (player.NewPitService is { } service)
             {
                 facts.Add(service);

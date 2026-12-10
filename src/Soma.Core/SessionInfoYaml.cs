@@ -42,7 +42,13 @@ internal static class SessionInfoYaml
         double pitStall = Mapping(root, IrsdkVars.DriverInfo) is { } dp && OptionalText(dp, IrsdkVars.DriverPitTrkPct) is { } pct
             && double.TryParse(pct, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double p)
             && p is >= 0 and < 1 ? p : -1;
-        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx, WetCompounds(root), estLap, pitStall);
+        double fuelMax = Mapping(root, IrsdkVars.DriverInfo) is { } df && OptionalText(df, IrsdkVars.DriverCarFuelMaxLtr) is { } max
+            && double.TryParse(max, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double litres)
+            && litres > 0 ? litres : 0;
+        double fuelPct = Mapping(root, IrsdkVars.DriverInfo) is { } dq && OptionalText(dq, IrsdkVars.DriverCarMaxFuelPct) is { } pctText
+            && double.TryParse(pctText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double share)
+            && share is > 0 and <= 1 ? share : 1;
+        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx, WetCompounds(root), estLap, pitStall, fuelMax * fuelPct);
     }
 
     /// <summary>Incident lines (12-09): a number, or "unlimited" (null).</summary>

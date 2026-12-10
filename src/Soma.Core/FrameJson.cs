@@ -51,6 +51,7 @@ internal static class FrameJson
             PitOptRepairLeftS = ReadOptionalDouble(root, IrsdkVars.PitOptRepairLeft),
             PitService = (PitService)unchecked((uint)ReadOptionalInt(root, IrsdkVars.PitSvFlags, 0)),
             PitFuelL = ReadOptionalDouble(root, IrsdkVars.PitSvFuel),
+            FuelLevelL = root.TryGetProperty(IrsdkVars.FuelLevel, out _) ? ReadOptionalDouble(root, IrsdkVars.FuelLevel) : -1,
             Info = info,
         };
     }

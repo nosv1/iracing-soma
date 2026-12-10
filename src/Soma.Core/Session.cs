@@ -39,6 +39,10 @@ internal sealed class Session
     public bool PlayerOnPitRoad { get; set; }
     public PitService PitService { get; set; }
     public double PitFuelL { get; set; }
+    /// <summary>Litres in his tank; -1 unknown.</summary>
+    public double FuelLevelL { get; set; } = -1;
+    /// <summary>Full-course caution (irsdk caution / caution waving, 0x4000 / 0x8000): not spoken as a flag.</summary>
+    public bool UnderCaution { get; set; }
     public double PitRepairLeftS { get; set; }
     public double PitOptRepairLeftS { get; set; }
     public Dictionary<int, Car> Cars { get; init; } = [];
@@ -53,6 +57,9 @@ internal sealed class Session
     /// recording predates CarIdxOnPitRoad.</summary>
     public bool? PaceCarOnPitRoad { get; set; }
     public bool IsRace => SessionType.IsRace();
+
+    /// <summary>irsdk_caution | irsdk_cautionWaving.</summary>
+    public const uint CautionBits = 0x4000 | 0x8000;
 
     public int? LapsRemaining => DurationType switch
     {
@@ -144,6 +151,8 @@ internal sealed class Session
             InPitStall = frame.InPitStall,
             PitService = frame.PitService,
             PitFuelL = frame.PitFuelL,
+            FuelLevelL = frame.FuelLevelL,
+            UnderCaution = (frame.SessionFlags & CautionBits) != 0,
             PlayerOnPitRoad = frame.PlayerCarIdx >= 0 && frame.PlayerCarIdx < frame.CarIdxOnPitRoad.Count
                 && frame.CarIdxOnPitRoad[frame.PlayerCarIdx],
             PitRepairLeftS = frame.PitRepairLeftS,
@@ -208,6 +217,8 @@ internal sealed class Session
         PlayerOnPitRoad = newSession.PlayerOnPitRoad;
         PitService = newSession.PitService;
         PitFuelL = newSession.PitFuelL;
+        FuelLevelL = newSession.FuelLevelL;
+        UnderCaution = newSession.UnderCaution;
         PitRepairLeftS = newSession.PitRepairLeftS;
         PitOptRepairLeftS = newSession.PitOptRepairLeftS;
         Positions = PositionsOf(newSession.Cars);

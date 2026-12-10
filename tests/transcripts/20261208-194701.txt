@@ -39,6 +39,7 @@ S2    377.93  spotter   Still there
 S2    381.93  spotter   Still there
 S2    383.13  spotter   Clear
 S2    407.13  spotter   Car right
+S2    408.53  engineer  Fuel to the end, 10 laps spare
 S2    408.53  engineer  Caught P7 by 0.7 seconds / Gap to P7 is 0.0 seconds / You'll catch them with 10 to go
 S2    411.13  spotter   Still there
 S2    415.33  spotter   Clear
@@ -64,6 +65,7 @@ S2    834.73  engineer  Yellow. P7 caused it
 S2    839.93  engineer  Yellow cleared
 S2    842.73  engineer  Gap to P5 is 1.2 seconds, their last lap was a 1:30.1, plus 43 iRating available
 S2    850.33  engineer  Debris
+S2    857.63  engineer  Fuel to the end, 9 laps spare
 S2    857.63  engineer  Caught P4 by 3.6 seconds / Gap to P4 is 1.2 seconds / You'll be within 1 second with 5 to go
 S2    868.33  engineer  Gap to P4 is 0.7 seconds, their last lap was a 1:30.9, plus 55 iRating available
 S2    883.73  engineer  Debris
@@ -89,5 +91,6 @@ S2   1140.43  engineer  Slowest ahead is P4, 0.5 quicker
 S2   1311.43  engineer  White flag
 S2   1317.43  engineer  Off track, you're at 15x
 S2   1321.03  engineer  Last lap
+S2   1321.03  engineer  Fuel to the end, 9 laps spare
 S2   1402.43  engineer  Checkered flag
 frame errors: 0

@@ -259,6 +259,30 @@ internal sealed record PitServiceFact(PitService Service, double FuelL) : EventF
     };
 }
 
+/// <summary>Fuel to the end (Chris, 12-09). Placeholder wording.</summary>
+internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMakesIt, bool Caution) : EventFact
+{
+    public override string ToSpeech()
+    {
+        double spare = LapsOfFuel - LapsLeft;
+        if (spare >= 0)
+        {
+            int laps = (int)Math.Floor(spare);
+            string end = laps == 0 ? "Fuel to the end, just" : laps == 1 ? "Fuel to the end, 1 lap spare" : $"Fuel to the end, {laps} laps spare";
+            return Caution ? $"Caution. {end}" : end;
+        }
+        int shortLaps = (int)Math.Ceiling(-spare);
+        string by = shortLaps == 1 ? "1 lap" : $"{shortLaps} laps";
+        return (Caution, FullTankMakesIt) switch
+        {
+            (true, true) => $"Caution. Short {by} on fuel, a fill now gets you to the end",
+            (true, false) => $"Caution. Short {by} on fuel, a fill won't reach the end",
+            (false, true) => $"Short {by} on fuel, one stop does it",
+            (false, false) => $"Short {by} on fuel, more than one stop",
+        };
+    }
+}
+
 /// <summary>Counted into his pit box (Chris, 12-09: 5, 3, 2, 1). Placeholder wording.</summary>
 internal sealed record PitBoxFact(int SecondsToBox, bool First) : EventFact
 {

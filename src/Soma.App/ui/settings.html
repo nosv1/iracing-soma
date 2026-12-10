@@ -458,6 +458,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "catchWithinS", label: "Within (s)", hint: "Says when they'll be this close with laps to go. 0 = when they'll catch you. Shared with Caught call.", min: 0, max: 10, step: 0.1 },
       { key: "behindRangeS", label: "Range behind (s)", hint: "Only cars within this many seconds behind count.", min: 1, max: 60, step: 1 },
       { key: "quietAfterLaps", label: "Quiet after (laps)", hint: "Laps with nobody behind gaining before this falls silent; a car gaining brings it back. Shared with Slowest car ahead.", min: 1, max: 99, step: 1 }],
+    fuel: [
+      { key: "fuelEveryLaps", label: "Every (laps)", hint: "Said again at the line this often; also when it flips between enough and short, and when a caution comes out.", min: 1, max: 99, step: 1 }],
     pitBox: [
       { key: "pitBoxMarksS", label: "Count at (s to the box)", hint: "Comma-separated, e.g. 5, 3, 2, 1. Seconds at the pit speed limit.", list: true, min: 1, max: 30 }],
     positionGained: [

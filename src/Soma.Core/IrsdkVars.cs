@@ -31,6 +31,10 @@ internal static class IrsdkVars
     public const string PitOptRepairLeft = "PitOptRepairLeft";
     /// <summary>irsdk_PitSvFlags: the services ticked for the next stop.</summary>
     public const string PitSvFlags = "PitSvFlags";
+    /// <summary>Litres in the tank.</summary>
+    public const string FuelLevel = "FuelLevel";
+    public const string DriverCarFuelMaxLtr = "DriverCarFuelMaxLtr";
+    public const string DriverCarMaxFuelPct = "DriverCarMaxFuelPct";
     /// <summary>Fuel to add at the next stop (litres, kWh for electric cars).</summary>
     public const string PitSvFuel = "PitSvFuel";
 

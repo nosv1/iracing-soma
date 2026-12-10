@@ -34,6 +34,7 @@ S2    282.03  engineer  Contact, you're at 4x
 S2    313.23  spotter   Car right
 S2    314.23  spotter   Clear
 S2    315.93  engineer  10 laps to go
+S2    315.93  engineer  Fuel to the end, 15 laps spare
 S2    315.93  engineer  Slowest ahead is P5, 0.4 quicker
 S2    319.13  engineer  Gap to P5 is 1.0 seconds, their last lap was a 59.9, plus 45 iRating available
 S2    375.33  engineer  Caught P4 by 2.5 seconds / Gap to P4 is 1.0 seconds / You'll catch them with 8 to go
@@ -49,6 +50,7 @@ S2    509.93  engineer  Gap to P3 is 3.4 seconds, their last lap was a 59.2, plu
 S2    553.43  engineer  Even with P3, the slowest ahead
 S2    581.83  engineer  P6 gained 0.8, 1.1 behind / They'll be within 1 second with 5 to go
 S2    612.73  engineer  5 laps to go
+S2    612.73  engineer  Fuel to the end, 15 laps spare
 S2    612.73  engineer  Slowest ahead is P3, 0.3 quicker
 S2    671.63  engineer  3 minutes left
 S2    671.63  engineer  Slowest ahead is P2, 0.5 quicker

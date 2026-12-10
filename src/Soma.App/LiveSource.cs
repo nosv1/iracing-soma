@@ -95,6 +95,7 @@ internal sealed class LiveSource : IDisposable
             PitOptRepairLeftS = data.GetFloat(IrsdkVars.PitOptRepairLeft),
             PitService = (PitService)data.GetBitField(IrsdkVars.PitSvFlags),
             PitFuelL = data.GetFloat(IrsdkVars.PitSvFuel),
+            FuelLevelL = data.GetFloat(IrsdkVars.FuelLevel),
             Info = info,
         };
     }

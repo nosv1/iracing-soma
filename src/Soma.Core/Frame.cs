@@ -42,6 +42,8 @@ internal sealed record Frame
     public PitService PitService { get; init; }
     /// <summary>Fuel to add at the next stop, litres.</summary>
     public double PitFuelL { get; init; }
+    /// <summary>Litres in his tank; -1 in recordings that lack it.</summary>
+    public double FuelLevelL { get; init; } = -1;
     public required SessionInfo Info { get; init; }
 }
 
@@ -53,7 +55,8 @@ internal sealed record SessionInfo(
     int DriverCarIdx = -1,
     IReadOnlyList<int>? WetCompounds = null,
     double EstLapTimeS = 0,
-    double PitStallPct = -1)
+    double PitStallPct = -1,
+    double FuelMaxL = 0)
 {
     /// <summary>The player's own driver entry (YAML DriverCarIdx).</summary>
     public DriverEntry? Me => Drivers.FirstOrDefault(d => d.CarIdx == DriverCarIdx);
