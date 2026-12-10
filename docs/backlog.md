@@ -102,6 +102,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   fuel burn). Per lap of every car: seconds spent within 1 s of a car ahead and of a car behind (from
   `CarIdxEstTime` gaps each frame), so the draft and traffic separate from mistakes. Today only the gap at the
   line exists (fuel report: https://claude.ai/artifact/3LmnPj3guhfpAA8cjeBWi2).
+  His refinement (12-10): direction matters. Close cars **ahead** = traffic (saving forced on him, or the draft);
+  close cars **behind** with no one ahead = any saving was his choice. Keep the gap signed (+ ahead, - behind)
+  or as two columns, so a slow lap can be read as traffic, chosen saving, or a mistake.
 
 - **Pit loss, measured on purpose** (12-10, his: race stops are sloppier than a clean measurement). A formal
   number per track and car wins over the race database's average. Claude's suggestion: a "pit test" in practice
