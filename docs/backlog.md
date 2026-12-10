@@ -71,6 +71,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   line, then time; [wiki/strategy-math.md](wiki/strategy-math.md)), not a decision made for him.
   Trigger: the catch projection on the car at the line position + incidents within N of the DQ (N his).
   Wording his.
+  The two lines differ (his, 12-10; e.g. 17x drive-through, 32x DQ): the DQ costs the finish (priority 1);
+  the drive-through only costs time, so pushing past it can be worth it when the cushion behind is
+  bigger than a drive-through. The call then says the cushion: "a drive-through costs 25 s, P13 is 40 s
+  back". Needs pit loss (drive-through time per track), not modelled yet.
 
 - **Spot reminders** (12-09, design): his own points on the track map with a word to say there, as in
   the ACC Soma ("TC" where he needed min TC at x). The map and spot picking become part of the
