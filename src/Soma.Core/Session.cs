@@ -60,6 +60,14 @@ internal sealed class Session
     public double? PaceCarLapDist { get; set; }
     public bool IsRace => SessionType.IsRace();
 
+    /// <summary>A caution is out: iRacing's caution bits (never seen in his recordings, 12-09) or the
+    /// pace car out, from "Pace car is rolling" to "Pace car in the pits" (seen live). Not the pace
+    /// car's position alone: on road courses it sits off pit road all race.</summary>
+    public bool CautionOut => UnderCaution || PaceCarOut;
+
+    /// <summary>Between the pace car leaving pit road and coming back in, this session.</summary>
+    public bool PaceCarOut { get; private set; }
+
     /// <summary>irsdk_caution | irsdk_cautionWaving.</summary>
     public const uint CautionBits = 0x4000 | 0x8000;
 
@@ -277,6 +285,11 @@ internal sealed class Session
             && !Events.OfType<SessionChanged>().Any())
         {
             Events.Add(new PaceCarMoved(Rolling: !now));
+            PaceCarOut = !now;
+        }
+        if (Events.OfType<SessionChanged>().Any())
+        {
+            PaceCarOut = false;
         }
     }
 

@@ -28,7 +28,10 @@ internal static class Handler
                     .Select(reached => MilestoneFact.From(reached.Milestone, session.DurationType, reached.TimeRemaining, session.LapsRemaining))
                     .OfType<MilestoneFact>());
             }
-            facts.AddRange(HandlePlayerEvents(session, player.Pace));
+            if (player.LastLapGreen) // a lap with a caution in it says nothing about pace (12-09)
+            {
+                facts.AddRange(HandlePlayerEvents(session, player.Pace));
+            }
             if (player.NewIncidents is { } incidents)
             {
                 facts.Add(incidents);

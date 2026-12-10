@@ -40,6 +40,11 @@ internal sealed class Player
     public PitStopWatch PitStop { get; } = new();
     public PitBoxWatch PitBox { get; } = new();
     public FuelWatch Fuel { get; } = new();
+
+    /// <summary>The lap he just finished had no caution in it (12-09: no caught calls from a
+    /// bunched-up field). True until a caution is seen.</summary>
+    public bool LastLapGreen { get; private set; } = true;
+    private bool _lapGreen = true;
     public PitServiceWatch PitService { get; } = new();
     public BlueFlagWatch BlueFlags { get; } = new();
     public QualifyingWatch Qualifying { get; } = new();
@@ -91,6 +96,15 @@ internal sealed class Player
             HandleSessionChange();
         }
         CheckForLapMilestones(session);
+        if (session.CautionOut)
+        {
+            _lapGreen = false;
+        }
+        if (session.PlayerCar is { NewLapDetected: true })
+        {
+            LastLapGreen = _lapGreen;
+            _lapGreen = !session.CautionOut;
+        }
         NewIncidents = Incidents.Update(session);
         NewPass = Passes.Update(session);
         NewTyres = Tyres.Update(session);

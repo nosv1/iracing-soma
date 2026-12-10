@@ -9,7 +9,6 @@ S2      1.08  engineer  session changed
 S2      1.08  engineer  Gridding has started
 S2    120.10  engineer  Gridding has ended
 S2    137.70  engineer  Pace car is rolling, 2 seconds ahead
-S2    142.70  engineer  Gap to the P5 to P13 group is 0.5 seconds, still minus 20 iRating there
 S2    249.10  engineer  Pace car in the pits
 S2    252.90  engineer  Green
 S2    255.50  spotter   Car alongside

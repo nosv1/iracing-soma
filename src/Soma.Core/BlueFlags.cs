@@ -29,7 +29,7 @@ internal sealed class BlueFlagWatch
         ArgumentNullException.ThrowIfNull(session);
         Car? me = session.PlayerCar;
         if (!session.IsRace || me is not { LapDist: >= 0, TrackSurface: TrackSurface.OnTrack or TrackSurface.OffTrack }
-            || session.Flags.HasFlag(SessionFlags.Checkered))
+            || session.Flags.HasFlag(SessionFlags.Checkered) || session.CautionOut)
         {
             _carIdx = null;
             return null;

@@ -36,7 +36,7 @@ internal sealed class PassWatch
         ArgumentNullException.ThrowIfNull(session);
         Car? me = session.PlayerCar;
         if (!session.IsRace || me is null || me.LapDist < 0 || session.Flags.HasFlag(SessionFlags.Checkered)
-            || session.Events.OfType<SessionChanged>().Any())
+            || session.Events.OfType<SessionChanged>().Any() || session.CautionOut) // positions reshuffle under yellow and on the pace laps (12-09)
         {
             _passedIdx = null;
             _position = me?.Position ?? 0;

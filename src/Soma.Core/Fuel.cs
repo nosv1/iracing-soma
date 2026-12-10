@@ -46,7 +46,7 @@ internal sealed class FuelWatch
             || session.Events.OfType<PaceCarMoved>().Any(p => p.Rolling);
         _wasCaution = session.UnderCaution;
         // Not a green lap: caution bits, the pace car out on track (in case the bits never come), pit road.
-        bool notGreen = session.UnderCaution || session.PaceCarOnPitRoad == false || session.PlayerOnPitRoad;
+        bool notGreen = session.CautionOut || session.PlayerOnPitRoad;
         if (notGreen)
         {
             _lapClean = false;
