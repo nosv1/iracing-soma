@@ -41,6 +41,7 @@ internal sealed class Player
     public PitBoxWatch PitBox { get; } = new();
     public FuelWatch Fuel { get; } = new();
     public PitLeaveWatch PitLeave { get; } = new();
+    public TyreStintWatch TyreStints { get; } = new();
 
     /// <summary>The lap he just finished had no caution in it (12-09: no caught calls from a
     /// bunched-up field). True until a caution is seen.</summary>
@@ -55,6 +56,8 @@ internal sealed class Player
     public QualifyingFact? NewQualifying { get; private set; }
     /// <summary>A lapping car's countdown call this frame; null most frames.</summary>
     public BlueFact? NewBlue { get; private set; }
+    /// <summary>Box or stay out, fuel and tyres, when a caution starts (said at its first line); null most frames.</summary>
+    public StrategyFact? NewStrategy { get; private set; }
     /// <summary>Leave the pits or lose a lap, counting down in the stall; null most frames.</summary>
     public LeaveFact? NewLeave { get; private set; }
     /// <summary>Fuel to the end, at the line or a caution; null most frames.</summary>
@@ -108,10 +111,17 @@ internal sealed class Player
             LastLapGreen = _lapGreen;
             _lapGreen = !session.CautionOut;
         }
+        TyreStints.Update(session, LastLapGreen);
         NewIncidents = Incidents.Update(session);
         NewPass = Passes.Update(session);
         NewTyres = Tyres.Update(session);
         NewFuel = Fuel.Update(session);
+        NewStrategy = null;
+        if (NewFuel is { Caution: true } cautionFuel)
+        {
+            NewStrategy = new StrategyFact(cautionFuel, TyreStints.Advice(session), Fuel.LitresPerLap);
+            NewFuel = null;
+        }
         NewLeave = PitLeave.Update(session);
         NewPitService = PitService.Update(session);
         NewPitBox = PitBox.Update(session);

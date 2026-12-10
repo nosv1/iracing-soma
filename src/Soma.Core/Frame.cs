@@ -46,6 +46,10 @@ internal sealed record Frame
     public double FuelLevelL { get; init; } = -1;
     /// <summary>Pit lane open; true in recordings that lack it.</summary>
     public bool PitsOpen { get; init; } = true;
+    /// <summary>Dry set limit (0 = none), sets left in the pit, sets used; 0 when the recording lacks them.</summary>
+    public int TireSetLimit { get; init; }
+    public int TireSetsAvailable { get; init; }
+    public int TireSetsUsed { get; init; }
     public required SessionInfo Info { get; init; }
 }
 

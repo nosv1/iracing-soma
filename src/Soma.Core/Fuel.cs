@@ -84,6 +84,9 @@ internal sealed class FuelWatch
 
     /// <summary>Litres a minute over his clean green laps (Chris, 12-09: fuel math in L/min, close per
     /// track and tied to lap time, not per lap).</summary>
+    /// <summary>Litres a green lap: L/min at his median green lap.</summary>
+    public double? LitresPerLap => LitresPerMinute is { } perMin ? perMin / 60 * Median(_burns.Select(b => b.Seconds)) : null;
+
     public double? LitresPerMinute => _burns.Count < MinLaps ? null : _burns.Sum(b => b.Litres) / _burns.Sum(b => b.Seconds) * 60;
 
     private FuelFact? AtLine(Session session)

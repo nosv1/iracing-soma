@@ -35,6 +35,10 @@ internal static class IrsdkVars
     public const string FuelLevel = "FuelLevel";
     /// <summary>True if pit stops are allowed (closed early in a caution).</summary>
     public const string PitsOpen = "PitsOpen";
+    /// <summary>Dry tyre sets allowed (0 = no limit), sets left in the pit, sets used (the start counts).</summary>
+    public const string PlayerCarDryTireSetLimit = "PlayerCarDryTireSetLimit";
+    public const string TireSetsAvailable = "TireSetsAvailable";
+    public const string TireSetsUsed = "TireSetsUsed";
     public const string DriverCarFuelMaxLtr = "DriverCarFuelMaxLtr";
     public const string DriverCarMaxFuelPct = "DriverCarMaxFuelPct";
     /// <summary>Fuel to add at the next stop (litres, kWh for electric cars).</summary>

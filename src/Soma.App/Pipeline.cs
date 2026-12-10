@@ -133,6 +133,7 @@ internal sealed class Pipeline(
             player.BlueFlags.WindowS = current.LappingWindowS;
             player.PitLeave.MarksS = current.PitLeaveMarksS;
             player.PitLeave.LaunchS = current.PitLaunchS;
+            player.TyreStints.SetsToUse = current.TyreSetsToUse;
         }
         if (current is not null)
         {
@@ -177,7 +178,9 @@ internal sealed class Pipeline(
                 _scheduler.CutOff(cut, lapDist, spots);
             }
             List<EventFact> due = _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority);
-            due.AddRange(_scheduler.AtCaution(_cautionClock.Update(_session), _session.CautionOut));
+            CautionMoment? moment = _cautionClock.Update(_session);
+            due.AddRange(_scheduler.AtCaution(moment, _session.CautionOut)
+                .Where(f => !(f is StrategyFact && _cautionClock.PittedThisCaution))); // already pitted: stale
             foreach (EventFact fact in due)
             {
                 EventFact said = Handler.AtSayTime(fact, _session);

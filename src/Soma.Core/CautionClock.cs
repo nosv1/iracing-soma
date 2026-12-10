@@ -20,12 +20,16 @@ internal sealed class CautionClock
     private double? _pitsOpenSince;
     private double? _lastCrossing;
 
+    /// <summary>He has been on pit road in this caution: a pit call now is stale (12-09).</summary>
+    public bool PittedThisCaution { get; private set; }
+
     public CautionMoment? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
         if (!session.IsRace || !session.CautionOut)
         {
             _inCaution = false;
+            PittedThisCaution = false;
             return null;
         }
         if (!_inCaution)
@@ -34,7 +38,9 @@ internal sealed class CautionClock
             _firstSaid = _afterSaid = false;
             _pitsOpenSince = null;
             _lastCrossing = null;
+            PittedThisCaution = false;
         }
+        PittedThisCaution |= session.PlayerOnPitRoad;
         _pitsOpenSince = session.PitsOpen ? _pitsOpenSince ?? session.SessionTime : null;
         if (session.PlayerCar is not { NewLapDetected: true })
         {

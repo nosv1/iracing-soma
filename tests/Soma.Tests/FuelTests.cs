@@ -36,4 +36,18 @@ public class FuelTests
         session.PaceCarLapDist = paceDist;
         Assert.Equal(awayS, Handler.PaceCarAwayS(session)!.Value, 3);
     }
+
+    /// <summary>The pit call under caution (Chris, 12-09), as replayed on Pocono.</summary>
+    [Fact]
+    public void PitCallSaysFuelAndTyres()
+    {
+        Assert.Equal("Box. Fill it, another stop to come, keep the tyres, 5 of 26 green laps",
+            new StrategyFact(new FuelFact(12, 70, false, true), new TyreStintFact(2, 5, 26.2), 2.9).ToSpeech());
+        Assert.Equal("Box. 12 litres finishes it, 4 tyres", // (12 - 8.4 + 1) x 2.4 = 11.04, rounded up
+            new StrategyFact(new FuelFact(8.4, 12, true, true), new TyreStintFact(1, 20, 16.4), 2.4).ToSpeech());
+        Assert.Equal("Stay out. Fuel to the end, 2 laps spare, no tyres left",
+            new StrategyFact(new FuelFact(10.5, 8, true, true), new TyreStintFact(0, 3, 8), 2.4).ToSpeech());
+        Assert.Equal("Stay out. Fuel to the end, 2 laps spare, tyres 9 of 12",
+            new StrategyFact(new FuelFact(10.5, 8, true, true), new TyreStintFact(1, 9, 12.4), 2.4).ToSpeech());
+    }
 }

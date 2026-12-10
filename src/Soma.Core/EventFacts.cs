@@ -267,6 +267,60 @@ internal sealed record PitServiceFact(PitService Service, double FuelL) : EventF
     };
 }
 
+/// <summary>Tyres under caution (Chris, 12-09): take them once this set has done its share of the
+/// green laps. Placeholder wording.</summary>
+internal sealed record TyreStintFact(int SetsLeft, int GreenLapsOnSet, double IdealGreenLaps) : EventFact
+{
+    public bool Take => SetsLeft > 0 && GreenLapsOnSet >= IdealGreenLaps;
+
+    public override string ToSpeech()
+    {
+        int ideal = (int)Math.Round(IdealGreenLaps);
+        string sets = SetsLeft == 1 ? "1 set left" : $"{SetsLeft} sets left";
+        return SetsLeft <= 0 ? "No tyres left"
+            : Take ? $"Tyres: take them, {GreenLapsOnSet} green laps on this set, {ideal} a set from here, {sets}"
+            : $"Tyres: stay out, {GreenLapsOnSet} of {ideal} green laps on this set, {sets}";
+    }
+}
+
+/// <summary>The pit call under caution, fuel and tyres together (Chris, 12-09: "rebuild it with the
+/// fuel strat included"). Fuel: box if what's in the tank won't reach the flag (a stop under yellow
+/// is nearly free; topping up every caution means never stopping under green); a fill that reaches
+/// the end says the litres to finish plus a lap. Tyres: box if this set has done its share. Either
+/// says box; neither says stay out. Placeholder wording.</summary>
+internal sealed record StrategyFact(FuelFact Fuel, TyreStintFact? Tyres, double? LitresPerLap) : EventFact
+{
+    public bool FuelShort => Fuel.LapsOfFuel < Fuel.LapsLeft;
+    public bool TyresDue => Tyres is { Take: true };
+    public bool Box => FuelShort || TyresDue;
+
+    /// <summary>Litres to finish plus a lap, when a fill reaches the end; null = fill it.</summary>
+    public double? LitresToFinish => FuelShort && Fuel.FullTankMakesIt && LitresPerLap is > 0 and { } perLap
+        ? Math.Ceiling((Fuel.LapsLeft - Fuel.LapsOfFuel + 1) * perLap)
+        : null;
+
+    public override string ToSpeech()
+    {
+        string tyres = Tyres switch
+        {
+            null => "",
+            { SetsLeft: <= 0 } => ", no tyres left",
+            { Take: true } => ", 4 tyres",
+            { } t => Box ? $", keep the tyres, {t.GreenLapsOnSet} of {Math.Round(t.IdealGreenLaps):0} green laps" : $", tyres {t.GreenLapsOnSet} of {Math.Round(t.IdealGreenLaps):0}",
+        };
+        if (!Box)
+        {
+            int spare = (int)Math.Floor(Fuel.LapsOfFuel - Fuel.LapsLeft);
+            string fuel = spare <= 0 ? "Fuel to the end, just" : spare == 1 ? "Fuel to the end, 1 lap spare" : $"Fuel to the end, {spare} laps spare";
+            return $"Stay out. {fuel}{tyres}";
+        }
+        string fill = !FuelShort ? "Fuel to the end"
+            : LitresToFinish is { } litres ? $"{litres:0} litres finishes it"
+            : Fuel.FullTankMakesIt ? "Fill it" : "Fill it, another stop to come";
+        return $"Box. {fill}{tyres}";
+    }
+}
+
 /// <summary>Leave the pits or lose a lap (Chris, 12-09). Placeholder wording.</summary>
 internal sealed record LeaveFact(int SecondsLeft, bool First) : EventFact
 {

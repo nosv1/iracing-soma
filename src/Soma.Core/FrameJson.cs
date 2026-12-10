@@ -52,6 +52,9 @@ internal static class FrameJson
             PitService = (PitService)unchecked((uint)ReadOptionalInt(root, IrsdkVars.PitSvFlags, 0)),
             PitFuelL = ReadOptionalDouble(root, IrsdkVars.PitSvFuel),
             FuelLevelL = root.TryGetProperty(IrsdkVars.FuelLevel, out _) ? ReadOptionalDouble(root, IrsdkVars.FuelLevel) : -1,
+            TireSetLimit = ReadOptionalInt(root, IrsdkVars.PlayerCarDryTireSetLimit, 0),
+            TireSetsAvailable = ReadOptionalInt(root, IrsdkVars.TireSetsAvailable, 0),
+            TireSetsUsed = ReadOptionalInt(root, IrsdkVars.TireSetsUsed, 0),
             PitsOpen = !root.TryGetProperty(IrsdkVars.PitsOpen, out JsonElement pitsOpen) || pitsOpen.ValueKind != JsonValueKind.False,
             Info = info,
         };

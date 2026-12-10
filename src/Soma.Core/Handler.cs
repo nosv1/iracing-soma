@@ -48,6 +48,10 @@ internal static class Handler
             {
                 facts.Add(blue);
             }
+            if (player.NewStrategy is { } strategy)
+            {
+                facts.Add(strategy);
+            }
             if (player.NewLeave is { } leave)
             {
                 facts.Add(leave);

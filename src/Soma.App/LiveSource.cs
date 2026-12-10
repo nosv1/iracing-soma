@@ -97,6 +97,9 @@ internal sealed class LiveSource : IDisposable
             PitFuelL = data.GetFloat(IrsdkVars.PitSvFuel),
             FuelLevelL = data.GetFloat(IrsdkVars.FuelLevel),
             PitsOpen = data.GetBool(IrsdkVars.PitsOpen),
+            TireSetLimit = data.GetInt(IrsdkVars.PlayerCarDryTireSetLimit),
+            TireSetsAvailable = data.GetInt(IrsdkVars.TireSetsAvailable),
+            TireSetsUsed = data.GetInt(IrsdkVars.TireSetsUsed),
             Info = info,
         };
     }
