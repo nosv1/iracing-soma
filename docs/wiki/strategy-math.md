@@ -6,7 +6,8 @@ Claude made that he hasn't signed off on.
 
 ## The goal of a race (his, 12-10, pinned)
 
-1. **Finish.**
+1. **Finish.** His DNFs are crashing out or reaching the incident DQ limit (track limits add up), not fuel.
+   So the incident calls (section 5) are the main tools for priority 1.
 2. **Beat the iRating line** (the break-even finishing position, section 6).
 3. **Minimize race time.**
 
