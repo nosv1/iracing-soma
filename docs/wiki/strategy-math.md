@@ -4,6 +4,15 @@ Written 12-10 for Chris: the plan is his only if he knows the math and agrees to
 says, the formula, where it lives, and the questions to answer before relying on it. **?** marks a choice
 Claude made that he hasn't signed off on.
 
+## The goal of a race (his, 12-10, pinned)
+
+1. **Finish.**
+2. **Beat the iRating line** (the break-even finishing position, section 6).
+3. **Minimize race time.**
+
+Every strategy call is judged in that order: a call that saves time (3) never risks the finish (1), and
+time only matters where it moves him against the iRating line (2).
+
 ## 1. Fuel to the end (`Fuel.cs`)
 
 **Says:** "fuel to the end" or "short by N laps", at the line when it flips and when a caution comes out.
