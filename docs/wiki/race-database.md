@@ -31,13 +31,14 @@ restarts each session.
 
 | Table | One row per | Holds |
 | --- | --- | --- |
-| `events` | server (practice, qualifying and race share one) | track, config, category, car, his car index, fuel tank size, when |
+| `events` | server (practice, qualifying and race share one) | track, config, category, car, his car index, fuel tank size, when; `offline` = 1 for an offline test drive (no server, `subsession_id` 0): leave it out of race questions, keep it for driving ones like the call windows |
 | `sessions` | session he was in | type, length, weather type and skies, air and track temperature (start and end), wetness, declared wet, his fuel start and end, grid, finish (overall and class), laps, best lap, the class's best lap, incidents, how it ended, green and caution laps, field size, SoF, his iRating, the iRating line, the estimated change |
 | `drivers` | driver per session | who, iRating, class, car, grid, finish, laps, best lap, incidents, how it ended |
 | `laps` | lap of **every** car | lap time (iRacing's, or Soma's from the crossings), position, caution, pit road, stint lap (laps since leaving pit road), conditions; his fuel and incidents at the line |
 | `stops` | trip down pit road, every car | lap, lane time, time stopped, caution, driven in or towed; **loss** and **drive-through** (green stops); his fuel added, tyres changed, repair and optional repair time, tread left per tyre |
 | `incidents` | time his count went up | when, lap, where on the lap (0–1), how many |
 | `flags` | per-car flag turning on | black (a penalty), disqualify, meatball, furled |
+| `track_bins` | 1/400 of the lap, per session | his clean laps through it, and how many were calm there at each flat-out yaw limit (`calm_10` … `calm_17`, °/s): the call windows ([backlog](../backlog.md), straights) |
 
 The view `track_sessions` is `sessions` with the track and car attached.
 

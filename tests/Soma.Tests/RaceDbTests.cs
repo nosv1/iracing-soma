@@ -136,6 +136,48 @@ public class RaceDbTests
     }
 
     [Fact]
+    public void AnOfflineTestDriveIsTaggedEvenInADatabaseFromBefore()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"soma-racedb-{Guid.NewGuid():N}.db");
+        try
+        {
+            using (var old = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={path};Pooling=False"))
+            {
+                old.Open();
+                using Microsoft.Data.Sqlite.SqliteCommand cmd = old.CreateCommand();
+                cmd.CommandText = """
+                    CREATE TABLE events (
+                        recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_id INTEGER, series_id INTEGER,
+                        track_id INTEGER, track TEXT, track_config TEXT, category TEXT, track_length_m REAL, car TEXT,
+                        car_id INTEGER, my_car_idx INTEGER, fuel_max_l REAL, started_utc TEXT);
+                    INSERT INTO events (recording, subsession_id) VALUES ('test', 0), ('race', 90686798);
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            using var db = new RaceDb(path);
+            Assert.True(db.HasColumn("events", "offline"));
+            db.Import("race2", Log(new EventRow(5, 1, 1, 191, "T", "", "Oval", 1000, "Car", 1, 0, 70, "", "race2")));
+            using var read = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={path};Pooling=False");
+            read.Open();
+            using Microsoft.Data.Sqlite.SqliteCommand q = read.CreateCommand();
+            q.CommandText = "SELECT group_concat(recording || '=' || offline, ' ') FROM (SELECT * FROM events ORDER BY recording)";
+            Assert.Equal("race=0 race2=0 test=1", q.ExecuteScalar());
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            File.Delete(path);
+        }
+    }
+
+    private static RaceLog Log(EventRow e)
+    {
+        var log = new RaceLog();
+        log.Events.Add(e);
+        return log;
+    }
+
+    [Fact]
     public void ARecordingStillBeingWrittenWaits()
     {
         string root = Path.Combine(Path.GetTempPath(), $"soma-recs-{Guid.NewGuid():N}");

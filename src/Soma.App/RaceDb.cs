@@ -30,6 +30,25 @@ internal sealed class RaceDb : IDisposable
         _db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
         _db.Open();
         Run(RaceDbSchema.Create);
+        if (!HasColumn("events", "offline"))
+        {
+            Run(RaceDbSchema.AddOffline);
+        }
+    }
+
+    /// <summary>Whether a table already has a column (a database made by an older Soma may not).</summary>
+    public bool HasColumn(string table, string column)
+    {
+        if (!RaceDbSchema.Tables.Contains(table))
+        {
+            throw new ArgumentException($"not a race database table: {table}", nameof(table));
+        }
+        using SqliteCommand cmd = _db.CreateCommand();
+#pragma warning disable CA2100 // checked against the table list above
+        cmd.CommandText = $"SELECT COUNT(*) FROM pragma_table_xinfo('{table}') WHERE name = $c";
+#pragma warning restore CA2100
+        cmd.Parameters.AddWithValue("$c", column);
+        return cmd.ExecuteScalar() is long n && n > 0;
     }
 
     public void Dispose() => _db.Dispose();

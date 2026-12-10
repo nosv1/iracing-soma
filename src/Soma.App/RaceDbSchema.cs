@@ -7,13 +7,19 @@ internal static class RaceDbSchema
     /// <summary>Every table whose rows come from a recording (all carry <c>recording</c>).</summary>
     public static readonly IReadOnlyList<string> Tables = ["events", "sessions", "drivers", "laps", "stops", "incidents", "flags", "track_bins"];
 
+    /// <summary>An offline test drive has no server: SubSessionID 0 (12-10: a minute of GT3 on Daytona's oval
+    /// read as a race). Computed from the row, so a database from before gets it without a rebuild.</summary>
+    public const string AddOffline =
+        "ALTER TABLE events ADD COLUMN offline INTEGER GENERATED ALWAYS AS (subsession_id = 0) VIRTUAL";
+
     public const string Create = """
         CREATE TABLE IF NOT EXISTS recordings (
             recording TEXT PRIMARY KEY, builder_version INTEGER NOT NULL, read_utc TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS events (
             recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_id INTEGER, series_id INTEGER,
             track_id INTEGER, track TEXT, track_config TEXT, category TEXT, track_length_m REAL, car TEXT,
-            car_id INTEGER, my_car_idx INTEGER, fuel_max_l REAL, started_utc TEXT);
+            car_id INTEGER, my_car_idx INTEGER, fuel_max_l REAL, started_utc TEXT, 
+            offline INTEGER GENERATED ALWAYS AS (subsession_id = 0) VIRTUAL);
         CREATE TABLE IF NOT EXISTS sessions (
             recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL, type TEXT,
             laps_total INTEGER, time_total_s REAL, weather_type TEXT, skies TEXT, air_temp_start_c REAL,
