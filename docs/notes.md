@@ -839,6 +839,29 @@ From his drive (voice), then home:
 
 ## Next
 
+**Handoff, 12-10 16:17 (from a hub session; he's home, reopening here):**
+
+- **State.** `main` = the C# Soma (merged today). `claude/race-db` = the race database + today's backlog and
+  strategy-math edits, pushed, **not merged** (his call). 296 tests pass on it. The release build
+  (`publish/working`) predates both: publish after a merge, Soma closed. `history/races.db` is built locally
+  (builder version 2, all 21 recordings).
+- **He's looking at:** the fuel saving report, https://claude.ai/artifact/3LmnPj3guhfpAA8cjeBWi2 (his green laps:
+  fuel per lap vs lap time per track, close-car-at-the-line table, the database's tables). Data made by a scratch
+  script from races.db; nobody had opened it in a browser yet, so check it rendered when he says.
+- **Read first:** [wiki/strategy-math.md](wiki/strategy-math.md) (his race goals: finish, beat the iRating line,
+  then time; each **?** awaits his sign-off) and [wiki/race-database.md](wiki/race-database.md) (on the race-db
+  branch). Backlog items from today, all on race-db: pre-race readiness, priority reminder, pit margin, track and
+  car memory (built), app split Prep / Live / Calls, a car ahead goes off, straights as call windows (timing:
+  once the wheel straightens, lines rendered ahead), every call carries its fix (fuel first), pit loss measured on
+  purpose, proximity per lap (his refinement: cars ahead = traffic, cars behind only = chosen saving; keep the gap
+  signed).
+- **Open threads, his to decide:** merge race-db; the **?** items; the "went off" window (10 s suggested) and when
+  it's said; pit-test and fuel-save-test designs (measure on purpose in practice).
+- **Likely next:** his read of the fuel report and the database numbers, then proximity per lap (builder version 3)
+  and/or the Prep page mockup with real data. Fuel-call fix needs measured pit loss + the fuel-save test first.
+- **Watch:** do the session start in full before anything (pull, these notes in full, CODING.md); it was skipped
+  again today. A count lower than expected is a failure until explained (the version-2 rebuild said "read 1").
+
 **12-10:** his review of the race database numbers (wiki page), then the Prep page mockup with real data; sign-off
 on the **?** items in strategy-math.md; merge `claude/race-db` (his call). The release build predates the merge.
 
