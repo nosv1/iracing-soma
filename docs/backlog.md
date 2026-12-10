@@ -73,6 +73,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   what's missing, pit loss, fuel, lap times by conditions), **Live** (during: what Soma said, the numbers
   behind the next call), **Calls** (setup: today's settings). Prep opens on the track iRacing has loaded.
   Mock it before building; he reviews.
+- **A car ahead goes off** (12-10, his design; answers the skipped `GainFromAnOffIsCalledAsAnOff`): say it
+  when it happens ("Heads up, P9 went off"), or at the next spot, only when that car is in a window ahead (or
+  will be after the off). Then the lap's caught call leaves that car out, so a gain from its off isn't called a
+  catch. Open, his: the window (Claude's default would match the fastest-behind range, 10 s, as a setting);
+  now vs next spot vs start of a straight. Off = `CarIdxTrackSurface` off track (the 7.4 s case: P9 off 4.8 s).
+
 - **Pit loss, measured on purpose** (12-10, his: race stops are sloppier than a clean measurement). A formal
   number per track and car wins over the race database's average. Claude's suggestion: a "pit test" in practice
   (a clean lap, then a lap through pit lane at the limit without stopping; Soma times the difference = the
