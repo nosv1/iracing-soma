@@ -84,6 +84,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   is a window for ad hoc calls (a car going off, pit margin, reminders), so nothing lands in a braking zone.
   Found automatically from the traced lap (low yaw rate, notes 11-14), and he can mark or unmark them on the map.
   Ties to Spot reminders and the 10-10 rule "hold non-urgent messages until a straight".
+  Timing (his, 12-10): not at full throttle (he's still sorting out the exit), but once he's straight. Claude's
+  plan: the window opens where the wheel straightens on the traced lap (yaw rate settles), not at the apex or the
+  throttle; the line is rendered ahead (Kokoro takes 0.2-0.7 s, notes 12-06) so it starts on time; a call that
+  won't finish before the next braking zone waits for the next straight. Opening point a setting per straight.
 
 - **Pit loss, measured on purpose** (12-10, his: race stops are sloppier than a clean measurement). A formal
   number per track and car wins over the race database's average. Claude's suggestion: a "pit test" in practice
