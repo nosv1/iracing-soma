@@ -75,6 +75,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   the drive-through only costs time, so pushing past it can be worth it when the cushion behind is
   bigger than a drive-through. The call then says the cushion: "a drive-through costs 25 s, P13 is 40 s
   back". Needs pit loss (drive-through time per track), not modelled yet.
+- **Pit margin** (12-10, his; F1's "safety car margin"): if he had to stop now, who behind gets by?
+  Margin to a car = gap − stop loss (drive-through or a stop; cheaper under caution); with that car's gain
+  per lap, laps until the margin is gone. "P13 is 40 back, gaining 0.5 a lap: your drive-through cushion
+  is gone in 30 laps." Catch projection + pit loss; also the basis for "pit now or stay out".
 
 - **Spot reminders** (12-09, design): his own points on the track map with a word to say there, as in
   the ACC Soma ("TC" where he needed min TC at x). The map and spot picking become part of the
