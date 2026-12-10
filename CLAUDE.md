@@ -22,22 +22,31 @@ The idea and the first milestone's spec live in the hub:
 
 ## This project
 
-- **Skill he's building here:** reading live telemetry (iRacing SDK, shared memory), race-state
-  modeling, a voice pipeline, later a local LLM with tools. He writes all of that.
-- **Fair game for me:** environment and dependency fights (Windows Python, audio devices, CUDA),
-  CI, plotting throwaway results, and reading/critiquing his code.
-- **Runs on Windows, not WSL.** iRacing's telemetry is Windows shared memory; WSL can't see it.
-- **Run it:** not yet.
+**Since 2026-12-08: Claude builds, he designs** (his call). He decides what Soma says, when, and the
+math behind it; Claude writes the C# and the tests, and brings him the design calls. Everything that
+isn't built yet is in [docs/backlog.md](docs/backlog.md); how it works is in the [wiki](docs/wiki/README.md)
+(start with [How the code works](docs/wiki/how-the-code-works.md); the strategy formulas he signs off
+are in [Strategy math](docs/wiki/strategy-math.md)).
+
+- **Stack:** C# / .NET 10. `src/Soma.Core` is pure logic (no audio, network or SDK), `src/Soma.App` is the
+  thin shell (iRacing, voice, settings page), `tests/Soma.Tests` is xUnit. `src/soma` (Python) is the
+  old version, reference only.
+- **Runs on Windows, not WSL.** iRacing's telemetry is Windows shared memory.
+- **Recorded data drives development** (his rule, notes 12-08): record every live run, replay it, every
+  bug he flags becomes a test from the recording first, golden transcripts diff every change in what's said.
+- **Run:** see [docs/wiki/running.md](docs/wiki/running.md). After a batch of changes, publish the release
+  build he races on (`dotnet publish src/Soma.App -c Release -o publish/working`, Soma closed). During his
+  races, edit in a worktree: `dotnet watch` restarts Soma on any change.
+- **Branches:** work on a `claude/...` branch; merging to `main` is his call.
 
 ## Coding standard
 
-The hub's [CODING.md](https://github.com/nosv1/nosv1/blob/main/CODING.md) at its strictest settings (his call,
-2026-11-23). **He writes the code here**; Claude reviews it against CODING.md, tags each finding **fix now /
-noted / taste**, and keeps the tools and CI working (fair game).
+The hub's [CODING.md](https://github.com/nosv1/nosv1/blob/main/CODING.md) at its strictest settings
+(NASA/JPL Power of 10). In the C# that means: warnings are errors with every analyzer on
+(`Directory.Build.props`), every growing collection has a cap, inputs checked at the top of each method,
+no recursion, small methods.
 
-- **Check:** `uv run python tools/check_baseline.py ruff -- ruff check --output-format json .` and
-  `uv run python tools/check_baseline.py mypy -- mypy` (mypy's files are set in pyproject.toml), then
-  `uv run pytest`. CI runs the two checks on every push.
-- **Baseline only shrinks:** `checks-baseline.json` holds what the stricter settings found in existing code on
-  2026-11-23 (114 Ruff, 3 mypy). New and changed code meets every rule; after fixing a file, rerun the check with
-  `--update`.
+- **Check:** `dotnet build Soma.slnx -c Release` then `dotnet test Soma.slnx -c Release`. CI runs both on
+  every push (`.github/workflows/check.yml`). Golden transcripts check against the full recordings only on
+  this PC (they're gitignored); after an intended change in what's said, `SOMA_GOLDEN=update` and read the
+  `git diff` of `tests/transcripts/` line by line.
