@@ -99,7 +99,7 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   through every call for the same rule.
 
 - **Proximity per lap in the race database** (12-10, his: to tell a traffic lap from a clean one when reading
-  fuel burn). Per lap of every car: seconds spent within 1 s of a car ahead and of a car behind (from
+  fuel burn). Per lap of every car: share of the lap spent within 0.5 s of a car ahead and of a car behind (from
   `CarIdxEstTime` gaps each frame), so the draft and traffic separate from mistakes. Today only the gap at the
   line exists (fuel report: https://claude.ai/artifact/3LmnPj3guhfpAA8cjeBWi2).
   His refinement (12-10): direction matters. Close cars **ahead** = traffic (saving forced on him, or the draft);
@@ -108,7 +108,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   His column (12-10): **share of the lap spent behind a driver** (0–1, by lap distance), and the same for a driver
   close behind. A share reads the same at every track and lap length, where seconds don't. Per frame (10 Hz),
   for every car: is a car within the gap ahead (by `CarIdxEstTime`), and how far did the lap advance. Gap a
-  setting (1 s to start); a car in the pits doesn't count.
+  setting: **attacking range, 0.5 s** (his, 12-10: inside it the car ahead changes his inputs, on a road course
+  or an oval; at 1 s on a road course he is still pushing, and on the tail is about 0.3 s). A car in the pits
+  doesn't count.
   On ovals a car ahead is also the **draft** (12-10, his): faster at the same fuel when flat out, and less fuel
   where he can lift (Pocono: 0.1 L a lap less). A slow lap at the same fuel there means the tow was lost, not saved.
 
