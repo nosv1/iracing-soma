@@ -806,7 +806,41 @@ His race reports, checked on the recordings with today's build: most were the st
 and fixed: stale gap at spot 1 (10.1 vs 9.7), lap-1 passes, lap-1 "Blue flag", no tyre call at
 wetness 3, a false whole lap in side-by-side gaps.
 
+### 2026-12-09 (afternoon to 23:02): pit and fuel calls, Pocono (Claude builds, he designs)
+
+Written up 12-10 from the commits (the evening went unrecorded here). Branch `claude/fuel-calls`, 19 commits:
+pit box countdown ("Box in 5..1"); pit service on entering pit road; fuel to the end (L/min over his last 5
+clean green laps, at the line when it flips and when a caution comes out); pace car distance when it rolls;
+no pace calls under caution; catch projection in laps ("They'll catch you in 5 laps"); green laps only for
+comparisons; a lap call cut off by the spotter moves to the next spot; leave or lose a lap (countdown in the
+stall while repairing, checked on his two long Pocono stops); the caution pit call (fuel and tyres in one line).
+
+### 2026-12-10: strategy math, race database, main is C# (Claude builds, he designs)
+
+From his drive (voice), then home:
+
+- **His race goals, in order:** finish (his DNFs are crashing out or the incident DQ, not fuel), beat the
+  iRating line, then race time. The drive-through line only costs time; the DQ line costs the finish. Pinned in
+  [wiki/strategy-math.md](wiki/strategy-math.md), which lists every formula; each **?** is a choice of mine he
+  hasn't signed off (fuel margin, one-lap gains, "iRating available" as total vs difference, timed laps left).
+- **Backlog from him:** pre-race readiness (what's missing for this track), priority reminder ("catching P10
+  for the line, 2 from the DQ"), pit margin (F1's safety car margin), track and car memory, the app split into
+  Prep / Live / Calls (my call, mock before building).
+- **Merged to main (his call):** `claude/fuel-calls` (with all of soma-build) onto main, which was the Python
+  version. Main's four 11-16..11-24 notes entries kept beside the branch's. CLAUDE.md rewritten for the C#
+  arrangement and checks.
+- **Race database** (branch `claude/race-db`, not merged): `history/races.db`, read from every recording
+  (21; one started with empty tick-0 frames, now skipped). Every car's laps and stops, his stop details, incidents,
+  flags, conditions, results, iRating. [wiki/race-database.md](wiki/race-database.md) has the tables, the numbers
+  for him to check (Pocono drive-through ~28 s, loss ~37 s; fuel per lap by track), and example queries. A test
+  caught a real bug: reading a recording again hit the recordings table's unique key. 296 tests.
+- **Lesson (mine):** the version-2 rebuild said "read 1" and I moved on; it was the re-import failing quietly
+  (logged, skipped). A count lower than expected is a failure until explained.
+
 ## Next
+
+**12-10:** his review of the race database numbers (wiki page), then the Prep page mockup with real data; sign-off
+on the **?** items in strategy-math.md; merge `claude/race-db` (his call). The release build predates the merge.
 
 **12-09:** answered and built (incident kinds, management phase, fastest behind, radio calls). Open:
 hold / repeat (paused, his call); a third spot on long tracks; CLAUDE.md's Check line still lists the
