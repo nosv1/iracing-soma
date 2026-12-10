@@ -38,6 +38,8 @@ Questions for him:
   (half a lap, 1 L)?
 - **?** Caution laps burn less but take longer, and the green rate is used for them too. That's pessimistic
   for fuel, so safe.
+- **?** The call says the problem, not the fix (his rule from 10-11: every call carries what to do). Save vs
+  stop vs wait needs the saving he can do at this track and the pit loss (backlog: "Every call carries its fix").
 - **Gap:** the burn starts from nothing every race. Practice laps don't carry over (see the pre-race
   reminders idea in the backlog).
 

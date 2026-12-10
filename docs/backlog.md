@@ -89,6 +89,15 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   throttle; the line is rendered ahead (Kokoro takes 0.2-0.7 s, notes 12-06) so it starts on time; a call that
   won't finish before the next braking zone waits for the next straight. Opening point a setting per straight.
 
+- **Every call carries its fix** (his pinned rule, notes 10-11; he raised it again 12-10 reading the fuel math:
+  "a radio call with a problem is useless to me"). Fuel short at the line today says "Short 2 laps on fuel, one
+  stop does it": a direction, not a fix. Options to price, in code: **save** (the % per lap needed = short ÷ laps
+  left; possible only if it's inside what he's shown he can save at this track, and its lap-time cost), **stop**
+  (box by lap N, add X L; cost = pit loss), **wait for a caution** (ovals; a gamble, say so). Say the cheaper
+  one: "Short 2 laps: save 4 % a lap, about 0.2 s, or box by lap 30 for 9 L." Needs: measured pit loss, and a
+  fuel-save test in practice (normal laps vs lift-and-coast laps: litres saved and seconds lost). Then go
+  through every call for the same rule.
+
 - **Pit loss, measured on purpose** (12-10, his: race stops are sloppier than a clean measurement). A formal
   number per track and car wins over the race database's average. Claude's suggestion: a "pit test" in practice
   (a clean lap, then a lap through pit lane at the limit without stopping; Soma times the difference = the
