@@ -53,6 +53,12 @@ internal sealed class Car
     /// <summary>In the world with a lap distance (iRacing's "none" is -1, not just any negative).</summary>
     public bool IsOnTrackForOrder => TrackSurface != TrackSurface.NotInWorld && LapDist > -0.5;
     public bool NewLapDetected => Events.Contains(CarEvent.NewLap);
+    /// <summary>On pit road this frame (CarIdxOnPitRoad).</summary>
+    public bool OnPitRoad { get; init; }
+
+    /// <summary>The lap under way touched pit road or a caution.</summary>
+    private bool _lapNotGreen;
+
     public bool IsPastLapOne => Laps.TryGetValue(SessionNum, out var laps) && laps.Count > 1;
 
     public static Car FromFrame(Frame frame, int idx)
@@ -68,6 +74,7 @@ internal sealed class Car
             eventLapsCompleted: frame.CarIdxLapCompleted[idx])
         {
             EstTimeS = idx < frame.CarIdxEstTime.Count && frame.CarIdxLapDistPct[idx] >= 0 ? frame.CarIdxEstTime[idx] : null,
+            OnPitRoad = idx < frame.CarIdxOnPitRoad.Count && frame.CarIdxOnPitRoad[idx],
         };
     }
 
@@ -96,13 +103,20 @@ internal sealed class Car
         return cars;
     }
 
-    public void HandleFrame(Car newCar)
+    /// <summary><paramref name="caution"/>: a caution is out this frame (the lap won't count as green).</summary>
+    public void HandleFrame(Car newCar, bool caution = false)
     {
         ArgumentNullException.ThrowIfNull(newCar);
         Events.Clear();
+        bool notGreenNow = newCar.OnPitRoad || caution;
         if (newCar.DidFinishLap(this))
         {
-            HandleNewLap(newCar);
+            HandleNewLap(newCar, green: !_lapNotGreen);
+            _lapNotGreen = notGreenNow;
+        }
+        else
+        {
+            _lapNotGreen |= notGreenNow;
         }
         UpdateCar(newCar);
     }
@@ -153,7 +167,7 @@ internal sealed class Car
             && oldCar.LapDist > LapDist;
     }
 
-    private void HandleNewLap(Car newCar)
+    private void HandleNewLap(Car newCar, bool green)
     {
         Events.Add(CarEvent.NewLap);
         if (!Laps.TryGetValue(SessionNum, out Dictionary<int, Lap>? sessionLaps))
@@ -171,7 +185,7 @@ internal sealed class Car
         double? lapTime = prevLap is null ? null : timestamp - prevLap.EstimatedTimestamp;
 
         var lap = new Lap(Idx, SessionNum, newCar.EventLapsCompleted, lapTime,
-            newCar.SessionTime, timestamp);
+            newCar.SessionTime, timestamp) { Green = green };
         if (sessionLaps.Count >= MaxLapsPerSession)
         {
             sessionLaps.Remove(sessionLaps.Keys.Min());
@@ -231,9 +245,10 @@ internal sealed class Car
         }
         var mine = Laps[SessionNum];
         var theirs = other.Laps[SessionNum];
-        if (!mine.TryGetValue(lap - 1, out Lap? myPrev) || !theirs.TryGetValue(lap - 1, out Lap? theirPrev))
+        if (!mine.TryGetValue(lap - 1, out Lap? myPrev) || !theirs.TryGetValue(lap - 1, out Lap? theirPrev)
+            || !mine[lap].Green || !theirs[lap].Green)
         {
-            return null;
+            return null; // a pit or caution lap for either car says nothing about pace
         }
         double gapBefore = myPrev.EstimatedTimestamp - theirPrev.EstimatedTimestamp;
         double gapAfter = mine[lap].EstimatedTimestamp - theirs[lap].EstimatedTimestamp;

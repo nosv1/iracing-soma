@@ -65,7 +65,7 @@ S2    806.88  engineer  Caught P16 by 1.0 seconds / Gap to P16 is 2.5 seconds / 
 S2    914.78  engineer  Gap to the P14 to P15 group is 1.2 seconds, P15's last lap was a 2:19.8, plus 3 iRating available
 S2    930.18  engineer  Debris
 S2    945.48  engineer  Halfway home, 8 minutes left
-S2    945.48  engineer  Caught P14 by 3.5 seconds / Gap to P14 is 0.9 seconds / You'll catch them next lap
+S2    945.48  engineer  Caught P8 by 2.5 seconds / Gap to P8 is 9.0 seconds / You'll be within 1 second in 4 laps
 S2    989.18  spotter   Car left
 S2    990.08  spotter   Clear
 S2   1010.38  engineer  Debris
@@ -85,7 +85,7 @@ S2   1140.62  spotter   Car right
 S2   1144.72  spotter   Clear
 S2   1149.92  engineer  Debris
 S2   1223.52  engineer  4 minutes left
-S2   1223.52  engineer  Caught P11 by 0.5 seconds / Gap to P11 is 0.5 seconds / You'll catch them next lap
+S2   1223.52  engineer  Slowest ahead is P10, 0.1 quicker
 S2   1264.02  engineer  Debris
 S2   1270.12  engineer  Debris
 S2   1280.22  spotter   Car left

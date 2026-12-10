@@ -25,6 +25,12 @@ internal sealed class PaceWatch
 
     public const double DefaultSlowestAheadPercent = 1.0;
 
+    /// <summary>Cars closer than this he can see or is battling: no caught, gap or behind call
+    /// about them (Chris, 12-09; 1 s is Claude's default); set on the page.</summary>
+    public double SeeS { get; set; } = DefaultSeeS;
+
+    public const double DefaultSeeS = 1.0;
+
     /// <summary>Default for the catch projection (his number, 12-09).</summary>
     public const double DefaultCatchWithinS = 1.0;
 
@@ -50,7 +56,7 @@ internal sealed class PaceWatch
         foreach (Car car in session.Cars.Values)
         {
             if (car.Idx == me.Idx || car.Position <= me.Position || Gaps.LiveS(session, me, car) is not { } gap
-                || gap > BehindRangeS || me.GetDeltaGapAfterLap(car) is not { } gained || gained <= best
+                || gap > BehindRangeS || gap < SeeS || me.GetDeltaGapAfterLap(car) is not { } gained || gained <= best
                 || gained < GainedS || !Handler.CatchesBeforeFlag(gap, gained, session.LapsRemaining))
             {
                 continue;

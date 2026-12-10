@@ -37,6 +37,8 @@ internal sealed record SomaSettings
     public double BehindRangeS { get; init; } = PaceWatch.DefaultBehindRangeS;
     /// <summary>Caught / fastest behind: "within this many seconds with N to go" (0 = catch).</summary>
     public double CatchWithinS { get; init; } = PaceWatch.DefaultCatchWithinS;
+    /// <summary>Cars this close he can see: no caught, gap or fastest-behind call about them.</summary>
+    public double SeeS { get; init; } = PaceWatch.DefaultSeeS;
     /// <summary>Slowest ahead: only when that car was quicker by at most this percent of his lap.</summary>
     public double SlowestAheadPercent { get; init; } = PaceWatch.DefaultSlowestAheadPercent;
     /// <summary>Pit box countdown (Chris, 12-09): seconds to the box at the pit speed limit.</summary>
@@ -148,6 +150,7 @@ internal sealed record SomaSettings
         PassClearS = Math.Clamp(double.IsFinite(PassClearS) ? PassClearS : PassWatch.DefaultClearOfPassedS, 0.1, 5),
         QuietAfterLaps = Math.Clamp(QuietAfterLaps, 1, 99),
         SlowestAheadPercent = Math.Clamp(double.IsFinite(SlowestAheadPercent) ? SlowestAheadPercent : PaceWatch.DefaultSlowestAheadPercent, 0.1, 10),
+        SeeS = Math.Clamp(double.IsFinite(SeeS) ? SeeS : PaceWatch.DefaultSeeS, 0, 5),
         CatchWithinS = Math.Clamp(double.IsFinite(CatchWithinS) ? CatchWithinS : PaceWatch.DefaultCatchWithinS, 0, 10),
         BehindRangeS = Math.Clamp(double.IsFinite(BehindRangeS) ? BehindRangeS : PaceWatch.DefaultBehindRangeS, 1, 60),
         PassSettleS = Math.Clamp(double.IsFinite(PassSettleS) ? PassSettleS : PassWatch.DefaultSettleS, 0, 60),

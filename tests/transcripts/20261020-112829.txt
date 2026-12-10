@@ -39,14 +39,10 @@ S2    317.37  engineer  Slowest ahead is P8, 0.3 quicker
 S2    378.67  engineer  Even with P6, the slowest ahead
 S2    386.97  engineer  Yellow. P8 caused it
 S2    390.57  engineer  Yellow cleared
-S2    439.77  engineer  Caught P9 by 7.4 seconds / Gap to P9 is 0.6 seconds / You'll catch them next lap
+S2    439.77  engineer  Slowest ahead is P8, 0.3 quicker
 S2    500.37  engineer  Halfway home, 5 minutes left
-S2    500.37  engineer  Caught P9 by 0.2 seconds / Gap to P9 is 0.3 seconds / You'll catch them in 2 laps
 S2    561.57  engineer  5 laps to go
-S2    561.57  engineer  Even with P4, the slowest ahead
-S2    622.87  engineer  Slowest ahead is P7, 0.1 quicker
 S2    683.87  engineer  3 laps to go
-S2    683.87  engineer  Slowest ahead is P2, 0.1 quicker
 S2    695.67  engineer  Off track, you're at 9x
 S2    804.97  engineer  White flag
 S2    811.97  engineer  Last lap

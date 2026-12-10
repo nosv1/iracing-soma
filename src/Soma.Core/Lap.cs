@@ -15,6 +15,10 @@ internal sealed record Lap(
     /// cars (iRacing hides their counts live) and laps Soma didn't see whole.</summary>
     public bool? Clean { get; init; }
 
+    /// <summary>A green lap for this car: no pit road and no caution at any point (12-09 Pocono:
+    /// "Caught P5 by 62.8 seconds" compared a pit lap). Only green laps are compared.</summary>
+    public bool Green { get; init; } = true;
+
     /// <summary>When the car crossed the line, interpolated across the lap-pct wrap:
     /// t_cross = t1 - p1 * (t1 - t0) / (p1 + 1 - p0).</summary>
     public static double EstimateTimestamp(

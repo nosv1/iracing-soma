@@ -191,7 +191,7 @@ internal sealed class Session
             // Cars missing from this frame keep their state (dropped out; not handled yet).
             if (newSession.Cars.TryGetValue(idx, out Car? newCar))
             {
-                car.HandleFrame(newCar);
+                car.HandleFrame(newCar, CautionOut);
             }
             else
             {

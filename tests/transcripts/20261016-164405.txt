@@ -39,17 +39,13 @@ S2    574.63  spotter   Clear
 S2    616.63  spotter   Car right
 S2    618.73  spotter   Clear
 S2    640.53  engineer  5 laps to go
-S2    640.53  engineer  Gap to P6 is 0.4 seconds
 S2    662.93  engineer  Debris
 S2    683.73  engineer  Off track, you're at 2x
 S2    768.73  engineer  P12 gained 3.1, 7.0 behind / They'll be within 1 second in 2 laps
 S2    809.33  engineer  3 laps to go
-S2    809.33  engineer  Caught P7 by 0.2 seconds / Gap to P7 is 0.4 seconds / You'll catch them in 3 laps
-S2    892.93  engineer  Caught P7 by 0.2 seconds / Gap to P7 is 0.3 seconds / You'll catch them in 2 laps
 S2    948.23  engineer  Off track, you're at 3x
 S2    967.73  engineer  White flag
 S2    976.73  engineer  Last lap
-S2    976.73  engineer  Slowest ahead is P3, 0.8 quicker
 S2    987.93  spotter   Car right
 S2    988.53  spotter   Clear
 S2    997.63  spotter   Car left

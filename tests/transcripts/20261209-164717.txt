@@ -16,29 +16,27 @@ S2    183.58  engineer  Pace car in the pits
 S2    184.70  spotter   Car alongside
 S2    184.70  engineer  Green
 S2    187.30  spotter   Clear
-S2    222.40  engineer  Caught P7 by 0.4 seconds / Gap to P7 is 0.1 seconds / You'll catch them next lap
+S2    222.40  engineer  Even with P6, the slowest ahead
 S2    238.70  engineer  Fuel to the end, 266 laps spare
 S2    238.70  engineer  Slowest ahead is P7, 0.1 quicker
-S2    254.80  engineer  Caught P5 by 0.1 seconds / Gap to P5 is 0.8 seconds / You'll catch them in 7 laps
-S2    270.90  engineer  Caught P5 by 0.2 seconds / Gap to P5 is 0.3 seconds / You'll catch them in 2 laps
+S2    254.80  engineer  Caught P4 by 0.1 seconds / Gap to P4 is 1.1 seconds / You'll be within 1 second in 2 laps
+S2    270.90  engineer  Caught P3 by 0.1 seconds / Gap to P3 is 1.3 seconds / You'll be within 1 second in 6 laps
 S2    276.70  spotter   Car left
 S2    277.10  spotter   Clear
 S2    279.20  engineer  P1 lapping you, 5 seconds back
-S2    287.40  engineer  Caught P6 by 0.1 seconds / Gap to P6 is 0.3 seconds / You'll catch them in 5 laps
-S2    303.70  engineer  Caught P4 by 0.6 seconds / Gap to P4 is 0.9 seconds / You'll catch them in 2 laps
-S2    312.00  engineer  P8 gained 0.2, 0.6 behind / They'll catch you in 4 laps
+S2    287.40  engineer  Slowest ahead is P5, 0.1 quicker
+S2    303.70  engineer  Caught P3 by 0.1 seconds / Gap to P3 is 1.3 seconds / You'll be within 1 second in 4 laps
 S2    320.00  engineer  Caught P2 by 0.2 seconds / Gap to P2 is 3.2 seconds / You'll be within 1 second in 12 laps
-S2    336.40  engineer  Caught P5 by 0.1 seconds / Gap to P5 is 0.2 seconds / You'll catch them in 3 laps
-S2    352.60  engineer  Caught P5 by 0.1 seconds / Gap to P5 is 0.5 seconds / You'll catch them in 5 laps
+S2    336.40  engineer  Slowest ahead is P4, 0.1 quicker
+S2    352.60  engineer  Even with P3, the slowest ahead
 S2    362.30  spotter   Car right
 S2    364.00  spotter   Clear
 S2    368.80  engineer  Even with P6, the slowest ahead
 S2    385.00  engineer  Caught P2 by 0.3 seconds / Gap to P2 is 3.2 seconds / You'll be within 1 second in 9 laps
 S2    401.30  engineer  Caught P2 by 0.2 seconds / Gap to P2 is 2.9 seconds / You'll be within 1 second in 9 laps
 S2    417.60  engineer  Even with P2, the slowest ahead
-S2    433.90  engineer  Caught P6 by 0.1 seconds / Gap to P6 is 0.1 seconds / You'll catch them in 2 laps
-S2    450.90  engineer  Caught P4 by 0.0 seconds / Gap to P4 is 0.5 seconds / You'll catch them in 11 laps
-S2    467.50  engineer  Caught P4 by 0.1 seconds / Gap to P4 is 0.4 seconds / You'll catch them in 4 laps
+S2    433.90  engineer  Even with P2, the slowest ahead
+S2    450.90  engineer  Slowest ahead is P5, 0.1 quicker
 S2    475.70  engineer  P7 gained 0.4, 2.3 behind / They'll be within 1 second in 4 laps
 S2    483.80  engineer  Caught P2 by 0.2 seconds / Gap to P2 is 3.6 seconds / You'll be within 1 second in 15 laps
 S2    500.20  engineer  Caught P3 by 0.3 seconds / Gap to P3 is 2.4 seconds / You'll be within 1 second in 5 laps
@@ -48,8 +46,8 @@ S2    510.90  spotter   Clear
 S2    513.60  spotter   Car right
 S2    514.30  spotter   Clear
 S2    517.00  engineer  Halfway home, 20 laps to go
-S2    517.00  engineer  Caught P5 by 0.1 seconds / Gap to P5 is 0.2 seconds / You'll catch them in 2 laps
-S2    533.40  engineer  Caught P4 by 0.2 seconds / Gap to P4 is 0.2 seconds / You'll catch them in 2 laps
+S2    517.00  engineer  Slowest ahead is P4, 0.2 quicker
+S2    533.40  engineer  Even with P5, the slowest ahead
 S2    540.12  spotter   Car left
 S2    541.62  engineer  P7 gained 0.2, 2.7 behind / They'll be within 1 second in 8 laps
 S2    544.12  spotter   Still there
@@ -57,27 +55,16 @@ S2    544.52  spotter   Clear
 S2    545.22  spotter   Car right
 S2    548.12  spotter   Clear
 S2    550.12  engineer  Slowest ahead is P5, 0.2 quicker
-S2    566.52  engineer  Caught P5 by 0.1 seconds / Gap to P5 is 0.3 seconds / You'll catch them in 5 laps
-S2    583.02  engineer  Caught P4 by 0.1 seconds / Gap to P4 is 0.5 seconds / You'll catch them in 8 laps
-S2    599.52  engineer  Caught P4 by 0.1 seconds / Gap to P4 is 0.4 seconds / You'll catch them in 7 laps
 S2    611.62  spotter   Car left
 S2    614.22  spotter   Clear
 S2    616.52  engineer  Gap to P4 is 0.5 seconds, their last lap was a 16.9, plus 73 iRating available
-S2    616.62  engineer  Slowest ahead is P4, 0.1 quicker
-S2    632.92  engineer  Caught P4 by 0.1 seconds / Gap to P4 is 0.4 seconds / You'll catch them in 4 laps
 S2    637.92  engineer  Gap to P4 is 0.4 seconds, their last lap was a 16.4, plus 73 iRating available
 S2    641.22  engineer  P6 gained 0.5, 2.8 behind / They'll be within 1 second in 4 laps
-S2    649.32  engineer  Even with P4, the slowest ahead
-S2    665.82  engineer  Caught P4 by 0.0 seconds / Gap to P4 is 0.4 seconds / You'll catch them in 9 laps
 S2    682.32  engineer  10 laps to go
-S2    682.32  engineer  Slowest ahead is P4, 0.1 quicker
-S2    699.22  engineer  Gap to P4 is 0.9 seconds
-S2    715.72  engineer  Slowest ahead is P4, 0.1 quicker
 S2    724.02  engineer  P6 gained 0.5, 2.2 behind / They'll be within 1 second in 3 laps
 S2    765.32  engineer  5 laps to go
 S2    798.52  engineer  3 laps to go
 S2    820.02  engineer  Gap to P3 is 1.6 seconds, their last lap was a 16.5, plus 88 iRating available
-S2    823.72  engineer  P7 gained 0.2, 8.7 behind
 S2    828.12  engineer  White flag
 S2    832.02  engineer  Last lap
 S2    844.92  engineer  Checkered flag

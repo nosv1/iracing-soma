@@ -53,12 +53,21 @@ public class LapsTests
     public void CaughtCall()
     {
         Session session = ReplayUntilTick("laps_p3", 990, new Player(new PlayerConstants([])));
-        List<EventFact> facts = Handler.HandlePlayerEvents(session);
+        List<EventFact> facts = Handler.HandlePlayerEvents(session, new PaceWatch { SeeS = 0, QuietAfterLaps = int.MaxValue });
         CaughtFact caught = Assert.IsType<CaughtFact>(Assert.Single(facts));
         Assert.Equal(2, caught.Position);
         Assert.Equal(0.4, caught.GainSAsPositive, Tol);
         Assert.Equal(2, caught.Gap.Position);
         Assert.Equal(0.58, caught.Gap.GapSAsPositive, Tol);
+    }
+
+    /// <summary>12-09: P2 is 0.58 s up, close enough to see: no call about it; P1 further up is the call.</summary>
+    [Fact]
+    public void CarCloseEnoughToSeeIsNotCalled()
+    {
+        Session session = ReplayUntilTick("laps_p3", 990, new Player(new PlayerConstants([])));
+        List<EventFact> facts = Handler.HandlePlayerEvents(session, new PaceWatch { SeeS = 1.0, QuietAfterLaps = int.MaxValue });
+        Assert.DoesNotContain(facts, f => f is CaughtFact { Position: 2 } or GapFact { Position: 2 });
     }
 
     [Fact]
