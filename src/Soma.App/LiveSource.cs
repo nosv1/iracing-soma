@@ -84,6 +84,7 @@ internal sealed class LiveSource : IDisposable
             CarIdxTrackSurface = IntArray(data, IrsdkVars.CarIdxTrackSurface),
             CarIdxOnPitRoad = BoolArray(data, IrsdkVars.CarIdxOnPitRoad),
             CarIdxEstTime = FloatArray(data, IrsdkVars.CarIdxEstTime),
+            CarIdxSessionFlags = BitFieldArray(data, IrsdkVars.CarIdxSessionFlags),
             CarLeftRight = data.GetInt(IrsdkVars.CarLeftRight),
             IsOnTrack = data.GetBool(IrsdkVars.IsOnTrack),
             SessionState = (SessionState)data.GetInt(IrsdkVars.SessionState),
@@ -120,6 +121,16 @@ internal sealed class LiveSource : IDisposable
         for (int i = 0; i < values.Length; i++)
         {
             values[i] = data.GetBool(name, i);
+        }
+        return values;
+    }
+
+    private static uint[] BitFieldArray(IRacingSdkData data, string name)
+    {
+        uint[] values = new uint[SlotCount(data, name)];
+        for (int i = 0; i < values.Length; i++)
+        {
+            values[i] = data.GetBitField(name, i);
         }
         return values;
     }

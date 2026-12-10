@@ -23,6 +23,8 @@ internal sealed record Frame
     /// <summary>iRacing's estimated time to reach each car's spot from the line (what the relative
     /// uses); empty in fixtures that lack it.</summary>
     public IReadOnlyList<double> CarIdxEstTime { get; init; } = [];
+    /// <summary>Each car's own flags (meatball, black); empty in recordings that lack it.</summary>
+    public IReadOnlyList<uint> CarIdxSessionFlags { get; init; } = [];
     public required int CarLeftRight { get; init; }
     /// <summary>The player is in the car with physics running (false in the garage).</summary>
     public required bool IsOnTrack { get; init; }

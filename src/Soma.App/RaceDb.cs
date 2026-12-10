@@ -1,0 +1,195 @@
+using System.Globalization;
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
+
+namespace Soma.App;
+
+/// <summary>
+/// The race database (Chris, 12-10): history/races.db at the repo root (gitignored, like the
+/// recordings), one SQLite file he can query. Built from the recordings, so every race ever recorded is
+/// in it; a recording is read again when <see cref="BuilderVersion"/> goes up. Every row carries the
+/// recording it came from, so reading one again replaces its rows.
+/// </summary>
+internal sealed class RaceDb : IDisposable
+{
+    /// <summary>Raise when the builder changes what it writes: every recording is read again.</summary>
+    public const int BuilderVersion = 3; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights)
+
+    /// <summary>Rule 2/3: recordings looked at in one pass.</summary>
+    public const int MaxRecordings = 10_000;
+
+    /// <summary>A recording written to this recently may still be growing (a run in progress): next time.</summary>
+    public static readonly TimeSpan StillWriting = TimeSpan.FromMinutes(2);
+
+    private readonly SqliteConnection _db;
+
+    public RaceDb(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        _db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
+        _db.Open();
+        Run(RaceDbSchema.Create);
+        if (!HasColumn("events", "offline"))
+        {
+            Run(RaceDbSchema.AddOffline);
+        }
+    }
+
+    /// <summary>Whether a table already has a column (a database made by an older Soma may not).</summary>
+    public bool HasColumn(string table, string column)
+    {
+        if (!RaceDbSchema.Tables.Contains(table))
+        {
+            throw new ArgumentException($"not a race database table: {table}", nameof(table));
+        }
+        using SqliteCommand cmd = _db.CreateCommand();
+#pragma warning disable CA2100 // checked against the table list above
+        cmd.CommandText = $"SELECT COUNT(*) FROM pragma_table_xinfo('{table}') WHERE name = $c";
+#pragma warning restore CA2100
+        cmd.Parameters.AddWithValue("$c", column);
+        return cmd.ExecuteScalar() is long n && n > 0;
+    }
+
+    public void Dispose() => _db.Dispose();
+
+    /// <summary>Recordings read at this builder version.</summary>
+    public bool Has(string recording)
+    {
+        using SqliteCommand cmd = _db.CreateCommand();
+        cmd.CommandText = "SELECT builder_version FROM recordings WHERE recording = $r";
+        cmd.Parameters.AddWithValue("$r", recording);
+        return cmd.ExecuteScalar() is long version && version >= BuilderVersion;
+    }
+
+    /// <summary>Every recording not yet read (or read by an older builder); <paramref name="skip"/> is the
+    /// one being written now. Returns how many were read.</summary>
+    public int ImportAll(string recordingsDir, string? skip = null)
+    {
+        if (!Directory.Exists(recordingsDir))
+        {
+            return 0;
+        }
+        int read = 0;
+        foreach (string dir in Directory.GetDirectories(recordingsDir).Order(StringComparer.Ordinal).Take(MaxRecordings))
+        {
+            string name = Path.GetFileName(dir);
+            string frames = Path.Combine(dir, "frames.txt");
+            if (Has(name) || (skip is not null && Path.GetFullPath(dir) == Path.GetFullPath(skip)) || !File.Exists(frames)
+                || DateTime.UtcNow - File.GetLastWriteTimeUtc(frames) < StillWriting)
+            {
+                continue;
+            }
+            try
+            {
+                Import(name, RaceLogBuilder.FromRecording(dir));
+                read++;
+            }
+            catch (Exception e) when (e is CorruptRecordingException or IOException or JsonException or SqliteException)
+            {
+                Log.Error($"race database: recording skipped: {dir}", e);
+            }
+        }
+        return read;
+    }
+
+    /// <summary>One recording's rows, replacing any it had, in one transaction.</summary>
+    public void Import(string recording, RaceLog log)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(recording);
+        ArgumentNullException.ThrowIfNull(log);
+        using SqliteTransaction tx = _db.BeginTransaction();
+        foreach (string table in RaceDbSchema.Tables)
+        {
+            Run($"DELETE FROM {table} WHERE recording = $p0", recording);
+        }
+        RaceDbWrite.All(this, recording, log);
+        Run("INSERT OR REPLACE INTO recordings (recording, builder_version, read_utc) VALUES ($p0, $p1, $p2)",
+            recording, BuilderVersion, DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture));
+        tx.Commit();
+    }
+
+    /// <summary>A statement with positional values $p0, $p1, ...; null is NULL, bool is 0/1.</summary>
+    public void Run(string sql, params object?[] values)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sql);
+        ArgumentNullException.ThrowIfNull(values);
+        using SqliteCommand cmd = _db.CreateCommand();
+#pragma warning disable CA2100 // the SQL is Soma's own constants; values go in as parameters
+        cmd.CommandText = sql;
+#pragma warning restore CA2100
+        for (int i = 0; i < values.Length; i++)
+        {
+            object value = values[i] switch
+            {
+                null => DBNull.Value,
+                bool b => b ? 1 : 0,
+                { } v => v,
+            };
+            cmd.Parameters.AddWithValue($"$p{i}", value);
+        }
+        int changed = cmd.ExecuteNonQuery();
+        if (changed < 0 && sql.StartsWith("INSERT", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"race database: insert wrote nothing: {sql}");
+        }
+    }
+
+    /// <summary>The call windows at a track (Chris, 12-10): his calm counts per stretch summed over every
+    /// recorded session there, any car, at the counted flat-out limit nearest <paramref name="flatDegS"/>.</summary>
+    public List<StraightWindow> Straights(int trackId, double flatDegS)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(trackId);
+        int k = NearestLimit(flatDegS);
+        int[] laps = new int[StraightBins.Bins];
+        int[] calm = new int[StraightBins.Bins];
+        using SqliteCommand cmd = _db.CreateCommand();
+#pragma warning disable CA2100 // the column comes from the fixed list of limits
+        cmd.CommandText = $"""
+            SELECT b.bin, SUM(b.laps), SUM(b.calm_{StraightBins.FlatLimitsDegS[k]:0}) FROM track_bins b
+            JOIN events e ON e.recording = b.recording AND e.subsession_id = b.subsession_id
+            WHERE e.track_id = $t GROUP BY b.bin
+            """;
+#pragma warning restore CA2100
+        cmd.Parameters.AddWithValue("$t", trackId);
+        using SqliteDataReader r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            int bin = r.GetInt32(0);
+            if (bin is >= 0 and < StraightBins.Bins)
+            {
+                (laps[bin], calm[bin]) = (r.GetInt32(1), r.GetInt32(2));
+            }
+        }
+        return StraightWindows.Find(laps, calm, StraightWindows.DefaultMinShare, StraightWindows.DefaultJoinBins);
+    }
+
+    /// <summary>Index of the counted flat-out limit closest to <paramref name="flatDegS"/>.</summary>
+    public static int NearestLimit(double flatDegS)
+    {
+        IReadOnlyList<double> limits = StraightBins.FlatLimitsDegS;
+        int best = 0;
+        for (int k = 1; k < limits.Count; k++)
+        {
+            if (Math.Abs(limits[k] - flatDegS) < Math.Abs(limits[best] - flatDegS))
+            {
+                best = k;
+            }
+        }
+        return best;
+    }
+
+    /// <summary>One number from a query, for tests and the build summary.</summary>
+    public long Count(string table)
+    {
+        if (!RaceDbSchema.Tables.Contains(table) && table != "recordings")
+        {
+            throw new ArgumentException($"not a race database table: {table}", nameof(table));
+        }
+        using SqliteCommand cmd = _db.CreateCommand();
+#pragma warning disable CA2100 // checked against the table list above
+        cmd.CommandText = $"SELECT COUNT(*) FROM {table}";
+#pragma warning restore CA2100
+        return cmd.ExecuteScalar() is long n ? n : 0;
+    }
+}

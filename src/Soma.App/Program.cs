@@ -8,6 +8,7 @@ namespace Soma.App;
 ///                        (records to recordings/ by default; settings page at http://localhost:5317/,
 ///                        voices from settings.json unless --voice)
 /// Replay a recording:    Soma --replay recordings/20261019-175649 [--audio] [--realtime]
+/// Race database:         Soma --build-db   (reads every recording not yet in history/races.db, then exits)
 /// Ctrl+C stops.
 /// </summary>
 internal static class Program
@@ -26,7 +27,7 @@ internal static class Program
         Options? options = Options.Parse(args);
         if (options is null)
         {
-            Console.Error.WriteLine("usage: Soma [--replay DIR [--audio] [--realtime]] [--no-record] [--voice NAME] [--model PATH]");
+            Console.Error.WriteLine("usage: Soma [--replay DIR [--audio] [--realtime]] [--no-record] [--voice NAME] [--model PATH] | Soma --build-db");
             return 2;
         }
         using var stop = new CancellationTokenSource();
@@ -61,6 +62,10 @@ internal static class Program
 
     private static int Run(Options options, CancellationTokenSource stop)
     {
+        if (options.BuildDb)
+        {
+            return BuildRaceDb();
+        }
         if (options.ReplayDir is { } dir && !options.Audio)
         {
             foreach (string line in Transcript.Of(dir, Constants))
@@ -85,12 +90,14 @@ internal static class Program
             ? new Recorder(ResolveFromRepo("recordings"))
             : null;
         var started = DateTime.Now;
+        _ = Task.Run(() => UpdateRaceDb(recorder?.Folder));
         using WebUi? ui = TryStartUi(
             settings,
             () => Status(live, recorder, started, pipeline, said),
             name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)),
             stop.Cancel,
-            StartTrackMaps());
+            StartTrackMaps(),
+            id => Straights(id, settings.Current.StraightFlatDegS));
         if (ui is null)
         {
             return 1;
@@ -227,11 +234,12 @@ internal static class Program
     /// <summary>Starts the settings page; null (reason logged) when its port is taken,
     /// which in practice means another Soma is running.</summary>
     private static WebUi? TryStartUi(
-        SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps)
+        SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
+        Func<int, List<StraightWindow>> straights)
     {
         try
         {
-            return new WebUi(settings, status, preview, stop, maps);
+            return new WebUi(settings, status, preview, stop, maps, straights);
         }
         catch (System.Net.HttpListenerException e)
         {
@@ -286,6 +294,50 @@ internal static class Program
         return path;
     }
 
+    private static string RaceDbPath => ResolveFromRepo(Path.Combine("history", "races.db"));
+
+    /// <summary>--build-db: every recording not yet in the race database, then a count of what's in it.</summary>
+    private static int BuildRaceDb()
+    {
+        using var db = new RaceDb(RaceDbPath);
+        int read = db.ImportAll(ResolveFromRepo("recordings"));
+        Console.WriteLine($"race database: {RaceDbPath}");
+        Console.WriteLine($"read {read} recording(s); now holds {db.Count("recordings")} recordings, {db.Count("sessions")} sessions, "
+            + $"{db.Count("laps")} laps, {db.Count("stops")} stops, {db.Count("incidents")} incidents");
+        return 0;
+    }
+
+    /// <summary>A track's call windows from the race database; none (reason logged) when it can't be read.</summary>
+    private static List<StraightWindow> Straights(int trackId, double flatDegS)
+    {
+        try
+        {
+            using var db = new RaceDb(RaceDbPath);
+            return db.Straights(trackId, flatDegS);
+        }
+        catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or UnauthorizedAccessException)
+        {
+            Log.Error("race database: straights not read", e);
+            return [];
+        }
+    }
+
+    /// <summary>At startup, in the background: recordings since the last run go into the race database
+    /// (Chris, 12-10). The one being written now waits for the next start.</summary>
+    private static void UpdateRaceDb(string? recording)
+    {
+        try
+        {
+            using var db = new RaceDb(RaceDbPath);
+            int read = db.ImportAll(ResolveFromRepo("recordings"), recording);
+            Log.Info($"race database: {read} new recording(s) read");
+        }
+        catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or UnauthorizedAccessException)
+        {
+            Log.Error("race database: not updated", e);
+        }
+    }
+
     /// <summary>history/races.json; seeded from the recordings in the background.</summary>
     private static RaceHistoryStore StartRaceHistory()
     {
@@ -312,7 +364,8 @@ internal static class Program
             said.Add("engineer", line.Replace('\n', ' '), t, pipeline?.Clock);
             engineer.Say(line, onCut: CallScheduler.IsLapFact(fact) ? () => pipeline?.CutOff(fact) : null);
         },
-        StartRaceHistory());
+        StartRaceHistory(),
+        Straights);
         return pipeline;
     }
 
@@ -336,7 +389,7 @@ internal static class Program
         }
     }
 
-    private sealed record Options(string? ReplayDir, bool Audio, bool Realtime, bool Record, string? Model, string? Voice)
+    private sealed record Options(string? ReplayDir, bool Audio, bool Realtime, bool Record, string? Model, string? Voice, bool BuildDb = false)
     {
         public static Options? Parse(string[] args)
         {
@@ -346,6 +399,7 @@ internal static class Program
             bool audio = false;
             bool realtime = false;
             bool record = true;
+            bool buildDb = false;
             for (int i = 0; i < args.Length; i++)
             {
                 bool hasValue = i + 1 < args.Length;
@@ -357,10 +411,11 @@ internal static class Program
                     case "--audio": audio = true; break;
                     case "--realtime": realtime = true; audio = true; break;
                     case "--no-record": record = false; break;
+                    case "--build-db": buildDb = true; break;
                     default: return null;
                 }
             }
-            return new Options(replay, audio, realtime, record, model, voice);
+            return new Options(replay, audio, realtime, record, model, voice, buildDb);
         }
     }
 }

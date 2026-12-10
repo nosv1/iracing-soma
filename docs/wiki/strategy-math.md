@@ -21,6 +21,13 @@ time only matters where it moves him against the iRating line (2).
 - **Burn:** kept only from *clean green laps*: no caution, no pit road, and a fuel drop between 0 and 20 L.
   The last 5 such laps are kept; at least 2 are needed before Soma says anything.
 - **Rate in L/min, not L/lap** (his call, 12-09): `L/min = sum(litres) / sum(seconds) × 60` over the 5 laps.
+  **Changing (his call, 12-10, not built yet):** use the rate in the unit the race is fixed in. A **lap race** uses
+  `L/lap = sum(litres) / laps` (its length in laps is fixed, apart from cautions and green-white-checkered
+  overtime); a **timed race** keeps L/min (its length in time is fixed, but the number of laps changes with pace).
+  Why: in the draft on ovals the lap time drops while the fuel per lap stays about the same. From races.db, clean
+  green laps, "draft" = a car < 1 s ahead at the line: Daytona (flat out) 2.12 L a lap in the draft and alone,
+  2.105–2.170 L over lap times of 48.6–51.3 s; Pocono (not flat out) 0.85 s faster *and* 0.1 L (5 %) less in the
+  draft, because the tow lets him lift. Small samples (4 drafted laps at Daytona, 3 alone at Pocono).
 - **Lap time used:** the median of the same 5 laps.
 - **Time still to run:**
   - Timed race: `clock left + one lap`. You finish the lap you're on when the clock hits zero.
@@ -38,6 +45,8 @@ Questions for him:
   (half a lap, 1 L)?
 - **?** Caution laps burn less but take longer, and the green rate is used for them too. That's pessimistic
   for fuel, so safe.
+- **?** The call says the problem, not the fix (his rule from 10-11: every call carries what to do). Save vs
+  stop vs wait needs the saving he can do at this track and the pit loss (backlog: "Every call carries its fix").
 - **Gap:** the burn starts from nothing every race. Practice laps don't carry over (see the pre-race
   reminders idea in the backlog).
 

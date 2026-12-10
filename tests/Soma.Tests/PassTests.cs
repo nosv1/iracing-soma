@@ -21,9 +21,24 @@ public class PassTests
         return said;
     }
 
+    /// <summary>Two of the nine were cars that had gone off past the yellow range (12-10): those gains are
+    /// one "Up to" call, not overtakes.</summary>
     [Fact]
-    public void WithoutTheTimerEveryPassIsSaid() =>
-        Assert.Equal(9, SaidOver("daytona_lap1_passes", settleS: 0).Count);
+    public void WithoutTheTimerEveryPassIsSaid()
+    {
+        Session? session = null;
+        var player = new Player(new PlayerConstants([]));
+        player.Passes.SettleS = 0;
+        int passes = 0, offGains = 0;
+        foreach (Frame frame in Recordings.Loader("daytona_lap1_passes").Frames())
+        {
+            FrameResult packet = Handler.OnFrame(session, frame, player);
+            session = packet.Session;
+            passes += packet.EventFacts.OfType<PassFact>().Count();
+            offGains += packet.EventFacts.OfType<OffGainFact>().Count();
+        }
+        Assert.Equal((7, 1), (passes, offGains)); // the two off cars, passed 3.4 s apart: one call
+    }
 
     [Fact]
     public void ARunOfPassesIsOneCall()

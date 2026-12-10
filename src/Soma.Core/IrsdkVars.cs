@@ -20,6 +20,7 @@ internal static class IrsdkVars
     public const string CarIdxTrackSurface = "CarIdxTrackSurface";
     public const string CarIdxOnPitRoad = "CarIdxOnPitRoad";
     public const string CarIdxEstTime = "CarIdxEstTime";
+    public const string CarIdxSessionFlags = "CarIdxSessionFlags";
     public const string CarLeftRight = "CarLeftRight";
     public const string IsOnTrack = "IsOnTrack";
     public const string SessionState = "SessionState";
@@ -27,6 +28,10 @@ internal static class IrsdkVars
     public const string TrackWetness = "TrackWetness";
     public const string PlayerTireCompound = "PlayerTireCompound";
     public const string PlayerCarInPitStall = "PlayerCarInPitStall";
+    public const string YawRate = "YawRate";
+    public const string Brake = "Brake";
+    public const string Throttle = "Throttle";
+    public const string Speed = "Speed";
     public const string PitRepairLeft = "PitRepairLeft";
     public const string PitOptRepairLeft = "PitOptRepairLeft";
     /// <summary>irsdk_PitSvFlags: the services ticked for the next stop.</summary>

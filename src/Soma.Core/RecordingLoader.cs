@@ -61,23 +61,66 @@ internal sealed class RecordingLoader
     {
         using JsonDocument doc = JsonDocument.Parse(line);
         int tick = FrameJson.ReadTick(doc.RootElement);
-        if (pending.Remove(tick, out string? fileName))
+        if (NewYamlFile(tick, pending, info is not null) is { } fileName)
         {
             info = SessionInfoYaml.Parse(File.ReadAllText(Path.Combine(_yamlDir, fileName), Cp1252));
-        }
-        else if (info is null && pending.Keys.Where(t => t < tick).Order().ToList() is { Count: > 0 } earlier)
-        {
-            // The recorder can start writing frames a few ticks after its first YAML (12-09: YAML at
-            // 58438, first frame 58441). Before the first frame only: the latest of them is in effect.
-            // Anywhere else a YAML tick with no frame is still a corrupt recording.
-            info = SessionInfoYaml.Parse(File.ReadAllText(Path.Combine(_yamlDir, pending[earlier[^1]]), Cp1252));
-            earlier.ForEach(t => pending.Remove(t));
         }
         if (info is null)
         {
             throw new CorruptRecordingException($"frame at tick {tick} has no session YAML before it");
         }
         return (FrameJson.Read(doc.RootElement, info), info);
+    }
+
+    /// <summary>Every frame as recorded (all of iRacing's vars, not only the ones Soma's calls read),
+    /// with the YAML text on the frames where it changed. For the race database (12-10). The root is
+    /// valid only until the next frame is asked for.</summary>
+    public IEnumerable<RawFrame> RawFrames()
+    {
+        var pending = new Dictionary<int, string>(_yamlIndex);
+        bool haveYaml = false;
+        using var stream = new FileStream(_framesPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var reader = new StreamReader(stream);
+        for (string? line = reader.ReadLine(); line is not null; line = reader.ReadLine())
+        {
+            if (line.Length == 0)
+            {
+                continue;
+            }
+            using JsonDocument doc = JsonDocument.Parse(line);
+            int tick = FrameJson.ReadTick(doc.RootElement);
+            string? fileName = NewYamlFile(tick, pending, haveYaml);
+            if (fileName is null && !haveYaml && tick == 0)
+            {
+                continue; // 12-09 09:16: empty frames (tick 0) written before iRacing had data
+            }
+            if (fileName is null && !haveYaml)
+            {
+                throw new CorruptRecordingException($"frame at tick {tick} has no session YAML before it");
+            }
+            haveYaml = true;
+            string? yaml = fileName is null ? null : File.ReadAllText(Path.Combine(_yamlDir, fileName), Cp1252);
+            yield return new RawFrame(tick, doc.RootElement, yaml, fileName);
+        }
+    }
+
+    /// <summary>The YAML file that takes effect at this tick, if any (and takes it off the pending list).</summary>
+    private static string? NewYamlFile(int tick, Dictionary<int, string> pending, bool haveYaml)
+    {
+        if (pending.Remove(tick, out string? fileName))
+        {
+            return fileName;
+        }
+        if (!haveYaml && pending.Keys.Where(t => t < tick).Order().ToList() is { Count: > 0 } earlier)
+        {
+            // The recorder can start writing frames a few ticks after its first YAML (12-09: YAML at
+            // 58438, first frame 58441). Before the first frame only: the latest of them is in effect.
+            // Anywhere else a YAML tick with no frame is still a corrupt recording.
+            string latest = pending[earlier[^1]];
+            earlier.ForEach(t => pending.Remove(t));
+            return latest;
+        }
+        return null;
     }
 
     private static Dictionary<int, string> ReadIndex(string indexPath)
@@ -107,3 +150,7 @@ internal sealed class RecordingLoader
         return Encoding.GetEncoding(1252);
     }
 }
+
+/// <summary>One recorded frame as written: <paramref name="Yaml"/> is the session YAML text when it
+/// changed on this frame (its file name in <paramref name="YamlFile"/>), else null.</summary>
+internal sealed record RawFrame(int Tick, JsonElement Root, string? Yaml, string? YamlFile);

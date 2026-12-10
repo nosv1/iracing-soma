@@ -40,6 +40,7 @@ internal static class FrameJson
             CarIdxTrackSurface = surfaces,
             CarIdxOnPitRoad = ReadOptionalBoolArray(root, IrsdkVars.CarIdxOnPitRoad, tick),
             CarIdxEstTime = ReadOptionalDoubleArray(root, IrsdkVars.CarIdxEstTime, tick),
+            CarIdxSessionFlags = [.. ReadOptionalDoubleArray(root, IrsdkVars.CarIdxSessionFlags, tick).Select(FlagBits)],
             CarLeftRight = ReadInt(root, IrsdkVars.CarLeftRight, tick),
             IsOnTrack = Required(root, IrsdkVars.IsOnTrack, tick).GetBoolean(),
             SessionState = (SessionState)ReadOptionalInt(root, IrsdkVars.SessionState, (int)SessionState.Invalid),
@@ -122,6 +123,9 @@ internal static class FrameJson
         }
         return values;
     }
+
+    /// <summary>A bit field read as a number; anything outside 32 bits is no flags.</summary>
+    private static uint FlagBits(double value) => value is >= 0 and <= uint.MaxValue ? (uint)value : 0;
 
     private static bool[] ReadOptionalBoolArray(JsonElement root, string name, int tick)
     {

@@ -4,7 +4,7 @@ namespace Soma.App;
 /// facts. Live and replay both feed it.</summary>
 internal sealed class Pipeline(
     Player player, SettingsStore? settings, Action<SpotterCall, double> onSpotter, Action<EventFact, double> onFact,
-    RaceHistoryStore? history = null)
+    RaceHistoryStore? history = null, Func<int, double, List<StraightWindow>>? callWindows = null)
 {
     /// <summary>Errors logged in full before going quiet (then every Nth), so a bad var
     /// can't flood the console at 60 Hz.</summary>
@@ -13,6 +13,9 @@ internal sealed class Pipeline(
 
     private readonly Spotter _spotter = new();
     private readonly CallScheduler _scheduler = new();
+    private readonly WindowQueue _windowQueue = new();
+    /// <summary>The call windows of the track in use, and which track and calm limit they're for.</summary>
+    private (int TrackId, double FlatDegS, IReadOnlyList<StraightWindow> Windows) _windows = (0, 0, []);
     private readonly CautionClock _cautionClock = new();
 
     /// <summary>Lap calls the spotter cut off, from the audio thread; moved to the next spot on the
@@ -26,6 +29,22 @@ internal sealed class Pipeline(
 
     /// <summary>A lap call as said was cut off by the spotter (Chris, 12-09): it moves to the next
     /// spot instead of being said again straight away. Any thread.</summary>
+    /// <summary>A track's call windows at a calm limit, read once per track and limit; none without a
+    /// source (replays: the calls go out at once, racing rule aside).</summary>
+    private IReadOnlyList<StraightWindow> WindowsFor(int trackId, double flatDegS)
+    {
+        if (callWindows is null || trackId <= 0)
+        {
+            return [];
+        }
+        if (_windows.TrackId != trackId || _windows.FlatDegS != flatDegS)
+        {
+            _windows = (trackId, flatDegS, callWindows(trackId, flatDegS));
+            Log.Info($"call windows: {_windows.Windows.Count} for track {trackId} at {flatDegS} deg/s");
+        }
+        return _windows.Windows;
+    }
+
     public void CutOff(EventFact said)
     {
         ArgumentNullException.ThrowIfNull(said);
@@ -123,6 +142,12 @@ internal sealed class Pipeline(
             player.Passes.ClearOfPassedS = current.PassClearS;
             player.Passes.GroupGapS = current.PassGroupS;
             player.Passes.SettleS = current.PassSettleS;
+            player.Offs.WindowS = current.WentOffWindowS;
+            player.Offs.UpToSpeed = current.WentOffUpToSpeed;
+            player.Offs.SettleS = current.WentOffSettleS;
+            _windowQueue.WentOffWindowS = current.WentOffWindowS;
+            _windowQueue.MaxAgePercent = current.CallMaxAgePercent;
+            _windowQueue.RacingRangeS = current.RacingRangeS;
             player.Pace.QuietAfterLaps = current.QuietAfterLaps;
             player.Pace.BehindRangeS = current.BehindRangeS;
             player.Pace.CatchWithinS = current.CatchWithinS;
@@ -177,7 +202,18 @@ internal sealed class Pipeline(
             {
                 _scheduler.CutOff(cut, lapDist, spots);
             }
+            // Calls that can wait go to the call windows (12-10); the rest to the spots and moments as before.
+            foreach (EventFact fact in facts.Where(f => !CallScheduler.IsLapFact(f) && rules.MomentsOf(CallScheduler.KindOf(f)).Contains(Moment.Straight)))
+            {
+                _windowQueue.Hold(fact, frame.SessionTime);
+            }
+            facts.RemoveAll(f => !CallScheduler.IsLapFact(f) && rules.MomentsOf(CallScheduler.KindOf(f)).Contains(Moment.Straight));
             List<EventFact> due = _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority);
+            if (_windowQueue.Count > 0
+                && _windowQueue.Due(_session, WindowsFor(frame.Info.Weekend.TrackId, rules.StraightFlatDegS), frame.CarLeftRight >= (int)CarLeftRight.CarLeft) is { } waited)
+            {
+                due.Add(waited);
+            }
             CautionMoment? moment = _cautionClock.Update(_session);
             due.AddRange(_scheduler.AtCaution(moment, _session.CautionOut)
                 .Where(f => !(f is StrategyFact && _cautionClock.PittedThisCaution))); // already pitted: stale

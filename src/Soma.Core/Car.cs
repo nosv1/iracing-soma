@@ -53,8 +53,11 @@ internal sealed class Car
     /// <summary>In the world with a lap distance (iRacing's "none" is -1, not just any negative).</summary>
     public bool IsOnTrackForOrder => TrackSurface != TrackSurface.NotInWorld && LapDist > -0.5;
     public bool NewLapDetected => Events.Contains(CarEvent.NewLap);
+    /// <summary>This car's own flags this frame (CarIdxSessionFlags); none when not recorded.</summary>
+    public SessionFlags Flags { get; set; }
+
     /// <summary>On pit road this frame (CarIdxOnPitRoad).</summary>
-    public bool OnPitRoad { get; init; }
+    public bool OnPitRoad { get; set; }
 
     /// <summary>The lap under way touched pit road or a caution.</summary>
     private bool _lapNotGreen;
@@ -76,6 +79,7 @@ internal sealed class Car
         {
             EstTimeS = idx < frame.CarIdxEstTime.Count && frame.CarIdxLapDistPct[idx] >= 0 ? frame.CarIdxEstTime[idx] : null,
             OnPitRoad = idx < frame.CarIdxOnPitRoad.Count && frame.CarIdxOnPitRoad[idx],
+            Flags = idx < frame.CarIdxSessionFlags.Count ? (SessionFlags)frame.CarIdxSessionFlags[idx] : 0,
         };
     }
 
@@ -152,6 +156,8 @@ internal sealed class Car
         }
         LapsPerS = SpeedSince(newCar);
         EstTimeS = newCar.EstTimeS;
+        Flags = newCar.Flags;
+        OnPitRoad = newCar.OnPitRoad;
         SessionTime = newCar.SessionTime;
         SessionNum = newCar.SessionNum;
         Position = newCar.Position;

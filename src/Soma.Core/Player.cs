@@ -36,6 +36,7 @@ internal sealed class Player
     public List<ReachedRaceDistanceMilestone> Events { get; } = [];
     public IncidentWatch Incidents { get; } = new();
     public PassWatch Passes { get; } = new();
+    public OffWatch Offs { get; } = new();
     public TyreWatch Tyres { get; } = new();
     public PitStopWatch PitStop { get; } = new();
     public PitBoxWatch PitBox { get; } = new();
@@ -72,6 +73,8 @@ internal sealed class Player
     public TyreFact? NewTyres { get; private set; }
     /// <summary>The car ahead after a pass that held; null most frames.</summary>
     public PassFact? NewPass { get; private set; }
+    /// <summary>A car ahead that went off: back up to speed, towed, or his gain from passing it; null most frames.</summary>
+    public EventFact? NewWentOff { get; private set; }
     /// <summary>Incidents to say this frame, once settled; null most frames.</summary>
     public IncidentFact? NewIncidents { get; private set; }
 
@@ -113,7 +116,8 @@ internal sealed class Player
         }
         TyreStints.Update(session, LastLapGreen);
         NewIncidents = Incidents.Update(session);
-        NewPass = Passes.Update(session);
+        NewWentOff = Offs.Update(session);
+        NewPass = Passes.Update(session, Offs);
         NewTyres = Tyres.Update(session);
         NewFuel = Fuel.Update(session);
         NewStrategy = null;

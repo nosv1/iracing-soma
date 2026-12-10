@@ -92,6 +92,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 .trackpick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}
 .map{user-select:none;-webkit-user-select:none;display:block;width:100%;height:clamp(240px,48vh,440px);background:var(--panel);border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:grab}
 .map .road{fill:none;stroke:var(--ink);stroke-width:7;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.map .calm{fill:none;stroke:#1a9e4a;stroke-width:17;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .map .spot{cursor:pointer}
 .map text{font:700 15px "Barlow Condensed",sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -190,6 +191,11 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       <span class="val" id="spot2-v"></span>
       <input type="range" id="spot2" min="0" max="0.99" step="0.01">
     </div>
+    <div class="row">
+      <label for="calm">Call windows<small>Green on the map: where he's calm enough for a call, from his clean laps here. Calm = off the brake, and turning under 2 °/s, or flat out and turning under this.</small></label>
+      <span class="val" id="calm-v"></span>
+      <input type="range" id="calm" min="10" max="17" step="1">
+    </div>
   </section>
 
   <section data-page="facts" role="tabpanel">
@@ -207,7 +213,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
-  const MOMENTS = [["spot1","Spot 1"],["spot2","Spot 2"],["onChange","On change"],["joining","Joining"],["raceStart","Race start"],["cautionFirstLine","Caution: first line"],["cautionAfterPits","Caution: after the pits"],["whenAsked","When asked"]];
+  const MOMENTS = [["spot1","Spot 1"],["spot2","Spot 2"],["onChange","On change"],["straight","Call window"],["joining","Joining"],["raceStart","Race start"],["cautionFirstLine","Caution: first line"],["cautionAfterPits","Caution: after the pits"],["whenAsked","When asked"]];
   const SAMPLE = {
     settings:{spotterVoice:"bf_emma",engineerVoice:"bf_emma",clearHoldS:0.3,countDropHoldS:0.3,stillThereS:4,radioEffect:0.5,squelch:0.5,volume:1,facts:{caughtCall:["spot1"],gapAhead:["spot1"],flags:["onChange"],sessionChanged:["onChange"]},trackSpots:{}},
     voices:["af_alloy","af_aoede","af_bella","af_heart","af_jessica","af_kore","af_nicole","af_nova","af_river","af_sarah","af_sky","am_adam","am_echo","am_eric","am_fenrir","am_liam","am_michael","am_onyx","am_puck","am_santa","bf_alice","bf_emma","bf_isabella","bf_lily","bm_daniel","bm_fable","bm_george","bm_lewis"],
@@ -261,6 +267,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     $("hold").value = s.clearHoldS; $("hold-v").textContent = `${s.clearHoldS.toFixed(2)} s`;
     $("radio").value = s.radioEffect; $("radio-v").textContent = s.radioEffect > 0 ? `${Math.round(s.radioEffect * 100)}%` : "off";
     $("volume").value = s.volume; $("volume-v").textContent = `${Math.round(s.volume * 100)}%`;
+    $("calm").value = s.straightFlatDegS ?? 14; $("calm-v").textContent = `${s.straightFlatDegS ?? 14} °/s`;
     $("sspeed").value = s.spotterSpeed ?? 1; $("sspeed-v").textContent = `${(s.spotterSpeed ?? 1).toFixed(2)}x`;
     $("espeed").value = s.engineerSpeed ?? 1; $("espeed-v").textContent = `${(s.engineerSpeed ?? 1).toFixed(2)}x`;
     drawSpots();
@@ -339,12 +346,26 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   }
 
   async function pickTrack(id) {
-    picked = id; map = null; view = null;
+    picked = id; map = null; view = null; straights = [];
     if (id) remember("track", id);
     if (id) {
       try { const r = await fetch(`/api/trackmap?id=${encodeURIComponent(id)}`, { cache: "no-store" }); if (r.ok) map = await r.json(); } catch (e) { /* no map */ }
+      await loadStraights();
     }
     drawSpots();
+  }
+
+  // Call windows (12-10): shares of the lap from the race database, at the saved calm setting.
+  let straights = [];
+  async function loadStraights() {
+    if (!picked) return;
+    try { const r = await fetch(`/api/straights?id=${encodeURIComponent(picked)}`, { cache: "no-store" }); straights = r.ok ? await r.json() : []; } catch (e) { straights = []; }
+  }
+  function straightPath(w) {
+    const n = map.points.length, a = Math.round(w.start * n), b = Math.round(w.end * n), len = ((b - a + n) % n) || n, pts = [];
+    for (let i = 0; i <= len; i++) pts.push(map.points[(a + i) % n].join(","));
+    const secs = ((w.end - w.start + 1) % 1 || 1) * 100;
+    return `<polyline class="calm" points="${pts.join(" ")}"><title>Call window ${Math.round(w.start * 100)}–${Math.round(w.end * 100)}% (${secs.toFixed(1)}% of the lap)</title></polyline>`;
   }
 
   // Map: the traced outline (metres), the line, and the two spots. Zoom = the SVG viewBox.
@@ -362,7 +383,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     const r = view[2] / 45, sp = spotsNow(), line = map.points[0];
     const marker = (k, label, color) => { const [x, y] = at(sp[k]);
       return `<g class="spot" data-spot="${k}"><circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="var(--panel)" stroke-width="${r / 4}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" fill="#fff" style="font-size:${r * 1.3}px;stroke:none">${label}</text></g>`; };
-    svg.innerHTML = `<polyline class="road" points="${map.points.map(p => p.join(",")).join(" ")} ${map.points[0].join(",")}"/>`
+    svg.innerHTML = straights.map(straightPath).join("") + `<polyline class="road" points="${map.points.map(p => p.join(",")).join(" ")} ${map.points[0].join(",")}"/>`
       + `<rect x="${line[0] - r / 2}" y="${line[1] - r / 2}" width="${r}" height="${r}" fill="var(--soft)"><title>The line</title></rect>`
       + `<text x="${line[0] + r}" y="${line[1] - r}" fill="var(--soft)" style="font-size:${r * 1.4}px">Line</text>`
       + marker("spot2", "2", "#5b6b7a") + marker("spot1", "1", "var(--red)");
@@ -470,6 +491,12 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "fuelEveryLaps", label: "Every (laps)", hint: "Said again at the line this often; also when it flips between enough and short, and when a caution comes out.", min: 1, max: 99, step: 1 }],
     pitBox: [
       { key: "pitBoxMarksS", label: "Count at (s to the box)", hint: "Comma-separated, e.g. 5, 3, 2, 1. Seconds at the pit speed limit.", list: true, min: 1, max: 30 }],
+    wentOff: [
+      { key: "wentOffWindowS", label: "Watch window (s ahead)", hint: "Cars ahead within this many seconds are watched; past the yellow call's 600 m.", min: 1, max: 60, step: 1 },
+      { key: "wentOffUpToSpeed", label: "Back up to speed (pace)", hint: "Said once the car is back on track at this pace for a second: 1.0 = a normal lap, 0.9 = 90 %.", min: 0.5, max: 1, step: 0.05 },
+      { key: "wentOffSettleS", label: "Passing a wreck: wait (s)", hint: "Going past cars that went off: one call with your place once this long passes with no more.", min: 0, max: 30, step: 1 },
+      { key: "callMaxAgePercent", label: "Stale after (% of your lap)", hint: "A call waiting for a window is dropped after this; 30 s before you have a lap time. Shared by every call-window call.", min: 5, max: 100, step: 1 },
+      { key: "racingRangeS", label: "Racing range (s)", hint: "No call-window call while a car is this close ahead or behind, or alongside. Shared.", min: 0, max: 3, step: 0.1 }],
     positionGained: [
       { key: "passSettleS", label: "Wait after the last pass (s)", hint: "Every pass restarts this; said once it runs out, so a run of passes is one call.", min: 0, max: 60, step: 1 },
       { key: "passClearS", label: "Clear of the car passed (s)", hint: "Said once you're this far ahead of it; a pass undone before then isn't said.", min: 0.1, max: 5, step: 0.1 },
@@ -523,6 +550,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     rec.innerHTML = `Recording: <b>${st.recording ? esc(String(st.recording).split(/[\\/]/).pop()) : "off"}</b>`;
   }
 
+  let onSaved = null;
   function save(now) {
     clearTimeout(saveTimer);
     const send = async () => {
@@ -531,6 +559,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
         const r = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.settings) });
         if (!r.ok) throw new Error(await r.text());
         state = await r.json(); drawStatus(); toast("Applied");
+        if (onSaved) { const then = onSaved; onSaved = null; await then(); }
       } catch (e) { banner(`Not saved: ${e.message}. Is Soma running?`); }
     };
     if (now) send(); else saveTimer = setTimeout(send, 300);
@@ -543,6 +572,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     $("sspeed").addEventListener("change", e => { state.settings.spotterSpeed = +e.target.value; drawValues(); save(true); });
     $("espeed").addEventListener("input", e => { state.settings.engineerSpeed = +e.target.value; drawValues(); save(false); });
     for (const k of ["spot1", "spot2"]) $(k).addEventListener("input", e => setSpot(k, +e.target.value));
+    $("calm").addEventListener("input", e => { state.settings.straightFlatDegS = +e.target.value; drawValues(); });
+    $("calm").addEventListener("change", () => { onSaved = async () => { await loadStraights(); drawSpots(); }; save(true); });
     $("squelch").addEventListener("input", e => { state.settings.squelch = +e.target.value; drawValues(); save(false); });
     $("drop").addEventListener("input", e => { state.settings.countDropHoldS = +e.target.value; drawValues(); save(false); });
     $("still").addEventListener("input", e => { state.settings.stillThereS = +e.target.value; drawValues(); save(false); });

@@ -18,6 +18,7 @@ Fixtures in the recorder's format (`frames.txt` + `yaml_history/`), read with `L
 | `daytona_lap1_passes` | 12-09 Daytona oval race, 255–345 s: lap 1 through a wreck, nine pass calls with no timer | `trim_recording.py` |
 | `out_lap_no_position` | 12-09 South Boston practice, 104–145 s: out of the stall, on track at 127.5 s, no iRacing position until his first timed lap | `trim_recording.py` |
 | `pit_repairs_done` | 12-09 race, 660–668 s: required repairs reach 0 at 664.2 s, still in the stall | `trim_recording.py` |
+| `went_off` | 10-20 race, 300–420 s: P6 (car 6) off at 384.1 s about 380 m ahead of him (P10), inside the yellow range; back up to speed at 395 s | `trim_recording.py` |
 | `quali_wrap` | 12-09 lone qualifying, 415–485 s: his checkered at 419.4 s, his result P6 in the YAML ~13 s later, then dropped to P7 | `trim_recording.py` |
 
 ## Cutting a fixture from a real recording

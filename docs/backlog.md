@@ -66,12 +66,92 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   per track + car, kept across sessions: pit loss (drive-through, stop), pit exit, fuel L/min, lap times
   with conditions (track temp, wetness, weather), incident spots. Every live run is already recorded, so
   the store is built from recordings, and the old ones backfill it. Feeds pre-race readiness, the pit
-  margin and fuel from the first lap. Only maps (`TrackMaps.cs`) and race history persist today.
+  margin and fuel from the first lap. **Built 12-10:** the race database ([wiki/race-database.md](wiki/race-database.md)),
+  read from every recording; left: practice burn into the race, pit exit kept, and the Prep page to see it.
 - **App grows past settings** (12-10, his: strategy + race prep join the settings app; UI is Claude's call).
   Claude's plan: split by *when* it's used. **Prep** (before: pick track + car, the briefing: what's known,
   what's missing, pit loss, fuel, lap times by conditions), **Live** (during: what Soma said, the numbers
   behind the next call), **Calls** (setup: today's settings). Prep opens on the track iRacing has loaded.
   Mock it before building; he reviews.
+- **A car ahead goes off** (12-10, his design; answers the skipped `GainFromAnOffIsCalledAsAnOff`): say it
+  when it happens ("Heads up, P9 went off"), or at the next spot, only when that car is in a window ahead (or
+  will be after the off). Then the lap's caught call leaves that car out, so a gain from its off isn't called a
+  catch. Open, his: the window (Claude's default would match the fastest-behind range, 10 s, as a setting);
+  now vs next spot vs start of a straight. Off = `CarIdxTrackSurface` off track (the 7.4 s case: P9 off 4.8 s).
+  Not when the yellow call covers it (his, 12-10): only past the yellow range (600 m, `Yellows.cs`) but inside
+  the window, where the car matters to his race but he won't drive up on it.
+  **Decided 12-10 (his):** it goes through the call-window queue, the first call to use it. Every queued call
+  carries a relevance check, run each frame, and its line is written when a window opens, not when it's raised.
+  Went off: **said once that car is back up to speed**, with the time it lost ("P9 went off, lost 4 seconds, now
+  3.1 ahead"); a meatball before it's said adds "has damage". **If he passes the car while it's off or
+  recovering, it's not an overtake**: no pass call, and the went-off call says the gain ("P9 went off, you're
+  up to P8"). Dropped when the car leaves the 10 s window, or when it's old: **30 s or one of his laps,
+  whichever is first** (30 s is old news on a 15 s track; both settings).
+  **Built 12-10 (his calls through the evening):** said once the car is back up to speed (pace ≥ 0.9 for 1 s,
+  pace = how fast iRacing's estimated lap time runs for it), naming it by its place **when said** (in a wreck
+  two cars each went off as P9). Stale after 20 % of his lap (30 s before a lap time). **If he passes it first,
+  he saw it:** no overtake, no went-off call, just his place, merged over 5 s ("Up to P13"). **A tow ahead is
+  said** ("P9 towed": out of the world or into its stall without pit road). Through the call-window queue
+  with the racing rule. Checked on Daytona 12-09's lap-1 wreck ("P9 towed", "Up to P13"); the 10-20 P6 off was
+  inside 600 m, so the yellow had it (`went_off` fixture).
+- **Straights as call windows** (12-10, his): beside spot 1 and 2 (the lap calls), every straight on the track map
+  is a window for ad hoc calls (a car going off, pit margin, reminders), so nothing lands in a braking zone.
+  Found automatically from the traced lap (low yaw rate, notes 11-14), and he can mark or unmark them on the map.
+  Ties to Spot reminders and the 10-10 rule "hold non-urgent messages until a straight".
+  Timing (his, 12-10): not at full throttle (he's still sorting out the exit), but once he's straight. Claude's
+  plan: the window opens where the wheel straightens on the traced lap (yaw rate settles), not at the apex or the
+  throttle; the line is rendered ahead (Kokoro takes 0.2-0.7 s, notes 12-06) so it starts on time; a call that
+  won't finish before the next braking zone waits for the next straight. Opening point a setting per straight.
+  **Decided 12-10 (his, from the Spa and Daytona maps):** windows come from what the car does, not the wheel
+  (his wheel sits ~5.6° on Daytona's straights). **Calm** = off the brake, and turning under 2 °/s, or flat out
+  (throttle ≥ 95 %) and turning under **14 °/s** (a setting; rule A). Spa: sector 3's sweepers, Kemmel from
+  Raidillon and the run down to Eau Rouge open; Eau Rouge, the tight bend before sector 3, Blanchimont and the
+  chicanes stay closed. Daytona: the whole lap is open. A stretch is a window when he was calm there on half
+  his clean laps, summed over every recording at the track. **A call is said only if it finishes inside the
+  window** (its length is known: the line is rendered to a WAV before it plays). **Racing rule:** a call that
+  can wait holds while a car is within 0.5 s ahead or behind (the attacking range) or alongside. Spot 1 and
+  spot 2 calls keep their own timing; the windows and the racing rule are only for the ad hoc calls.
+  **Built 12-10 (step 1):** `StraightBins` counts calm per 1/400 of the lap into races.db (`track_bins`,
+  builder version 3), `StraightWindows` finds the windows, the settings map draws them in green with the
+  14 °/s slider. **Step 2 built 12-10:** `WindowQueue` holds "Call window" facts until a window with time left
+  for the line (0.36 s a word), not racing anyone; a track with no windows yet says them at once. First user:
+  the went-off call. Live, the window is checked against the estimate, not the rendered WAV (next step).
+
+- **Every call carries its fix** (his pinned rule, notes 10-11; he raised it again 12-10 reading the fuel math:
+  "a radio call with a problem is useless to me"). Fuel short at the line today says "Short 2 laps on fuel, one
+  stop does it": a direction, not a fix. Options to price, in code: **save** (the % per lap needed = short ÷ laps
+  left; possible only if it's inside what he's shown he can save at this track, and its lap-time cost), **stop**
+  (box by lap N, add X L; cost = pit loss), **wait for a caution** (ovals; a gamble, say so). Say the cheaper
+  one: "Short 2 laps: save 4 % a lap, about 0.2 s, or box by lap 30 for 9 L." Needs: measured pit loss, and a
+  fuel-save test in practice (normal laps vs lift-and-coast laps: litres saved and seconds lost). Then go
+  through every call for the same rule.
+
+- **Proximity per lap in the race database** (12-10, his: to tell a traffic lap from a clean one when reading
+  fuel burn). Per lap of every car: share of the lap spent within 0.5 s of a car ahead and of a car behind (from
+  `CarIdxEstTime` gaps each frame), so the draft and traffic separate from mistakes. Today only the gap at the
+  line exists (fuel report: https://claude.ai/artifact/3LmnPj3guhfpAA8cjeBWi2).
+  His refinement (12-10): direction matters. Close cars **ahead** = traffic (saving forced on him, or the draft);
+  close cars **behind** with no one ahead = any saving was his choice. Keep the gap signed (+ ahead, - behind)
+  or as two columns, so a slow lap can be read as traffic, chosen saving, or a mistake.
+  His column (12-10): **share of the lap spent behind a driver** (0–1, by lap distance), and the same for a driver
+  close behind. A share reads the same at every track and lap length, where seconds don't. Per frame (10 Hz),
+  for every car: is a car within the gap ahead (by `CarIdxEstTime`), and how far did the lap advance. Gap a
+  setting: **attacking range, 0.5 s** (his, 12-10: inside it the car ahead changes his inputs, on a road course
+  or an oval; at 1 s on a road course he is still pushing, and on the tail is about 0.3 s). A car in the pits
+  doesn't count.
+  On ovals a car ahead is also the **draft** (12-10, his): faster at the same fuel when flat out, and less fuel
+  where he can lift (Pocono: 0.1 L a lap less). A slow lap at the same fuel there means the tow was lost, not saved.
+
+- **Fuel rate by race type** (his call, 12-10): L/lap for lap races, L/min for timed races; see
+  [wiki/strategy-math.md](wiki/strategy-math.md), section 1. Small change in `Fuel.cs`; goldens of lap races will
+  move slightly.
+
+- **Pit loss, measured on purpose** (12-10, his: race stops are sloppier than a clean measurement). A formal
+  number per track and car wins over the race database's average. Claude's suggestion: a "pit test" in practice
+  (a clean lap, then a lap through pit lane at the limit without stopping; Soma times the difference = the
+  drive-through) or typed in by hand. Race stops stay as the fallback and a check.
+- **Stale skipped test:** `RecorderTests.EveryYamlTickIsAFrameTick` says the C# recorder isn't written; it is.
+
 - **Strategy math sign-off** (12-10, his rule: "if I know the math and agree to it, it's still my plan"):
   [wiki/strategy-math.md](wiki/strategy-math.md) lists every formula with **?** on Claude's unapproved
   choices. Go through them with him; each answer becomes a setting or a test.
