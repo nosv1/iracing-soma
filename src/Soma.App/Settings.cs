@@ -80,6 +80,7 @@ internal sealed record SomaSettings
         [FactKind.PitBox] = [Moment.OnChange],
         [FactKind.PitService] = [Moment.OnChange],
         [FactKind.Fuel] = [Moment.OnChange],
+        [FactKind.FuelCaution] = [Moment.CautionFirstLine],
         [FactKind.PitLeave] = [Moment.OnChange],
         [FactKind.LappedComing] = [Moment.OnChange],
         [FactKind.QualifyingResult] = [Moment.OnChange],

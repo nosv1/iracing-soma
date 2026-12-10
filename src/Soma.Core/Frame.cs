@@ -44,6 +44,8 @@ internal sealed record Frame
     public double PitFuelL { get; init; }
     /// <summary>Litres in his tank; -1 in recordings that lack it.</summary>
     public double FuelLevelL { get; init; } = -1;
+    /// <summary>Pit lane open; true in recordings that lack it.</summary>
+    public bool PitsOpen { get; init; } = true;
     public required SessionInfo Info { get; init; }
 }
 

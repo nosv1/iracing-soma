@@ -105,8 +105,8 @@ S2    599.65  engineer  P26 gained 0.7, 3.7 behind / They'll be within 1 second 
 S2    601.15  spotter   Clear
 S2    601.57  spotter   Car right
 S2    604.08  spotter   Clear
-S2    613.67  engineer  Caution. Short 65 laps on fuel, a fill won't reach the end
 S2    618.87  engineer  Pace car is rolling, 13 seconds ahead
+S2    632.88  engineer  Caution. Short 65 laps on fuel, a fill won't reach the end
 S2    726.58  engineer  Stopping for 35 litres of fuel and tearoff
 S2    736.48  engineer  Box in 5
 S2    738.58  engineer  3
@@ -139,8 +139,8 @@ S2   1108.48  spotter   Still there
 S2   1109.58  spotter   Clear
 S2   1119.68  engineer  Gap to the P1 to P8 group is 0.3 seconds, P8's last lap was a 53.3, plus 56 iRating available
 S2   1131.98  engineer  Caught P2 by 0.3 seconds / Gap to P2 is 1.0 seconds / You'll be within 1 second next lap
-S2   1143.38  engineer  Caution. Short 55 laps on fuel, a fill won't reach the end
 S2   1179.28  engineer  Pace car is rolling, 15 seconds ahead
+S2   1191.38  engineer  Caution. Short 54 laps on fuel, a fill won't reach the end
 S2   1285.78  engineer  Stopping for 35 litres of fuel and tearoff
 S2   1295.78  engineer  Box in 5
 S2   1297.88  engineer  3
@@ -162,8 +162,8 @@ S2   1564.18  spotter   Two left
 S2   1568.28  spotter   Car left
 S2   1572.28  spotter   Still there
 S2   1574.18  spotter   Clear
-S2   1588.08  engineer  Caution. Short 48 laps on fuel, a fill won't reach the end
 S2   1635.48  engineer  Pace car is rolling, 15 seconds ahead
+S2   1645.28  engineer  Caution. Short 47 laps on fuel, a fill won't reach the end
 S2   1742.48  engineer  Stopping for 35 litres of fuel and tearoff
 S2   1752.18  engineer  Box in 5
 S2   1754.28  engineer  3
@@ -208,9 +208,9 @@ S2   2130.88  spotter   Still there
 S2   2131.78  spotter   Clear
 S2   2132.58  spotter   Car left
 S2   2136.58  spotter   Still there
-S2   2138.28  engineer  Caution. Short 43 laps on fuel, a fill won't reach the end
 S2   2138.58  spotter   Clear
 S2   2140.88  engineer  Pace car is rolling, 12 seconds ahead
+S2   2148.48  engineer  Caution. Short 43 laps on fuel, a fill won't reach the end
 S2   2245.78  engineer  Stopping for 35 litres of fuel and tearoff
 S2   2255.88  engineer  Box in 5
 S2   2257.98  engineer  3
@@ -229,9 +229,9 @@ S2   2513.38  spotter   Clear
 S2   2517.88  spotter   Car right
 S2   2521.88  spotter   Still there
 S2   2525.38  spotter   Three wide
-S2   2528.38  engineer  Caution. Short 37 laps on fuel, a fill won't reach the end
 S2   2528.78  spotter   Clear
 S2   2541.18  engineer  Pace car is rolling, 26 seconds ahead
+S2   2550.38  engineer  Caution. Short 37 laps on fuel, a fill won't reach the end
 S2   2648.88  engineer  Stopping for 4 tyres, 35 litres of fuel and tearoff
 S2   2659.08  engineer  Box in 5
 S2   2661.18  engineer  3
@@ -263,9 +263,9 @@ S2   2944.88  spotter   Clear
 S2   2946.28  spotter   Car left
 S2   2947.18  engineer  Contact, you're at 4x
 S2   2950.28  spotter   Still there
-S2   2950.88  engineer  Caution. Short 33 laps on fuel, a fill won't reach the end
 S2   2951.18  spotter   Clear
 S2   2997.78  engineer  Pace car is rolling, 17 seconds ahead
+S2   3012.08  engineer  Caution. Short 33 laps on fuel, a fill won't reach the end
 S2   3105.48  engineer  Stopping for 35 litres of fuel and tearoff
 S2   3115.38  engineer  Box in 5
 S2   3117.58  engineer  3
@@ -278,13 +278,13 @@ S2   3349.98  spotter   Car left
 S2   3351.28  spotter   Clear
 S2   3352.28  spotter   Car left
 S2   3356.28  spotter   Still there
-S2   3360.28  engineer  Caution. Short 28 laps on fuel, a fill won't reach the end
 S2   3360.58  spotter   Clear
 S2   3365.38  engineer  Contact, you're at 12x
 S2   3365.68  engineer  Pace car is rolling, 19 seconds behind you
 S2   3373.68  engineer  Meatball
 S2   3423.38  engineer  Off track, you're at 13x
 S2   3444.28  engineer  Stopping for 4 tyres, 35 litres of fuel, tearoff and fast repair
+S2   3453.58  engineer  Caution. Short 28 laps on fuel, a fill won't reach the end
 S2   3454.58  engineer  Box in 5
 S2   3456.78  engineer  3
 S2   3457.88  engineer  2
@@ -305,9 +305,9 @@ S2   3761.48  spotter   Still there
 S2   3765.08  spotter   Clear
 S2   3785.88  spotter   Car left
 S2   3788.58  spotter   Clear
-S2   3789.28  engineer  Caution. Short 24 laps on fuel, a fill won't reach the end
 S2   3793.98  engineer  Contact, you're at 17x
 S2   3821.58  engineer  Pace car is rolling, 26 seconds ahead
+S2   3844.58  engineer  Caution. Short 24 laps on fuel, a fill won't reach the end
 S2   4165.58  engineer  Pace car in the pits
 S2   4167.48  engineer  Green
 S2   4173.78  spotter   Car left
@@ -399,8 +399,8 @@ S2   4761.30  engineer  Caught P21 by 2.6 seconds / Gap to P21 is 25.3 seconds /
 S2   4765.30  spotter   Still there
 S2   4768.50  spotter   Clear
 S2   4797.50  engineer  Contact, you're at 21x
-S2   4798.10  engineer  Caution. Short 23 laps on fuel, a fill won't reach the end
 S2   4805.10  engineer  Pace car is rolling, 22 seconds ahead
+S2   4829.00  engineer  Caution. Short 23 laps on fuel, a fill won't reach the end
 S2   4925.80  engineer  Stopping for 35 litres of fuel and tearoff
 S2   4936.70  engineer  Box in 5
 S2   4939.10  engineer  3
@@ -442,9 +442,9 @@ S2   5368.50  engineer  Off track, you're at 22x
 S2   5370.50  spotter   Clear
 S2   5376.10  engineer  Gap to P24 is 24.5 seconds
 S2   5432.20  engineer  Gap to P24 is 24.3 seconds
-S2   5622.50  engineer  Caution. Short 5 laps on fuel, a fill now gets you to the end
 S2   5631.40  engineer  Pace car is rolling, 24 seconds ahead
 S2   5656.30  engineer  10 laps to go
+S2   5656.30  engineer  Caution. Short 5 laps on fuel, a fill now gets you to the end
 S2   5742.80  engineer  Stopping for 4 tyres, 13 litres of fuel and tearoff
 S2   5752.70  engineer  Box in 5
 S2   5754.80  engineer  3
@@ -474,10 +474,10 @@ S2   6009.20  spotter   Two right
 S2   6013.20  spotter   Car right
 S2   6017.00  spotter   Clear
 S2   6017.30  spotter   Car left
-S2   6018.00  engineer  Caution. Fuel to the end, 2 laps spare
 S2   6018.30  spotter   Clear
 S2   6019.20  engineer  Contact, you're at 26x
 S2   6031.90  engineer  Pace car is rolling, 21 seconds ahead
+S2   6045.20  engineer  Caution. Fuel to the end, 2 laps spare
 S2   6148.30  engineer  5 laps to go
 S2   6246.10  engineer  Off track, you're at 27x
 S2   6263.60  engineer  Stopping for 19 litres of fuel and tearoff
@@ -490,8 +490,8 @@ S2   6378.50  engineer  Green
 S2   6384.40  engineer  3 laps to go
 S2   6386.90  engineer  P22 lapping you, 5 seconds back
 S2   6389.50  engineer  3 seconds
-S2   6398.80  engineer  Caution. Fuel to the end, 12 laps spare
 S2   6401.00  engineer  Pace car is rolling, 21 seconds behind you
+S2   6453.20  engineer  Caution. Fuel to the end, 13 laps spare
 S2   6744.30  engineer  Pace car in the pits
 S2   6746.20  engineer  Green
 S2   6752.80  spotter   Car right
@@ -506,9 +506,9 @@ S2   6788.40  spotter   Car right
 S2   6789.40  spotter   Two right
 S2   6791.10  spotter   Clear
 S2   6792.50  spotter   Car right
-S2   6793.00  engineer  Caution. Fuel to the end, 8 laps spare
 S2   6793.40  spotter   Clear
 S2   6799.50  engineer  Pace car is rolling, 26 seconds ahead
+S2   6810.30  engineer  Caution. Fuel to the end, 8 laps spare
 S2   7143.50  engineer  Pace car in the pits
 S2   7145.40  engineer  Green
 S2   7151.70  spotter   Car right

@@ -23,7 +23,8 @@ internal sealed class FuelWatch
     /// <summary>Said again this often at the line, laps; set on the page.</summary>
     public int EveryLaps { get; set; } = DefaultEveryLaps;
 
-    private readonly Queue<double> _burns = new();
+    /// <summary>Clean green laps: litres used and seconds taken.</summary>
+    private readonly Queue<(double Litres, double Seconds)> _burns = new();
     private double? _fuelAtLine;
     private bool _lapClean;
     private bool _wasCaution;
@@ -53,7 +54,7 @@ internal sealed class FuelWatch
         }
         if (me.NewLapDetected)
         {
-            KeepBurn(session.FuelLevelL);
+            KeepBurn(session.FuelLevelL, LastLapS(session, me));
             _lapClean = !notGreen;
             return AtLine(session);
         }
@@ -65,18 +66,25 @@ internal sealed class FuelWatch
         return plan;
     }
 
-    private void KeepBurn(double fuelL)
+    private void KeepBurn(double fuelL, double? lapS)
     {
-        if (_fuelAtLine is { } before && _lapClean && before - fuelL is > 0 and < 20)
+        if (_fuelAtLine is { } before && _lapClean && before - fuelL is > 0 and < 20 && lapS is > 0)
         {
             if (_burns.Count >= GreenLapsKept)
             {
                 _burns.Dequeue();
             }
-            _burns.Enqueue(before - fuelL);
+            _burns.Enqueue((before - fuelL, lapS.Value));
         }
         _fuelAtLine = fuelL;
     }
+
+    private static double? LastLapS(Session session, Car me) =>
+        me.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps) && laps.Count > 0 ? laps[laps.Keys.Max()].LapTimeS : null;
+
+    /// <summary>Litres a minute over his clean green laps (Chris, 12-09: fuel math in L/min, close per
+    /// track and tied to lap time, not per lap).</summary>
+    public double? LitresPerMinute => _burns.Count < MinLaps ? null : _burns.Sum(b => b.Litres) / _burns.Sum(b => b.Seconds) * 60;
 
     private FuelFact? AtLine(Session session)
     {
@@ -95,16 +103,27 @@ internal sealed class FuelWatch
         return plan;
     }
 
-    /// <summary>Null until the burn is known (<see cref="MinLaps"/> clean laps) and laps left are.</summary>
+    /// <summary>In L/min: minutes of fuel against minutes to the end, both turned into his green laps
+    /// to say them. Minutes to the end: the clock plus a lap in a timed race (he finishes on the lap
+    /// after it runs out), else laps left at his green lap time. Null until the burn is known.</summary>
     private FuelFact? Plan(Session session, bool caution)
     {
-        if (_burns.Count < MinLaps || session.LapsRemaining is not { } lapsLeft || lapsLeft < 1)
+        if (LitresPerMinute is not { } perMin || perMin <= 0)
         {
             return null;
         }
-        double burn = Median(_burns);
-        double tankL = session.Info?.FuelMaxL ?? 0;
-        return new FuelFact(session.FuelLevelL / burn, lapsLeft, FullTankMakesIt: tankL > 0 && tankL / burn >= lapsLeft, caution);
+        double lapS = Median(_burns.Select(b => b.Seconds));
+        double? needS = session.DurationType == DurationType.Timed && session.SessionTimeRemain > 0
+            ? session.SessionTimeRemain + lapS
+            : session.LapsRemaining is { } laps && laps >= 1 ? laps * lapS : null;
+        if (needS is not { } need)
+        {
+            return null;
+        }
+        double fuelS = session.FuelLevelL / perMin * 60;
+        double tankS = (session.Info?.FuelMaxL ?? 0) / perMin * 60;
+        int lapsLeft = Math.Max(1, (int)Math.Ceiling(need / lapS));
+        return new FuelFact(fuelS / lapS, lapsLeft, FullTankMakesIt: tankS >= need, caution);
     }
 
     private static double Median(IEnumerable<double> values)

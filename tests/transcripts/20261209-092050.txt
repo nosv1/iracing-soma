@@ -29,7 +29,7 @@ S2    263.88  spotter   Car left
 S2    267.18  spotter   Clear
 S2    281.98  engineer  Gap to P2 is 2.4 seconds, plus 62 iRating available
 S2    304.38  engineer  Gap to P2 is 2.9 seconds
-S2    393.18  engineer  Fuel to the end, 9 laps spare
+S2    393.18  engineer  Fuel to the end, 8 laps spare
 S2    393.18  engineer  Gap to P2 is 4.1 seconds
 S2    481.78  engineer  10 laps to go
 S2    481.78  engineer  Slowest ahead is P2, 0.4 quicker

@@ -79,7 +79,7 @@ S2    413.37  engineer  P22 lapping you, 1 second back
 S2    417.67  engineer  Debris
 S2    422.77  spotter   Car right
 S2    424.47  spotter   Clear
-S2    427.77  engineer  Fuel to the end, 3 laps spare
+S2    427.77  engineer  Fuel to the end, 2 laps spare
 S2    427.77  engineer  Slowest ahead is P5, 0.2 quicker
 S2    437.17  spotter   Car right
 S2    440.67  engineer  Off track, you're at 6x

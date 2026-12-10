@@ -34,7 +34,7 @@ S2    201.77  engineer  Debris
 S2    255.67  engineer  10 laps to go
 S2    255.67  engineer  Caught P6 by 0.9 seconds / Gap to P6 is 7.8 seconds / You'll be within 1 second in 8 laps
 S2    260.47  engineer  Gap to P9 is 3.4 seconds, their last lap was a 1:02.1, still minus 37 iRating there
-S2    317.37  engineer  Fuel to the end, 35 laps spare
+S2    317.37  engineer  Fuel to the end, 34 laps spare
 S2    317.37  engineer  Slowest ahead is P8, 0.3 quicker
 S2    378.67  engineer  Even with P6, the slowest ahead
 S2    386.97  engineer  Yellow. P8 caused it

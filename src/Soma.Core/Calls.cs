@@ -18,6 +18,7 @@ internal enum FactKind
     PitBox,
     PitService,
     Fuel,
+    FuelCaution,
     PitLeave,
     LappedComing,
     QualifyingResult,
@@ -40,6 +41,10 @@ internal enum Moment
     Joining,
     RaceStart,
     WhenAsked,
+    /// <summary>His first crossing under a caution (12-09).</summary>
+    CautionFirstLine,
+    /// <summary>His first crossing after a lap with the pits open, in a caution (12-09).</summary>
+    CautionAfterPits,
 }
 
 /// <summary>A track's two spots, as fractions of the lap (0 = the line, 0.5 = halfway).</summary>
@@ -77,6 +82,11 @@ internal sealed class CallScheduler
     /// <summary>The priority slot a lap kind sits in: the car-ahead calls share CaughtCall's.</summary>
     public static FactKind SlotOf(FactKind kind) => CarAheadGroup.Contains(kind) ? FactKind.CaughtCall : kind;
 
+    /// <summary>Rule 3: facts held for a caution moment.</summary>
+    public const int MaxHeldPerCautionMoment = 4;
+
+    private readonly List<EventFact> _cautionFirst = [];
+    private readonly List<EventFact> _cautionAfter = [];
     private readonly List<EventFact> _spot1 = [];
     private readonly List<EventFact> _spot2 = [];
     private double? _prevLapDist;
@@ -97,6 +107,7 @@ internal sealed class CallScheduler
         PitFact => FactKind.PitStop,
         PitBoxFact => FactKind.PitBox,
         PitServiceFact => FactKind.PitService,
+        FuelFact { Caution: true } => FactKind.FuelCaution,
         FuelFact => FactKind.Fuel,
         LeaveFact => FactKind.PitLeave,
         BlueFact => FactKind.LappedComing,
@@ -139,9 +150,18 @@ internal sealed class CallScheduler
         }
         foreach (EventFact fact in newFacts.Where(fact => !IsLapFact(fact)))
         {
-            if (momentsOf(KindOf(fact)).Contains(IsJoinFact(fact) ? Moment.Joining : Moment.OnChange))
+            IReadOnlyCollection<Moment> moments = momentsOf(KindOf(fact));
+            if (moments.Contains(IsJoinFact(fact) ? Moment.Joining : Moment.OnChange))
             {
                 due.Add(fact);
+            }
+            else if (moments.Contains(Moment.CautionFirstLine))
+            {
+                Hold(_cautionFirst, fact);
+            }
+            else if (moments.Contains(Moment.CautionAfterPits))
+            {
+                Hold(_cautionAfter, fact);
             }
         }
         AssignSpots(newFacts.Where(IsLapFact).ToList(), momentsOf, lapPriority ?? DefaultLapPriority);
@@ -152,6 +172,40 @@ internal sealed class CallScheduler
             _prevLapDist = lapDist;
         }
         return due;
+    }
+
+    /// <summary>Facts held for a caution moment, said when it comes (12-09); dropped when the
+    /// caution ends first. <paramref name="cautionOut"/>: a caution is out this frame.</summary>
+    public List<EventFact> AtCaution(CautionMoment? moment, bool cautionOut)
+    {
+        var due = new List<EventFact>();
+        if (!cautionOut)
+        {
+            _cautionFirst.Clear();
+            _cautionAfter.Clear();
+            return due;
+        }
+        List<EventFact>? held = moment switch
+        {
+            CautionMoment.FirstLine => _cautionFirst,
+            CautionMoment.AfterPits => _cautionAfter,
+            _ => null,
+        };
+        if (held is not null)
+        {
+            due.AddRange(held);
+            held.Clear();
+        }
+        return due;
+    }
+
+    private static void Hold(List<EventFact> held, EventFact fact)
+    {
+        if (held.Count >= MaxHeldPerCautionMoment)
+        {
+            held.RemoveAt(0);
+        }
+        held.Add(fact);
     }
 
     /// <summary>A lap call the spotter cut off (Chris, 12-09): moved to the next spot still ahead

@@ -13,6 +13,7 @@ internal sealed class Pipeline(
 
     private readonly Spotter _spotter = new();
     private readonly CallScheduler _scheduler = new();
+    private readonly CautionClock _cautionClock = new();
 
     /// <summary>Lap calls the spotter cut off, from the audio thread; moved to the next spot on the
     /// next frame. Rule 3: a few at most (one call plays at a time).</summary>
@@ -175,7 +176,9 @@ internal sealed class Pipeline(
             {
                 _scheduler.CutOff(cut, lapDist, spots);
             }
-            foreach (EventFact fact in _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority))
+            List<EventFact> due = _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority);
+            due.AddRange(_scheduler.AtCaution(_cautionClock.Update(_session), _session.CautionOut));
+            foreach (EventFact fact in due)
             {
                 EventFact said = Handler.AtSayTime(fact, _session);
                 lock (_saidLock)

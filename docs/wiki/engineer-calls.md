@@ -147,3 +147,21 @@ spots, on track only, once per session.
 Incidents are said by kind and total (12-09): "Off track, you're at 2x" (1x off track, 2x loss of
 control, 4x contact). Strength of field and the iRating line: on joining and at Race start (the grid),
 races only.
+
+## Fuel, cautions and the pits (12-09, Pocono)
+
+- **Fuel to the end**: burn in L/min over his last 5 clean green laps (no caution, no pit road);
+  minutes of fuel against minutes to the end (the clock plus a lap in a timed race, else laps left at
+  his green lap time), said in laps. Tank = `DriverCarFuelMaxLtr` × `DriverCarMaxFuelPct` (Pocono's 50 %
+  cap: 35.4 L). Checked against fuel left at the flag (Daytona, Spa, Oschersleben), errs short.
+- **Cautions**: iRacing sets caution waving (0x8000) then caution (0x4000), never the yellow bits;
+  the pace car rolling is a second trigger. Two grid moments: **Caution: first line** (his first
+  crossing behind the pace car, pits closed) and **Caution: after the pits** (his first crossing after
+  a whole lap with `PitsOpen`). Fuel under caution is ticked for the first line.
+- **Under caution, nothing about pace**: lap calls skip a lap with a caution in it; after-pass and
+  car-lapping-you are off; only green laps (no pit road, no caution, for both cars) are compared.
+- **Leave or lose a lap**: in the stall with repairs running, threat (pace car under caution, else
+  the leader on iRacing's estimated clock) to pit exit, less the drive out at the limit + 2.5 s launch.
+  Pit exit is learned from cars leaving pit road.
+- **Car lapping you**: only cars Soma saw beyond the 8 s window first (restarts, pit exits).
+- **Close enough to see** (1 s): no caught, gap or fastest-behind call about such a car.

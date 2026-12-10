@@ -43,6 +43,7 @@ internal sealed class Session
     public double FuelLevelL { get; set; } = -1;
     /// <summary>Full-course caution (irsdk caution / caution waving, 0x4000 / 0x8000): not spoken as a flag.</summary>
     public bool UnderCaution { get; set; }
+    public bool PitsOpen { get; set; } = true;
     public double PitRepairLeftS { get; set; }
     public double PitOptRepairLeftS { get; set; }
     public Dictionary<int, Car> Cars { get; init; } = [];
@@ -217,6 +218,7 @@ internal sealed class Session
             PitFuelL = frame.PitFuelL,
             FuelLevelL = frame.FuelLevelL,
             UnderCaution = (frame.SessionFlags & CautionBits) != 0,
+            PitsOpen = frame.PitsOpen,
             PlayerOnPitRoad = frame.PlayerCarIdx >= 0 && frame.PlayerCarIdx < frame.CarIdxOnPitRoad.Count
                 && frame.CarIdxOnPitRoad[frame.PlayerCarIdx],
             PitRepairLeftS = frame.PitRepairLeftS,
@@ -287,6 +289,7 @@ internal sealed class Session
         PitFuelL = newSession.PitFuelL;
         FuelLevelL = newSession.FuelLevelL;
         UnderCaution = newSession.UnderCaution;
+        PitsOpen = newSession.PitsOpen;
         PitRepairLeftS = newSession.PitRepairLeftS;
         PitOptRepairLeftS = newSession.PitOptRepairLeftS;
         Positions = PositionsOf(newSession.Cars);

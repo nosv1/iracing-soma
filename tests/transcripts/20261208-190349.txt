@@ -56,7 +56,7 @@ S2    528.78  engineer  Caught P17 by 2.0 seconds / Gap to P17 is 3.5 seconds / 
 S2    532.88  engineer  Gap to the P16 to P17 group is 3.2 seconds, P17's last lap was a 2:25.7, still minus 10 iRating there
 S2    617.38  engineer  Debris
 S2    651.18  engineer  Debris
-S2    667.88  engineer  Fuel to the end, 3 laps spare
+S2    667.88  engineer  Fuel to the end, 2 laps spare
 S2    667.88  engineer  Caught P17 by 1.7 seconds / Gap to P17 is 1.8 seconds / You'll be within 1 second next lap
 S2    737.98  engineer  P21 gained 0.8, 3.7 behind / They'll be within 1 second in 4 laps
 S2    798.68  engineer  Gap to the P13 to P16 group is 2.1 seconds, P16's last lap was a 2:19.3, still minus 4 iRating there

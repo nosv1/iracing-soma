@@ -35,8 +35,10 @@ internal sealed class WebUi : IDisposable
             new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
         new("pitLeave", "Leave or lose a lap", Ex("in the stall while repairing: the pace car (caution) or leader to pit exit, less your drive out",
             new LeaveFact(30, First: true), new LeaveFact(10, First: false), new LeaveFact(1, First: false), new LeaveFact(0, First: false)), true, [Moment.OnChange]),
-        new("fuel", "Fuel to the end", Ex("at the line once it can tell and when it changes, and when a caution comes out; races",
-            new FuelFact(23.4, 20, true, false), new FuelFact(17.2, 20, true, false), new FuelFact(17.2, 20, true, true)), true, [Moment.OnChange]),
+        new("fuel", "Fuel to the end", Ex("at the line once it can tell, and when it changes; races",
+            new FuelFact(23.4, 20, true, false), new FuelFact(17.2, 20, true, false)), true, [Moment.OnChange]),
+        new("fuelCaution", "Fuel under caution", Ex("whether a fill now gets you to the end",
+            new FuelFact(17.2, 20, true, true), new FuelFact(5.0, 60, false, true)), true, [Moment.OnChange, Moment.CautionFirstLine, Moment.CautionAfterPits]),
         new("pitService", "Pit service", Ex("on entering pit road from the track",
             new PitServiceFact(PitService.Tyres | PitService.Fuel | PitService.Tearoff, 40), new PitServiceFact(PitService.None, 0)), true, [Moment.OnChange]),
         new("pitBox", "Pit box countdown", Ex("seconds to your stall at the pit speed limit",
@@ -55,7 +57,6 @@ internal sealed class WebUi : IDisposable
         new("sessionChanged", "Session changed", Ex("practice to qualifying, server switch", new SessionChangedFact()), true, [Moment.OnChange]),
         new("iRatingLine", "iRating line", Ex("estimate, your class; races only", new IRatingLineFact(15, 30)), true, [Moment.Joining, Moment.RaceStart]),
         new("strengthOfField", "Strength of field", Ex("races only", new StrengthOfFieldFact(1893, 15, 30)), true, [Moment.Joining, Moment.RaceStart]),
-        new("fastCarComing", "Fast car coming through", "P2 is 1.5 s a lap quicker, 12 s back (backlog)", false, [Moment.OnChange, Moment.WhenAsked]),
     ];
 
     /// <summary>Sample calls in their real wording, joined; a hand-written note in brackets.</summary>
