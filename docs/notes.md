@@ -666,6 +666,17 @@ release build 12-09 23:02 published from it. 298 tests; Pocono (12-09 19:56) add
 - **Lesson (mine)**: check a scan's pattern against the raw format before calling something "never
   seen"; it nearly sent the caution trigger out as unverified when the data had it all along.
 
+**Late, decided, not built** (first thing next session):
+- **Overtime reserve**, only when cautions are likely (his): caution rate = cautions per green lap
+  so far (Pocono ~1 per 3); each green-white-checkered attempt ~3 caution laps + 2 green (measure
+  the caution length from Pocono's late cautions); weight each attempt by its chance; reserve when
+  the overtime chance passes a threshold (setting, ~50 %). Up to 3 attempts at Pocono; ask if it
+  varies by series. His 19 L at caution 11 was this call ("no positions lost, predicted overtimes").
+- **One countdown in the stall**: once "Leave or lose a lap" runs, it replaces the repair countdown
+  (Pocono caution 10 interleaved them).
+- "Fill it, another stop to come" every caution is long: shorten with the lap-call work.
+- Free stop: stay-out calls could add "a top-up is free"; he judges the positions.
+
 **Next**: merge `claude/fuel-calls` after a race on it; shorter lap calls (caught call ~6 s to
 render); voice latency (cache fixed phrases / GPU); his practice calibration stops (fuel-only at 3
 amounts, tyres alone, tyres + full fuel: concurrency per series), then the other-car fuel model and
