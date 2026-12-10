@@ -13,7 +13,7 @@ namespace Soma.App;
 internal sealed class RaceDb : IDisposable
 {
     /// <summary>Raise when the builder changes what it writes: every recording is read again.</summary>
-    public const int BuilderVersion = 2; // 2: out-laps untimed, loss for green stops only
+    public const int BuilderVersion = 3; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights)
 
     /// <summary>Rule 2/3: recordings looked at in one pass.</summary>
     public const int MaxRecordings = 10_000;
@@ -114,6 +114,50 @@ internal sealed class RaceDb : IDisposable
         {
             throw new InvalidOperationException($"race database: insert wrote nothing: {sql}");
         }
+    }
+
+    /// <summary>The call windows at a track (Chris, 12-10): his calm counts per stretch summed over every
+    /// recorded session there, any car, at the counted flat-out limit nearest <paramref name="flatDegS"/>.</summary>
+    public List<StraightWindow> Straights(int trackId, double flatDegS)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(trackId);
+        int k = NearestLimit(flatDegS);
+        int[] laps = new int[StraightBins.Bins];
+        int[] calm = new int[StraightBins.Bins];
+        using SqliteCommand cmd = _db.CreateCommand();
+#pragma warning disable CA2100 // the column comes from the fixed list of limits
+        cmd.CommandText = $"""
+            SELECT b.bin, SUM(b.laps), SUM(b.calm_{StraightBins.FlatLimitsDegS[k]:0}) FROM track_bins b
+            JOIN events e ON e.recording = b.recording AND e.subsession_id = b.subsession_id
+            WHERE e.track_id = $t GROUP BY b.bin
+            """;
+#pragma warning restore CA2100
+        cmd.Parameters.AddWithValue("$t", trackId);
+        using SqliteDataReader r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            int bin = r.GetInt32(0);
+            if (bin is >= 0 and < StraightBins.Bins)
+            {
+                (laps[bin], calm[bin]) = (r.GetInt32(1), r.GetInt32(2));
+            }
+        }
+        return StraightWindows.Find(laps, calm, StraightWindows.DefaultMinShare, StraightWindows.DefaultJoinBins);
+    }
+
+    /// <summary>Index of the counted flat-out limit closest to <paramref name="flatDegS"/>.</summary>
+    public static int NearestLimit(double flatDegS)
+    {
+        IReadOnlyList<double> limits = StraightBins.FlatLimitsDegS;
+        int best = 0;
+        for (int k = 1; k < limits.Count; k++)
+        {
+            if (Math.Abs(limits[k] - flatDegS) < Math.Abs(limits[best] - flatDegS))
+            {
+                best = k;
+            }
+        }
+        return best;
     }
 
     /// <summary>One number from a query, for tests and the build summary.</summary>

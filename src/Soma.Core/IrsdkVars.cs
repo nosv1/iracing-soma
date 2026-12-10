@@ -27,6 +27,10 @@ internal static class IrsdkVars
     public const string TrackWetness = "TrackWetness";
     public const string PlayerTireCompound = "PlayerTireCompound";
     public const string PlayerCarInPitStall = "PlayerCarInPitStall";
+    public const string YawRate = "YawRate";
+    public const string Brake = "Brake";
+    public const string Throttle = "Throttle";
+    public const string Speed = "Speed";
     public const string PitRepairLeft = "PitRepairLeft";
     public const string PitOptRepairLeft = "PitOptRepairLeft";
     /// <summary>irsdk_PitSvFlags: the services ticked for the next stop.</summary>

@@ -96,7 +96,8 @@ internal static class Program
             () => Status(live, recorder, started, pipeline, said),
             name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)),
             stop.Cancel,
-            StartTrackMaps());
+            StartTrackMaps(),
+            id => Straights(id, settings.Current.StraightFlatDegS));
         if (ui is null)
         {
             return 1;
@@ -233,11 +234,12 @@ internal static class Program
     /// <summary>Starts the settings page; null (reason logged) when its port is taken,
     /// which in practice means another Soma is running.</summary>
     private static WebUi? TryStartUi(
-        SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps)
+        SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
+        Func<int, List<StraightWindow>> straights)
     {
         try
         {
-            return new WebUi(settings, status, preview, stop, maps);
+            return new WebUi(settings, status, preview, stop, maps, straights);
         }
         catch (System.Net.HttpListenerException e)
         {
@@ -303,6 +305,21 @@ internal static class Program
         Console.WriteLine($"read {read} recording(s); now holds {db.Count("recordings")} recordings, {db.Count("sessions")} sessions, "
             + $"{db.Count("laps")} laps, {db.Count("stops")} stops, {db.Count("incidents")} incidents");
         return 0;
+    }
+
+    /// <summary>A track's call windows from the race database; none (reason logged) when it can't be read.</summary>
+    private static List<StraightWindow> Straights(int trackId, double flatDegS)
+    {
+        try
+        {
+            using var db = new RaceDb(RaceDbPath);
+            return db.Straights(trackId, flatDegS);
+        }
+        catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or UnauthorizedAccessException)
+        {
+            Log.Error("race database: straights not read", e);
+            return [];
+        }
     }
 
     /// <summary>At startup, in the background: recordings since the last run go into the race database

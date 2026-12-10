@@ -88,6 +88,18 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   plan: the window opens where the wheel straightens on the traced lap (yaw rate settles), not at the apex or the
   throttle; the line is rendered ahead (Kokoro takes 0.2-0.7 s, notes 12-06) so it starts on time; a call that
   won't finish before the next braking zone waits for the next straight. Opening point a setting per straight.
+  **Decided 12-10 (his, from the Spa and Daytona maps):** windows come from what the car does, not the wheel
+  (his wheel sits ~5.6° on Daytona's straights). **Calm** = off the brake, and turning under 2 °/s, or flat out
+  (throttle ≥ 95 %) and turning under **14 °/s** (a setting; rule A). Spa: sector 3's sweepers, Kemmel from
+  Raidillon and the run down to Eau Rouge open; Eau Rouge, the tight bend before sector 3, Blanchimont and the
+  chicanes stay closed. Daytona: the whole lap is open. A stretch is a window when he was calm there on half
+  his clean laps, summed over every recording at the track. **A call is said only if it finishes inside the
+  window** (its length is known: the line is rendered to a WAV before it plays). **Racing rule:** a call that
+  can wait holds while a car is within 0.5 s ahead or behind (the attacking range) or alongside. Spot 1 and
+  spot 2 calls keep their own timing; the windows and the racing rule are only for the ad hoc calls.
+  **Built 12-10 (step 1):** `StraightBins` counts calm per 1/400 of the lap into races.db (`track_bins`,
+  builder version 3), `StraightWindows` finds the windows, the settings map draws them in green with the
+  14 °/s slider. Next: the hold queue (ad hoc calls wait for a window that fits, and for the racing rule).
 
 - **Every call carries its fix** (his pinned rule, notes 10-11; he raised it again 12-10 reading the fuel math:
   "a radio call with a problem is useless to me"). Fuel short at the line today says "Short 2 laps on fuel, one

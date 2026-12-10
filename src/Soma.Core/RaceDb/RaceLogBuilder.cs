@@ -31,6 +31,7 @@ internal sealed class RaceLogBuilder(string recording)
     private (int Sub, int Num)? _session;
     private SessionConditions _conditions = new();
     private int _myIncidents = -1;
+    private StraightBins _straights = new();
 
     public void Add(RawFrame frame)
     {
@@ -63,6 +64,25 @@ internal sealed class RaceLogBuilder(string recording)
         var ctx = new TickContext(RawJson.Double(root, IrsdkVars.SessionTime) ?? 0, Caution(root, ev), info.Weekend.TrackLengthM);
         UpdateIncidents(root, me, ctx.T, ev.SubSessionId, num);
         UpdateCars(root, ev, ctx, me);
+        if (me >= 0)
+        {
+            _straights.Add(MyTick(root, me, ctx.Caution));
+        }
+    }
+
+    /// <summary>His car this frame, for the straights; off the track reads as -1.</summary>
+    private static PlayerTick MyTick(JsonElement root, int me, bool caution)
+    {
+        bool onTrack = RawJson.IntAt(root, IrsdkVars.CarIdxTrackSurface, me) == (int)TrackSurface.OnTrack;
+        return new PlayerTick(
+            onTrack ? RawJson.DoubleAt(root, IrsdkVars.CarIdxLapDistPct, me) ?? -1 : -1,
+            RawJson.Double(root, IrsdkVars.YawRate) ?? double.NaN,
+            RawJson.Double(root, IrsdkVars.Brake) ?? 0,
+            RawJson.Double(root, IrsdkVars.Throttle) ?? 0,
+            RawJson.Double(root, IrsdkVars.Speed) ?? 0,
+            RawJson.BoolAt(root, IrsdkVars.CarIdxOnPitRoad, me),
+            caution,
+            RawJson.Int(root, IrsdkVars.PlayerCarMyIncidentCount) ?? -1);
     }
 
     public RaceLog Finish()
@@ -77,6 +97,7 @@ internal sealed class RaceLogBuilder(string recording)
         _cars.Clear();
         _conditions = new SessionConditions();
         _myIncidents = -1;
+        _straights = new StraightBins();
         if (_log.Events.Count < MaxEvents && !_log.Events.Any(e => e.SubSessionId == ev.SubSessionId))
         {
             DriverYaml? me = ev.Driver(ev.DriverCarIdx);
@@ -163,6 +184,7 @@ internal sealed class RaceLogBuilder(string recording)
             return;
         }
         _session = null;
+        _log.TrackBins.AddRange(_straights.Rows(key.Sub, key.Num));
         foreach (CarTrack track in _cars.Values)
         {
             track.Finish();

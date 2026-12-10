@@ -74,6 +74,8 @@ internal sealed class WebUi : IDisposable
     private readonly Action<string> _preview;
     private readonly Action _requestStop;
     private readonly TrackMaps _maps;
+    /// <summary>A track's call windows at the current setting, from the race database.</summary>
+    private readonly Func<int, List<StraightWindow>> _straights;
     /// <summary>Environment.TickCount64 of the last page poll (/api/state); 0 = none yet.</summary>
     private long _lastPageMs;
 
@@ -90,13 +92,15 @@ internal sealed class WebUi : IDisposable
     private readonly Task _loop;
     private readonly CancellationTokenSource _stop = new();
 
-    public WebUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps)
+    public WebUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
+        Func<int, List<StraightWindow>> straights)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _status = status ?? throw new ArgumentNullException(nameof(status));
         _preview = preview ?? throw new ArgumentNullException(nameof(preview));
         _requestStop = stop ?? throw new ArgumentNullException(nameof(stop));
         _maps = maps ?? throw new ArgumentNullException(nameof(maps));
+        _straights = straights ?? throw new ArgumentNullException(nameof(straights));
         _pagePath = Path.Combine(AppContext.BaseDirectory, "ui", "settings.html");
         _listener.Prefixes.Add(Url);
         _listener.Start();
@@ -190,6 +194,12 @@ internal sealed class WebUi : IDisposable
                     System.Globalization.CultureInfo.InvariantCulture, out int id) ? id : 0;
                 TrackMap? map = _maps.Get(trackId);
                 Respond(context, map is null ? 404 : 200, "application/json", JsonSerializer.Serialize(map, SettingsStore.Json));
+                break;
+            case "/api/straights":
+                int straightsId = int.TryParse(context.Request.QueryString["id"], System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture, out int sid) ? sid : 0;
+                Respond(context, 200, "application/json", JsonSerializer.Serialize(
+                    sid > 0 ? _straights(straightsId).Select(w => new { start = w.Start, end = w.End }) : [], SettingsStore.Json));
                 break;
             case "/api/state":
                 Volatile.Write(ref _lastPageMs, Environment.TickCount64);

@@ -102,4 +102,5 @@ internal sealed class RaceLog
     public List<StopRow> Stops { get; } = [];
     public List<IncidentRow> Incidents { get; } = [];
     public List<FlagRow> Flags { get; } = [];
+    public List<TrackBinRow> TrackBins { get; } = [];
 }

@@ -5,7 +5,7 @@ namespace Soma.App;
 internal static class RaceDbSchema
 {
     /// <summary>Every table whose rows come from a recording (all carry <c>recording</c>).</summary>
-    public static readonly IReadOnlyList<string> Tables = ["events", "sessions", "drivers", "laps", "stops", "incidents", "flags"];
+    public static readonly IReadOnlyList<string> Tables = ["events", "sessions", "drivers", "laps", "stops", "incidents", "flags", "track_bins"];
 
     public const string Create = """
         CREATE TABLE IF NOT EXISTS recordings (
@@ -44,6 +44,10 @@ internal static class RaceDbSchema
         CREATE TABLE IF NOT EXISTS flags (
             recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
             car_idx INTEGER, at_s REAL, lap INTEGER, flag TEXT);
+        CREATE TABLE IF NOT EXISTS track_bins (
+            recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
+            bin INTEGER NOT NULL, laps INTEGER NOT NULL, calm_10 INTEGER, calm_12 INTEGER, calm_13 INTEGER,
+            calm_14 INTEGER, calm_15 INTEGER, calm_17 INTEGER);
         CREATE INDEX IF NOT EXISTS laps_by_session ON laps (subsession_id, session_num, car_idx);
         CREATE INDEX IF NOT EXISTS stops_by_session ON stops (subsession_id, session_num, car_idx);
         CREATE VIEW IF NOT EXISTS track_sessions AS

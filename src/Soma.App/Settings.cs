@@ -61,6 +61,8 @@ internal sealed record SomaSettings
     /// <summary>Each track's two spots, by iRacing TrackID (Chris, 12-08). A track not listed
     /// uses the defaults: spot 1 at the line, spot 2 halfway.</summary>
     public Dictionary<int, TrackSpots> TrackSpots { get; init; } = [];
+    /// <summary>Call windows: flat out and turning slower than this (°/s) is calm (his rule A, 12-10).</summary>
+    public double StraightFlatDegS { get; init; } = StraightWindows.DefaultFlatDegS;
 
     /// <summary>Rule 3: tracks remembered (iRacing has a few hundred configurations).</summary>
     public const int MaxTracks = 1000;
@@ -149,6 +151,8 @@ internal sealed record SomaSettings
         StillThereS = Math.Clamp(double.IsFinite(StillThereS) ? StillThereS : Spotter.DefaultStillThereIntervalS, 0, 30),
         CountDropHoldS = Math.Clamp(double.IsFinite(CountDropHoldS) ? CountDropHoldS : Spotter.DefaultCountDropHoldS, 0, 2),
         RadioEffect = Math.Clamp(double.IsFinite(RadioEffect) ? RadioEffect : 0.5, 0, 1),
+        StraightFlatDegS = Math.Clamp(double.IsFinite(StraightFlatDegS) ? StraightFlatDegS : StraightWindows.DefaultFlatDegS,
+            StraightBins.FlatLimitsDegS[0], StraightBins.FlatLimitsDegS[^1]),
         Squelch = Math.Clamp(double.IsFinite(Squelch) ? Squelch : 0.5, 0, 1),
         SpotterSpeed = Math.Clamp(double.IsFinite(SpotterSpeed) ? SpotterSpeed : 1.0, VoiceBank.MinSpeed, VoiceBank.MaxSpeed),
         EngineerSpeed = Math.Clamp(double.IsFinite(EngineerSpeed) ? EngineerSpeed : 1.0, VoiceBank.MinSpeed, VoiceBank.MaxSpeed),
