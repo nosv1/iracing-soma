@@ -637,6 +637,40 @@ His race reports, checked on the recordings with today's build: most were the st
 and fixed: stale gap at spot 1 (10.1 vs 9.7), lap-1 passes, lap-1 "Blue flag", no tyre call at
 wetness 3, a false whole lap in side-by-side gaps.
 
+### 2026-12-09 (evening): ovals, Pocono, strategy calls (Claude builds, he designs)
+
+Branch `claude/fuel-calls` (off `claude/soma-build`, **not merged**: his call after racing on it),
+release build 12-09 23:02 published from it. 298 tests; Pocono (12-09 19:56) added as a transcript.
+
+- **Afternoon on `claude/soma-build`**: pit box countdown (5,3,2,1 from `DriverPitTrkPct` + pit limit;
+  "1" lands where he brakes), pit service at pit entry (`PitSvFlags`), radio calls on the out lap (his
+  car built before iRacing gives a position), session switch must hold 1 s (live-only burst of 4),
+  after-pass timer (5 s after the last pass), catch rule (a gain is said only if it closes before the
+  flag) + projection, slowest ahead within 1 % of his lap, milestones always at the line, "Halfway
+  home", lap/time column on What Soma said, Daytona map fix (no tracing from two-track recordings).
+- **Pocono race** (hour, 50 % fuel cap = 35.4 L, 3 tyre sets, ~half the laps under caution). Found:
+  caution = irsdk 0x8000 then 0x4000, never the yellow bits (an early scan regex was wrong for the C#
+  recorder's `"key":value`, so "never seen" was false); caught calls 5-6 s to render and 42 repeats
+  after spotter cut-offs; 41 lapping calls at restarts; 60 s gains from pit laps; pit strategy not
+  audible over the spotter.
+- **Built after it**: green laps only compared (pit road or caution = not green, both cars); nothing
+  about a car within 1 s; lapping countdown only for cars first seen beyond 8 s (41 -> 2); a cut-off
+  lap call moves to the next spot (dropped if none); projections "in N laps"; fuel to the end in
+  L/min (his: math in L/min); caution moments on the grid ("Caution: first line", "after the pits",
+  checked on Pocono's timeline); leave-or-lose-a-lap countdown in the stall (pit exit learned from
+  cars leaving pit road; Bugatti check within 0.7 s); **pit call under caution** (fuel to the flag +
+  tyre sets shared over projected green laps; Pocono replay matches his fuel stops, tyres at 28/57,
+  "11 litres finishes it, 4 tyres" at lap 68 where he took 13 L); "Tyre sets to use" (he considered 2).
+- **His decisions**: L/min for fuel; same class only for other-car models; always 4 tyres; everyone
+  starts full; caution calls at the first line (strategy) and after the pits (who stayed out).
+- **Lesson (mine)**: check a scan's pattern against the raw format before calling something "never
+  seen"; it nearly sent the caution trigger out as unverified when the data had it all along.
+
+**Next**: merge `claude/fuel-calls` after a race on it; shorter lap calls (caught call ~6 s to
+render); voice latency (cache fixed phrases / GPU); his practice calibration stops (fuel-only at 3
+amounts, tyres alone, tyres + full fuel: concurrency per series), then the other-car fuel model and
+"who stayed out" at "Caution: after the pits"; engineer vs spotter volume.
+
 ## Next
 
 **12-09:** answered and built (incident kinds, management phase, fastest behind, radio calls). Open:
