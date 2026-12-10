@@ -32,16 +32,16 @@ S2    182.07  engineer  Contact, you're at 8x. 1 a minute from here
 S2    184.47  engineer  Gap to the P9 to P10 group is 2.8 seconds, still minus 53 iRating there
 S2    201.77  engineer  Debris
 S2    255.67  engineer  10 laps to go
-S2    255.67  engineer  Caught P6 by 0.9 seconds / Gap to P6 is 7.8 seconds / You'll be within 1 second with 2 to go
+S2    255.67  engineer  Caught P6 by 0.9 seconds / Gap to P6 is 7.8 seconds / You'll be within 1 second in 8 laps
 S2    260.47  engineer  Gap to P9 is 3.4 seconds, their last lap was a 1:02.1, still minus 37 iRating there
 S2    317.37  engineer  Fuel to the end, 35 laps spare
 S2    317.37  engineer  Slowest ahead is P8, 0.3 quicker
 S2    378.67  engineer  Even with P6, the slowest ahead
 S2    386.97  engineer  Yellow. P8 caused it
 S2    390.57  engineer  Yellow cleared
-S2    439.77  engineer  Caught P9 by 7.4 seconds / Gap to P9 is 0.6 seconds / You'll catch them with 6 to go
+S2    439.77  engineer  Caught P9 by 7.4 seconds / Gap to P9 is 0.6 seconds / You'll catch them next lap
 S2    500.37  engineer  Halfway home, 5 minutes left
-S2    500.37  engineer  Caught P9 by 0.2 seconds / Gap to P9 is 0.3 seconds / You'll catch them with 4 to go
+S2    500.37  engineer  Caught P9 by 0.2 seconds / Gap to P9 is 0.3 seconds / You'll catch them in 2 laps
 S2    561.57  engineer  5 laps to go
 S2    561.57  engineer  Even with P4, the slowest ahead
 S2    622.87  engineer  Slowest ahead is P7, 0.1 quicker

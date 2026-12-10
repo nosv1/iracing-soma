@@ -226,7 +226,7 @@ internal static class Handler
     public static bool CatchesBeforeFlag(double gapS, double gainPerLapS, int? lapsLeft) =>
         gainPerLapS > 0 && (lapsLeft is not { } laps || Math.Abs(gapS) <= gainPerLapS * laps);
 
-    /// <summary>Laps to go when the gap is down to <paramref name="withinS"/> (or to nothing, if
+    /// <summary>Laps until the gap is down to <paramref name="withinS"/> (or to nothing, if
     /// it's already that close) at this gain per lap; null when laps left aren't known or no gain.</summary>
     public static CatchProjection? Project(double gapS, double gainPerLapS, int? lapsLeft, double withinS)
     {
@@ -236,7 +236,7 @@ internal static class Handler
         }
         double gap = Math.Abs(gapS), target = gap > withinS ? Math.Max(withinS, 0) : 0;
         int laps = (int)Math.Ceiling((gap - target) / gainPerLapS);
-        return new CatchProjection(Math.Max(0, left - laps), target, withinS);
+        return laps <= left ? new CatchProjection(Math.Max(1, laps), target, withinS) : null;
     }
 
     /// <summary>The car ahead that was quickest by least this lap, if within <paramref name="percent"/>

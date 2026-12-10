@@ -465,13 +465,14 @@ internal sealed record CaughtFact(int Position, double GainSAsPositive, GapFact 
 }
 
 /// <summary>Where the gain, kept up, gets him (Chris, 12-09): within <paramref name="WithinS"/> of the
-/// car (0 = on them) with <paramref name="ToGo"/> laps to go. Worked out again from the gap measured
-/// when it's said, so the two agree; <paramref name="SettingS"/> is the "within" setting it came from.</summary>
-internal sealed record CatchProjection(int ToGo, double WithinS, double SettingS = 1.0)
+/// car (0 = on them) in <paramref name="Laps"/> laps, "in 5 laps", not "with 67 to go" (his, after
+/// Pocono). Worked out again from the gap measured when it's said; <paramref name="SettingS"/> is the
+/// "within" setting it came from.</summary>
+internal sealed record CatchProjection(int Laps, double WithinS, double SettingS = 1.0)
 {
     public string Say(bool ahead)
     {
-        string when = ToGo <= 0 ? "at the flag" : $"with {ToGo} to go";
+        string when = Laps <= 1 ? "next lap" : $"in {Laps} laps";
         string within = WithinS == 1 ? "1 second" : $"{OneDecimalOrWhole(WithinS)} seconds";
         return (ahead, WithinS > 0) switch
         {
