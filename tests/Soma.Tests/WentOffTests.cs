@@ -52,6 +52,16 @@ public class WentOffTests
         Assert.Equal(0, WindowQueue.TimeLeftS(windows, 0.25, null));     // no lap time yet
     }
 
+    /// <summary>Daytona at 14 °/s is one window round the whole lap (12-10): just before the line a call still
+    /// fits, instead of waiting for the line and landing on spot 1's lap call.</summary>
+    [Fact]
+    public void AWholeLapWindowAlwaysHasALapLeft()
+    {
+        StraightWindow[] wholeLap = [new(0, 1)];
+        Assert.Equal(49, WindowQueue.TimeLeftS(wholeLap, 0.95, 49), 9);
+        Assert.Equal(49, WindowQueue.TimeLeftS(wholeLap, 0.0, 49), 9);
+    }
+
     [Fact]
     public void ACallIsTimedByItsWords()
     {

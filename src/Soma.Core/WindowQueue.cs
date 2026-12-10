@@ -83,7 +83,9 @@ internal sealed class WindowQueue
         return fact.ToSpeech().Split(' ', StringSplitOptions.RemoveEmptyEntries).Length * SecondsPerWord;
     }
 
-    /// <summary>Seconds left in the window he's in at his lap pace; 0 outside one or without a lap time.</summary>
+    /// <summary>Seconds left in the window he's in at his lap pace; 0 outside one or without a lap time. A window
+    /// round the whole lap (a flat-out oval) has no end: a full lap is always left, so the line isn't a false end
+    /// that pushes a call onto spot 1's lap call there (Chris, 12-10).</summary>
     public static double TimeLeftS(IReadOnlyList<StraightWindow> windows, double lapDist, double? lapS)
     {
         ArgumentNullException.ThrowIfNull(windows);
@@ -93,6 +95,10 @@ internal sealed class WindowQueue
         }
         foreach (StraightWindow w in windows)
         {
+            if (w.Length >= 1)
+            {
+                return lap;
+            }
             double into = (((lapDist - w.Start) % 1) + 1) % 1;
             if (into < w.Length)
             {
