@@ -26,7 +26,6 @@ S2    148.83  spotter   Clear
 S2    153.03  engineer  Gap to the P1 to P5 group is 0.4 seconds, plus 71 iRating available
 S2    303.23  engineer  9 laps to go
 S2    303.23  engineer  Slowest ahead is P5, 0.7 quicker
-S2    386.63  engineer  Fuel to the end, 5 laps spare
 S2    386.63  engineer  Caught P5 by 0.2 seconds / Gap to P5 is 1.3 seconds / You'll be within 1 second with 6 to go
 S2    401.03  spotter   Car left
 S2    404.03  spotter   Clear
@@ -44,7 +43,6 @@ S2    662.93  engineer  Debris
 S2    683.73  engineer  Off track, you're at 2x
 S2    768.73  engineer  P12 gained 3.1, 7.0 behind / They'll be within 1 second with 2 to go
 S2    809.33  engineer  3 laps to go
-S2    809.33  engineer  Fuel to the end, 5 laps spare
 S2    809.33  engineer  Caught P7 by 0.2 seconds / Gap to P7 is 0.4 seconds / You'll catch them at the flag
 S2    892.93  engineer  Caught P7 by 0.2 seconds / Gap to P7 is 0.3 seconds / You'll catch them at the flag
 S2    948.23  engineer  Off track, you're at 3x

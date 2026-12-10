@@ -50,7 +50,6 @@ S2    509.93  engineer  Gap to P3 is 3.4 seconds, their last lap was a 59.2, plu
 S2    553.43  engineer  Even with P3, the slowest ahead
 S2    581.83  engineer  P6 gained 0.8, 1.1 behind / They'll be within 1 second with 5 to go
 S2    612.73  engineer  5 laps to go
-S2    612.73  engineer  Fuel to the end, 15 laps spare
 S2    612.73  engineer  Slowest ahead is P3, 0.3 quicker
 S2    671.63  engineer  3 minutes left
 S2    671.63  engineer  Slowest ahead is P2, 0.5 quicker

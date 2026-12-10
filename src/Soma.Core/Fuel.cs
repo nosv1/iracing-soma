@@ -12,7 +12,13 @@ internal sealed class FuelWatch
     /// <summary>Clean laps before the burn is trusted.</summary>
     public const int MinLaps = 2;
 
-    public const int DefaultEveryLaps = 5;
+    /// <summary>99: in effect only when it flips, or a caution (12-09: untested calls kept rare).</summary>
+    public const int DefaultEveryLaps = 99;
+
+    /// <summary>The caution call at most this often (both triggers can fire for one caution).</summary>
+    public const double CautionQuietS = 60;
+
+    private double _cautionSaidAt = double.MinValue;
 
     /// <summary>Said again this often at the line, laps; set on the page.</summary>
     public int EveryLaps { get; set; } = DefaultEveryLaps;
@@ -34,19 +40,29 @@ internal sealed class FuelWatch
             _wasCaution = session.UnderCaution;
             return null;
         }
-        bool cautionStarted = session.UnderCaution && !_wasCaution;
+        // Two triggers (12-09): iRacing's caution bits (never seen in his recordings) and the pace
+        // car leaving pit road (seen). Before the burn is known (the start) Plan says nothing.
+        bool cautionStarted = (session.UnderCaution && !_wasCaution)
+            || session.Events.OfType<PaceCarMoved>().Any(p => p.Rolling);
         _wasCaution = session.UnderCaution;
-        if (session.UnderCaution || session.PlayerOnPitRoad)
+        // Not a green lap: caution bits, the pace car out on track (in case the bits never come), pit road.
+        bool notGreen = session.UnderCaution || session.PaceCarOnPitRoad == false || session.PlayerOnPitRoad;
+        if (notGreen)
         {
             _lapClean = false;
         }
         if (me.NewLapDetected)
         {
             KeepBurn(session.FuelLevelL);
-            _lapClean = !session.UnderCaution && !session.PlayerOnPitRoad;
+            _lapClean = !notGreen;
             return AtLine(session);
         }
-        return cautionStarted ? Plan(session, caution: true) : null;
+        if (!cautionStarted || session.SessionTime - _cautionSaidAt < CautionQuietS || Plan(session, caution: true) is not { } plan)
+        {
+            return null;
+        }
+        _cautionSaidAt = session.SessionTime;
+        return plan;
     }
 
     private void KeepBurn(double fuelL)

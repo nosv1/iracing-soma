@@ -56,6 +56,8 @@ internal sealed class Session
     /// <summary>The pace car is on pit road; null when there's none, it's not in the world, or the
     /// recording predates CarIdxOnPitRoad.</summary>
     public bool? PaceCarOnPitRoad { get; set; }
+    /// <summary>The pace car's lap distance; null when there's none or it's not in the world.</summary>
+    public double? PaceCarLapDist { get; set; }
     public bool IsRace => SessionType.IsRace();
 
     /// <summary>irsdk_caution | irsdk_cautionWaving.</summary>
@@ -139,6 +141,8 @@ internal sealed class Session
             Drivers = Driver.FromInfo(frame.Info),
             Positions = PositionsOf(cars),
             PaceCarOnPitRoad = PaceCarOnPitRoadOf(frame),
+            PaceCarLapDist = PaceCarOnPitRoadOf(frame) is not null && frame.Info.PaceCarIdx is { } pace && pace < frame.CarIdxLapDistPct.Count
+                && frame.CarIdxLapDistPct[pace] >= 0 ? frame.CarIdxLapDistPct[pace] : null,
             State = frame.SessionState,
             PlayerInCar = frame.IsOnTrack,
             PlayerIncidents = frame.PlayerIncidents,
@@ -223,6 +227,7 @@ internal sealed class Session
         PitOptRepairLeftS = newSession.PitOptRepairLeftS;
         Positions = PositionsOf(newSession.Cars);
         PaceCarOnPitRoad = newSession.PaceCarOnPitRoad;
+        PaceCarLapDist = newSession.PaceCarLapDist;
         foreach ((int idx, Driver driver) in newSession.Drivers)
         {
             Drivers[idx] = driver;

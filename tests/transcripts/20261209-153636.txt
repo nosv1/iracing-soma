@@ -8,7 +8,7 @@ S2      1.08  engineer  P10 or better gains iRating
 S2      1.08  engineer  session changed
 S2      1.08  engineer  Gridding has started
 S2    120.10  engineer  Gridding has ended
-S2    137.70  engineer  Pace car is rolling
+S2    137.70  engineer  Pace car is rolling, 2 seconds ahead
 S2    142.70  engineer  Gap to the P5 to P13 group is 0.5 seconds, still minus 20 iRating there
 S2    249.10  engineer  Pace car in the pits
 S2    252.90  engineer  Green
@@ -34,7 +34,6 @@ S2    603.80  spotter   Clear
 S2    608.00  engineer  Gap to P9 is 3.6 seconds, their last lap was a 51.1, plus 18 iRating available
 S2    623.50  engineer  Caught P8 by 3.7 seconds / Gap to P8 is 4.3 seconds / You'll be within 1 second with 12 to go
 S2    647.90  engineer  P11 gained 0.8, 3.0 behind / They'll be within 1 second with 10 to go
-S2    672.30  engineer  Fuel to the end, 12 laps spare
 S2    672.30  engineer  Caught P9 by 3.9 seconds / Gap to P9 is 0.6 seconds / You'll catch them with 11 to go
 S2    680.00  spotter   Car left
 S2    682.80  spotter   Clear
@@ -60,7 +59,6 @@ S2    838.80  spotter   Clear
 S2    843.70  engineer  P14 gained 0.5, 23.4 behind / They'll be within 1 second at the flag
 S2    868.60  engineer  Gap to P4 is 15.3 seconds
 S2    893.00  engineer  P6 gained 0.1, 0.9 behind / They'll catch you with 1 to go
-S2    917.60  engineer  Fuel to the end, 12 laps spare
 S2    917.60  engineer  Gap to P4 is 13.7 seconds
 S2    966.50  engineer  Caught P4 by 2.3 seconds / Gap to P4 is 11.6 seconds / You'll be within 1 second with 1 to go
 S2   1015.20  engineer  5 laps to go
@@ -68,7 +66,6 @@ S2   1015.20  engineer  Slowest ahead is P2, 0.1 quicker
 S2   1064.20  engineer  Slowest ahead is P3, 0.1 quicker
 S2   1113.00  engineer  3 laps to go
 S2   1113.00  engineer  Even with P3, the slowest ahead
-S2   1161.80  engineer  Fuel to the end, 12 laps spare
 S2   1183.20  spotter   Car left
 S2   1187.20  spotter   Still there
 S2   1191.20  spotter   Still there

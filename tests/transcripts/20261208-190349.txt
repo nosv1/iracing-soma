@@ -105,7 +105,6 @@ S2   1352.32  engineer  White flag
 S2   1352.52  spotter   Car left
 S2   1354.92  spotter   Clear
 S2   1363.62  engineer  Last lap
-S2   1363.62  engineer  Fuel to the end, 3 laps spare
 S2   1363.62  engineer  Slowest ahead is P6, 0.2 quicker
 S2   1404.32  engineer  Debris
 S2   1491.52  engineer  Checkered flag

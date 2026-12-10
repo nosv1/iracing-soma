@@ -14,4 +14,26 @@ public class FuelTests
     [InlineData(21.5, 20, true, true, "Caution. Fuel to the end, 1 lap spare")]
     public void Said(double lapsOfFuel, int lapsLeft, bool fullTank, bool caution, string said) =>
         Assert.Equal(said, new FuelFact(lapsOfFuel, lapsLeft, fullTank, caution).ToSpeech());
+
+    [Theory]
+    [InlineData(true, 18.4, "Pace car is rolling, 18 seconds ahead")]
+    [InlineData(true, -9.6, "Pace car is rolling, 10 seconds behind you")]
+    [InlineData(false, null, "Pace car in the pits")]
+    public void PaceCarSaysHowFar(bool rolling, double? awayS, string said) =>
+        Assert.Equal(said, new PaceCarFact(rolling, awayS).ToSpeech());
+
+    /// <summary>Pace car a quarter lap ahead of him on 52 s laps (Pocono): 13 s ahead; three
+    /// quarters ahead is a quarter behind.</summary>
+    [Theory]
+    [InlineData(0.30, 0.55, 13.0)]
+    [InlineData(0.30, 0.05, -13.0)]
+    [InlineData(0.90, 0.15, 13.0)]
+    public void PaceCarAwayAtHisPace(double myDist, double paceDist, double awayS)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        session.Info = new SessionInfo(new WeekendInfo(0, 0), [], [], 0, EstLapTimeS: 52);
+        session.Cars[0] = new Car(0, 5, 0, 0, TrackSurface.OnTrack, myDist, 3);
+        session.PaceCarLapDist = paceDist;
+        Assert.Equal(awayS, Handler.PaceCarAwayS(session)!.Value, 3);
+    }
 }

@@ -24,7 +24,7 @@ public class PaceCarTests
     {
         var said = PaceFacts("pace_out");
         Assert.Single(said);
-        Assert.Equal(new PaceCarFact(Rolling: true), said[0].Fact);
+        Assert.True(said[0].Fact is PaceCarFact { Rolling: true });
         Assert.InRange(said[0].T, 139.5, 140.0);
     }
 

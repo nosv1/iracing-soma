@@ -119,7 +119,7 @@ internal static class Handler
                     facts.Add(new SessionChangedFact());
                     break;
                 case PaceCarMoved pace:
-                    facts.Add(new PaceCarFact(pace.Rolling));
+                    facts.Add(new PaceCarFact(pace.Rolling, pace.Rolling ? PaceCarAwayS(session) : null));
                     break;
                 case GriddingOpened:
                     facts.Add(new GridUpFact());
@@ -194,6 +194,27 @@ internal static class Handler
             facts.Add(behind);
         }
         return facts;
+    }
+
+    /// <summary>Seconds the pace car is ahead (+, within half a lap) or behind (-) of him, at his
+    /// last lap's pace, else iRacing's estimated lap; null when either car or a pace is unknown.</summary>
+    public static double? PaceCarAwayS(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (session.PaceCarLapDist is not { } pace || session.PlayerCar is not { LapDist: >= 0 } me)
+        {
+            return null;
+        }
+        double? lapS = me.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps) && laps.Count > 0
+            ? laps[laps.Keys.Max()].LapTimeS
+            : null;
+        lapS = lapS is > 0 ? lapS : session.Info?.EstLapTimeS is > 0 ? session.Info.EstLapTimeS : null;
+        if (lapS is not { } lap)
+        {
+            return null;
+        }
+        double ahead = ((pace - me.LapDist) % 1 + 1) % 1;
+        return (ahead <= 0.5 ? ahead : ahead - 1) * lap;
     }
 
     /// <summary>A gain is worth saying only if, kept up, it closes the gap before the flag (Chris,

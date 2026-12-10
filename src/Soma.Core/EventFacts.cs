@@ -40,9 +40,17 @@ internal sealed record FlagsChangedFact(SessionFlags NewFlag, YellowCause? Cause
 }
 
 /// <summary>Chris, 12-08: when the pace car starts rolling and when it enters pit lane.</summary>
-internal sealed record PaceCarFact(bool Rolling) : EventFact
+/// <summary><paramref name="AwayS"/>: how far the pace car is from him when it rolls, in seconds at
+/// his pace (Chris, 12-09 Pocono: "distance to pace car when it comes out"); + ahead, - behind.</summary>
+internal sealed record PaceCarFact(bool Rolling, double? AwayS = null) : EventFact
 {
-    public override string ToSpeech() => Rolling ? "Pace car is rolling" : "Pace car in the pits";
+    public override string ToSpeech() => (Rolling, AwayS) switch
+    {
+        (false, _) => "Pace car in the pits",
+        (true, null) => "Pace car is rolling",
+        (true, { } s) when s >= 0 => $"Pace car is rolling, {Math.Round(s):0} seconds ahead",
+        (true, { } s) => $"Pace car is rolling, {Math.Round(-s):0} seconds behind you",
+    };
 }
 
 /// <summary>His yellow went off: past the incident (Chris, 12-09). Placeholder wording.</summary>
