@@ -59,6 +59,13 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Water temp in the draft (ovals)**: call the rate of rise before the light (`WaterTemp`,
   `EngineWarnings & 0x0001`). Threshold per car unknown.
 
+- **Pre-race readiness** (12-10, his idea on a drive): before a race, the engineer says what's missing for
+  this track: no clean lap (no track map), pit exit not learned, no fuel burn. Needs per-track memory: today
+  the burn and pit exit restart every session; only maps persist. Then "carry practice burn into the race".
+- **Strategy math sign-off** (12-10, his rule: "if I know the math and agree to it, it's still my plan"):
+  [wiki/strategy-math.md](wiki/strategy-math.md) lists every formula with **?** on Claude's unapproved
+  choices. Go through them with him; each answer becomes a setting or a test.
+
 - **Spot reminders** (12-09, design): his own points on the track map with a word to say there, as in
   the ACC Soma ("TC" where he needed min TC at x). The map and spot picking become part of the
   design, not just the two lap-call spots. Related: corner reminders (11-14 notes).
