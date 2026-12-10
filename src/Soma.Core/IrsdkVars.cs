@@ -20,6 +20,7 @@ internal static class IrsdkVars
     public const string CarIdxTrackSurface = "CarIdxTrackSurface";
     public const string CarIdxOnPitRoad = "CarIdxOnPitRoad";
     public const string CarIdxEstTime = "CarIdxEstTime";
+    public const string CarIdxSessionFlags = "CarIdxSessionFlags";
     public const string CarLeftRight = "CarLeftRight";
     public const string IsOnTrack = "IsOnTrack";
     public const string SessionState = "SessionState";

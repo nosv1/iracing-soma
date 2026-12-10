@@ -28,6 +28,15 @@ internal sealed record SomaSettings
     /// <summary>After a pass (Chris, 12-09): said once this far clear of the car passed; cars ahead
     /// within the group gap of each other are named as a group (0 = never).</summary>
     public double PassClearS { get; init; } = PassWatch.DefaultClearOfPassedS;
+    /// <summary>Car ahead went off (his, 12-10): cars this far ahead are watched; back up to speed at this pace.</summary>
+    public double WentOffWindowS { get; init; } = OffWatch.DefaultWindowS;
+    public double WentOffUpToSpeed { get; init; } = OffWatch.DefaultUpToSpeed;
+    /// <summary>Passing cars that went off: one "Up to Pn" once this long passes with no more (his, 12-10).</summary>
+    public double WentOffSettleS { get; init; } = OffWatch.DefaultSettleS;
+    /// <summary>Call windows (his, 12-10): a held call goes stale after this share of his lap; none is said
+    /// while a car is this close ahead or behind.</summary>
+    public double CallMaxAgePercent { get; init; } = WindowQueue.DefaultMaxAgePercent;
+    public double RacingRangeS { get; init; } = WindowQueue.DefaultRacingRangeS;
     public double PassGroupS { get; init; } = PassWatch.DefaultGroupGapS;
     /// <summary>After a pass: seconds with no further pass before it's said (Chris, 12-09).</summary>
     public double PassSettleS { get; init; } = PassWatch.DefaultSettleS;
@@ -95,6 +104,7 @@ internal sealed record SomaSettings
         [FactKind.IRatingLine] = [Moment.Joining, Moment.RaceStart],
         [FactKind.SomaReady] = [Moment.OnChange],
         [FactKind.Connected] = [Moment.OnChange],
+        [FactKind.WentOff] = [Moment.Straight],
     };
 
     /// <summary>A fact added after the settings file was saved starts at its default, not off.</summary>
@@ -161,6 +171,11 @@ internal sealed record SomaSettings
         LapPriority = CheckedPriority(LapPriority),
         MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),
         PassClearS = Math.Clamp(double.IsFinite(PassClearS) ? PassClearS : PassWatch.DefaultClearOfPassedS, 0.1, 5),
+        WentOffWindowS = Math.Clamp(double.IsFinite(WentOffWindowS) ? WentOffWindowS : OffWatch.DefaultWindowS, 1, 60),
+        WentOffUpToSpeed = Math.Clamp(double.IsFinite(WentOffUpToSpeed) ? WentOffUpToSpeed : OffWatch.DefaultUpToSpeed, 0.5, 1),
+        WentOffSettleS = Math.Clamp(double.IsFinite(WentOffSettleS) ? WentOffSettleS : OffWatch.DefaultSettleS, 0, 30),
+        CallMaxAgePercent = Math.Clamp(double.IsFinite(CallMaxAgePercent) ? CallMaxAgePercent : WindowQueue.DefaultMaxAgePercent, 5, 100),
+        RacingRangeS = Math.Clamp(double.IsFinite(RacingRangeS) ? RacingRangeS : WindowQueue.DefaultRacingRangeS, 0, 3),
         QuietAfterLaps = Math.Clamp(QuietAfterLaps, 1, 99),
         SlowestAheadPercent = Math.Clamp(double.IsFinite(SlowestAheadPercent) ? SlowestAheadPercent : PaceWatch.DefaultSlowestAheadPercent, 0.1, 10),
         SeeS = Math.Clamp(double.IsFinite(SeeS) ? SeeS : PaceWatch.DefaultSeeS, 0, 5),

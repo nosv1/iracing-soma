@@ -87,6 +87,13 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   recovering, it's not an overtake**: no pass call, and the went-off call says the gain ("P9 went off, you're
   up to P8"). Dropped when the car leaves the 10 s window, or when it's old: **30 s or one of his laps,
   whichever is first** (30 s is old news on a 15 s track; both settings).
+  **Built 12-10 (his calls through the evening):** said once the car is back up to speed (pace ≥ 0.9 for 1 s,
+  pace = how fast iRacing's estimated lap time runs for it), naming it by its place **when said** (in a wreck
+  two cars each went off as P9). Stale after 20 % of his lap (30 s before a lap time). **If he passes it first,
+  he saw it:** no overtake, no went-off call, just his place, merged over 5 s ("Up to P13"). **A tow ahead is
+  said** ("P9 towed": out of the world or into its stall without pit road). Through the call-window queue
+  with the racing rule. Checked on Daytona 12-09's lap-1 wreck ("P9 towed", "Up to P13"); the 10-20 P6 off was
+  inside 600 m, so the yellow had it (`went_off` fixture).
 - **Straights as call windows** (12-10, his): beside spot 1 and 2 (the lap calls), every straight on the track map
   is a window for ad hoc calls (a car going off, pit margin, reminders), so nothing lands in a braking zone.
   Found automatically from the traced lap (low yaw rate, notes 11-14), and he can mark or unmark them on the map.
@@ -106,7 +113,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   spot 2 calls keep their own timing; the windows and the racing rule are only for the ad hoc calls.
   **Built 12-10 (step 1):** `StraightBins` counts calm per 1/400 of the lap into races.db (`track_bins`,
   builder version 3), `StraightWindows` finds the windows, the settings map draws them in green with the
-  14 °/s slider. Next: the hold queue (ad hoc calls wait for a window that fits, and for the racing rule).
+  14 °/s slider. **Step 2 built 12-10:** `WindowQueue` holds "Call window" facts until a window with time left
+  for the line (0.36 s a word), not racing anyone; a track with no windows yet says them at once. First user:
+  the went-off call. Live, the window is checked against the estimate, not the rendered WAV (next step).
 
 - **Every call carries its fix** (his pinned rule, notes 10-11; he raised it again 12-10 reading the fuel math:
   "a radio call with a problem is useless to me"). Fuel short at the line today says "Short 2 laps on fuel, one

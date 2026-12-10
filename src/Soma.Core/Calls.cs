@@ -29,6 +29,7 @@ internal enum FactKind
     IRatingLine,
     SomaReady,
     Connected,
+    WentOff,
 }
 
 /// <summary>When a fact is said (Chris, 12-08). Spot1/Spot2: points on the lap, set per track
@@ -45,6 +46,8 @@ internal enum Moment
     CautionFirstLine,
     /// <summary>His first crossing after a lap with the pits open, in a caution (12-09).</summary>
     CautionAfterPits,
+    /// <summary>The next call window that fits, when he isn't racing anyone (12-10, <see cref="WindowQueue"/>).</summary>
+    Straight,
 }
 
 /// <summary>A track's two spots, as fractions of the lap (0 = the line, 0.5 = halfway).</summary>
@@ -119,6 +122,7 @@ internal sealed class CallScheduler
         FamiliarDriversFact => FactKind.FamiliarDrivers,
         StrengthOfFieldFact => FactKind.StrengthOfField,
         IRatingLineFact => FactKind.IRatingLine,
+        WentOffFact or OffGainFact or TowedFact => FactKind.WentOff,
         _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
     };
 

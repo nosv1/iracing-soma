@@ -364,7 +364,8 @@ internal static class Program
             said.Add("engineer", line.Replace('\n', ' '), t, pipeline?.Clock);
             engineer.Say(line, onCut: CallScheduler.IsLapFact(fact) ? () => pipeline?.CutOff(fact) : null);
         },
-        StartRaceHistory());
+        StartRaceHistory(),
+        Straights);
         return pipeline;
     }
 

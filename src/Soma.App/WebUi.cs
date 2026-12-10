@@ -46,6 +46,8 @@ internal sealed class WebUi : IDisposable
         new("pitBox", "Pit box countdown", Ex("seconds to your stall at the pit speed limit",
             new PitBoxFact(5, First: true), new PitBoxFact(3, First: false), new PitBoxFact(2, First: false), new PitBoxFact(1, First: false)), true, [Moment.OnChange]),
         new("tyres", "Tyres vs track", Ex("on change, getting in, each lap", new TyreFact(5, OnWets: false), new TyreFact(5, OnWets: false, InCar: false)), true, [Moment.OnChange]),
+        new("wentOff", "Car ahead went off", Ex("a car ahead within 10 s, past the yellow call's range: once it's back up to speed, when it's towed, or your place once you've passed it",
+            new WentOffFact(6, 0, 5.8, 0.9, false), new WentOffFact(6, 0, 6.1, 2.4, true), new TowedFact(9, 0), new OffGainFact(13)), true, [Moment.Straight, Moment.OnChange]),
         new("positionGained", "After a pass", Ex("5 s after your last pass, once 0.5 s clear of the car passed", new PassFact(4, 4, 2.0, 90.2, IRatingAvailable: 14)), true, [Moment.OnChange]),
         new("incidents", "Incidents", Ex("a feel far from a line, the count close to one",
             new IncidentFact(1, 6, (17, false), 0, 27000), new IncidentFact(4, 14, (17, false), 0, 600)), true, [Moment.OnChange]),

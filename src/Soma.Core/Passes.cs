@@ -31,7 +31,9 @@ internal sealed class PassWatch
     /// <summary>Session time of the latest pass.</summary>
     private double _passedAt;
 
-    public PassFact? Update(Session session)
+    /// <summary><paramref name="offs"/>: a car he passes while it is recovering from an off is no overtake
+    /// (Chris, 12-10: the went-off call says the gain).</summary>
+    public PassFact? Update(Session session, OffWatch? offs = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         Car? me = session.PlayerCar;
@@ -42,7 +44,8 @@ internal sealed class PassWatch
             _position = me?.Position ?? 0;
             return null;
         }
-        if (_position > 0 && me.Position < _position && session.Positions.TryGetValue(me.Position + 1, out int behind))
+        if (_position > 0 && me.Position < _position && session.Positions.TryGetValue(me.Position + 1, out int behind)
+            && offs?.Recovering(behind, session.SessionTime) != true)
         {
             _passedIdx = behind; // the latest pass is the one that counts
             _passedAtPosition = me.Position;
