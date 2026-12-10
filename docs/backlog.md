@@ -98,6 +98,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   fuel-save test in practice (normal laps vs lift-and-coast laps: litres saved and seconds lost). Then go
   through every call for the same rule.
 
+- **Proximity per lap in the race database** (12-10, his: to tell a traffic lap from a clean one when reading
+  fuel burn). Per lap of every car: seconds spent within 1 s of a car ahead and of a car behind (from
+  `CarIdxEstTime` gaps each frame), so the draft and traffic separate from mistakes. Today only the gap at the
+  line exists (fuel report: https://claude.ai/artifact/3LmnPj3guhfpAA8cjeBWi2).
+
 - **Pit loss, measured on purpose** (12-10, his: race stops are sloppier than a clean measurement). A formal
   number per track and car wins over the race database's average. Claude's suggestion: a "pit test" in practice
   (a clean lap, then a lap through pit lane at the limit without stopping; Soma times the difference = the
