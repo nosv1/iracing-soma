@@ -837,7 +837,28 @@ From his drive (voice), then home:
 - **Lesson (mine):** the version-2 rebuild said "read 1" and I moved on; it was the re-import failing quietly
   (logged, skipped). A count lower than expected is a failure until explained.
 
+### 2026-12-10 (evening, 16:20 to 17:25): call windows, the went-off call, merged (Claude builds, he designs)
+
+- **Fuel:** draft on ovals checked in races.db (Daytona flat out: same L/lap in the draft; Pocono: 0.85 s faster
+  and 0.1 L less). His call: L/lap for lap races, L/min for timed. Backlog, not built.
+- **Proximity column (his):** share of the lap within the **attacking range, 0.5 s**, of a car ahead / behind.
+  Backlog, not built.
+- **Call windows (built):** calm = off the brake, and turning under 2 °/s, or flat out under **14 °/s** (his rule A,
+  from the Spa yaw map: Eau Rouge, the tight bend, Blanchimont closed; sector 3 sweepers open). Steering angle
+  failed (Daytona's straights broke into 15 pieces). races.db `track_bins` (builder version 3), drawn on the
+  settings map with a slider. A call must finish inside its window.
+- **Queue + went-off call (built):** `WindowQueue` (Call window moment; racing rule: nothing while a car is within
+  0.5 s or alongside; stale after 20 % of his lap) and `OffWatch`. Worked through on the recordings with him:
+  said once back up to speed, named by its place when said; passed a wreck = "Up to P13" merged over 5 s, no
+  overtake; a tow = "P9 towed". Golden diff (Daytona lap-1 wreck) approved. Offline test drives tagged in races.db.
+- **Merged `claude/race-db` to main (his call, 17:25).** 311 tests. He raced an oval at 17:30 on the dev build.
+- **Not yet checked live:** the queue on a real track's windows; the fit uses 0.36 s a word, not the WAV length.
+
 ## Next
+
+**Handoff, 12-10 17:25:** main = everything (merged). **Publish the release build** after his race (not
+done: he was about to race). Then: his read of tonight's race (did went-off calls land on straights?), the
+WAV length into the queue's fit, proximity column (builder version 4), fuel rate by race type.
 
 **Handoff, 12-10 16:17 (from a hub session; he's home, reopening here):**
 
