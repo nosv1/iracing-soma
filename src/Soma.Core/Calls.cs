@@ -152,6 +152,32 @@ internal sealed class CallScheduler
         return due;
     }
 
+    /// <summary>A lap call the spotter cut off (Chris, 12-09): moved to the next spot still ahead
+    /// this lap, replacing that spot's call; none left before the line: dropped (the next lap's
+    /// calls replace it anyway). Not a lap call: ignored (those are said again at once).</summary>
+    public void CutOff(EventFact fact, double? playerLapDist, TrackSpots spots)
+    {
+        ArgumentNullException.ThrowIfNull(fact);
+        ArgumentNullException.ThrowIfNull(spots);
+        if (!IsLapFact(fact) || playerLapDist is not { } now || now < 0)
+        {
+            return;
+        }
+        List<EventFact>? next = (spots.Spot1 > now, spots.Spot2 > now) switch
+        {
+            (true, true) => spots.Spot1 <= spots.Spot2 ? _spot1 : _spot2,
+            (true, false) => _spot1,
+            (false, true) => _spot2,
+            _ => null,
+        };
+        if (next is null)
+        {
+            return;
+        }
+        next.Clear();
+        next.Add(fact);
+    }
+
     /// <summary>New lap facts arrive on the crossing frame: due now if the spot is between the
     /// line and where the car is.</summary>
     private static void ReleaseSinceLine(List<EventFact> pending, double spot, double? lapDist, List<EventFact> due)

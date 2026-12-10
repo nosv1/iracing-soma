@@ -310,7 +310,7 @@ internal static class Program
         {
             string line = fact.ToSpeech();
             said.Add("engineer", line.Replace('\n', ' '), t, pipeline?.Clock);
-            engineer.Say(line);
+            engineer.Say(line, onCut: CallScheduler.IsLapFact(fact) ? () => pipeline?.CutOff(fact) : null);
         },
         StartRaceHistory());
         return pipeline;

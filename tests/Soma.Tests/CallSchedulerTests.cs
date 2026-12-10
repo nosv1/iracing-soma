@@ -166,4 +166,40 @@ public class CallSchedulerTests
     [InlineData(0.31, 0.3, 0.1, false)]   // a step back is not the line
     public void PassedSpot(double prev, double now, double spot, bool passed) =>
         Assert.Equal(passed, CallScheduler.Passed(prev, now, spot));
+
+    /// <summary>Chris, 12-09: a lap call cut off by the spotter moves to the next spot, replacing
+    /// that spot's call.</summary>
+    [Fact]
+    public void CutOffAtSpot1MovesToSpot2AndReplacesItsCall()
+    {
+        var scheduler = new CallScheduler();
+        var spots = new TrackSpots(0.0, 0.5);
+        Assert.Empty(scheduler.Due([], 0.98, Ticked(Moment.Spot1), spots));
+        Assert.Equal([Caught], scheduler.Due([Caught, Behind], 0.01, Ticked(Moment.Spot1), spots)); // Behind bumped to spot 2
+        scheduler.CutOff(Caught, 0.05, spots);
+        Assert.Empty(scheduler.Due([], 0.3, Ticked(Moment.Spot1), spots));
+        Assert.Equal([Caught], scheduler.Due([], 0.55, Ticked(Moment.Spot1), spots));
+    }
+
+    /// <summary>Cut off with no spot left before the line: dropped; the next lap's calls replace it.</summary>
+    [Fact]
+    public void CutOffAfterTheLastSpotIsDropped()
+    {
+        var scheduler = new CallScheduler();
+        var spots = new TrackSpots(0.0, 0.5);
+        Assert.Empty(scheduler.Due([], 0.98, Ticked(Moment.Spot1), spots));
+        Assert.Equal([Caught], scheduler.Due([Caught, Behind], 0.01, Ticked(Moment.Spot1), spots));
+        Assert.Equal([Behind], scheduler.Due([], 0.55, Ticked(Moment.Spot1), spots));
+        scheduler.CutOff(Behind, 0.6, spots);
+        Assert.Empty(scheduler.Due([], 0.9, Ticked(Moment.Spot1), spots));
+        Assert.Empty(scheduler.Due([], 0.02, Ticked(Moment.Spot1), spots));
+    }
+
+    [Fact]
+    public void CutOffIgnoresCallsThatArentLapCalls()
+    {
+        var scheduler = new CallScheduler();
+        scheduler.CutOff(Yellow, 0.1, new TrackSpots(0.0, 0.5));
+        Assert.Empty(scheduler.Due([], 0.6, Ticked(Moment.Spot1), new TrackSpots(0.0, 0.5)));
+    }
 }

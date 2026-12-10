@@ -13,7 +13,7 @@ internal sealed class Engineer : IDisposable
     private const int MaxWaitPolls = 100;
     private const int PollMs = 50;
 
-    private readonly BlockingCollection<(string Text, double Speed, bool Retry)> _lines = new(MaxQueued);
+    private readonly BlockingCollection<(string Text, double Speed, bool Retry, Action? OnCut)> _lines = new(MaxQueued);
     private readonly VoiceBank _voice;
     private readonly AudioOut _audio;
     private readonly Thread _thread;
@@ -26,11 +26,13 @@ internal sealed class Engineer : IDisposable
         _thread.Start();
     }
 
-    /// <summary>Queues a line; <paramref name="speed"/> 1 is Kokoro's normal pace.</summary>
-    public void Say(string line, double speed = 1.0)
+    /// <summary>Queues a line; <paramref name="speed"/> 1 is Kokoro's normal pace. <paramref name="onCut"/>:
+    /// what to do if the spotter cuts it off (lap calls move to the next spot, 12-09); null = say it
+    /// again once, straight after the spotter.</summary>
+    public void Say(string line, double speed = 1.0, Action? onCut = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(line);
-        if (!_lines.TryAdd((line, speed, false)))
+        if (!_lines.TryAdd((line, speed, false, onCut)))
         {
             Log.Info($"engineer queue full, dropped: {line}");
         }
@@ -48,11 +50,11 @@ internal sealed class Engineer : IDisposable
 
     private void Run()
     {
-        foreach ((string line, double speed, bool retry) in _lines.GetConsumingEnumerable())
+        foreach ((string line, double speed, bool retry, Action? onCut) in _lines.GetConsumingEnumerable())
         {
             try
             {
-                SayNow(line, speed, retry);
+                SayNow(line, speed, retry, onCut);
             }
             catch (Exception e) when (e is IOException or InvalidOperationException or NAudio.MmException)
             {
@@ -66,7 +68,7 @@ internal sealed class Engineer : IDisposable
         bool queued;
         try
         {
-            queued = _lines.TryAdd((line, speed, true));
+            queued = _lines.TryAdd((line, speed, true, null));
         }
         catch (InvalidOperationException)
         {
@@ -80,13 +82,15 @@ internal sealed class Engineer : IDisposable
         Log.Info($"engineer cut off by the spotter, saying it again: {line.ReplaceLineEndings(" / ")}");
     }
 
-    private void SayNow(string line, double speed, bool retry)
+    private void SayNow(string line, double speed, bool retry, Action? cutOff)
     {
         long startMs = Environment.TickCount64;
         byte[] wav = _voice.Synthesize(line, speed);
         long renderMs = Environment.TickCount64 - startMs; // 12-09: lap calls played 3.5 s after the line
         // Cut off by the spotter (Chris, 12-08): said once more, after the spotter; never a third time.
-        Action? onCut = retry ? null : () => Retry(line, speed);
+        Action? onCut = retry ? null : cutOff is not null
+            ? () => { Log.Info($"engineer cut off by the spotter, moved to the next spot: {line.ReplaceLineEndings(" / ")}"); cutOff(); }
+            : () => Retry(line, speed);
         for (int poll = 0; poll < MaxWaitPolls; poll++)
         {
             if (_audio.TryPlayEngineer(wav, onCut))

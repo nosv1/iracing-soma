@@ -13,6 +13,31 @@ internal sealed class Pipeline(
 
     private readonly Spotter _spotter = new();
     private readonly CallScheduler _scheduler = new();
+
+    /// <summary>Lap calls the spotter cut off, from the audio thread; moved to the next spot on the
+    /// next frame. Rule 3: a few at most (one call plays at a time).</summary>
+    private readonly System.Collections.Concurrent.ConcurrentQueue<EventFact> _cut = new();
+    private const int MaxCut = 8;
+
+    /// <summary>The facts as said (gaps measured then) and the ones scheduled, last few.</summary>
+    private readonly List<(EventFact Said, EventFact Scheduled)> _said = [];
+    private readonly Lock _saidLock = new();
+
+    /// <summary>A lap call as said was cut off by the spotter (Chris, 12-09): it moves to the next
+    /// spot instead of being said again straight away. Any thread.</summary>
+    public void CutOff(EventFact said)
+    {
+        ArgumentNullException.ThrowIfNull(said);
+        EventFact? scheduled;
+        lock (_saidLock)
+        {
+            scheduled = _said.LastOrDefault(s => ReferenceEquals(s.Said, said)).Scheduled;
+        }
+        if (scheduled is not null && _cut.Count < MaxCut)
+        {
+            _cut.Enqueue(scheduled);
+        }
+    }
     private readonly SpotIntro _spotIntro = new();
     private readonly StartWindow _startWindow = new();
     private WeekendInfo? _weekend;
@@ -144,9 +169,22 @@ internal sealed class Pipeline(
             {
                 facts.Add(spot);
             }
+            while (_cut.TryDequeue(out EventFact? cut))
+            {
+                _scheduler.CutOff(cut, lapDist, spots);
+            }
             foreach (EventFact fact in _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority))
             {
-                onFact(Handler.AtSayTime(fact, _session), frame.SessionTime);
+                EventFact said = Handler.AtSayTime(fact, _session);
+                lock (_saidLock)
+                {
+                    if (_said.Count >= MaxCut)
+                    {
+                        _said.RemoveAt(0);
+                    }
+                    _said.Add((said, fact));
+                }
+                onFact(said, frame.SessionTime);
             }
         }
         catch (Exception e) when (e is CorruptRecordingException or KeyNotFoundException
