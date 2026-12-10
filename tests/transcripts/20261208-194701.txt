@@ -14,10 +14,10 @@ S1    316.13  engineer  Off track, you're at 5x
 S1    353.45  engineer  Off track, you're at 6x
 S1    373.15  engineer  Off track, you're at 7x
 S1    447.05  engineer  Loss of control, you're at 9x
-S2      1.12  engineer  Strength of field 1719. You're 6th of 17 by iRating
-S2      1.12  engineer  P8 or better gains iRating
 S2      1.12  engineer  session changed
 S2      1.12  engineer  Gridding has started
+S2      1.12  engineer  Strength of field 1719. You're 6th of 17 by iRating
+S2      1.12  engineer  P8 or better gains iRating
 S2    120.13  engineer  Gridding has ended
 S2    129.53  engineer  Green
 S2    132.23  spotter   Car alongside

@@ -62,6 +62,20 @@ public class WentOffTests
         Assert.Equal(49, WindowQueue.TimeLeftS(wholeLap, 0.0, 49), 9);
     }
 
+    /// <summary>Lanier (12-10, a 15 s lap): windows of 1.3 and 1.5 s. A 3.2 s call never fits one, so it goes
+    /// at the start of the longer; a 1.1 s call fits either; a call that would fit just waits for room.</summary>
+    [Fact]
+    public void ACallLongerThanEveryWindowGoesInTheLongest()
+    {
+        Assert.True(WindowQueue.Fits(3.2, timeLeftS: 1.5, inLongest: true, longestS: 1.5));
+        Assert.False(WindowQueue.Fits(3.2, timeLeftS: 1.3, inLongest: false, longestS: 1.5));
+        Assert.True(WindowQueue.Fits(1.1, timeLeftS: 1.3, inLongest: false, longestS: 1.5));
+        Assert.False(WindowQueue.Fits(1.1, timeLeftS: 0.4, inLongest: true, longestS: 1.5));
+        StraightWindow[] lanier = [new(0.393, 0.537), new(0.9, 0.033)];
+        Assert.Equal(new StraightWindow(0.9, 0.033), WindowQueue.Containing(lanier, 0.95));
+        Assert.Null(WindowQueue.Containing(lanier, 0.2));
+    }
+
     [Fact]
     public void ACallIsTimedByItsWords()
     {

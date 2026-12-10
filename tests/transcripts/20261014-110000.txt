@@ -12,10 +12,10 @@ S1    278.57  engineer  Off track, you're at 1x
 S1    291.17  engineer  Down to P7
 S1    305.17  engineer  Down to P8
 S1    348.67  engineer  Off track, you're at 2x
-S2      1.13  engineer  Strength of field 2123. You're 8th of 12 by iRating
-S2      1.13  engineer  P7 or better gains iRating
 S2      1.13  engineer  session changed
 S2      1.13  engineer  Gridding has started
+S2      1.13  engineer  Strength of field 2123. You're 8th of 12 by iRating
+S2      1.13  engineer  P7 or better gains iRating
 S2     59.03  engineer  1 minute until gridding closes
 S2    120.13  engineer  Gridding has ended
 S2    129.03  engineer  Green

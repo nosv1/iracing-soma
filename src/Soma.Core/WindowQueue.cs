@@ -5,9 +5,11 @@ namespace Soma;
 /// with time left to finish the line, and not racing anyone (no car within <see cref="RacingRangeS"/> ahead
 /// or behind on the track, none alongside). Spot 1 and spot 2 calls don't come here. Each held call is
 /// checked every frame and dropped once it's no longer worth saying: older than <see cref="MaxAgePercent"/>
-/// of his lap (<see cref="DefaultMaxAgeS"/> before he has a lap time), or no longer relevant
-/// (<see cref="Relevant"/>). A track with no windows known yet says them at once, racing rule aside.
-/// One call per window opening: the next waits until the last one is done.
+/// of his lap (<see cref="DefaultMaxAgeS"/> before he has a lap time), once a window has opened since it
+/// was held (every call gets one chance: at Lanier, 20 % of a 15 s lap was gone before the next straight),
+/// or no longer relevant (<see cref="Relevant"/>). A call longer than every window at the track (short
+/// ovals: Lanier's two are 1.3 and 1.5 s) goes at the start of the longest one. A track with no windows
+/// known yet says them at once, racing rule aside. One call at a time: the next waits until the last is done.
 /// </summary>
 internal sealed class WindowQueue
 {
@@ -29,8 +31,17 @@ internal sealed class WindowQueue
     /// <summary>Cars that went off (relevance: a car out of its window is dropped).</summary>
     public double WentOffWindowS { get; set; } = OffWatch.DefaultWindowS;
 
-    private readonly List<(EventFact Fact, double HeldAt)> _held = [];
+    private sealed class Held(EventFact fact, double at)
+    {
+        public EventFact Fact { get; } = fact;
+        public double At { get; } = at;
+        /// <summary>A window has opened (or he was in a whole-lap one) since it was held.</summary>
+        public bool HadAChance { get; set; }
+    }
+
+    private readonly List<Held> _held = [];
     private double _busyUntil = double.NegativeInfinity;
+    private bool _wasInWindow;
 
     public int Count => _held.Count;
 
@@ -41,7 +52,7 @@ internal sealed class WindowQueue
         {
             _held.RemoveAt(0);
         }
-        _held.Add((fact, now));
+        _held.Add(new Held(fact, now));
     }
 
     /// <summary>The call to say this frame, if any. <paramref name="alongside"/>: a car beside him (the
@@ -58,14 +69,24 @@ internal sealed class WindowQueue
         double now = session.SessionTime;
         double? lapS = Gaps.Pace(session);
         double maxAge = lapS is { } lap ? lap * MaxAgePercent / 100 : DefaultMaxAgeS;
-        _held.RemoveAll(h => now - h.HeldAt > maxAge || !Relevant(h.Fact, session));
+        StraightWindow? inWindow = session.PlayerCar is { LapDist: >= 0 } car ? Containing(windows, car.LapDist) : null;
+        bool opened = windows.Count == 0 || (inWindow is { } w && (!_wasInWindow || w.Length >= 1));
+        _wasInWindow = inWindow is not null;
+        foreach (Held h in _held.Where(_ => opened))
+        {
+            h.HadAChance = true;
+        }
+        _held.RemoveAll(h => (h.HadAChance && now - h.At > maxAge) || !Relevant(h.Fact, session));
         if (_held.Count == 0 || now < _busyUntil || session.PlayerCar is not { LapDist: >= 0 } me
             || alongside || Racing(session, me))
         {
             return null;
         }
         double timeLeft = windows.Count == 0 ? double.PositiveInfinity : TimeLeftS(windows, me.LapDist, lapS);
-        int i = _held.FindIndex(h => LengthS(h.Fact) <= timeLeft);
+        // Longer than every window here: said at the start of the longest one, the best place there is.
+        double longest = windows.Count == 0 || lapS is not { } pace ? double.PositiveInfinity : windows.Max(x => x.Length) * pace;
+        bool inLongest = inWindow is { } here && here.Length >= windows.Max(x => x.Length);
+        int i = _held.FindIndex(h => Fits(LengthS(h.Fact), timeLeft, inLongest, longest));
         if (i < 0)
         {
             return null;
@@ -75,6 +96,11 @@ internal sealed class WindowQueue
         _busyUntil = now + LengthS(due);
         return due;
     }
+
+    /// <summary>A call this long goes now: it finishes before the window ends, or it's longer than every window
+    /// at the track (<paramref name="longestS"/>) and he's in the longest one.</summary>
+    public static bool Fits(double lengthS, double timeLeftS, bool inLongest, double longestS) =>
+        lengthS <= timeLeftS || (inLongest && lengthS > longestS);
 
     /// <summary>Estimated seconds to say a call.</summary>
     public static double LengthS(EventFact fact)
@@ -106,6 +132,20 @@ internal sealed class WindowQueue
             }
         }
         return 0;
+    }
+
+    /// <summary>The window he's in, if any.</summary>
+    public static StraightWindow? Containing(IReadOnlyList<StraightWindow> windows, double lapDist)
+    {
+        ArgumentNullException.ThrowIfNull(windows);
+        foreach (StraightWindow w in windows)
+        {
+            if (w.Length >= 1 || (((lapDist - w.Start) % 1) + 1) % 1 < w.Length)
+            {
+                return w;
+            }
+        }
+        return null;
     }
 
     /// <summary>A car on the track within <see cref="RacingRangeS"/> of him, ahead or behind, any lap.</summary>

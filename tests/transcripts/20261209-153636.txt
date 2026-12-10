@@ -3,10 +3,10 @@ S1    165.07  engineer  P10 or better gains iRating
 S1    209.52  engineer  Radio call 2
 S1    236.22  engineer  Radio call 1
 S1    240.02  engineer  1 minute left in qualifying
-S2      1.08  engineer  Strength of field 1284. You're 10th of 21 by iRating
-S2      1.08  engineer  P10 or better gains iRating
 S2      1.08  engineer  session changed
 S2      1.08  engineer  Gridding has started
+S2      1.08  engineer  Strength of field 1284. You're 10th of 21 by iRating
+S2      1.08  engineer  P10 or better gains iRating
 S2    120.10  engineer  Gridding has ended
 S2    137.70  engineer  Pace car is rolling, 2 seconds ahead
 S2    249.10  engineer  Pace car in the pits
