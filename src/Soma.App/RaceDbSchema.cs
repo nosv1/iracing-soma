@@ -1,0 +1,53 @@
+namespace Soma.App;
+
+/// <summary>The race database's tables (12-10). Times are seconds, temperatures °C, fuel litres;
+/// session_time_s is iRacing's SessionTime (it restarts each session). NULL means not known.</summary>
+internal static class RaceDbSchema
+{
+    /// <summary>Every table whose rows come from a recording (all carry <c>recording</c>).</summary>
+    public static readonly IReadOnlyList<string> Tables = ["events", "sessions", "drivers", "laps", "stops", "incidents", "flags"];
+
+    public const string Create = """
+        CREATE TABLE IF NOT EXISTS recordings (
+            recording TEXT PRIMARY KEY, builder_version INTEGER NOT NULL, read_utc TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS events (
+            recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_id INTEGER, series_id INTEGER,
+            track_id INTEGER, track TEXT, track_config TEXT, category TEXT, track_length_m REAL, car TEXT,
+            car_id INTEGER, my_car_idx INTEGER, fuel_max_l REAL, started_utc TEXT);
+        CREATE TABLE IF NOT EXISTS sessions (
+            recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL, type TEXT,
+            laps_total INTEGER, time_total_s REAL, weather_type TEXT, skies TEXT, air_temp_start_c REAL,
+            track_temp_start_c REAL, track_temp_end_c REAL, wetness_max INTEGER, declared_wet INTEGER,
+            fuel_start_l REAL, fuel_end_l REAL, start_position INTEGER, finish_position INTEGER,
+            finish_class_position INTEGER, laps_complete INTEGER, best_lap_s REAL, class_best_lap_s REAL,
+            incidents INTEGER, reason_out TEXT, green_laps INTEGER, caution_laps INTEGER, field_size INTEGER,
+            strength_of_field INTEGER, my_irating INTEGER, irating_line INTEGER, irating_change_est REAL);
+        CREATE TABLE IF NOT EXISTS drivers (
+            recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
+            car_idx INTEGER NOT NULL, user_id INTEGER, name TEXT, irating INTEGER, car_class_id INTEGER, car TEXT,
+            start_position INTEGER, finish_position INTEGER, laps_complete INTEGER, best_lap_s REAL,
+            incidents INTEGER, reason_out TEXT);
+        CREATE TABLE IF NOT EXISTS laps (
+            recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
+            car_idx INTEGER NOT NULL, lap INTEGER NOT NULL, crossed_at_s REAL, lap_time_s REAL, official INTEGER,
+            position INTEGER, caution INTEGER, pit_road INTEGER, stint_lap INTEGER, fuel_l REAL, incidents INTEGER,
+            track_temp_c REAL, air_temp_c REAL, wetness INTEGER, precipitation REAL);
+        CREATE TABLE IF NOT EXISTS stops (
+            recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
+            car_idx INTEGER NOT NULL, lap INTEGER, in_at_s REAL, out_at_s REAL, lane_s REAL, stopped_s REAL,
+            caution INTEGER, from_track INTEGER, in_pct REAL, out_pct REAL, loss_s REAL, drive_through_s REAL,
+            fuel_added_l REAL, tyres_changed INTEGER, repair_s REAL, opt_repair_s REAL,
+            wear_lf REAL, wear_rf REAL, wear_lr REAL, wear_rr REAL);
+        CREATE TABLE IF NOT EXISTS incidents (
+            recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
+            at_s REAL, lap INTEGER, lap_pct REAL, added INTEGER, total INTEGER);
+        CREATE TABLE IF NOT EXISTS flags (
+            recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
+            car_idx INTEGER, at_s REAL, lap INTEGER, flag TEXT);
+        CREATE INDEX IF NOT EXISTS laps_by_session ON laps (subsession_id, session_num, car_idx);
+        CREATE INDEX IF NOT EXISTS stops_by_session ON stops (subsession_id, session_num, car_idx);
+        CREATE VIEW IF NOT EXISTS track_sessions AS
+            SELECT e.track, e.track_config, e.car, s.* FROM sessions s
+            JOIN events e ON e.subsession_id = s.subsession_id AND e.recording = s.recording;
+        """;
+}

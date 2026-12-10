@@ -1,0 +1,178 @@
+using Soma.App;
+
+namespace Soma.Tests;
+
+/// <summary>The race database (Chris, 12-10): laps, stops and their loss from hand-made ticks; the
+/// database round trip; and the Pocono race (when the full recording is on this PC) against what the
+/// transcript and his memory say.</summary>
+public class RaceDbTests
+{
+    private const double Len = 1000; // m
+    private static readonly LapExtras None = new(null, null, null, null, 0, null);
+
+    /// <summary>A car at constant pace: 100 s laps, ticks every second, on track.</summary>
+    private static CarTick At(double t, int laps, double lastLap = -1, bool pit = false, int surface = (int)TrackSurface.OnTrack) =>
+        new(laps, ((t % 100) + 100) % 100 / 100, 1, pit, surface, lastLap, 0);
+
+    private static CarTrack Drive(CarTrack track, double from, double to, Func<double, CarTick> tick, bool caution = false)
+    {
+        for (double t = from; t <= to; t += 1)
+        {
+            track.Update(tick(t), new TickContext(t, caution, Len), None);
+        }
+        return track;
+    }
+
+    [Fact]
+    public void LapIsTimedByIRacingWhenItPostsTheTime()
+    {
+        // The start at 0 (-1 to 0), lap 1 crossed at 100; iRacing posts 99.9 two seconds later.
+        var track = new CarTrack(1, 2, 5);
+        Drive(track, -2, 0.5, t => At(t, t < 0 ? -1 : 0));
+        Drive(track, 1, 101, t => At(t, t < 100 ? 0 : 1));
+        Drive(track, 102, 103, t => At(t, 1, lastLap: 99.9));
+        track.Finish();
+        LapRow lap = Assert.Single(track.Laps);
+        Assert.Equal((1, 99.9, true), (lap.Lap, lap.LapTimeS, lap.Official));
+    }
+
+    [Fact]
+    public void LapIsTimedFromTheCrossingsWhenIRacingPostsNothing()
+    {
+        var track = new CarTrack(1, 2, 5);
+        Drive(track, -2, 0.5, t => At(t, t < 0 ? -1 : 0));
+        Drive(track, 1, 115, t => At(t, t < 100 ? 0 : 1));
+        track.Finish();
+        LapRow lap = Assert.Single(track.Laps);
+        Assert.False(lap.Official);
+        Assert.Equal(100, lap.LapTimeS!.Value, 3);
+    }
+
+    [Fact]
+    public void FirstLapAfterJoiningIsNotTimed()
+    {
+        // Seen first mid-lap (in the pits, out on track): the crossing at 100 ends a partial lap.
+        var track = new CarTrack(1, 0, 5);
+        Drive(track, 40, 115, t => At(t, t < 100 ? 0 : 1));
+        track.Finish();
+        Assert.Null(Assert.Single(track.Laps).LapTimeS);
+    }
+
+    /// <summary>Green laps of 100 s; a stop on lap 3 (pit road 250..290 s, 10 s stopped) makes lap 3
+    /// 125 s, so the laps cross at 100, 200, 325, 425.</summary>
+    private static CarTrack StopOnLap3(bool caution = false, int entrySurface = (int)TrackSurface.OnTrack)
+    {
+        var track = new CarTrack(1, 2, 5);
+        Drive(track, -1, 0.5, t => At(t, t < 0 ? -1 : 0));
+        Drive(track, 1, 249, t => At(t, (int)(t / 100)));
+        track.Update(At(249.5, 2, surface: entrySurface), new TickContext(249.5, caution, Len), None);
+        for (double t = 250; t <= 290; t += 1)
+        {
+            // Stopped 270..280 (same spot), else crawling forward.
+            double pct = t < 270 ? 0.5 + ((t - 250) * 0.002) : t < 280 ? 0.54 : 0.54 + ((t - 280) * 0.002);
+            track.Update(new CarTick(2, pct, 1, true, 1, -1, 0), new TickContext(t, caution, Len), None);
+        }
+        // Back on track at 291; lap 3 crosses at 325, lap 4 at 425 (100 s laps again).
+        Drive(track, 291, 430, t => new CarTick(t < 325 ? 2 : t < 425 ? 3 : 4, (t - 225) % 100 / 100, 1, false, 3, -1, 0));
+        track.Finish();
+        return track;
+    }
+
+    [Fact]
+    public void StopKeepsLaneTimeStoppedTimeAndLoss()
+    {
+        StopRow stop = Assert.Single(StopOnLap3().Stops);
+        Assert.Equal(3, stop.Lap);
+        Assert.True(stop.FromTrack);
+        Assert.Equal(41, stop.LaneS, 1);
+        Assert.Equal(10, stop.StoppedS, 0);
+        Assert.Equal(25, stop.LossS!.Value, 1); // lap 3 took 125 s against 100 s green laps
+        Assert.Equal(15, stop.DriveThroughS!.Value, 0);
+    }
+
+    [Fact]
+    public void StintLapCountsFromThePitExit()
+    {
+        CarTrack track = StopOnLap3();
+        Assert.Equal([1, 2, 1, 2], track.Laps.Select(l => l.StintLap));
+        Assert.Equal([false, false, true, false], track.Laps.Select(l => l.PitRoad));
+    }
+
+    [Fact]
+    public void CautionStopHasNoLoss() => Assert.Null(Assert.Single(StopOnLap3(caution: true).Stops).LossS);
+
+    [Fact]
+    public void TowIntoTheStallIsNotADrivenStop()
+    {
+        StopRow stop = Assert.Single(StopOnLap3(entrySurface: (int)TrackSurface.NotInWorld).Stops);
+        Assert.False(stop.FromTrack);
+        Assert.Null(stop.LossS);
+    }
+
+    [Fact]
+    public void ImportingARecordingAgainReplacesItsRows()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"soma-racedb-{Guid.NewGuid():N}.db");
+        try
+        {
+            var log = new RaceLog();
+            log.Laps.AddRange(StopOnLap3().Laps);
+            log.Stops.AddRange(StopOnLap3().Stops);
+            log.Sessions.Add(new SessionRow(1, 2, "Race") { GreenLaps = 4, DeclaredWet = true });
+            using (var db = new RaceDb(path))
+            {
+                db.Import("rec-a", log);
+                db.Import("rec-a", log);
+                Assert.True(db.Has("rec-a"));
+                Assert.False(db.Has("rec-b"));
+                Assert.Equal((4L, 1L, 1L, 1L), (db.Count("laps"), db.Count("stops"), db.Count("sessions"), db.Count("recordings")));
+            }
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void ARecordingStillBeingWrittenWaits()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"soma-recs-{Guid.NewGuid():N}");
+        string path = root + ".db";
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(root, "20990101-000000"));
+            File.WriteAllText(Path.Combine(root, "20990101-000000", "frames.txt"), "");
+            using var db = new RaceDb(path);
+            Assert.Equal(0, db.ImportAll(root));
+            Assert.Equal(0, db.Count("recordings"));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+            File.Delete(path);
+        }
+    }
+
+    /// <summary>12-09 Pocono, 1 h ARCA race (full recording, this PC only): 8 cautions of ~340 s in the
+    /// transcript; 11 stops of his, the first from the stall before the start.</summary>
+    [Fact]
+    public void PoconoRaceAsHeRanIt()
+    {
+        string dir = Path.Combine(Recordings.RepoRoot, "recordings", "20261209-195604");
+        if (!Directory.Exists(dir))
+        {
+            return; // full recordings are local only
+        }
+        RaceLog log = RaceLogBuilder.FromRecording(dir);
+        EventRow ev = log.Events.Single(e => e.Track == "Pocono Raceway");
+        SessionRow race = log.Sessions.Single(s => s.SubSessionId == ev.SubSessionId && s.Type == "Race");
+        Assert.Equal(("ARCA Chevrolet SS", 87, 52), (ev.Car, race.LapsComplete, race.CautionLaps));
+        StopRow[] mine = [.. log.Stops.Where(s => s.SubSessionId == ev.SubSessionId && s.SessionNum == race.SessionNum && s.CarIdx == ev.MyCarIdx)];
+        Assert.Equal(11, mine.Length);
+        Assert.False(mine[0].FromTrack);
+        Assert.All(mine.Skip(1), s => Assert.True(s.FromTrack));
+        Assert.Equal(143, mine.Max(s => s.OptRepairS!.Value), 0);
+    }
+}

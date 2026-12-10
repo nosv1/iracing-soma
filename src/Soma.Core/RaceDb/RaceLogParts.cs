@@ -1,0 +1,128 @@
+using System.Text.Json;
+
+namespace Soma;
+
+/// <summary>What only his own car reports about a stop (12-10): fuel added, tyres changed, the repair
+/// time, and the tread left on the tyres that came in (iRacing updates wear only in the pit stall).</summary>
+internal sealed class PlayerStopWatch
+{
+    private static readonly string[] Corners = ["LF", "RF", "LR", "RR"];
+
+    private bool _open;
+    private double? _fuelIn;
+    private readonly int[] _tyresIn = new int[4];
+    private readonly double?[] _wear = new double?[4];
+    private double _repairS, _optRepairS;
+
+    public void Update(JsonElement root, bool onPitRoad)
+    {
+        if (!onPitRoad)
+        {
+            return;
+        }
+        if (!_open)
+        {
+            _open = true;
+            _fuelIn = RawJson.Double(root, IrsdkVars.FuelLevel);
+            _repairS = _optRepairS = 0;
+            for (int i = 0; i < Corners.Length; i++)
+            {
+                _tyresIn[i] = RawJson.Int(root, Corners[i] + "TiresUsed") ?? 0;
+                _wear[i] = null;
+            }
+        }
+        _repairS = Math.Max(_repairS, RawJson.Double(root, IrsdkVars.PitRepairLeft) ?? 0);
+        _optRepairS = Math.Max(_optRepairS, RawJson.Double(root, IrsdkVars.PitOptRepairLeft) ?? 0);
+        for (int i = 0; i < Corners.Length; i++)
+        {
+            if (Tread(root, Corners[i]) is { } tread && (_wear[i] is not { } low || tread < low))
+            {
+                _wear[i] = tread;
+            }
+        }
+    }
+
+    /// <summary>The stop with his car's details, from the frame it left pit road.</summary>
+    public StopRow Amend(StopRow stop, JsonElement root)
+    {
+        ArgumentNullException.ThrowIfNull(stop);
+        if (!_open)
+        {
+            return stop;
+        }
+        _open = false;
+        int changed = Enumerable.Range(0, Corners.Length).Count(i => (RawJson.Int(root, Corners[i] + "TiresUsed") ?? 0) > _tyresIn[i]);
+        double? fuelOut = RawJson.Double(root, IrsdkVars.FuelLevel);
+        return stop with
+        {
+            FuelAddedL = fuelOut - _fuelIn is { } added ? Math.Max(0, added) : null,
+            TyresChanged = changed,
+            RepairS = _repairS,
+            OptRepairS = _optRepairS,
+            WearLf = _wear[0], WearRf = _wear[1], WearLr = _wear[2], WearRr = _wear[3],
+        };
+    }
+
+    /// <summary>Tread left, % (iRacing gives 0..1 per strip): the mean of the three strips.</summary>
+    private static double? Tread(JsonElement root, string corner) =>
+        RawJson.Double(root, corner + "wearL") is { } l && RawJson.Double(root, corner + "wearM") is { } m
+            && RawJson.Double(root, corner + "wearR") is { } r
+            ? (l + m + r) / 3 * 100 : null;
+}
+
+/// <summary>A session's conditions and his fuel, start to end, and the grid at the green.</summary>
+internal sealed class SessionConditions
+{
+    private bool _started;
+
+    public double? AirTempStartC { get; private set; }
+    public double? TrackTempStartC { get; private set; }
+    public double? TrackTempEndC { get; private set; }
+    public int WetnessMax { get; private set; }
+    public bool DeclaredWet { get; private set; }
+    public double? FuelStartL { get; private set; }
+    public double? FuelEndL { get; private set; }
+
+    /// <summary>Overall position per car at the first racing frame (races only); empty before.</summary>
+    public Dictionary<int, int> Grid { get; } = [];
+
+    public void Update(JsonElement root, bool isRace)
+    {
+        double? track = RawJson.Double(root, "TrackTempCrew");
+        if (!_started)
+        {
+            _started = true;
+            AirTempStartC = RawJson.Double(root, "AirTemp");
+            TrackTempStartC = track;
+        }
+        TrackTempEndC = track ?? TrackTempEndC;
+        WetnessMax = Math.Max(WetnessMax, RawJson.Int(root, IrsdkVars.TrackWetness) ?? 0);
+        DeclaredWet |= RawJson.Bool(root, "WeatherDeclaredWet");
+        if (RawJson.Bool(root, IrsdkVars.IsOnTrack) && RawJson.Double(root, IrsdkVars.FuelLevel) is > 0 and { } fuel)
+        {
+            FuelStartL ??= fuel;
+            FuelEndL = fuel;
+        }
+        if (isRace && Grid.Count == 0 && RawJson.Int(root, IrsdkVars.SessionState) == (int)SessionState.Racing)
+        {
+            ReadGrid(root);
+        }
+    }
+
+    private void ReadGrid(JsonElement root)
+    {
+        int cars = Math.Min(RawJson.Length(root, IrsdkVars.CarIdxPosition), IrsdkVars.CarSlots);
+        for (int idx = 0; idx < cars; idx++)
+        {
+            if (RawJson.IntAt(root, IrsdkVars.CarIdxPosition, idx) is > 0 and { } position)
+            {
+                Grid[idx] = position;
+            }
+        }
+    }
+
+    public static LapExtras Extras(JsonElement root, bool mine, int? incidents) => new(
+        mine ? RawJson.Double(root, IrsdkVars.FuelLevel) : null, mine ? incidents : null,
+        RawJson.Double(root, "TrackTempCrew"), RawJson.Double(root, "AirTemp"),
+        RawJson.Int(root, IrsdkVars.TrackWetness) ?? 0, RawJson.Double(root, "Precipitation"));
+}

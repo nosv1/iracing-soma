@@ -66,7 +66,8 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   per track + car, kept across sessions: pit loss (drive-through, stop), pit exit, fuel L/min, lap times
   with conditions (track temp, wetness, weather), incident spots. Every live run is already recorded, so
   the store is built from recordings, and the old ones backfill it. Feeds pre-race readiness, the pit
-  margin and fuel from the first lap. Only maps (`TrackMaps.cs`) and race history persist today.
+  margin and fuel from the first lap. **Built 12-10:** the race database ([wiki/race-database.md](wiki/race-database.md)),
+  read from every recording; left: practice burn into the race, pit exit kept, and the Prep page to see it.
 - **App grows past settings** (12-10, his: strategy + race prep join the settings app; UI is Claude's call).
   Claude's plan: split by *when* it's used. **Prep** (before: pick track + car, the briefing: what's known,
   what's missing, pit loss, fuel, lap times by conditions), **Live** (during: what Soma said, the numbers
