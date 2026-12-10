@@ -66,6 +66,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   [wiki/strategy-math.md](wiki/strategy-math.md) lists every formula with **?** on Claude's unapproved
   choices. Go through them with him; each answer becomes a setting or a test.
 
+- **Priority reminder** (12-10, his): when catching the iRating line and close to the DQ, say both, e.g.
+  "Catching P10 for the line. 2 from the DQ, don't get DQ'd." Remind him of his race goals (finish, then the
+  line, then time; [wiki/strategy-math.md](wiki/strategy-math.md)), not a decision made for him.
+  Trigger: the catch projection on the car at the line position + incidents within N of the DQ (N his).
+  Wording his.
+
 - **Spot reminders** (12-09, design): his own points on the track map with a word to say there, as in
   the ACC Soma ("TC" where he needed min TC at x). The map and spot picking become part of the
   design, not just the two lap-call spots. Related: corner reminders (11-14 notes).
