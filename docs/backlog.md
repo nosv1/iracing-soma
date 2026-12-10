@@ -105,6 +105,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   His refinement (12-10): direction matters. Close cars **ahead** = traffic (saving forced on him, or the draft);
   close cars **behind** with no one ahead = any saving was his choice. Keep the gap signed (+ ahead, - behind)
   or as two columns, so a slow lap can be read as traffic, chosen saving, or a mistake.
+  His column (12-10): **share of the lap spent behind a driver** (0–1, by lap distance), and the same for a driver
+  close behind. A share reads the same at every track and lap length, where seconds don't. Per frame (10 Hz),
+  for every car: is a car within the gap ahead (by `CarIdxEstTime`), and how far did the lap advance. Gap a
+  setting (1 s to start); a car in the pits doesn't count.
   On ovals a car ahead is also the **draft** (12-10, his): faster at the same fuel when flat out, and less fuel
   where he can lift (Pocono: 0.1 L a lap less). A slow lap at the same fuel there means the tow was lost, not saved.
 
