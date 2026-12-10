@@ -1,0 +1,296 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+
+namespace Soma.App;
+
+/// <summary>The settings page at http://localhost:5317/ while Soma runs. Changes apply live.</summary>
+internal sealed class WebUi : IDisposable
+{
+    public const string Url = "http://localhost:5317/";
+
+    /// <summary>Rule 3: a request body bigger than this is refused.</summary>
+    private const int MaxBodyBytes = 64 * 1024;
+
+    /// <summary>The rows of "When it's said". Examples come from the calls' own wording
+    /// (ToSpeech on a sample), so the page can't fall behind what Soma says (Chris, 12-09); only the
+    /// note in brackets is written by hand. Tests check every FactKind has a row.</summary>
+    internal static readonly FactInfo[] Catalog =
+    [
+        new("caughtCall", "Caught call", Ex("only a car you'll reach before the flag at that rate", new CaughtFact(5, 0.4, new GapFact(5, 2.3), new CatchProjection(3, 1))), true, [Moment.Spot1, Moment.Spot2]),
+        new("slowestAhead", "Slowest car ahead", Ex("laps you caught nobody, only when that car was quicker by at most 1 % of your lap", new SlowestAheadFact(3, 0.2)), true, [Moment.Spot1, Moment.Spot2]),
+        new("raceMilestone", "Race milestones", Ex("always at the line",
+            new MilestoneFact(new PercentRemainingMilestone(0.5), DurationType.Timed, 900, null),
+            new MilestoneFact(new LapsRemainingMilestone(5), DurationType.Laps, null, 5),
+            new MilestoneFact(new LapsRemainingMilestone(1), DurationType.Laps, null, 1)), true, [Moment.OnChange]),
+        new("fastestBehind", "Fastest car behind", Ex("only a car that reaches you before the flag at that rate", new BehindFact(5, 0.4, 1.8, Projection: new CatchProjection(6, 1))), true, [Moment.Spot1, Moment.Spot2]),
+        new("gapAhead", "Gap to the car ahead", Ex("the fallback when Slowest car ahead is off", new GapFact(4, 0.9)), true, [Moment.Spot1, Moment.Spot2]),
+        new("flags", "Flags", Ex(null, new FlagsChangedFact(SessionFlags.Green), new FlagsChangedFact(SessionFlags.YellowWaving, new YellowCause(4, false)),
+            new YellowClearedFact(), new FlagsChangedFact(SessionFlags.White), new FlagsChangedFact(SessionFlags.Meatball)), true, [Moment.OnChange]),
+        new("spotIntro", "Where the spots are", Ex("as you pass them, first lap of practice and qualifying", new SpotFact(1), new SpotFact(2)), true, [Moment.OnChange]),
+        new("qualifyingResult", "Qualifying result", Ex("then each drop as results come in",
+            new QualifyingFact(6, 3.5, 4, 1.2, Dropped: false), new QualifyingFact(7, null, null, null, Dropped: true)), true, [Moment.OnChange]),
+        new("lappedComing", "Car lapping you", Ex(null, new BlueFact(1, 5, First: true), new BlueFact(1, 3, First: false), new BlueFact(1, 1, First: false)), true, [Moment.OnChange]),
+        new("pitStop", "Pit repairs", Ex("then a countdown",
+            new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
+        new("pitLeave", "Leave or lose a lap", Ex("in the stall while repairing: the pace car (caution) or leader to pit exit, less your drive out",
+            new LeaveFact(30, First: true), new LeaveFact(10, First: false), new LeaveFact(1, First: false), new LeaveFact(0, First: false)), true, [Moment.OnChange]),
+        new("fuel", "Fuel to the end", Ex("at the line once it can tell, and when it changes; races",
+            new FuelFact(23.4, 20, true, false), new FuelFact(17.2, 20, true, false)), true, [Moment.OnChange]),
+        new("cautionStrategy", "Pit call under caution", Ex("fuel to the flag and the tyre sets shared over the green laps left; skipped once you've pitted",
+            new StrategyFact(new FuelFact(17.2, 20, true, true), new TyreStintFact(1, 9, 12.4), 2.9),
+            new StrategyFact(new FuelFact(9, 40, false, true), new TyreStintFact(2, 14, 12.1), 2.9),
+            new StrategyFact(new FuelFact(22.4, 20, true, true), new TyreStintFact(1, 9, 12.4), 2.9)), true, [Moment.OnChange, Moment.CautionFirstLine, Moment.CautionAfterPits]),
+        new("pitService", "Pit service", Ex("on entering pit road from the track",
+            new PitServiceFact(PitService.Tyres | PitService.Fuel | PitService.Tearoff, 40), new PitServiceFact(PitService.None, 0)), true, [Moment.OnChange]),
+        new("pitBox", "Pit box countdown", Ex("seconds to your stall at the pit speed limit",
+            new PitBoxFact(5, First: true), new PitBoxFact(3, First: false), new PitBoxFact(2, First: false), new PitBoxFact(1, First: false)), true, [Moment.OnChange]),
+        new("tyres", "Tyres vs track", Ex("on change, getting in, each lap", new TyreFact(5, OnWets: false), new TyreFact(5, OnWets: false, InCar: false)), true, [Moment.OnChange]),
+        new("positionGained", "After a pass", Ex("5 s after your last pass, once 0.5 s clear of the car passed", new PassFact(4, 4, 2.0, 90.2, IRatingAvailable: 14)), true, [Moment.OnChange]),
+        new("incidents", "Incidents", Ex("a feel far from a line, the count close to one",
+            new IncidentFact(1, 6, (17, false), 0, 27000), new IncidentFact(4, 14, (17, false), 0, 600)), true, [Moment.OnChange]),
+        new("sessionTiming", "Session timing", Ex(null, new GridUpFact(), new TimeLeftFact(60, SessionType.Race, Gridding: true),
+            new TimeLeftFact(30, SessionType.Race, Gridding: true), new GriddingClosedFact(), new TimeLeftFact(300, SessionType.Practice, Gridding: false)), true, [Moment.OnChange]),
+        new("familiarDrivers", "Drivers you've raced", Ex(null, new FamiliarDriversFact(
+            [new FamiliarDriver(1, "Sam Smith", 2, "Spa", null, null), new FamiliarDriver(2, "Ana Lopez", 1, "Spa", null, null)])), true, [Moment.Joining]),
+        new("paceCar", "Pace car", Ex(null, new PaceCarFact(true), new PaceCarFact(false)), true, [Moment.OnChange]),
+        new("somaReady", "Soma ready", "Soma ready. (once when Soma starts)", true, [Moment.OnChange]),
+        new("connected", "Connected", "Connected (when iRacing connects)", true, [Moment.OnChange]),
+        new("sessionChanged", "Session changed", Ex("practice to qualifying, server switch", new SessionChangedFact()), true, [Moment.OnChange]),
+        new("iRatingLine", "iRating line", Ex("estimate, your class; races only", new IRatingLineFact(15, 30)), true, [Moment.Joining, Moment.RaceStart]),
+        new("strengthOfField", "Strength of field", Ex("races only", new StrengthOfFieldFact(1893, 15, 30)), true, [Moment.Joining, Moment.RaceStart]),
+    ];
+
+    /// <summary>Sample calls in their real wording, joined; a hand-written note in brackets.</summary>
+    private static string Ex(string? note, params EventFact[] samples)
+    {
+        string said = string.Join(" · ", samples.Select(f => f.ToSpeech().Replace('\n', ' ')));
+        return note is null ? said : $"{said} ({note})";
+    }
+
+    private readonly HttpListener _listener = new();
+    private readonly SettingsStore _settings;
+    private readonly Func<object> _status;
+    private readonly Action<string> _preview;
+    private readonly Action _requestStop;
+    private readonly TrackMaps _maps;
+    /// <summary>Environment.TickCount64 of the last page poll (/api/state); 0 = none yet.</summary>
+    private long _lastPageMs;
+
+    /// <summary>A closed window gets this long for a page to come back (a reload) before Soma stops.</summary>
+    public const int CloseGraceMs = 5000;
+
+    /// <summary>Soma is stopping because its window closed (not a stop request or Ctrl+C).</summary>
+    public bool ClosedByWindow { get; private set; }
+
+    /// <summary>Milliseconds since a page last asked for the state; null if none has.</summary>
+    public long? MsSinceLastPage =>
+        Volatile.Read(ref _lastPageMs) is var last and > 0 ? Environment.TickCount64 - last : null;
+    private readonly string _pagePath;
+    private readonly Task _loop;
+    private readonly CancellationTokenSource _stop = new();
+
+    public WebUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps)
+    {
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        _status = status ?? throw new ArgumentNullException(nameof(status));
+        _preview = preview ?? throw new ArgumentNullException(nameof(preview));
+        _requestStop = stop ?? throw new ArgumentNullException(nameof(stop));
+        _maps = maps ?? throw new ArgumentNullException(nameof(maps));
+        _pagePath = Path.Combine(AppContext.BaseDirectory, "ui", "settings.html");
+        _listener.Prefixes.Add(Url);
+        _listener.Start();
+        _loop = Task.Run(() => Serve(_stop.Token));
+    }
+
+    public void Dispose()
+    {
+        _stop.Cancel();
+        _listener.Stop();
+        try
+        {
+            _loop.Wait(TimeSpan.FromSeconds(2));
+        }
+        catch (AggregateException)
+        {
+            // the listener's stop ends the pending accept with an exception; nothing to do
+        }
+        _listener.Close();
+        _stop.Dispose();
+    }
+
+    private async Task Serve(CancellationToken stop)
+    {
+        while (!stop.IsCancellationRequested)
+        {
+            HttpListenerContext context;
+            try
+            {
+                context = await _listener.GetContextAsync().WaitAsync(stop).ConfigureAwait(false);
+            }
+            catch (Exception e) when (e is HttpListenerException or OperationCanceledException or ObjectDisposedException)
+            {
+                return;
+            }
+            try
+            {
+                Handle(context);
+            }
+            catch (Exception e) when (e is JsonException or ArgumentException or IOException or HttpListenerException
+                or KeyNotFoundException or InvalidOperationException)
+            {
+                Log.Error($"settings page: {context.Request.HttpMethod} {context.Request.Url?.AbsolutePath}", e);
+                Respond(context, 400, "text/plain", e.Message);
+            }
+        }
+    }
+
+    private void Handle(HttpListenerContext context)
+    {
+        string path = context.Request.Url?.AbsolutePath ?? "/";
+        if (context.Request.HttpMethod != "POST")
+        {
+            HandleGet(context, path);
+        }
+        else if (IsJson(context.Request))
+        {
+            HandlePost(context, path);
+        }
+        else
+        {
+            // Every POST is JSON: a page on another site can't send that without a preflight the
+            // listener never answers, so it can't change settings or stop Soma.
+            Respond(context, 415, "text/plain", "JSON only");
+        }
+    }
+
+    private void HandleGet(HttpListenerContext context, string path)
+    {
+        switch (path)
+        {
+            case "/":
+                Respond(context, 200, "text/html; charset=utf-8", File.ReadAllText(_pagePath));
+                break;
+            // The installed app's name and icon; fixed names only, nothing from the request reaches the disk.
+            case "/manifest.webmanifest":
+                RespondFile(context, "application/manifest+json", "manifest.webmanifest");
+                break;
+            case "/icon-192.png":
+                RespondFile(context, "image/png", "icon-192.png");
+                break;
+            case "/icon-512.png":
+                RespondFile(context, "image/png", "icon-512.png");
+                break;
+            case "/api/tracks":
+                Respond(context, 200, "application/json", JsonSerializer.Serialize(
+                    _maps.Known().Select(t => new { id = t.Id, name = t.Name }), SettingsStore.Json));
+                break;
+            case "/api/trackmap":
+                int trackId = int.TryParse(context.Request.QueryString["id"], System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture, out int id) ? id : 0;
+                TrackMap? map = _maps.Get(trackId);
+                Respond(context, map is null ? 404 : 200, "application/json", JsonSerializer.Serialize(map, SettingsStore.Json));
+                break;
+            case "/api/state":
+                Volatile.Write(ref _lastPageMs, Environment.TickCount64);
+                Respond(context, 200, "application/json", State());
+                break;
+            default:
+                Respond(context, 404, "text/plain", "not found");
+                break;
+        }
+    }
+
+    private void HandlePost(HttpListenerContext context, string path)
+    {
+        switch (path)
+        {
+            case "/api/closing":
+                Respond(context, 200, "application/json", "{}");
+                StopIfNoPageReturns();
+                break;
+            case "/api/settings":
+                SomaSettings next = JsonSerializer.Deserialize<SomaSettings>(ReadBody(context), SettingsStore.Json)
+                    ?? throw new ArgumentException("empty settings");
+                _settings.Update(next);
+                Respond(context, 200, "application/json", State());
+                break;
+            // Stop Soma cleanly (recording flushed), for restarts from scripts.
+            case "/api/stop":
+                Respond(context, 200, "application/json", "{}");
+                Log.Info("stop requested from the settings page");
+                _requestStop();
+                break;
+            case "/api/tracks/scan":
+                bool started = _maps.ScanInBackground();
+                Respond(context, 202, "application/json", started ? "{\"started\":true}" : "{\"started\":false}");
+                break;
+            case "/api/preview":
+                using (JsonDocument doc = JsonDocument.Parse(ReadBody(context)))
+                {
+                    _preview(doc.RootElement.GetProperty("voice").GetString() ?? throw new ArgumentException("no voice"));
+                }
+                Respond(context, 200, "application/json", "{}");
+                break;
+            default:
+                Respond(context, 404, "text/plain", "not found");
+                break;
+        }
+    }
+
+    /// <summary>The window is closing (Chris, 12-08: the X closes Soma). A reload sends this too,
+    /// so stop only if no page asks for the state within <see cref="CloseGraceMs"/>.</summary>
+    private void StopIfNoPageReturns()
+    {
+        long closedAt = Environment.TickCount64;
+        _ = Task.Delay(CloseGraceMs).ContinueWith(_ =>
+        {
+            if (Volatile.Read(ref _lastPageMs) < closedAt)
+            {
+                Log.Info("settings window closed");
+                ClosedByWindow = true;
+                _requestStop();
+            }
+        }, TaskScheduler.Default);
+    }
+
+    private string State() => JsonSerializer.Serialize(new
+    {
+        settings = _settings.Current,
+        voices = VoiceBank.EnglishVoices(),
+        facts = Catalog,
+        status = _status(),
+        scanningTracks = _maps.Scanning,
+    }, SettingsStore.Json);
+
+    private static string ReadBody(HttpListenerContext context)
+    {
+        if (context.Request.ContentLength64 > MaxBodyBytes)
+        {
+            throw new ArgumentException($"request over {MaxBodyBytes} bytes");
+        }
+        using var reader = new StreamReader(context.Request.InputStream, Encoding.UTF8);
+        return reader.ReadToEnd();
+    }
+
+    private static void Respond(HttpListenerContext context, int code, string type, string body) =>
+        Respond(context, code, type, Encoding.UTF8.GetBytes(body));
+
+    private static bool IsJson(HttpListenerRequest request) =>
+        request.ContentType?.StartsWith("application/json", StringComparison.OrdinalIgnoreCase) == true;
+
+    private static void RespondFile(HttpListenerContext context, string type, string name) =>
+        Respond(context, 200, type, File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "ui", name)));
+
+    private static void Respond(HttpListenerContext context, int code, string type, byte[] bytes)
+    {
+        context.Response.StatusCode = code;
+        context.Response.ContentType = type;
+        context.Response.Headers["Cache-Control"] = "no-store";
+        context.Response.ContentLength64 = bytes.Length;
+        context.Response.OutputStream.Write(bytes);
+        context.Response.Close();
+    }
+
+    internal sealed record FactInfo(string Key, string Label, string Example, bool Built, Moment[] Moments);
+}

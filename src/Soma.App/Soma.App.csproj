@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Release (the Stream Deck build): no console window; the settings window is Soma and its
+         X closes it (Chris, 12-08). Debug (dotnet watch) keeps the console for build output. -->
+    <OutputType Condition="'$(Configuration)' == 'Release'">WinExe</OutputType>
+    <ApplicationIcon>../../assets/soma.ico</ApplicationIcon>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Soma.App</RootNamespace>
+    <AssemblyName>Soma</AssemblyName>
+    <!-- LibraryImport (DevWatch: the parent process id) generates unsafe marshalling glue;
+         Soma's own code has no unsafe blocks. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Soma.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="IRSDKSharper" Version="1.3.0" />
+    <PackageReference Include="KokoroSharp.CPU" Version="0.8.5" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ui\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- dotnet watch: a page edit rebuilds and restarts too, not only C#. -->
+    <Watch Include="ui\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Soma.Core/Soma.Core.csproj" />
+  </ItemGroup>
+  <!-- KokoroSharp copies its voices folder only on Build; the working build is a Publish. -->
+  <Target Name="CopyKokoroVoicesToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <KokoroVoices Include="$(OutputPath)voices\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(KokoroVoices)" DestinationFolder="$(PublishDir)voices\%(RecursiveDir)" />
+  </Target>
+</Project>

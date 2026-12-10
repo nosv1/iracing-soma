@@ -1,0 +1,224 @@
+using System.Globalization;
+using YamlDotNet.RepresentationModel;
+
+namespace Soma;
+
+/// <summary>Parses the parts of iRacing's session YAML that Soma reads.</summary>
+internal static class SessionInfoYaml
+{
+    public static SessionInfo Parse(string yaml)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(yaml);
+        var stream = new YamlStream();
+        using (var reader = new StringReader(yaml))
+        {
+            stream.Load(reader);
+        }
+        if (stream.Documents.Count == 0 || stream.Documents[0].RootNode is not YamlMappingNode root)
+        {
+            throw new CorruptRecordingException("session YAML has no top-level mapping");
+        }
+
+        YamlMappingNode weekend = Mapping(root, IrsdkVars.WeekendInfo)
+            ?? throw new CorruptRecordingException($"session YAML lacks {IrsdkVars.WeekendInfo}");
+        var weekendInfo = new WeekendInfo(
+            SessionId: Int(weekend, IrsdkVars.SessionId),
+            SubSessionId: Int(weekend, IrsdkVars.SubSessionId),
+            TrackId: OptionalText(weekend, IrsdkVars.TrackId) is { } id
+                && int.TryParse(id, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int trackId)
+                ? trackId : 0,
+            TrackName: TrackName(weekend),
+            TrackLengthM: TrackLengthM(OptionalText(weekend, IrsdkVars.TrackLength)),
+            SeriesId: OptionalInt(weekend, IrsdkVars.SeriesId) ?? 0,
+            Incidents: Limits(Mapping(weekend, IrsdkVars.WeekendOptions)),
+            PitSpeedLimitKph: Kph(OptionalText(weekend, IrsdkVars.TrackPitSpeedLimit)));
+
+        int driverCarIdx = Mapping(root, IrsdkVars.DriverInfo) is { } driverInfo
+            ? OptionalInt(driverInfo, IrsdkVars.DriverCarIdx) ?? -1
+            : -1;
+        double estLap = Mapping(root, IrsdkVars.DriverInfo) is { } di && OptionalText(di, IrsdkVars.DriverCarEstLapTime) is { } est
+            && double.TryParse(est, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double s)
+            && s > 0 ? s : 0;
+        double pitStall = Mapping(root, IrsdkVars.DriverInfo) is { } dp && OptionalText(dp, IrsdkVars.DriverPitTrkPct) is { } pct
+            && double.TryParse(pct, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double p)
+            && p is >= 0 and < 1 ? p : -1;
+        double fuelMax = Mapping(root, IrsdkVars.DriverInfo) is { } df && OptionalText(df, IrsdkVars.DriverCarFuelMaxLtr) is { } max
+            && double.TryParse(max, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double litres)
+            && litres > 0 ? litres : 0;
+        double fuelPct = Mapping(root, IrsdkVars.DriverInfo) is { } dq && OptionalText(dq, IrsdkVars.DriverCarMaxFuelPct) is { } pctText
+            && double.TryParse(pctText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double share)
+            && share is > 0 and <= 1 ? share : 1;
+        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx, WetCompounds(root), estLap, pitStall, fuelMax * fuelPct);
+    }
+
+    /// <summary>Incident lines (12-09): a number, or "unlimited" (null).</summary>
+    private static IncidentLimits Limits(YamlMappingNode? options)
+    {
+        if (options is null)
+        {
+            return IncidentLimits.None;
+        }
+        int? Line(string key) => OptionalText(options, key) is { } text
+            && int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int n)
+            && n > 0 ? n : null;
+        return new IncidentLimits(
+            Line(IrsdkVars.IncidentLimit), Line(IrsdkVars.IncidentWarningInitialLimit), Line(IrsdkVars.IncidentWarningSubsequentLimit));
+    }
+
+    /// <summary>"Oulton Park Circuit - International"; just the name when there's no config.</summary>
+    private static string TrackName(YamlMappingNode weekend)
+    {
+        string name = OptionalText(weekend, IrsdkVars.TrackDisplayName) ?? "";
+        string config = OptionalText(weekend, IrsdkVars.TrackConfigName) ?? "";
+        return config.Length == 0 ? name : $"{name} - {config}";
+    }
+
+    /// <summary>iRacing writes "4.2865 km"; 0 when missing or unreadable.</summary>
+    private static double TrackLengthM(string? text)
+    {
+        string[] parts = (text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 2 && parts[1] == "km"
+            && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double km)
+            ? km * 1000 : 0;
+    }
+
+    /// <summary>iRacing writes "60.00 kph"; 0 when missing or unreadable.</summary>
+    private static double Kph(string? text)
+    {
+        string[] parts = (text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 2 && parts[1] == "kph"
+            && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double kph)
+            && kph > 0 ? kph : 0;
+    }
+
+    /// <summary>ResultsPositions: empty until iRacing has results (a scalar, not a list, then).</summary>
+    private static List<ResultEntry> ReadResults(YamlMappingNode session)
+    {
+        var results = new List<ResultEntry>();
+        if (!session.Children.TryGetValue(new YamlScalarNode(IrsdkVars.ResultsPositions), out YamlNode? node)
+            || node is not YamlSequenceNode list)
+        {
+            return results;
+        }
+        foreach (YamlNode item in list.Take(IrsdkVars.CarSlots))
+        {
+            if (item is YamlMappingNode result
+                && OptionalInt(result, IrsdkVars.CarIdx) is { } carIdx && OptionalInt(result, IrsdkVars.Position) is { } position)
+            {
+                double fastest = OptionalText(result, IrsdkVars.FastestTime) is { } text
+                    && double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double s)
+                    && s > 0 ? s : -1;
+                results.Add(new ResultEntry(carIdx, position, fastest));
+            }
+        }
+        return results;
+    }
+
+    private static int? OptionalInt(YamlMappingNode map, string key) =>
+        OptionalText(map, key) is { } text && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value)
+            ? value : null;
+
+    private static string? OptionalText(YamlMappingNode map, string key) =>
+        map.Children.TryGetValue(new YamlScalarNode(key), out YamlNode? node) && node is YamlScalarNode scalar
+            ? scalar.Value
+            : null;
+
+    private static List<SessionEntry> ReadSessions(YamlMappingNode root)
+    {
+        var sessions = new List<SessionEntry>();
+        YamlSequenceNode? list = Mapping(root, IrsdkVars.SessionInfo) is { } info
+            ? Sequence(info, IrsdkVars.Sessions)
+            : null;
+        if (list is null)
+        {
+            return sessions;
+        }
+        foreach (YamlNode node in list)
+        {
+            if (node is not YamlMappingNode entry)
+            {
+                throw new CorruptRecordingException("session YAML: a Sessions entry is not a mapping");
+            }
+            sessions.Add(new SessionEntry(
+                SessionNum: Int(entry, "SessionNum"),
+                SessionType: Text(entry, IrsdkVars.SessionType),
+                SessionLaps: Text(entry, IrsdkVars.SessionLaps),
+                Results: ReadResults(entry)));
+        }
+        return sessions;
+    }
+
+    /// <summary>DriverInfo.DriverTires: the compound indexes whose type is "Wet" (12-09).</summary>
+    private static List<int> WetCompounds(YamlMappingNode root)
+    {
+        var wet = new List<int>();
+        if (Mapping(root, IrsdkVars.DriverInfo) is not { } info || Sequence(info, IrsdkVars.DriverTires) is not { } tires)
+        {
+            return wet;
+        }
+        foreach (YamlMappingNode tire in tires.Children.OfType<YamlMappingNode>().Take(16))
+        {
+            if (OptionalInt(tire, IrsdkVars.TireIndex) is { } index
+                && string.Equals(OptionalText(tire, IrsdkVars.TireCompoundType), "Wet", StringComparison.OrdinalIgnoreCase))
+            {
+                wet.Add(index);
+            }
+        }
+        return wet;
+    }
+
+    private static List<DriverEntry> ReadDrivers(YamlMappingNode root)
+    {
+        var drivers = new List<DriverEntry>();
+        YamlSequenceNode? list = Mapping(root, IrsdkVars.DriverInfo) is { } info
+            ? Sequence(info, IrsdkVars.Drivers)
+            : null;
+        if (list is null)
+        {
+            return drivers;
+        }
+        foreach (YamlNode node in list)
+        {
+            if (node is not YamlMappingNode entry)
+            {
+                throw new CorruptRecordingException("session YAML: a Drivers entry is not a mapping");
+            }
+            drivers.Add(new DriverEntry(
+                Int(entry, IrsdkVars.CarIdx), Text(entry, IrsdkVars.UserName),
+                IsPaceCar: OptionalText(entry, IrsdkVars.CarIsPaceCar) == "1",
+                UserId: OptionalInt(entry, IrsdkVars.UserId) ?? 0,
+                IRating: OptionalInt(entry, IrsdkVars.IRating) ?? 0,
+                IsSpectator: OptionalText(entry, IrsdkVars.IsSpectator) == "1",
+                CarClassId: OptionalInt(entry, IrsdkVars.CarClassId) ?? 0));
+        }
+        return drivers;
+    }
+
+    private static YamlNode? Child(YamlMappingNode parent, string key) =>
+        parent.Children.TryGetValue(new YamlScalarNode(key), out YamlNode? node) ? node : null;
+
+    private static YamlMappingNode? Mapping(YamlMappingNode parent, string key) =>
+        Child(parent, key) as YamlMappingNode;
+
+    private static YamlSequenceNode? Sequence(YamlMappingNode parent, string key) =>
+        Child(parent, key) as YamlSequenceNode;
+
+    private static string Text(YamlMappingNode parent, string key)
+    {
+        if (Child(parent, key) is YamlScalarNode { Value: { } value })
+        {
+            return value;
+        }
+        throw new CorruptRecordingException($"session YAML lacks {key}");
+    }
+
+    private static int Int(YamlMappingNode parent, string key)
+    {
+        string text = Text(parent, key);
+        if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
+        {
+            throw new CorruptRecordingException($"session YAML: {key} is not an int: '{text}'");
+        }
+        return value;
+    }
+}

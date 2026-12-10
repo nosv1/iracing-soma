@@ -9,6 +9,7 @@ SessionInfo:
  Sessions:
  - SessionNum: 0
    SessionType: Race
+   SessionLaps: unlimited
    SessionName: RACE
 
 DriverInfo:

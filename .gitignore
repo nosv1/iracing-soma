@@ -22,3 +22,22 @@ bench/runs/
 
 # Telemetry recordings (main.py -r)
 /recordings/
+.mypy_cache/
+.ruff_cache/
+
+# .NET build output
+bin/
+obj/
+
+# Working build for the Stream Deck (dotnet publish)
+publish/
+
+# Per-machine settings from the settings page
+settings.json
+settings.json.tmp
+
+# Soma run logs
+/logs/
+
+# Who he races with (history/races.json), local like the recordings
+/history/

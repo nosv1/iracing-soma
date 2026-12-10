@@ -31,6 +31,23 @@ Claude's notes for this repo. Cross-project context lives in the hub:
   example values and keep each example's reply consistent with its facts; ambiguous keys
   (`position`, `driver`) get misread.
 
+### Recorded data drives development (2026-12-08, pinned, his rule)
+
+> "For efficiency and accuracy a priority of this development needs to be recording data and testing it,
+> this is literally the epitome of mission-critical code development."
+
+The loop, every session he drives:
+
+1. **Record every live run.** A recording plus its log, same timestamp. A run that never connects leaves
+   nothing behind.
+2. **Replay it the same night.** Soma's call transcript (every call, session time, why) next to the log;
+   he flags wrong, late, missing or extra calls.
+3. **Each flag becomes a test first:** trim the moment into a fixture (`tests/recordings/trim_recording.py`),
+   write the failing test, then fix. No fix without the test that caught it.
+4. **Golden transcripts:** every full recording's transcript is kept in the repo; a test replays them all and
+   diffs. Any behavior change shows up as a diff he approves or rejects. Full recordings stay local
+   (100s of MB, gitignored); trimmed fixtures and transcripts are committed.
+
 ### Design direction (2026-10-11, pinned)
 
 - Fixed-shape reports (caught call) start as **templates**: LLM phrasing needs examples + check +
@@ -736,8 +753,79 @@ all in that uncommitted file.
 - Rule 5 policy for Soma, proposed, his call: log and return a safe value, never crash mid-race; log once on
   change, not per frame. Not yet in CLAUDE.md.
 - He's finding strict mode tiring; most friction today was baseline cleanup and fixture data, not new code.
+### 2026-12-08: Soma rewritten in C#, Claude builds, he designs
+
+New arrangement (his, 12-08): Claude develops on `claude/soma-build`, he designs. C# / .NET 10
+(he reads C#; SimHub and IRSDKSharper are .NET). One evening: every Python behaviour ported with
+tests, then the spotter (DRE replaced), Kokoro voice, settings app, and a run of features from two
+live races (Tsukuba, Spa) and an oval. How it all works and why: [wiki](wiki/README.md); open
+items: [backlog](backlog.md). 120 tests, 10 recordings with golden transcripts, CI green.
+
+Found from his reports, each pinned by a test from the recording: positions lagged passes (now
+the order on track), no debris / meatball calls, no spotter to turn 1 (iRacing's start window),
+a multi-event recording mixing two tracks, an older build wiping his settings. Last commit
+f9753c4 + docs d68c523. `main` is still the Python version: merging the branch is his call.
+
+### 2026-12-09: QoL, race-day calls, three races (Claude builds, he designs)
+
+Morning session, ~5% of his weekly budget by 08:20 (70% → 75%), then "use as many as we need".
+Built and pinned by tests and golden transcripts (212 tests; 14 recordings, 11 transcripts):
+
+- Milestones say only the most current (the late "10 laps to go"); set on the page (laps, percent).
+- Flags as one phrase ("Yellow"); yellow names the car that caused it and says when it clears.
+- Session timing: gridding started / countdown 1 min .. 1 / ended; minutes left in practice, quali.
+- Lap calls by priority, one per spot; caught / slowest ahead / gap ahead are one "Car ahead" slot.
+- Incidents: settled count, then a feel far from a line ("1 every 45 minutes from here"), specifics
+  within 4 ("3 to the penalty"). Other cars' counts are hidden live (-1), shown after the flag.
+- After a pass: gap to the car or group ahead once 0.5 s clear (both numbers settings).
+- Tyres vs track (wetness 3+ on slicks, 2- on wets), pit repairs countdown, lapping-car countdown,
+  qualifying result (position, off P1, off the iRating line; drops after).
+- Gaps from `CarIdxEstTime` (matches the relative), measured when said; lap-1 field and passes.
+- Page: tap a call for its fields, What Soma said tab, Look for new tracks, build chip.
+- Hub: `UI.md` (WCAG 2.2 AA + Nielsen + voice), read only for UI work.
+
+**Lesson (mine):** his 09:20 race ran on the 12-08 22:47 release build; I knew it was stale and said
+so mid-race. Publish (`dotnet publish src/Soma.App -c Release -o publish/working`, Soma closed)
+after every batch; the build chip now shows it. Also: a headless screenshot of the live page sent
+the close beacon and ended his dev Soma (debt in backlog). Editing the repo while `dotnet watch`
+runs restarts Soma: use a worktree during his races.
+
+Later (10:20–10:50): incidents by kind ("Off track, you're at 2x"); Race start column (SoF and
+iRating line at the grid, races only); "Radio call 1 / 2" on the first lap of practice / qualifying;
+catching vs managing (car-ahead calls quiet after 3 laps without a catch) and the fastest car behind
+(Spot 2, quiet after 3 laps with nobody gaining); after a pass, "plus N iRating available" (the
+estimate for the place ahead, in total); wiki page [How the code works](wiki/how-the-code-works.md);
+`DoStuff` / `StuffPacket` renamed `OnFrame` / `FrameResult`. 226 tests, release build 12-09 10:50.
+Budget: 70% → 80% over ~5 h, 81% at sign-off (10:52).
+After sign-off (10:55–11:05): fastest-behind range a setting; his rule "every hard-coded number a
+setting" (the rest listed in the backlog); Kokoro speed for spotter and engineer (Voices & sound);
+"When it's said" examples now come from each call's own wording, and tests fail if a call has no row
+or a panel field isn't a setting (his "make sure the UI never falls behind"). Release build 11:03.
+
+His race reports, checked on the recordings with today's build: most were the stale build; real
+and fixed: stale gap at spot 1 (10.1 vs 9.7), lap-1 passes, lap-1 "Blue flag", no tyre call at
+wetness 3, a false whole lap in side-by-side gaps.
 
 ## Next
+
+**12-09:** answered and built (incident kinds, management phase, fastest behind, radio calls). Open:
+hold / repeat (paused, his call); a third spot on long tracks; CLAUDE.md's Check line still lists the
+Python checks (CI is dotnet only); the page changes since 08:24 are unseen by eye (he looks next run).
+
+**12-08 (C#):** open design calls are at the top of the [backlog](backlog.md) (passed milestones,
+laps-left estimate, join-fact timing, facts per session type). Next facts he named: session timing
+calls, next car ahead after a pass. Everything below is the Python-era plan, kept for history.
+
+
+**12-06 (hub session):** a friend he races with is building an AI race strategy engineer. **Soma is parked**
+until he sees what that covers; then decide what to build, and whether he or Claude builds it (Soma was his
+last human-paced project, for tool and for skill).
+**TTS: switch Piper → Kokoro, decided 12-06** ("sounds miles better"), not done yet. Bench
+[bench/tts_ab.py](../bench/tts_ab.py) (`uv run --with kokoro-onnx bench/tts_ab.py [--play]`; model files in
+`voices/` from kokoro-onnx release `model-files-v1.0`). Idle, best of 3: Piper `-low` 20–45 ms per call
+(RTF 0.010); Kokoro 230–310 ms short calls, 660–730 ms long (RTF ~0.15); int8 no faster than fp32 here, so
+use int8 (smaller). Not yet measured with iRacing running. For the switch: cache fixed phrases (spotter) at
+startup; synthesize long calls sentence by sentence. Voices tried: `bf_emma`, `bm_george`, `af_heart`.
 
 **Reordered 10-16:** a week in, no caught-call code yet. The list had polish ahead of the
 feature (my ordering). Caught call goes first, against the replay loop as it stands.

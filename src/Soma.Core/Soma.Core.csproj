@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Soma</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" Version="18.1.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Soma.Tests" />
+    <InternalsVisibleTo Include="Soma" />
+  </ItemGroup>
+</Project>

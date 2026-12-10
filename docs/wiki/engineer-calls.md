@@ -1,0 +1,167 @@
+# Engineer calls
+
+Facts are worked out when their data is ready; a scheduler says them at the moments ticked in the
+**When it's said** grid (fact rows × moments). Code: `Soma.Core/Handler.cs`, `Calls.cs`,
+`EventFacts.cs`; settings rows in `Soma.App/WebUi.cs`.
+
+| Fact | Moment(s) | Notes |
+| --- | --- | --- |
+| Caught call | Spot 1 / 2 | the car ahead he gained on most this lap that he'll reach before the flag at that rate, and the gap |
+| Slowest car ahead | Spot 1 / 2 | laps he caught nobody: "Slowest ahead is P3, 0.2 quicker", only when that car was quicker by at most 1 % of his lap (a setting, 12-09: how far off the pace; push a little); a tie is "Even with P3" |
+| Gap to the car ahead | Spot 1 / 2 | when it isn't the caught car |
+| Race milestones | At the line | always at the line (12-09); see [laps and milestones](laps-and-milestones.md) |
+| Flags | On change | rules below |
+| Pace car | On change | "Pace car is rolling" (leaves pit road), "Pace car in the pits" |
+| Session changed | On change | |
+| Drivers raced before, SoF, iRating line | Joining | [people and iRating](people-and-irating.md) |
+| Soma ready, Connected | On change | switchable |
+
+## Track spots (12-08)
+
+Two places per track (fractions of the lap, saved per iRacing TrackID; default the line and
+halfway). Lap facts are worked out at his line crossing and said when he passes the spot ticked
+for them. A spot just before the line: the old lap's facts go out
+there, the new lap's wait a full lap. A tow or reset drops facts never said. Set on the **Track
+spots** tab: a traced map of the track (from a recorded lap) with both spots, drag or slide.
+
+**One call per spot, by priority (12-09).** Lap calls sit in slots, his order on the page
+(default: car ahead, then fastest behind). Race milestones aren't in it: always said at the
+line, whatever the spots (his, 12-09). Spot 1 takes the highest slot ticked for it; spot 2 the next
+(bumped from spot 1, or ticked for spot 2); the rest are dropped for the lap. A call is said once a
+lap; ticking both spots means either. **Car ahead** is one slot: caught call, else slowest ahead,
+else gap ahead (his (b): the gap is the fallback when slowest ahead is off).
+
+**Track maps**: iRacing sends no position live; a lap is traced from his heading (`YawNorth`,
+compass) stepped by lap distance, the clean lap that closes best kept. Spa closes within 4 m of
+6.9 km, drawn clockwise, La Source a right hairpin. Cached in `%LOCALAPPDATA%\soma\trackmaps`.
+
+## Flags
+
+- Spoken: checkered, white, green, red, yellow, yellow waving, debris, blue, black, meatball.
+  Debris and red (12-08: 20 debris flags all night, never said), black and meatball (12-08: his
+  oval crash) were added after he noticed silence.
+- **Qualifying**: only yellows, black, meatball (12-08: green / white / checkered are noise there).
+- **After the checkered flag**: no caught calls, gaps or milestones (12-08).
+- One phrase per flag (12-09): "Yellow", "Green", "Debris", "Meatball", "White flag"...
+- **Yellow cause and clear** (12-09): his yellow bit is local, on approaching the incident and off a
+  few seconds past it. When it comes on, the nearest car ahead within 600 m that's off track or
+  under 15 m/s is named by on-track position ("Yellow. P20 caused it", ", lapped car" when lapped);
+  "Yellow cleared" when it goes off. Fixture `yellow_cause`. Wording is a placeholder.
+
+## Session timing (12-09)
+
+From `SessionState` (in a race, GetInCar = gridding, ~2 min) and `SessionTimeRemain`, which counts
+gridding down only in timed races (lap races hold 604800). Out of the car: "Gridding has started",
+then 1 minute, 30, 15, 10, 5 seconds, 3, 2, 1; "Gridding has ended" in or out of the car. Practice and qualifying: 10, 5, 1 minutes left.
+
+## Incidents (12-09)
+
+`PlayerCarMyIncidentCount` (resets every session), said 2 s after it stops climbing: "2x, 6 total".
+In a race with limits (YAML `WeekendOptions`: `IncidentLimit` = DQ, `IncidentWarningInitialLimit` =
+first penalty, `IncidentWarningSubsequentLimit` = every N after; any may be "unlimited") it adds the
+nearest line ("11 to the penalty") and the budget: the first line spread evenly over the race, per
+lap or per minute, "over budget by 2" / "under budget". His laps are stamped `Clean`. Other cars'
+counts are hidden live (`-1`) and appear only in the YAML after the flag.
+
+## After a pass (12-09)
+
+When he takes a position and gets more than 0.5 s clear of the car he passed (a setting), the car
+ahead: "Gap to P4 is 2.0 seconds, their last lap was a 1:30.2"; cars ahead within 1 s of each other
+(a setting; 0 = never) are one group, "Gap to the P2 to P4 group ...". A pass undone first is never
+said; lost positions aren't said. Live gap: distance apart at his last lap's pace. Every pass
+restarts a timer (5 s, a setting) and nothing is said until it runs out, so a run of passes is one
+call about the last car passed (his rule after Daytona, 12-09: seven calls for seven cars through a
+lap-1 wreck; replayed, three calls instead of twelve in the first lap and a half). Fixture
+`daytona_lap1_passes`. All three numbers are on the page: tap **After a pass**.
+
+## Tyres vs track (12-09)
+
+`TrackWetness` (1 dry ... 7 extremely wet) against `PlayerTireCompound`; which compounds are wets
+comes from the YAML `DriverTires` ("Wet"). Slicks from lightly wet (4), wets at mostly dry (2) or
+drier; very lightly wet (3) says nothing. Said when it starts, when he gets in the car, and each lap
+at the line until fixed, ahead of other calls. Out of the car it's what he's set to ("Set to dry
+tyres, track is moderately wet"): both his 12-09 warnings came in the garage, and he switched. Fixture `wet_on_slicks` (12-09 practice).
+
+## Pit repairs (12-09)
+
+In the stall: "Repairs 6 minutes 33, optional 2 minutes 13" (`PitRepairLeft`, `PitOptRepairLeft`;
+iRacing counts the optional only after the required). The required time counts down (5..1 minutes,
+30, 15, 10, 5, 3, 2, 1), then "Required repairs done, optional ... left"; if he stays, the optional
+counts down to "Optional repairs done". Fixtures `pit_stop_in`, `pit_repairs_done`.
+
+## Pit box countdown (12-09)
+
+His idea: time to the box on pit road, from the limiter speed and the distance to the box; "start at
+5, then 3, 2, 1". "Box in 5", "3", "2", "1". iRacing gives his stall in the session YAML
+(`DriverInfo.DriverPitTrkPct`, same scale as lap distance) and the limit (`WeekendInfo.TrackPitSpeedLimit`),
+so nothing is learned at load-in: at Bugatti his stall was where he stopped to 6 cm. Time = distance
+ahead (across the line if the stall is past it) ÷ the limit. Marks are passed on distance, so a car
+held up behind another still gets its count in the right place; a mark is said once. The first frame on
+pit road only arms (a stall close to the entry starts at the next mark). Leaving the stall, or past it,
+says nothing. On "1" he's about 1 s out at the limit, which at Bugatti was where he started braking.
+The marks are a setting (tap the row). Fixture `pit_box_in` (12-09 race, 250–268.5 s).
+
+Every pit lane visit counts down, drive-throughs too (his call, 12-09). The count goes through the
+engineer queue, so a long line already playing delays it; he's watching how close it gets before
+moving it.
+
+**Pit service** (12-09, as DRE did): on entering pit road from the track, what's ticked
+(`PitSvFlags`, `PitSvFuel`): "Stopping for 4 tyres, 76 litres of fuel and tearoff"; side / front /
+rear pairs by name; "No service ticked" when nothing is. Getting in the car at the stall or at pit
+exit says nothing. Bits checked in his stops: tyres 0x1-0x8, fuel 0x10, tearoff 0x20, fast repair 0x40.
+
+## Car lapping you (12-09)
+
+His ask: a blue flag warning with the gap counting down. The nearest car behind him on track (within
+half a lap) that's at least half a lap ahead in the race: "P1 lapping you, 5 seconds back", "3
+seconds", "1 second" (the gap at the lapping car's pace). Each mark once per approach; a car counted
+in stays quiet for 60 s (after his long repair, P14 and he swapped places three times).
+
+## Qualifying result (12-09)
+
+After his checkered in qualifying, once his result reaches the YAML (`ResultsPositions`, ~13 s
+later in a lone qualifying): "P6, 3.5 off P1" ("P1, 0.7 clear of P2" when on pole), plus "0.5 off
+P15 for iRating" when the iRating line (break-even position) is ahead of him. Then, until the session
+ends, each drop as later runners post times: "Down to P7". Fixture `quali_wrap`.
+
+## Catching or managing; fastest behind (12-09)
+
+**The catch rule** (his, 12-09): a gain is said only if, kept up, it closes the gap before the flag:
+gap ≤ gain per lap × laps left (laps left unknown: any gain). "0.1 faster but I won't catch them by
+the end: not said; 0.05 and I will: said." Forward and backward. Replayed over his races: 20
+fastest-behind and 9 "gained" lines gone, 23 fewer caught calls. **Projection** (12-09): the caught and
+fastest-behind calls add when the gap will be down to 1 s (a setting; 0 = caught) at that rate:
+"You'll be within 1 second with 3 to go", "They'll catch you with 5 to go", "... at the flag";
+worked out from the gap measured when it's said.
+
+At his crossing: after `QuietAfterLaps` (3, a setting) laps without catching anyone, the gap ahead
+falls silent; a caught call brings it back. The fastest car behind (within 10 s, the car that gained
+most over the last lap both completed, and reaching him before the flag) is its own lap call, Spot 2
+by default: "P5 gained 0.4, 1.8 behind". Nobody gaining: nothing. Gap measured when said.
+
+## Radio calls on the first lap (12-09)
+
+First lap of each practice and qualifying session: "Radio call 1", "Radio call 2" as he passes the
+spots, on track only, once per session.
+
+Incidents are said by kind and total (12-09): "Off track, you're at 2x" (1x off track, 2x loss of
+control, 4x contact). Strength of field and the iRating line: on joining and at Race start (the grid),
+races only.
+
+## Fuel, cautions and the pits (12-09, Pocono)
+
+- **Fuel to the end**: burn in L/min over his last 5 clean green laps (no caution, no pit road);
+  minutes of fuel against minutes to the end (the clock plus a lap in a timed race, else laps left at
+  his green lap time), said in laps. Tank = `DriverCarFuelMaxLtr` × `DriverCarMaxFuelPct` (Pocono's 50 %
+  cap: 35.4 L). Checked against fuel left at the flag (Daytona, Spa, Oschersleben), errs short.
+- **Cautions**: iRacing sets caution waving (0x8000) then caution (0x4000), never the yellow bits;
+  the pace car rolling is a second trigger. Two grid moments: **Caution: first line** (his first
+  crossing behind the pace car, pits closed) and **Caution: after the pits** (his first crossing after
+  a whole lap with `PitsOpen`). Fuel under caution is ticked for the first line.
+- **Under caution, nothing about pace**: lap calls skip a lap with a caution in it; after-pass and
+  car-lapping-you are off; only green laps (no pit road, no caution, for both cars) are compared.
+- **Leave or lose a lap**: in the stall with repairs running, threat (pace car under caution, else
+  the leader on iRacing's estimated clock) to pit exit, less the drive out at the limit + 2.5 s launch.
+  Pit exit is learned from cars leaving pit road.
+- **Car lapping you**: only cars Soma saw beyond the 8 s window first (restarts, pit exits).
+- **Close enough to see** (1 s): no caught, gap or fastest-behind call about such a car.

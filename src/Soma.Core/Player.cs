@@ -1,0 +1,184 @@
+namespace Soma;
+
+internal abstract record RaceDistanceMilestone;
+
+internal sealed record LapsRemainingMilestone(int LapsRemaining) : RaceDistanceMilestone;
+
+internal sealed record PercentRemainingMilestone(double PercentRemaining) : RaceDistanceMilestone;
+
+internal sealed record PlayerConstants(IReadOnlyList<RaceDistanceMilestone> RaceMilestones);
+
+/// <summary>Per-player constants and which race milestones are still to come this session.</summary>
+internal sealed class Player
+{
+    private readonly List<RaceDistanceMilestone> _raceMilestones = [];
+
+    public Player(PlayerConstants constants)
+    {
+        ArgumentNullException.ThrowIfNull(constants);
+        Constants = constants;
+        _next = constants;
+        HandleSessionChange();
+    }
+
+    public PlayerConstants Constants { get; private set; }
+
+    /// <summary>Milestones to arm at the next session change (Chris, 12-09: set on the page).
+    /// Not mid-session: re-arming would say passed milestones again.</summary>
+    private PlayerConstants _next;
+
+    public void UseConstants(PlayerConstants constants)
+    {
+        ArgumentNullException.ThrowIfNull(constants);
+        _next = constants;
+    }
+    public IReadOnlyList<RaceDistanceMilestone> RaceMilestones => _raceMilestones;
+    public List<ReachedRaceDistanceMilestone> Events { get; } = [];
+    public IncidentWatch Incidents { get; } = new();
+    public PassWatch Passes { get; } = new();
+    public TyreWatch Tyres { get; } = new();
+    public PitStopWatch PitStop { get; } = new();
+    public PitBoxWatch PitBox { get; } = new();
+    public FuelWatch Fuel { get; } = new();
+    public PitLeaveWatch PitLeave { get; } = new();
+    public TyreStintWatch TyreStints { get; } = new();
+
+    /// <summary>The lap he just finished had no caution in it (12-09: no caught calls from a
+    /// bunched-up field). True until a caution is seen.</summary>
+    public bool LastLapGreen { get; private set; } = true;
+    private bool _lapGreen = true;
+    public PitServiceWatch PitService { get; } = new();
+    public BlueFlagWatch BlueFlags { get; } = new();
+    public QualifyingWatch Qualifying { get; } = new();
+    /// <summary>Catching or managing, across laps (lap calls).</summary>
+    public PaceWatch Pace { get; } = new();
+    /// <summary>A qualifying wrap-up or drop to say this frame; null most frames.</summary>
+    public QualifyingFact? NewQualifying { get; private set; }
+    /// <summary>A lapping car's countdown call this frame; null most frames.</summary>
+    public BlueFact? NewBlue { get; private set; }
+    /// <summary>Box or stay out, fuel and tyres, when a caution starts (said at its first line); null most frames.</summary>
+    public StrategyFact? NewStrategy { get; private set; }
+    /// <summary>Leave the pits or lose a lap, counting down in the stall; null most frames.</summary>
+    public LeaveFact? NewLeave { get; private set; }
+    /// <summary>Fuel to the end, at the line or a caution; null most frames.</summary>
+    public FuelFact? NewFuel { get; private set; }
+    /// <summary>What the stop is for, on entering pit road; null most frames.</summary>
+    public PitServiceFact? NewPitService { get; private set; }
+    /// <summary>A count into his pit box this frame; null most frames.</summary>
+    public PitBoxFact? NewPitBox { get; private set; }
+    /// <summary>A repair call to say this frame; null most frames.</summary>
+    public PitFact? NewPit { get; private set; }
+    /// <summary>A tyre / track mismatch to say this frame; null most frames.</summary>
+    public TyreFact? NewTyres { get; private set; }
+    /// <summary>The car ahead after a pass that held; null most frames.</summary>
+    public PassFact? NewPass { get; private set; }
+    /// <summary>Incidents to say this frame, once settled; null most frames.</summary>
+    public IncidentFact? NewIncidents { get; private set; }
+
+    /// <summary>Re-arms every milestone from the constants (the constants never change).</summary>
+    public void HandleSessionChange()
+    {
+        Constants = _next;
+        _raceMilestones.Clear();
+        _raceMilestones.AddRange(Constants.RaceMilestones);
+    }
+
+    public void HandleReachedRaceMilestone(double? timeRemaining, double? lapsRemaining)
+    {
+        if (_raceMilestones.Count == 0)
+        {
+            throw new InvalidOperationException("no milestone left to reach");
+        }
+        Events.Add(new ReachedRaceDistanceMilestone(_raceMilestones[0], timeRemaining, lapsRemaining));
+        _raceMilestones.RemoveAt(0);
+    }
+
+    public void HandleFrame(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        Events.Clear();
+        if (session.Events.OfType<SessionChanged>().Any())
+        {
+            HandleSessionChange();
+        }
+        CheckForLapMilestones(session);
+        if (session.CautionOut)
+        {
+            _lapGreen = false;
+        }
+        if (session.PlayerCar is { NewLapDetected: true })
+        {
+            LastLapGreen = _lapGreen;
+            _lapGreen = !session.CautionOut;
+        }
+        TyreStints.Update(session, LastLapGreen);
+        NewIncidents = Incidents.Update(session);
+        NewPass = Passes.Update(session);
+        NewTyres = Tyres.Update(session);
+        NewFuel = Fuel.Update(session);
+        NewStrategy = null;
+        if (NewFuel is { Caution: true } cautionFuel)
+        {
+            NewStrategy = new StrategyFact(cautionFuel, TyreStints.Advice(session), Fuel.LitresPerLap);
+            NewFuel = null;
+        }
+        NewLeave = PitLeave.Update(session);
+        NewPitService = PitService.Update(session);
+        NewPitBox = PitBox.Update(session);
+        NewPit = PitStop.Update(session);
+        NewBlue = BlueFlags.Update(session);
+        NewQualifying = Qualifying.Update(session);
+        MarkLapClean(session);
+    }
+
+    /// <summary>Stamps the lap the player just finished clean or not.</summary>
+    private void MarkLapClean(Session session)
+    {
+        if (Incidents.LastLapClean is not { } clean || session.PlayerCar is not { } car
+            || !car.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps)
+            || !laps.TryGetValue(car.EventLapsCompleted, out Lap? lap))
+        {
+            return;
+        }
+        laps[lap.LapNumber] = lap with { Clean = clean };
+    }
+
+    /// <summary>At the player's crossing, every reached milestone is dropped and only the most
+    /// current is said (Chris, 12-09: a passed one said late is wrong, "10 laps to go" after the
+    /// white flag at Spa).</summary>
+    private void CheckForLapMilestones(Session session)
+    {
+        if (_raceMilestones.Count == 0 || !session.IsRace || session.PlayerCar is not { NewLapDetected: true })
+        {
+            return;
+        }
+        int? lapsLeft = session.LapsRemaining;
+        double? percentLeft = session.PercentRemaining;
+        List<RaceDistanceMilestone> reached = _raceMilestones.Where(m => IsReached(m, lapsLeft, percentLeft)).ToList();
+        if (reached.Count == 0)
+        {
+            return;
+        }
+        _raceMilestones.RemoveAll(reached.Contains);
+        Events.Add(new ReachedRaceDistanceMilestone(MostCurrent(reached), session.SessionTimeRemain, lapsLeft));
+    }
+
+    private static bool IsReached(RaceDistanceMilestone milestone, int? lapsLeft, double? percentLeft) => milestone switch
+    {
+        LapsRemainingMilestone lap => lapsLeft is { } laps && laps <= lap.LapsRemaining,
+        PercentRemainingMilestone pct => percentLeft is { } percent && percent <= pct.PercentRemaining,
+        _ => throw new InvalidOperationException($"unknown milestone {milestone}"),
+    };
+
+    /// <summary>A lap count is closer to the end than a share of the race: the fewest laps, else
+    /// the smallest share.</summary>
+    private static RaceDistanceMilestone MostCurrent(List<RaceDistanceMilestone> reached)
+    {
+        if (reached.Count == 0)
+        {
+            throw new ArgumentException("no milestone reached", nameof(reached));
+        }
+        LapsRemainingMilestone? fewestLaps = reached.OfType<LapsRemainingMilestone>().MinBy(m => m.LapsRemaining);
+        return fewestLaps ?? (RaceDistanceMilestone)reached.OfType<PercentRemainingMilestone>().MinBy(m => m.PercentRemaining)!;
+    }
+}

@@ -1,0 +1,366 @@
+using System.Diagnostics;
+using System.Globalization;
+
+namespace Soma.App;
+
+/// <summary>
+/// Soma, live:            Soma [--no-record] [--voice NAME] [--model voices/kokoro-v1.0.int8.onnx]
+///                        (records to recordings/ by default; settings page at http://localhost:5317/,
+///                        voices from settings.json unless --voice)
+/// Replay a recording:    Soma --replay recordings/20261019-175649 [--audio] [--realtime]
+/// Ctrl+C stops.
+/// </summary>
+internal static class Program
+{
+    private const string DefaultModel = "voices/kokoro-v1.0.int8.onnx";
+
+    /// <summary>Exit code when the Soma window closed it (a dev run then ends dotnet watch).</summary>
+    private const int ExitWindowClosed = 3;
+
+    /// <summary>Default race milestones (half, a quarter, 10 / 5 / 3 / 1 laps): the golden
+    /// transcripts use these; live, the settings page's take over from the next session.</summary>
+    internal static readonly PlayerConstants Constants = new SomaSettings().Milestones();
+
+    public static int Main(string[] args)
+    {
+        Options? options = Options.Parse(args);
+        if (options is null)
+        {
+            Console.Error.WriteLine("usage: Soma [--replay DIR [--audio] [--realtime]] [--no-record] [--voice NAME] [--model PATH]");
+            return 2;
+        }
+        using var stop = new CancellationTokenSource();
+        using var finished = new ManualResetEventSlim();
+        Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
+        // Closing the console window (e.g. started from the Stream Deck): Windows allows a few
+        // seconds, so wait for the recording to flush before letting the process go.
+        using var onClose = System.Runtime.InteropServices.PosixSignalRegistration.Create(
+            System.Runtime.InteropServices.PosixSignal.SIGTERM,
+            _ => { stop.Cancel(); finished.Wait(TimeSpan.FromSeconds(4)); });
+        if (options.ReplayDir is null || options.Audio)
+        {
+            Log.Info($"log file: {Log.OpenFile(ResolveFromRepo("logs"))}");
+            Log.Info($"build: {Built:yyyy-MM-dd HH:mm} ({AppContext.BaseDirectory})");
+        }
+        int code = 1;
+        try
+        {
+            code = Run(options, stop);
+            return code;
+        }
+        finally
+        {
+            finished.Set();
+            if (code == ExitWindowClosed)
+            {
+                DevWatch.EndWatch(); // dev only: the terminal goes with the window
+            }
+            Log.CloseFile();
+        }
+    }
+
+    private static int Run(Options options, CancellationTokenSource stop)
+    {
+        if (options.ReplayDir is { } dir && !options.Audio)
+        {
+            foreach (string line in Transcript.Of(dir, Constants))
+            {
+                Console.WriteLine(line);
+            }
+            return 0;
+        }
+
+        var settings = new SettingsStore(ResolveFromRepo("settings.json"));
+        SomaSettings start = settings.Current;
+        using VoiceBank voice = LoadVoice(options, start);
+        using var audio = new AudioOut();
+        using var engineer = new Engineer(voice, audio);
+        ApplySound(audio, start);
+        settings.Changed += (before, after) => OnSettingsChanged(voice, audio, before, after);
+        var said = new CallLog();
+        Pipeline pipeline = Speak(voice, audio, engineer, settings, said);
+
+        LiveSource? live = null;
+        using Recorder? recorder = options.Record && options.ReplayDir is null
+            ? new Recorder(ResolveFromRepo("recordings"))
+            : null;
+        var started = DateTime.Now;
+        using WebUi? ui = TryStartUi(
+            settings,
+            () => Status(live, recorder, started, pipeline, said),
+            name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)),
+            stop.Cancel,
+            StartTrackMaps());
+        if (ui is null)
+        {
+            return 1;
+        }
+        Log.Info($"settings page: {WebUi.Url}");
+        if (options.ReplayDir is { } replayDir)
+        {
+            Replay(replayDir, pipeline, options.Realtime, stop.Token);
+            return 0;
+        }
+
+        OpenSettingsPage();
+        // Startup line (Chris, 12-08): picked by ear from five takes; the period and 1.2x pace
+        // stop Kokoro dragging out "ready".
+        if (settings.Current.MomentsOf(FactKind.SomaReady).Count > 0)
+        {
+            engineer.Say("Soma ready.", 1.2);
+        }
+        live = new LiveSource(pipeline.Handle, line => SayIfOn(settings, engineer, FactKind.Connected, line), recorder);
+        using (live)
+        {
+            live.Start();
+            Log.Info("waiting for iRacing. Closing the Soma window ends it.");
+            WaitUntilStopped(stop, live, ui);
+            Log.Info("stopping");
+        }
+        return ui.ClosedByWindow ? ExitWindowClosed : 0;
+    }
+
+    /// <summary>Backstop for a window that vanished without saying so (Edge crashed): no page
+    /// for <see cref="NoPageStopMs"/> while not connected to iRacing stops Soma. Never mid-session.</summary>
+    private const long NoPageStopMs = 10 * 60 * 1000;
+
+    private static void WaitUntilStopped(CancellationTokenSource stop, LiveSource live, WebUi ui)
+    {
+        while (!stop.Token.WaitHandle.WaitOne(TimeSpan.FromSeconds(30)))
+        {
+            if (!live.IsConnected && ui.MsSinceLastPage is > NoPageStopMs)
+            {
+                Log.Info($"no Soma window for {NoPageStopMs / 60_000} min and no iRacing: stopping");
+                stop.Cancel();
+            }
+        }
+    }
+
+    /// <summary>When this Soma was built: its own DLL's write time (12-09: a release build from the
+    /// night before ran a race, and nothing showed it).</summary>
+    private static DateTime Built => File.GetLastWriteTime(typeof(Program).Assembly.Location);
+
+    /// <summary>What the settings page shows at the top, and the track it sets spots for.</summary>
+    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said) => new
+    {
+        iracing = live?.IsConnected ?? false,
+        recording = recorder?.Folder,
+        started,
+        built = Built.ToString("MM-dd HH:mm", CultureInfo.InvariantCulture),
+        track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
+        calls = said.Recent(),
+    };
+
+    /// <summary>Cached maps now; missing ones traced in the background (seconds per recording).</summary>
+    private static TrackMaps StartTrackMaps()
+    {
+        var maps = new TrackMaps(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "soma", "trackmaps"),
+            ResolveFromRepo("recordings"));
+        maps.ScanInBackground();
+        return maps;
+    }
+
+    /// <summary>Lines outside the frame pipeline (startup, connect): said if their row is ticked.</summary>
+    private static void SayIfOn(SettingsStore settings, Engineer engineer, FactKind kind, string line)
+    {
+        if (settings.Current.MomentsOf(kind).Count > 0)
+        {
+            engineer.Say(line);
+        }
+    }
+
+    private static VoiceBank LoadVoice(Options options, SomaSettings start)
+    {
+        string model = ResolveFromRepo(options.Model ?? DefaultModel);
+        Log.Info($"loading Kokoro ({model}; spotter {start.SpotterVoice}, engineer {start.EngineerVoice})...");
+        var timer = Stopwatch.StartNew();
+        var voice = new VoiceBank(model, options.Voice ?? start.SpotterVoice, options.Voice ?? start.EngineerVoice,
+            start.SpotterSpeed, start.EngineerSpeed);
+        Log.Info($"voice ready in {timer.ElapsedMilliseconds} ms");
+        return voice;
+    }
+
+    private static void OnSettingsChanged(VoiceBank voice, AudioOut audio, SomaSettings before, SomaSettings after)
+    {
+        ApplySound(audio, after);
+        ApplyVoices(voice, before, after);
+    }
+
+    private static void ApplySound(AudioOut audio, SomaSettings settings)
+    {
+        audio.RadioAmount = settings.RadioEffect;
+        audio.Squelch = settings.Squelch;
+        audio.Volume = settings.Volume;
+    }
+
+    /// <summary>A new spotter voice renders its calls in the background (~6 s the first time,
+    /// cached after); the old calls keep playing until the new ones are ready.</summary>
+    private static void ApplyVoices(VoiceBank voice, SomaSettings before, SomaSettings after)
+    {
+        if (before.EngineerSpeed != after.EngineerSpeed)
+        {
+            voice.SetEngineerSpeed(after.EngineerSpeed);
+        }
+        if (before.EngineerVoice != after.EngineerVoice)
+        {
+            voice.SetEngineerVoice(after.EngineerVoice);
+            Log.Info($"engineer voice: {after.EngineerVoice}");
+        }
+        if (before.SpotterVoice != after.SpotterVoice || before.SpotterSpeed != after.SpotterSpeed)
+        {
+            _ = Task.Run(() =>
+            {
+                try
+                {
+                    voice.SetSpotterVoice(after.SpotterVoice, after.SpotterSpeed);
+                    Log.Info($"spotter voice: {after.SpotterVoice}");
+                }
+                catch (Exception e) when (e is ArgumentException or IOException)
+                {
+                    Log.Error($"spotter voice {after.SpotterVoice} not applied", e);
+                }
+            });
+        }
+    }
+
+    /// <summary>Starts the settings page; null (reason logged) when its port is taken,
+    /// which in practice means another Soma is running.</summary>
+    private static WebUi? TryStartUi(
+        SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps)
+    {
+        try
+        {
+            return new WebUi(settings, status, preview, stop, maps);
+        }
+        catch (System.Net.HttpListenerException e)
+        {
+            // Two Somas would both talk: this one stops. If it's Soma there, show its window.
+            Log.Error($"{WebUi.Url} is taken: Soma is already running, opening its window. This one stops", e);
+            OpenSettingsPage(force: true);
+            return null;
+        }
+    }
+
+    /// <summary>Opens the settings page in the default browser. Under dotnet watch only on the
+    /// first start, so a rebuild doesn't open another tab (the open page reconnects itself).</summary>
+    private static void OpenSettingsPage(bool force = false)
+    {
+        string? iteration = Environment.GetEnvironmentVariable("DOTNET_WATCH_ITERATION");
+        if (!force && iteration is not null && iteration != "1")
+        {
+            return;
+        }
+        // Edge's app mode: a window without tabs or address bar, like the installed app.
+        string edge = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"Microsoft\Edge\Application\msedge.exe");
+        ProcessStartInfo start = File.Exists(edge)
+            ? new ProcessStartInfo(edge, $"--app={WebUi.Url}")
+            : new ProcessStartInfo(WebUi.Url) { UseShellExecute = true };
+        try
+        {
+            using Process? browser = Process.Start(start);
+        }
+        catch (System.ComponentModel.Win32Exception e)
+        {
+            Log.Info($"couldn't open the browser ({e.Message}); open {WebUi.Url} yourself");
+        }
+    }
+
+    /// <summary>A relative path is tried from the current folder, then from the repo root
+    /// above the exe, so a shortcut or Stream Deck key can start Soma from anywhere.</summary>
+    private static string ResolveFromRepo(string path)
+    {
+        if (Path.IsPathRooted(path) || File.Exists(path))
+        {
+            return path;
+        }
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        for (int i = 0; i < 8 && dir is not null; i++, dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "Soma.slnx")))
+            {
+                return Path.Combine(dir.FullName, path);
+            }
+        }
+        return path;
+    }
+
+    /// <summary>history/races.json; seeded from the recordings in the background.</summary>
+    private static RaceHistoryStore StartRaceHistory()
+    {
+        var history = new RaceHistoryStore(ResolveFromRepo(Path.Combine("history", "races.json")));
+        _ = Task.Run(() => history.SeedFrom(ResolveFromRepo("recordings")));
+        return history;
+    }
+
+    private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said)
+    {
+        Pipeline? pipeline = null; // the calls below run inside pipeline.Handle, after it's assigned
+        pipeline = new(
+        new Player(Constants),
+        settings,
+        (call, t) =>
+        {
+            audio.PlaySpotter(voice.SpotterClip(call));
+            said.Add("spotter", Spotter.Phrase(call), t, pipeline?.Clock);
+            Log.Info($"spotter: {Spotter.Phrase(call)} (session {t.ToString("F2", CultureInfo.InvariantCulture)} s)");
+        },
+        (fact, t) =>
+        {
+            string line = fact.ToSpeech();
+            said.Add("engineer", line.Replace('\n', ' '), t, pipeline?.Clock);
+            engineer.Say(line, onCut: CallScheduler.IsLapFact(fact) ? () => pipeline?.CutOff(fact) : null);
+        },
+        StartRaceHistory());
+        return pipeline;
+    }
+
+    private static void Replay(string dir, Pipeline pipeline, bool realtime, CancellationToken stop)
+    {
+        var loader = new RecordingLoader(dir);
+        double? previousTime = null;
+        foreach (Frame frame in loader.Frames())
+        {
+            if (stop.IsCancellationRequested)
+            {
+                return;
+            }
+            if (realtime && previousTime is { } prev && frame.SessionTime > prev)
+            {
+                // Bounded: a gap in the recording waits at most 1 s.
+                Thread.Sleep(TimeSpan.FromSeconds(Math.Min(frame.SessionTime - prev, 1.0)));
+            }
+            previousTime = frame.SessionTime;
+            pipeline.Handle(frame);
+        }
+    }
+
+    private sealed record Options(string? ReplayDir, bool Audio, bool Realtime, bool Record, string? Model, string? Voice)
+    {
+        public static Options? Parse(string[] args)
+        {
+            string? replay = null;
+            string? model = null;
+            string? voice = null;
+            bool audio = false;
+            bool realtime = false;
+            bool record = true;
+            for (int i = 0; i < args.Length; i++)
+            {
+                bool hasValue = i + 1 < args.Length;
+                switch (args[i])
+                {
+                    case "--replay" when hasValue: replay = args[++i]; break;
+                    case "--model" when hasValue: model = args[++i]; break;
+                    case "--voice" when hasValue: voice = args[++i]; break;
+                    case "--audio": audio = true; break;
+                    case "--realtime": realtime = true; audio = true; break;
+                    case "--no-record": record = false; break;
+                    default: return null;
+                }
+            }
+            return new Options(replay, audio, realtime, record, model, voice);
+        }
+    }
+}

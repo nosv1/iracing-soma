@@ -1,0 +1,208 @@
+namespace Soma.App;
+
+/// <summary>Frame in, calls out: the spotter first (lowest latency), then the engineer's
+/// facts. Live and replay both feed it.</summary>
+internal sealed class Pipeline(
+    Player player, SettingsStore? settings, Action<SpotterCall, double> onSpotter, Action<EventFact, double> onFact,
+    RaceHistoryStore? history = null)
+{
+    /// <summary>Errors logged in full before going quiet (then every Nth), so a bad var
+    /// can't flood the console at 60 Hz.</summary>
+    private const int ErrorsLoggedInFull = 5;
+    private const int ErrorLogEvery = 600;
+
+    private readonly Spotter _spotter = new();
+    private readonly CallScheduler _scheduler = new();
+    private readonly CautionClock _cautionClock = new();
+
+    /// <summary>Lap calls the spotter cut off, from the audio thread; moved to the next spot on the
+    /// next frame. Rule 3: a few at most (one call plays at a time).</summary>
+    private readonly System.Collections.Concurrent.ConcurrentQueue<EventFact> _cut = new();
+    private const int MaxCut = 8;
+
+    /// <summary>The facts as said (gaps measured then) and the ones scheduled, last few.</summary>
+    private readonly List<(EventFact Said, EventFact Scheduled)> _said = [];
+    private readonly Lock _saidLock = new();
+
+    /// <summary>A lap call as said was cut off by the spotter (Chris, 12-09): it moves to the next
+    /// spot instead of being said again straight away. Any thread.</summary>
+    public void CutOff(EventFact said)
+    {
+        ArgumentNullException.ThrowIfNull(said);
+        EventFact? scheduled;
+        lock (_saidLock)
+        {
+            scheduled = _said.LastOrDefault(s => ReferenceEquals(s.Said, said)).Scheduled;
+        }
+        if (scheduled is not null && _cut.Count < MaxCut)
+        {
+            _cut.Enqueue(scheduled);
+        }
+    }
+    private readonly SpotIntro _spotIntro = new();
+    private readonly StartWindow _startWindow = new();
+    private WeekendInfo? _weekend;
+    /// <summary>The settings last applied to the player's milestones (swapped whole on a change).</summary>
+    private SomaSettings? _rulesSeen;
+    private SessionInfo? _lastInfo;
+    private int _joinedSubSession = -1;
+
+    /// <summary>The track of the latest frame (the settings page sets its spots); null before one.</summary>
+    public WeekendInfo? Weekend => Volatile.Read(ref _weekend);
+
+    private RaceClock? _clock;
+
+    /// <summary>His lap and what's left of the session as of the latest frame, for "What Soma said"
+    /// (Chris, 12-09). Calls made while handling a frame see that frame's clock.</summary>
+    public RaceClock? Clock => Volatile.Read(ref _clock);
+    private Session? _session;
+    private static readonly SomaSettings Defaults = new();
+    private int _errors;
+
+    /// <summary>Frames that threw (logged, then skipped). The transcript reports it.</summary>
+    public int Errors => _errors;
+
+    /// <summary>On each new YAML: the race record updates (who he races with, 12-08). On the first
+    /// frame of a new event: the join facts (strength of field, iRating line, drivers raced before).</summary>
+    /// <summary>Strength of field and the iRating line for the field in this YAML.</summary>
+    private static List<EventFact> FieldFacts(SessionInfo info) => FieldRatings.From(info) is { } field
+        ?
+        [
+            new StrengthOfFieldFact(field.StrengthOfField, field.MyRank, field.Ratings.Count),
+            new IRatingLineFact(IRating.BreakEvenPosition(field.Ratings, field.Me), field.Ratings.Count),
+        ]
+        : [];
+
+    private List<EventFact> HistoryFacts(SessionInfo info)
+    {
+        if (ReferenceEquals(info, _lastInfo))
+        {
+            return [];
+        }
+        _lastInfo = info;
+        string now = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+        if (history is not null && RaceHistory.FromSessionInfo(info, now) is { } race)
+        {
+            history.Upsert(race);
+        }
+        if (info.Weekend.SubSessionId == _joinedSubSession || info.Me is null)
+        {
+            return [];
+        }
+        _joinedSubSession = info.Weekend.SubSessionId;
+        List<EventFact> join = [];
+        // No race in this event (a practice server, 12-09): no iRating at stake, so neither is said.
+        bool hasRace = info.Sessions.Any(s => SessionTypes.Parse(s.SessionType).IsRace());
+        if (hasRace)
+        {
+            join.AddRange(FieldFacts(info));
+        }
+        if (history is null)
+        {
+            return join;
+        }
+        List<FamiliarDriver> familiar = RaceHistory.Familiar(history.All(), info);
+        Log.Info($"joined {info.Weekend.TrackName}: {familiar.Count} drivers raced before"
+            + (familiar.Count > 0 ? ": " + string.Join(", ", familiar.Select(f => $"{f.Name} x{f.Times}")) : ""));
+        if (familiar.Count > 0)
+        {
+            join.Add(new FamiliarDriversFact(familiar));
+        }
+        return join;
+    }
+
+    public void Handle(Frame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        Volatile.Write(ref _weekend, frame.Info.Weekend);
+        SomaSettings? current = settings?.Current;
+        if (current is not null && !ReferenceEquals(current, _rulesSeen))
+        {
+            _rulesSeen = current;
+            player.UseConstants(current.Milestones()); // from the next session
+            player.Passes.ClearOfPassedS = current.PassClearS;
+            player.Passes.GroupGapS = current.PassGroupS;
+            player.Passes.SettleS = current.PassSettleS;
+            player.Pace.QuietAfterLaps = current.QuietAfterLaps;
+            player.Pace.BehindRangeS = current.BehindRangeS;
+            player.Pace.CatchWithinS = current.CatchWithinS;
+            player.Pace.SeeS = current.SeeS;
+            player.Pace.SlowestAheadPercent = current.SlowestAheadPercent;
+            player.PitBox.MarksS = current.PitBoxMarksS;
+            player.Fuel.EveryLaps = current.FuelEveryLaps;
+            player.BlueFlags.WindowS = current.LappingWindowS;
+            player.PitLeave.MarksS = current.PitLeaveMarksS;
+            player.PitLeave.LaunchS = current.PitLaunchS;
+            player.TyreStints.SetsToUse = current.TyreSetsToUse;
+        }
+        if (current is not null)
+        {
+            _spotter.ClearHoldS = current.ClearHoldS;
+            _spotter.StillThereIntervalS = current.StillThereS;
+            _spotter.CountDropHoldS = current.CountDropHoldS;
+        }
+        bool level = _startWindow.Update(frame) && frame.CarLeftRight == (int)CarLeftRight.Clear && Proximity.CarLevel(frame);
+        if (_spotter.Update((CarLeftRight)frame.CarLeftRight, frame.SessionTime, frame.IsOnTrack, level) is { } call)
+        {
+            onSpotter(call, frame.SessionTime);
+        }
+
+        // A bad frame costs the engineer one frame, never the spotter or the run.
+        try
+        {
+            FrameResult packet = Handler.OnFrame(_session, frame, player);
+            _session = packet.Session;
+            Volatile.Write(ref _clock, RaceClock.Of(_session));
+            if (_session.Events.OfType<SessionChanged>().Any())
+            {
+                Log.Info($"session changed to {_session.SessionNum} ({_session.SessionType}), sub-session {_session.SubSessionId}, tick {frame.SessionTick}");
+            }
+            List<EventFact> facts = [.. packet.EventFacts, .. HistoryFacts(frame.Info)];
+            SomaSettings rules = current ?? Defaults;
+            if (_session.IsRace && _session.Events.OfType<SessionChanged>().Any())
+            {
+                // Race start (Chris, 12-09: again at the grid, the field is final): said now if ticked.
+                foreach (EventFact fact in FieldFacts(frame.Info).Where(f => rules.MomentsOf(CallScheduler.KindOf(f)).Contains(Moment.RaceStart)))
+                {
+                    onFact(fact, frame.SessionTime);
+                }
+            }
+            double? lapDist = _session.PlayerCar?.LapDist;
+            TrackSpots spots = rules.SpotsFor(frame.Info.Weekend.TrackId);
+            if (_spotIntro.Update(_session, spots) is { } spot)
+            {
+                facts.Add(spot);
+            }
+            while (_cut.TryDequeue(out EventFact? cut))
+            {
+                _scheduler.CutOff(cut, lapDist, spots);
+            }
+            List<EventFact> due = _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority);
+            CautionMoment? moment = _cautionClock.Update(_session);
+            due.AddRange(_scheduler.AtCaution(moment, _session.CautionOut)
+                .Where(f => !(f is StrategyFact && _cautionClock.PittedThisCaution))); // already pitted: stale
+            foreach (EventFact fact in due)
+            {
+                EventFact said = Handler.AtSayTime(fact, _session);
+                lock (_saidLock)
+                {
+                    if (_said.Count >= MaxCut)
+                    {
+                        _said.RemoveAt(0);
+                    }
+                    _said.Add((said, fact));
+                }
+                onFact(said, frame.SessionTime);
+            }
+        }
+        catch (Exception e) when (e is CorruptRecordingException or KeyNotFoundException
+            or InvalidOperationException or ArgumentException)
+        {
+            _errors++;
+            if (_errors <= ErrorsLoggedInFull || _errors % ErrorLogEvery == 0)
+            {
+                Log.Error($"frame at tick {frame.SessionTick} skipped ({_errors} so far)", e);
+            }
+        }
+    }
+}

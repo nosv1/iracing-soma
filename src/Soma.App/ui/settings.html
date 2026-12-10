@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soma settings</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<meta name="claude:search" content="Settings screen for a sim-racing voice engineer and spotter. Pick the spotter and engineer voices, tune when the spotter says clear and still there on an overlap timeline, and tick which facts are said at which moment in a grid. Pit-wall style, red and white, like a timing screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, used between races
+   IDEA a pit-wall timing screen: tight rows, red for what the driver hears
+   PICTURE the overlap timeline: one car alongside, where each spotter call lands
+   COLOUR white / near-black, ink, radio red #d90c1c, steel #5b6b7a
+   TYPE Barlow Condensed 700 + Barlow
+   LAYOUT one column to 760px: status, then tabs: voices & sound, spotter timing (timeline first), the grid */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#111418,#eceef0);--soft:light-dark(#5b6b7a,#9aa7b3);--line:light-dark(#dfe3e7,#2a2f35);--panel:light-dark(#f5f6f7,#1a1d21);--red:#d90c1c;--redsoft:light-dark(#fde7e8,#3a1418);--ok:light-dark(#1d7a3a,#5fd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:0 auto;padding:20px max(16px,4vw) 64px}
+h1{font:700 clamp(34px,6vw,46px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 16px;padding-bottom:14px;border-bottom:3px solid var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.chip b{font-weight:600}
+.chip.on{border-color:var(--ok);color:var(--ok)}
+.banner{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--redsoft);font-size:15px}
+.banner[hidden]{display:none}
+section{padding:22px 0}
+section[hidden]{display:none}
+.tabs{display:flex;gap:2px;margin-top:10px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font:700 21px "Barlow Condensed",sans-serif;padding:0 14px;color:var(--soft)}
+.tabs button:hover{background:var(--panel)}
+.tabs button[aria-selected=true]{border-bottom-color:var(--red);color:var(--ink)}
+.sub{color:var(--soft);margin:0 0 14px;font-size:15px}
+.tl{position:relative;height:118px;margin:8px 0 18px;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
+.lane{position:absolute;left:12px;right:12px;top:66px;height:14px;border-radius:7px;background:var(--line)}
+.car{position:absolute;top:0;height:100%;border-radius:7px;background:var(--ink)}
+.hold{position:absolute;top:0;height:100%;background:repeating-linear-gradient(135deg,var(--red) 0 3px,transparent 3px 7px);opacity:.55}
+.mark{position:absolute;top:-10px;width:2px;height:34px;background:var(--red);transform:translateX(-1px)}
+.lab{position:absolute;font-size:14px;font-weight:600;white-space:nowrap;transform:translateX(-50%);color:var(--red)}
+.axis{position:absolute;left:12px;right:12px;top:92px;display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0}
+.row label{font-weight:600}
+.row small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+.val{font:700 22px/1 "Barlow Condensed",sans-serif;min-width:4.2em;text-align:right;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--red);height:32px}
+.voice{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text]{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:9em}
+select{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;min-width:12em}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:clip} /* clip, not auto: a scroll box would stop the grid header sticking */
+.pagehead{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:20px;margin-top:-20px}
+#grid thead th{position:sticky;top:var(--head,140px);z-index:4;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:14px;color:var(--soft);font-weight:600}
+td:first-child b{display:block}
+td:first-child small{color:var(--soft)}
+tr.later td{color:var(--soft)}
+.rank{display:inline-flex;align-items:center;gap:4px;margin-right:8px;vertical-align:middle}
+.rank b{display:inline-block;min-width:1.4em;font:700 18px "Barlow Condensed",sans-serif;color:var(--red)}
+.rank button{min-height:32px;min-width:32px;padding:0;font-size:14px;line-height:1}
+.rank button:disabled{opacity:.3;cursor:default}
+tr.group td{text-align:left;font:700 15px "Barlow Condensed",sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;padding-top:18px}
+tr.slot td{border-bottom:0;padding-bottom:0}
+button.edit{min-height:32px;padding:0 8px 0 0;border:0;background:none;font:700 16px Barlow,sans-serif;color:var(--ink);text-decoration:underline dotted;text-underline-offset:3px}
+button.edit span{color:var(--red);text-decoration:none;display:inline-block}
+tr.detail td{text-align:left;background:var(--panel);padding:4px 12px}
+tr.detail .row{grid-template-columns:minmax(0,1fr) 9em}
+input[type=number]{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:9em}
+tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+.calls{list-style:none;margin:0;padding:0}
+.calls li{display:grid;grid-template-columns:5.5em 11em 6em 1fr;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.calls .t{color:var(--soft);font-variant-numeric:tabular-nums}
+.calls .who{font-weight:600;color:var(--soft)}
+.calls .who.spotter{color:var(--red)}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-left:6px;white-space:nowrap}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
+.dash{color:var(--line)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+.note{font-size:14px;color:var(--soft);margin:12px 0 0}
+.trackpick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}
+.map{user-select:none;-webkit-user-select:none;display:block;width:100%;height:clamp(240px,48vh,440px);background:var(--panel);border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:grab}
+.map .road{fill:none;stroke:var(--ink);stroke-width:7;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.map .spot{cursor:pointer}
+.map text{font:700 15px "Barlow Condensed",sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){th,td{padding:8px 3px}thead th{font-size:12px}td:first-child small{display:none}tr.slot td:first-child small{display:block}tr.detail td small{display:block}}
+</style>
+</head>
+<body>
+<main>
+  <header class="pagehead" id="pagehead">
+  <div class="top">
+    <h1>Soma settings</h1>
+    <div class="chips"><span class="chip" id="st-ir">iRacing: <b>waiting</b></span><span class="chip" id="st-rec">Recording: <b>off</b></span><span class="chip" id="st-built">Build: <b>?</b></span></div>
+  </div>
+  <p class="banner" id="banner" hidden></p>
+  <nav class="tabs" role="tablist" aria-label="Settings pages">
+    <button type="button" role="tab" data-page="sound">Voices &amp; sound</button>
+    <button type="button" role="tab" data-page="spotter">Spotter timing</button>
+    <button type="button" role="tab" data-page="spots">Track spots</button>
+    <button type="button" role="tab" data-page="facts">When it's said</button>
+    <button type="button" role="tab" data-page="said">What Soma said</button>
+  </nav>
+  </header>
+
+  <section data-page="sound" role="tabpanel">
+    <p class="sub">Who speaks and how they sound. The spotter always cuts the engineer off.</p>
+    <div class="row">
+      <label for="volume">Volume<small>Both voices. Past 100% is louder than the game mix allowed before; very loud gets rounded off, not crackly.</small></label>
+      <span class="val" id="volume-v"></span>
+      <input type="range" id="volume" min="0" max="2" step="0.05">
+    </div>
+    <div class="row">
+      <label for="sv">Spotter voice<small>Car left, clear, still there. First use of a voice takes ~6 s to render its calls; cached after.</small></label>
+      <span></span>
+      <div class="voice" style="grid-column:1/-1"><select id="sv"></select><button type="button" data-prev="sv">Preview</button></div>
+    </div>
+    <div class="row">
+      <label for="ev">Engineer voice<small>Caught calls, gaps, flags.</small></label>
+      <span></span>
+      <div class="voice" style="grid-column:1/-1"><select id="ev"></select><button type="button" data-prev="ev">Preview</button></div>
+    </div>
+    <div class="row">
+      <label for="sspeed">Spotter speed<small>How fast the spotter talks. A new speed renders its calls once (~6 s), cached after.</small></label>
+      <span class="val" id="sspeed-v"></span>
+      <input type="range" id="sspeed" min="0.7" max="1.5" step="0.05">
+    </div>
+    <div class="row">
+      <label for="espeed">Engineer speed<small>How fast the engineer talks. Preview to hear it.</small></label>
+      <span class="val" id="espeed-v"></span>
+      <input type="range" id="espeed" min="0.7" max="1.5" step="0.05">
+    </div>
+    <div class="row">
+      <label for="radio">Radio effect<small>Both voices. Thin band and a little grit. All the way left = clean. Preview to hear it.</small></label>
+      <span class="val" id="radio-v"></span>
+      <input type="range" id="radio" min="0" max="1" step="0.05">
+    </div>
+    <div class="row">
+      <label for="squelch">Squelch<small>Static burst at the start and end of each call, like a radio keying up. All the way left = none.</small></label>
+      <span class="val" id="squelch-v"></span>
+      <input type="range" id="squelch" min="0" max="1" step="0.05">
+    </div>
+  </section>
+
+  <section data-page="spotter" role="tabpanel">
+    <p class="sub">One car alongside on your left for 6 seconds. Red marks are what you'll hear.</p>
+    <div class="tl" id="tl" aria-label="Overlap timeline"></div>
+    <div class="row">
+      <label for="hold">Clear hold<small>Side must stay clear this long before "clear". A car back sooner gets no new call.</small></label>
+      <span class="val" id="hold-v"></span>
+      <input type="range" id="hold" min="0" max="1" step="0.05">
+    </div>
+    <div class="row">
+      <label for="drop">Fewer cars hold<small>Two left becoming one must hold this long before "car left". Stops a car flickering at the edge of a three-wide from re-calling. More cars is always called at once. All the way left = call every change.</small></label>
+      <span class="val" id="drop-v"></span>
+      <input type="range" id="drop" min="0" max="1" step="0.05">
+    </div>
+    <div class="row">
+      <label for="still">"Still there" every<small>During one long overlap. All the way left = never.</small></label>
+      <span class="val" id="still-v"></span>
+      <input type="range" id="still" min="0" max="10" step="0.5">
+    </div>
+  </section>
+
+  <section data-page="spots" role="tabpanel">
+    <p class="sub">Two places on each track where lap facts can be said (ticked per fact on When it's said).</p>
+    <div class="trackpick"><label for="track"><b>Track</b></label><select id="track"></select><span class="note" id="spots-track" style="margin:0"></span><button type="button" id="scan">Look for new tracks</button></div>
+    <p class="note" id="scan-note" style="margin-top:6px">New track? Drive one clean lap (line to line, off pit road), then press Look for new tracks.</p>
+    <svg class="map" id="map" role="img" aria-label="Track map with the two spots"></svg>
+    <p class="note" style="margin-top:6px">Drag a numbered spot along the track, or use the sliders. Scroll or pinch to zoom, drag to move, double-click to reset.</p>
+    <div class="row">
+      <label for="spot1">Spot 1<small>Where on the lap. 0% = the line.</small></label>
+      <span class="val" id="spot1-v"></span>
+      <input type="range" id="spot1" min="0" max="0.99" step="0.01">
+    </div>
+    <div class="row">
+      <label for="spot2">Spot 2<small>A second place on the lap, e.g. the back straight.</small></label>
+      <span class="val" id="spot2-v"></span>
+      <input type="range" id="spot2" min="0" max="0.99" step="0.01">
+    </div>
+  </section>
+
+  <section data-page="facts" role="tabpanel">
+    <p class="sub">Tick the moments each fact is said. Nothing ticked = never. Lap calls are worked out at the line and said at a track spot, one call per spot: the highest in the list takes spot 1, the next moves to spot 2, the rest wait for next lap. Reorder with the arrows.</p>
+    <div class="scroll"><table id="grid"></table></div>
+    <p class="note">Grey rows and the When asked column are not built yet. Race start: the race session opening (the grid).</p>
+  </section>
+
+  <section data-page="said" role="tabpanel">
+    <p class="sub">Every call this run, newest first (the last 200).</p>
+    <ul class="calls" id="calls"></ul>
+    <p class="note" id="calls-empty">Nothing said yet.</p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+  const MOMENTS = [["spot1","Spot 1"],["spot2","Spot 2"],["onChange","On change"],["joining","Joining"],["raceStart","Race start"],["cautionFirstLine","Caution: first line"],["cautionAfterPits","Caution: after the pits"],["whenAsked","When asked"]];
+  const SAMPLE = {
+    settings:{spotterVoice:"bf_emma",engineerVoice:"bf_emma",clearHoldS:0.3,countDropHoldS:0.3,stillThereS:4,radioEffect:0.5,squelch:0.5,volume:1,facts:{caughtCall:["spot1"],gapAhead:["spot1"],flags:["onChange"],sessionChanged:["onChange"]},trackSpots:{}},
+    voices:["af_alloy","af_aoede","af_bella","af_heart","af_jessica","af_kore","af_nicole","af_nova","af_river","af_sarah","af_sky","am_adam","am_echo","am_eric","am_fenrir","am_liam","am_michael","am_onyx","am_puck","am_santa","bf_alice","bf_emma","bf_isabella","bf_lily","bm_daniel","bm_fable","bm_george","bm_lewis"],
+    facts:[
+      {key:"caughtCall",label:"Caught call",example:"Caught P5 by 0.4 seconds, gap 1.3",built:true,moments:["spot1","spot2"]},
+      {key:"gapAhead",label:"Gap to the car ahead",example:"Gap to P4 is 0.9 seconds (when it isn't the caught car)",built:true,moments:["spot1","spot2"]},
+      {key:"flags",label:"Flags",example:"Green flag, Yellow flag, White flag...",built:true,moments:["onChange"]},
+      {key:"sessionChanged",label:"Session changed",example:"Practice to qualifying, server switch",built:true,moments:["onChange"]},
+      {key:"iRatingLine",label:"iRating line",example:"P15 or better gains iRating",built:true,moments:["joining"]},
+      {key:"strengthOfField",label:"Strength of field",example:"SoF 2,140, you're 9th of 24 (backlog)",built:false,moments:["joining","whenAsked"]}],
+    status:{iracing:false,recording:null}
+  };
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let state = null, live = false, saveTimer = 0, toastTimer = 0, bootStarted = null;
+
+  // Kokoro ids: accent letter, gender letter, "_", name (bf_emma = British, female, Emma).
+  const ACCENTS = { a: "American", b: "British" }, GENDERS = { f: "female", m: "male" };
+  function voiceGroups(ids) {
+    const groups = new Map();
+    for (const id of ids) {
+      const m = /^([a-z])([fm])_(\w+)$/.exec(id);
+      const group = m ? `${ACCENTS[m[1]] || "Other"}, ${GENDERS[m[2]]}` : "Other";
+      const name = m ? m[3][0].toUpperCase() + m[3].slice(1) : id;
+      if (!groups.has(group)) groups.set(group, []);
+      groups.get(group).push({ id, name });
+    }
+    return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }
+
+  const toast = text => { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1600); };
+  const banner = text => { const b = $("banner"); b.textContent = text || ""; b.hidden = !text; };
+
+  function drawTimeline() {
+    const s = state.settings, span = 12, start = 1, end = 7;
+    const pct = t => `calc(12px + (100% - 24px) * ${Math.min(t, span) / span})`;
+    const calls = [[start, "Car left"]];
+    if (s.stillThereS > 0) for (let t = start + s.stillThereS; t < end - 1e-9; t += s.stillThereS) calls.push([t, "Still there"]);
+    calls.push([end + s.clearHoldS, "Clear"]);
+    const marks = calls.map(([t, text], i) =>
+      `<div class="mark" style="left:${pct(t)};top:56px"></div><div class="lab" style="left:${pct(t)};top:${i % 2 ? 30 : 10}px">${esc(text)}</div>`).join("");
+    $("tl").innerHTML =
+      `<div class="lane"><div class="car" style="left:${start / span * 100}%;width:${(end - start) / span * 100}%"></div>` +
+      `<div class="hold" style="left:${end / span * 100}%;width:${s.clearHoldS / span * 100}%"></div></div>` + marks +
+      `<div class="axis">${[0, 2, 4, 6, 8, 10, 12].map(n => `<span>${n} s</span>`).join("")}</div>`;
+  }
+
+  function drawValues() {
+    const s = state.settings;
+    $("drop").value = s.countDropHoldS; $("drop-v").textContent = s.countDropHoldS > 0 ? `${s.countDropHoldS.toFixed(2)} s` : "off";
+    $("hold").value = s.clearHoldS; $("hold-v").textContent = `${s.clearHoldS.toFixed(2)} s`;
+    $("radio").value = s.radioEffect; $("radio-v").textContent = s.radioEffect > 0 ? `${Math.round(s.radioEffect * 100)}%` : "off";
+    $("volume").value = s.volume; $("volume-v").textContent = `${Math.round(s.volume * 100)}%`;
+    $("sspeed").value = s.spotterSpeed ?? 1; $("sspeed-v").textContent = `${(s.spotterSpeed ?? 1).toFixed(2)}x`;
+    $("espeed").value = s.engineerSpeed ?? 1; $("espeed-v").textContent = `${(s.engineerSpeed ?? 1).toFixed(2)}x`;
+    drawSpots();
+    $("squelch").value = s.squelch; $("squelch-v").textContent = s.squelch > 0 ? `${Math.round(s.squelch * 100)}%` : "off";
+    $("still").value = s.stillThereS; $("still-v").textContent = s.stillThereS > 0 ? `${s.stillThereS.toFixed(1)} s` : "never";
+    for (const id of ["sv", "ev"]) {
+      const cur = id === "sv" ? s.spotterVoice : s.engineerVoice;
+      $(id).innerHTML = voiceGroups(state.voices).map(([group, list]) =>
+        `<optgroup label="${esc(group)}">` + list.map(v =>
+          `<option value="${esc(v.id)}"${v.id === cur ? " selected" : ""}>${esc(v.name)}</option>`).join("") + "</optgroup>").join("");
+    }
+    drawTimeline();
+  }
+
+  // The picked track's two spots (settings.trackSpots by iRacing TrackID; default line + halfway).
+  let tracks = [], picked = null, map = null, view = null, fromSample = false;
+  // Page state kept between visits (the app window opens without the #tab): tab and track.
+  const remember = (k, v) => { try { localStorage.setItem(`soma.${k}`, v); } catch (e) { /* private mode */ } };
+  const recall = k => { try { return localStorage.getItem(`soma.${k}`); } catch (e) { return null; } };
+  const hasSpots = id => !!(state.settings.trackSpots || {})[String(id)];
+  const trackId = () => picked;
+  function spotsNow() {
+    const id = trackId(), all = state.settings.trackSpots || {};
+    return id && all[id] ? all[id] : { spot1: 0, spot2: 0.5 };
+  }
+  function drawSpots() {
+    const id = trackId(), sp = spotsNow();
+    $("spots-track").textContent = id ? "Saved for this track only." : "No track yet: join a session or record one.";
+    drawMap();
+    for (const k of ["spot1", "spot2"]) {
+      $(k).value = sp[k]; $(k).disabled = !id;
+      $(`${k}-v`).textContent = sp[k] === 0 ? "the line" : `${Math.round(sp[k] * 100)}%`;
+    }
+  }
+  function setSpot(k, v) {
+    const id = trackId(); if (!id) return;
+    state.settings.trackSpots = state.settings.trackSpots || {};
+    const first = !hasSpots(id);
+    state.settings.trackSpots[id] = Object.assign({}, spotsNow(), { [k]: v });
+    if (first) drawTrackOptions(state.status && state.status.track);
+    drawSpots(); save(false);
+  }
+
+  // Tracks: maps traced from recordings, the track Soma is on now, and any with saved spots.
+  async function loadTracks() {
+    let list = [];
+    try { const r = await fetch("/api/tracks", { cache: "no-store" }); if (r.ok) list = await r.json(); } catch (e) { /* preview */ }
+    const now = state.status && state.status.track;
+    if (now && !list.some(t => t.id === now.id)) list.push({ id: now.id, name: now.name });
+    for (const id of Object.keys(state.settings.trackSpots || {})) if (!list.some(t => String(t.id) === id)) list.push({ id: +id, name: `Track ${id}` });
+    list.sort((a, b) => a.name.localeCompare(b.name));
+    if (list.length === tracks.length && list.every((t, i) => t.id === tracks[i].id)) return;
+    tracks = list;
+    if (!picked && now) picked = String(now.id);
+    if (!picked && list.some(t => String(t.id) === recall("track"))) picked = recall("track");
+    if (!picked && tracks.length) picked = String(tracks[0].id);
+    drawTrackOptions(now);
+    await pickTrack(picked);
+  }
+  function drawTrackOptions(now) {
+    $("track").innerHTML = tracks.map(t => `<option value="${t.id}"${String(t.id) === picked ? " selected" : ""}>${esc(t.name)}${now && t.id === now.id ? " (now)" : ""}${hasSpots(t.id) ? "" : " · default spots"}</option>`).join("");
+  }
+  // "Look for new tracks" (12-09): traces any recorded track without a map, the live run included.
+  let scanning = false;
+  function drawScan() {
+    $("scan").disabled = scanning;
+    $("scan").textContent = scanning ? "Looking..." : "Look for new tracks";
+  }
+  async function scanTracks() {
+    if (!live) { toast("Needs Soma running"); return; }
+    try {
+      const r = await fetch("/api/tracks/scan", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      if (!r.ok) throw new Error(String(r.status));
+      scanning = true; drawScan();
+    } catch (e) { banner("Couldn't start the track scan: is Soma running?"); }
+  }
+
+  async function pickTrack(id) {
+    picked = id; map = null; view = null;
+    if (id) remember("track", id);
+    if (id) {
+      try { const r = await fetch(`/api/trackmap?id=${encodeURIComponent(id)}`, { cache: "no-store" }); if (r.ok) map = await r.json(); } catch (e) { /* no map */ }
+    }
+    drawSpots();
+  }
+
+  // Map: the traced outline (metres), the line, and the two spots. Zoom = the SVG viewBox.
+  function fullView() {
+    const xs = map.points.map(p => p[0]), ys = map.points.map(p => p[1]);
+    const pad = 0.06 * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + 2 * pad, Math.max(...ys) - Math.min(...ys) + 2 * pad];
+  }
+  const at = share => map.points[Math.round(share * map.points.length) % map.points.length];
+  function drawMap() {
+    const svg = $("map");
+    if (!map) { svg.removeAttribute("viewBox"); svg.innerHTML = `<text x="50%" y="50%" text-anchor="middle" fill="currentColor">No map yet: Soma draws one from a recording of this track.</text>`; return; }
+    view = view || fullView();
+    svg.setAttribute("viewBox", view.join(" "));
+    const r = view[2] / 45, sp = spotsNow(), line = map.points[0];
+    const marker = (k, label, color) => { const [x, y] = at(sp[k]);
+      return `<g class="spot" data-spot="${k}"><circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="var(--panel)" stroke-width="${r / 4}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" fill="#fff" style="font-size:${r * 1.3}px;stroke:none">${label}</text></g>`; };
+    svg.innerHTML = `<polyline class="road" points="${map.points.map(p => p.join(",")).join(" ")} ${map.points[0].join(",")}"/>`
+      + `<rect x="${line[0] - r / 2}" y="${line[1] - r / 2}" width="${r}" height="${r}" fill="var(--soft)"><title>The line</title></rect>`
+      + `<text x="${line[0] + r}" y="${line[1] - r}" fill="var(--soft)" style="font-size:${r * 1.4}px">Line</text>`
+      + marker("spot2", "2", "#5b6b7a") + marker("spot1", "1", "var(--red)");
+  }
+  function svgPoint(svg, e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+  function nearestShare(p) {
+    let best = 0, bd = Infinity;
+    map.points.forEach((q, i) => { const d = (q[0] - p.x) ** 2 + (q[1] - p.y) ** 2; if (d < bd) { bd = d; best = i; } });
+    return Math.min(0.99, best / map.points.length);
+  }
+  function zoom(svg, cx, cy, factor) {
+    const [x, y, w, h] = view, nw = w * factor, nh = h * factor;
+    view = [cx - (cx - x) * factor, cy - (cy - y) * factor, nw, nh]; svg.setAttribute("viewBox", view.join(" "));
+  }
+  function bindMap() {
+    const svg = $("map"), pointers = new Map();
+    let drag = null, pinch = 0;
+    svg.addEventListener("pointerdown", e => {
+      if (!map) return;
+      e.preventDefault(); svg.setPointerCapture(e.pointerId); pointers.set(e.pointerId, e);
+      const spot = e.target.closest(".spot");
+      drag = pointers.size === 1 ? (spot ? { spot: spot.dataset.spot } : { pan: svgPoint(svg, e) }) : null;
+    });
+    svg.addEventListener("pointermove", e => {
+      if (!map || !pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, e);
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        if (pinch) { const mid = svgPoint(svg, { clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 }); zoom(svg, mid.x, mid.y, pinch / d); }
+        pinch = d; return;
+      }
+      if (drag && drag.spot) { setSpot(drag.spot, nearestShare(svgPoint(svg, e))); }
+      else if (drag && drag.pan) { const p = svgPoint(svg, e); view[0] -= p.x - drag.pan.x; view[1] -= p.y - drag.pan.y; svg.setAttribute("viewBox", view.join(" ")); }
+    });
+    const end = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0; if (!pointers.size) drag = null; };
+    svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+    svg.addEventListener("wheel", e => { if (!map) return; e.preventDefault(); const p = svgPoint(svg, e); zoom(svg, p.x, p.y, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+    svg.addEventListener("dblclick", () => { if (map) { view = fullView(); drawMap(); } });
+    $("track").addEventListener("change", e => pickTrack(e.target.value));
+    $("scan").addEventListener("click", scanTracks);
+  }
+
+  // Lap call slots first, in his priority order (settings.lapPriority); the rest after, as listed.
+  // The car-ahead calls share one slot (keyed caughtCall): one a lap, the first that applies.
+  const LAP_DEFAULT = ["caughtCall", "fastestBehind"], CAR_AHEAD = ["caughtCall", "slowestAhead", "gapAhead"];
+  const lapOrder = () => { const o = (state.settings.lapPriority || []).filter(k => LAP_DEFAULT.includes(k)); return [...o, ...LAP_DEFAULT.filter(k => !o.includes(k))]; };
+
+  function drawGrid() {
+    const s = state.settings, order = lapOrder();
+    const slots = order.map(k => k === "caughtCall"
+      ? { key: k, label: "Car ahead", members: CAR_AHEAD.map(m => state.facts.find(f => f.key === m)).filter(Boolean) }
+      : state.facts.find(f => f.key === k)).filter(Boolean);
+    const lap = slots;
+    const other = state.facts.filter(f => !order.includes(f.key) && !CAR_AHEAD.includes(f.key));
+    const head = `<thead><tr><th>Fact</th>${MOMENTS.map(([, l]) => `<th>${l}</th>`).join("")}</tr></thead>`;
+    const group = label => `<tr class="group"><td colspan="${MOMENTS.length + 1}">${label}</td></tr>`;
+    const rank = (f, i) => `<span class="rank"><b>${i + 1}</b><button type="button" data-move="${esc(f.key)}" data-by="-1" aria-label="Say ${esc(f.label)} before the one above"${i === 0 ? " disabled" : ""}>&#9650;</button><button type="button" data-move="${esc(f.key)}" data-by="1" aria-label="Say ${esc(f.label)} after the one below"${i === lap.length - 1 ? " disabled" : ""}>&#9660;</button></span>`;
+    const row = (f, i) => {
+      const on = (s.facts[f.key] || []);
+      const cells = MOMENTS.map(([m, l]) => {
+        if (!f.moments.includes(m)) return `<td><span class="dash" aria-hidden="true">&ndash;</span></td>`;
+        const checked = f.built ? on.includes(m) : false;
+        return `<td><input type="checkbox" id="f-${esc(f.key)}-${m}" data-fact="${esc(f.key)}" data-moment="${m}" aria-label="${esc(f.label)} at ${l}"${checked ? " checked" : ""}${f.built ? "" : " disabled"}></td>`;
+      }).join("");
+      const lead = i === null ? "" : rank(f, i);
+      const open = editing === f.key;
+      const name = FIELDS[f.key]
+        ? `<button type="button" class="edit" data-edit="${esc(f.key)}" aria-expanded="${open}">${esc(f.label)} <span aria-hidden="true">${open ? "&#9662;" : "&#9656;"}</span></button>`
+        : `<b>${esc(f.label)}${f.built ? "" : '<span class="tag">later</span>'}</b>`;
+      return `<tr class="${f.built ? "" : "later"}"><td style="text-align:left">${lead}${name}<small>${esc(f.example)}</small></td>${cells}</tr>`
+        + (open ? fieldsPanel(f.key) : "");
+    };
+    const slot = (sl, i) => sl.members
+      ? `<tr class="slot"><td style="text-align:left" colspan="${MOMENTS.length + 1}">${rank(sl, i)}<b>${esc(sl.label)}</b><small>One call a lap: the first of these that applies and is ticked, top to bottom.</small></td></tr>`
+        + sl.members.map(f => row(f, null).replace('<td style="text-align:left">', '<td style="text-align:left;padding-left:2.2em">')).join("")
+      : row(sl, i);
+    const rows = group("Lap calls, in priority order") + lap.map(slot).join("") + group("Other facts") + other.map(f => row(f, null)).join("");
+    $("grid").innerHTML = head + `<tbody>${rows}</tbody>`;
+  }
+
+  // Tap a call to edit its own numbers (Chris, 12-09): fields per call, in a panel under its row.
+  const FIELDS = {
+    raceMilestone: [
+      { key: "milestoneLaps", label: "Laps left", hint: "Comma-separated, e.g. 10, 5, 3, 1. From the next session.", list: true, min: 1, max: 999 },
+      { key: "milestonePercents", label: "Percent of the race left", hint: "e.g. 50, 25. Said as time left in a timed race, laps in a lap race.", list: true, min: 1, max: 99 }],
+    caughtCall: [
+      { key: "seeS", label: "Close enough to see (s)", hint: "Cars this close you can see or are battling: no caught, gap ahead or fastest behind call about them. Shared.", min: 0, max: 5, step: 0.1 },
+      { key: "catchWithinS", label: "Within (s)", hint: "Says when you'll be this close with laps to go, e.g. within 1 second with 3 to go. 0 = when you'll catch them. Shared with Fastest car behind.", min: 0, max: 10, step: 0.1 }],
+    slowestAhead: [
+      { key: "slowestAheadPercent", label: "Within (% of your lap)", hint: "Said only when the slowest car ahead was quicker by at most this much: 1 % is 0.9 s on a 90 s lap. Close to the pace: push a little.", min: 0.1, max: 10, step: 0.1 },
+      { key: "quietAfterLaps", label: "Quiet after (laps)", hint: "Laps without catching anyone before the car-ahead calls fall silent; a catch brings them back. Also used for Fastest car behind.", min: 1, max: 99, step: 1 }],
+    fastestBehind: [
+      { key: "seeS", label: "Close enough to see (s)", hint: "Cars this close you can see or are battling: not said. Shared with Caught call.", min: 0, max: 5, step: 0.1 },
+      { key: "catchWithinS", label: "Within (s)", hint: "Says when they'll be this close with laps to go. 0 = when they'll catch you. Shared with Caught call.", min: 0, max: 10, step: 0.1 },
+      { key: "behindRangeS", label: "Range behind (s)", hint: "Only cars within this many seconds behind count.", min: 1, max: 60, step: 1 },
+      { key: "quietAfterLaps", label: "Quiet after (laps)", hint: "Laps with nobody behind gaining before this falls silent; a car gaining brings it back. Shared with Slowest car ahead.", min: 1, max: 99, step: 1 }],
+    lappedComing: [
+      { key: "lappingWindowS", label: "Watch window (s behind)", hint: "A car first seen inside this (a restart, off pit road) isn't counted in until it drops back out. Counted at 5, 3 and 1 s.", min: 6, max: 30, step: 1 }],
+    cautionStrategy: [
+      { key: "tyreSetsToUse", label: "Tyre sets to use", hint: "In a race with a set limit, the start included: 2 = one change. 0 = every set allowed.", min: 0, max: 20, step: 1 }],
+    pitLeave: [
+      { key: "pitLeaveMarksS", label: "Count at (s left)", hint: "Comma-separated, e.g. 30, 10, 5, 3, 2, 1; then Go now.", list: true, min: 1, max: 120 },
+      { key: "pitLaunchS", label: "Launch (s)", hint: "Getting going from the stall, on top of the drive to pit exit at the limit.", min: 0, max: 10, step: 0.5 }],
+    fuel: [
+      { key: "fuelEveryLaps", label: "Every (laps)", hint: "Said again at the line this often; also when it flips between enough and short, and when a caution comes out.", min: 1, max: 99, step: 1 }],
+    pitBox: [
+      { key: "pitBoxMarksS", label: "Count at (s to the box)", hint: "Comma-separated, e.g. 5, 3, 2, 1. Seconds at the pit speed limit.", list: true, min: 1, max: 30 }],
+    positionGained: [
+      { key: "passSettleS", label: "Wait after the last pass (s)", hint: "Every pass restarts this; said once it runs out, so a run of passes is one call.", min: 0, max: 60, step: 1 },
+      { key: "passClearS", label: "Clear of the car passed (s)", hint: "Said once you're this far ahead of it; a pass undone before then isn't said.", min: 0.1, max: 5, step: 0.1 },
+      { key: "passGroupS", label: "Group gap (s)", hint: "Cars ahead this close to each other are named as one group. 0 = never.", min: 0, max: 5, step: 0.1 }],
+  };
+  let editing = null;
+  function fieldsPanel(key) {
+    const inputs = FIELDS[key].map(f => {
+      const v = state.settings[f.key];
+      const value = f.list ? (v || []).join(", ") : (v ?? "");
+      const attrs = f.list ? 'type="text" inputmode="numeric"' : `type="number" min="${f.min}" max="${f.max}" step="${f.step}"`;
+      return `<div class="row"><label for="fd-${f.key}">${esc(f.label)}<small>${esc(f.hint)}</small></label><input ${attrs} id="fd-${f.key}" data-field="${f.key}" value="${esc(value)}" autocomplete="off"></div>`;
+    }).join("");
+    return `<tr class="detail"><td colspan="${MOMENTS.length + 1}">${inputs}</td></tr>`;
+  }
+  function setField(input) {
+    const f = Object.values(FIELDS).flat().find(x => x.key === input.dataset.field); if (!f) return;
+    if (f.list) {
+      state.settings[f.key] = numbers(input.value).filter(n => n >= f.min && n <= f.max);
+      input.value = state.settings[f.key].join(", ");
+    } else {
+      const n = Number(input.value);
+      if (!Number.isFinite(n)) { input.value = state.settings[f.key]; return; }
+      state.settings[f.key] = Math.min(f.max, Math.max(f.min, n));
+      input.value = state.settings[f.key];
+    }
+    save(true);
+  }
+  const numbers = text => [...new Set(text.split(/[\s,]+/).map(Number).filter(n => Number.isInteger(n) && n > 0))].sort((a, b) => b - a);
+
+  function moveLapCall(key, by) {
+    const order = lapOrder(), i = order.indexOf(key), j = i + by;
+    if (i < 0 || j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]];
+    state.settings.lapPriority = order; drawGrid(); save(true);
+    const again = document.querySelector(`button[data-move="${key}"][data-by="${by}"]`);
+    if (again && !again.disabled) again.focus();
+  }
+
+  function drawCalls() {
+    const calls = ((state.status || {}).calls || []).slice().reverse();
+    $("calls-empty").hidden = calls.length > 0;
+    $("calls").innerHTML = calls.map(c => `<li><span class="t">${esc(c.at)}</span><span class="t">${esc(c.clock || "")}</span><span class="who ${esc(c.who)}">${esc(c.who)}</span><span>${esc(c.text)}</span></li>`).join("");
+  }
+
+  function drawStatus() {
+    const st = state.status || {};
+    const ir = $("st-ir"); ir.classList.toggle("on", !!st.iracing); ir.innerHTML = `iRacing: <b>${st.iracing ? "connected" : "waiting"}</b>`;
+    const rec = $("st-rec"); rec.classList.toggle("on", !!st.recording);
+    $("st-built").innerHTML = `Build: <b>${esc(st.built || "?")}</b>`;
+    rec.innerHTML = `Recording: <b>${st.recording ? esc(String(st.recording).split(/[\\/]/).pop()) : "off"}</b>`;
+  }
+
+  function save(now) {
+    clearTimeout(saveTimer);
+    const send = async () => {
+      if (!live) { toast("Preview only: not saved"); return; }
+      try {
+        const r = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.settings) });
+        if (!r.ok) throw new Error(await r.text());
+        state = await r.json(); drawStatus(); toast("Applied");
+      } catch (e) { banner(`Not saved: ${e.message}. Is Soma running?`); }
+    };
+    if (now) send(); else saveTimer = setTimeout(send, 300);
+  }
+
+  function bind() {
+    $("hold").addEventListener("input", e => { state.settings.clearHoldS = +e.target.value; drawValues(); save(false); });
+    $("radio").addEventListener("input", e => { state.settings.radioEffect = +e.target.value; drawValues(); save(false); });
+    $("volume").addEventListener("input", e => { state.settings.volume = +e.target.value; drawValues(); save(false); });
+    $("sspeed").addEventListener("change", e => { state.settings.spotterSpeed = +e.target.value; drawValues(); save(true); });
+    $("espeed").addEventListener("input", e => { state.settings.engineerSpeed = +e.target.value; drawValues(); save(false); });
+    for (const k of ["spot1", "spot2"]) $(k).addEventListener("input", e => setSpot(k, +e.target.value));
+    $("squelch").addEventListener("input", e => { state.settings.squelch = +e.target.value; drawValues(); save(false); });
+    $("drop").addEventListener("input", e => { state.settings.countDropHoldS = +e.target.value; drawValues(); save(false); });
+    $("still").addEventListener("input", e => { state.settings.stillThereS = +e.target.value; drawValues(); save(false); });
+    $("sv").addEventListener("change", e => { state.settings.spotterVoice = e.target.value; save(true); });
+    $("ev").addEventListener("change", e => { state.settings.engineerVoice = e.target.value; save(true); });
+    $("grid").addEventListener("click", e => {
+      const b = e.target.closest("button[data-move]"); if (b) moveLapCall(b.dataset.move, +b.dataset.by);
+      const ed = e.target.closest("button[data-edit]");
+      if (ed) { editing = editing === ed.dataset.edit ? null : ed.dataset.edit; drawGrid(); const again = document.querySelector(`button[data-edit="${ed.dataset.edit}"]`); if (again) again.focus(); }
+    });
+    $("grid").addEventListener("change", e => {
+      const field = e.target.closest("input[data-field]"); if (field) { setField(field); return; }
+      const box = e.target.closest("input[data-fact]"); if (!box) return;
+      const key = box.dataset.fact, m = box.dataset.moment, list = new Set(state.settings.facts[key] || []);
+      if (box.checked) list.add(m); else list.delete(m);
+      state.settings.facts[key] = [...list]; save(true);
+    });
+    document.addEventListener("click", async e => {
+      const b = e.target.closest("button[data-prev]"); if (!b) return;
+      if (!live) { toast("Preview plays through Soma when it's running"); return; }
+      try { await fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voice: $(b.dataset.prev).value }) }); toast("Playing"); }
+      catch (e2) { banner("Preview failed: is Soma running?"); }
+    });
+  }
+
+  async function load() {
+    try {
+      const r = await fetch("/api/state", { cache: "no-store" });
+      if (!r.ok) throw new Error(String(r.status));
+      state = await r.json(); live = true; banner(""); bootStarted = state.status.started;
+    } catch (e) {
+      // Served by Soma (localhost:5317) but no answer: Soma is restarting; poll() reloads when back.
+      // Anywhere else (a file, the artifact) there's no Soma behind the page: sample settings.
+      const fromSoma = location.port === "5317";
+      if (!state) { state = structuredClone(SAMPLE); fromSample = true; }
+      banner(fromSoma ? "Soma is restarting or closed. Reconnecting..." : "Preview: Soma isn't running here, so these are sample settings and changes aren't saved.");
+      live = false;
+    }
+    drawValues(); drawGrid(); drawStatus(); drawCalls();
+  }
+
+  async function poll() {
+    if (!live && location.port !== "5317") return; // preview: no Soma to poll
+    try {
+      const r = await fetch("/api/state", { cache: "no-store" });
+      if (!r.ok) throw new Error(String(r.status));
+      const next = await r.json();
+      if (fromSample) { location.reload(); return; } // first real answer: load the real settings
+      // A new Soma process (e.g. dotnet watch after a rebuild) may serve a newer page: load it.
+      if (bootStarted && next.status.started !== bootStarted) { location.reload(); return; }
+      if (!live) { state = next; live = true; banner(""); drawValues(); drawGrid(); }
+      state.status = next.status; drawStatus(); drawCalls(); loadTracks();
+      if (scanning && !next.scanningTracks) { scanning = false; drawScan(); pickTrack(picked); toast("Track maps updated"); }
+    } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); }
+  }
+
+  // Pages: one section at a time; the page is kept in the address (#engineer) so a reload stays put.
+  function showPage(name) {
+    const tabs = [...document.querySelectorAll(".tabs button")];
+    if (!tabs.some(t => t.dataset.page === name)) name = tabs[0].dataset.page;
+    for (const t of tabs) t.setAttribute("aria-selected", String(t.dataset.page === name));
+    for (const s of document.querySelectorAll("section[data-page]")) s.hidden = s.dataset.page !== name;
+    history.replaceState(null, "", `#${name}`);
+    remember("page", name);
+  }
+  for (const t of document.querySelectorAll(".tabs button")) t.addEventListener("click", () => showPage(t.dataset.page));
+  showPage(location.hash.slice(1) || recall("page"));
+
+  bind(); bindMap();
+  // The grid header pins just under the page header, whatever height that is (banner, narrow window).
+  new ResizeObserver(() => document.documentElement.style.setProperty("--head", `${$("pagehead").offsetHeight}px`)).observe($("pagehead"));
+  // The X closes Soma (Chris, 12-08): tell it. A reload sends this too; Soma waits 5 s for a page.
+  addEventListener("pagehide", () => { if (location.port === "5317") navigator.sendBeacon("/api/closing", new Blob(["{}"], { type: "application/json" })); });
+  load().then(() => { loadTracks(); setInterval(poll, 2000); });
+}
+</script>
+</body>
+</html>

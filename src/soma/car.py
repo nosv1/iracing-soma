@@ -10,7 +10,7 @@ from soma.irsdk_vars import (
     SESSION_TIME,
 )
 from soma.lap import Lap
-from soma.loader import Snapshot
+from soma.snapshot import Snapshot
 from soma.track_surface import TrackSurface
 
 
@@ -18,16 +18,6 @@ from soma.track_surface import TrackSurface
 class CarDeltaGap:
     car_idx: int
     delta_gap: float
-
-
-@dataclass
-class RaceDistanceMilestoneAsLap:
-    laps_remaining: int
-
-
-@dataclass
-class RaceDistanceMilestoneAsPercentRemaining:
-    percent_remaining: float
 
 
 @dataclass
@@ -45,32 +35,23 @@ class Car:
     laps: dict[int, dict[int, Lap]] = field(default_factory=dict)
     # TODO check for best lap validity
     best_laps: dict[int, int | None] = field(default_factory=dict)
-    #
-    #
-    #
-    #
-    # TODO these should all get converted to lap counts so we don't double dip
-    race_distance_milestones: list[
-        RaceDistanceMilestoneAsLap | RaceDistanceMilestoneAsPercentRemaining
-    ] = [
-        RaceDistanceMilestoneAsPercentRemaining(percent_remaining=0.5),
-        RaceDistanceMilestoneAsPercentRemaining(percent_remaining=0.25),
-        RaceDistanceMilestoneAsLap(laps_remaining=5),
-        RaceDistanceMilestoneAsLap(laps_remaining=3),
-        RaceDistanceMilestoneAsLap(laps_remaining=2),
-        RaceDistanceMilestoneAsLap(laps_remaining=1),
-    ]
-    #
-    #
-    #
-    #
     # list of events for the current frame
     # cleared then appended to in handle frame
     events: list[EventTypes] = field(default_factory=list)
 
     def __eq__(self, other: object) -> bool:
-        assert isinstance(other, Car)
+        if not isinstance(other, Car):
+            return False
         return self.idx == other.idx
+
+    def is_p1(self) -> bool:
+        return self.position == 1
+
+    def new_lap_detected(self) -> bool:
+        return EventTypes.CAR_NEW_LAP in self.events
+
+    def is_past_lap_one(self) -> bool:
+        return self.session_num in self.laps and len(self.laps[self.session_num]) > 1
 
     @classmethod
     def from_frame(cls, frame: Snapshot, idx: int, position: int) -> Car:
@@ -184,7 +165,7 @@ class Car:
         )
 
     def update_best_lap(self, new_lap: Lap) -> None:
-        def set_new_best_lap(lap_number: int):
+        def set_new_best_lap(lap_number: int) -> None:
             self.best_laps[self.session_num] = lap_number
 
         if self.best_laps[self.session_num] is None:
@@ -236,7 +217,7 @@ class Car:
 
         self.update_best_lap(lap)
 
-    def handle_frame(self, frame: Snapshot, new_car: Car):
+    def handle_frame(self, frame: Snapshot, new_car: Car) -> None:
         self.events = []
 
         if new_car.did_finish_lap(self):

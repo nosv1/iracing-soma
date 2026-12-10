@@ -1,0 +1,106 @@
+namespace Soma;
+
+/// <summary>One telemetry tick: the vars Soma reads, plus the session info in effect.
+/// Live and replay both build this, so nothing downstream knows which it is.</summary>
+internal sealed record Frame
+{
+    public required int SessionTick { get; init; }
+    public required double SessionTime { get; init; }
+    public required int SessionNum { get; init; }
+    public required int SessionUniqueId { get; init; }
+    public required uint SessionFlags { get; init; }
+    public required int PlayerCarIdx { get; init; }
+    public required double SessionTimeTotal { get; init; }
+    public required double SessionTimeRemain { get; init; }
+    /// <summary>32767 for timed sessions.</summary>
+    public required int SessionLapsRemainEx { get; init; }
+    public required IReadOnlyList<int> CarIdxPosition { get; init; }
+    public required IReadOnlyList<int> CarIdxLapCompleted { get; init; }
+    public required IReadOnlyList<double> CarIdxLapDistPct { get; init; }
+    public required IReadOnlyList<int> CarIdxTrackSurface { get; init; }
+    /// <summary>Empty in recordings from before 12-08 that lack it.</summary>
+    public IReadOnlyList<bool> CarIdxOnPitRoad { get; init; } = [];
+    /// <summary>iRacing's estimated time to reach each car's spot from the line (what the relative
+    /// uses); empty in fixtures that lack it.</summary>
+    public IReadOnlyList<double> CarIdxEstTime { get; init; } = [];
+    public required int CarLeftRight { get; init; }
+    /// <summary>The player is in the car with physics running (false in the garage).</summary>
+    public required bool IsOnTrack { get; init; }
+    /// <summary>Invalid in trimmed fixtures that lack it.</summary>
+    public SessionState SessionState { get; init; } = SessionState.Invalid;
+    /// <summary>The player's own incident count this session; -1 in trimmed fixtures that lack it.</summary>
+    public int PlayerIncidents { get; init; } = -1;
+    /// <summary>irsdk_TrackWetness: 0 unknown, 1 dry ... 7 extremely wet; 0 in fixtures that lack it.</summary>
+    public int TrackWetness { get; init; }
+    /// <summary>The tyre compound he's on (an index into the YAML DriverTires); -1 unknown.</summary>
+    public int PlayerTireCompound { get; init; } = -1;
+    public bool InPitStall { get; init; }
+    /// <summary>Seconds of required / optional repair left (0 when none, and on track).</summary>
+    public double PitRepairLeftS { get; init; }
+    public double PitOptRepairLeftS { get; init; }
+    /// <summary>The services ticked for the next stop; none in recordings that lack it.</summary>
+    public PitService PitService { get; init; }
+    /// <summary>Fuel to add at the next stop, litres.</summary>
+    public double PitFuelL { get; init; }
+    /// <summary>Litres in his tank; -1 in recordings that lack it.</summary>
+    public double FuelLevelL { get; init; } = -1;
+    /// <summary>Pit lane open; true in recordings that lack it.</summary>
+    public bool PitsOpen { get; init; } = true;
+    /// <summary>Dry set limit (0 = none), sets left in the pit, sets used; 0 when the recording lacks them.</summary>
+    public int TireSetLimit { get; init; }
+    public int TireSetsAvailable { get; init; }
+    public int TireSetsUsed { get; init; }
+    public required SessionInfo Info { get; init; }
+}
+
+/// <summary>The parts of iRacing's session YAML that Soma reads.</summary>
+internal sealed record SessionInfo(
+    WeekendInfo Weekend,
+    IReadOnlyList<SessionEntry> Sessions,
+    IReadOnlyList<DriverEntry> Drivers,
+    int DriverCarIdx = -1,
+    IReadOnlyList<int>? WetCompounds = null,
+    double EstLapTimeS = 0,
+    double PitStallPct = -1,
+    double FuelMaxL = 0)
+{
+    /// <summary>The player's own driver entry (YAML DriverCarIdx).</summary>
+    public DriverEntry? Me => Drivers.FirstOrDefault(d => d.CarIdx == DriverCarIdx);
+
+    /// <summary>The pace car's CarIdx (YAML CarIsPaceCar), null when the event has none.</summary>
+    public int? PaceCarIdx => Drivers.FirstOrDefault(d => d.IsPaceCar)?.CarIdx;
+
+    public SessionEntry? FindSession(int sessionNum)
+    {
+        foreach (SessionEntry entry in Sessions)
+        {
+            if (entry.SessionNum == sessionNum)
+            {
+                return entry;
+            }
+        }
+        return null;
+    }
+}
+
+/// <summary>TrackId 0 / TrackName "" when the YAML lacks them (hand-made test fixtures). The pit
+/// speed limit is 0 when missing.</summary>
+internal sealed record WeekendInfo(
+    int SessionId, int SubSessionId, int TrackId = 0, string TrackName = "", double TrackLengthM = 0, int SeriesId = 0,
+    IncidentLimits? Incidents = null, double PitSpeedLimitKph = 0);
+
+/// <summary><paramref name="SessionLaps"/> is "unlimited" for timed sessions, else a count.</summary>
+internal sealed record SessionEntry(
+    int SessionNum, string SessionType, string SessionLaps, IReadOnlyList<ResultEntry>? Results = null);
+
+internal sealed record DriverEntry(
+    int CarIdx, string UserName, bool IsPaceCar = false, int UserId = 0, int IRating = 0, bool IsSpectator = false,
+    int CarClassId = 0)
+{
+    /// <summary>A real driver in a car: not the pace car, not spectating, with an iRacing id.</summary>
+    public bool IsRacer => !IsPaceCar && !IsSpectator && UserId > 0;
+}
+
+/// <summary>A session's results so far (YAML ResultsPositions): position per car.</summary>
+/// <summary><paramref name="FastestTimeS"/>: the car's best lap; -1 when it has none (12-09).</summary>
+internal sealed record ResultEntry(int CarIdx, int Position, double FastestTimeS = -1);

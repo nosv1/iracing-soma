@@ -1,87 +1,151 @@
 # Backlog
 
-Chris's ideas, captured raw. Not prioritized, not specced; expand when picked up.
+Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built things move to the
+[wiki](wiki/README.md) (how they work, decisions); this file is only what's open. Cleaned 12-08.
 
-- **Spotter**: car left / right / clear calls.
-- **Flag announcements**: speak flag changes.
-  - **Time until intercept on a local yellow**: how long until I reach the yellow.
-- **Line report**: gap ahead, gap behind, time left, in one line at the start/finish line. These
-  are what I looked for first after zoning out during a race (11-11).
-  - Open: every lap, or on request? Soma can't tell when I've zoned out.
-  - Time left gets said as laps, the same number the race-distance milestones use. In a timed
-    race that's laps computed from time left (11-11).
-- **Which split am I in**: answer on request.
-- **Race-distance milestones**: call out when laps left halves: halfway, quarter to go, and so
-  on.
-  - **Trap, timed races**: laps left is an estimate from the leader's pace, so it can move. A
-    milestone could fire twice or get skipped; needs a rule.
-- **Repair time**: how long the repair will take, before committing to the pit. Already on the
-  question list in [notes.md](notes.md) with the vars to check (`PitRepairLeft`,
-  `PitOptRepairLeft`, fast repair). `EngineWarnings` also has repairs-needed bits (`0x0080`
-  mandatory, `0x0100` optional): may say "damaged" on track even if the times don't fill in yet.
-- **Oil pressure warning**: speak it when the warning light comes on. `EngineWarnings & 0x0004`
-  (pyirsdk `EngineWarnings.oil_pressure_warning`); `OilPress` (bar) is there for the trend.
-  Needs a "what to do" (short shift? box?), and a check that it doesn't fire falsely on session
-  start (OblivionsPeak hit that with its engine warnings).
-- **Water temp in the draft (ovals)**: bump drafting blocks the radiator, temp climbs fast. Call
-  it from the rate of rise, before the light: "temps climbing, get some air", maybe with time to
-  the warning at the current rate. `WaterTemp` (C); light is `EngineWarnings & 0x0001`. Unknown:
-  the threshold per car, and how fast it cools in clean air.
-- **Start reaction time**: green flag → my reaction, for standing and rolling starts.
-  - Green: the `SessionFlags` green bit, or `SessionState` changing to racing (check which is
-    first). Reaction: `Throttle` onset is probably cleaner than a jump in `Speed`, which lags.
-  - The 10 Hz recordings are too coarse (100 ms steps against a ~200–500 ms reaction). Live
-    60 Hz is 17 ms. Or record at 60 Hz around the start (ties into the fps config below).
-- **Braking smoothness**: a reading on how smooth my braking is.
-  - Open: smooth how? Spiky application, a ragged release (trail braking), or pumping mid-zone.
-    Each is a different measure; pick one first.
-  - `Brake` / `BrakeRaw` (0–1), `BrakeABSactive`, `LongAccel` (`LongAccel_ST` is 360 Hz). Pedal
-    traces need more than 10 Hz: live 60 Hz, or record faster (fps config below).
-  - Needs a "what to do", and when to say it (after the corner? end of lap? on request?).
-- **Watch my splits**: running alone, chasing or managing, I want to know how my laps look
-  without a dash that shows a projected lap.
-  - Projected lap ≈ reference lap + live delta: `LapDeltaToBestLap`,
-    `LapDeltaToSessionBestLap`, `LapDeltaToOptimalLap`, `LapDeltaToSessionLastlLap` (sic), each
-    with an `_OK` valid flag and a `_DD` rate. `LapCurrentLapTime` is the F3-box estimate.
-  - Open: which reference (my best, last lap, session best), and what it says: projected lap,
-    up/down vs reference, trend over the last few laps.
-- **"Keep me posted on X"**: tell Soma to watch something more or less often, by voice.
-  - Shape: a watch list, topic → how often (every lap, every sector, only on change, stop).
-    Splits above would be the first topic.
-  - Fits the router: "keep me posted on lap times" → a function call with topic + cadence.
-  - Ties to per-key cooldowns on callouts (OblivionsPeak's `CalloutManager`, in notes.md).
-- **Radio effects**: make Soma sound like team radio, not a clean TTS voice.
-  - Usual recipe: band-pass (roughly 300–3000 Hz), a little distortion/compression, light
-    static, a click or squelch at the start and end of each line.
-  - Lives in `Speaker`, between `synthesize` and `play`: Piper chunks are NumPy arrays, so the
-    filter is array in, array out (SciPy has the filters). Pre-render the click once.
-  - Watch for added latency (spotter calls later), and readability: radio filtering makes
-    speech harder to understand, so keep it mild or make it switchable.
-- **Voice personalities**: build a voice from personality traits (calm/excitable, terse/chatty,
-  accent), maybe randomized per session.
-  - Piper can't take a description; a trait has to map to something it can do: which voice
-    model, `SynthesisConfig` (`length_scale` = speed, `noise_scale` / `noise_w_scale` =
-    variation, `volume`), and which wording the templates use. All installed voices are
-    single-speaker, so `speaker_id` adds nothing yet.
-  - Wording is the larger part: terse vs chatty means a second set of templates, or LLM phrasing.
-  - Engines that take a text description of the voice exist (e.g. Parler-TTS); heavier, GPU.
-  - Ties to the race-control voice (`en_US-norman-medium`) and radio effects.
-- **Tester warnings**: when Soma sees something it doesn't handle, I need to know, even in VR.
-  First case: an unknown `SessionType` (enum `_missing_` → `UNKNOWN` + warning).
-  - All three: log file (WARNING+, in the run's recording folder so it replays), spoken once,
-    and a list at shutdown ("2 unknown session types: Warmup, Heat").
-  - Speak once per value (set of already-announced), not per frame. Short, distinct prefix
-    ("Debug: ..."), maybe its own voice.
-  - One general path, not a special case per unknown: pit-lane start lap counts, `-1` flicker,
-    server switch are next candidates.
-  - Switchable (`--debug-voice`); off by default if it ever ships.
-- **Config file**: settings out of `main.py`, starting with recorded fps.
-- **Ruff N802 on `iRacing` names** (`recorder.py`): keep the casing and silence ruff. Either a
-  per-line `# noqa: N802`, or once in `pyproject.toml` under `[tool.ruff.lint.pep8-naming]`.
-  A noqa comment above the line didn't work; ask why.
-- **Other cars' flags** (`CarIdxSessionFlags`): per-car flags for every car: meatball
-  (`repair`), black flag warning (`furled`), pit service open (`servicible`). Never holds track
-  flags (green, yellow, ...); those are only in `SessionFlags`. The player's per-car bits match
-  `SessionFlags` every frame (10-20 race: 11 other cars flagged at some point).
-  - Context for the caught call: "P5 has the meatball", damaged and slow, catchable.
-  - May explain outlier catches (the 7 s one): check the caught car's flags on that lap.
+## Open design calls (his)
+
+- **Every tuning number a setting** (his rule, 12-09): each goes in its call's tap panel. Done: pass
+  clear / group gaps, quiet-after laps, behind range, milestones, voice speeds. Left (Soma.Core):
+  lapping marks 5/3/1 s, re-arm 8 s, quiet 60 s (`BlueFlags.cs`); incident close-to-line 4, settle
+  2 s (`EventFacts.cs`, `Incidents.cs`); tie 0.05 s (`SlowestAheadFact`), gained 0.05 s (`Pace.cs`);
+  in-a-fight 0.3 s (`Passes.cs`); pit marks, gridding marks, practice / quali marks (`PitStop.cs`,
+  `Session.cs`); tyre wetness 3 / 2 (`Tyres.cs`); yellow range 600 m, slow 15 m/s (`Yellows.cs`);
+  level within 2 m (`Proximity.cs`).
+- **Laps left in timed races**: the estimate uses the leader's best lap (runs a lap high) and the
+  leader's laps, not his (a lap down runs one fewer). Claude's pick: leader's recent average; his
+  own laps when lapped. Was his design ([wiki/laps-and-milestones.md](wiki/laps-and-milestones.md)).
+- **Join facts timing**: strength of field / iRating line are said on joining, when the entry list
+  can still change; "Race start" (the grid set) is the other moment. Needs the Race start column.
+- **Facts per session type, and their order** (12-08): every fact reportable; he picks which, when,
+  and in what order, per practice / qualifying / race. Qualifying at the line: lap time, delta to
+  optimal, position, maybe P1's time (check what `LapDeltaToOptimalLap` holds). Today only the
+  qualifying flag rule exists (yellows, black, meatball).
+- **Slowest car ahead**: skip cars that pitted that lap (his rule, not built).
+- **Which flags**: black, meatball, debris, red are spoken; still silent: furled (black flag
+  warning), one lap to green, caution flags, crossed. One phrase per flag since 12-09 ("Yellow");
+  human phrases later.
+- **Yellow wording** (12-09): placeholder "Yellow. P4 caused it[, lapped car]" and "Yellow cleared";
+  his phrasing. Check the named cars against what he saw.
+- **Flags through the spotter** (12-08): a setting for which voice says flags; does a flag cut the
+  engineer off like a spotter call?
+
+## Calls to build
+
+- **A third spot on long tracks** (12-09, later): tracks of 2 minutes or more might get three spots;
+  then the management phase counts sections (spot to spot) instead of laps.
+- **Gridding countdown in lap races** (12-09): SessionTimeRemain holds 604800 there; gridding lasted
+  ~120 s in both 12-08 recordings. Count from GetInCar's start if that holds across more recordings.
+- **Next car ahead, after a pass** (12-08): once a pass holds a few seconds (his number), the new car
+  ahead: name, iRating vs his, gap, faster or not (recent laps). Claude's additions, his to cut:
+  same lap or lapped; pitted / when (`CarIdxOnPitRoad`, now recorded); raced before (history).
+- **Fast car coming through** (12-08): a very fast car behind on the same lap working through the
+  field, or time until it catches him. Likely the caught call in reverse. (Cars lapping him: built
+  12-09.)
+- **Time until the yellow** (12-08): "yellow in 8 seconds". Needs where the incident is (a slow or
+  stopped car ahead) and his speed. Our own wording (a common spotter feature).
+- **Slow or stopped car ahead** (Claude, 12-08): `CarIdxTrackSurface`, speed near him. Safety.
+- **Fuel** (Claude): "fuel to the end" / "short by 2 laps" (`FuelLevel`, use per lap measured);
+  practice reminder before qualifying.
+- **Pit road** (Claude): "limiter" if he enters without it (`OnPitRoad` + `EngineWarnings` bit);
+  "traffic coming" at pit exit.
+- **Session end** (Claude): finishing position, positions gained, best lap, iRating change.
+- **Weather** (Claude): rain starting, track wetter (`TrackWetness`, declared wet).
+- **Line report** (11-11): gap ahead, gap behind, time left in one line; every lap or on request.
+- **Which split am I in**: the YAML has no split number; needs iRacing's data API (paused 12-01).
+- **Other cars' flags** (`CarIdxSessionFlags`): "P5 has the meatball", damaged and catchable; may
+  explain outlier catches (the 7.4 s one).
+- **Oil pressure warning** (`EngineWarnings & 0x0004`, `OilPress`); check it doesn't fire on start.
+- **Water temp in the draft (ovals)**: call the rate of rise before the light (`WaterTemp`,
+  `EngineWarnings & 0x0001`). Threshold per car unknown.
+
+- **Pre-race readiness** (12-10, his idea on a drive): before a race, the engineer says what's missing for
+  this track: no clean lap (no track map), pit exit not learned, no fuel burn. Needs per-track memory: today
+  the burn and pit exit restart every session; only maps persist. Then "carry practice burn into the race".
+- **Track and car memory** (12-10, his rule: "any data we get from a race, save it for future races"):
+  per track + car, kept across sessions: pit loss (drive-through, stop), pit exit, fuel L/min, lap times
+  with conditions (track temp, wetness, weather), incident spots. Every live run is already recorded, so
+  the store is built from recordings, and the old ones backfill it. Feeds pre-race readiness, the pit
+  margin and fuel from the first lap. Only maps (`TrackMaps.cs`) and race history persist today.
+- **App grows past settings** (12-10, his: strategy + race prep join the settings app; UI is Claude's call).
+  Claude's plan: split by *when* it's used. **Prep** (before: pick track + car, the briefing: what's known,
+  what's missing, pit loss, fuel, lap times by conditions), **Live** (during: what Soma said, the numbers
+  behind the next call), **Calls** (setup: today's settings). Prep opens on the track iRacing has loaded.
+  Mock it before building; he reviews.
+- **Strategy math sign-off** (12-10, his rule: "if I know the math and agree to it, it's still my plan"):
+  [wiki/strategy-math.md](wiki/strategy-math.md) lists every formula with **?** on Claude's unapproved
+  choices. Go through them with him; each answer becomes a setting or a test.
+
+- **Priority reminder** (12-10, his): when catching the iRating line and close to the DQ, say both, e.g.
+  "Catching P10 for the line. 2 from the DQ, don't get DQ'd." Remind him of his race goals (finish, then the
+  line, then time; [wiki/strategy-math.md](wiki/strategy-math.md)), not a decision made for him.
+  Trigger: the catch projection on the car at the line position + incidents within N of the DQ (N his).
+  Wording his.
+  The two lines differ (his, 12-10; e.g. 17x drive-through, 32x DQ): the DQ costs the finish (priority 1);
+  the drive-through only costs time, so pushing past it can be worth it when the cushion behind is
+  bigger than a drive-through. The call then says the cushion: "a drive-through costs 25 s, P13 is 40 s
+  back". Needs pit loss (drive-through time per track), not modelled yet.
+- **Pit margin** (12-10, his; F1's "safety car margin"): if he had to stop now, who behind gets by?
+  Margin to a car = gap − stop loss (drive-through or a stop; cheaper under caution); with that car's gain
+  per lap, laps until the margin is gone. "P13 is 40 back, gaining 0.5 a lap: your drive-through cushion
+  is gone in 30 laps." Catch projection + pit loss; also the basis for "pit now or stay out".
+
+- **Spot reminders** (12-09, design): his own points on the track map with a word to say there, as in
+  the ACC Soma ("TC" where he needed min TC at x). The map and spot picking become part of the
+  design, not just the two lap-call spots. Related: corner reminders (11-14 notes).
+
+## Driving feedback
+
+- **Watch my splits**: projected lap ≈ reference + live delta (`LapDeltaToBestLap` and siblings,
+  each with `_OK`); which reference, and what to say.
+- **Start reaction time**: green to throttle onset; needs 60 Hz around the start (recordings are
+  10 Hz).
+- **Braking smoothness**: pick one measure first (spiky application, ragged release, pumping);
+  pedal traces need more than 10 Hz.
+- **"Keep me posted on X"** by voice: a watch list, topic → how often; needs the voice router.
+
+## People and track
+
+- **A People tab** (Claude, 12-08): everyone he's raced, how often, how he finished against them.
+- **Familiar driver near him** (Claude, 12-08): "car ahead is Smith, you beat him at Spa".
+- **Mini sectors** (12-08): timestamp every car at N points (interpolated between 60 Hz ticks); a
+  true gap at any moment. Builds on the on-track order.
+- **Track maps for tracks not yet raced**: today a map exists once a lap is recorded there.
+
+## Voice and app
+
+- **Hold and repeat** (12-09): Soma steps on him in voice chat. A wheel or Stream Deck button holds
+  the engineer (calls queue, stale ones dropped); another repeats the last or the held calls. Then
+  automatic: wait while anyone transmits on iRacing radio (`RadioTransmitCarIdx`), or on his mic
+  for Discord. "Soma, stop" by voice needs the router. Open: wheel or Stream Deck.
+- **Tap-to-edit fields per call** (12-09, built for milestones and After a pass): more calls get
+  their numbers there (incident close-to-line 4, tyre thresholds, yellow range, pit marks).
+- **Chat out of the seat** (12-09): the What Soma said tab becomes a conversation, e.g. strategy
+  before a race. Needs the voice router / LLM.
+- **Track map from a live lap** (12-09): maps are traced only at startup from recordings; trace his
+  first clean lap live so practice shows the map at once.
+- **Incident debrief** (12-09, not priority): min / max / median incidents after the race (others'
+  counts arrive in the last YAML, after the flag), or a race debrief page.
+- **Race prep / practice** (12-09, later): what Soma does outside the race; his officials serve as
+  practice for the endurance races.
+- **Kokoro dials** (12-08): per-voice speed (the 1.2x "Soma ready." showed it matters), blends.
+- **Australian voice** (12-08): Kokoro has only American and British English; look at other engines.
+- **Voice personalities**: traits → voice, speed, and a wording set; wording is the bigger part.
+- **Tester warnings**: when Soma meets something it doesn't handle (an unknown session type),
+  say it once, log it, list it at shutdown; switchable.
+
+## Debt
+
+- **Closing any copy of the page can end Soma** (12-09): the close beacon stops Soma unless a page
+  polls within 5 s; a minimized window's timers are throttled, so a second page (a reload, a headless
+  screenshot) closing ended it at 08:26. Count open pages, or have only the app window send it.
+- **Ruff over baseline in the old Python** (12-09): `src/soma/player.py` SIM102, `src/soma/session.py`
+  PLR0911 + SIM102 (his WIP `f9a10f5`), so CI's ruff step fails. His code; or delete `src/soma`
+  (reference only since C#).
+- **A second event in one run gets no soma.log** of its own (one log mirror per run).
+- **Session YAML lags telemetry ~0.8 s at an event start**: those frames are skipped and counted as
+  frame errors (12-08 race 2); harmless, could be expected rather than an error.
+- **Tests can't run the recorder** (needs IRSDKSharper data): the per-event folder switch is
+  checked by review and the split tool, not a test.
+- **Python version** (`src/soma`, `tests/*.py`): reference only since the C# switch; delete when
+  nothing needs it. `trim_recording.py` and `split_events.py` stay (tooling).

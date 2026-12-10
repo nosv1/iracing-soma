@@ -1,0 +1,59 @@
+S0    139.02  engineer  Strength of field 2123. You're 8th of 12 by iRating
+S0    139.02  engineer  P7 or better gains iRating
+S0    181.30  engineer  Checkered flag
+S1      1.17  engineer  session changed
+S1     50.87  engineer  Radio call 2
+S1     82.97  engineer  Radio call 1
+S1    180.07  engineer  5 minutes left in qualifying
+S1    193.87  engineer  P4, 2.7 off P1
+S1    218.17  engineer  Down to P5
+S1    238.17  engineer  Down to P6
+S1    278.57  engineer  Off track, you're at 1x
+S1    291.17  engineer  Down to P7
+S1    305.17  engineer  Down to P8
+S1    348.67  engineer  Off track, you're at 2x
+S2      1.13  engineer  Strength of field 2123. You're 8th of 12 by iRating
+S2      1.13  engineer  P7 or better gains iRating
+S2      1.13  engineer  session changed
+S2      1.13  engineer  Gridding has started
+S2     59.03  engineer  1 minute until gridding closes
+S2    120.13  engineer  Gridding has ended
+S2    129.03  engineer  Green
+S2    160.63  spotter   Car right
+S2    162.73  spotter   Clear
+S2    175.43  engineer  Gap to the P1 to P7 group is 0.4 seconds, plus 12 iRating available
+S2    223.23  spotter   Car left
+S2    227.23  spotter   Still there
+S2    231.23  spotter   Still there
+S2    233.83  spotter   Clear
+S2    245.73  engineer  Gap to the P3 to P6 group is 0.5 seconds, plus 28 iRating available
+S2    255.63  engineer  Slowest ahead is P6, 0.1 quicker
+S2    279.23  spotter   Car right
+S2    281.93  spotter   Clear
+S2    282.03  engineer  Contact, you're at 4x
+S2    313.23  spotter   Car right
+S2    314.23  spotter   Clear
+S2    315.93  engineer  10 laps to go
+S2    315.93  engineer  Fuel to the end, 15 laps spare
+S2    315.93  engineer  Slowest ahead is P5, 0.4 quicker
+S2    319.13  engineer  Gap to P5 is 1.0 seconds, their last lap was a 59.9, plus 45 iRating available
+S2    375.33  engineer  Caught P4 by 2.5 seconds / Gap to P4 is 1.0 seconds / You'll catch them next lap
+S2    434.33  engineer  Slowest ahead is P2, 0.5 quicker
+S2    457.53  spotter   Car right
+S2    460.23  spotter   Clear
+S2    462.33  engineer  Contact, you're at 8x
+S2    494.13  engineer  Halfway home, 6 minutes left
+S2    494.13  engineer  Slowest ahead is P4, 0.3 quicker
+S2    504.23  spotter   Car left
+S2    505.03  spotter   Clear
+S2    509.93  engineer  Gap to P3 is 3.4 seconds, their last lap was a 59.2, plus 78 iRating available
+S2    553.43  engineer  Even with P3, the slowest ahead
+S2    581.83  engineer  P6 gained 0.8, 1.1 behind / They'll be within 1 second next lap
+S2    612.73  engineer  5 laps to go
+S2    671.63  engineer  3 minutes left
+S2    699.73  engineer  P6 gained 0.5, 1.5 behind / They'll be within 1 second in 2 laps
+S2    730.43  engineer  3 laps to go
+S2    838.43  engineer  White flag
+S2    848.43  engineer  Last lap
+S2    897.23  engineer  Checkered flag
+frame errors: 0

@@ -1,0 +1,140 @@
+namespace Soma.Tests;
+
+/// <summary>Counted into his pit box (Chris, 12-09: 5, 3, 2, 1). A 3600 m track and a 72 kph limit
+/// (20 m/s), so one second to the box is 1/180 of a lap.</summary>
+public class PitBoxTests
+{
+    private const double LapsPerS = 1.0 / 180;
+
+    private static Session At(double lapDist, double stallPct = 0.05, bool onPitRoad = true, bool inStall = false)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        session.TrackLengthM = 3600;
+        session.Info = new SessionInfo(new WeekendInfo(0, 0, TrackLengthM: 3600, PitSpeedLimitKph: 72), [], [], 0, PitStallPct: stallPct);
+        session.PlayerOnPitRoad = onPitRoad;
+        session.InPitStall = inStall;
+        session.Cars[0] = new Car(0, 9, 0, 0, TrackSurface.OnTrack, (lapDist % 1 + 1) % 1, 5);
+        return session;
+    }
+
+    /// <summary>Seconds to a stall at 0.05, as lap distance.</summary>
+    private static double Out(double seconds) => 0.05 - seconds * LapsPerS;
+
+    private static List<string> Said(PitBoxWatch watch, params Session[] frames) =>
+        frames.Select(f => watch.Update(f)?.ToSpeech()).OfType<string>().ToList();
+
+    [Fact]
+    public void CountsHimIn() =>
+        Assert.Equal(["Box in 5", "3", "2", "1"],
+            Said(new PitBoxWatch(), At(Out(8)), At(Out(4.9)), At(Out(2.9)), At(Out(1.9)), At(Out(0.9)), At(Out(0.1))));
+
+    [Fact]
+    public void TimeIsDistanceAtTheLimit() =>
+        Assert.Equal(4.0, PitBoxWatch.TimeToBox(At(Out(4)))!.Value, 6);
+
+    /// <summary>Bugatti (12-09): pit road starts before the line, his stall is after it.</summary>
+    [Fact]
+    public void StallPastTheLine() =>
+        Assert.Equal(["Box in 5", "3", "2", "1"],
+            Said(new PitBoxWatch(), At(0.97, 0.01), At(0.985, 0.01), At(0.995, 0.01), At(0.0, 0.01), At(0.006, 0.01)));
+
+    /// <summary>A stall close to pit entry: a mark already passed isn't said late.</summary>
+    [Fact]
+    public void FirstFrameOnPitRoadOnlyArms() =>
+        Assert.Equal(["Box in 3", "2", "1"], Said(new PitBoxWatch(), At(Out(4.5)), At(Out(2.9)), At(Out(1.9)), At(Out(0.9))));
+
+    /// <summary>Queued behind a car at a mark: said once.</summary>
+    [Fact]
+    public void StoppingShortAtAMarkSaysItOnce() =>
+        Assert.Equal(["Box in 3", "1"], Said(new PitBoxWatch(), At(Out(6)), At(Out(2.9)), At(Out(3.1)), At(Out(2.95)), At(Out(0.5))));
+
+    [Fact]
+    public void LeavingTheStallSaysNothing() =>
+        Assert.Empty(Said(new PitBoxWatch(), At(0.05, inStall: true), At(0.051), At(0.06), At(0.08)));
+
+    [Fact]
+    public void OffPitRoadSaysNothing() =>
+        Assert.Empty(Said(new PitBoxWatch(), At(Out(8), onPitRoad: false), At(Out(4), onPitRoad: false), At(Out(0.5), onPitRoad: false)));
+
+    [Fact]
+    public void NoStallInTheYamlSaysNothing() =>
+        Assert.Empty(Said(new PitBoxWatch(), At(Out(8), stallPct: -1), At(Out(4), stallPct: -1), At(Out(0.5), stallPct: -1)));
+
+    [Fact]
+    public void MarksComeFromTheSettings() =>
+        Assert.Equal(["Box in 10", "1"],
+            Said(new PitBoxWatch { MarksS = [10, 1] }, At(Out(12)), At(Out(9)), At(Out(4)), At(Out(0.5))));
+
+    /// <summary>pit_box_in: 12-09 race at Bugatti, his meatball stop. Pit road from before the line,
+    /// stall 0.069374 past it, 60 kph; he starts braking at 265.8 s and stops at 267.9 s.</summary>
+    [Fact]
+    public void RealStopIsCountedIn()
+    {
+        Session? session = null;
+        var player = new Player(new PlayerConstants([]));
+        var said = new List<(double Time, string Line)>();
+        foreach (Frame frame in Recordings.Loader("pit_box_in").Frames())
+        {
+            Assert.Equal(0.069374, frame.Info.PitStallPct, 6);
+            Assert.Equal(60, frame.Info.Weekend.PitSpeedLimitKph, 6);
+            FrameResult packet = Handler.OnFrame(session, frame, player);
+            session = packet.Session;
+            said.AddRange(packet.EventFacts.Where(f => f is PitBoxFact or PitServiceFact).Select(f => (frame.SessionTime, f.ToSpeech())));
+        }
+        Assert.Equal(["Stopping for 4 tyres", "Box in 5", "3", "2", "1"], said.Select(s => s.Line));
+        Assert.InRange(said[0].Time, 241.0, 241.5); // onto pit road at 241.2 s
+        Assert.InRange(said[^1].Time, 265.0, 266.0); // "1" as he starts braking
+    }
+
+    [Theory]
+    [InlineData(0x3fu, 76, "Stopping for 4 tyres, 76 litres of fuel and tearoff")]
+    [InlineData(0x6fu, 0, "Stopping for 4 tyres, tearoff and fast repair")]
+    [InlineData(0x10u, 0, "Stopping for fuel")]
+    [InlineData(0x05u, 0, "Stopping for left side tyres")]
+    [InlineData(0x18u, 20.4, "Stopping for 1 tyre and 20 litres of fuel")]
+    [InlineData(0u, 40, "No service ticked")]
+    public void ServiceIsSaid(uint flags, double fuelL, string said) => // PitSvFlags as iRacing sends them
+        Assert.Equal(said, new PitServiceFact((PitService)flags, fuelL).ToSpeech());
+
+    private static Session Driving(bool onPitRoad, bool inCar = true, bool inStall = false, TrackSurface surface = TrackSurface.OnTrack)
+    {
+        Session session = At(0.9, onPitRoad: onPitRoad, inStall: inStall);
+        session.PlayerInCar = inCar;
+        session.PitService = PitService.Tyres;
+        session.Cars[0] = new Car(0, 9, 0, 0, surface, 0.9, 5);
+        return session;
+    }
+
+    private static List<string> ServiceSaid(params Session[] frames)
+    {
+        var watch = new PitServiceWatch();
+        return frames.Select(f => watch.Update(f)?.ToSpeech()).OfType<string>().ToList();
+    }
+
+    [Fact]
+    public void ServiceSaidOnceOnEnteringFromTheTrack() =>
+        Assert.Equal(["Stopping for 4 tyres"], ServiceSaid(
+            Driving(false), Driving(false, surface: TrackSurface.ApproachingPits), Driving(true), Driving(true), Driving(true, inStall: true)));
+
+    /// <summary>Getting in the car at the stall, then driving out: nothing until he comes back in.</summary>
+    [Fact]
+    public void ServiceNotSaidLeavingTheStall() =>
+        Assert.Equal(["Stopping for 4 tyres"], ServiceSaid(
+            Driving(false, inCar: false, surface: TrackSurface.NotInWorld), Driving(true, inStall: true, surface: TrackSurface.InPitStall),
+            Driving(true), Driving(false), Driving(true)));
+
+    /// <summary>Getting in the car at pit exit (practice at Bugatti, 12-09): nothing.</summary>
+    [Fact]
+    public void ServiceNotSaidGettingInAtPitExit() =>
+        Assert.Empty(ServiceSaid(Driving(false, inCar: false, surface: TrackSurface.NotInWorld), Driving(true), Driving(true)));
+
+    /// <summary>Leave or lose a lap (Chris, 12-09). Timing checked on his Bugatti meatball stop: the
+    /// count reached 0 at 744.8 s against 744.1 s worked back from the leader at pit exit; Pocono
+    /// said "Leave in 30" twice and he was out with about 15 s spare (golden transcripts).</summary>
+    [Theory]
+    [InlineData(30, true, "Leave in 30 or lose a lap")]
+    [InlineData(5, false, "5")]
+    [InlineData(0, false, "Go now")]
+    public void LeaveIsSaid(int seconds, bool first, string said) =>
+        Assert.Equal(said, new LeaveFact(seconds, first).ToSpeech());
+}

@@ -1,0 +1,88 @@
+namespace Soma;
+
+/// <summary>iRacing telemetry and session-info names Soma reads. One place, so a
+/// fixture trim knows which vars to keep.</summary>
+internal static class IrsdkVars
+{
+    // Telemetry
+    public const string SessionTick = "SessionTick";
+    public const string SessionTime = "SessionTime";
+    public const string SessionNum = "SessionNum";
+    public const string SessionUniqueId = "SessionUniqueID";
+    public const string SessionFlags = "SessionFlags";
+    public const string PlayerCarIdx = "PlayerCarIdx";
+    public const string SessionTimeTotal = "SessionTimeTotal";
+    public const string SessionTimeRemain = "SessionTimeRemain";
+    public const string SessionLapsRemainEx = "SessionLapsRemainEx";
+    public const string CarIdxPosition = "CarIdxPosition";
+    public const string CarIdxLapCompleted = "CarIdxLapCompleted";
+    public const string CarIdxLapDistPct = "CarIdxLapDistPct";
+    public const string CarIdxTrackSurface = "CarIdxTrackSurface";
+    public const string CarIdxOnPitRoad = "CarIdxOnPitRoad";
+    public const string CarIdxEstTime = "CarIdxEstTime";
+    public const string CarLeftRight = "CarLeftRight";
+    public const string IsOnTrack = "IsOnTrack";
+    public const string SessionState = "SessionState";
+    public const string PlayerCarMyIncidentCount = "PlayerCarMyIncidentCount";
+    public const string TrackWetness = "TrackWetness";
+    public const string PlayerTireCompound = "PlayerTireCompound";
+    public const string PlayerCarInPitStall = "PlayerCarInPitStall";
+    public const string PitRepairLeft = "PitRepairLeft";
+    public const string PitOptRepairLeft = "PitOptRepairLeft";
+    /// <summary>irsdk_PitSvFlags: the services ticked for the next stop.</summary>
+    public const string PitSvFlags = "PitSvFlags";
+    /// <summary>Litres in the tank.</summary>
+    public const string FuelLevel = "FuelLevel";
+    /// <summary>True if pit stops are allowed (closed early in a caution).</summary>
+    public const string PitsOpen = "PitsOpen";
+    /// <summary>Dry tyre sets allowed (0 = no limit), sets left in the pit, sets used (the start counts).</summary>
+    public const string PlayerCarDryTireSetLimit = "PlayerCarDryTireSetLimit";
+    public const string TireSetsAvailable = "TireSetsAvailable";
+    public const string TireSetsUsed = "TireSetsUsed";
+    public const string DriverCarFuelMaxLtr = "DriverCarFuelMaxLtr";
+    public const string DriverCarMaxFuelPct = "DriverCarMaxFuelPct";
+    /// <summary>Fuel to add at the next stop (litres, kWh for electric cars).</summary>
+    public const string PitSvFuel = "PitSvFuel";
+
+    // Session info (YAML)
+    public const string WeekendInfo = "WeekendInfo";
+    public const string SessionId = "SessionID";
+    public const string SubSessionId = "SubSessionID";
+    public const string TrackId = "TrackID";
+    public const string CarIsPaceCar = "CarIsPaceCar";
+    public const string TrackDisplayName = "TrackDisplayName";
+    public const string TrackConfigName = "TrackConfigName";
+    public const string TrackLength = "TrackLength";
+    public const string SessionInfo = "SessionInfo";
+    public const string Sessions = "Sessions";
+    public const string SessionType = "SessionType";
+    public const string SessionLaps = "SessionLaps";
+    public const string DriverInfo = "DriverInfo";
+    public const string Drivers = "Drivers";
+    public const string CarIdx = "CarIdx";
+    public const string UserName = "UserName";
+    public const string UserId = "UserID";
+    public const string IRating = "IRating";
+    public const string CarClassId = "CarClassID";
+    public const string IsSpectator = "IsSpectator";
+    public const string DriverCarIdx = "DriverCarIdx";
+    public const string SeriesId = "SeriesID";
+    public const string WeekendOptions = "WeekendOptions";
+    public const string DriverTires = "DriverTires";
+    public const string DriverCarEstLapTime = "DriverCarEstLapTime";
+    /// <summary>His pit stall, as a fraction of the lap (same scale as CarIdxLapDistPct).</summary>
+    public const string DriverPitTrkPct = "DriverPitTrkPct";
+    /// <summary>"60.00 kph".</summary>
+    public const string TrackPitSpeedLimit = "TrackPitSpeedLimit";
+    public const string TireIndex = "TireIndex";
+    public const string TireCompoundType = "TireCompoundType";
+    public const string IncidentLimit = "IncidentLimit";
+    public const string IncidentWarningInitialLimit = "IncidentWarningInitialLimit";
+    public const string IncidentWarningSubsequentLimit = "IncidentWarningSubsequentLimit";
+    public const string ResultsPositions = "ResultsPositions";
+    public const string Position = "Position";
+    public const string FastestTime = "FastestTime";
+
+    /// <summary>Width of every CarIdx array (slots 64-71 unused; 64 is the pace car).</summary>
+    public const int CarSlots = 72;
+}

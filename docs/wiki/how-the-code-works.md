@@ -1,0 +1,222 @@
+# How the code works
+
+One read, top to bottom: how a telemetry tick from iRacing becomes a sentence in your ear, which file
+does each step, and where to look when you want to change something. The other wiki pages say *what*
+each call does and *why*; this one is the map of the code. File and type names are as of 12-09.
+
+## The whole thing in one picture
+
+```
+ iRacing shared memory (60 Hz)            a recording folder (frames.txt + yaml_history/)
+          │ LiveSource                              │ RecordingLoader
+          └──────────────► Frame ◄──────────────────┘     one tick: telemetry vars + session YAML
+                             │
+                             ▼
+                  Pipeline.Handle(frame)        (Soma.App: the one place both paths meet)
+                   │                    │
+                   │ spotter first      │ then the engineer
+                   ▼                    ▼
+        Spotter.Update ──►     Handler.OnFrame(session, frame, player)     (Soma.Core, pure)
+        "Car left"             │  Session.FromFrame + Session.HandleFrame   → session events
+                               │  Player.HandleFrame (milestones and the watches)
+                               │  → a list of EventFacts: what could be said this frame
+                               ▼
+                      CallScheduler.Due      when: now (on change), at a track spot, joining…
+                               │             one call per spot, by your priority order
+                               ▼
+                      Handler.AtSayTime      gaps measured again at the moment they're said
+                               │
+                               ▼
+                 Engineer.Say → VoiceBank (Kokoro) → RadioEffect → AudioOut → speakers
+```
+
+The same `Pipeline` runs live and on recordings, so a recording replays through exactly the code that
+ran in the race. That's what makes the golden transcripts possible (below).
+
+## Two projects, one rule between them
+
+| Project | What's in it | Rule |
+| --- | --- | --- |
+| `src/Soma.Core` | Everything that decides what to say: sessions, cars, laps, gaps, every call | Pure logic. No audio, no network, no iRacing SDK. Reads recordings, nothing else. |
+| `src/Soma.App` | Everything that touches the world: iRacing, the voice, audio, the settings page, the recorder | Thin. Feeds frames in, speaks what comes out. |
+| `tests/Soma.Tests` | xUnit tests, fixtures, golden transcripts | Tests only touch Core and the App's pure parts. |
+
+Keeping decisions in Core is why every call can be tested from a recording without iRacing running.
+
+## One frame's journey
+
+**1. A frame arrives.** `Frame` (`Frame.cs`) is one tick: the telemetry vars Soma reads (session
+time, flags, each car's lap distance, position, track surface, estimated time; your incidents, tyre
+compound, pit repair time…) plus the session YAML in effect (`SessionInfo`: track, sessions, drivers,
+results, incident limits, tyre types). Live, `LiveSource` builds it from IRSDKSharper; on replay,
+`RecordingLoader` + `FrameJson` read it from `frames.txt`, and `SessionInfoYaml` parses the YAML. The
+names of every var Soma reads live in one place, `IrsdkVars.cs`, which is also how the fixture tool
+knows what to keep.
+
+**2. The spotter goes first.** `Pipeline.Handle` hands `CarLeftRight` to `Spotter.Update` before
+anything else (lowest latency). `StartWindow` and `Proximity` patch the ~12 s after a road-course green
+where iRacing says "clear" with cars alongside. Spotter calls go straight to audio and cut off the
+engineer.
+
+**3. The session updates.** `Handler.OnFrame` builds a throwaway `Session` from the frame
+(`Session.FromFrame`) and merges it into the one that lives for the whole run (`Session.HandleFrame`).
+Merging is where *changes* are noticed and recorded as **session events** (`Events.cs`): the session
+changed, flags changed, the pace car moved, gridding opened or closed, a minute mark passed. In a race
+the session also ranks cars by distance on track (`RankOnTrack`), because iRacing's own position lags
+passes by seconds.
+
+**4. Cars update.** Each `Car` (`Car.cs`) lives for the run and is updated in place: lap distance,
+laps completed, track surface, speed, iRacing's estimated time. When a car crosses the line,
+`HandleNewLap` records a `Lap` (`Lap.cs`) with Soma's own interpolated crossing time, which is what
+lap times and per-lap gains come from.
+
+**5. The player's watches run.** `Player` (`Player.cs`) holds what's tracked *across* frames for you,
+one small class per call, each with an `Update(session)` that returns a fact or null:
+
+| Watch | File | What it watches |
+| --- | --- | --- |
+| race milestones | `Player.cs` | laps / percent left at your crossing |
+| `IncidentWatch` | `Incidents.cs` | your incident count settling; the budget; clean laps |
+| `PassWatch` | `Passes.cs` | a pass, then being clear of the car you passed |
+| `TyreWatch` | `Tyres.cs` | track wetness against your compound |
+| `PitStopWatch` | `PitStop.cs` | repair time in the stall |
+| `PitBoxWatch`, `PitServiceWatch` | `PitBox.cs` | what the stop is for; counting him into his pit box |
+| `BlueFlagWatch` | `BlueFlags.cs` | a car a lap up closing from behind |
+| `QualifyingWatch` | `Qualifying.cs` | your qualifying result, then drops |
+| `PaceWatch` | `Pace.cs` | catching vs managing; the fastest car behind |
+
+**6. Facts come out.** `Handler` turns session events and the watches' results into **facts**
+(`EventFacts.cs`): records holding raw numbers, each with a `ToSpeech()` that does the rounding and the
+wording. The lap calls at your crossing (caught, slowest ahead, gap ahead, fastest behind) are worked
+out in `Handler.HandlePlayerEvents`. Other one-off logic lives beside its data: yellow cause in
+`Yellows.cs`, gaps in `Gaps.cs`, iRating maths in `IRating.cs`.
+
+**7. The scheduler decides when.** `CallScheduler.Due` (`Calls.cs`) gets this frame's facts and your
+settings. Each fact has a kind (`FactKind`, one per row on the "When it's said" page) and the kind's
+ticked moments decide when it's said:
+- **On change**: now.
+- **Joining**: once when you join an event (strength of field, iRating line, drivers raced before).
+- **Race start**: when the race session opens (`Pipeline` handles this one).
+- **Spot 1 / Spot 2**: lap calls wait until you pass that point on the lap. Spots are per track.
+  One call per spot: the highest in your priority order takes spot 1, the next moves to spot 2, the
+  rest are dropped for that lap. Caught / slowest ahead / gap ahead share one slot.
+
+**8. Measured when said.** A gap held for spot 1 at half a lap would be 45 s stale, so
+`Handler.AtSayTime` measures gap calls again just before they're spoken, from iRacing's estimated
+times (`Gaps.LiveS`, the same thing the relative uses).
+
+**9. The voice.** `Engineer` (`Engineer.cs`) queues lines and speaks them on its own thread, never
+over the spotter. `VoiceBank` renders text with Kokoro (spotter clips are rendered once and cached),
+`Loudness` evens them out, `RadioEffect` adds the team-radio sound, `AudioOut` plays them. `CallLog`
+keeps the last 200 calls for the page's "What Soma said" tab.
+
+## Around the edges
+
+- **Settings** (`Settings.cs`): one immutable `SomaSettings` record, loaded from `settings.json` at
+  the repo root, checked and clamped (`Checked()`), swapped whole when the page saves. Unknown entries
+  from a newer Soma are dropped, not fatal.
+- **The settings page** (`WebUi.cs` + `ui/settings.html`): a small local web server on port 5317,
+  one HTML file with its own script. `/api/state` (settings + status, polled every 2 s),
+  `/api/settings` (save), `/api/tracks/scan`, `/api/trackmap`. The `Catalog` in `WebUi.cs` is the
+  list of rows on "When it's said". Tap a row's name to edit its numbers.
+- **Track maps** (`TrackMaps.cs`): iRacing sends no positions, so a lap is traced from your heading
+  and lap distance; cached per track. Built from recordings at start, or "Look for new tracks".
+- **Race history** (`RaceHistoryStore.cs`, `RaceHistory.cs`): every race and who was in it, for
+  "drivers you've raced before".
+- **Recorder** (`Recorder.cs`): every live run is written to `recordings/<start time>/`: all
+  telemetry vars per frame to `frames.txt`, each new session YAML to `yaml_history/`. A new event
+  starts a new folder.
+- **Logs** (`Log.cs`): `logs/<start time>.log`, first lines include the build time.
+- **Program** (`Program.cs`): options (`--replay`, `--realtime`, `--no-record`), wiring, shutdown
+  (waits for the recording to flush). `DevWatch` ends `dotnet watch` when the dev window closes.
+
+## Tests and the recorded-data loop
+
+| What | Where | How |
+| --- | --- | --- |
+| Unit tests | `tests/Soma.Tests/*Tests.cs` | One file per area; small hand-built sessions |
+| Fixtures | `tests/recordings/<name>/` | Moments trimmed from real recordings (`trim_recording.py`); listed in its README |
+| Golden transcripts | `tests/transcripts/<recording>.txt` | Everything Soma says over each full recording; a test replays them all and diffs |
+
+Run: `dotnet test Soma.slnx -c Release`. After an intended change in what's said:
+`SOMA_GOLDEN=update` and the same command, then read the `git diff` of `tests/transcripts/` line by
+line. That diff is the review: today it caught a false "133.6 seconds" gap and a "0.0 seconds" pack
+call before they reached a race. Full recordings stay local (gitignored, hundreds of MB), so the
+golden test skips recordings it can't find: on this PC it checks all of them, in CI none (CI runs
+the unit tests and fixtures).
+
+## Build, run, publish
+
+- **Dev** (Stream Deck "Soma dev"): `dotnet watch` rebuilds and restarts on every source change.
+- **Release** (Stream Deck "Soma"): runs `publish/working/Soma.exe`, a snapshot that only changes on
+  `dotnet publish src/Soma.App -c Release -o publish/working` (Soma closed). The Build chip on the
+  page and the log's first lines say which build is running.
+- Strict build: warnings are errors, all analyzers on, NASA/JPL Power of 10 (hub CODING.md). In this
+  code that shows up as: every collection that grows has a cap (`MaxCalls`, `MaxRemembered`…), inputs
+  are checked at the top of each method, no recursion, small methods.
+
+## Where to start reading
+
+1. `Frame.cs`: what one tick holds.
+2. `Handler.cs`: `OnFrame`, the frame-to-facts path, about 200 lines.
+3. `Session.cs` → `HandleFrame` and the `Detect…` methods: how changes become events.
+4. One watch end to end, e.g. `Tyres.cs` (40 lines) with `TyreTests.cs` and its fixture.
+5. `Calls.cs`: `CallScheduler`, the timing and priority rules.
+6. `Pipeline.cs`: how it's all wired live.
+
+## Every file
+
+| File | Does |
+| --- | --- |
+| **Soma.Core** | |
+| `BlueFlags.cs` | Car lapping you, counted in at 5 / 3 / 1 s |
+| `Calls.cs` | `FactKind`, `Moment`, track spots, `CallScheduler` (when, priority, one per spot) |
+| `Car.cs` | One car for the run: position, laps, lap distance, speed, estimated time, lap times, gains |
+| `CorruptRecordingException.cs` | A recording or frame missing something Soma needs |
+| `Driver.cs` | A driver from the YAML |
+| `Enums.cs` | Flags, session types and states, track surfaces |
+| `EventFacts.cs` | Every fact and its wording |
+| `Events.cs` | Session and car events noticed in a frame |
+| `Frame.cs` | One tick; `SessionInfo` and the YAML records |
+| `FrameJson.cs` | Reads a recorded frame |
+| `Gaps.cs` | Live time gaps (iRacing's estimate; pace fallback) |
+| `Handler.cs` | Frame in, facts out; lap calls; say-time gaps |
+| `IRating.cs` | iRating change estimate, strength of field, break-even position |
+| `Incidents.cs` | Incident limits, the settling watch, budget |
+| `IrsdkVars.cs` | Every var name Soma reads |
+| `Lap.cs` | A completed lap and its interpolated crossing |
+| `Pace.cs` | Catching or managing; fastest car behind |
+| `Passes.cs` | After a pass: the car or group ahead |
+| `PitBox.cs` | Countdown to his pit box on pit road (5, 3, 2, 1 s at the limit) |
+| `PitStop.cs` | Repair countdown in the stall |
+| `Player.cs` | Your milestones and all the watches |
+| `Proximity.cs` | A car level with you from lap distance (start window) |
+| `Qualifying.cs` | Qualifying result and drops |
+| `RaceHistory.cs` | A race and its field, for race history |
+| `RecordingLoader.cs` | Replays a recording folder as frames |
+| `Session.cs` | The session for the run: merge, detect changes, rank on track, laps left |
+| `SessionInfoYaml.cs` | Parses the YAML parts Soma reads |
+| `SpotIntro.cs` | "Radio call 1 / 2" on the first lap |
+| `Spotter.cs` | Car left / right / clear / still there |
+| `StartWindow.cs` | The post-green window where iRacing's spotter data is wrong |
+| `Tyres.cs` | Tyres against track wetness |
+| `Yellows.cs` | Which car caused the yellow |
+| **Soma.App** | |
+| `AudioOut.cs` | One output device; spotter cuts off the engineer |
+| `CallLog.cs` | Last 200 calls for the page, each with his lap and time left (`RaceClock.cs`) |
+| `RaceClock.cs` | Lap and time / laps left when a call was made |
+| `DevWatch.cs` | Ends `dotnet watch` with the dev window |
+| `Engineer.cs` | Speaks engineer lines on its own thread |
+| `LiveSource.cs` | iRacing shared memory → frames |
+| `Log.cs` | Console and file log |
+| `Loudness.cs` | Evens out clip loudness |
+| `Pipeline.cs` | Frame → spotter, facts, scheduler, say |
+| `Program.cs` | Options, wiring, startup and shutdown |
+| `RaceHistoryStore.cs` | `history/races.json` |
+| `RadioEffect.cs` | Team-radio sound |
+| `Recorder.cs` | Writes recordings |
+| `Settings.cs` | Settings record, checks, store |
+| `TrackMaps.cs` | Traces and caches track outlines |
+| `Transcript.cs` | What Soma says over a recording (golden transcripts) |
+| `VoiceBank.cs` | Kokoro voices, cached spotter clips |
+| `WebUi.cs` + `ui/settings.html` | The settings page and its API |

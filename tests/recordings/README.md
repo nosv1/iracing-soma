@@ -11,6 +11,14 @@ Fixtures in the recorder's format (`frames.txt` + `yaml_history/`), read with `L
 | `laps_p3` | 3 cars, player P3, sorted delta order differs from position order | hand |
 | `rolling_start` | 10-20 race, 70–230 s: rolling start through the end of lap 2 | `trim_recording.py` |
 | `split_crossing` | 10-20 race 1, 550–690 s: car 3 flickers not-in-world across its lap 8 crossing; wrap and count arrive 1.6 s apart | `trim_recording.py` |
+| `yellow_cause` | 12-08 19:03 race, 268–284 s: his local yellow on at 276.4 s for a car crawling ~170 m ahead (P20 on track), off at 280.6 s | `trim_recording.py` |
+| `wet_on_slicks` | 12-09 practice, 85–110 s: track moderately wet, declared wet; he gets in on dry tyres at 96 s | `trim_recording.py` |
+| `pit_stop_in` | 12-09 race, 265–272 s: his meatball stop, in the stall at 267.9 s with 393 s required and 132 s optional repair | `trim_recording.py` |
+| `pit_box_in` | 12-09 race, 236–268.5 s: onto pit road at 241.2 s with 4 tyres ticked (`PitSvFlags` 0xf), from before the line at Bugatti, stall 0.069374 past it, 60 kph; braking at 265.8 s, stopped 267.9 s | `trim_recording.py` |
+| `daytona_lap1_passes` | 12-09 Daytona oval race, 255–345 s: lap 1 through a wreck, nine pass calls with no timer | `trim_recording.py` |
+| `out_lap_no_position` | 12-09 South Boston practice, 104–145 s: out of the stall, on track at 127.5 s, no iRacing position until his first timed lap | `trim_recording.py` |
+| `pit_repairs_done` | 12-09 race, 660–668 s: required repairs reach 0 at 664.2 s, still in the stall | `trim_recording.py` |
+| `quali_wrap` | 12-09 lone qualifying, 415–485 s: his checkered at 419.4 s, his result P6 in the YAML ~13 s later, then dropped to P7 | `trim_recording.py` |
 
 ## Cutting a fixture from a real recording
 
@@ -38,6 +46,11 @@ uv run python tests/recordings/trim_recording.py \
     recordings/20261020-112829 tests/recordings/split_crossing \
     --session 2 --start 550 --end 690
 ```
+
+**Placeholder, regenerate on the PC:** `rolling_start` and `split_crossing` carry
+`SessionUniqueID: -1` on every frame, added by hand on the laptop (full recordings not
+there). The real value is constant within each window (one `SessionNum`) but unknown.
+Hand fixtures use `SessionUniqueID: 1`.
 
 **Regenerate when code reads a new variable** (a `KeyError` in a test on this fixture).
 The fixture dir must not exist; delete it first. Then check the laps still match (they

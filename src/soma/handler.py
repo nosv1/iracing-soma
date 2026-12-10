@@ -1,8 +1,16 @@
 import logging
+from dataclasses import dataclass
 
 from soma.car import Car, CarDeltaGap
-from soma.event import EventTypes, FlagsChanged
-from soma.event_fact import CaughtFact, EventFact, FlagsChangedFact, GapFact
+from soma.event import FlagsChanged, SessionChanged
+from soma.event_fact import (
+    CaughtFact,
+    EventFact,
+    FlagsChangedFact,
+    GapFact,
+    SessionChangedFact,
+)
+from soma.player import Player
 from soma.session import Session
 from soma.snapshot import Snapshot
 from soma.speaker import Speaker
@@ -10,7 +18,13 @@ from soma.speaker import Speaker
 logger = logging.getLogger(__file__)
 
 
-def handle_event_facts(event_facts: list[EventFact], speaker: Speaker):
+@dataclass
+class FramePacket:
+    session: Session
+    player: Player | None
+
+
+def handle_event_facts(event_facts: list[EventFact], speaker: Speaker) -> None:
     for event_fact in event_facts:
         speaker.add_to_queue(event_fact.to_str())
 
@@ -55,61 +69,72 @@ def handle_delta_gaps_exist(
     return event_facts
 
 
-def handle_session_events(
-    event_facts: list[EventFact], session: Session
-) -> list[EventFact]:
+def handle_session_events(session: Session) -> list[EventFact]:
+    event_facts: list[EventFact] = []
     for event in session.events:
         if isinstance(event, FlagsChanged):
             for flag in event.new_flags:
                 flags_changed_fact = FlagsChangedFact(flag)
                 event_facts.append(flags_changed_fact)
+            continue
+
+        if isinstance(event, SessionChanged):
+            session_changed_fact = SessionChangedFact()
+            event_facts.append(session_changed_fact)
+            continue
     return event_facts
 
 
-def handle_car_events(
-    event_facts: list[EventFact], session: Session
-) -> list[EventFact]:
+def handle_car_events(session: Session) -> list[EventFact]:
+    event_facts: list[EventFact] = []
+    if not session.is_race():
+        return event_facts
+
     for car in session.cars.values():
-        if EventTypes.CAR_NEW_LAP not in car.events:
+        if not car.new_lap_detected():
             continue
-        # is new lap
-
-        if car.idx != session.player_car_idx:
-            continue
-        # is player
-
-        if len(car.laps[car.session_num]) <= 1:
-            continue
-        # is past lap 1
-
-        if session.is_race():
-            if car.position <= 1:
-                continue
-            # is not p1
-
-            delta_gaps = car.get_delta_gaps_ahead(session.cars, session.positions)
-            if len(delta_gaps) == 0:
-                continue
-            # delta gaps exist
-            event_facts = handle_delta_gaps_exist(
-                event_facts=event_facts,
-                delta_gaps=delta_gaps,
-                session=session,
-                player_car=car,
-            )
-
-        # is not race
 
     return event_facts
 
 
-def handle_frame(old_session: Session | None, frame: Snapshot) -> Session:
+def handle_player_events(session: Session, player: Player) -> list[EventFact]:
+    event_facts: list[EventFact] = []
+    if not session.is_race():
+        return event_facts
+
+    if session.player_car.is_p1():
+        return event_facts
+
+    if not session.player_car.new_lap_detected():
+        return event_facts
+
+    if not session.player_car.is_past_lap_one():
+        return event_facts
+
+    delta_gaps = session.player_car.get_delta_gaps_ahead(
+        session.cars, session.positions
+    )
+    if len(delta_gaps) == 0:
+        return event_facts
+    # delta gaps exist
+
+    event_facts = handle_delta_gaps_exist(
+        event_facts=event_facts,
+        delta_gaps=delta_gaps,
+        session=session,
+        player_car=session.player_car,
+    )
+    return event_facts
+
+
+def handle_frame(
+    old_session: Session | None, player: Player | None, frame: Snapshot
+) -> FramePacket:
     new_session = Session.from_frame(frame)
     if old_session is None:
         old_session = new_session
 
-    if old_session.session_tick == new_session.session_tick:
-        return old_session
-
     old_session.handle_frame(frame, new_session)
-    return old_session
+    if player is not None:
+        player.handle_frame(old_session)
+    return FramePacket(session=old_session, player=player)

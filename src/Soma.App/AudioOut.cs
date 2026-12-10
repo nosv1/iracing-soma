@@ -1,0 +1,127 @@
+using NAudio.Wave;
+
+namespace Soma.App;
+
+/// <summary>One output device. The spotter cuts off whatever is playing (Chris, 12-08);
+/// the engineer only starts when nothing is playing.</summary>
+internal sealed class AudioOut : IDisposable
+{
+    /// <summary>Kept low: a spotter call late by the default 300 ms is late.</summary>
+    private const int LatencyMs = 80;
+
+    private readonly Lock _lock = new();
+    private WaveOutEvent? _output;
+    private WaveFileReader? _reader;
+    private Action? _onEngineerCut; // set while an engineer line plays
+    private double _radioAmount;
+    private double _squelch;
+    private double _volume = 1;
+
+    /// <summary>Radio effect for calls started from now on: 0 clean, 1 full (settings page dial).</summary>
+    public double RadioAmount
+    {
+        get { lock (_lock) { return _radioAmount; } }
+        set { lock (_lock) { _radioAmount = Math.Clamp(double.IsFinite(value) ? value : 0, 0, 1); } }
+    }
+
+    /// <summary>Overall volume for calls from now on: 0 silent, 1 normal, 2 louder (limited).</summary>
+    public double Volume
+    {
+        get { lock (_lock) { return _volume; } }
+        set { lock (_lock) { _volume = Math.Clamp(double.IsFinite(value) ? value : 1, 0, 2); } }
+    }
+
+    /// <summary>Squelch static at the start and end of calls from now on: 0 none, 1 loud.</summary>
+    public double Squelch
+    {
+        get { lock (_lock) { return _squelch; } }
+        set { lock (_lock) { _squelch = Math.Clamp(double.IsFinite(value) ? value : 0, 0, 1); } }
+    }
+
+    public bool IsPlaying
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _output is { PlaybackState: PlaybackState.Playing };
+            }
+        }
+    }
+
+    /// <summary>A short silent clip: through the radio chain it is just the squelch, a key-up.
+    /// Silent if the squelch dial is at 0.</summary>
+    public static byte[] KeyUpClip()
+    {
+        const int rate = 24_000;
+        using var memory = new MemoryStream();
+        using (var writer = new WaveFileWriter(memory, new WaveFormat(rate, 16, 1)))
+        {
+            writer.Write(new byte[rate / 10 * 2], 0, rate / 10 * 2); // 0.1 s of silence
+        }
+        return memory.ToArray();
+    }
+
+    public void PlaySpotter(byte[] wav)
+    {
+        ArgumentNullException.ThrowIfNull(wav);
+        lock (_lock)
+        {
+            Action? cut = _output is { PlaybackState: PlaybackState.Playing } ? _onEngineerCut : null;
+            StopLocked();
+            StartLocked(wav);
+            cut?.Invoke(); // only queues the retry: safe under the lock
+        }
+    }
+
+    /// <summary>False if something is playing; the caller waits and tries again.
+    /// <paramref name="onCut"/> runs if the spotter cuts this line off.</summary>
+    public bool TryPlayEngineer(byte[] wav, Action? onCut = null)
+    {
+        ArgumentNullException.ThrowIfNull(wav);
+        lock (_lock)
+        {
+            if (_output is { PlaybackState: PlaybackState.Playing })
+            {
+                return false;
+            }
+            StopLocked();
+            StartLocked(wav);
+            _onEngineerCut = onCut;
+            return true;
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_lock)
+        {
+            StopLocked();
+        }
+    }
+
+    private void StartLocked(byte[] wav)
+    {
+        _reader = new WaveFileReader(new MemoryStream(wav, writable: false));
+        _output = new WaveOutEvent { DesiredLatency = LatencyMs, NumberOfBuffers = 2 };
+        // Even level first, then the radio, then the dial (up to 200%), then the limiter.
+        var level = new NAudio.Wave.SampleProviders.VolumeSampleProvider(_reader.ToSampleProvider())
+        {
+            Volume = Loudness.NormalizeGain(_reader),
+        };
+        var radio = new RadioEffect(level, _radioAmount, _squelch);
+        var dial = new NAudio.Wave.SampleProviders.VolumeSampleProvider(radio) { Volume = (float)_volume };
+        _output.Init(new SoftLimiter(dial));
+        _output.Play();
+    }
+
+    private void StopLocked()
+    {
+        _onEngineerCut = null;
+        _output?.Stop();
+        _output?.Dispose();
+        _output = null;
+        _reader?.Dispose();
+        _reader = null;
+    }
+}

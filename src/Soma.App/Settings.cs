@@ -1,0 +1,275 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+
+namespace Soma.App;
+
+internal sealed record SomaSettings
+{
+    public string SpotterVoice { get; init; } = "bf_emma";
+    public string EngineerVoice { get; init; } = "bf_emma";
+    /// <summary>Voice pace, times Kokoro's normal (12-09).</summary>
+    public double SpotterSpeed { get; init; } = 1.0;
+    public double EngineerSpeed { get; init; } = 1.0;
+    public double ClearHoldS { get; init; } = Spotter.DefaultClearHoldS;
+    public double StillThereS { get; init; } = Spotter.DefaultStillThereIntervalS;
+    public double CountDropHoldS { get; init; } = Spotter.DefaultCountDropHoldS;
+    /// <summary>0 = clean voice, 1 = full team radio (band-limited, drive, squelch).</summary>
+    public double RadioEffect { get; init; } = 0.5;
+    /// <summary>Squelch static at the start and end of each call: 0 none, 1 loud.</summary>
+    public double Squelch { get; init; } = 0.5;
+    /// <summary>Overall volume of both voices: 0 silent, 1 normal, 2 louder (soft-limited).</summary>
+    public double Volume { get; init; } = 1;
+    public Dictionary<FactKind, Moment[]> Facts { get; init; } = DefaultFacts();
+    /// <summary>Race milestones (Chris, 12-09: his to set): laps left, and percent of the race left.</summary>
+    public int[] MilestoneLaps { get; init; } = [10, 5, 3, 1];
+    public int[] MilestonePercents { get; init; } = [50, 25];
+
+    /// <summary>After a pass (Chris, 12-09): said once this far clear of the car passed; cars ahead
+    /// within the group gap of each other are named as a group (0 = never).</summary>
+    public double PassClearS { get; init; } = PassWatch.DefaultClearOfPassedS;
+    public double PassGroupS { get; init; } = PassWatch.DefaultGroupGapS;
+    /// <summary>After a pass: seconds with no further pass before it's said (Chris, 12-09).</summary>
+    public double PassSettleS { get; init; } = PassWatch.DefaultSettleS;
+    /// <summary>Laps without catching anyone (or anyone catching him) before those calls fall silent.</summary>
+    public int QuietAfterLaps { get; init; } = PaceWatch.DefaultQuietAfterLaps;
+    /// <summary>Fastest car behind: only cars within this many seconds count.</summary>
+    public double BehindRangeS { get; init; } = PaceWatch.DefaultBehindRangeS;
+    /// <summary>Caught / fastest behind: "within this many seconds with N to go" (0 = catch).</summary>
+    public double CatchWithinS { get; init; } = PaceWatch.DefaultCatchWithinS;
+    /// <summary>Cars this close he can see: no caught, gap or fastest-behind call about them.</summary>
+    public double SeeS { get; init; } = PaceWatch.DefaultSeeS;
+    /// <summary>Slowest ahead: only when that car was quicker by at most this percent of his lap.</summary>
+    public double SlowestAheadPercent { get; init; } = PaceWatch.DefaultSlowestAheadPercent;
+    /// <summary>Pit box countdown (Chris, 12-09): seconds to the box at the pit speed limit.</summary>
+    public int[] PitBoxMarksS { get; init; } = [.. PitBoxWatch.DefaultMarksS];
+    /// <summary>Fuel to the end: said again at the line this often (laps).</summary>
+    public int FuelEveryLaps { get; init; } = FuelWatch.DefaultEveryLaps;
+    /// <summary>Car lapping you: cars first seen inside this window aren't counted in until they drop out.</summary>
+    public double LappingWindowS { get; init; } = BlueFlagWatch.DefaultWindowS;
+    /// <summary>Leave the pits: marks (seconds left) and the launch allowance.</summary>
+    public int[] PitLeaveMarksS { get; init; } = [.. PitLeaveWatch.DefaultMarksS];
+    public double PitLaunchS { get; init; } = PitLeaveWatch.DefaultLaunchS;
+    /// <summary>Tyre sets to use in a race with a set limit, the start included; 0 = all.</summary>
+    public int TyreSetsToUse { get; init; }
+
+    /// <summary>Rule 3: milestones of each kind.</summary>
+    public const int MaxMilestones = 16;
+
+    /// <summary>Lap calls, most important first: one call per spot (Chris, 12-09).</summary>
+    public FactKind[] LapPriority { get; init; } = [.. CallScheduler.DefaultLapPriority];
+    /// <summary>Each track's two spots, by iRacing TrackID (Chris, 12-08). A track not listed
+    /// uses the defaults: spot 1 at the line, spot 2 halfway.</summary>
+    public Dictionary<int, TrackSpots> TrackSpots { get; init; } = [];
+
+    /// <summary>Rule 3: tracks remembered (iRacing has a few hundred configurations).</summary>
+    public const int MaxTracks = 1000;
+
+    public static Dictionary<FactKind, Moment[]> DefaultFacts() => new()
+    {
+        [FactKind.CaughtCall] = [Moment.Spot1],
+        [FactKind.SlowestAhead] = [Moment.Spot1],
+        [FactKind.GapAhead] = [Moment.Spot1],
+        [FactKind.RaceMilestone] = [Moment.OnChange],
+        [FactKind.Flags] = [Moment.OnChange],
+        [FactKind.SessionChanged] = [Moment.OnChange],
+        [FactKind.PaceCar] = [Moment.OnChange],
+        [FactKind.SessionTiming] = [Moment.OnChange],
+        [FactKind.Incidents] = [Moment.OnChange],
+        [FactKind.PositionGained] = [Moment.OnChange],
+        [FactKind.Tyres] = [Moment.OnChange],
+        [FactKind.PitStop] = [Moment.OnChange],
+        [FactKind.PitBox] = [Moment.OnChange],
+        [FactKind.PitService] = [Moment.OnChange],
+        [FactKind.Fuel] = [Moment.OnChange],
+        [FactKind.CautionStrategy] = [Moment.CautionFirstLine],
+        [FactKind.PitLeave] = [Moment.OnChange],
+        [FactKind.LappedComing] = [Moment.OnChange],
+        [FactKind.QualifyingResult] = [Moment.OnChange],
+        [FactKind.SpotIntro] = [Moment.OnChange],
+        [FactKind.FastestBehind] = [Moment.Spot2],
+        [FactKind.FamiliarDrivers] = [Moment.Joining],
+        [FactKind.StrengthOfField] = [Moment.Joining, Moment.RaceStart],
+        [FactKind.IRatingLine] = [Moment.Joining, Moment.RaceStart],
+        [FactKind.SomaReady] = [Moment.OnChange],
+        [FactKind.Connected] = [Moment.OnChange],
+    };
+
+    /// <summary>A fact added after the settings file was saved starts at its default, not off.</summary>
+    private static Dictionary<FactKind, Moment[]> WithNewKinds(Dictionary<FactKind, Moment[]> facts)
+    {
+        var merged = new Dictionary<FactKind, Moment[]>(facts);
+        foreach ((FactKind kind, Moment[] moments) in DefaultFacts())
+        {
+            merged.TryAdd(kind, moments);
+        }
+        return merged;
+    }
+
+    /// <summary>Milestones are said at the line (12-09); a file from before, with them ticked for a
+    /// spot, keeps them on rather than silencing them.</summary>
+    private static Dictionary<FactKind, Moment[]> MilestonesAtTheLine(Dictionary<FactKind, Moment[]> facts)
+    {
+        if (facts.TryGetValue(FactKind.RaceMilestone, out Moment[]? moments) && moments.Any(m => m is Moment.Spot1 or Moment.Spot2))
+        {
+            facts[FactKind.RaceMilestone] = [Moment.OnChange];
+        }
+        return facts;
+    }
+
+    /// <summary>Rule 5: only lap slots (a car-ahead kind counts as its group's), each once, in the
+    /// saved order; any missing go last in the default order.</summary>
+    private static FactKind[] CheckedPriority(FactKind[]? saved)
+    {
+        IEnumerable<FactKind> kept = (saved ?? []).Take(64).Where(CallScheduler.IsLapKind).Select(CallScheduler.SlotOf).Distinct();
+        return [.. kept.Concat(CallScheduler.DefaultLapPriority).Distinct()];
+    }
+
+    /// <summary>Rule 5: in range, each once, largest first, at most <see cref="MaxMilestones"/>.</summary>
+    private static int[] CheckedMarks(int[]? marks, int min, int max) =>
+        [.. (marks ?? []).Take(64).Where(m => m >= min && m <= max).Distinct().OrderDescending().Take(MaxMilestones)];
+
+    /// <summary>The player's milestones from these settings: shares first, then laps.</summary>
+    public PlayerConstants Milestones() => new(
+    [
+        .. MilestonePercents.Select(p => (RaceDistanceMilestone)new PercentRemainingMilestone(p / 100.0)),
+        .. MilestoneLaps.Select(l => (RaceDistanceMilestone)new LapsRemainingMilestone(l)),
+    ]);
+
+    public IReadOnlyCollection<Moment> MomentsOf(FactKind kind) =>
+        Facts.TryGetValue(kind, out Moment[]? moments) ? moments : [];
+
+    public TrackSpots SpotsFor(int trackId) =>
+        TrackSpots.TryGetValue(trackId, out TrackSpots? spots) ? spots : new TrackSpots();
+
+    /// <summary>Rule 5: values from the page or a hand-edited file are clamped, never trusted.</summary>
+    public SomaSettings Checked() => this with
+    {
+        ClearHoldS = Math.Clamp(double.IsFinite(ClearHoldS) ? ClearHoldS : Spotter.DefaultClearHoldS, 0, 2),
+        StillThereS = Math.Clamp(double.IsFinite(StillThereS) ? StillThereS : Spotter.DefaultStillThereIntervalS, 0, 30),
+        CountDropHoldS = Math.Clamp(double.IsFinite(CountDropHoldS) ? CountDropHoldS : Spotter.DefaultCountDropHoldS, 0, 2),
+        RadioEffect = Math.Clamp(double.IsFinite(RadioEffect) ? RadioEffect : 0.5, 0, 1),
+        Squelch = Math.Clamp(double.IsFinite(Squelch) ? Squelch : 0.5, 0, 1),
+        SpotterSpeed = Math.Clamp(double.IsFinite(SpotterSpeed) ? SpotterSpeed : 1.0, VoiceBank.MinSpeed, VoiceBank.MaxSpeed),
+        EngineerSpeed = Math.Clamp(double.IsFinite(EngineerSpeed) ? EngineerSpeed : 1.0, VoiceBank.MinSpeed, VoiceBank.MaxSpeed),
+        Volume = Math.Clamp(double.IsFinite(Volume) ? Volume : 1, 0, 2),
+        Facts = MilestonesAtTheLine(Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts)),
+        LapPriority = CheckedPriority(LapPriority),
+        MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),
+        PassClearS = Math.Clamp(double.IsFinite(PassClearS) ? PassClearS : PassWatch.DefaultClearOfPassedS, 0.1, 5),
+        QuietAfterLaps = Math.Clamp(QuietAfterLaps, 1, 99),
+        SlowestAheadPercent = Math.Clamp(double.IsFinite(SlowestAheadPercent) ? SlowestAheadPercent : PaceWatch.DefaultSlowestAheadPercent, 0.1, 10),
+        SeeS = Math.Clamp(double.IsFinite(SeeS) ? SeeS : PaceWatch.DefaultSeeS, 0, 5),
+        CatchWithinS = Math.Clamp(double.IsFinite(CatchWithinS) ? CatchWithinS : PaceWatch.DefaultCatchWithinS, 0, 10),
+        BehindRangeS = Math.Clamp(double.IsFinite(BehindRangeS) ? BehindRangeS : PaceWatch.DefaultBehindRangeS, 1, 60),
+        PassSettleS = Math.Clamp(double.IsFinite(PassSettleS) ? PassSettleS : PassWatch.DefaultSettleS, 0, 60),
+        PassGroupS = Math.Clamp(double.IsFinite(PassGroupS) ? PassGroupS : PassWatch.DefaultGroupGapS, 0, 5),
+        MilestonePercents = CheckedMarks(MilestonePercents, 1, 99),
+        PitBoxMarksS = CheckedMarks(PitBoxMarksS, 1, 30),
+        FuelEveryLaps = Math.Clamp(FuelEveryLaps, 1, 99),
+        PitLeaveMarksS = CheckedMarks(PitLeaveMarksS, 1, 120),
+        TyreSetsToUse = Math.Clamp(TyreSetsToUse, 0, 20),
+        PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
+        LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),
+        TrackSpots = TrackSpots.Count > MaxTracks
+            ? []
+            : TrackSpots.ToDictionary(pair => pair.Key, pair => pair.Value.Checked()),
+    };
+}
+
+/// <summary>settings.json at the repo root (gitignored): loaded at startup, saved on every change
+/// from the page. The current settings are one immutable record, swapped whole.</summary>
+internal sealed class SettingsStore
+{
+    public static readonly JsonSerializerOptions Json = new()
+    {
+        WriteIndented = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+    };
+
+    private readonly string _path;
+    private SomaSettings _current;
+
+    public SettingsStore(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        _path = path;
+        _current = Load(path);
+    }
+
+    public SomaSettings Current => Volatile.Read(ref _current);
+
+    public event Action<SomaSettings, SomaSettings>? Changed;
+
+    public void Update(SomaSettings next)
+    {
+        ArgumentNullException.ThrowIfNull(next);
+        SomaSettings checkedNext = next.Checked();
+        SomaSettings previous = Interlocked.Exchange(ref _current, checkedNext);
+        string temp = _path + ".tmp";
+        File.WriteAllText(temp, JsonSerializer.Serialize(checkedNext, Json));
+        File.Move(temp, _path, overwrite: true);
+        Changed?.Invoke(previous, checkedNext);
+    }
+
+    private static SomaSettings Load(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return new SomaSettings();
+        }
+        try
+        {
+            string text = KnownFactsOnly(File.ReadAllText(path));
+            return (JsonSerializer.Deserialize<SomaSettings>(text, Json) ?? new SomaSettings()).Checked();
+        }
+        catch (JsonException e)
+        {
+            // Kept before anything saves over it (12-08: a save after this fallback wiped his spots).
+            File.Copy(path, path + ".bad", overwrite: true);
+            Log.Error($"settings file unreadable, using defaults (kept as {path}.bad)", e);
+            return new SomaSettings();
+        }
+    }
+
+    /// <summary>A file from a newer Soma can name fact rows or moments this one doesn't know
+    /// (12-08): those are dropped, the rest kept. "myCrossing" (before 12-08) is spot 1. Same for
+    /// the lap call order (12-09).</summary>
+    private static string KnownFactsOnly(string text)
+    {
+        if (JsonNode.Parse(text) is not JsonObject root)
+        {
+            return text;
+        }
+        HashSet<string> kinds = [.. Enum.GetNames<FactKind>().Select(JsonNamingPolicy.CamelCase.ConvertName)];
+        if (root["facts"] is JsonObject facts)
+        {
+            root["facts"] = KnownMoments(facts, kinds);
+        }
+        if (root["lapPriority"] is JsonArray order)
+        {
+            root["lapPriority"] = new JsonArray([.. Strings(order).Where(kinds.Contains).Select(k => JsonValue.Create(k))]);
+        }
+        return root.ToJsonString();
+    }
+
+    private static JsonObject KnownMoments(JsonObject facts, HashSet<string> kinds)
+    {
+        HashSet<string> moments = [.. Enum.GetNames<Moment>().Select(JsonNamingPolicy.CamelCase.ConvertName)];
+        var known = new JsonObject();
+        foreach ((string kind, JsonNode? value) in facts)
+        {
+            if (kinds.Contains(kind) && value is JsonArray list)
+            {
+                IEnumerable<string> said = Strings(list).Select(m => m == "myCrossing" ? "spot1" : m).Where(moments.Contains);
+                known[kind] = new JsonArray([.. said.Select(m => JsonValue.Create(m))]);
+            }
+        }
+        return known;
+    }
+
+    /// <summary>The array's strings; anything else (a number, null) is skipped.</summary>
+    private static IEnumerable<string> Strings(JsonArray array) =>
+        array.Select(node => node is JsonValue v && v.TryGetValue(out string? text) ? text : null).OfType<string>();
+}

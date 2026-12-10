@@ -1,0 +1,92 @@
+S0    100.58  engineer  Strength of field 1719. You're 6th of 17 by iRating
+S0    100.58  engineer  P8 or better gains iRating
+S0    120.03  engineer  1 minute left in practice
+S0    181.25  engineer  Checkered flag
+S1      1.10  engineer  session changed
+S1     51.83  engineer  Radio call 2
+S1     77.13  engineer  Off track, you're at 1x
+S1    101.23  engineer  Radio call 1
+S1    170.13  engineer  Off track, you're at 2x
+S1    180.03  engineer  5 minutes left in qualifying
+S1    244.23  engineer  Off track, you're at 3x
+S1    261.73  engineer  Off track, you're at 4x
+S1    316.13  engineer  Off track, you're at 5x
+S1    353.45  engineer  Off track, you're at 6x
+S1    373.15  engineer  Off track, you're at 7x
+S1    447.05  engineer  Loss of control, you're at 9x
+S2      1.12  engineer  Strength of field 1719. You're 6th of 17 by iRating
+S2      1.12  engineer  P8 or better gains iRating
+S2      1.12  engineer  session changed
+S2      1.12  engineer  Gridding has started
+S2    120.13  engineer  Gridding has ended
+S2    129.53  engineer  Green
+S2    132.23  spotter   Car alongside
+S2    135.63  spotter   Clear
+S2    140.63  spotter   Car right
+S2    144.33  spotter   Clear
+S2    144.53  spotter   Car right
+S2    147.23  spotter   Clear
+S2    181.83  spotter   Car right
+S2    184.63  spotter   Clear
+S2    186.43  engineer  Off track, you're at 1x
+S2    220.43  engineer  Gap to P7 is 0.5 seconds, plus 20 iRating available
+S2    281.53  engineer  Off track, you're at 2x
+S2    303.13  engineer  Debris
+S2    318.03  engineer  Slowest ahead is P7, 0.1 quicker
+S2    372.13  engineer  Off track, you're at 3x
+S2    373.93  spotter   Car left
+S2    377.93  spotter   Still there
+S2    381.93  spotter   Still there
+S2    383.13  spotter   Clear
+S2    407.13  spotter   Car right
+S2    408.53  engineer  Fuel to the end, 9 laps spare
+S2    408.53  engineer  Slowest ahead is P6, 0.4 quicker
+S2    411.13  spotter   Still there
+S2    415.33  spotter   Clear
+S2    427.73  engineer  Gap to P6 is 2.6 seconds, their last lap was a 1:30.1, plus 31 iRating available
+S2    452.13  engineer  P8 gained 1.7, 0.8 behind / They'll catch you next lap
+S2    498.63  engineer  10 laps to go
+S2    498.63  engineer  Slowest ahead is P3, 0.3 quicker
+S2    519.03  engineer  Off track, you're at 4x
+S2    548.13  spotter   Car right
+S2    548.93  spotter   Clear
+S2    557.43  spotter   Car right
+S2    561.43  spotter   Still there
+S2    562.43  spotter   Clear
+S2    656.13  engineer  Off track, you're at 5x
+S2    678.23  engineer  Caught P6 by 1.0 seconds / Gap to P6 is 2.2 seconds / You'll be within 1 second in 2 laps
+S2    768.13  engineer  Halfway home, 9 minutes left
+S2    768.13  engineer  Slowest ahead is P4, 0.2 quicker
+S2    832.73  engineer  Yellow. P6 caused it
+S2    833.53  engineer  Yellow cleared
+S2    834.73  engineer  Yellow. P7 caused it
+S2    839.93  engineer  Yellow cleared
+S2    842.73  engineer  Gap to P5 is 1.2 seconds, their last lap was a 1:30.1, plus 43 iRating available
+S2    850.33  engineer  Debris
+S2    857.63  engineer  Caught P4 by 3.6 seconds / Gap to P4 is 1.2 seconds / You'll be within 1 second next lap
+S2    868.33  engineer  Gap to P4 is 0.7 seconds, their last lap was a 1:30.9, plus 55 iRating available
+S2    883.73  engineer  Debris
+S2    911.33  engineer  Off track, you're at 6x
+S2    927.33  engineer  Loss of control, you're at 8x
+S2    933.43  engineer  Loss of control, you're at 10x
+S2    946.83  spotter   Car right
+S2    947.63  spotter   Clear
+S2    952.43  engineer  Gap to P4 is 10.9 seconds, their last lap was a 1:30.1, plus 55 iRating available
+S2    954.33  engineer  Off track, you're at 11x
+S2    958.33  engineer  5 laps to go
+S2    958.33  engineer  Gap to P4 is 11.2 seconds
+S2    960.63  engineer  Gap to P4 is 11.1 seconds, their last lap was a 1:30.1, plus 55 iRating available
+S2    998.33  engineer  Off track, you're at 12x
+S2   1013.53  engineer  Off track, you're at 13x
+S2   1035.33  engineer  Debris
+S2   1049.83  engineer  5 minutes left
+S2   1049.83  engineer  Gap to P4 is 12.8 seconds
+S2   1117.83  engineer  Off track, you're at 14x
+S2   1125.83  engineer  Debris
+S2   1140.43  engineer  3 laps to go
+S2   1140.43  engineer  Slowest ahead is P4, 0.5 quicker
+S2   1311.43  engineer  White flag
+S2   1317.43  engineer  Off track, you're at 15x
+S2   1321.03  engineer  Last lap
+S2   1402.43  engineer  Checkered flag
+frame errors: 0

@@ -2,6 +2,7 @@ import json
 from collections.abc import Iterator
 from copy import copy
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -24,7 +25,7 @@ class Loader:
 
     def snapshots(self) -> Iterator[Snapshot]:
         local_yaml_history_index = copy(self._yaml_history_index)
-        latest_session_yaml: dict = {}
+        latest_session_yaml: dict[str, Any] = {}
 
         for line in self.lines():
             frame = json.loads(line)
@@ -34,7 +35,7 @@ class Loader:
                     self.yaml_dir / local_yaml_history_index[tick_as_str]
                 )
                 session_yaml_bytes = session_yaml_file.read_bytes().decode("cp1252")
-                session_yaml: dict = yaml.safe_load(session_yaml_bytes)
+                session_yaml: dict[str, Any] = yaml.safe_load(session_yaml_bytes)
 
                 latest_session_yaml = session_yaml
                 del local_yaml_history_index[tick_as_str]
@@ -42,12 +43,13 @@ class Loader:
             yield Snapshot(frame=frame, session_yaml=latest_session_yaml)
 
         if len(local_yaml_history_index.keys()) != 0:
+            missing_ticks = "\n".join(
+                [f"missing: {tick}" for tick in local_yaml_history_index.keys()]
+            )
             raise CorruptRecordingsError(
                 "YAML history should have been emptied by the time all frames are "
-                "loaded."
+                "loaded. "
                 "There is a mismatch somewhere, each YAML tick should exist as a frame "
                 "in frames.txt\n"
-                "\n".join(
-                    [f"missing: {tick}" for tick in self._yaml_history_index.keys()]
-                )
+                f"{missing_ticks}"
             )

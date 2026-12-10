@@ -1,0 +1,316 @@
+namespace Soma;
+
+internal sealed record FrameResult(Session Session, Player? Player, IReadOnlyList<EventFact> EventFacts);
+
+/// <summary>Frame in, facts out. The same path runs live and on recordings.</summary>
+internal static class Handler
+{
+    public static FrameResult OnFrame(Session? oldSession, Frame frame, Player? player)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        if (oldSession is not null && frame.SessionTick == oldSession.SessionTick)
+        {
+            // Live, the loop can see the same tick twice: nothing new happened.
+            return new FrameResult(oldSession, player, []);
+        }
+        if (oldSession is not null && oldSession.SwitchPending(frame))
+        {
+            return new FrameResult(oldSession, player, []); // not yet held: may be a glitch
+        }
+        Session session = HandleFrame(oldSession, player, frame);
+        var facts = new List<EventFact>();
+        facts.AddRange(HandleSessionEvents(session));
+        if (player is not null)
+        {
+            if (!session.Flags.HasFlag(SessionFlags.Checkered)) // race over: nothing left to count down
+            {
+                facts.AddRange(player.Events
+                    .Select(reached => MilestoneFact.From(reached.Milestone, session.DurationType, reached.TimeRemaining, session.LapsRemaining))
+                    .OfType<MilestoneFact>());
+            }
+            if (player.LastLapGreen) // a lap with a caution in it says nothing about pace (12-09)
+            {
+                facts.AddRange(HandlePlayerEvents(session, player.Pace));
+            }
+            if (player.NewIncidents is { } incidents)
+            {
+                facts.Add(incidents);
+            }
+            if (player.NewTyres is { } tyres)
+            {
+                facts.Insert(0, tyres); // first: it outranks everything (Chris, 12-09)
+            }
+            if (player.NewQualifying is { } qualifying)
+            {
+                facts.Add(qualifying);
+            }
+            if (player.NewBlue is { } blue)
+            {
+                facts.Add(blue);
+            }
+            if (player.NewStrategy is { } strategy)
+            {
+                facts.Add(strategy);
+            }
+            if (player.NewLeave is { } leave)
+            {
+                facts.Add(leave);
+            }
+            if (player.NewFuel is { } fuel)
+            {
+                facts.Add(fuel);
+            }
+            if (player.NewPitService is { } service)
+            {
+                facts.Add(service);
+            }
+            if (player.NewPitBox is { } box)
+            {
+                facts.Add(box);
+            }
+            if (player.NewPit is { } pit)
+            {
+                facts.Add(pit);
+            }
+            if (player.NewPass is { } pass)
+            {
+                facts.Add(pass);
+            }
+        }
+        return new FrameResult(session, player, facts);
+    }
+
+    public static Session HandleFrame(Session? oldSession, Player? player, Frame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        Session newSession = Session.FromFrame(frame);
+        Session session = oldSession ?? newSession;
+        session.HandleFrame(newSession);
+        player?.HandleFrame(session);
+        return session;
+    }
+
+    /// <summary>Qualifying (Chris, 12-08): only yellows, in case other cars are out, and his own
+    /// black and meatball; green, white and checkered are noise there. Every other session says
+    /// every flag.</summary>
+    public static bool IsSpokenIn(SessionType type, SessionFlags flag) =>
+        type is not (SessionType.LoneQualify or SessionType.OpenQualify)
+        || flag is SessionFlags.Yellow or SessionFlags.YellowWaving or SessionFlags.Black or SessionFlags.Meatball;
+
+    /// <summary>New flags, one phrase each; a yellow names its cause when one fits; the last
+    /// yellow going off is said too (Chris, 12-09).</summary>
+    private static List<EventFact> FlagFacts(Session session, FlagsChanged flags)
+    {
+        YellowCause? cause = (flags.CurFlags & ~flags.OldFlags & Yellows.Mask) != 0 ? Yellows.Find(session) : null;
+        // Nobody can be lapping him before he's done a lap (12-09: "Blue flag" 2.7 s after the green).
+        bool lapOne = session.IsRace && session.PlayerCar is not { EventLapsCompleted: >= 1 };
+        List<EventFact> facts = [.. flags.NewFlags
+            .Where(flag => IsSpokenIn(session.SessionType, flag) && !(lapOne && flag == SessionFlags.Blue))
+            .Select(flag => new FlagsChangedFact(flag, (flag & Yellows.Mask) != 0 ? cause : null))
+            .DistinctBy(fact => fact.ToSpeech())]; // both yellows on one frame: one "Yellow"
+        if ((flags.OldFlags & Yellows.Mask) != 0 && (flags.CurFlags & Yellows.Mask) == 0)
+        {
+            facts.Add(new YellowClearedFact());
+        }
+        return facts;
+    }
+
+    public static List<EventFact> HandleSessionEvents(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        var facts = new List<EventFact>();
+        foreach (SessionEvent sessionEvent in session.Events)
+        {
+            switch (sessionEvent)
+            {
+                case FlagsChanged flags:
+                    facts.AddRange(FlagFacts(session, flags));
+                    break;
+                case SessionChanged:
+                    facts.Add(new SessionChangedFact());
+                    break;
+                case PaceCarMoved pace:
+                    facts.Add(new PaceCarFact(pace.Rolling, pace.Rolling ? PaceCarAwayS(session) : null));
+                    break;
+                case GriddingOpened:
+                    facts.Add(new GridUpFact());
+                    break;
+                case GriddingClosed:
+                    facts.Add(new GriddingClosedFact());
+                    break;
+                case TimeLeftPassed left:
+                    facts.Add(new TimeLeftFact(left.Seconds, left.Type, left.Gridding));
+                    break;
+                default:
+                    throw new InvalidOperationException($"unhandled session event {sessionEvent}");
+            }
+        }
+        return facts;
+    }
+
+    /// <summary>A gap is said as it is when it's said (12-09: measured at the line, said at spot 1
+    /// halfway round, it was 0.4 s stale). Gap and caught calls get the car's position and live gap
+    /// now; anything else, or a gap that can't be measured, is said as it was.</summary>
+    public static EventFact AtSayTime(EventFact fact, Session session)
+    {
+        ArgumentNullException.ThrowIfNull(fact);
+        ArgumentNullException.ThrowIfNull(session);
+        return fact switch
+        {
+            CaughtFact caught when AtSayTime(caught.Gap, session) is GapFact now => caught with
+            {
+                Gap = now,
+                Position = now.Position,
+                Projection = caught.Projection is { } p ? Project(now.GapSAsPositive, caught.GainSAsPositive, session.LapsRemaining, p.SettingS) : null,
+            },
+            GapFact gap when session.PlayerCar is { } me && session.Cars.TryGetValue(gap.CarIdx, out Car? car)
+                && Gaps.LiveS(session, car, me) is { } live && live > 0
+                => gap with { Position = car.Position, GapSAsPositive = live },
+            BehindFact behind when session.PlayerCar is { } me && session.Cars.TryGetValue(behind.CarIdx, out Car? car)
+                && Gaps.LiveS(session, me, car) is { } live && live > 0
+                => behind with
+                {
+                    Position = car.Position,
+                    GapS = live,
+                    Projection = behind.Projection is { } p ? Project(live, behind.GainedS, session.LapsRemaining, p.SettingS) : null,
+                },
+            _ => fact,
+        };
+    }
+
+    /// <summary>The caught call: at the player's crossing, the car ahead gained on most.</summary>
+    /// <summary>Lap calls at his crossing: the cars ahead (caught, slowest ahead, gap ahead) and the
+    /// fastest car behind. <paramref name="pace"/> carries catching vs managing across laps; without
+    /// it every lap is said.</summary>
+    public static List<EventFact> HandlePlayerEvents(Session session, PaceWatch? pace = null)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        var facts = new List<EventFact>();
+        Car? player = session.PlayerCar;
+        if (!session.IsRace || player is null || !player.NewLapDetected || !player.IsPastLapOne)
+        {
+            return facts;
+        }
+        if (session.Flags.HasFlag(SessionFlags.Checkered))
+        {
+            return facts; // race over (Chris, 12-08): no caught calls or gaps after the checkered flag
+        }
+        pace ??= new PaceWatch { QuietAfterLaps = int.MaxValue };
+        if (!player.IsP1)
+        {
+            facts.AddRange(AheadFacts(session, player, pace));
+        }
+        if (pace.Behind(session, player) is { } behind)
+        {
+            facts.Add(behind);
+        }
+        return facts;
+    }
+
+    /// <summary>Seconds the pace car is ahead (+, within half a lap) or behind (-) of him, at his
+    /// last lap's pace, else iRacing's estimated lap; null when either car or a pace is unknown.</summary>
+    public static double? PaceCarAwayS(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (session.PaceCarLapDist is not { } pace || session.PlayerCar is not { LapDist: >= 0 } me)
+        {
+            return null;
+        }
+        double? lapS = me.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps) && laps.Count > 0
+            ? laps[laps.Keys.Max()].LapTimeS
+            : null;
+        lapS = lapS is > 0 ? lapS : session.Info?.EstLapTimeS is > 0 ? session.Info.EstLapTimeS : null;
+        if (lapS is not { } lap)
+        {
+            return null;
+        }
+        double ahead = ((pace - me.LapDist) % 1 + 1) % 1;
+        return (ahead <= 0.5 ? ahead : ahead - 1) * lap;
+    }
+
+    /// <summary>A gain is worth saying only if, kept up, it closes the gap before the flag (Chris,
+    /// 12-09: "0.1 faster but I won't catch them by the end: not said; 0.05 and I will: said").
+    /// Ahead and behind alike. Laps left unknown: any gain counts.</summary>
+    public static bool CatchesBeforeFlag(double gapS, double gainPerLapS, int? lapsLeft) =>
+        gainPerLapS > 0 && (lapsLeft is not { } laps || Math.Abs(gapS) <= gainPerLapS * laps);
+
+    /// <summary>Laps until the gap is down to <paramref name="withinS"/> (or to nothing, if
+    /// it's already that close) at this gain per lap; null when laps left aren't known or no gain.</summary>
+    public static CatchProjection? Project(double gapS, double gainPerLapS, int? lapsLeft, double withinS)
+    {
+        if (lapsLeft is not { } left || gainPerLapS <= 0 || !double.IsFinite(gapS))
+        {
+            return null;
+        }
+        double gap = Math.Abs(gapS), target = gap > withinS ? Math.Max(withinS, 0) : 0;
+        int laps = (int)Math.Ceiling((gap - target) / gainPerLapS);
+        return laps <= left ? new CatchProjection(Math.Max(1, laps), target, withinS) : null;
+    }
+
+    /// <summary>The car ahead that was quickest by least this lap, if within <paramref name="percent"/>
+    /// of his last lap; null when every car ahead was further off or he has no lap time.</summary>
+    private static SlowestAheadFact? SlowestAhead(Session session, Car player, List<CarDeltaGap> deltaGaps, double percent)
+    {
+        CarDeltaGap? slowest = deltaGaps.FirstOrDefault(d => d.DeltaGap >= 0);
+        double? lapS = player.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps) && laps.Count > 0
+            ? laps[laps.Keys.Max()].LapTimeS
+            : null;
+        return slowest is not null && lapS is > 0 && slowest.DeltaGap <= lapS.Value * percent / 100
+            ? new SlowestAheadFact(session.Cars[slowest.CarIdx].Position, slowest.DeltaGap)
+            : null;
+    }
+
+    private static List<EventFact> AheadFacts(Session session, Car player, PaceWatch pace)
+    {
+        var facts = new List<EventFact>();
+        List<CarDeltaGap> deltaGaps = player.GetDeltaGapsAhead(session.Cars, session.Positions);
+        if (deltaGaps.Count == 0)
+        {
+            return facts;
+        }
+        int? lapsLeft = session.LapsRemaining;
+        // Sorted biggest gain first; only cars he'll reach at this rate count as caught.
+        // Not a car he can see or is battling (Chris, 12-09: within SeeS, nothing to tell him).
+        CarDeltaGap? catching = deltaGaps.FirstOrDefault(d =>
+            player.GetGapTo(session.Cars[d.CarIdx]) is { } gap && Math.Abs(gap) >= pace.SeeS && CatchesBeforeFlag(gap, -d.DeltaGap, lapsLeft));
+        if (catching is null)
+        {
+            if (!pace.StillCatching())
+            {
+                return facts; // managing, not catching (Chris, 12-09): nothing about the cars ahead
+            }
+            // Slowest ahead (12-08), back on his rule (12-09): how far off the pace he is, said only
+            // when the slowest car ahead was quicker by at most SlowestAheadPercent of his lap ("close
+            // to the pace: push a little"). Cars he gained on but won't reach don't count.
+            if (SlowestAhead(session, player, deltaGaps, pace.SlowestAheadPercent) is { } slowest)
+            {
+                facts.Add(slowest);
+            }
+            // The gap ahead: the car-ahead fallback when slowest ahead is off or not said.
+            if (session.Positions.TryGetValue(player.Position - 1, out int nextIdx)
+                && player.GetGapTo(session.Cars[nextIdx]) is { } gapNext && Math.Abs(gapNext) >= pace.SeeS)
+            {
+                facts.Add(new GapFact(player.Position - 1, Math.Abs(gapNext), nextIdx));
+            }
+            return facts;
+        }
+
+        pace.Caught();
+        Car caught = session.Cars[catching.CarIdx];
+        if (player.GetGapTo(caught) is { } gapToCaught)
+        {
+            facts.Add(new CaughtFact(
+                Position: caught.Position,
+                GainSAsPositive: Math.Abs(catching.DeltaGap),
+                Gap: new GapFact(caught.Position, Math.Abs(gapToCaught), caught.Idx),
+                Projection: Project(gapToCaught, -catching.DeltaGap, lapsLeft, pace.CatchWithinS)));
+        }
+        if (session.Positions.TryGetValue(player.Position - 1, out int aheadIdx)
+            && aheadIdx != caught.Idx
+            && player.GetGapTo(session.Cars[aheadIdx]) is { } gapAhead && Math.Abs(gapAhead) >= pace.SeeS)
+        {
+            facts.Add(new GapFact(player.Position - 1, Math.Abs(gapAhead), aheadIdx));
+        }
+        return facts;
+    }
+}

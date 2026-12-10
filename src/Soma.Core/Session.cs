@@ -1,0 +1,454 @@
+namespace Soma;
+
+/// <summary>The session as of the latest frame. One instance lives for the run; each
+/// frame builds a throwaway one with <see cref="FromFrame"/> and merges it in.</summary>
+internal sealed class Session
+{
+    public required int SubSessionId { get; set; }
+    public required int SessionUid { get; set; }
+    public required int SessionId { get; set; }
+    public required int SessionNum { get; set; }
+    public required double SessionTime { get; set; }
+    public required int SessionTick { get; set; }
+    public required SessionType SessionType { get; set; }
+    public required DurationType DurationType { get; set; }
+    public required double SessionTimeTotal { get; set; }
+    public required double SessionTimeRemain { get; set; }
+    /// <summary>Lap count of a lap race; 0 when timed or unknown.</summary>
+    public required int SessionLapsTotal { get; set; }
+    /// <summary>SessionLapsRemainEx; 32767 for timed sessions.</summary>
+    public required int SessionLapsRemain { get; set; }
+    public required int PlayerCarIdx { get; set; }
+    public SessionFlags Flags { get; set; }
+    public SessionState State { get; set; }
+    /// <summary>The player is in the car (IsOnTrack): false in the garage or the menus.</summary>
+    public bool PlayerInCar { get; set; }
+    /// <summary>The player's own incident count this session; -1 unknown (trimmed fixtures).</summary>
+    public int PlayerIncidents { get; set; } = -1;
+    public IncidentLimits IncidentLimits { get; set; } = IncidentLimits.None;
+    /// <summary>Metres; 0 when the YAML lacks it (hand-made fixtures).</summary>
+    public double TrackLengthM { get; set; }
+    /// <summary>The session YAML in effect (12-09: qualifying results and the field's ratings).</summary>
+    public SessionInfo? Info { get; set; }
+    public int TrackWetness { get; set; }
+    public int PlayerTireCompound { get; set; } = -1;
+    /// <summary>Compound indexes that are wets for his car (YAML DriverTires).</summary>
+    public IReadOnlyList<int> WetCompounds { get; set; } = [];
+    public bool InPitStall { get; set; }
+    /// <summary>The player is on pit road between the cones (false when the recording lacks CarIdxOnPitRoad).</summary>
+    public bool PlayerOnPitRoad { get; set; }
+    public PitService PitService { get; set; }
+    public double PitFuelL { get; set; }
+    /// <summary>Litres in his tank; -1 unknown.</summary>
+    public double FuelLevelL { get; set; } = -1;
+    /// <summary>Full-course caution (irsdk caution / caution waving, 0x4000 / 0x8000): not spoken as a flag.</summary>
+    public bool UnderCaution { get; set; }
+    public bool PitsOpen { get; set; } = true;
+    public int TireSetLimit { get; set; }
+    public int TireSetsAvailable { get; set; }
+    public int TireSetsUsed { get; set; }
+    public double PitRepairLeftS { get; set; }
+    public double PitOptRepairLeftS { get; set; }
+    public Dictionary<int, Car> Cars { get; init; } = [];
+    public Dictionary<int, Driver> Drivers { get; init; } = [];
+    /// <summary>{position: car idx}</summary>
+    public Dictionary<int, int> Positions { get; private set; } = [];
+    /// <summary>Events noticed on the latest frame; cleared every frame.</summary>
+    public List<SessionEvent> Events { get; } = [];
+
+    public Car? PlayerCar => Cars.GetValueOrDefault(PlayerCarIdx);
+    /// <summary>The pace car is on pit road; null when there's none, it's not in the world, or the
+    /// recording predates CarIdxOnPitRoad.</summary>
+    public bool? PaceCarOnPitRoad { get; set; }
+    /// <summary>The pace car's lap distance; null when there's none or it's not in the world.</summary>
+    public double? PaceCarLapDist { get; set; }
+    public bool IsRace => SessionType.IsRace();
+
+    /// <summary>A caution is out: iRacing's caution bits (never seen in his recordings, 12-09) or the
+    /// pace car out, from "Pace car is rolling" to "Pace car in the pits" (seen live). Not the pace
+    /// car's position alone: on road courses it sits off pit road all race.</summary>
+    public bool CautionOut => UnderCaution || PaceCarOut;
+
+    /// <summary>Rule 3: pit exits remembered.</summary>
+    public const int MaxPitExits = 32;
+
+    /// <summary>Where cars came off pit road (12-09: Pocono, 324 exits within 0.0002 of 0.0938).
+    /// iRacing doesn't give pit exit; every car leaving teaches it.</summary>
+    private readonly Queue<double> _pitExits = new();
+    private readonly Queue<double> _pitExitEsts = new();
+    private int _pitExitTrack;
+
+    /// <summary>Pit exit in iRacing's estimated seconds from the line (CarIdxEstTime, the relative's
+    /// clock), once 3 cars have left with one: time to it follows the corners, not just distance.</summary>
+    public double? PitExitEstS => _pitExitEsts.Count < 3 ? null : _pitExitEsts.Order().ElementAt(_pitExitEsts.Count / 2);
+
+    /// <summary>Pit exit as a fraction of the lap, once 3 cars have left pit road on this track.</summary>
+    public double? PitExitPct
+    {
+        get
+        {
+            if (_pitExits.Count < 3)
+            {
+                return null;
+            }
+            double first = _pitExits.Peek();
+            double[] near = [.. _pitExits.Select(p => first + ((p - first + 1.5) % 1) - 0.5).Order()]; // across the line
+            return ((near[near.Length / 2] % 1) + 1) % 1;
+        }
+    }
+
+    private void LearnPitExit(double lapDist, double? estS)
+    {
+        int track = Info?.Weekend.TrackId ?? 0;
+        if (track != _pitExitTrack)
+        {
+            _pitExits.Clear();
+            _pitExitEsts.Clear();
+            _pitExitTrack = track;
+        }
+        if (_pitExits.Count >= MaxPitExits)
+        {
+            _pitExits.Dequeue();
+        }
+        _pitExits.Enqueue(lapDist);
+        if (estS is > 0 && lapDist is > 0.01 and < 0.99) // not across the line, where the clock wraps
+        {
+            if (_pitExitEsts.Count >= MaxPitExits)
+            {
+                _pitExitEsts.Dequeue();
+            }
+            _pitExitEsts.Enqueue(estS.Value);
+        }
+    }
+
+    /// <summary>Between the pace car leaving pit road and coming back in, this session.</summary>
+    public bool PaceCarOut { get; private set; }
+
+    /// <summary>irsdk_caution | irsdk_cautionWaving.</summary>
+    public const uint CautionBits = 0x4000 | 0x8000;
+
+    public int? LapsRemaining => DurationType switch
+    {
+        DurationType.Timed => EstimateLapsLeft(),
+        DurationType.Laps => SessionLapsRemain,
+        _ => null,
+    };
+
+    public double? PercentRemaining
+    {
+        get
+        {
+            if (DurationType == DurationType.Timed && SessionTimeTotal > 0)
+            {
+                return SessionTimeRemain / SessionTimeTotal;
+            }
+            if (DurationType == DurationType.Laps && SessionLapsTotal > 0 && LapsRemaining is { } laps)
+            {
+                return (double)laps / SessionLapsTotal;
+            }
+            return null;
+        }
+    }
+
+    /// <summary>Timed race: laps left at the leader's best-lap pace, from where the leader
+    /// is now. The "+ 1" is the finish rule, not yet measured. Null without P1 or a best lap.</summary>
+    public int? EstimateLapsLeft()
+    {
+        if (!Positions.TryGetValue(1, out int leaderIdx) || !Cars.TryGetValue(leaderIdx, out Car? leader))
+        {
+            return null;
+        }
+        if (leader.BestLap(SessionNum)?.LapTimeS is not { } best || best <= 0)
+        {
+            return null;
+        }
+        double doneThisLap = leader.LapDist * best;
+        if (SessionTimeRemain < best - doneThisLap)
+        {
+            return 1;
+        }
+        return (int)((SessionTimeRemain + doneThisLap) / best) + 1;
+    }
+
+    public static Session FromFrame(Frame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        SessionEntry entry = frame.Info.FindSession(frame.SessionNum)
+            ?? throw new CorruptRecordingException(
+                $"tick {frame.SessionTick}: no YAML session for SessionNum {frame.SessionNum}");
+        DurationType duration = DurationTypes.Parse(entry.SessionLaps);
+        SessionType type = SessionTypes.Parse(entry.SessionType);
+        Dictionary<int, Car> cars = Car.CarsFromFrame(frame, racersInWorld: type.IsRace());
+        if (type.IsRace())
+        {
+            RankOnTrack(cars);
+        }
+        return new Session
+        {
+            SubSessionId = frame.Info.Weekend.SubSessionId,
+            SessionUid = frame.SessionUniqueId,
+            SessionId = frame.Info.Weekend.SessionId,
+            SessionNum = frame.SessionNum,
+            SessionTime = frame.SessionTime,
+            SessionTick = frame.SessionTick,
+            SessionType = type,
+            DurationType = duration,
+            SessionTimeTotal = frame.SessionTimeTotal,
+            SessionTimeRemain = frame.SessionTimeRemain,
+            SessionLapsTotal = duration == DurationType.Laps
+                ? int.Parse(entry.SessionLaps, System.Globalization.CultureInfo.InvariantCulture)
+                : 0,
+            SessionLapsRemain = frame.SessionLapsRemainEx,
+            PlayerCarIdx = frame.PlayerCarIdx,
+            Flags = SessionFlagsExtensions.FromRaw(frame.SessionFlags),
+            Cars = cars,
+            Drivers = Driver.FromInfo(frame.Info),
+            Positions = PositionsOf(cars),
+            PaceCarOnPitRoad = PaceCarOnPitRoadOf(frame),
+            PaceCarLapDist = PaceCarOnPitRoadOf(frame) is not null && frame.Info.PaceCarIdx is { } pace && pace < frame.CarIdxLapDistPct.Count
+                && frame.CarIdxLapDistPct[pace] >= 0 ? frame.CarIdxLapDistPct[pace] : null,
+            State = frame.SessionState,
+            PlayerInCar = frame.IsOnTrack,
+            PlayerIncidents = frame.PlayerIncidents,
+            IncidentLimits = frame.Info.Weekend.Incidents ?? IncidentLimits.None,
+            TrackLengthM = frame.Info.Weekend.TrackLengthM,
+            Info = frame.Info,
+            TrackWetness = frame.TrackWetness,
+            PlayerTireCompound = frame.PlayerTireCompound,
+            WetCompounds = frame.Info.WetCompounds ?? [],
+            InPitStall = frame.InPitStall,
+            PitService = frame.PitService,
+            PitFuelL = frame.PitFuelL,
+            FuelLevelL = frame.FuelLevelL,
+            UnderCaution = (frame.SessionFlags & CautionBits) != 0,
+            PitsOpen = frame.PitsOpen,
+            TireSetLimit = frame.TireSetLimit,
+            TireSetsAvailable = frame.TireSetsAvailable,
+            TireSetsUsed = frame.TireSetsUsed,
+            PlayerOnPitRoad = frame.PlayerCarIdx >= 0 && frame.PlayerCarIdx < frame.CarIdxOnPitRoad.Count
+                && frame.CarIdxOnPitRoad[frame.PlayerCarIdx],
+            PitRepairLeftS = frame.PitRepairLeftS,
+            PitOptRepairLeftS = frame.PitOptRepairLeftS,
+        };
+    }
+
+    public void HandleFrame(Session newSession)
+    {
+        ArgumentNullException.ThrowIfNull(newSession);
+        Events.Clear();
+        DetectSessionChange(newSession);
+        DetectFlagChanges(newSession);
+        DetectPaceCar(newSession);
+        DetectSessionTiming(newSession);
+        UpdateSession(newSession);
+
+        foreach ((int idx, Car newCar) in newSession.Cars)
+        {
+            Cars.TryAdd(idx, newCar);
+        }
+        foreach ((int idx, Car car) in Cars)
+        {
+            // Cars missing from this frame keep their state (dropped out; not handled yet).
+            if (newSession.Cars.TryGetValue(idx, out Car? newCar))
+            {
+                car.HandleFrame(newCar, CautionOut);
+                if (car.Events.Contains(CarEvent.LeftPitRoad))
+                {
+                    LearnPitExit(car.LapDist, car.EstTimeS);
+                }
+            }
+            else
+            {
+                car.Events.Clear();
+            }
+        }
+    }
+
+    private void UpdateSession(Session newSession)
+    {
+        SubSessionId = newSession.SubSessionId;
+        SessionUid = newSession.SessionUid;
+        SessionId = newSession.SessionId;
+        SessionNum = newSession.SessionNum;
+        SessionTime = newSession.SessionTime;
+        SessionTick = newSession.SessionTick;
+        SessionType = newSession.SessionType;
+        DurationType = newSession.DurationType;
+        SessionTimeTotal = newSession.SessionTimeTotal;
+        SessionTimeRemain = newSession.SessionTimeRemain;
+        SessionLapsTotal = newSession.SessionLapsTotal;
+        SessionLapsRemain = newSession.SessionLapsRemain;
+        PlayerCarIdx = newSession.PlayerCarIdx;
+        Flags = newSession.Flags;
+        State = newSession.State;
+        PlayerInCar = newSession.PlayerInCar;
+        PlayerIncidents = newSession.PlayerIncidents;
+        IncidentLimits = newSession.IncidentLimits;
+        TrackLengthM = newSession.TrackLengthM;
+        Info = newSession.Info;
+        TrackWetness = newSession.TrackWetness;
+        PlayerTireCompound = newSession.PlayerTireCompound;
+        WetCompounds = newSession.WetCompounds;
+        InPitStall = newSession.InPitStall;
+        PlayerOnPitRoad = newSession.PlayerOnPitRoad;
+        PitService = newSession.PitService;
+        PitFuelL = newSession.PitFuelL;
+        FuelLevelL = newSession.FuelLevelL;
+        UnderCaution = newSession.UnderCaution;
+        PitsOpen = newSession.PitsOpen;
+        TireSetLimit = newSession.TireSetLimit;
+        TireSetsAvailable = newSession.TireSetsAvailable;
+        TireSetsUsed = newSession.TireSetsUsed;
+        PitRepairLeftS = newSession.PitRepairLeftS;
+        PitOptRepairLeftS = newSession.PitOptRepairLeftS;
+        Positions = PositionsOf(newSession.Cars);
+        PaceCarOnPitRoad = newSession.PaceCarOnPitRoad;
+        PaceCarLapDist = newSession.PaceCarLapDist;
+        foreach ((int idx, Driver driver) in newSession.Drivers)
+        {
+            Drivers[idx] = driver;
+        }
+    }
+
+    /// <summary>A switch to another session or server must hold this long (ticks, 60 a second)
+    /// before it counts (12-09: four "session changed" live while his car loaded at Daytona, none
+    /// in the recording; ticks were missing there).</summary>
+    public const int SwitchHoldTicks = 60;
+
+    /// <summary>The session and server a frame switched to, and the tick it was first seen.</summary>
+    private (int Num, int Sub, int SinceTick)? _pendingSwitch;
+
+    /// <summary>True while a frame names another session or server that hasn't held for
+    /// <see cref="SwitchHoldTicks"/>: the frame is skipped. A glitch that flips back clears it.</summary>
+    public bool SwitchPending(Frame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        int num = frame.SessionNum, sub = frame.Info.Weekend.SubSessionId;
+        if (num == SessionNum && sub == SubSessionId)
+        {
+            _pendingSwitch = null;
+            return false;
+        }
+        if (_pendingSwitch is not { } pending || pending.Num != num || pending.Sub != sub || frame.SessionTick < pending.SinceTick)
+        {
+            _pendingSwitch = (num, sub, frame.SessionTick);
+            return true;
+        }
+        return frame.SessionTick - pending.SinceTick < SwitchHoldTicks;
+    }
+
+    private void DetectSessionChange(Session newSession)
+    {
+        if (SessionNum != newSession.SessionNum || SubSessionId != newSession.SubSessionId)
+        {
+            Events.Add(new SessionChanged(SessionUid, newSession.SessionUid));
+        }
+    }
+
+    /// <summary>Pace car off pit road = rolling; onto it = in (Chris, 12-08). Not across a
+    /// session change, and not through a frame where it's not in the world.</summary>
+    private void DetectPaceCar(Session newSession)
+    {
+        if (PaceCarOnPitRoad is { } was && newSession.PaceCarOnPitRoad is { } now && was != now
+            && !Events.OfType<SessionChanged>().Any())
+        {
+            Events.Add(new PaceCarMoved(Rolling: !now));
+            PaceCarOut = !now;
+        }
+        if (Events.OfType<SessionChanged>().Any())
+        {
+            PaceCarOut = false;
+        }
+    }
+
+    /// <summary>Marks said in practice and qualifying, in seconds left (Chris, 12-09; the marks are Claude's).</summary>
+    public static readonly IReadOnlyList<int> SessionMarksS = [600, 300, 60];
+
+    /// <summary>The gridding countdown, in seconds left (Chris, 12-09): said only while he's out of the car.</summary>
+    public static readonly IReadOnlyList<int> GriddingMarksS = [60, 30, 15, 10, 5, 3, 2, 1];
+
+    /// <summary>Session timing (Chris, 12-09, DRE-style). Recordings 12-08: a race's gridding is
+    /// SessionState GetInCar, about two minutes; SessionTimeRemain counts it down in a timed race
+    /// only (a lap race holds 604800 there). Practice and qualifying count down while Racing.
+    /// -1 is iRacing's "no time" for a frame or two at a session start.</summary>
+    private void DetectSessionTiming(Session newSession)
+    {
+        bool gridding = newSession.IsRace && newSession.State == SessionState.GetInCar;
+        if (gridding && State != SessionState.GetInCar && !newSession.PlayerInCar)
+        {
+            Events.Add(new GriddingOpened());
+        }
+        if (newSession.IsRace && State == SessionState.GetInCar && newSession.State != SessionState.GetInCar
+            && !Events.OfType<SessionChanged>().Any())
+        {
+            Events.Add(new GriddingClosed()); // a heads up in or out of the car (Chris, 12-09)
+        }
+        if (Events.OfType<SessionChanged>().Any() || SessionTimeRemain < 0 || newSession.SessionTimeRemain < 0)
+        {
+            return;
+        }
+        IReadOnlyList<int> marks = (gridding, newSession.IsRace, newSession.State) switch
+        {
+            (true, _, _) when !newSession.PlayerInCar && newSession.SessionTimeRemain < newSession.SessionTimeTotal => GriddingMarksS,
+            (false, false, SessionState.Racing) => SessionMarksS,
+            _ => [],
+        };
+        // Several marks passed in one step (a stall): only the last is current.
+        int? passed = marks.Where(markS => SessionTimeRemain > markS && newSession.SessionTimeRemain <= markS)
+            .Select(markS => (int?)markS).Min();
+        if (passed is { } seconds)
+        {
+            Events.Add(new TimeLeftPassed(seconds, newSession.SessionType, gridding));
+        }
+    }
+
+    private static bool? PaceCarOnPitRoadOf(Frame frame)
+    {
+        if (frame.Info.PaceCarIdx is not { } idx || idx >= frame.CarIdxOnPitRoad.Count || idx >= frame.CarIdxTrackSurface.Count)
+        {
+            return null;
+        }
+        return (TrackSurface)frame.CarIdxTrackSurface[idx] == TrackSurface.NotInWorld ? null : frame.CarIdxOnPitRoad[idx];
+    }
+
+    private void DetectFlagChanges(Session newSession)
+    {
+        if (Flags != newSession.Flags)
+        {
+            Events.Add(new FlagsChanged(Flags, newSession.Flags));
+        }
+    }
+
+    /// <summary>Race position = order on track (Chris, 12-08): laps completed + distance into the
+    /// lap, highest first. iRacing's CarIdxPosition (kept as OfficialPosition) lags passes by up to
+    /// a few seconds after the line. Cars not on track go last, in iRacing's order.</summary>
+    internal static void RankOnTrack(Dictionary<int, Car> cars)
+    {
+        ArgumentNullException.ThrowIfNull(cars);
+        List<Car> order = [.. cars.Values];
+        order.Sort(static (a, b) =>
+        {
+            bool aOn = a.IsOnTrackForOrder, bOn = b.IsOnTrackForOrder;
+            if (aOn != bOn)
+            {
+                return aOn ? -1 : 1;
+            }
+            int byDistance = aOn ? b.RaceDistance.CompareTo(a.RaceDistance) : 0;
+            return byDistance != 0 ? byDistance : a.OfficialPosition.CompareTo(b.OfficialPosition);
+        });
+        for (int i = 0; i < order.Count; i++)
+        {
+            order[i].Position = i + 1;
+        }
+    }
+
+    private static Dictionary<int, int> PositionsOf(Dictionary<int, Car> cars)
+    {
+        var positions = new Dictionary<int, int>(cars.Count);
+        foreach (Car car in cars.Values)
+        {
+            positions[car.Position] = car.Idx;
+        }
+        return positions;
+    }
+}

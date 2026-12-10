@@ -1,0 +1,42 @@
+S0    117.77  engineer  Strength of field 1780. You're 7th of 12 by iRating
+S0    117.77  engineer  P6 or better gains iRating
+S0    120.10  engineer  1 minute left in practice
+S0    181.47  engineer  Checkered flag
+S1      1.22  engineer  session changed
+S1    112.20  engineer  Radio call 2
+S1    118.10  engineer  Loss of control, you're at 2x
+S1    152.50  engineer  Radio call 1
+S1    180.02  engineer  5 minutes left in qualifying
+S1    260.32  engineer  Meatball
+S1    264.03  engineer  Off track, you're at 3x
+S1    271.43  engineer  P6, 1.9 off P1
+S1    272.53  engineer  Down to P7
+S1    280.02  engineer  No service ticked
+S1    391.52  engineer  Down to P8
+S1    420.02  engineer  1 minute left in qualifying
+S2      1.18  engineer  Strength of field 1780. You're 7th of 12 by iRating
+S2      1.18  engineer  P6 or better gains iRating
+S2      1.18  engineer  session changed
+S2      1.18  engineer  Gridding has started
+S2     59.08  engineer  1 minute until gridding closes
+S2     74.88  engineer  Gridding has ended
+S2     83.88  engineer  Green
+S2     95.77  spotter   Car left
+S2     99.77  spotter   Still there
+S2    100.17  spotter   Clear
+S2    100.87  spotter   Car left
+S2    102.27  spotter   Clear
+S2    104.57  spotter   Car left
+S2    105.17  spotter   Clear
+S2    105.48  spotter   Car left
+S2    109.48  spotter   Still there
+S2    113.48  spotter   Still there
+S2    116.08  spotter   Clear
+S2    123.38  engineer  Gap to the P1 to P2 group is 0.4 seconds, plus 75 iRating available
+S2    168.18  engineer  Debris
+S2    196.18  engineer  Debris
+S2    216.68  engineer  10 laps to go
+S2    216.68  engineer  Even with P2, the slowest ahead
+S2    255.28  engineer  Off track, you're at 1x
+S2    260.78  engineer  Meatball
+frame errors: 0
