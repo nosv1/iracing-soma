@@ -73,6 +73,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   what's missing, pit loss, fuel, lap times by conditions), **Live** (during: what Soma said, the numbers
   behind the next call), **Calls** (setup: today's settings). Prep opens on the track iRacing has loaded.
   Mock it before building; he reviews.
+- **Pit loss, measured on purpose** (12-10, his: race stops are sloppier than a clean measurement). A formal
+  number per track and car wins over the race database's average. Claude's suggestion: a "pit test" in practice
+  (a clean lap, then a lap through pit lane at the limit without stopping; Soma times the difference = the
+  drive-through) or typed in by hand. Race stops stay as the fallback and a check.
+- **Stale skipped test:** `RecorderTests.EveryYamlTickIsAFrameTick` says the C# recorder isn't written; it is.
+
 - **Strategy math sign-off** (12-10, his rule: "if I know the math and agree to it, it's still my plan"):
   [wiki/strategy-math.md](wiki/strategy-math.md) lists every formula with **?** on Claude's unapproved
   choices. Go through them with him; each answer becomes a setting or a test.
