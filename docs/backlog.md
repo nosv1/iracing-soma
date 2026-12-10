@@ -78,6 +78,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   will be after the off). Then the lap's caught call leaves that car out, so a gain from its off isn't called a
   catch. Open, his: the window (Claude's default would match the fastest-behind range, 10 s, as a setting);
   now vs next spot vs start of a straight. Off = `CarIdxTrackSurface` off track (the 7.4 s case: P9 off 4.8 s).
+  Not when the yellow call covers it (his, 12-10): only past the yellow range (600 m, `Yellows.cs`) but inside
+  the window, where the car matters to his race but he won't drive up on it.
+- **Straights as call windows** (12-10, his): beside spot 1 and 2 (the lap calls), every straight on the track map
+  is a window for ad hoc calls (a car going off, pit margin, reminders), so nothing lands in a braking zone.
+  Found automatically from the traced lap (low yaw rate, notes 11-14), and he can mark or unmark them on the map.
+  Ties to Spot reminders and the 10-10 rule "hold non-urgent messages until a straight".
 
 - **Pit loss, measured on purpose** (12-10, his: race stops are sloppier than a clean measurement). A formal
   number per track and car wins over the race database's average. Claude's suggestion: a "pit test" in practice
