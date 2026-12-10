@@ -105,6 +105,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   His refinement (12-10): direction matters. Close cars **ahead** = traffic (saving forced on him, or the draft);
   close cars **behind** with no one ahead = any saving was his choice. Keep the gap signed (+ ahead, - behind)
   or as two columns, so a slow lap can be read as traffic, chosen saving, or a mistake.
+  On ovals a car ahead is also the **draft** (12-10, his): faster at the same fuel when flat out, and less fuel
+  where he can lift (Pocono: 0.1 L a lap less). A slow lap at the same fuel there means the tow was lost, not saved.
+
+- **Fuel rate by race type** (his call, 12-10): L/lap for lap races, L/min for timed races; see
+  [wiki/strategy-math.md](wiki/strategy-math.md), section 1. Small change in `Fuel.cs`; goldens of lap races will
+  move slightly.
 
 - **Pit loss, measured on purpose** (12-10, his: race stops are sloppier than a clean measurement). A formal
   number per track and car wins over the race database's average. Claude's suggestion: a "pit test" in practice
