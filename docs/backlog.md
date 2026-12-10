@@ -80,6 +80,13 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   now vs next spot vs start of a straight. Off = `CarIdxTrackSurface` off track (the 7.4 s case: P9 off 4.8 s).
   Not when the yellow call covers it (his, 12-10): only past the yellow range (600 m, `Yellows.cs`) but inside
   the window, where the car matters to his race but he won't drive up on it.
+  **Decided 12-10 (his):** it goes through the call-window queue, the first call to use it. Every queued call
+  carries a relevance check, run each frame, and its line is written when a window opens, not when it's raised.
+  Went off: **said once that car is back up to speed**, with the time it lost ("P9 went off, lost 4 seconds, now
+  3.1 ahead"); a meatball before it's said adds "has damage". **If he passes the car while it's off or
+  recovering, it's not an overtake**: no pass call, and the went-off call says the gain ("P9 went off, you're
+  up to P8"). Dropped when the car leaves the 10 s window, or when it's old: **30 s or one of his laps,
+  whichever is first** (30 s is old news on a 15 s track; both settings).
 - **Straights as call windows** (12-10, his): beside spot 1 and 2 (the lap calls), every straight on the track map
   is a window for ad hoc calls (a car going off, pit margin, reminders), so nothing lands in a braking zone.
   Found automatically from the traced lap (low yaw rate, notes 11-14), and he can mark or unmark them on the map.
