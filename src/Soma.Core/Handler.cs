@@ -48,6 +48,10 @@ internal static class Handler
             {
                 facts.Add(blue);
             }
+            if (player.NewLeave is { } leave)
+            {
+                facts.Add(leave);
+            }
             if (player.NewFuel is { } fuel)
             {
                 facts.Add(fuel);

@@ -47,6 +47,9 @@ internal sealed record SomaSettings
     public int FuelEveryLaps { get; init; } = FuelWatch.DefaultEveryLaps;
     /// <summary>Car lapping you: cars first seen inside this window aren't counted in until they drop out.</summary>
     public double LappingWindowS { get; init; } = BlueFlagWatch.DefaultWindowS;
+    /// <summary>Leave the pits: marks (seconds left) and the launch allowance.</summary>
+    public int[] PitLeaveMarksS { get; init; } = [.. PitLeaveWatch.DefaultMarksS];
+    public double PitLaunchS { get; init; } = PitLeaveWatch.DefaultLaunchS;
 
     /// <summary>Rule 3: milestones of each kind.</summary>
     public const int MaxMilestones = 16;
@@ -77,6 +80,7 @@ internal sealed record SomaSettings
         [FactKind.PitBox] = [Moment.OnChange],
         [FactKind.PitService] = [Moment.OnChange],
         [FactKind.Fuel] = [Moment.OnChange],
+        [FactKind.PitLeave] = [Moment.OnChange],
         [FactKind.LappedComing] = [Moment.OnChange],
         [FactKind.QualifyingResult] = [Moment.OnChange],
         [FactKind.SpotIntro] = [Moment.OnChange],
@@ -160,6 +164,8 @@ internal sealed record SomaSettings
         MilestonePercents = CheckedMarks(MilestonePercents, 1, 99),
         PitBoxMarksS = CheckedMarks(PitBoxMarksS, 1, 30),
         FuelEveryLaps = Math.Clamp(FuelEveryLaps, 1, 99),
+        PitLeaveMarksS = CheckedMarks(PitLeaveMarksS, 1, 120),
+        PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
         LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []

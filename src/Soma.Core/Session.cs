@@ -65,6 +65,58 @@ internal sealed class Session
     /// car's position alone: on road courses it sits off pit road all race.</summary>
     public bool CautionOut => UnderCaution || PaceCarOut;
 
+    /// <summary>Rule 3: pit exits remembered.</summary>
+    public const int MaxPitExits = 32;
+
+    /// <summary>Where cars came off pit road (12-09: Pocono, 324 exits within 0.0002 of 0.0938).
+    /// iRacing doesn't give pit exit; every car leaving teaches it.</summary>
+    private readonly Queue<double> _pitExits = new();
+    private readonly Queue<double> _pitExitEsts = new();
+    private int _pitExitTrack;
+
+    /// <summary>Pit exit in iRacing's estimated seconds from the line (CarIdxEstTime, the relative's
+    /// clock), once 3 cars have left with one: time to it follows the corners, not just distance.</summary>
+    public double? PitExitEstS => _pitExitEsts.Count < 3 ? null : _pitExitEsts.Order().ElementAt(_pitExitEsts.Count / 2);
+
+    /// <summary>Pit exit as a fraction of the lap, once 3 cars have left pit road on this track.</summary>
+    public double? PitExitPct
+    {
+        get
+        {
+            if (_pitExits.Count < 3)
+            {
+                return null;
+            }
+            double first = _pitExits.Peek();
+            double[] near = [.. _pitExits.Select(p => first + ((p - first + 1.5) % 1) - 0.5).Order()]; // across the line
+            return ((near[near.Length / 2] % 1) + 1) % 1;
+        }
+    }
+
+    private void LearnPitExit(double lapDist, double? estS)
+    {
+        int track = Info?.Weekend.TrackId ?? 0;
+        if (track != _pitExitTrack)
+        {
+            _pitExits.Clear();
+            _pitExitEsts.Clear();
+            _pitExitTrack = track;
+        }
+        if (_pitExits.Count >= MaxPitExits)
+        {
+            _pitExits.Dequeue();
+        }
+        _pitExits.Enqueue(lapDist);
+        if (estS is > 0 && lapDist is > 0.01 and < 0.99) // not across the line, where the clock wraps
+        {
+            if (_pitExitEsts.Count >= MaxPitExits)
+            {
+                _pitExitEsts.Dequeue();
+            }
+            _pitExitEsts.Enqueue(estS.Value);
+        }
+    }
+
     /// <summary>Between the pace car leaving pit road and coming back in, this session.</summary>
     public bool PaceCarOut { get; private set; }
 
@@ -192,6 +244,10 @@ internal sealed class Session
             if (newSession.Cars.TryGetValue(idx, out Car? newCar))
             {
                 car.HandleFrame(newCar, CautionOut);
+                if (car.Events.Contains(CarEvent.LeftPitRoad))
+                {
+                    LearnPitExit(car.LapDist, car.EstTimeS);
+                }
             }
             else
             {

@@ -58,6 +58,7 @@ internal sealed class Car
 
     /// <summary>The lap under way touched pit road or a caution.</summary>
     private bool _lapNotGreen;
+    private bool _wasOnPitRoad;
 
     public bool IsPastLapOne => Laps.TryGetValue(SessionNum, out var laps) && laps.Count > 1;
 
@@ -108,6 +109,11 @@ internal sealed class Car
     {
         ArgumentNullException.ThrowIfNull(newCar);
         Events.Clear();
+        if (_wasOnPitRoad && !newCar.OnPitRoad && newCar.LapDist >= 0)
+        {
+            Events.Add(CarEvent.LeftPitRoad);
+        }
+        _wasOnPitRoad = newCar.OnPitRoad;
         bool notGreenNow = newCar.OnPitRoad || caution;
         if (newCar.DidFinishLap(this))
         {

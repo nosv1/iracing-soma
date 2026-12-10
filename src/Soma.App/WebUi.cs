@@ -33,6 +33,8 @@ internal sealed class WebUi : IDisposable
         new("lappedComing", "Car lapping you", Ex(null, new BlueFact(1, 5, First: true), new BlueFact(1, 3, First: false), new BlueFact(1, 1, First: false)), true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", Ex("then a countdown",
             new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
+        new("pitLeave", "Leave or lose a lap", Ex("in the stall while repairing: the pace car (caution) or leader to pit exit, less your drive out",
+            new LeaveFact(30, First: true), new LeaveFact(10, First: false), new LeaveFact(1, First: false), new LeaveFact(0, First: false)), true, [Moment.OnChange]),
         new("fuel", "Fuel to the end", Ex("at the line once it can tell and when it changes, and when a caution comes out; races",
             new FuelFact(23.4, 20, true, false), new FuelFact(17.2, 20, true, false), new FuelFact(17.2, 20, true, true)), true, [Moment.OnChange]),
         new("pitService", "Pit service", Ex("on entering pit road from the track",

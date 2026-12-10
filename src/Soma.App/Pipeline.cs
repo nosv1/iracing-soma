@@ -130,6 +130,8 @@ internal sealed class Pipeline(
             player.PitBox.MarksS = current.PitBoxMarksS;
             player.Fuel.EveryLaps = current.FuelEveryLaps;
             player.BlueFlags.WindowS = current.LappingWindowS;
+            player.PitLeave.MarksS = current.PitLeaveMarksS;
+            player.PitLeave.LaunchS = current.PitLaunchS;
         }
         if (current is not null)
         {

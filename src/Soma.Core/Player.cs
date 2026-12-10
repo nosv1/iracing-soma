@@ -40,6 +40,7 @@ internal sealed class Player
     public PitStopWatch PitStop { get; } = new();
     public PitBoxWatch PitBox { get; } = new();
     public FuelWatch Fuel { get; } = new();
+    public PitLeaveWatch PitLeave { get; } = new();
 
     /// <summary>The lap he just finished had no caution in it (12-09: no caught calls from a
     /// bunched-up field). True until a caution is seen.</summary>
@@ -54,6 +55,8 @@ internal sealed class Player
     public QualifyingFact? NewQualifying { get; private set; }
     /// <summary>A lapping car's countdown call this frame; null most frames.</summary>
     public BlueFact? NewBlue { get; private set; }
+    /// <summary>Leave the pits or lose a lap, counting down in the stall; null most frames.</summary>
+    public LeaveFact? NewLeave { get; private set; }
     /// <summary>Fuel to the end, at the line or a caution; null most frames.</summary>
     public FuelFact? NewFuel { get; private set; }
     /// <summary>What the stop is for, on entering pit road; null most frames.</summary>
@@ -109,6 +112,7 @@ internal sealed class Player
         NewPass = Passes.Update(session);
         NewTyres = Tyres.Update(session);
         NewFuel = Fuel.Update(session);
+        NewLeave = PitLeave.Update(session);
         NewPitService = PitService.Update(session);
         NewPitBox = PitBox.Update(session);
         NewPit = PitStop.Update(session);

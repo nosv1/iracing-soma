@@ -4,6 +4,8 @@ namespace Soma;
 internal enum CarEvent
 {
     NewLap,
+    /// <summary>Came off pit road onto the track this frame (where: its lap distance).</summary>
+    LeftPitRoad,
 }
 
 /// <summary>Something the session noticed this frame.</summary>

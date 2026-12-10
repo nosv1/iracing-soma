@@ -267,6 +267,13 @@ internal sealed record PitServiceFact(PitService Service, double FuelL) : EventF
     };
 }
 
+/// <summary>Leave the pits or lose a lap (Chris, 12-09). Placeholder wording.</summary>
+internal sealed record LeaveFact(int SecondsLeft, bool First) : EventFact
+{
+    public override string ToSpeech() => SecondsLeft <= 0 ? "Go now"
+        : First ? $"Leave in {SecondsLeft} or lose a lap" : $"{SecondsLeft}";
+}
+
 /// <summary>Fuel to the end (Chris, 12-09). Placeholder wording.</summary>
 internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMakesIt, bool Caution) : EventFact
 {

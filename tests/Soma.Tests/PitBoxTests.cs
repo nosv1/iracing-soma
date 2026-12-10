@@ -127,4 +127,14 @@ public class PitBoxTests
     [Fact]
     public void ServiceNotSaidGettingInAtPitExit() =>
         Assert.Empty(ServiceSaid(Driving(false, inCar: false, surface: TrackSurface.NotInWorld), Driving(true), Driving(true)));
+
+    /// <summary>Leave or lose a lap (Chris, 12-09). Timing checked on his Bugatti meatball stop: the
+    /// count reached 0 at 744.8 s against 744.1 s worked back from the leader at pit exit; Pocono
+    /// said "Leave in 30" twice and he was out with about 15 s spare (golden transcripts).</summary>
+    [Theory]
+    [InlineData(30, true, "Leave in 30 or lose a lap")]
+    [InlineData(5, false, "5")]
+    [InlineData(0, false, "Go now")]
+    public void LeaveIsSaid(int seconds, bool first, string said) =>
+        Assert.Equal(said, new LeaveFact(seconds, first).ToSpeech());
 }
