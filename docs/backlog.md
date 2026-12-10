@@ -67,6 +67,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   with conditions (track temp, wetness, weather), incident spots. Every live run is already recorded, so
   the store is built from recordings, and the old ones backfill it. Feeds pre-race readiness, the pit
   margin and fuel from the first lap. Only maps (`TrackMaps.cs`) and race history persist today.
+- **App grows past settings** (12-10, his: strategy + race prep join the settings app; UI is Claude's call).
+  Claude's plan: split by *when* it's used. **Prep** (before: pick track + car, the briefing: what's known,
+  what's missing, pit loss, fuel, lap times by conditions), **Live** (during: what Soma said, the numbers
+  behind the next call), **Calls** (setup: today's settings). Prep opens on the track iRacing has loaded.
+  Mock it before building; he reviews.
 - **Strategy math sign-off** (12-10, his rule: "if I know the math and agree to it, it's still my plan"):
   [wiki/strategy-math.md](wiki/strategy-math.md) lists every formula with **?** on Claude's unapproved
   choices. Go through them with him; each answer becomes a setting or a test.
