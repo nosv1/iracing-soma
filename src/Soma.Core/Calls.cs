@@ -115,10 +115,10 @@ internal sealed class CallScheduler
         TyreStintFact => FactKind.CautionStrategy,
         FuelFact => FactKind.Fuel,
         LeaveFact => FactKind.PitLeave,
-        BlueFact => FactKind.LappedComing,
+        BlueFact or LappedFact => FactKind.LappedComing,
         QualifyingFact => FactKind.QualifyingResult,
         SpotFact => FactKind.SpotIntro,
-        BehindFact => FactKind.FastestBehind,
+        BehindFact or PullingAwayFact => FactKind.FastestBehind,
         FamiliarDriversFact => FactKind.FamiliarDrivers,
         StrengthOfFieldFact => FactKind.StrengthOfField,
         IRatingLineFact => FactKind.IRatingLine,
@@ -129,7 +129,7 @@ internal sealed class CallScheduler
     /// <summary>Said once per event, on joining.</summary>
     public static bool IsJoinFact(EventFact fact) => fact is FamiliarDriversFact or StrengthOfFieldFact or IRatingLineFact;
 
-    public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact or BehindFact;
+    public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact or BehindFact or PullingAwayFact;
 
     /// <summary>One frame: this frame's new facts in, the facts to say now out.
     /// <paramref name="playerLapDist"/> null = no player car (garage, replay gap): spots wait.</summary>

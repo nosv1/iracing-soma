@@ -32,6 +32,9 @@ internal sealed record SomaSettings
     public double PassVisibleS { get; init; } = PassWatch.DefaultVisibleS;
     /// <summary>A car's typical lap (his, 12-10): its last this-many green laps, this many dropped at each end.</summary>
     public int PaceLaps { get; init; } = PaceWindow.DefaultLaps;
+    /// <summary>Catch calls again only when the catch lap moves this much; "will lap you" only this close (12-10).</summary>
+    public int CatchRepeatLaps { get; init; } = PaceWatch.DefaultRepeatAfterLaps;
+    public int LappedWithinLaps { get; init; } = PaceWatch.DefaultLappedWithinLaps;
     public int PaceTrim { get; init; } = PaceWindow.DefaultTrim;
     /// <summary>Car ahead went off (his, 12-10): cars this far ahead are watched; back up to speed at this pace.</summary>
     public double WentOffWindowS { get; init; } = OffWatch.DefaultWindowS;
@@ -180,6 +183,8 @@ internal sealed record SomaSettings
         LapPriority = CheckedPriority(LapPriority),
         MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),
         PaceLaps = Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps),
+        CatchRepeatLaps = Math.Clamp(CatchRepeatLaps, 1, 50),
+        LappedWithinLaps = Math.Clamp(LappedWithinLaps, 1, 100),
         PaceTrim = Math.Clamp(PaceTrim, 0, (Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps) - 1) / 2),
         PassVisibleS = Math.Clamp(double.IsFinite(PassVisibleS) ? PassVisibleS : PassWatch.DefaultVisibleS, 0, 20),
         PassClearS = Math.Clamp(double.IsFinite(PassClearS) ? PassClearS : PassWatch.DefaultClearOfPassedS, 0.1, 5),

@@ -14,8 +14,8 @@ S1    191.78  engineer  Down to P19
 S1    241.78  engineer  Down to P20
 S2      1.07  engineer  session changed
 S2      1.07  engineer  Gridding has started
-S2      1.07  engineer  Strength of field 1708. You're 19th of 28 by iRating
-S2      1.07  engineer  P15 or better gains iRating
+S2     32.65  engineer  Strength of field 1708. You're 19th of 28 by iRating
+S2     32.65  engineer  P15 or better gains iRating
 S2    120.07  engineer  Gridding has ended
 S2    134.97  engineer  Pace car is rolling, 1 seconds ahead
 S2    240.67  engineer  Pace car in the pits
@@ -49,7 +49,7 @@ S2    319.57  spotter   Clear
 S2    320.07  spotter   Car left
 S2    324.07  spotter   Still there
 S2    326.57  spotter   Clear
-S2    359.07  engineer  Faster than P7 by 0.1 seconds / Gap to P7 is 1.4 seconds / You'll be within 0.7 seconds in 6 laps
+S2    359.07  engineer  Faster than P7 by 0.1 seconds / Gap to P7 is 1.4 seconds / You'll catch them in 6 laps
 S2    374.67  spotter   Car right
 S2    377.37  spotter   Clear
 S2    390.67  spotter   Car left
@@ -58,14 +58,14 @@ S2    402.27  spotter   Car left
 S2    406.27  spotter   Still there
 S2    410.27  spotter   Still there
 S2    412.67  engineer  Short 64 laps on fuel, more than one stop
-S2    412.67  engineer  Faster than P10 by 0.1 seconds / Gap to P10 is 1.1 seconds / You'll be within 0.7 seconds in 6 laps
+S2    412.67  engineer  Faster than P10 by 0.1 seconds / Gap to P10 is 1.1 seconds / You'll catch them in 6 laps
 S2    414.27  spotter   Still there
 S2    418.27  spotter   Still there
 S2    422.27  spotter   Still there
 S2    426.27  spotter   Still there
 S2    430.27  spotter   Still there
 S2    432.47  spotter   Clear
-S2    438.67  engineer  P28 gained 0.4, 4.8 behind / They'll be within 0.7 seconds in 10 laps
+S2    438.67  engineer  P28 is faster than you by 0.4 seconds a lap / They'll catch you in 10 laps
 S2    438.87  spotter   Car left
 S2    439.87  spotter   Clear
 S2    456.77  spotter   Car right
@@ -80,7 +80,7 @@ S2    476.87  spotter   Clear
 S2    481.67  spotter   Car left
 S2    485.47  spotter   Two left
 S2    488.97  spotter   Car left
-S2    492.77  engineer  P28 gained 0.3, 4.3 behind / They'll be within 0.7 seconds in 12 laps
+S2    492.77  engineer  P28 is faster than you by 0.3 seconds a lap / They'll catch you in 12 laps
 S2    492.97  spotter   Still there
 S2    495.77  spotter   Clear
 S2    497.97  spotter   Car left
@@ -96,12 +96,10 @@ S2    527.77  spotter   Still there
 S2    531.77  spotter   Still there
 S2    534.87  spotter   Clear
 S2    545.27  spotter   Car right
-S2    546.17  engineer  P28 gained 0.3, 3.9 behind / They'll be within 0.7 seconds in 10 laps
 S2    549.27  spotter   Still there
 S2    551.78  spotter   Clear
 S2    573.57  engineer  Even with P2, the slowest ahead
 S2    597.15  spotter   Car right
-S2    599.65  engineer  P26 gained 0.3, 3.7 behind / They'll be within 0.7 seconds in 10 laps
 S2    601.15  spotter   Clear
 S2    601.57  spotter   Car right
 S2    604.08  spotter   Clear
@@ -123,7 +121,7 @@ S2   1030.88  spotter   Car right
 S2   1034.88  spotter   Still there
 S2   1038.88  spotter   Still there
 S2   1042.58  spotter   Clear
-S2   1051.48  engineer  P25 gained 0.6, 2.1 behind / They'll be within 0.7 seconds in 3 laps
+S2   1051.48  engineer  P25 is faster than you by 0.6 seconds a lap / They'll catch you in 3 laps
 S2   1060.58  spotter   Car left
 S2   1064.58  spotter   Still there
 S2   1066.78  spotter   Clear
@@ -133,11 +131,10 @@ S2   1079.78  spotter   Clear
 S2   1089.28  spotter   Car left
 S2   1092.08  spotter   Clear
 S2   1104.48  spotter   Car right
-S2   1104.78  engineer  P24 gained 0.6, 3.0 behind / They'll be within 0.7 seconds in 4 laps
 S2   1108.48  spotter   Still there
 S2   1109.58  spotter   Clear
 S2   1119.68  engineer  P1 to P8 group ahead, even pace with P8, plus 56 iRating available
-S2   1161.38  engineer  P24 gained 0.2, 5.8 behind / They'll be within 0.7 seconds in 28 laps
+S2   1161.38  engineer  P24 is faster than you by 0.2 seconds a lap / They'll catch you in 28 laps
 S2   1179.28  engineer  Pace car is rolling, 15 seconds ahead
 S2   1191.38  engineer  Box. Fill it, another stop to come, keep the tyres, 8 of 18 green laps
 S2   1285.78  engineer  Stopping for 35 litres of fuel and tearoff
@@ -161,7 +158,7 @@ S2   1564.18  spotter   Two left
 S2   1568.28  spotter   Car left
 S2   1572.28  spotter   Still there
 S2   1574.18  spotter   Clear
-S2   1616.28  engineer  P14 gained 0.5, 3.0 behind / They'll be within 0.7 seconds in 5 laps
+S2   1616.28  engineer  P14 is faster than you by 0.5 seconds a lap / They'll catch you in 5 laps
 S2   1635.48  engineer  Pace car is rolling, 15 seconds ahead
 S2   1645.28  engineer  Box. Fill it, another stop to come, keep the tyres, 9 of 14 green laps
 S2   1742.48  engineer  Stopping for 35 litres of fuel and tearoff
@@ -187,14 +184,14 @@ S2   2032.98  spotter   Car left
 S2   2036.98  spotter   Still there
 S2   2040.98  spotter   Still there
 S2   2045.18  spotter   Clear
-S2   2067.78  engineer  P21 gained 1.2, 3.0 behind / They'll be within 0.7 seconds in 2 laps
+S2   2067.78  engineer  P21 is faster than you by 1.2 seconds a lap / They'll catch you in 2 laps
 S2   2076.08  spotter   Car left
 S2   2080.08  spotter   Still there
 S2   2084.08  spotter   Still there
 S2   2086.58  spotter   Clear
 S2   2088.58  spotter   Car left
 S2   2092.58  spotter   Still there
-S2   2094.78  engineer  Faster than P1 by 1.7 seconds / Gap to P1 is 0.8 seconds / You'll be within 0.7 seconds next lap
+S2   2094.78  engineer  Faster than P1 by 1.7 seconds / Gap to P1 is 0.8 seconds / You'll catch them next lap
 S2   2096.58  spotter   Still there
 S2   2100.58  spotter   Still there
 S2   2104.58  spotter   Still there
@@ -203,6 +200,7 @@ S2   2106.88  spotter   Car left
 S2   2110.88  spotter   Still there
 S2   2114.88  spotter   Still there
 S2   2118.88  spotter   Still there
+S2   2120.78  engineer  You're pulling away from P21
 S2   2122.88  spotter   Still there
 S2   2126.88  spotter   Still there
 S2   2130.88  spotter   Still there
@@ -265,7 +263,7 @@ S2   2946.28  spotter   Car left
 S2   2947.18  engineer  Contact, you're at 4x
 S2   2950.28  spotter   Still there
 S2   2951.18  spotter   Clear
-S2   2979.28  engineer  P20 gained 0.7, 3.2 behind / They'll be within 0.7 seconds in 4 laps
+S2   2979.28  engineer  P20 is faster than you by 0.7 seconds a lap / They'll catch you in 4 laps
 S2   2997.78  engineer  Pace car is rolling, 17 seconds ahead
 S2   3012.08  engineer  Box. Fill it, another stop to come, 4 tyres
 S2   3105.48  engineer  Stopping for 35 litres of fuel and tearoff
@@ -304,6 +302,7 @@ S2   3756.18  spotter   Still there
 S2   3757.48  spotter   Car right
 S2   3761.48  spotter   Still there
 S2   3765.08  spotter   Clear
+S2   3773.68  engineer  P23 will lap you next lap
 S2   3773.68  engineer  Slowest ahead is P20, 0.4 quicker
 S2   3785.88  spotter   Car left
 S2   3788.58  spotter   Clear
@@ -323,6 +322,7 @@ S2   4215.60  spotter   Car right
 S2   4216.30  spotter   Clear
 S2   4220.70  spotter   Car right
 S2   4224.70  spotter   Still there
+S2   4228.30  engineer  P17 will lap you next lap
 S2   4228.30  engineer  Slowest ahead is P21, 0.1 quicker
 S2   4228.70  spotter   Still there
 S2   4232.70  spotter   Still there
@@ -333,7 +333,7 @@ S2   4241.20  engineer  P22 lapping you, 5 seconds back
 S2   4250.40  spotter   Car left
 S2   4254.40  spotter   Still there
 S2   4258.20  spotter   Clear
-S2   4281.90  engineer  Faster than P22 by 2.8 seconds / Gap to P22 is 46.5 seconds / You'll be within 0.7 seconds in 28 laps
+S2   4281.90  engineer  Faster than P22 by 2.8 seconds / Gap to P22 is 46.5 seconds / You'll catch them in 28 laps
 S2   4305.00  spotter   Car right
 S2   4309.00  spotter   Still there
 S2   4313.00  spotter   Still there
@@ -354,7 +354,7 @@ S2   4375.30  spotter   Car right
 S2   4379.30  spotter   Still there
 S2   4383.30  spotter   Still there
 S2   4387.30  spotter   Still there
-S2   4387.70  engineer  Faster than P22 by 3.0 seconds / Gap to P22 is 42.9 seconds / You'll be within 0.7 seconds in 20 laps
+S2   4387.70  engineer  Faster than P22 by 3.0 seconds / Gap to P22 is 42.9 seconds / You'll catch them in 20 laps
 S2   4389.80  spotter   Clear
 S2   4420.20  spotter   Car left
 S2   4424.20  spotter   Still there
@@ -362,20 +362,18 @@ S2   4428.30  spotter   Clear
 S2   4432.30  spotter   Car right
 S2   4436.30  spotter   Still there
 S2   4437.00  spotter   Clear
-S2   4441.40  engineer  Faster than P22 by 2.3 seconds / Gap to P22 is 41.1 seconds / You'll be within 0.7 seconds in 16 laps
+S2   4441.40  engineer  Faster than P22 by 2.3 seconds / Gap to P22 is 41.1 seconds / You'll catch them in 16 laps
 S2   4479.00  spotter   Car right
 S2   4483.10  spotter   Clear
 S2   4483.70  spotter   Car right
 S2   4485.70  spotter   Clear
 S2   4487.60  spotter   Car right
 S2   4491.60  spotter   Still there
-S2   4494.40  engineer  Faster than P23 by 2.8 seconds / Gap to P23 is 38.1 seconds / You'll be within 0.7 seconds in 15 laps
 S2   4494.90  spotter   Clear
 S2   4525.60  spotter   Car right
 S2   4528.80  spotter   Clear
 S2   4539.60  spotter   Car right
 S2   4543.60  spotter   Still there
-S2   4547.50  engineer  Faster than P23 by 2.7 seconds / Gap to P23 is 35.6 seconds / You'll be within 0.7 seconds in 13 laps
 S2   4547.60  spotter   Still there
 S2   4551.60  spotter   Still there
 S2   4555.60  spotter   Still there
@@ -388,17 +386,14 @@ S2   4579.50  spotter   Clear
 S2   4583.20  spotter   Car right
 S2   4587.20  spotter   Still there
 S2   4591.00  spotter   Clear
-S2   4601.00  engineer  Faster than P23 by 2.3 seconds / Gap to P23 is 33.2 seconds / You'll be within 0.7 seconds in 13 laps
-S2   4653.90  engineer  Faster than P22 by 3.0 seconds / Gap to P22 is 30.3 seconds / You'll be within 0.7 seconds in 11 laps
 S2   4666.20  spotter   Car left
 S2   4666.60  spotter   Clear
 S2   4678.80  engineer  Gap to P23 is 21.9 seconds, you're 1.8 a lap quicker, still minus 50 iRating there
-S2   4707.40  engineer  Faster than P22 by 2.5 seconds / Gap to P22 is 27.7 seconds / You'll be within 0.7 seconds in 10 laps
 S2   4748.00  spotter   Car left
 S2   4750.90  spotter   Clear
 S2   4757.30  spotter   Car left
 S2   4761.30  spotter   Still there
-S2   4761.30  engineer  Faster than P21 by 2.3 seconds / Gap to P21 is 25.3 seconds / You'll be within 0.7 seconds in 9 laps
+S2   4761.30  engineer  P12 will lap you in 3 laps
 S2   4765.30  spotter   Still there
 S2   4768.50  spotter   Clear
 S2   4797.50  engineer  Contact, you're at 21x
@@ -427,12 +422,15 @@ S2   5181.90  spotter   Still there
 S2   5185.40  spotter   Clear
 S2   5189.40  spotter   Car left
 S2   5191.60  spotter   Clear
+S2   5213.00  engineer  P24 will lap you in 3 laps
 S2   5213.00  engineer  Slowest ahead is P16, 0.1 quicker
+S2   5266.40  engineer  P23 will lap you in 7 laps
 S2   5266.40  engineer  Even with P23, the slowest ahead
 S2   5299.00  spotter   Car left
 S2   5303.00  spotter   Still there
 S2   5307.00  spotter   Still there
 S2   5308.00  spotter   Clear
+S2   5320.40  engineer  P22 will lap you in 9 laps
 S2   5320.40  engineer  Slowest ahead is P16, 0.1 quicker
 S2   5334.90  spotter   Car left
 S2   5338.90  spotter   Still there
@@ -444,6 +442,7 @@ S2   5367.60  spotter   Car left
 S2   5368.50  spotter   Car right
 S2   5368.50  engineer  Off track, you're at 22x
 S2   5370.50  spotter   Clear
+S2   5595.30  engineer  P17 will lap you in 2 laps
 S2   5631.40  engineer  Pace car is rolling, 24 seconds ahead
 S2   5656.30  engineer  10 laps to go
 S2   5656.30  engineer  Box. 11 litres finishes it, 4 tyres
@@ -539,7 +538,7 @@ S2   7218.10  spotter   Car right
 S2   7222.10  spotter   Still there
 S2   7226.10  spotter   Still there
 S2   7230.10  spotter   Still there
-S2   7231.10  engineer  P13 gained 1.3, 0.7 behind / They'll be within 0.7 seconds next lap
+S2   7231.10  engineer  P13 is faster than you by 1.3 seconds a lap / They'll catch you next lap
 S2   7234.10  spotter   Still there
 S2   7235.60  spotter   Clear
 S2   7240.50  engineer  Loss of control, you're at 29x

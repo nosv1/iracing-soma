@@ -13,8 +13,8 @@ S1    446.12  engineer  Down to P22
 S1    448.12  engineer  Down to P23
 S2      1.17  engineer  session changed
 S2      1.17  engineer  Gridding has started
-S2      1.17  engineer  Strength of field 1893. You're 15th of 30 by iRating
-S2      1.17  engineer  P15 or better gains iRating
+S2     26.07  engineer  Strength of field 1893. You're 15th of 30 by iRating
+S2     26.07  engineer  P15 or better gains iRating
 S2    105.18  engineer  Gridding has ended
 S2    229.98  engineer  Pace car in the pits
 S2    234.48  engineer  Green
@@ -52,20 +52,19 @@ S2    517.18  engineer  Yellow. P17 caused it
 S2    519.08  engineer  Gap to the P10 to P18 group is 3.5 seconds, still minus 17 iRating there
 S2    528.38  engineer  Yellow cleared
 S2    528.78  engineer  7 laps to go
-S2    528.78  engineer  Faster than P17 by 2.0 seconds / Gap to P17 is 3.5 seconds / You'll be within 1 second in 2 laps
+S2    528.78  engineer  Faster than P17 by 2.0 seconds / Gap to P17 is 3.5 seconds / You'll catch them in 2 laps
 S2    532.88  engineer  Gap to the P16 to P17 group is 3.2 seconds, still minus 10 iRating there
 S2    617.38  engineer  Debris
 S2    651.18  engineer  Debris
 S2    667.88  engineer  Fuel to the end, 2 laps spare
-S2    667.88  engineer  Faster than P17 by 1.7 seconds / Gap to P17 is 1.8 seconds / You'll be within 1 second next lap
-S2    737.98  engineer  P21 gained 0.8, 3.7 behind / They'll be within 1 second in 4 laps
+S2    737.98  engineer  P21 is faster than you by 0.8 seconds a lap / They'll catch you in 4 laps
 S2    798.68  engineer  P13 to P16 group ahead, still minus 4 iRating there
 S2    806.88  engineer  5 laps to go
-S2    806.88  engineer  Faster than P14 by 1.4 seconds / Gap to P14 is 3.8 seconds / You'll be within 1 second in 3 laps
+S2    806.88  engineer  Faster than P14 by 1.4 seconds / Gap to P14 is 3.8 seconds / You'll catch them in 3 laps
+S2    877.08  engineer  You're pulling away from P20
 S2    914.78  engineer  P14 to P15 group ahead, you're 0.7 a lap quicker than P15, plus 3 iRating available
 S2    930.18  engineer  Debris
 S2    945.48  engineer  Halfway home, 8 minutes left
-S2    945.48  engineer  Faster than P12 by 1.5 seconds / Gap to P12 is 2.7 seconds / You'll be within 1 second in 2 laps
 S2    989.18  spotter   Car left
 S2    990.08  spotter   Clear
 S2   1010.38  engineer  Debris

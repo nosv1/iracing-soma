@@ -470,6 +470,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "milestoneLaps", label: "Laps left", hint: "Comma-separated, e.g. 10, 5, 3, 1. From the next session.", list: true, min: 1, max: 999 },
       { key: "milestonePercents", label: "Percent of the race left", hint: "e.g. 50, 25. Said as time left in a timed race, laps in a lap race.", list: true, min: 1, max: 99 }],
     caughtCall: [
+      { key: "catchRepeatLaps", label: "Say again when it moves (laps)", hint: "Once said, a catch is said again only if the lap it comes on moves this many laps, or it's another car. Shared ahead and behind.", min: 1, max: 50, step: 1 },
       { key: "paceLaps", label: "Pace: laps looked at", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
       { key: "paceTrim", label: "Pace: dropped at each end", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },
       { key: "seeS", label: "Close enough to see (s), road", hint: "Cars this close you can see or are battling: no caught, gap ahead or fastest behind call about them. Road courses. Shared.", min: 0, max: 5, step: 0.1 },
@@ -480,6 +481,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "slowestAheadPercent", label: "Within (% of your lap)", hint: "Said only when the slowest car ahead was quicker by at most this much: 1 % is 0.9 s on a 90 s lap. Close to the pace: push a little.", min: 0.1, max: 10, step: 0.1 },
       { key: "quietAfterLaps", label: "Quiet after (laps)", hint: "Laps without catching anyone before the car-ahead calls fall silent; a catch brings them back. Also used for Fastest car behind.", min: 1, max: 99, step: 1 }],
     fastestBehind: [
+      { key: "catchRepeatLaps", label: "Say again when it moves (laps)", hint: "Once said, a catch is said again only if the lap it comes on moves this many laps, or it's another car. Shared ahead and behind.", min: 1, max: 50, step: 1 },
       { key: "paceLaps", label: "Pace: laps looked at", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
       { key: "paceTrim", label: "Pace: dropped at each end", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },
       { key: "seeS", label: "Close enough to see (s), road", hint: "Cars this close you can see or are battling: not said. Road courses. Shared with Caught call.", min: 0, max: 5, step: 0.1 },
@@ -489,6 +491,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "behindRangeS", label: "Range behind (s)", hint: "Only cars within this many seconds behind count.", min: 1, max: 60, step: 1 },
       { key: "quietAfterLaps", label: "Quiet after (laps)", hint: "Laps with nobody behind gaining before this falls silent; a car gaining brings it back. Shared with Slowest car ahead.", min: 1, max: 99, step: 1 }],
     lappedComing: [
+      { key: "lappedWithinLaps", label: "Will lap you: within (laps)", hint: "Said at the line when a faster car will lap you within this many laps (and before the flag); again only when that moves.", min: 1, max: 100, step: 1 },
       { key: "lappingWindowS", label: "Watch window (s behind)", hint: "A car first seen inside this (a restart, off pit road) isn't counted in until it drops back out. Counted at 5, 3 and 1 s.", min: 6, max: 30, step: 1 }],
     cautionStrategy: [
       { key: "tyreSetsToUse", label: "Tyre sets to use", hint: "In a race with a set limit, the start included: 2 = one change. 0 = every set allowed.", min: 0, max: 20, step: 1 }],
