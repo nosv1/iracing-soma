@@ -15,5 +15,4 @@ S1    311.13  engineer  Down to P9
 S1    328.13  engineer  Down to P10
 S1    337.23  engineer  Up to P7, 2.5 off P1
 S1    413.43  engineer  Off track, you're at 4x
-S1    431.33  engineer  No improvement, still P7
 frame errors: 0

@@ -19,7 +19,6 @@ S1    329.95  engineer  Down to P8
 S1    353.45  engineer  Off track, you're at 6x
 S1    358.05  engineer  Down to P9
 S1    373.15  engineer  Off track, you're at 7x
-S1    377.15  engineer  No improvement, still P9
 S1    447.05  engineer  Loss of control, you're at 9x
 S1    481.15  engineer  Qualified P9, 3.6 off P1, 0.2 off P8 for iRating
 S2      1.12  engineer  session changed

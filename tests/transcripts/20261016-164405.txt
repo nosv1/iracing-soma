@@ -11,7 +11,6 @@ S1    273.65  engineer  Down to P8
 S1    276.65  engineer  Up to P5, 1.0 off P1
 S1    283.65  engineer  Down to P6
 S1    320.65  engineer  Down to P7
-S1    360.05  engineer  No improvement, still P7
 S1    373.05  engineer  Off track, you're at 1x
 S1    376.15  engineer  Off track, you're at 2x
 S1    383.85  engineer  Meatball

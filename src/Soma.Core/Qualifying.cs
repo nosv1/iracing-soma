@@ -19,6 +19,7 @@ internal sealed class QualifyingWatch
     public double DropSettleS { get; set; } = DefaultDropSettleS;
 
     private bool _ended;
+    private double? _checkeredAt;
     private double _bestS = -1;
     private int? _saidPosition;
     private (int Position, double Since)? _drop;
@@ -30,10 +31,15 @@ internal sealed class QualifyingWatch
             || session.SessionType is not (SessionType.LoneQualify or SessionType.OpenQualify))
         {
             _ended = false;
+            _checkeredAt = null;
             _bestS = -1;
             _saidPosition = null;
             _drop = null;
             return null;
+        }
+        if (_checkeredAt is null && session.Flags.HasFlag(SessionFlags.Checkered))
+        {
+            _checkeredAt = session.SessionTime;
         }
         if (session.State == SessionState.CoolDown)
         {
@@ -42,12 +48,15 @@ internal sealed class QualifyingWatch
         return NewLap(session) ?? Dropped(session);
     }
 
-    /// <summary>His timed lap, at the line: said, improved or not. The out lap has no time.</summary>
+    /// <summary>His timed lap, at the line: said, improved or not. The out lap has no time. A lap started after the
+    /// checkered is a cool-down lap: ignored (Chris, 12-11). The checkered can come mid-lap (Langley: halfway
+    /// through his second lap), so it's the lap's start that counts.</summary>
     private QualifyingFact? NewLap(Session session)
     {
         if (session.PlayerCar is not { NewLapDetected: true } me
             || !me.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps) || laps.Count == 0
-            || laps[laps.Keys.Max()].LapTimeS is not { } lap || lap <= 0)
+            || laps[laps.Keys.Max()] is not { LapTimeS: { } lap } done || lap <= 0
+            || done.EstimatedTimestamp - lap > _checkeredAt)
         {
             return null;
         }

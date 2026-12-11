@@ -25,7 +25,6 @@ S1    333.87  engineer  Off track, you're at 3x
 S1    348.07  engineer  Down to P14
 S1    397.07  engineer  Down to P15
 S1    410.27  engineer  Off track, you're at 4x
-S1    418.57  engineer  No improvement, still P15
 S1    457.07  engineer  Down to P16
 S1    481.07  engineer  Qualified P16, 2.8 off P1, 1.0 off P13 for iRating
 S2      1.13  engineer  session changed
