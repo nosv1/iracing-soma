@@ -83,6 +83,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **iRating through pit cycles (12-10, his):** every place gained on track now says the iRating available (passes,
   wrecks passed, tows). Places that change because cars pit are less clear: his to work out (say it after the cycle
   settles? only for his own stop?).
+- **"Radio call 1" at the start of a qualifying lap (12-10, his, a note, nothing decided):** the spot intro says
+  "Radio call 1/2" as he passes each spot on the first lap of practice and qualifying; with spot 1 at the line (the
+  default) on a short track, it lands as he crosses to start a timed lap, the worst moment. Open: skip it on the
+  lap he starts a qualifying run, say it only on an out lap, or through the call-window queue.
 - **Race-start iRating calls wait for the grid (12-10, his, mid-race):** strength of field and the iRating line
   are said when the race session opens (gridding starts), often before he's in the car. Say them **once he's on
   the grid**: in his car in the world during gridding (iRacing's GetInCar / warmup). Claude's read; if he's never
