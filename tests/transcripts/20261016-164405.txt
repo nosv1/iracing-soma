@@ -23,7 +23,7 @@ S2    143.93  spotter   Clear
 S2    144.33  spotter   Car left
 S2    147.83  spotter   Two left
 S2    148.83  spotter   Clear
-S2    153.03  engineer  Gap to the P1 to P5 group is 0.4 seconds, plus 71 iRating available
+S2    153.03  engineer  P1 to P5 group ahead, plus 71 iRating available
 S2    303.23  engineer  9 laps to go
 S2    303.23  engineer  Slowest ahead is P5, 0.7 quicker
 S2    386.63  engineer  Fuel to the end, 4 laps spare

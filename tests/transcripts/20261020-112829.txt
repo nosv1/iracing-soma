@@ -29,11 +29,11 @@ S2    128.27  spotter   Clear
 S2    130.67  engineer  Contact, you're at 4x
 S2    140.97  engineer  Debris
 S2    182.07  engineer  Contact, you're at 8x. 1 a minute from here
-S2    184.47  engineer  Gap to the P9 to P10 group is 2.8 seconds, still minus 53 iRating there
+S2    184.47  engineer  P9 to P10 group ahead, still minus 53 iRating there
 S2    201.77  engineer  Debris
 S2    255.67  engineer  10 laps to go
 S2    255.67  engineer  Caught P6 by 0.9 seconds / Gap to P6 is 7.8 seconds / You'll be within 1 second in 8 laps
-S2    260.47  engineer  Gap to P9 is 3.4 seconds, their last lap was a 1:02.1, still minus 37 iRating there
+S2    260.47  engineer  Gap to P9 is 3.4 seconds, still minus 37 iRating there
 S2    317.37  engineer  Fuel to the end, 34 laps spare
 S2    317.37  engineer  Slowest ahead is P8, 0.3 quicker
 S2    378.67  engineer  Even with P6, the slowest ahead

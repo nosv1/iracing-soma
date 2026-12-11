@@ -73,6 +73,16 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   what's missing, pit loss, fuel, lap times by conditions), **Live** (during: what Soma said, the numbers
   behind the next call), **Calls** (setup: today's settings). Prep opens on the track iRacing has loaded.
   Mock it before building; he reviews.
+  **Race briefing (12-10):** mock https://claude.ai/artifact/GwK7gvjxsiFY5yZs2jmdB1 (Daytona 6 of 8, Brands 2 of 8: map
+  with call windows and incident spots, Known / Thin / Missing checklist, "In practice today"). His calls:
+  **opened by hand** (often before he's in the sim), and **on joining a session only if it isn't open**. **Race
+  details** read from the session when there is one, **editable** otherwise or when wrong (laps or time, fuel), so
+  the math runs before he joins: **fuel needed, expected stops**. **Known after 5 clean laps; the value is the
+  middle 3 of those 5** (drop the best and the worst). Still his: what else the checklist needs (tyres, track
+  temperature, a goal); he's looking at the mock more.
+- **Learn the track live (12-10, his):** count calm stretches from his laps during the session and add them to
+  races.db's, so a new track's windows (map green, queue) come within a few clean laps; and **"Look for new
+  tracks" also reads new recordings into races.db** (today only a restart does, and Lanier showed no green).
 - **A car ahead goes off** (12-10, his design; answers the skipped `GainFromAnOffIsCalledAsAnOff`): say it
   when it happens ("Heads up, P9 went off"), or at the next spot, only when that car is in a window ahead (or
   will be after the off). Then the lap's caught call leaves that car out, so a gain from its off isn't called a

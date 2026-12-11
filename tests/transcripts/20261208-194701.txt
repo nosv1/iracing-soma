@@ -29,7 +29,7 @@ S2    147.23  spotter   Clear
 S2    181.83  spotter   Car right
 S2    184.63  spotter   Clear
 S2    186.43  engineer  Off track, you're at 1x
-S2    220.43  engineer  Gap to P7 is 0.5 seconds, plus 20 iRating available
+S2    220.43  engineer  P7 ahead, plus 20 iRating available
 S2    281.53  engineer  Off track, you're at 2x
 S2    303.13  engineer  Debris
 S2    318.03  engineer  Slowest ahead is P7, 0.1 quicker
@@ -43,7 +43,7 @@ S2    408.53  engineer  Fuel to the end, 9 laps spare
 S2    408.53  engineer  Slowest ahead is P6, 0.4 quicker
 S2    411.13  spotter   Still there
 S2    415.33  spotter   Clear
-S2    427.73  engineer  Gap to P6 is 2.6 seconds, their last lap was a 1:30.1, plus 31 iRating available
+S2    427.73  engineer  P6 ahead, plus 31 iRating available
 S2    452.13  engineer  P8 gained 1.7, 0.8 behind / They'll catch you next lap
 S2    498.63  engineer  10 laps to go
 S2    498.63  engineer  Slowest ahead is P3, 0.3 quicker
@@ -61,21 +61,21 @@ S2    832.73  engineer  Yellow. P6 caused it
 S2    833.53  engineer  Yellow cleared
 S2    834.73  engineer  Yellow. P7 caused it
 S2    839.93  engineer  Yellow cleared
-S2    842.73  engineer  Gap to P5 is 1.2 seconds, their last lap was a 1:30.1, plus 43 iRating available
+S2    842.73  engineer  P5 ahead, they're 0.1 a lap quicker, plus 43 iRating available
 S2    850.33  engineer  Debris
 S2    857.63  engineer  Caught P4 by 3.6 seconds / Gap to P4 is 1.2 seconds / You'll be within 1 second next lap
-S2    868.33  engineer  Gap to P4 is 0.7 seconds, their last lap was a 1:30.9, plus 55 iRating available
+S2    868.33  engineer  P4 ahead, you're 0.2 a lap quicker, plus 55 iRating available
 S2    883.73  engineer  Debris
 S2    911.33  engineer  Off track, you're at 6x
 S2    927.33  engineer  Loss of control, you're at 8x
 S2    933.43  engineer  Loss of control, you're at 10x
 S2    946.83  spotter   Car right
 S2    947.63  spotter   Clear
-S2    952.43  engineer  Gap to P4 is 10.9 seconds, their last lap was a 1:30.1, plus 55 iRating available
+S2    952.43  engineer  Gap to P4 is 10.9 seconds, you're 0.3 a lap quicker, plus 55 iRating available
 S2    954.33  engineer  Off track, you're at 11x
 S2    958.33  engineer  5 laps to go
 S2    958.33  engineer  Gap to P4 is 11.2 seconds
-S2    960.63  engineer  Gap to P4 is 11.1 seconds, their last lap was a 1:30.1, plus 55 iRating available
+S2    960.63  engineer  Gap to P4 is 11.1 seconds, you're 0.2 a lap quicker, plus 55 iRating available
 S2    998.33  engineer  Off track, you're at 12x
 S2   1013.53  engineer  Off track, you're at 13x
 S2   1035.33  engineer  Debris

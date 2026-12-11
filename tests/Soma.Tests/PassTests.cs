@@ -50,6 +50,16 @@ public class PassTests
         Assert.DoesNotContain(said, s => s.Time < 163.1);
     }
 
+    /// <summary>Same start: 23 s after the green, "Gap to the P1 to P2 group is 0.6 seconds" right behind them.
+    /// A gap he can see (within 3 s) isn't said (12-10).</summary>
+    [Fact]
+    public void AGapHeCanSeeIsNotSaid()
+    {
+        (double time, PassFact fact) = Assert.Single(SaidOver("lanier_rolling_start", PassWatch.DefaultSettleS));
+        Assert.True(time > 163.1);
+        Assert.Null(fact.GapS);
+    }
+
     [Fact]
     public void ARunOfPassesIsOneCall()
     {

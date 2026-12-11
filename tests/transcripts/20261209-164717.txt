@@ -57,14 +57,14 @@ S2    548.12  spotter   Clear
 S2    550.12  engineer  Slowest ahead is P5, 0.2 quicker
 S2    611.62  spotter   Car left
 S2    614.22  spotter   Clear
-S2    616.52  engineer  Gap to P4 is 0.5 seconds, their last lap was a 16.9, plus 73 iRating available
-S2    637.92  engineer  Gap to P4 is 0.4 seconds, their last lap was a 16.4, plus 73 iRating available
+S2    616.52  engineer  P4 ahead, even pace, plus 73 iRating available
+S2    637.92  engineer  P4 ahead, even pace, plus 73 iRating available
 S2    641.22  engineer  P6 gained 0.5, 2.8 behind / They'll be within 1 second in 4 laps
 S2    682.32  engineer  10 laps to go
 S2    724.02  engineer  P6 gained 0.5, 2.2 behind / They'll be within 1 second in 3 laps
 S2    765.32  engineer  5 laps to go
 S2    798.52  engineer  3 laps to go
-S2    820.02  engineer  Gap to P3 is 1.6 seconds, their last lap was a 16.5, plus 88 iRating available
+S2    820.02  engineer  P3 ahead, they're 0.1 a lap quicker, plus 88 iRating available
 S2    828.12  engineer  White flag
 S2    832.02  engineer  Last lap
 S2    844.92  engineer  Checkered flag
