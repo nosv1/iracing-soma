@@ -150,8 +150,6 @@ internal sealed class Pipeline(
             _windowQueue.RacingRangeS = current.RacingRangeS;
             player.Pace.QuietAfterLaps = current.QuietAfterLaps;
             player.Pace.BehindRangeS = current.BehindRangeS;
-            player.Pace.CatchWithinS = current.CatchWithinS;
-            player.Pace.SeeS = current.SeeS;
             player.Passes.VisibleS = current.PassVisibleS;
             player.Pace.SlowestAheadPercent = current.SlowestAheadPercent;
             player.PitBox.MarksS = current.PitBoxMarksS;
@@ -161,6 +159,11 @@ internal sealed class Pipeline(
             player.PitLeave.LaunchS = current.PitLaunchS;
             player.TyreStints.SetsToUse = current.TyreSetsToUse;
         }
+        // Road or oval values (12-10, his: ovals run closer), by the track loaded now.
+        SomaSettings ranges = current ?? Defaults;
+        bool oval = frame.Info.Weekend.IsOval;
+        player.Pace.CatchWithinS = oval ? ranges.CatchWithinOvalS : ranges.CatchWithinS;
+        player.Pace.SeeS = oval ? ranges.SeeOvalS : ranges.SeeS;
         if (current is not null)
         {
             _spotter.ClearHoldS = current.ClearHoldS;

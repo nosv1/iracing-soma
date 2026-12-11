@@ -86,10 +86,10 @@ internal sealed record SessionInfo(
 }
 
 /// <summary>TrackId 0 / TrackName "" when the YAML lacks them (hand-made test fixtures). The pit
-/// speed limit is 0 when missing.</summary>
+/// speed limit is 0 when missing. <paramref name="IsOval"/>: iRacing's category is an oval (Oval, DirtOval).</summary>
 internal sealed record WeekendInfo(
     int SessionId, int SubSessionId, int TrackId = 0, string TrackName = "", double TrackLengthM = 0, int SeriesId = 0,
-    IncidentLimits? Incidents = null, double PitSpeedLimitKph = 0);
+    IncidentLimits? Incidents = null, double PitSpeedLimitKph = 0, bool IsOval = false);
 
 /// <summary><paramref name="SessionLaps"/> is "unlimited" for timed sessions, else a count.</summary>
 internal sealed record SessionEntry(

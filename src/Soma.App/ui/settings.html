@@ -470,14 +470,18 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "milestoneLaps", label: "Laps left", hint: "Comma-separated, e.g. 10, 5, 3, 1. From the next session.", list: true, min: 1, max: 999 },
       { key: "milestonePercents", label: "Percent of the race left", hint: "e.g. 50, 25. Said as time left in a timed race, laps in a lap race.", list: true, min: 1, max: 99 }],
     caughtCall: [
-      { key: "seeS", label: "Close enough to see (s)", hint: "Cars this close you can see or are battling: no caught, gap ahead or fastest behind call about them. Shared.", min: 0, max: 5, step: 0.1 },
-      { key: "catchWithinS", label: "Within (s)", hint: "Says when you'll be this close with laps to go, e.g. within 1 second with 3 to go. 0 = when you'll catch them. Shared with Fastest car behind.", min: 0, max: 10, step: 0.1 }],
+      { key: "seeS", label: "Close enough to see (s), road", hint: "Cars this close you can see or are battling: no caught, gap ahead or fastest behind call about them. Road courses. Shared.", min: 0, max: 5, step: 0.1 },
+      { key: "catchWithinS", label: "Within (s), road", hint: "Says when you'll be this close with laps to go, e.g. within 1 second with 3 to go. 0 = when you'll catch them. Road courses. Shared with Fastest car behind.", min: 0, max: 10, step: 0.1 },
+      { key: "seeOvalS", label: "Close enough to see (s), ovals", hint: "The same on ovals, where the field runs closer. Shared.", min: 0, max: 5, step: 0.05 },
+      { key: "catchWithinOvalS", label: "Within (s), ovals", hint: "The same on ovals. Shared with Fastest car behind.", min: 0, max: 10, step: 0.05 }],
     slowestAhead: [
       { key: "slowestAheadPercent", label: "Within (% of your lap)", hint: "Said only when the slowest car ahead was quicker by at most this much: 1 % is 0.9 s on a 90 s lap. Close to the pace: push a little.", min: 0.1, max: 10, step: 0.1 },
       { key: "quietAfterLaps", label: "Quiet after (laps)", hint: "Laps without catching anyone before the car-ahead calls fall silent; a catch brings them back. Also used for Fastest car behind.", min: 1, max: 99, step: 1 }],
     fastestBehind: [
-      { key: "seeS", label: "Close enough to see (s)", hint: "Cars this close you can see or are battling: not said. Shared with Caught call.", min: 0, max: 5, step: 0.1 },
-      { key: "catchWithinS", label: "Within (s)", hint: "Says when they'll be this close with laps to go. 0 = when they'll catch you. Shared with Caught call.", min: 0, max: 10, step: 0.1 },
+      { key: "seeS", label: "Close enough to see (s), road", hint: "Cars this close you can see or are battling: not said. Road courses. Shared with Caught call.", min: 0, max: 5, step: 0.1 },
+      { key: "catchWithinS", label: "Within (s), road", hint: "Says when they'll be this close with laps to go. 0 = when they'll catch you. Road courses. Shared with Caught call.", min: 0, max: 10, step: 0.1 },
+      { key: "seeOvalS", label: "Close enough to see (s), ovals", hint: "The same on ovals. Shared with Caught call.", min: 0, max: 5, step: 0.05 },
+      { key: "catchWithinOvalS", label: "Within (s), ovals", hint: "The same on ovals. Shared with Caught call.", min: 0, max: 10, step: 0.05 },
       { key: "behindRangeS", label: "Range behind (s)", hint: "Only cars within this many seconds behind count.", min: 1, max: 60, step: 1 },
       { key: "quietAfterLaps", label: "Quiet after (laps)", hint: "Laps with nobody behind gaining before this falls silent; a car gaining brings it back. Shared with Slowest car ahead.", min: 1, max: 99, step: 1 }],
     lappedComing: [

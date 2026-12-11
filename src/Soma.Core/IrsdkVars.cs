@@ -58,6 +58,7 @@ internal static class IrsdkVars
     public const string TrackDisplayName = "TrackDisplayName";
     public const string TrackConfigName = "TrackConfigName";
     public const string TrackLength = "TrackLength";
+    public const string Category = "Category";
     public const string SessionInfo = "SessionInfo";
     public const string Sessions = "Sessions";
     public const string SessionType = "SessionType";
