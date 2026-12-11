@@ -98,6 +98,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   the leaders' lap = P1–P3's typical lap at this track and car from races.db; with no field data, his typical lap ÷
   (1 + his usual gap to the winner), learned as races are recorded (12-11: median 1.2 %, 19 races, 0.6–2.8 %; ovals
   1.2, road 1.0). The + 1 is the unmeasured finish rule.
+  **The extra lap (his method, 12-11, a starting point):** with N laps predicted, the leader runs N + 1 only at
+  `T ÷ N` a lap or faster. Possible if a leader has held that pace here: the fastest race leader's typical lap at this
+  track and car in races.db (no data: his best lap ÷ 1.012). If possible, fuel for N + 1 ("20 laps, 21 if the leader
+  averages 1:29.9; the fastest here averaged 1:29.6. Fuel for 21"). Next: pit stops taken off the race time.
+  **Fuel to take (his, 12-11):** `(laps before green + race laps) × green L/lap + reserve`, the reserve the same
+  slider as the live fuel call (1.1 laps); all green.
   **When a stop is unavoidable (his thought, later):** start lighter, e.g. ¾ tank. Any start fuel from (need − one
   fill) to a full tank is one stop; less = lighter early, longer stop. Needs the fill rate (s per litre) and what
   weight costs in lap time first.
