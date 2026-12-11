@@ -14,8 +14,11 @@ S2      1.17  engineer  session changed
 S2      1.17  engineer  Gridding has started
 S2     26.07  engineer  Strength of field 1893. You're 15th of 30 by iRating
 S2     26.07  engineer  P15 or better gains iRating
+S2     59.08  engineer  1 minute until gridding closes
+S2     89.08  engineer  30 seconds
+S2    103.38  engineer  1
 S2    105.18  engineer  Gridding has ended
-S2    229.98  engineer  Pace car in the pits
+S2    225.98  engineer  Pace car in the pits
 S2    234.48  engineer  Green
 S2    236.48  spotter   Car alongside
 S2    238.98  spotter   Clear

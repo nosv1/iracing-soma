@@ -87,6 +87,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   "Radio call 1/2" as he passes each spot on the first lap of practice and qualifying; with spot 1 at the line (the
   default) on a short track, it lands as he crosses to start a timed lap, the worst moment. Open: skip it on the
   lap he starts a qualifying run, say it only on an out lap, or through the call-window queue.
+- **What he knows (12-10, his idea, for later; he has more ideas):** Soma keeps track of what it has told him (his
+  place, who's catching whom, being lapped, fuel, the iRating at stake) and says a thing again only when it changes.
+  Tonight's "once per car until one of you pulls away" is the first piece. **Milestones as race updates** (his): at
+  a milestone he wants a race update, but not things he already knows: the update says what changed since he last
+  heard it. A tough balance, his words; design with him.
 - **Race-start iRating calls wait for the grid (12-10, his, mid-race):** strength of field and the iRating line
   are said when the race session opens (gridding starts), often before he's in the car. Say them **once he's on
   the grid**: in his car in the world during gridding (iRacing's GetInCar / warmup). Claude's read; if he's never

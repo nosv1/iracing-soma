@@ -11,6 +11,8 @@ S2     89.07  engineer  30 seconds
 S2    104.05  engineer  15 seconds
 S2    107.77  engineer  Strength of field 2015. You're 4th of 7 by iRating
 S2    107.77  engineer  P4 or better gains iRating
+S2    109.07  engineer  10 seconds
+S2    110.17  engineer  1
 S2    111.97  engineer  Gridding has ended
 S2    120.88  engineer  Green
 S2    128.20  spotter   Car alongside

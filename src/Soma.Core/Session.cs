@@ -349,7 +349,8 @@ internal sealed class Session
         }
     }
 
-    /// <summary>Pace car off pit road = rolling; onto it = in (Chris, 12-08). Not across a
+    /// <summary>Pace car out on the track, off pit road = rolling; anything else = in (Chris, 12-08; 12-10: parked at
+    /// pit exit is in). Not across a
     /// session change, and not through a frame where it's not in the world.</summary>
     private void DetectPaceCar(Session newSession)
     {
@@ -368,7 +369,7 @@ internal sealed class Session
     /// <summary>Marks said in practice and qualifying, in seconds left (Chris, 12-09; the marks are Claude's).</summary>
     public static readonly IReadOnlyList<int> SessionMarksS = [600, 300, 60];
 
-    /// <summary>The gridding countdown, in seconds left (Chris, 12-09): said only while he's out of the car.</summary>
+    /// <summary>The gridding countdown, in seconds left (Chris, 12-09); in the car on the grid too (12-10, his).</summary>
     public static readonly IReadOnlyList<int> GriddingMarksS = [60, 30, 15, 10, 5, 3, 2, 1];
 
     /// <summary>Session timing (Chris, 12-09, DRE-style). Recordings 12-08: a race's gridding is
@@ -393,7 +394,7 @@ internal sealed class Session
         }
         IReadOnlyList<int> marks = (gridding, newSession.IsRace, newSession.State) switch
         {
-            (true, _, _) when !newSession.PlayerInCar && newSession.SessionTimeRemain < newSession.SessionTimeTotal => GriddingMarksS,
+            (true, _, _) when newSession.SessionTimeRemain < newSession.SessionTimeTotal => GriddingMarksS,
             (false, false, SessionState.Racing) => SessionMarksS,
             _ => [],
         };
@@ -412,7 +413,14 @@ internal sealed class Session
         {
             return null;
         }
-        return (TrackSurface)frame.CarIdxTrackSurface[idx] == TrackSurface.NotInWorld ? null : frame.CarIdxOnPitRoad[idx];
+        // In unless it's on the racing surface (12-10 Charlotte: off pit road but parked at pit exit, "approaching
+        // pits", all race; read as rolling, the race went silent as a caution).
+        return (TrackSurface)frame.CarIdxTrackSurface[idx] switch
+        {
+            TrackSurface.NotInWorld => null,
+            TrackSurface.OnTrack => frame.CarIdxOnPitRoad[idx],
+            _ => true,
+        };
     }
 
     private void DetectFlagChanges(Session newSession)
