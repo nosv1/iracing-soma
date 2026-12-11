@@ -5,10 +5,10 @@ S1    180.10  engineer  5 minutes left in qualifying
 S1    214.70  engineer  Radio call 1
 S1    384.40  engineer  P2, 0.7 off P1
 S1    387.60  engineer  Down to P3
-S2      1.17  engineer  Strength of field 2015. You're 4th of 7 by iRating
-S2      1.17  engineer  P4 or better gains iRating
 S2      1.17  engineer  session changed
 S2      1.17  engineer  Gridding has started
+S2      1.17  engineer  Strength of field 2015. You're 4th of 7 by iRating
+S2      1.17  engineer  P4 or better gains iRating
 S2     59.07  engineer  1 minute until gridding closes
 S2     89.07  engineer  30 seconds
 S2    104.05  engineer  15 seconds
@@ -24,10 +24,10 @@ S2    164.88  spotter   Still there
 S2    168.88  spotter   Still there
 S2    172.88  spotter   Still there
 S2    174.58  spotter   Clear
-S2    178.48  engineer  Gap to the P1 to P3 group is 0.8 seconds, plus 34 iRating available
+S2    178.48  engineer  P1 to P3 group ahead, plus 34 iRating available
 S2    263.88  spotter   Car left
 S2    267.18  spotter   Clear
-S2    281.98  engineer  Gap to P2 is 2.4 seconds, plus 62 iRating available
+S2    281.98  engineer  P2 ahead, plus 62 iRating available
 S2    304.38  engineer  Gap to P2 is 2.9 seconds
 S2    393.18  engineer  Fuel to the end, 8 laps spare
 S2    393.18  engineer  Gap to P2 is 4.1 seconds

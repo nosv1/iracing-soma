@@ -29,16 +29,15 @@ public class PaceTests
     public void BehindWording(double gained, double gap, string said) =>
         Assert.Equal(said, new BehindFact(5, gained, gap).ToSpeech());
 
-    /// <summary>12-09: after a pass, the total iRating for finishing in the place ahead.</summary>
-    [Fact]
-    public void PassSaysTheIRatingAvailable() =>
-        Assert.Equal("Gap to P4 is 2.0 seconds, their last lap was a 1:30.2, plus 14 iRating available",
-            new PassFact(4, 4, 2.0, 90.2, IRatingAvailable: 14.2).ToSpeech());
-
-    [Fact]
-    public void PassSaysWhenThePlaceAheadStillLoses() =>
-        Assert.Equal("Gap to P9 is 1.0 seconds, still minus 5 iRating there",
-            new PassFact(9, 9, 1.0, null, IRatingAvailable: -4.8).ToSpeech());
+    /// <summary>12-09: after a pass, the total iRating for finishing in the place ahead. 12-10: the gap only when
+    /// he can't see it, and his pace against theirs.</summary>
+    [Theory]
+    [InlineData(4, 4.6, 0.3, 14.2, "Gap to P4 is 4.6 seconds, you're 0.3 a lap quicker, plus 14 iRating available")]
+    [InlineData(4, null, -0.2, 14.2, "P4 ahead, they're 0.2 a lap quicker, plus 14 iRating available")]
+    [InlineData(2, null, 0.02, 14.2, "P2 to P4 group ahead, even pace with P4, plus 14 iRating available")]
+    [InlineData(4, null, null, -4.8, "P4 ahead, still minus 5 iRating there")]
+    public void PassSaysPaceAndTheIRatingAvailable(int front, double? gap, double? pace, double iRating, string said) =>
+        Assert.Equal(said, new PassFact(4, front, gap, pace, IRatingAvailable: iRating).ToSpeech());
 
     /// <summary>The catch rule (Chris, 12-09): said only if the gain, kept up, closes the gap by the flag.</summary>
     [Theory]

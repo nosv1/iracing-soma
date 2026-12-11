@@ -12,10 +12,10 @@ S1    278.55  engineer  Down to P9
 S1    373.05  engineer  Off track, you're at 1x
 S1    376.15  engineer  Off track, you're at 2x
 S1    383.85  engineer  Meatball
-S2      1.12  engineer  Strength of field 2039. You're 13th of 24 by iRating
-S2      1.12  engineer  P13 or better gains iRating
 S2      1.12  engineer  session changed
 S2      1.12  engineer  Gridding has started
+S2      1.12  engineer  Strength of field 2039. You're 13th of 24 by iRating
+S2      1.12  engineer  P13 or better gains iRating
 S2    120.23  engineer  Gridding has ended
 S2    129.63  engineer  Green
 S2    142.03  spotter   Car left
@@ -23,7 +23,7 @@ S2    143.93  spotter   Clear
 S2    144.33  spotter   Car left
 S2    147.83  spotter   Two left
 S2    148.83  spotter   Clear
-S2    153.03  engineer  Gap to the P1 to P5 group is 0.4 seconds, plus 71 iRating available
+S2    153.03  engineer  P1 to P5 group ahead, plus 71 iRating available
 S2    303.23  engineer  9 laps to go
 S2    303.23  engineer  Slowest ahead is P5, 0.7 quicker
 S2    386.63  engineer  Fuel to the end, 4 laps spare

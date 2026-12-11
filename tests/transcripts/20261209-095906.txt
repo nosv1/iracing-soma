@@ -20,10 +20,10 @@ S1    342.97  engineer  Down to P14
 S1    391.97  engineer  Down to P15
 S1    410.27  engineer  Off track, you're at 4x
 S1    451.97  engineer  Down to P16
-S2      1.13  engineer  Strength of field 2456. You're 17th of 22 by iRating
-S2      1.13  engineer  P13 or better gains iRating
 S2      1.13  engineer  session changed
 S2      1.13  engineer  Gridding has started
+S2      1.13  engineer  Strength of field 2456. You're 17th of 22 by iRating
+S2      1.13  engineer  P13 or better gains iRating
 S2      5.23  engineer  Set to dry tyres, track is very lightly wet
 S2     59.03  engineer  1 minute until gridding closes
 S2     76.72  engineer  Track is very lightly wet and you're on dry tyres

@@ -154,17 +154,33 @@ internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? N
 /// <summary>After a pass holds (Chris, 12-09): "Gap to P4 is 2.0 seconds, their last lap was a
 /// 1:30.2"; a group when the cars ahead run within a second: "Gap to the P2 to P4 group is ...".
 /// Placeholder wording.</summary>
-internal sealed record PassFact(int Position, int GroupFront, double GapS, double? LastLapS, double? IRatingAvailable = null) : EventFact
+/// 12-10 (his): no gap when it's within sight (<see cref="PassWatch.VisibleS"/>); instead of their last lap, how
+/// his pace compares with theirs (<see cref="PaceDeltaS"/>, + = he's quicker a lap), which means something
+/// without knowing his own lap times.
+internal sealed record PassFact(int Position, int GroupFront, double? GapS, double? PaceDeltaS, double? IRatingAvailable = null) : EventFact
 {
     public override string ToSpeech()
     {
         bool group = GroupFront < Position;
-        string said = group
-            ? $"Gap to the P{GroupFront} to P{Position} group is {OneDecimal(GapS)} seconds"
-            : $"Gap to P{Position} is {OneDecimal(GapS)} seconds";
-        if (LastLapS is { } lap && lap > 0)
+        string said = (GapS, group) switch
         {
-            said += $", {(group ? $"P{Position}'s" : "their")} last lap was a {LapTime(lap)}";
+            ({ } gap, true) => $"Gap to the P{GroupFront} to P{Position} group is {OneDecimal(gap)} seconds",
+            ({ } gap, false) => $"Gap to P{Position} is {OneDecimal(gap)} seconds",
+            (null, true) => $"P{GroupFront} to P{Position} group ahead",
+            (null, false) => $"P{Position} ahead",
+        };
+        if (PaceDeltaS is { } d)
+        {
+            string x = OneDecimal(Math.Abs(d));
+            said += (Math.Abs(d) < 0.05, d > 0, group) switch
+            {
+                (true, _, true) => $", even pace with P{Position}",
+                (true, _, false) => ", even pace",
+                (false, true, true) => $", you're {x} a lap quicker than P{Position}",
+                (false, true, false) => $", you're {x} a lap quicker",
+                (false, false, true) => $", P{Position} is {x} a lap quicker",
+                (false, false, false) => $", they're {x} a lap quicker",
+            };
         }
         if (IRatingAvailable is { } total)
         {

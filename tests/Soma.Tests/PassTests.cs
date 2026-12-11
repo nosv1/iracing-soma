@@ -40,6 +40,26 @@ public class PassTests
         Assert.Equal((7, 1), (passes, offGains)); // the two off cars, passed 3.4 s apart: one call
     }
 
+    /// <summary>lanier_rolling_start: 12-10 Lanier race, 95-200 s. Parade laps (state 3) until the green at
+    /// 163 s; iRacing gives everyone position 0 then, so Soma's own order shuffled as the field lined up and
+    /// "Gap to P1 is 0.3 seconds, plus 96 iRating available" was said at about 127 s, under the pace car.</summary>
+    [Fact]
+    public void NoPassIsSaidBeforeTheGreen()
+    {
+        List<(double Time, PassFact Fact)> said = SaidOver("lanier_rolling_start", PassWatch.DefaultSettleS);
+        Assert.DoesNotContain(said, s => s.Time < 163.1);
+    }
+
+    /// <summary>Same start: 23 s after the green, "Gap to the P1 to P2 group is 0.6 seconds" right behind them.
+    /// A gap he can see (within 3 s) isn't said (12-10).</summary>
+    [Fact]
+    public void AGapHeCanSeeIsNotSaid()
+    {
+        (double time, PassFact fact) = Assert.Single(SaidOver("lanier_rolling_start", PassWatch.DefaultSettleS));
+        Assert.True(time > 163.1);
+        Assert.Null(fact.GapS);
+    }
+
     [Fact]
     public void ARunOfPassesIsOneCall()
     {
