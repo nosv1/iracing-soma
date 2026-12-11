@@ -491,10 +491,12 @@ internal sealed record BehindFact(int Position, double GainedS, double GapS, int
         + (Projection is { } p ? $"\n{p.Say(ahead: false)}" : "");
 }
 
-/// <summary>A faster car a lap or more ahead will reach him (12-10, his).</summary>
+/// <summary>The leader will lap him at this pace (12-10, his: a heads-up laps in advance).</summary>
 internal sealed record LappedFact(int Position, int CarIdx, int Laps) : EventFact
 {
-    public override string ToSpeech() => Laps <= 1 ? $"P{Position} will lap you next lap" : $"P{Position} will lap you in {Laps} laps";
+    public override string ToSpeech() => Laps <= 1
+        ? "At this pace, the leader will lap you next lap"
+        : $"At this pace, the leader will lap you in {Laps} laps";
 }
 
 /// <summary>The car that was catching him has stopped gaining (12-10, his: "hey, good job").</summary>

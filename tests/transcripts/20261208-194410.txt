@@ -1,5 +1,4 @@
 S0   3881.15  engineer  Loss of control, you're at 2x
 S0   3914.55  engineer  Radio call 2
 S0   3922.15  engineer  Off track, you're at 3x
-S0   3963.75  engineer  Radio call 1
 frame errors: 0

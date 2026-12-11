@@ -48,24 +48,15 @@ internal sealed class PaceWatch
     private (int Session, int CarIdx, int? CatchLap)? _aheadSaid;
     private (int Session, int CarIdx, int? CatchLap)? _behindSaid;
 
-    /// <summary>Defaults (Claude's, 12-10; settings): the catch lap wobbles a lap or two from lap to lap (Pocono:
-    /// P28 on N+10, N+1+12, N+2+10), so only a move of this many laps is news; "will lap you" only this close.</summary>
-    public const int DefaultRepeatAfterLaps = 2;
+    /// <summary>"At this pace, the leader will lap you" only this many laps out (Claude's default; a setting).</summary>
     public const int DefaultLappedWithinLaps = 10;
 
-    public int RepeatAfterLaps { get; set; } = DefaultRepeatAfterLaps;
     public int LappedWithinLaps { get; set; } = DefaultLappedWithinLaps;
 
-    /// <summary>Worth saying: nothing said yet, another car or session, or the catch lap moved by
-    /// <see cref="RepeatAfterLaps"/> or more.</summary>
-    private bool IsNews((int Session, int CarIdx, int? CatchLap)? said, (int Session, int CarIdx, int? CatchLap) now) =>
-        said is not { } was || was.Session != now.Session || was.CarIdx != now.CarIdx
-        || (was.CatchLap, now.CatchLap) switch
-        {
-            ({ } a, { } b) => Math.Abs(a - b) >= RepeatAfterLaps,
-            (null, null) => false,
-            _ => true,
-        };
+    /// <summary>Worth saying: nothing said yet, or another car or session. Once per car until one of them pulls
+    /// away (12-10, his: "it's the fact that I'm being caught or that I am catching; how soon is a bonus").</summary>
+    private static bool IsNews((int Session, int CarIdx, int? CatchLap)? said, (int Session, int CarIdx, int? CatchLap) now) =>
+        said is not { } was || was.Session != now.Session || was.CarIdx != now.CarIdx;
 
     /// <summary>The caught call for this car and catch lap is news (see <see cref="IsNews"/>).</summary>
     public bool NewAhead(int session, int carIdx, int? catchLap)
@@ -83,9 +74,9 @@ internal sealed class PaceWatch
 
     private (int Session, int CarIdx, int? CatchLap)? _lappedSaid;
 
-    /// <summary>At his crossing (12-10, his: "you're going to be lapped in this many laps", like fastest behind):
-    /// a car ahead of him in the race but behind him on the road, faster on typical pace, that reaches him before
-    /// the flag. The one that gets there first; said again only when the car or the lap changes.</summary>
+    /// <summary>At his crossing (12-10, his: "this pace is going to get you lapped"): the leader, behind him on the
+    /// road and faster on typical pace, reaching him before the flag and within <see cref="LappedWithinLaps"/>.
+    /// Once, until it no longer will. Other cars lapping him only get the 5, 3, 1 countdown (his call).</summary>
     public LappedFact? Lapping(Session session, Car me)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -98,7 +89,7 @@ internal sealed class PaceWatch
         (Car Car, int Laps)? first = null;
         foreach (Car car in session.Cars.Values)
         {
-            if (car.Idx == me.Idx || car.Position <= 0 || car.Position >= me.Position || car.OnPitRoad
+            if (car.Idx == me.Idx || car.Position != 1 || car.Position >= me.Position || car.OnPitRoad
                 || car.RaceDistance <= me.RaceDistance || car.EstTimeS is not { } theirs
                 || Window.TypicalVersus(me, car, session.SessionNum) is not { } rate || rate < GainedS)
             {

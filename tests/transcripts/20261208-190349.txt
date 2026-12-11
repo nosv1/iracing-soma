@@ -3,7 +3,6 @@ S0    176.13  engineer  P15 or better gains iRating
 S0    181.23  engineer  Checkered flag
 S1      1.08  engineer  session changed
 S1    100.32  engineer  Radio call 2
-S1    171.22  engineer  Radio call 1
 S1    180.02  engineer  5 minutes left in qualifying
 S1    364.42  engineer  Off track, you're at 1x
 S1    420.02  engineer  1 minute left in qualifying

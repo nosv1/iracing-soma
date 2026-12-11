@@ -10,8 +10,8 @@ public class PaceTests
     public void PullingAwayAndBeingLapped()
     {
         Assert.Equal("You're pulling away from P10", new PullingAwayFact(10, 3).ToSpeech());
-        Assert.Equal("P1 will lap you in 6 laps", new LappedFact(1, 0, 6).ToSpeech());
-        Assert.Equal("P1 will lap you next lap", new LappedFact(1, 0, 1).ToSpeech());
+        Assert.Equal("At this pace, the leader will lap you in 6 laps", new LappedFact(1, 0, 6).ToSpeech());
+        Assert.Equal("At this pace, the leader will lap you next lap", new LappedFact(1, 0, 1).ToSpeech());
     }
 
     [Fact]

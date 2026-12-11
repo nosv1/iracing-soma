@@ -58,7 +58,27 @@ button:hover{background:var(--panel)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .scroll{overflow-x:clip} /* clip, not auto: a scroll box would stop the grid header sticking */
 .pagehead{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:20px;margin-top:-20px}
-#grid thead th{position:sticky;top:var(--head,140px);z-index:4;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.search{position:relative;margin:10px 0 4px}
+.search input{width:100%;box-sizing:border-box;font:16px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+#found{position:absolute;left:0;right:0;top:100%;z-index:9;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:60vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#found button{display:block;width:100%;text-align:left;border:0;border-radius:6px;min-height:44px;padding:6px 10px;font-weight:600}
+#found small{display:block;font-weight:400;color:var(--soft)}
+.callgroup h3{margin:22px 0 6px;font:700 15px "Barlow Condensed",sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.call{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--bg)}
+.call.later{opacity:.55}
+.call>button{display:flex;width:100%;gap:12px;align-items:flex-start;justify-content:space-between;text-align:left;border:0;border-radius:10px;padding:10px 12px;min-height:44px;font-weight:600}
+.call>button small{display:block;font-weight:400;color:var(--soft);margin-top:2px}
+.call .when{flex:0 0 auto;font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap}
+.call .when.on{color:var(--ok)}
+.call .body{padding:4px 12px 12px;border-top:1px solid var(--line)}
+.moments{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}
+.moments label{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
+.call.hit{outline:3px solid var(--red);outline-offset:2px}
+.order{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.order ol{margin:6px 0 0;padding:0;list-style:none}
+.order li{display:flex;align-items:center;gap:8px;padding:4px 0}
+.order small{color:var(--soft)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
 th:first-child,td:first-child{text-align:left}
@@ -107,6 +127,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     <div class="chips"><span class="chip" id="st-ir">iRacing: <b>waiting</b></span><span class="chip" id="st-rec">Recording: <b>off</b></span><span class="chip" id="st-built">Build: <b>?</b></span></div>
   </div>
   <p class="banner" id="banner" hidden></p>
+  <div class="search"><label for="find" class="vh">Search settings</label><input type="search" id="find" placeholder="Search every setting and call: oval, iRating, gap, fuel..." autocomplete="off"><ul id="found" hidden></ul></div>
   <nav class="tabs" role="tablist" aria-label="Settings pages">
     <button type="button" role="tab" data-page="sound">Voices &amp; sound</button>
     <button type="button" role="tab" data-page="spotter">Spotter timing</button>
@@ -199,9 +220,9 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   </section>
 
   <section data-page="facts" role="tabpanel">
-    <p class="sub">Tick the moments each fact is said. Nothing ticked = never. Lap calls are worked out at the line and said at a track spot, one call per spot: the highest in the list takes spot 1, the next moves to spot 2, the rest wait for next lap. Reorder with the arrows.</p>
-    <div class="scroll"><table id="grid"></table></div>
-    <p class="note">Grey rows and the When asked column are not built yet. Race start: the race session opening (the grid).</p>
+    <p class="sub">Every call, by what it's about. Tap one to choose when it's said and set its numbers. Nothing ticked = never.</p>
+    <div id="grid"></div>
+    <p class="note">Grey calls are not built yet. Race start: on the grid. Call window: the next calm stretch that fits, when you aren't racing anyone.</p>
   </section>
 
   <section data-page="said" role="tabpanel">
@@ -431,37 +452,79 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   const LAP_DEFAULT = ["caughtCall", "fastestBehind"], CAR_AHEAD = ["caughtCall", "slowestAhead", "gapAhead"];
   const lapOrder = () => { const o = (state.settings.lapPriority || []).filter(k => LAP_DEFAULT.includes(k)); return [...o, ...LAP_DEFAULT.filter(k => !o.includes(k))]; };
 
+  // "When it's said" (12-10, his): calls in fixed topic groups, so changing when one is said never moves it; tap one
+  // for its card (only the moments it can use, and its numbers). The spot order is its own small card on top.
+  const GROUPS = [
+    ["Cars ahead", ["caughtCall", "slowestAhead", "gapAhead", "wentOff"]],
+    ["Cars behind", ["fastestBehind", "lappedComing"]],
+    ["Passes", ["positionGained"]],
+    ["Race & flags", ["flags", "raceMilestone", "paceCar", "sessionTiming", "sessionChanged"]],
+    ["Pits & fuel", ["fuel", "cautionStrategy", "pitService", "pitBox", "pitLeave", "pitStop"]],
+    ["Start & field", ["strengthOfField", "iRatingLine", "familiarDrivers", "qualifyingResult", "spotIntro"]],
+    ["You", ["incidents", "tyres"]],
+    ["Soma", ["somaReady", "connected"]],
+  ];
+  const momentLabel = m => (MOMENTS.find(([k]) => k === m) || [m, m])[1];
+  function whenSaid(f) {
+    if (!f.built) return "Not built";
+    const on = (state.settings.facts[f.key] || []).filter(m => f.moments.includes(m));
+    return on.length ? on.map(momentLabel).join(" · ") : "Off";
+  }
+  function callCard(f) {
+    const open = editing === f.key, when = whenSaid(f);
+    const head = `<button type="button" data-edit="${esc(f.key)}" aria-expanded="${open}"><span>${esc(f.label)}<small>${esc(f.example)}</small></span><span class="when${when === "Off" || !f.built ? "" : " on"}">${esc(when)} <span aria-hidden="true">${open ? "&#9662;" : "&#9656;"}</span></span></button>`;
+    if (!open) return `<div class="call${f.built ? "" : " later"}" id="call-${esc(f.key)}">${head}</div>`;
+    const on = state.settings.facts[f.key] || [];
+    const boxes = f.moments.map(m => `<label><input type="checkbox" data-fact="${esc(f.key)}" data-moment="${m}"${f.built && on.includes(m) ? " checked" : ""}${f.built ? "" : " disabled"}> ${esc(momentLabel(m))}</label>`).join("");
+    const fields = FIELDS[f.key] ? fieldsPanel(f.key) : "";
+    return `<div class="call${f.built ? "" : " later"}" id="call-${esc(f.key)}">${head}<div class="body"><div class="moments" role="group" aria-label="When ${esc(f.label)} is said">${boxes}</div>${fields}</div></div>`;
+  }
   function drawGrid() {
-    const s = state.settings, order = lapOrder();
-    const slots = order.map(k => k === "caughtCall"
-      ? { key: k, label: "Car ahead", members: CAR_AHEAD.map(m => state.facts.find(f => f.key === m)).filter(Boolean) }
-      : state.facts.find(f => f.key === k)).filter(Boolean);
-    const lap = slots;
-    const other = state.facts.filter(f => !order.includes(f.key) && !CAR_AHEAD.includes(f.key));
-    const head = `<thead><tr><th>Fact</th>${MOMENTS.map(([, l]) => `<th>${l}</th>`).join("")}</tr></thead>`;
-    const group = label => `<tr class="group"><td colspan="${MOMENTS.length + 1}">${label}</td></tr>`;
-    const rank = (f, i) => `<span class="rank"><b>${i + 1}</b><button type="button" data-move="${esc(f.key)}" data-by="-1" aria-label="Say ${esc(f.label)} before the one above"${i === 0 ? " disabled" : ""}>&#9650;</button><button type="button" data-move="${esc(f.key)}" data-by="1" aria-label="Say ${esc(f.label)} after the one below"${i === lap.length - 1 ? " disabled" : ""}>&#9660;</button></span>`;
-    const row = (f, i) => {
-      const on = (s.facts[f.key] || []);
-      const cells = MOMENTS.map(([m, l]) => {
-        if (!f.moments.includes(m)) return `<td><span class="dash" aria-hidden="true">&ndash;</span></td>`;
-        const checked = f.built ? on.includes(m) : false;
-        return `<td><input type="checkbox" id="f-${esc(f.key)}-${m}" data-fact="${esc(f.key)}" data-moment="${m}" aria-label="${esc(f.label)} at ${l}"${checked ? " checked" : ""}${f.built ? "" : " disabled"}></td>`;
-      }).join("");
-      const lead = i === null ? "" : rank(f, i);
-      const open = editing === f.key;
-      const name = FIELDS[f.key]
-        ? `<button type="button" class="edit" data-edit="${esc(f.key)}" aria-expanded="${open}">${esc(f.label)} <span aria-hidden="true">${open ? "&#9662;" : "&#9656;"}</span></button>`
-        : `<b>${esc(f.label)}${f.built ? "" : '<span class="tag">later</span>'}</b>`;
-      return `<tr class="${f.built ? "" : "later"}"><td style="text-align:left">${lead}${name}<small>${esc(f.example)}</small></td>${cells}</tr>`
-        + (open ? fieldsPanel(f.key) : "");
-    };
-    const slot = (sl, i) => sl.members
-      ? `<tr class="slot"><td style="text-align:left" colspan="${MOMENTS.length + 1}">${rank(sl, i)}<b>${esc(sl.label)}</b><small>One call a lap: the first of these that applies and is ticked, top to bottom.</small></td></tr>`
-        + sl.members.map(f => row(f, null).replace('<td style="text-align:left">', '<td style="text-align:left;padding-left:2.2em">')).join("")
-      : row(sl, i);
-    const rows = group("Lap calls, in priority order") + lap.map(slot).join("") + group("Other facts") + other.map(f => row(f, null)).join("");
-    $("grid").innerHTML = head + `<tbody>${rows}</tbody>`;
+    const order = lapOrder();
+    const name = k => k === "caughtCall" ? "Car ahead (Faster than, Slowest ahead, Gap ahead: the first that applies)" : ((state.facts.find(f => f.key === k) || {}).label || k);
+    const rows = order.map((k, i) => `<li><span class="rank"><b>${i + 1}</b><button type="button" data-move="${esc(k)}" data-by="-1" aria-label="Say ${esc(name(k))} before the one above"${i === 0 ? " disabled" : ""}>&#9650;</button><button type="button" data-move="${esc(k)}" data-by="1" aria-label="Say ${esc(name(k))} after the one below"${i === order.length - 1 ? " disabled" : ""}>&#9660;</button></span>${esc(name(k))}</li>`).join("");
+    const orderCard = `<div class="order"><b>Lap calls at the spots</b><small> One call per spot: the first takes spot 1, the next spot 2, the rest wait for next lap.</small><ol>${rows}</ol></div>`;
+    const placed = new Set(GROUPS.flatMap(([, keys]) => keys));
+    const groups = [...GROUPS, ["Other", state.facts.map(f => f.key).filter(k => !placed.has(k))]]
+      .map(([label, keys]) => [label, keys.map(k => state.facts.find(f => f.key === k)).filter(Boolean)])
+      .filter(([, facts]) => facts.length);
+    $("grid").innerHTML = orderCard + groups.map(([label, facts]) => `<div class="callgroup"><h3>${esc(label)}</h3>${facts.map(callCard).join("")}</div>`).join("");
+  }
+  function openCall(key) {
+    showPage("facts"); editing = key; drawGrid();
+    const card = $(`call-${key}`); if (!card) return;
+    card.scrollIntoView({ block: "center" }); card.classList.add("hit"); setTimeout(() => card.classList.remove("hit"), 1600);
+    const b = card.querySelector("button"); if (b) b.focus();
+  }
+
+  // Search for the whole app (12-10, his): every call (name, example, its numbers) and every setting on the
+  // other pages; a result opens the call's card or goes to the setting's page.
+  function searchIndex() {
+    const out = [];
+    for (const f of state.facts || []) {
+      const fields = (FIELDS[f.key] || []).map(x => `${x.label} ${x.hint}`).join(" ");
+      out.push({ text: `${f.label} ${f.example} ${fields}`.toLowerCase(), title: f.label, where: "When it's said", go: () => openCall(f.key) });
+    }
+    for (const sec of document.querySelectorAll("section[data-page]")) {
+      if (sec.dataset.page === "facts" || sec.dataset.page === "said") continue;
+      const page = document.querySelector(`.tabs button[data-page="${sec.dataset.page}"]`).textContent;
+      for (const row of sec.querySelectorAll(".row")) {
+        const label = row.querySelector("label"); if (!label) continue;
+        out.push({ text: row.textContent.toLowerCase(), title: (label.firstChild ? label.firstChild.textContent : label.textContent).trim(), where: page,
+          go: () => { showPage(sec.dataset.page); row.scrollIntoView({ block: "center" }); const input = row.querySelector("input,select"); if (input) input.focus(); } });
+      }
+    }
+    return out;
+  }
+  function find(q) {
+    const list = $("found"), words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) { list.hidden = true; list.innerHTML = ""; return; }
+    const hits = searchIndex().filter(h => words.every(w => h.text.includes(w))).slice(0, 12);
+    list.innerHTML = hits.length
+      ? hits.map((h, i) => `<li><button type="button" data-hit="${i}">${esc(h.title)}<small>${esc(h.where)}</small></button></li>`).join("")
+      : `<li><small style="padding:8px 10px;display:block">Nothing matches</small></li>`;
+    list.hidden = false;
+    list.onclick = e => { const b = e.target.closest("button[data-hit]"); if (!b) return; hits[+b.dataset.hit].go(); list.hidden = true; $("find").value = ""; };
   }
 
   // Tap a call to edit its own numbers (Chris, 12-09): fields per call, in a panel under its row.
@@ -470,7 +533,6 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "milestoneLaps", label: "Laps left", hint: "Comma-separated, e.g. 10, 5, 3, 1. From the next session.", list: true, min: 1, max: 999 },
       { key: "milestonePercents", label: "Percent of the race left", hint: "e.g. 50, 25. Said as time left in a timed race, laps in a lap race.", list: true, min: 1, max: 99 }],
     caughtCall: [
-      { key: "catchRepeatLaps", label: "Say again when it moves (laps)", hint: "Once said, a catch is said again only if the lap it comes on moves this many laps, or it's another car. Shared ahead and behind.", min: 1, max: 50, step: 1 },
       { key: "paceLaps", label: "Pace: laps looked at", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
       { key: "paceTrim", label: "Pace: dropped at each end", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },
       { key: "seeS", label: "Close enough to see (s), road", hint: "Cars this close you can see or are battling: no caught, gap ahead or fastest behind call about them. Road courses. Shared.", min: 0, max: 5, step: 0.1 },
@@ -481,7 +543,6 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "slowestAheadPercent", label: "Within (% of your lap)", hint: "Said only when the slowest car ahead was quicker by at most this much: 1 % is 0.9 s on a 90 s lap. Close to the pace: push a little.", min: 0.1, max: 10, step: 0.1 },
       { key: "quietAfterLaps", label: "Quiet after (laps)", hint: "Laps without catching anyone before the car-ahead calls fall silent; a catch brings them back. Also used for Fastest car behind.", min: 1, max: 99, step: 1 }],
     fastestBehind: [
-      { key: "catchRepeatLaps", label: "Say again when it moves (laps)", hint: "Once said, a catch is said again only if the lap it comes on moves this many laps, or it's another car. Shared ahead and behind.", min: 1, max: 50, step: 1 },
       { key: "paceLaps", label: "Pace: laps looked at", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
       { key: "paceTrim", label: "Pace: dropped at each end", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },
       { key: "seeS", label: "Close enough to see (s), road", hint: "Cars this close you can see or are battling: not said. Road courses. Shared with Caught call.", min: 0, max: 5, step: 0.1 },
@@ -491,7 +552,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "behindRangeS", label: "Range behind (s)", hint: "Only cars within this many seconds behind count.", min: 1, max: 60, step: 1 },
       { key: "quietAfterLaps", label: "Quiet after (laps)", hint: "Laps with nobody behind gaining before this falls silent; a car gaining brings it back. Shared with Slowest car ahead.", min: 1, max: 99, step: 1 }],
     lappedComing: [
-      { key: "lappedWithinLaps", label: "Will lap you: within (laps)", hint: "Said at the line when a faster car will lap you within this many laps (and before the flag); again only when that moves.", min: 1, max: 100, step: 1 },
+      { key: "lappedWithinLaps", label: "Leader will lap you: within (laps)", hint: "At the line, when the leader will lap you at this pace within this many laps (and before the flag); once, until it no longer will. Other cars lapping you: the countdown only.", min: 1, max: 100, step: 1 },
       { key: "lappingWindowS", label: "Watch window (s behind)", hint: "A car first seen inside this (a restart, off pit road) isn't counted in until it drops back out. Counted at 5, 3 and 1 s.", min: 6, max: 30, step: 1 }],
     cautionStrategy: [
       { key: "tyreSetsToUse", label: "Tyre sets to use", hint: "In a race with a set limit, the start included: 2 = one change. 0 = every set allowed.", min: 0, max: 20, step: 1 }],
@@ -524,7 +585,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       const attrs = f.list ? 'type="text" inputmode="numeric"' : `type="number" min="${f.min}" max="${f.max}" step="${f.step}"`;
       return `<div class="row"><label for="fd-${f.key}">${esc(f.label)}<small>${esc(f.hint)}</small></label><input ${attrs} id="fd-${f.key}" data-field="${f.key}" value="${esc(value)}" autocomplete="off"></div>`;
     }).join("");
-    return `<tr class="detail"><td colspan="${MOMENTS.length + 1}">${inputs}</td></tr>`;
+    return `<div class="fields">${inputs}</div>`;
   }
   function setField(input) {
     const f = Object.values(FIELDS).flat().find(x => x.key === input.dataset.field); if (!f) return;
@@ -593,6 +654,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     $("still").addEventListener("input", e => { state.settings.stillThereS = +e.target.value; drawValues(); save(false); });
     $("sv").addEventListener("change", e => { state.settings.spotterVoice = e.target.value; save(true); });
     $("ev").addEventListener("change", e => { state.settings.engineerVoice = e.target.value; save(true); });
+    $("find").addEventListener("input", e => find(e.target.value));
+    $("find").addEventListener("keydown", e => { if (e.key === "Escape") { e.target.value = ""; find(""); } if (e.key === "Enter") { const b = document.querySelector("#found button"); if (b) b.click(); } });
     $("grid").addEventListener("click", e => {
       const b = e.target.closest("button[data-move]"); if (b) moveLapCall(b.dataset.move, +b.dataset.by);
       const ed = e.target.closest("button[data-edit]");
@@ -604,6 +667,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       const key = box.dataset.fact, m = box.dataset.moment, list = new Set(state.settings.facts[key] || []);
       if (box.checked) list.add(m); else list.delete(m);
       state.settings.facts[key] = [...list]; save(true);
+      const when = document.querySelector(`#call-${key} .when`); if (when) { const f = state.facts.find(x => x.key === key); const w = whenSaid(f); when.firstChild.textContent = `${w} `; when.classList.toggle("on", w !== "Off"); }
     });
     document.addEventListener("click", async e => {
       const b = e.target.closest("button[data-prev]"); if (!b) return;

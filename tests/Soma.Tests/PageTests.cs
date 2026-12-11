@@ -29,6 +29,16 @@ public partial class PageTests
     public void EveryExampleIsFilledIn() =>
         Assert.Empty(WebUi.Catalog.Where(r => string.IsNullOrWhiteSpace(r.Example)).Select(r => r.Key));
 
+    /// <summary>"When it's said" lists calls by topic (12-10): a new call needs a group, or it lands under Other.</summary>
+    [Fact]
+    public void EveryCallHasATopicGroup()
+    {
+        string page = File.ReadAllText(Path.Combine(Recordings.RepoRoot, "src", "Soma.App", "ui", "settings.html"));
+        string groups = page[page.IndexOf("const GROUPS = [", StringComparison.Ordinal)..page.IndexOf("];", page.IndexOf("const GROUPS = [", StringComparison.Ordinal), StringComparison.Ordinal)];
+        List<string> missing = [.. WebUi.Catalog.Select(r => r.Key).Where(k => !groups.Contains($"\"{k}\"", StringComparison.Ordinal))];
+        Assert.True(missing.Count == 0, $"no topic group: {string.Join(", ", missing)}");
+    }
+
     [GeneratedRegex("""key: "(\w+)", label:""")]
     private static partial Regex FieldKey();
 

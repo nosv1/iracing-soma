@@ -5,7 +5,6 @@ S0    181.47  engineer  Checkered flag
 S1      1.22  engineer  session changed
 S1    112.20  engineer  Radio call 2
 S1    118.10  engineer  Loss of control, you're at 2x
-S1    152.50  engineer  Radio call 1
 S1    180.02  engineer  5 minutes left in qualifying
 S1    260.32  engineer  Meatball
 S1    264.03  engineer  Off track, you're at 3x

@@ -11,7 +11,6 @@ S0    181.32  engineer  Checkered flag
 S1      1.07  engineer  session changed
 S1     63.87  engineer  Off track, you're at 1x
 S1     79.07  engineer  Radio call 2
-S1    128.87  engineer  Radio call 1
 S1    140.87  engineer  Off track, you're at 2x
 S1    180.07  engineer  5 minutes left in qualifying
 S1    330.97  engineer  P12, 2.8 off P1

@@ -2,7 +2,8 @@ namespace Soma;
 
 /// <summary>Where the two spots are (Chris, 12-09, as in the ACC Soma): on his first lap of each
 /// practice and qualifying session, "Spot 1" and "Spot 2" as he drives past them, on track (not the
-/// pit lane), each once per session. Never in a race.</summary>
+/// pit lane), each once per session. Never in a race. Spot 2 only (12-10, his: spot 1 sits at the line by
+/// default, so "Radio call 1" landed as he started a qualifying lap).</summary>
 internal sealed class SpotIntro
 {
     private readonly HashSet<int> _said = [];
@@ -19,7 +20,7 @@ internal sealed class SpotIntro
         }
         Car? me = session.PlayerCar;
         if (session.SessionType is not (SessionType.Practice or SessionType.LoneQualify or SessionType.OpenQualify)
-            || _said.Count == 2 || !session.PlayerInCar || me is not { TrackSurface: TrackSurface.OnTrack, LapDist: >= 0 })
+            || _said.Count == 1 || !session.PlayerInCar || me is not { TrackSurface: TrackSurface.OnTrack, LapDist: >= 0 })
         {
             _prevLapDist = null;
             return null;
@@ -31,13 +32,10 @@ internal sealed class SpotIntro
         {
             return null;
         }
-        foreach ((int number, double at) in new[] { (1, spots.Spot1), (2, spots.Spot2) })
+        if (CallScheduler.Passed(before, now, spots.Spot2))
         {
-            if (!_said.Contains(number) && CallScheduler.Passed(before, now, at))
-            {
-                _said.Add(number);
-                return new SpotFact(number);
-            }
+            _said.Add(2);
+            return new SpotFact(2);
         }
         return null;
     }
