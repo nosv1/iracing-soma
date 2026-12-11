@@ -854,11 +854,29 @@ From his drive (voice), then home:
 - **Merged `claude/race-db` to main (his call, 17:25).** 311 tests. He raced an oval at 17:30 on the dev build.
 - **Not yet checked live:** the queue on a real track's windows; the fit uses 0.36 s a word, not the WAV length.
 
+### 2026-12-10 (17:25 to 20:01): two oval races, fixes from them (Claude builds, he designs)
+
+- **Raced:** Lanier at 17:30 (release build), another oval after. His flags, each fixed (test from the recording
+  first where there was one): "Gap to P1" under the parade laps (`lanier_rolling_start`: no pass or went-off call
+  before the racing state); "within 1.5 seconds" too wide on ovals (Close enough to see / Within get oval values,
+  0.7 s, by iRacing's track category); Lanier's windows (1.3 and 1.5 s) too short for any call (a call longer
+  than every window goes at the start of the longest; a call only goes stale after a window has opened; a
+  whole-lap window always has a lap left).
+- **His calls on wording and math:** race start broadest first (session changed, gridding, SoF, iRating line);
+  after a pass: no gap within sight (3 s, a setting), his pace against theirs instead of their last lap, still
+  silent in a pack (0.3 s), the iRating stays, and every place gained on track says it (wreck passed, tow);
+  catch math on a typical lap (middle 3 of last 5 green laps, both settings): ahead "Faster than P5 by 0.4" is
+  his last lap vs their typical, projection typical vs typical; behind typical vs typical throughout.
+- **Race briefing mock** (https://claude.ai/artifact/GwK7gvjxsiFY5yZs2jmdB1): his calls in the backlog (open by
+  hand, or on joining; race details read or typed; fuel needed and stops; Known after 5 clean laps).
+- **Merged to main and published (20:01):** 321 tests. Lanier isn't in races.db until Soma restarts (the
+  recording was live): learn the track live is next in the backlog.
+
 ## Next
 
-**Handoff, 12-10 17:25:** main = everything (merged). **Publish the release build** after his race (not
-done: he was about to race). Then: his read of tonight's race (did went-off calls land on straights?), the
-WAV length into the queue's fit, proximity column (builder version 4), fuel rate by race type.
+**Handoff, 12-10 20:01:** main = everything, published. Next, his picks: learn the track live (plus the "Look for
+new tracks" button reading new recordings into races.db), then the race briefing (his decisions in the backlog).
+Open: iRating through pit cycles; what else the briefing checklist needs.
 
 **Handoff, 12-10 16:17 (from a hub session; he's home, reopening here):**
 
