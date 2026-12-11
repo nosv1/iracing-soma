@@ -170,7 +170,10 @@ internal static class Handler
             WentOffFact off when session.PlayerCar is { } me && session.Cars.TryGetValue(off.CarIdx, out Car? car)
                 && car.Position < me.Position && Gaps.LiveS(session, car, me) is { } now
                 => off with { Position = car.Position, GapS = now },
-            OffGainFact => session.PlayerCar is { } me ? new OffGainFact(me.Position) : fact,
+            OffGainFact => session.PlayerCar is { } me ? new OffGainFact(me.Position, PassWatch.IRatingAt(session, me.Position - 1)) : fact,
+            TowedFact towed when session.PlayerCar is { } me && session.Cars.TryGetValue(towed.CarIdx, out Car? car)
+                && car.Position > me.Position
+                => towed with { MyPosition = me.Position, IRatingAvailable = PassWatch.IRatingAt(session, me.Position - 1) },
             GapFact gap when session.PlayerCar is { } me && session.Cars.TryGetValue(gap.CarIdx, out Car? car)
                 && Gaps.LiveS(session, car, me) is { } live && live > 0
                 => gap with { Position = car.Position, GapSAsPositive = live },

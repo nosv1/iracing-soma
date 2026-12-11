@@ -15,17 +15,29 @@ internal sealed record WentOffFact(int Position, int CarIdx, double LostS, doubl
     }
 }
 
-/// <summary>He went past cars that had gone off (Chris, 12-10): he saw the wreck, so only his place.</summary>
-internal sealed record OffGainFact(int MyPosition) : EventFact
+/// <summary>He went past cars that had gone off (Chris, 12-10): he saw the wreck, so only his place, and what the
+/// place ahead is worth (filled when said).</summary>
+internal sealed record OffGainFact(int MyPosition, double? IRatingAvailable = null) : EventFact
 {
-    public override string ToSpeech() => $"Up to P{MyPosition}";
+    public override string ToSpeech() =>
+        IRatingAvailable is { } total ? $"Up to P{MyPosition}, {IRatingSaid(total)}" : $"Up to P{MyPosition}";
 }
 
 /// <summary>A car ahead that went off was towed (Chris, 12-10): a place he gains without seeing it.
-/// <see cref="Position"/> is where it was running before the tow.</summary>
-internal sealed record TowedFact(int Position, int CarIdx) : EventFact
+/// <see cref="Position"/> is where it was running before the tow; <see cref="MyPosition"/> his place when said,
+/// once the tow has put him ahead of it, with what the place ahead is worth.</summary>
+internal sealed record TowedFact(int Position, int CarIdx, int? MyPosition = null, double? IRatingAvailable = null) : EventFact
 {
-    public override string ToSpeech() => $"P{Position} towed";
+    public override string ToSpeech()
+    {
+        string said = $"P{Position} towed";
+        if (MyPosition is { } mine)
+        {
+            said += $". Up to P{mine}";
+            said += IRatingAvailable is { } total ? $", {IRatingSaid(total)}" : "";
+        }
+        return said;
+    }
 }
 
 /// <summary>
