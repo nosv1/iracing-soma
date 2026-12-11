@@ -349,7 +349,8 @@ internal sealed class Session
         }
     }
 
-    /// <summary>Pace car off pit road = rolling; onto it = in (Chris, 12-08). Not across a
+    /// <summary>Pace car out on the track, off pit road = rolling; anything else = in (Chris, 12-08; 12-10: parked at
+    /// pit exit is in). Not across a
     /// session change, and not through a frame where it's not in the world.</summary>
     private void DetectPaceCar(Session newSession)
     {
@@ -412,7 +413,14 @@ internal sealed class Session
         {
             return null;
         }
-        return (TrackSurface)frame.CarIdxTrackSurface[idx] == TrackSurface.NotInWorld ? null : frame.CarIdxOnPitRoad[idx];
+        // In unless it's on the racing surface (12-10 Charlotte: off pit road but parked at pit exit, "approaching
+        // pits", all race; read as rolling, the race went silent as a caution).
+        return (TrackSurface)frame.CarIdxTrackSurface[idx] switch
+        {
+            TrackSurface.NotInWorld => null,
+            TrackSurface.OnTrack => frame.CarIdxOnPitRoad[idx],
+            _ => true,
+        };
     }
 
     private void DetectFlagChanges(Session newSession)

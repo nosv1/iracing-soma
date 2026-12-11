@@ -7,8 +7,8 @@ S2      1.08  engineer  Gridding has started
 S2     53.08  engineer  Strength of field 1284. You're 10th of 21 by iRating
 S2     53.08  engineer  P10 or better gains iRating
 S2    120.10  engineer  Gridding has ended
-S2    137.70  engineer  Pace car is rolling, 2 seconds ahead
-S2    249.10  engineer  Pace car in the pits
+S2    138.90  engineer  Pace car is rolling, 3 seconds ahead
+S2    244.90  engineer  Pace car in the pits
 S2    252.90  engineer  Green
 S2    255.50  spotter   Car alongside
 S2    256.40  spotter   Clear
