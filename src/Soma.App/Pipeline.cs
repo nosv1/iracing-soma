@@ -1,10 +1,13 @@
 namespace Soma.App;
 
+/// <summary>The call windows in use and the track they're for.</summary>
+internal sealed record CallWindowsNow(int TrackId, IReadOnlyList<StraightWindow> Windows);
+
 /// <summary>Frame in, calls out: the spotter first (lowest latency), then the engineer's
 /// facts. Live and replay both feed it.</summary>
 internal sealed class Pipeline(
     Player player, SettingsStore? settings, Action<SpotterCall, double> onSpotter, Action<EventFact, double> onFact,
-    RaceHistoryStore? history = null, Func<int, double, List<StraightWindow>>? callWindows = null)
+    RaceHistoryStore? history = null, Func<int, double, (int[] Laps, int[] Calm)>? recordedBins = null)
 {
     /// <summary>Errors logged in full before going quiet (then every Nth), so a bad var
     /// can't flood the console at 60 Hz.</summary>
@@ -15,7 +18,21 @@ internal sealed class Pipeline(
     private readonly CallScheduler _scheduler = new();
     private readonly WindowQueue _windowQueue = new();
     /// <summary>The call windows of the track in use, and which track and calm limit they're for.</summary>
-    private (int TrackId, double FlatDegS, IReadOnlyList<StraightWindow> Windows) _windows = (0, 0, []);
+    private (int TrackId, double FlatDegS, int LiveLaps, IReadOnlyList<StraightWindow> Windows) _windows = (0, 0, -1, []);
+    /// <summary>The recorded counts for the track in use (read once per track and calm limit).</summary>
+    private (int TrackId, double FlatDegS, (int[] Laps, int[] Calm) Bins)? _recorded;
+    /// <summary>Learned live (12-10, his): his clean laps this run at the track in use, added to the recorded ones,
+    /// so a new track gets its windows within a few clean laps instead of after a restart.</summary>
+    private StraightBins _live = new();
+    private int _liveTrack;
+    private int _forgetRecorded;
+    private CallWindowsNow _published = new(0, []);
+
+    /// <summary>The call windows in use now, for the map (any thread).</summary>
+    public CallWindowsNow CallWindows => Volatile.Read(ref _published);
+
+    /// <summary>The recordings were read into races.db again: re-read the counts on the next frame (any thread).</summary>
+    public void ForgetRecordedWindows() => Interlocked.Exchange(ref _forgetRecorded, 1);
     private readonly CautionClock _cautionClock = new();
 
     /// <summary>Lap calls the spotter cut off, from the audio thread; moved to the next spot on the
@@ -29,20 +46,54 @@ internal sealed class Pipeline(
 
     /// <summary>A lap call as said was cut off by the spotter (Chris, 12-09): it moves to the next
     /// spot instead of being said again straight away. Any thread.</summary>
-    /// <summary>A track's call windows at a calm limit, read once per track and limit; none without a
-    /// source (replays: the calls go out at once, racing rule aside).</summary>
+    /// <summary>A track's call windows at a calm limit: the recorded counts plus this run's clean laps, worked
+    /// out again after each clean lap; none without recordings (replays: the calls go out at once).</summary>
     private IReadOnlyList<StraightWindow> WindowsFor(int trackId, double flatDegS)
     {
-        if (callWindows is null || trackId <= 0)
+        if (recordedBins is null || trackId <= 0)
         {
             return [];
         }
-        if (_windows.TrackId != trackId || _windows.FlatDegS != flatDegS)
+        if (Interlocked.Exchange(ref _forgetRecorded, 0) == 1)
         {
-            _windows = (trackId, flatDegS, callWindows(trackId, flatDegS));
-            Log.Info($"call windows: {_windows.Windows.Count} for track {trackId} at {flatDegS} deg/s");
+            _recorded = null;
+            _windows = (0, 0, -1, []);
+        }
+        if (_recorded is not { } rec || rec.TrackId != trackId || rec.FlatDegS != flatDegS)
+        {
+            _recorded = (trackId, flatDegS, recordedBins(trackId, flatDegS));
+        }
+        if (_windows.TrackId != trackId || _windows.FlatDegS != flatDegS || _windows.LiveLaps != _live.CleanLaps)
+        {
+            int k = RaceDb.NearestLimit(flatDegS);
+            (int[] recLaps, int[] recCalm) = _recorded.Value.Bins;
+            (int[] liveLaps, int[] liveCalm) = _live.Counts(k);
+            int[] laps = [.. recLaps.Zip(liveLaps, (a, b) => a + b)];
+            int[] calm = [.. recCalm.Zip(liveCalm, (a, b) => a + b)];
+            _windows = (trackId, flatDegS, _live.CleanLaps,
+                StraightWindows.Find(laps, calm, StraightWindows.DefaultMinShare, StraightWindows.DefaultJoinBins));
+            Volatile.Write(ref _published, new CallWindowsNow(trackId, _windows.Windows));
+            Log.Info($"call windows: {_windows.Windows.Count} for track {trackId} at {flatDegS} deg/s ({_live.CleanLaps} clean laps this run)");
         }
         return _windows.Windows;
+    }
+
+    /// <summary>This frame of his car into the live counts; a new track starts them over.</summary>
+    private void LearnTrack(Frame frame, Session session)
+    {
+        int trackId = frame.Info.Weekend.TrackId, me = frame.PlayerCarIdx;
+        if (trackId != _liveTrack)
+        {
+            (_live, _liveTrack) = (new StraightBins(), trackId);
+        }
+        if (me < 0 || me >= frame.CarIdxLapDistPct.Count || me >= frame.CarIdxTrackSurface.Count)
+        {
+            return;
+        }
+        bool onTrack = frame.CarIdxTrackSurface[me] == (int)TrackSurface.OnTrack && frame.IsOnTrack;
+        bool onPitRoad = me < frame.CarIdxOnPitRoad.Count && frame.CarIdxOnPitRoad[me];
+        _live.Add(new PlayerTick(onTrack ? frame.CarIdxLapDistPct[me] : -1, frame.YawRateRadS, frame.Brake, frame.Throttle,
+            frame.SpeedMs, onPitRoad, session.CautionOut, frame.PlayerIncidents));
     }
 
     public void CutOff(EventFact said)
@@ -154,7 +205,6 @@ internal sealed class Pipeline(
             player.Pace.BehindRangeS = current.BehindRangeS;
             player.Passes.VisibleS = current.PassVisibleS;
             player.PaceWindow.Laps = current.PaceLaps;
-            player.Pace.RepeatAfterLaps = current.CatchRepeatLaps;
             player.Pace.LappedWithinLaps = current.LappedWithinLaps;
             player.PaceWindow.Trim = current.PaceTrim;
             player.Pace.SlowestAheadPercent = current.SlowestAheadPercent;
@@ -188,6 +238,7 @@ internal sealed class Pipeline(
             FrameResult packet = Handler.OnFrame(_session, frame, player);
             _session = packet.Session;
             Volatile.Write(ref _clock, RaceClock.Of(_session));
+            LearnTrack(frame, _session);
             if (_session.Events.OfType<SessionChanged>().Any())
             {
                 Log.Info($"session changed to {_session.SessionNum} ({_session.SessionType}), sub-session {_session.SubSessionId}, tick {frame.SessionTick}");
@@ -225,8 +276,10 @@ internal sealed class Pipeline(
             }
             facts.RemoveAll(f => !CallScheduler.IsLapFact(f) && rules.MomentsOf(CallScheduler.KindOf(f)).Contains(Moment.Straight));
             List<EventFact> due = _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority);
+            // Every frame, so the map sees the windows grow as he drives (12-10); worked out again only after a clean lap.
+            IReadOnlyList<StraightWindow> callWindows = WindowsFor(frame.Info.Weekend.TrackId, rules.StraightFlatDegS);
             if (_windowQueue.Count > 0
-                && _windowQueue.Due(_session, WindowsFor(frame.Info.Weekend.TrackId, rules.StraightFlatDegS), frame.CarLeftRight >= (int)CarLeftRight.CarLeft) is { } waited)
+                && _windowQueue.Due(_session, callWindows, frame.CarLeftRight >= (int)CarLeftRight.CarLeft) is { } waited)
             {
                 due.Add(waited);
             }

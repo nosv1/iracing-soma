@@ -152,3 +152,21 @@ public class StraightTests
         return log;
     }
 }
+
+/// <summary>Learned live (12-10, his): with nothing recorded at the track, the windows come from this run's laps.</summary>
+public class LiveTrackTests
+{
+    [Fact]
+    public void ANewTrackGetsWindowsFromThisRunsCleanLaps()
+    {
+        var pipeline = new Pipeline(new Player(new PlayerConstants([])), null, (_, _) => { }, (_, _) => { },
+            recordedBins: (_, _) => (new int[StraightBins.Bins], new int[StraightBins.Bins]));
+        foreach (Frame frame in Recordings.Loader("went_off").Frames())
+        {
+            pipeline.Handle(frame);
+        }
+        CallWindowsNow now = pipeline.CallWindows;
+        Assert.NotEqual(0, now.TrackId);
+        Assert.NotEmpty(now.Windows);
+    }
+}

@@ -8,7 +8,6 @@ S1      6.20  engineer  Set to dry tyres, track is moderately wet
 S1    154.82  engineer  Radio call 2
 S1    163.82  engineer  Off track, you're at 1x
 S1    180.02  engineer  5 minutes left in qualifying
-S1    211.32  engineer  Radio call 1
 S1    302.82  engineer  Loss of control, you're at 3x
 S1    420.02  engineer  1 minute left in qualifying
 S1    432.92  engineer  P6, 3.5 off P1

@@ -97,7 +97,14 @@ internal static class Program
             name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)),
             stop.Cancel,
             StartTrackMaps(),
-            id => Straights(id, settings.Current.StraightFlatDegS));
+            id => pipeline.CallWindows is var (track, windows) && track == id
+                ? [.. windows] // the track in use: recorded plus this run's laps (12-10)
+                : Straights(id, settings.Current.StraightFlatDegS),
+            () => Task.Run(() =>
+            {
+                UpdateRaceDb(recorder?.Folder); // "Look for new tracks" reads finished recordings in too (12-10, his)
+                pipeline.ForgetRecordedWindows();
+            }));
         if (ui is null)
         {
             return 1;
@@ -235,11 +242,11 @@ internal static class Program
     /// which in practice means another Soma is running.</summary>
     private static WebUi? TryStartUi(
         SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
-        Func<int, List<StraightWindow>> straights)
+        Func<int, List<StraightWindow>> straights, Action importRecordings)
     {
         try
         {
-            return new WebUi(settings, status, preview, stop, maps, straights);
+            return new WebUi(settings, status, preview, stop, maps, straights, importRecordings);
         }
         catch (System.Net.HttpListenerException e)
         {
@@ -307,6 +314,21 @@ internal static class Program
         return 0;
     }
 
+    /// <summary>A track's recorded calm counts from the race database; none (reason logged) when it can't be read.</summary>
+    private static (int[] Laps, int[] Calm) RecordedBins(int trackId, double flatDegS)
+    {
+        try
+        {
+            using var db = new RaceDb(RaceDbPath);
+            return db.Bins(trackId, flatDegS);
+        }
+        catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or UnauthorizedAccessException)
+        {
+            Log.Error("race database: call windows not read", e);
+            return (new int[StraightBins.Bins], new int[StraightBins.Bins]);
+        }
+    }
+
     /// <summary>A track's call windows from the race database; none (reason logged) when it can't be read.</summary>
     private static List<StraightWindow> Straights(int trackId, double flatDegS)
     {
@@ -365,7 +387,7 @@ internal static class Program
             engineer.Say(line, onCut: CallScheduler.IsLapFact(fact) ? () => pipeline?.CutOff(fact) : null);
         },
         StartRaceHistory(),
-        Straights);
+        RecordedBins);
         return pipeline;
     }
 

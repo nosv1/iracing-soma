@@ -22,7 +22,7 @@ public class SpotIntroTests
 
     [Fact]
     public void FirstLapSaysEachSpotOnce() =>
-        Assert.Equal(["Radio call 1", "Radio call 2"], Said(new SpotIntro(), OutLapAndMore));
+        Assert.Equal(["Radio call 2"], Said(new SpotIntro(), OutLapAndMore)); // spot 2 only (12-10, his)
 
     [Fact]
     public void NeverInARace() =>
@@ -49,8 +49,7 @@ public class SpotIntroTests
                 said.Add((frame.SessionTime, spot.ToSpeech()));
             }
         }
-        Assert.Equal(["Radio call 2", "Radio call 1"], said.Select(s => s.Line));
+        Assert.Equal(["Radio call 2"], said.Select(s => s.Line)); // spot 1 isn't introduced (12-10, his)
         Assert.InRange(said[0].Time, 130, 132);
-        Assert.InRange(said[1].Time, 138.5, 140);
     }
 }

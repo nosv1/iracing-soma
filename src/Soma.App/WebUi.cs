@@ -17,20 +17,20 @@ internal sealed class WebUi : IDisposable
     /// note in brackets is written by hand. Tests check every FactKind has a row.</summary>
     internal static readonly FactInfo[] Catalog =
     [
-        new("caughtCall", "Caught call", Ex("only a car you'll reach before the flag at that rate", new CaughtFact(5, 0.4, new GapFact(5, 2.3), new CatchProjection(3, 1))), true, [Moment.Spot1, Moment.Spot2]),
+        new("caughtCall", "Faster than the car ahead", Ex("your last lap against their usual pace; only a car you'll reach before the flag, once until you stop catching it", new CaughtFact(5, 0.4, new GapFact(5, 2.3), new CatchProjection(3, 1))), true, [Moment.Spot1, Moment.Spot2]),
         new("slowestAhead", "Slowest car ahead", Ex("laps you caught nobody, only when that car was quicker by at most 1 % of your lap", new SlowestAheadFact(3, 0.2)), true, [Moment.Spot1, Moment.Spot2]),
         new("raceMilestone", "Race milestones", Ex("always at the line",
             new MilestoneFact(new PercentRemainingMilestone(0.5), DurationType.Timed, 900, null),
             new MilestoneFact(new LapsRemainingMilestone(5), DurationType.Laps, null, 5),
             new MilestoneFact(new LapsRemainingMilestone(1), DurationType.Laps, null, 1)), true, [Moment.OnChange]),
-        new("fastestBehind", "Fastest car behind", Ex("only a car that reaches you before the flag at that rate", new BehindFact(5, 0.4, 1.8, Projection: new CatchProjection(6, 1))), true, [Moment.Spot1, Moment.Spot2]),
+        new("fastestBehind", "Fastest car behind", Ex("only a car that reaches you before the flag at that rate; once, until one of you pulls away", new BehindFact(5, 0.4, 1.8, Projection: new CatchProjection(6, 1)), new PullingAwayFact(5, 0)), true, [Moment.Spot1, Moment.Spot2]),
         new("gapAhead", "Gap to the car ahead", Ex("the fallback when Slowest car ahead is off", new GapFact(4, 0.9)), true, [Moment.Spot1, Moment.Spot2]),
         new("flags", "Flags", Ex(null, new FlagsChangedFact(SessionFlags.Green), new FlagsChangedFact(SessionFlags.YellowWaving, new YellowCause(4, false)),
             new YellowClearedFact(), new FlagsChangedFact(SessionFlags.White), new FlagsChangedFact(SessionFlags.Meatball)), true, [Moment.OnChange]),
-        new("spotIntro", "Where the spots are", Ex("as you pass them, first lap of practice and qualifying", new SpotFact(1), new SpotFact(2)), true, [Moment.OnChange]),
+        new("spotIntro", "Where the spots are", Ex("as you pass spot 2, first lap of practice and qualifying", new SpotFact(2)), true, [Moment.OnChange]),
         new("qualifyingResult", "Qualifying result", Ex("then each drop as results come in",
             new QualifyingFact(6, 3.5, 4, 1.2, Dropped: false), new QualifyingFact(7, null, null, null, Dropped: true)), true, [Moment.OnChange]),
-        new("lappedComing", "Car lapping you", Ex("at the line when a faster car will lap you before the flag, and again only if that changes; then a countdown as it arrives",
+        new("lappedComing", "Car lapping you", Ex("at the line when the leader will lap you at this pace, once; then a countdown as any lapping car arrives",
             new LappedFact(1, 0, 6), new BlueFact(1, 5, First: true), new BlueFact(1, 3, First: false), new BlueFact(1, 1, First: false)), true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", Ex("then a countdown",
             new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
@@ -67,7 +67,7 @@ internal sealed class WebUi : IDisposable
     /// <summary>Sample calls in their real wording, joined; a hand-written note in brackets.</summary>
     private static string Ex(string? note, params EventFact[] samples)
     {
-        string said = string.Join(" · ", samples.Select(f => f.ToSpeech().Replace('\n', ' ')));
+        string said = string.Join(" · ", samples.Select(f => f.ToSpeech().Replace("\n", " / ", StringComparison.Ordinal)));
         return note is null ? said : $"{said} ({note})";
     }
 
@@ -79,6 +79,8 @@ internal sealed class WebUi : IDisposable
     private readonly TrackMaps _maps;
     /// <summary>A track's call windows at the current setting, from the race database.</summary>
     private readonly Func<int, List<StraightWindow>> _straights;
+    /// <summary>Reads finished recordings into races.db (the scan button, 12-10).</summary>
+    private readonly Action _importRecordings;
     /// <summary>Environment.TickCount64 of the last page poll (/api/state); 0 = none yet.</summary>
     private long _lastPageMs;
 
@@ -96,7 +98,7 @@ internal sealed class WebUi : IDisposable
     private readonly CancellationTokenSource _stop = new();
 
     public WebUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
-        Func<int, List<StraightWindow>> straights)
+        Func<int, List<StraightWindow>> straights, Action importRecordings)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _status = status ?? throw new ArgumentNullException(nameof(status));
@@ -104,6 +106,7 @@ internal sealed class WebUi : IDisposable
         _requestStop = stop ?? throw new ArgumentNullException(nameof(stop));
         _maps = maps ?? throw new ArgumentNullException(nameof(maps));
         _straights = straights ?? throw new ArgumentNullException(nameof(straights));
+        _importRecordings = importRecordings ?? throw new ArgumentNullException(nameof(importRecordings));
         _pagePath = Path.Combine(AppContext.BaseDirectory, "ui", "settings.html");
         _listener.Prefixes.Add(Url);
         _listener.Start();
@@ -236,6 +239,7 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/api/tracks/scan":
                 bool started = _maps.ScanInBackground();
+                _importRecordings();
                 Respond(context, 202, "application/json", started ? "{\"started\":true}" : "{\"started\":false}");
                 break;
             case "/api/preview":

@@ -101,6 +101,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Learn the track live (12-10, his):** count calm stretches from his laps during the session and add them to
   races.db's, so a new track's windows (map green, queue) come within a few clean laps; and **"Look for new
   tracks" also reads new recordings into races.db** (today only a restart does, and Lanier showed no green).
+  **Built 12-10:** frames carry yaw rate, brake, throttle and speed; the pipeline counts this run's clean laps at the
+  track in use and adds them to races.db's, worked out again after each clean lap (map and queue); the scan button
+  also reads finished recordings into races.db and the counts are re-read.
 - **A car ahead goes off** (12-10, his design; answers the skipped `GainFromAnOffIsCalledAsAnOff`): say it
   when it happens ("Heads up, P9 went off"), or at the next spot, only when that car is in a window ahead (or
   will be after the off). Then the lap's caught call leaves that car out, so a gain from its off isn't called a
