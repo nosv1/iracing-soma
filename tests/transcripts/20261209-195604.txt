@@ -404,7 +404,7 @@ S2   4936.70  engineer  Box in 5
 S2   4939.10  engineer  3
 S2   4940.40  engineer  2
 S2   4941.90  engineer  1
-S2   4944.50  engineer  To not get lapped, spare 55 seconds of optional repair
+S2   4944.50  engineer  To not get lapped, spare 55 of 144 seconds of optional repair
 S2   4944.50  engineer  Optional repairs 2 minutes 24
 S2   4969.60  engineer  2 minutes
 S2   5003.70  engineer  Leave in 30 or lose a lap

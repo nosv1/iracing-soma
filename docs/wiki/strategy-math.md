@@ -60,7 +60,8 @@ Parked (his, 12-11, until the proper strategy math):
 - Checked: at Pocono he left with 18 s of margin and was out about 15 s ahead of the pace car.
 
 - **Optional repair given up** (his, 12-11): once, on stopping, when the repairs won't all fit: "To not get lapped,
-  spare N seconds of optional repair", `N = ceil(required + optional − margin)`, at most the optional. Assumes the
+  spare N of M seconds of optional repair", `N = ceil(required + optional − margin)`, at most the optional; M = all
+  the optional (N = M: none of it gets done). How iRacing spends repair seconds on damaged parts is unknown. Assumes the
   repairs run one after the other with nothing after them (unchecked).
 
 Questions: **?** 2.5 s launch from one track (Claude to measure on every stop in races.db).

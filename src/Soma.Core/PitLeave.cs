@@ -49,7 +49,7 @@ internal sealed class PitLeaveWatch
                 return null;
             }
             _spareSaid = true;
-            return new LeaveFact((int)Math.Floor(now), First: false, spare);
+            return new LeaveFact((int)Math.Floor(now), First: false, spare, (int)Math.Ceiling(session.PitOptRepairLeftS));
         }
         if (b > 0 && now <= 0 && _lowestSaid > 0)
         {

@@ -156,5 +156,5 @@ public class PitBoxTests
 
     [Fact]
     public void SpareOptionalIsSaid() =>
-        Assert.Equal("To not get lapped, spare 30 seconds of optional repair", new LeaveFact(50, First: false, 30).ToSpeech());
+        Assert.Equal("To not get lapped, spare 30 of 60 seconds of optional repair", new LeaveFact(50, First: false, 30, 60).ToSpeech());
 }

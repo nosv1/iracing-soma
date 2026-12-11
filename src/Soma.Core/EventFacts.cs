@@ -344,10 +344,10 @@ internal sealed record StrategyFact(FuelFact Fuel, TyreStintFact? Tyres, double?
 }
 
 /// <summary>Leave the pits or lose a lap (Chris, 12-09). On stopping, the optional repair he'll have to
-/// leave behind (12-11). Placeholder wording.</summary>
-internal sealed record LeaveFact(int SecondsLeft, bool First, int? SpareOptionalS = null) : EventFact
+/// leave behind, of all the optional, so he hears whether he gets any (12-11). Placeholder wording.</summary>
+internal sealed record LeaveFact(int SecondsLeft, bool First, int? SpareOptionalS = null, int OptionalS = 0) : EventFact
 {
-    public override string ToSpeech() => SpareOptionalS is { } spare ? $"To not get lapped, spare {spare} seconds of optional repair"
+    public override string ToSpeech() => SpareOptionalS is { } spare ? $"To not get lapped, spare {spare} of {Math.Max(spare, OptionalS)} seconds of optional repair"
         : SecondsLeft <= 0 ? "Go now"
         : First ? $"Leave in {SecondsLeft} or lose a lap" : $"{SecondsLeft}";
 }
