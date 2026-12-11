@@ -83,6 +83,13 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **iRating through pit cycles (12-10, his):** every place gained on track now says the iRating available (passes,
   wrecks passed, tows). Places that change because cars pit are less clear: his to work out (say it after the cycle
   settles? only for his own stop?).
+- **"When it's said" page, redesigned (12-10, his; not built, mock first):** the grid (about 27 calls x 9 moment
+  columns, numbers behind taps) is hard to find things in. Instead: a list of calls in **fixed topic groups** (Cars
+  ahead, Cars behind, Passes, Race & flags, Pits & fuel, Start & field, You), so changing a call's moment never
+  re-sorts it; each row shows its name, a real example line and when it's said in short; tap opens one card with
+  its examples, **only the moments that call can use**, and its numbers (a shared number says what it's shared
+  with). The spot order stays one small drag card at the top. **Search for the whole app** (his: not one page):
+  names, example lines, setting names ("oval", "iRating", "gap"). First-time guide: skipped for now (his call).
 - **Learn the track live (12-10, his):** count calm stretches from his laps during the session and add them to
   races.db's, so a new track's windows (map green, queue) come within a few clean laps; and **"Look for new
   tracks" also reads new recordings into races.db** (today only a restart does, and Lanier showed no green).
