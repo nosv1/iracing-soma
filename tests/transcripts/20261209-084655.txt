@@ -67,6 +67,7 @@ S2    544.38  engineer  2 minutes
 S2    604.28  engineer  1 minute
 S2    634.28  engineer  30 seconds
 S2    649.28  engineer  15 seconds
+S2    650.38  engineer  To not get lapped, spare 52 seconds of optional repair
 S2    654.18  engineer  10 seconds
 S2    659.18  engineer  5 seconds
 S2    661.18  engineer  3

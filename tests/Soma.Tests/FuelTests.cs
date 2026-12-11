@@ -37,13 +37,48 @@ public class FuelTests
         Assert.Equal(awayS, Handler.PaceCarAwayS(session)!.Value, 3);
     }
 
+    /// <summary>The reserve (Chris, 12-11: 1.1 laps) comes off the fuel in the car and off a full tank. 2 L a lap:
+    /// 30 L is 15 laps, 13.9 usable; a 60 L tank is 30 laps, 28.9 usable.</summary>
+    [Theory]
+    [InlineData(30, 13, 13.9, true)]
+    [InlineData(30, 14, 13.9, true)]  // 14 laps left: short by 0.1 with the reserve, though 15 laps are in the tank
+    [InlineData(30, 29, 13.9, false)] // a full tank no longer reaches 29 laps
+    public void ReserveComesOff(double fuelL, int lapsLeft, double usableLaps, bool fullTankMakesIt)
+    {
+        FuelFact plan = FuelWatch.PlanFor(fuelL, tankL: 60, litresPerLap: 2, lapsLeft, reserveLaps: 1.1, caution: false)!;
+        Assert.Equal(usableLaps, plan.LapsOfFuel, 9);
+        Assert.Equal(lapsLeft, plan.LapsLeft);
+        Assert.Equal(fullTankMakesIt, plan.FullTankMakesIt);
+    }
+
+    [Fact]
+    public void ShortByTheReserveIsSaidShort() =>
+        Assert.Equal("Short 1 lap on fuel, one stop does it", FuelWatch.PlanFor(30, 60, 2, 14, 1.1, false)!.ToSpeech());
+
+    /// <summary>Laps left is the leader's (12-11, his): a timed race uses the leader-based estimate, less the laps
+    /// he's down, not the clock plus one of his laps.</summary>
+    [Fact]
+    public void TimedRaceUsesTheLeadersLapsLeft()
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+        session.SessionTimeRemain = 600; // 10 min, leader on 60 s laps at the line: 10 + 1 = 11 laps
+        Car leader = PaceWindowTests.WithLaps(1, 60, 60, 60, 60, 60);
+        leader.Position = 1;
+        Car me = PaceWindowTests.WithLaps(0, 62, 62, 62, 62, 62);
+        session.Cars[1] = leader;
+        session.Cars[0] = me;
+        session.Positions[1] = 1;
+        Assert.Equal(11, session.LapsRemaining);
+        Assert.Equal(11, FuelWatch.PlanFor(40, 60, 2, session.LapsRemaining!.Value, 1.1, false)!.LapsLeft);
+    }
+
     /// <summary>The pit call under caution (Chris, 12-09), as replayed on Pocono.</summary>
     [Fact]
     public void PitCallSaysFuelAndTyres()
     {
         Assert.Equal("Box. Fill it, another stop to come, keep the tyres, 5 of 26 green laps",
             new StrategyFact(new FuelFact(12, 70, false, true), new TyreStintFact(2, 5, 26.2), 2.9).ToSpeech());
-        Assert.Equal("Box. 12 litres finishes it, 4 tyres", // (12 - 8.4 + 1) x 2.4 = 11.04, rounded up
+        Assert.Equal("Box. 9 litres finishes it, 4 tyres", // (12 - 8.4) x 2.4 = 8.64, rounded up; the reserve is already off 8.4
             new StrategyFact(new FuelFact(8.4, 12, true, true), new TyreStintFact(1, 20, 16.4), 2.4).ToSpeech());
         Assert.Equal("Stay out. Fuel to the end, 2 laps spare, no tyres left",
             new StrategyFact(new FuelFact(10.5, 8, true, true), new TyreStintFact(0, 3, 8), 2.4).ToSpeech());

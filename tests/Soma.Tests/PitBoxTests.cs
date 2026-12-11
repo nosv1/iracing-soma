@@ -137,4 +137,24 @@ public class PitBoxTests
     [InlineData(0, false, "Go now")]
     public void LeaveIsSaid(int seconds, bool first, string said) =>
         Assert.Equal(said, new LeaveFact(seconds, first).ToSpeech());
+
+    /// <summary>On stopping, the optional repair he'll leave behind (Chris, 12-11): required + optional - margin,
+    /// at most the optional; nothing when it all fits.</summary>
+    [Theory]
+    [InlineData(20, 60, 50, 30)]    // 80 s of repairs, 50 to leave: 30 s of optional stays
+    [InlineData(20, 60, 78.5, 2)]   // 1.5 s over: 2
+    [InlineData(20, 60, 79.5, null)] // under a second over: the countdown covers it
+    [InlineData(20, 60, 90, null)]  // it all fits
+    [InlineData(20, 0, 30, null)]   // no optional repair
+    public void SpareOptional(double required, double optional, double marginS, int? spare)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        session.PitRepairLeftS = required;
+        session.PitOptRepairLeftS = optional;
+        Assert.Equal(spare, PitLeaveWatch.SpareOptionalS(session, marginS));
+    }
+
+    [Fact]
+    public void SpareOptionalIsSaid() =>
+        Assert.Equal("To not get lapped, spare 30 seconds of optional repair", new LeaveFact(50, First: false, 30).ToSpeech());
 }

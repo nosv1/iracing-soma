@@ -18,7 +18,7 @@ internal sealed class WebUi : IDisposable
     internal static readonly FactInfo[] Catalog =
     [
         new("caughtCall", "Faster than the car ahead", Ex("your last lap against their usual pace; only a car you'll reach before the flag, once until you stop catching it", new CaughtFact(5, 0.4, new GapFact(5, 2.3), new CatchProjection(3, 1))), true, [Moment.Spot1, Moment.Spot2]),
-        new("slowestAhead", "Slowest car ahead", Ex("laps you caught nobody, only when that car was quicker by at most 1 % of your lap", new SlowestAheadFact(3, 0.2)), true, [Moment.Spot1, Moment.Spot2]),
+        new("slowestAhead", "Slowest car ahead", Ex("laps you caught nobody, only when that car was quicker by at most a set share of your lap (1 % to start)", new SlowestAheadFact(3, 0.2)), true, [Moment.Spot1, Moment.Spot2]),
         new("raceMilestone", "Race milestones", Ex("always at the line",
             new MilestoneFact(new PercentRemainingMilestone(0.5), DurationType.Timed, 900, null),
             new MilestoneFact(new LapsRemainingMilestone(5), DurationType.Laps, null, 5),

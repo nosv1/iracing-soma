@@ -502,7 +502,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   function searchIndex() {
     const out = [];
     for (const f of state.facts || []) {
-      const fields = (FIELDS[f.key] || []).map(x => `${x.label} ${x.hint}`).join(" ");
+      const fields = (FIELDS[f.key] || []).map(x => `${x.label} ${hintOf(x)}`).join(" ");
       out.push({ text: `${f.label} ${f.example} ${fields}`.toLowerCase(), title: f.label, where: "When it's said", go: () => openCall(f.key) });
     }
     for (const sec of document.querySelectorAll("section[data-page]")) {
@@ -540,7 +540,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "seeOvalS", label: "Close enough to see (s), ovals", hint: "The same on ovals, where the field runs closer. Shared.", min: 0, max: 5, step: 0.05 },
       { key: "catchWithinOvalS", label: "Within (s), ovals", hint: "The same on ovals. Shared with Fastest car behind.", min: 0, max: 10, step: 0.05 }],
     slowestAhead: [
-      { key: "slowestAheadPercent", label: "Within (% of your lap)", hint: "Said only when the slowest car ahead was quicker by at most this much: 1 % is 0.9 s on a 90 s lap. Close to the pace: push a little.", min: 0.1, max: 10, step: 0.1 },
+      { key: "slowestAheadPercent", label: "Within (% of your lap)", hint: v => `Said only when the slowest car ahead was quicker by at most this much: ${v} % is ${+(0.9 * v).toFixed(2)} s on a 90 s lap. Close to the pace: push a little.`, min: 0.1, max: 10, step: 0.1 },
       { key: "quietAfterLaps", label: "Quiet after (laps)", hint: "Laps without catching anyone before the car-ahead calls fall silent; a catch brings them back. Also used for Fastest car behind.", min: 1, max: 99, step: 1 }],
     fastestBehind: [
       { key: "paceLaps", label: "Pace: laps looked at", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
@@ -560,7 +560,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "pitLeaveMarksS", label: "Count at (s left)", hint: "Comma-separated, e.g. 30, 10, 5, 3, 2, 1; then Go now.", list: true, min: 1, max: 120 },
       { key: "pitLaunchS", label: "Launch (s)", hint: "Getting going from the stall, on top of the drive to pit exit at the limit.", min: 0, max: 10, step: 0.5 }],
     fuel: [
-      { key: "fuelEveryLaps", label: "Every (laps)", hint: "Said again at the line this often; also when it flips between enough and short, and when a caution comes out.", min: 1, max: 99, step: 1 }],
+      { key: "fuelEveryLaps", label: "Every (laps)", hint: "Said again at the line this often; also when it flips between enough and short, and when a caution comes out.", min: 1, max: 99, step: 1 },
+      { key: "fuelReserveLaps", label: "Reserve (laps)", hint: "Fuel kept back: enough means enough with this many laps left over in the tank. Also in the litres to add at a stop.", min: 0, max: 5, step: 0.1 }],
     pitBox: [
       { key: "pitBoxMarksS", label: "Count at (s to the box)", hint: "Comma-separated, e.g. 5, 3, 2, 1. Seconds at the pit speed limit.", list: true, min: 1, max: 30 }],
     wentOff: [
@@ -578,12 +579,14 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "passGroupS", label: "Group gap (s)", hint: "Cars ahead this close to each other are named as one group. 0 = never.", min: 0, max: 5, step: 0.1 }],
   };
   let editing = null;
+  // A hint is text, or a function of the field's value (slowest ahead: what the % is on a 90 s lap).
+  const hintOf = f => typeof f.hint === "function" ? f.hint(state.settings[f.key]) : f.hint;
   function fieldsPanel(key) {
     const inputs = FIELDS[key].map(f => {
       const v = state.settings[f.key];
       const value = f.list ? (v || []).join(", ") : (v ?? "");
       const attrs = f.list ? 'type="text" inputmode="numeric"' : `type="number" min="${f.min}" max="${f.max}" step="${f.step}"`;
-      return `<div class="row"><label for="fd-${f.key}">${esc(f.label)}<small>${esc(f.hint)}</small></label><input ${attrs} id="fd-${f.key}" data-field="${f.key}" value="${esc(value)}" autocomplete="off"></div>`;
+      return `<div class="row"><label for="fd-${f.key}">${esc(f.label)}<small>${esc(hintOf(f))}</small></label><input ${attrs} id="fd-${f.key}" data-field="${f.key}" value="${esc(value)}" autocomplete="off"></div>`;
     }).join("");
     return `<div class="fields">${inputs}</div>`;
   }
@@ -597,6 +600,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       if (!Number.isFinite(n)) { input.value = state.settings[f.key]; return; }
       state.settings[f.key] = Math.min(f.max, Math.max(f.min, n));
       input.value = state.settings[f.key];
+      const small = input.parentElement.querySelector("small"); if (small) small.textContent = hintOf(f);
     }
     save(true);
   }

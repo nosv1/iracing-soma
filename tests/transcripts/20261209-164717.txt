@@ -16,7 +16,7 @@ S2    184.70  spotter   Car alongside
 S2    184.70  engineer  Green
 S2    187.30  spotter   Clear
 S2    222.40  engineer  Even with P6, the slowest ahead
-S2    238.70  engineer  Fuel to the end, 266 laps spare
+S2    238.70  engineer  Fuel to the end, 265 laps spare
 S2    238.70  engineer  Slowest ahead is P7, 0.1 quicker
 S2    254.80  engineer  Even with P2, the slowest ahead
 S2    276.70  spotter   Car left
