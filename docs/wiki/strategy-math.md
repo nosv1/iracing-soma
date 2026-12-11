@@ -97,10 +97,12 @@ how much optional repair he gives up by leaving.
 
 ## 4. Laps left in a timed race (`Session.cs` EstimateLapsLeft)
 
-- `laps left = floor((clock left + leader's progress this lap × best) ÷ leader's best lap) + 1`
-- **Known issue (already in the backlog):** it uses the leader's **best** lap, so it runs a lap high, and
-  the leader's laps, not his own (a lapped car runs one fewer). Claude's suggestion: the leader's recent
-  average, and his own count when he's lapped. Awaiting his decision.
+His design (12-10): the leader ends the race.
+- **Leader's laps left:** `floor((clock left + leader's progress this lap × pace) ÷ pace) + 1`, where pace is the
+  leader's **typical lap** (middle 3 of its last 5 green laps; its best lap before it has one).
+- **His laps left:** the leader's, **minus the whole laps he's down**.
+- Not yet counted: pit stops still to come, the leader's or anyone's (later, his call).
+- **?** The "+ 1" finish rule is still unmeasured.
 - Everything above that says "laps left" in a timed race inherits this.
 
 ## 5. Incidents (`Incidents.cs`, `EventFacts.cs`)
