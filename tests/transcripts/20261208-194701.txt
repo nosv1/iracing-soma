@@ -44,7 +44,7 @@ S2    408.53  engineer  Slowest ahead is P6, 0.4 quicker
 S2    411.13  spotter   Still there
 S2    415.33  spotter   Clear
 S2    427.73  engineer  P6 ahead, plus 31 iRating available
-S2    452.13  engineer  P8 gained 1.7, 0.8 behind / They'll catch you next lap
+S2    452.13  engineer  P8 is faster than you by 1.7 seconds a lap / They'll catch you next lap
 S2    498.63  engineer  10 laps to go
 S2    498.63  engineer  Even with P6, the slowest ahead
 S2    519.03  engineer  Off track, you're at 4x

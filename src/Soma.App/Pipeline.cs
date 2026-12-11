@@ -152,6 +152,8 @@ internal sealed class Pipeline(
             player.Pace.BehindRangeS = current.BehindRangeS;
             player.Passes.VisibleS = current.PassVisibleS;
             player.PaceWindow.Laps = current.PaceLaps;
+            player.Pace.RepeatAfterLaps = current.CatchRepeatLaps;
+            player.Pace.LappedWithinLaps = current.LappedWithinLaps;
             player.PaceWindow.Trim = current.PaceTrim;
             player.Pace.SlowestAheadPercent = current.SlowestAheadPercent;
             player.PitBox.MarksS = current.PitBoxMarksS;

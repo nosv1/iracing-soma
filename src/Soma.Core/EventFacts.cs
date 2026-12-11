@@ -482,12 +482,25 @@ internal sealed record GapFact(int Position, double GapSAsPositive, int CarIdx =
 /// <summary>The fastest car behind (Chris, 12-09): "P5 gained 0.4, 1.8 behind", or when nobody
 /// gained, "Fastest behind is P5, 0.2 slower". Placeholder wording.</summary>
 /// <see cref="RateS"/>: what it gains a lap on typical pace, for the projection (12-10); null = <see cref="GainedS"/>.
+/// 12-10, his wording: "P10 is faster than you by 0.7 seconds a lap. They'll catch you in 4 laps."
 internal sealed record BehindFact(int Position, double GainedS, double GapS, int CarIdx = -1, CatchProjection? Projection = null, double? RateS = null) : EventFact
 {
     public override string ToSpeech() => (GainedS >= PaceWatch.GainedS
-        ? $"P{Position} gained {OneDecimal(GainedS)}, {OneDecimal(GapS)} behind"
+        ? $"P{Position} is faster than you by {OneDecimal(GainedS)} seconds a lap"
         : $"Fastest behind is P{Position}, {OneDecimal(Math.Abs(GainedS))} slower")
         + (Projection is { } p ? $"\n{p.Say(ahead: false)}" : "");
+}
+
+/// <summary>A faster car a lap or more ahead will reach him (12-10, his).</summary>
+internal sealed record LappedFact(int Position, int CarIdx, int Laps) : EventFact
+{
+    public override string ToSpeech() => Laps <= 1 ? $"P{Position} will lap you next lap" : $"P{Position} will lap you in {Laps} laps";
+}
+
+/// <summary>The car that was catching him has stopped gaining (12-10, his: "hey, good job").</summary>
+internal sealed record PullingAwayFact(int Position, int CarIdx) : EventFact
+{
+    public override string ToSpeech() => $"You're pulling away from P{Position}";
 }
 
 /// <summary>No car ahead was caught: the slowest of them was still this much quicker.</summary>
@@ -557,17 +570,8 @@ internal sealed record CatchProjection(int Laps, double WithinS, double SettingS
 {
     public string Say(bool ahead)
     {
+        // "Catch" = within the setting (12-10, his: better English than "they'll be within 0.7 seconds").
         string when = Laps <= 1 ? "next lap" : $"in {Laps} laps";
-        string within = WithinS == 1 ? "1 second" : $"{OneDecimalOrWhole(WithinS)} seconds";
-        return (ahead, WithinS > 0) switch
-        {
-            (true, false) => $"You'll catch them {when}",
-            (true, true) => $"You'll be within {within} {when}",
-            (false, false) => $"They'll catch you {when}",
-            (false, true) => $"They'll be within {within} {when}",
-        };
+        return ahead ? $"You'll catch them {when}" : $"They'll catch you {when}";
     }
-
-    private static string OneDecimalOrWhole(double s) =>
-        s == Math.Floor(s) ? s.ToString("0", System.Globalization.CultureInfo.InvariantCulture) : s.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
 }

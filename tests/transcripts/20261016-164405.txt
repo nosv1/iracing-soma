@@ -27,7 +27,7 @@ S2    153.03  engineer  P1 to P5 group ahead, plus 71 iRating available
 S2    303.23  engineer  9 laps to go
 S2    303.23  engineer  Slowest ahead is P5, 0.7 quicker
 S2    386.63  engineer  Fuel to the end, 4 laps spare
-S2    386.63  engineer  Faster than P5 by 0.2 seconds / Gap to P5 is 1.3 seconds / You'll be within 1 second in 2 laps
+S2    386.63  engineer  Faster than P5 by 0.2 seconds / Gap to P5 is 1.3 seconds / You'll catch them in 2 laps
 S2    401.03  spotter   Car left
 S2    404.03  spotter   Clear
 S2    424.83  engineer  Debris

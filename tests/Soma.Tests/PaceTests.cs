@@ -5,6 +5,15 @@ namespace Soma.Tests;
 /// gaining.</summary>
 public class PaceTests
 {
+    /// <summary>12-10, his: "you're pulling away from the guy behind you", and getting lapped said like fastest behind.</summary>
+    [Fact]
+    public void PullingAwayAndBeingLapped()
+    {
+        Assert.Equal("You're pulling away from P10", new PullingAwayFact(10, 3).ToSpeech());
+        Assert.Equal("P1 will lap you in 6 laps", new LappedFact(1, 0, 6).ToSpeech());
+        Assert.Equal("P1 will lap you next lap", new LappedFact(1, 0, 1).ToSpeech());
+    }
+
     [Fact]
     public void AheadFallsSilentAfterThreeLapsUntilACatch()
     {
@@ -23,7 +32,7 @@ public class PaceTests
     }
 
     [Theory]
-    [InlineData(0.4, 1.8, "P5 gained 0.4, 1.8 behind")]
+    [InlineData(0.4, 1.8, "P5 is faster than you by 0.4 seconds a lap")]
     [InlineData(-0.2, 3.0, "Fastest behind is P5, 0.2 slower")]
     [InlineData(0.01, 3.0, "Fastest behind is P5, 0.0 slower")]
     public void BehindWording(double gained, double gap, string said) =>
@@ -70,15 +79,15 @@ public class PaceTests
 
     [Fact]
     public void CaughtCallSaysWhenHeGetsThere() =>
-        Assert.Equal("Faster than P5 by 0.5 seconds\nGap to P5 is 2.5 seconds\nYou'll be within 1 second in 3 laps",
+        Assert.Equal("Faster than P5 by 0.5 seconds\nGap to P5 is 2.5 seconds\nYou'll catch them in 3 laps",
             new CaughtFact(5, 0.5, new GapFact(5, 2.5), new CatchProjection(3, 1)).ToSpeech());
 
     [Fact]
     public void BehindSaysWhenTheyGetThere()
     {
-        Assert.Equal("P8 gained 0.4, 1.8 behind\nThey'll catch you in 5 laps",
+        Assert.Equal("P8 is faster than you by 0.4 seconds a lap\nThey'll catch you in 5 laps",
             new BehindFact(8, 0.4, 1.8, Projection: new CatchProjection(5, 0)).ToSpeech());
-        Assert.Equal("P8 gained 0.4, 1.8 behind\nThey'll be within 0.5 seconds next lap",
+        Assert.Equal("P8 is faster than you by 0.4 seconds a lap\nThey'll catch you next lap",
             new BehindFact(8, 0.4, 1.8, Projection: new CatchProjection(1, 0.5)).ToSpeech());
     }
 }

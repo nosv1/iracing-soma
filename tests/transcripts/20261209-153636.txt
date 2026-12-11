@@ -19,29 +19,31 @@ S2    262.60  engineer  Contact, you're at 4x
 S2    273.70  engineer  P11 to P15 group ahead, still minus 38 iRating there
 S2    330.90  engineer  P9 towed
 S2    344.10  engineer  Up to P13, still minus 10 iRating there
-S2    373.50  engineer  Faster than P5 by 4.0 seconds / Gap to P5 is 7.1 seconds / You'll be within 0.7 seconds in 2 laps
+S2    373.50  engineer  Faster than P5 by 4.0 seconds / Gap to P5 is 7.1 seconds / You'll catch them in 2 laps
 S2    377.60  engineer  Gap to the P6 to P10 group is 4.9 seconds, plus 9 iRating available
 S2    424.70  engineer  Fuel to the end, 11 laps spare
-S2    424.70  engineer  Faster than P4 by 1.8 seconds / Gap to P4 is 10.9 seconds / You'll be within 0.7 seconds in 6 laps
+S2    424.70  engineer  Faster than P4 by 1.8 seconds / Gap to P4 is 10.9 seconds / You'll catch them in 6 laps
 S2    462.80  spotter   Car left
 S2    465.60  spotter   Clear
 S2    475.70  engineer  Even with P1, the slowest ahead
-S2    500.90  engineer  P12 gained 0.3, 2.6 behind / They'll be within 0.7 seconds in 8 laps
+S2    500.90  engineer  P12 is faster than you by 0.3 seconds a lap / They'll catch you in 8 laps
 S2    525.50  engineer  Slowest ahead is P5, 0.1 quicker
+S2    549.90  engineer  You're pulling away from P12
 S2    574.40  engineer  Slowest ahead is P5, 0.2 quicker
 S2    603.10  spotter   Car right
 S2    603.80  spotter   Clear
 S2    608.00  engineer  Gap to P9 is 3.6 seconds, they're 0.1 a lap quicker, plus 18 iRating available
-S2    623.50  engineer  Faster than P8 by 2.7 seconds / Gap to P8 is 4.3 seconds / You'll be within 0.7 seconds in 3 laps
-S2    647.90  engineer  P11 gained 1.9, 3.0 behind / They'll be within 0.7 seconds in 2 laps
-S2    672.30  engineer  Faster than P8 by 2.2 seconds / Gap to P8 is 1.1 seconds / You'll be within 0.7 seconds next lap
+S2    623.50  engineer  Faster than P8 by 2.7 seconds / Gap to P8 is 4.3 seconds / You'll catch them in 3 laps
+S2    647.90  engineer  P11 is faster than you by 1.9 seconds a lap / They'll catch you in 2 laps
+S2    672.30  engineer  Faster than P8 by 2.2 seconds / Gap to P8 is 1.1 seconds / You'll catch them next lap
 S2    680.00  spotter   Car left
 S2    682.80  spotter   Clear
 S2    693.40  spotter   Car left
 S2    696.40  spotter   Clear
-S2    696.50  engineer  P11 gained 1.2, 7.2 behind / They'll be within 0.7 seconds in 6 laps
+S2    696.50  engineer  P11 is faster than you by 1.2 seconds a lap / They'll catch you in 6 laps
 S2    704.70  engineer  Gap to the P1 to P7 group is 16.9 seconds, P7 is 1.0 a lap quicker, plus 37 iRating available
 S2    720.90  engineer  Even with P2, the slowest ahead
+S2    745.10  engineer  You're pulling away from P11
 S2    769.60  engineer  10 laps to go
 S2    769.60  engineer  Slowest ahead is P2, 0.2 quicker
 S2    792.10  spotter   Car left
@@ -57,7 +59,7 @@ S2    830.10  spotter   Still there
 S2    834.10  spotter   Still there
 S2    838.10  spotter   Still there
 S2    838.80  spotter   Clear
-S2    843.70  engineer  P14 gained 0.4, 23.4 behind
+S2    843.70  engineer  P14 is faster than you by 0.4 seconds a lap
 S2   1015.20  engineer  5 laps to go
 S2   1113.00  engineer  3 laps to go
 S2   1183.20  spotter   Car left

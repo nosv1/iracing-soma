@@ -215,6 +215,10 @@ internal static class Handler
         {
             facts.Add(behind);
         }
+        if (pace.Lapping(session, player) is { } lapped)
+        {
+            facts.Add(lapped);
+        }
         return facts;
     }
 
@@ -288,6 +292,7 @@ internal static class Handler
             player.GetGapTo(session.Cars[d.CarIdx]) is { } gap && Math.Abs(gap) >= pace.SeeS && CatchesBeforeFlag(gap, -d.RateS, lapsLeft));
         if (catching is null)
         {
+            pace.NoCatchAhead();
             if (!pace.StillCatching())
             {
                 return facts; // managing, not catching (Chris, 12-09): nothing about the cars ahead
@@ -310,13 +315,18 @@ internal static class Handler
 
         pace.Caught();
         Car caught = session.Cars[catching.CarIdx];
+        CatchProjection? projection = player.GetGapTo(caught) is { } g ? Project(g, -catching.RateS, lapsLeft, pace.CatchWithinS) : null;
+        if (!pace.NewAhead(session.SessionNum, caught.Idx, projection is { } pr ? player.EventLapsCompleted + pr.Laps : null))
+        {
+            return facts; // same car, same catch lap: he knows (12-10, his)
+        }
         if (player.GetGapTo(caught) is { } gapToCaught)
         {
             facts.Add(new CaughtFact(
                 Position: caught.Position,
                 GainSAsPositive: Math.Abs(catching.DeltaGap),
                 Gap: new GapFact(caught.Position, Math.Abs(gapToCaught), caught.Idx),
-                Projection: Project(gapToCaught, -catching.RateS, lapsLeft, pace.CatchWithinS),
+                Projection: projection,
                 RateSAsPositive: -catching.RateS));
         }
         if (session.Positions.TryGetValue(player.Position - 1, out int aheadIdx)

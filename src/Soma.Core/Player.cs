@@ -103,6 +103,7 @@ internal sealed class Player
     public void HandleFrame(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
+        session.PaceWindow = PaceWindow;
         Events.Clear();
         if (session.Events.OfType<SessionChanged>().Any())
         {

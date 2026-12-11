@@ -127,6 +127,9 @@ internal sealed class Session
     /// <summary>irsdk_caution | irsdk_cautionWaving.</summary>
     public const uint CautionBits = 0x4000 | 0x8000;
 
+    /// <summary>How pace is read (the player's settings; set by the player each frame).</summary>
+    public PaceWindow PaceWindow { get; set; } = new();
+
     public int? LapsRemaining => DurationType switch
     {
         DurationType.Timed => EstimateLapsLeft(),
@@ -150,24 +153,25 @@ internal sealed class Session
         }
     }
 
-    /// <summary>Timed race: laps left at the leader's best-lap pace, from where the leader
-    /// is now. The "+ 1" is the finish rule, not yet measured. Null without P1 or a best lap.</summary>
+    /// <summary>Timed race: his laps left (12-10, his). The leader ends the race: the leader's laps left at its
+    /// typical lap (<see cref="PaceWindow"/>, the middle 3 of its last 5 green laps; its best lap before it has
+    /// one), from where it is now, then minus the whole laps he's down. The "+ 1" is the finish rule, not yet
+    /// measured. Pit stops still to come aren't counted yet (backlog). Null without P1 or a lap time.</summary>
     public int? EstimateLapsLeft()
     {
         if (!Positions.TryGetValue(1, out int leaderIdx) || !Cars.TryGetValue(leaderIdx, out Car? leader))
         {
             return null;
         }
-        if (leader.BestLap(SessionNum)?.LapTimeS is not { } best || best <= 0)
+        double? pace = PaceWindow.TypicalS(leader, SessionNum) ?? leader.BestLap(SessionNum)?.LapTimeS;
+        if (pace is not { } lap || lap <= 0)
         {
             return null;
         }
-        double doneThisLap = leader.LapDist * best;
-        if (SessionTimeRemain < best - doneThisLap)
-        {
-            return 1;
-        }
-        return (int)((SessionTimeRemain + doneThisLap) / best) + 1;
+        double doneThisLap = leader.LapDist * lap;
+        int leaderLaps = SessionTimeRemain < lap - doneThisLap ? 1 : (int)((SessionTimeRemain + doneThisLap) / lap) + 1;
+        int down = PlayerCar is { } me && me.Idx != leader.Idx ? (int)Math.Floor(Math.Max(0, leader.RaceDistance - me.RaceDistance)) : 0;
+        return Math.Max(leaderLaps - down, 1);
     }
 
     public static Session FromFrame(Frame frame)

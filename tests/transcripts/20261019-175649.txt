@@ -63,7 +63,7 @@ S2    295.57  engineer  P10 to P18 group ahead, still minus 19 iRating there
 S2    307.07  engineer  P9 to P17 group ahead, still minus 11 iRating there
 S2    327.97  engineer  P7 to P15 group ahead, plus 6 iRating available
 S2    331.47  engineer  8 laps to go
-S2    331.47  engineer  Faster than P13 by 2.6 seconds / Gap to P13 is 1.6 seconds / You'll be within 1 second next lap
+S2    331.47  engineer  Faster than P13 by 2.6 seconds / Gap to P13 is 1.6 seconds / You'll catch them next lap
 S2    356.57  spotter   Car right
 S2    357.37  spotter   Clear
 S2    359.77  spotter   Car right
@@ -102,10 +102,10 @@ S2    642.07  spotter   Still there
 S2    645.67  spotter   Clear
 S2    645.77  spotter   Car left
 S2    646.37  spotter   Clear
-S2    711.47  engineer  Faster than P6 by 0.8 seconds / Gap to P6 is 1.4 seconds / You'll be within 1 second in 2 laps
+S2    711.47  engineer  Faster than P6 by 0.8 seconds / Gap to P6 is 1.4 seconds / You'll catch them in 2 laps
 S2    798.07  engineer  Debris
 S2    805.77  engineer  3 laps to go
-S2    805.77  engineer  Faster than P2 by 1.7 seconds / Gap to P2 is 2.9 seconds / You'll be within 1 second in 2 laps
+S2    805.77  engineer  Faster than P2 by 1.7 seconds / Gap to P2 is 2.9 seconds / You'll catch them in 2 laps
 S2    868.87  engineer  P2 to P6 group ahead, you're 0.2 a lap quicker than P6, plus 80 iRating available
 S2    900.17  engineer  Gap to P6 is 1.5 seconds
 S2    932.17  spotter   Car left
