@@ -25,6 +25,12 @@ internal sealed record Frame
     public IReadOnlyList<double> CarIdxEstTime { get; init; } = [];
     /// <summary>Each car's own flags (meatball, black); empty in recordings that lack it.</summary>
     public IReadOnlyList<uint> CarIdxSessionFlags { get; init; } = [];
+    /// <summary>His car's yaw rate (rad/s), brake and throttle (0-1), speed (m/s), for the call windows learned live
+    /// (12-10); yaw rate NaN in recordings that lack it.</summary>
+    public double YawRateRadS { get; init; } = double.NaN;
+    public double Brake { get; init; }
+    public double Throttle { get; init; }
+    public double SpeedMs { get; init; }
     public required int CarLeftRight { get; init; }
     /// <summary>The player is in the car with physics running (false in the garage).</summary>
     public required bool IsOnTrack { get; init; }

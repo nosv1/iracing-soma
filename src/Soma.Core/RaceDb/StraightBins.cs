@@ -85,6 +85,15 @@ internal sealed class StraightBins
         _incidents = t.Incidents;
     }
 
+    /// <summary>Clean laps and calm laps per stretch at the flat limit numbered <paramref name="limit"/> (an index
+    /// into <see cref="FlatLimitsDegS"/>), copies.</summary>
+    public (int[] Laps, int[] Calm) Counts(int limit)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(limit);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(limit, FlatLimitsDegS.Count);
+        return ([.. _laps], [.. _calm[limit]]);
+    }
+
     /// <summary>The counts so far, one row per stretch seen on a clean lap.</summary>
     public List<TrackBinRow> Rows(int subSessionId, int sessionNum)
     {

@@ -139,6 +139,13 @@ internal sealed class RaceDb : IDisposable
     /// recorded session there, any car, at the counted flat-out limit nearest <paramref name="flatDegS"/>.</summary>
     public List<StraightWindow> Straights(int trackId, double flatDegS)
     {
+        (int[] laps, int[] calm) = Bins(trackId, flatDegS);
+        return StraightWindows.Find(laps, calm, StraightWindows.DefaultMinShare, StraightWindows.DefaultJoinBins);
+    }
+
+    /// <summary>His clean and calm laps per stretch at a track, summed over every recording there.</summary>
+    public (int[] Laps, int[] Calm) Bins(int trackId, double flatDegS)
+    {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(trackId);
         int k = NearestLimit(flatDegS);
         int[] laps = new int[StraightBins.Bins];
@@ -161,7 +168,7 @@ internal sealed class RaceDb : IDisposable
                 (laps[bin], calm[bin]) = (r.GetInt32(1), r.GetInt32(2));
             }
         }
-        return StraightWindows.Find(laps, calm, StraightWindows.DefaultMinShare, StraightWindows.DefaultJoinBins);
+        return (laps, calm);
     }
 
     /// <summary>Index of the counted flat-out limit closest to <paramref name="flatDegS"/>.</summary>

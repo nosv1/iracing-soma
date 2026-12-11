@@ -67,7 +67,7 @@ internal sealed class WebUi : IDisposable
     /// <summary>Sample calls in their real wording, joined; a hand-written note in brackets.</summary>
     private static string Ex(string? note, params EventFact[] samples)
     {
-        string said = string.Join(" · ", samples.Select(f => f.ToSpeech().Replace('\n', ' ')));
+        string said = string.Join(" · ", samples.Select(f => f.ToSpeech().Replace("\n", " / ", StringComparison.Ordinal)));
         return note is null ? said : $"{said} ({note})";
     }
 
@@ -79,6 +79,8 @@ internal sealed class WebUi : IDisposable
     private readonly TrackMaps _maps;
     /// <summary>A track's call windows at the current setting, from the race database.</summary>
     private readonly Func<int, List<StraightWindow>> _straights;
+    /// <summary>Reads finished recordings into races.db (the scan button, 12-10).</summary>
+    private readonly Action _importRecordings;
     /// <summary>Environment.TickCount64 of the last page poll (/api/state); 0 = none yet.</summary>
     private long _lastPageMs;
 
@@ -96,7 +98,7 @@ internal sealed class WebUi : IDisposable
     private readonly CancellationTokenSource _stop = new();
 
     public WebUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
-        Func<int, List<StraightWindow>> straights)
+        Func<int, List<StraightWindow>> straights, Action importRecordings)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _status = status ?? throw new ArgumentNullException(nameof(status));
@@ -104,6 +106,7 @@ internal sealed class WebUi : IDisposable
         _requestStop = stop ?? throw new ArgumentNullException(nameof(stop));
         _maps = maps ?? throw new ArgumentNullException(nameof(maps));
         _straights = straights ?? throw new ArgumentNullException(nameof(straights));
+        _importRecordings = importRecordings ?? throw new ArgumentNullException(nameof(importRecordings));
         _pagePath = Path.Combine(AppContext.BaseDirectory, "ui", "settings.html");
         _listener.Prefixes.Add(Url);
         _listener.Start();
@@ -236,6 +239,7 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/api/tracks/scan":
                 bool started = _maps.ScanInBackground();
+                _importRecordings();
                 Respond(context, 202, "application/json", started ? "{\"started\":true}" : "{\"started\":false}");
                 break;
             case "/api/preview":
