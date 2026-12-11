@@ -3,6 +3,12 @@
 Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built things move to the
 [wiki](wiki/README.md) (how they work, decisions); this file is only what's open. Cleaned 12-08.
 
+## Bugs (his flags)
+
+- **Voice speed sliders don't seem to work** (12-11, live at Langley): changing a voice's speed on the page made no
+  audible difference. Unchecked: whether the setting reaches the synthesizer, and when (new calls only, or after a
+  restart).
+
 ## Open design calls (his)
 
 - **Every tuning number a setting** (his rule, 12-09): each goes in its call's tap panel. Done: pass
@@ -85,6 +91,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   1.7–2.8 laps (South Boston, Lanier, Langley), big ovals 0.8–0.9 (Daytona, Pocono, Charlotte), road 0–0.3; a new
   track falls back to its kind. Claude's proposal, awaiting his answer: race = (laps before green + race laps) ×
   green burn + 1.1 laps reserve, all green; over a tank, "fill it, N stops". Qualifying not worked through yet.
+  **Opened from the Soma settings page** (his, 12-11). **Fixed setups:** at Langley (Mini Stock) he couldn't change
+  the fuel; the session info says `IsFixedSetup: 1` and setup load type "fixed". Unconfirmed whether a fixed setup
+  always locks the fuel; if so the briefing says the fuel is set for him instead of a number to take.
   **When a stop is unavoidable (his thought, later):** start lighter, e.g. ¾ tank. Any start fuel from (need − one
   fill) to a full tank is one stop; less = lighter early, longer stop. Needs the fill rate (s per litre) and what
   weight costs in lap time first.

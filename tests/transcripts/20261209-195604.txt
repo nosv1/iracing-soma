@@ -6,10 +6,15 @@ S0   3581.03  engineer  Radio call 2
 S0   3601.23  engineer  Checkered flag
 S1      1.18  engineer  session changed
 S1     42.58  engineer  Radio call 2
-S1    174.38  engineer  P17, 0.9 off P1, 0.1 off P15 for iRating
-S1    185.78  engineer  Down to P18
-S1    191.78  engineer  Down to P19
-S1    241.78  engineer  Down to P20
+S1    124.78  engineer  P5, 0.7 off P1
+S1    144.78  engineer  Down to P13
+S1    150.78  engineer  Down to P14
+S1    158.78  engineer  Down to P16
+S1    178.68  engineer  Up to P15, 0.8 off P1
+S1    190.78  engineer  Down to P18
+S1    196.78  engineer  Down to P19
+S1    246.80  engineer  Down to P20
+S1    301.10  engineer  Qualified P20, 0.9 off P1, 0.2 off P15 for iRating
 S2      1.07  engineer  session changed
 S2      1.07  engineer  Gridding has started
 S2     32.65  engineer  Strength of field 1708. You're 19th of 28 by iRating

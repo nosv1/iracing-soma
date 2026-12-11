@@ -1,13 +1,27 @@
 namespace Soma;
 
-/// <summary>Qualifying wrap-up (Chris, 12-09). After his checkered, once his result is in the YAML
-/// (about 13 s later in the 12-09 lone qualifying): his position, the gap to P1 (to P2 when he's
-/// P1), and the gap to the iRating line when that position is ahead of him. Then, until the session
-/// ends, each position he drops as others' results arrive (P6 to P7 then, with 10 of 21 in).</summary>
+/// <summary>Qualifying calls (Chris, 12-09; per lap 12-11). At the line after each of his timed laps, on Soma's own
+/// lap clock (within 0.003 s of iRacing's on his 35 Langley race laps, 12-11): his position and gap to P1, ranked
+/// against everyone's posted times ("Still P6, now 0.2 off P1", "No improvement, still P6"). Between his laps, places
+/// lost as others post, said once they've settled for <see cref="DropSettleS"/> ("Down to P17", not nine calls). When
+/// the session cools down, a wrap-up ("Qualified P7, ..."). 12-11 Langley: iRacing showed the checkered halfway
+/// through his second lap, so a wrap-up on the checkered spoke for his first lap only. Unchecked: a lap iRacing
+/// throws out (off track) still counts here.</summary>
 internal sealed class QualifyingWatch
 {
-    private bool _checkered;
+    /// <summary>Two lap times closer than this are the same lap.</summary>
+    private const double SameLapS = 0.0005;
+
+    /// <summary>Places lost are said once no one else has posted a faster time for this long (Chris, 12-11).</summary>
+    public const double DefaultDropSettleS = 5;
+
+    /// <summary>Set on the page.</summary>
+    public double DropSettleS { get; set; } = DefaultDropSettleS;
+
+    private bool _ended;
+    private double _bestS = -1;
     private int? _saidPosition;
+    private (int Position, double Since)? _drop;
 
     public QualifyingFact? Update(Session session)
     {
@@ -15,41 +29,99 @@ internal sealed class QualifyingWatch
         if (session.Events.OfType<SessionChanged>().Any()
             || session.SessionType is not (SessionType.LoneQualify or SessionType.OpenQualify))
         {
-            _checkered = false;
+            _ended = false;
+            _bestS = -1;
             _saidPosition = null;
+            _drop = null;
             return null;
         }
-        _checkered |= session.Flags.HasFlag(SessionFlags.Checkered);
-        if (!_checkered || Results(session) is not { } results
-            || results.FirstOrDefault(r => r.CarIdx == session.PlayerCarIdx && r.FastestTimeS > 0) is not { } mine)
+        if (session.State == SessionState.CoolDown)
         {
-            return null;
+            return _ended ? null : WrapUp(session);
         }
-        if (_saidPosition is null)
-        {
-            _saidPosition = mine.Position;
-            return Wrap(session, results, mine);
-        }
-        if (mine.Position > _saidPosition)
-        {
-            _saidPosition = mine.Position;
-            return new QualifyingFact(mine.Position, null, null, null, Dropped: true);
-        }
-        return null;
+        return NewLap(session) ?? Dropped(session);
     }
 
-    private static IReadOnlyList<ResultEntry>? Results(Session session) =>
-        session.Info?.FindSession(session.SessionNum)?.Results is { Count: > 0 } results ? results : null;
-
-    private static QualifyingFact Wrap(Session session, IReadOnlyList<ResultEntry> results, ResultEntry mine)
+    /// <summary>His timed lap, at the line: said, improved or not. The out lap has no time.</summary>
+    private QualifyingFact? NewLap(Session session)
     {
-        double? TimeAt(int position) =>
-            results.FirstOrDefault(r => r.Position == position && r.FastestTimeS > 0)?.FastestTimeS;
-        double? toP1 = mine.Position == 1 ? TimeAt(2) - mine.FastestTimeS : mine.FastestTimeS - TimeAt(1);
+        if (session.PlayerCar is not { NewLapDetected: true } me
+            || !me.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps) || laps.Count == 0
+            || laps[laps.Keys.Max()].LapTimeS is not { } lap || lap <= 0)
+        {
+            return null;
+        }
+        bool improved = _bestS <= 0 || lap < _bestS - SameLapS;
+        _bestS = improved ? lap : _bestS;
+        _drop = null;
+        int? before = _saidPosition;
+        QualifyingCall call = before is null ? QualifyingCall.FirstLap
+            : improved ? QualifyingCall.Improved : QualifyingCall.NoImprovement;
+        QualifyingFact standing = Standing(session, _bestS, call);
+        _saidPosition = standing.Position;
+        return standing with { Before = before };
+    }
+
+    /// <summary>Others posting faster times push him down: said once the place has held for
+    /// <see cref="DropSettleS"/>; each new drop restarts the wait.</summary>
+    private QualifyingFact? Dropped(Session session)
+    {
+        if (_saidPosition is not { } said || _bestS <= 0)
+        {
+            return null;
+        }
+        int now = 1 + OthersFastest(session).Count(t => t < _bestS);
+        if (now <= said)
+        {
+            _drop = null;
+            return null;
+        }
+        if (_drop is not { } drop || drop.Position != now)
+        {
+            _drop = (now, session.SessionTime);
+            return null;
+        }
+        if (session.SessionTime - drop.Since < DropSettleS)
+        {
+            return null;
+        }
+        _saidPosition = now;
+        _drop = null;
+        return new QualifyingFact(now, null, null, null, QualifyingCall.Dropped);
+    }
+
+    /// <summary>Once, as the session cools down: where he qualified.</summary>
+    private QualifyingFact? WrapUp(Session session)
+    {
+        double best = _bestS > 0 ? _bestS : MyPostedTime(session);
+        if (best <= 0)
+        {
+            return null;
+        }
+        _ended = true;
+        return Standing(session, best, QualifyingCall.Final);
+    }
+
+    /// <summary>His place with this best lap among everyone else's posted times, the gap to P1 (to P2 when he's P1),
+    /// and the gap to the iRating line when that place is ahead of him.</summary>
+    private static QualifyingFact Standing(Session session, double best, QualifyingCall call)
+    {
+        double[] others = [.. OthersFastest(session).Order()];
+        int position = 1 + others.Count(t => t < best);
+        double? gap = others.Length == 0 ? null : position == 1 ? others[0] - best : best - others[0];
         int? line = session.Info is { } info && FieldRatings.From(info) is { } field
             ? IRating.BreakEvenPosition(field.Ratings, field.Me)
             : null;
-        double? toLine = line is { } l && l >= 1 && l < mine.Position ? mine.FastestTimeS - TimeAt(l) : null;
-        return new QualifyingFact(mine.Position, toP1, toLine is null ? null : line, toLine, Dropped: false);
+        double? toLine = line is { } l && l >= 1 && l < position ? best - others[l - 1] : null;
+        return new QualifyingFact(position, gap, toLine is null ? null : line, toLine, call);
     }
+
+    private static IEnumerable<double> OthersFastest(Session session) =>
+        Results(session).Where(r => r.CarIdx != session.PlayerCarIdx && r.FastestTimeS > 0).Select(r => r.FastestTimeS);
+
+    private static double MyPostedTime(Session session) =>
+        Results(session).FirstOrDefault(r => r.CarIdx == session.PlayerCarIdx)?.FastestTimeS ?? -1;
+
+    private static IReadOnlyList<ResultEntry> Results(Session session) =>
+        session.Info?.FindSession(session.SessionNum)?.Results ?? [];
 }

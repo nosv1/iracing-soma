@@ -5,12 +5,17 @@ S0    181.50  engineer  Checkered flag
 S1      1.15  engineer  session changed
 S1     66.35  engineer  Radio call 2
 S1    180.05  engineer  5 minutes left in qualifying
-S1    267.65  engineer  P7, 1.4 off P1
-S1    268.55  engineer  Down to P8
-S1    278.55  engineer  Down to P9
+S1    193.25  engineer  P6, 1.4 off P1
+S1    225.55  engineer  Down to P7
+S1    273.65  engineer  Down to P8
+S1    276.65  engineer  Up to P5, 1.0 off P1
+S1    283.65  engineer  Down to P6
+S1    320.65  engineer  Down to P7
+S1    360.05  engineer  No improvement, still P7
 S1    373.05  engineer  Off track, you're at 1x
 S1    376.15  engineer  Off track, you're at 2x
 S1    383.85  engineer  Meatball
+S1    481.17  engineer  Qualified P7, 1.0 off P1
 S2      1.12  engineer  session changed
 S2      1.12  engineer  Gridding has started
 S2     10.22  engineer  Strength of field 2039. You're 13th of 24 by iRating

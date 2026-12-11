@@ -195,6 +195,7 @@ internal sealed class Pipeline(
             player.Passes.ClearOfPassedS = current.PassClearS;
             player.Passes.GroupGapS = current.PassGroupS;
             player.Passes.SettleS = current.PassSettleS;
+            player.Qualifying.DropSettleS = current.QualifyingDropSettleS;
             player.Offs.WindowS = current.WentOffWindowS;
             player.Offs.UpToSpeed = current.WentOffUpToSpeed;
             player.Offs.SettleS = current.WentOffSettleS;

@@ -111,7 +111,9 @@ internal sealed class Car
     }
 
     /// <summary><paramref name="caution"/>: a caution is out this frame (the lap won't count as green).</summary>
-    public void HandleFrame(Car newCar, bool caution = false)
+    /// <param name="timeFirstLap">Time the first lap from the -1 -> 0 crossing: outside races only (12-11), where
+    /// it ends the qualifying out lap; a race's rolling start keeps lap 1 untimed, as the pace calls expect.</param>
+    public void HandleFrame(Car newCar, bool caution = false, bool timeFirstLap = false)
     {
         ArgumentNullException.ThrowIfNull(newCar);
         Events.Clear();
@@ -124,6 +126,11 @@ internal sealed class Car
         if (newCar.DidFinishLap(this))
         {
             HandleNewLap(newCar, green: !_lapNotGreen);
+            _lapNotGreen = notGreenNow;
+        }
+        else if (timeFirstLap && newCar.DidStartFirstLap(this))
+        {
+            HandleNewLap(newCar, green: false, finished: false);
             _lapNotGreen = notGreenNow;
         }
         else
@@ -181,9 +188,26 @@ internal sealed class Car
             && oldCar.LapDist > LapDist;
     }
 
-    private void HandleNewLap(Car newCar, bool green)
+    /// <summary>The -1 -> 0 crossing on track (12-11: the end of his qualifying out lap): no lap finished, but the
+    /// next lap is timed from it. Before, his first qualifying lap had no time.</summary>
+    public bool DidStartFirstLap(Car oldCar)
     {
-        Events.Add(CarEvent.NewLap);
+        ArgumentNullException.ThrowIfNull(oldCar);
+        return oldCar.SessionNum == SessionNum
+            && oldCar.SessionTime <= SessionTime
+            && oldCar.EventLapsCompleted == -1
+            && EventLapsCompleted == 0
+            && oldCar.LapDist >= 0
+            && oldCar.LapDist > LapDist;
+    }
+
+    /// <summary>Records the crossing as a lap; <paramref name="finished"/> false = only a start mark, no NewLap event.</summary>
+    private void HandleNewLap(Car newCar, bool green, bool finished = true)
+    {
+        if (finished)
+        {
+            Events.Add(CarEvent.NewLap);
+        }
         if (!Laps.TryGetValue(SessionNum, out Dictionary<int, Lap>? sessionLaps))
         {
             sessionLaps = [];

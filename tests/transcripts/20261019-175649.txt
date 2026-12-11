@@ -27,12 +27,16 @@ S1      1.17  engineer  session changed
 S1     90.48  engineer  Radio call 2
 S1    148.58  engineer  Off track, you're at 1x
 S1    180.08  engineer  5 minutes left in qualifying
-S1    332.98  engineer  P12, 2.2 off P1
+S1    235.28  engineer  P10, 3.4 off P1
+S1    300.08  engineer  Down to P11
+S1    324.08  engineer  Down to P13
+S1    330.08  engineer  Down to P14
+S1    330.28  engineer  Up to P12, 2.2 off P1
 S1    339.48  engineer  Off track, you're at 2x
-S1    379.98  engineer  Down to P13
-S1    443.98  engineer  Down to P14
-S1    472.02  engineer  Down to P15
-S1    476.02  engineer  Down to P16
+S1    385.08  engineer  Down to P13
+S1    449.08  engineer  Down to P14
+S1    481.12  engineer  Down to P15
+S1    481.22  engineer  Qualified P15, 2.2 off P1
 S2      1.15  engineer  session changed
 S2      1.15  engineer  Gridding has started
 S2     47.65  engineer  Strength of field 2911. You're 19th of 24 by iRating

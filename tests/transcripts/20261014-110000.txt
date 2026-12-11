@@ -3,14 +3,18 @@ S0    139.02  engineer  P7 or better gains iRating
 S0    181.30  engineer  Checkered flag
 S1      1.17  engineer  session changed
 S1     50.87  engineer  Radio call 2
+S1    144.17  engineer  P4, 2.4 off P1
 S1    180.07  engineer  5 minutes left in qualifying
-S1    193.87  engineer  P4, 2.7 off P1
-S1    218.17  engineer  Down to P5
-S1    238.17  engineer  Down to P6
+S1    204.17  engineer  Still P4, now 1.4 off P1
+S1    223.17  engineer  Down to P5
+S1    243.17  engineer  Down to P6
+S1    265.07  engineer  No improvement, still P6
 S1    278.57  engineer  Off track, you're at 1x
-S1    291.17  engineer  Down to P7
-S1    305.17  engineer  Down to P8
+S1    296.27  engineer  Down to P7
+S1    310.27  engineer  Down to P8
+S1    324.67  engineer  Up to P5, 1.4 off P1
 S1    348.67  engineer  Off track, you're at 2x
+S1    481.18  engineer  Qualified P5, 1.4 off P1
 S2      1.13  engineer  session changed
 S2      1.13  engineer  Gridding has started
 S2     59.03  engineer  1 minute until gridding closes

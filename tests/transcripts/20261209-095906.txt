@@ -13,12 +13,21 @@ S1     63.87  engineer  Off track, you're at 1x
 S1     79.07  engineer  Radio call 2
 S1    140.87  engineer  Off track, you're at 2x
 S1    180.07  engineer  5 minutes left in qualifying
-S1    330.97  engineer  P12, 2.8 off P1
+S1    226.07  engineer  P6, 4.5 off P1
+S1    231.97  engineer  Down to P7
+S1    246.97  engineer  Down to P8
+S1    305.07  engineer  Down to P9
+S1    311.07  engineer  Down to P10
+S1    320.07  engineer  Down to P11
+S1    321.57  engineer  Still P11, now 2.8 off P1
+S1    328.07  engineer  Down to P12
 S1    333.87  engineer  Off track, you're at 3x
-S1    342.97  engineer  Down to P14
-S1    391.97  engineer  Down to P15
+S1    348.07  engineer  Down to P14
+S1    397.07  engineer  Down to P15
 S1    410.27  engineer  Off track, you're at 4x
-S1    451.97  engineer  Down to P16
+S1    418.57  engineer  No improvement, still P15
+S1    457.07  engineer  Down to P16
+S1    481.07  engineer  Qualified P16, 2.8 off P1, 1.0 off P13 for iRating
 S2      1.13  engineer  session changed
 S2      1.13  engineer  Gridding has started
 S2      5.23  engineer  Set to dry tyres, track is very lightly wet

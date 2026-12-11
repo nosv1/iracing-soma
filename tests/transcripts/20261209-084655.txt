@@ -9,9 +9,13 @@ S1    154.82  engineer  Radio call 2
 S1    163.82  engineer  Off track, you're at 1x
 S1    180.02  engineer  5 minutes left in qualifying
 S1    302.82  engineer  Loss of control, you're at 3x
+S1    324.82  engineer  P7, 9.4 off P1
+S1    348.02  engineer  Down to P8
+S1    366.02  engineer  Down to P9
+S1    382.02  engineer  Down to P10
 S1    420.02  engineer  1 minute left in qualifying
-S1    432.92  engineer  P6, 3.5 off P1
-S1    479.92  engineer  Down to P7
+S1    430.62  engineer  Up to P6, 3.5 off P1
+S1    481.22  engineer  Qualified P7, 3.5 off P1
 S2      1.18  engineer  session changed
 S2      1.18  engineer  Gridding has started
 S2     59.08  engineer  1 minute until gridding closes
