@@ -308,7 +308,7 @@ internal sealed record TyreStintFact(int SetsLeft, int GreenLapsOnSet, double Id
 /// <summary>The pit call under caution, fuel and tyres together (Chris, 12-09: "rebuild it with the
 /// fuel strat included"). Fuel: box if what's in the tank won't reach the flag (a stop under yellow
 /// is nearly free; topping up every caution means never stopping under green); a fill that reaches
-/// the end says the litres to finish plus a lap. Tyres: box if this set has done its share. Either
+/// the end says the litres to finish with the reserve (laps of fuel already have it taken off). Tyres: box if this set has done its share. Either
 /// says box; neither says stay out. Placeholder wording.</summary>
 internal sealed record StrategyFact(FuelFact Fuel, TyreStintFact? Tyres, double? LitresPerLap) : EventFact
 {
@@ -316,9 +316,9 @@ internal sealed record StrategyFact(FuelFact Fuel, TyreStintFact? Tyres, double?
     public bool TyresDue => Tyres is { Take: true };
     public bool Box => FuelShort || TyresDue;
 
-    /// <summary>Litres to finish plus a lap, when a fill reaches the end; null = fill it.</summary>
+    /// <summary>Litres to finish with the reserve, when a fill reaches the end; null = fill it.</summary>
     public double? LitresToFinish => FuelShort && Fuel.FullTankMakesIt && LitresPerLap is > 0 and { } perLap
-        ? Math.Ceiling((Fuel.LapsLeft - Fuel.LapsOfFuel + 1) * perLap)
+        ? Math.Ceiling((Fuel.LapsLeft - Fuel.LapsOfFuel) * perLap)
         : null;
 
     public override string ToSpeech()
@@ -343,10 +343,12 @@ internal sealed record StrategyFact(FuelFact Fuel, TyreStintFact? Tyres, double?
     }
 }
 
-/// <summary>Leave the pits or lose a lap (Chris, 12-09). Placeholder wording.</summary>
-internal sealed record LeaveFact(int SecondsLeft, bool First) : EventFact
+/// <summary>Leave the pits or lose a lap (Chris, 12-09). On stopping, the optional repair he'll have to
+/// leave behind, of all the optional, so he hears whether he gets any (12-11). Placeholder wording.</summary>
+internal sealed record LeaveFact(int SecondsLeft, bool First, int? SpareOptionalS = null, int OptionalS = 0) : EventFact
 {
-    public override string ToSpeech() => SecondsLeft <= 0 ? "Go now"
+    public override string ToSpeech() => SpareOptionalS is { } spare ? $"To not get lapped, spare {spare} of {Math.Max(spare, OptionalS)} seconds of optional repair"
+        : SecondsLeft <= 0 ? "Go now"
         : First ? $"Leave in {SecondsLeft} or lose a lap" : $"{SecondsLeft}";
 }
 

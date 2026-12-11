@@ -20,7 +20,7 @@ S2    330.90  engineer  P9 towed
 S2    344.10  engineer  Up to P13, still minus 10 iRating there
 S2    373.50  engineer  Faster than P5 by 4.0 seconds / Gap to P5 is 7.1 seconds / You'll catch them in 2 laps
 S2    377.60  engineer  Gap to the P6 to P10 group is 4.9 seconds, plus 9 iRating available
-S2    424.70  engineer  Fuel to the end, 11 laps spare
+S2    424.70  engineer  Fuel to the end, 10 laps spare
 S2    424.70  engineer  Faster than P4 by 1.8 seconds / Gap to P4 is 10.9 seconds / You'll catch them in 6 laps
 S2    462.80  spotter   Car left
 S2    465.60  spotter   Clear

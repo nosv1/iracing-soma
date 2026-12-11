@@ -102,8 +102,9 @@ internal sealed class IncidentWatch
         }
     }
 
-    /// <summary>Time left in the race: the clock in a timed race; laps left at his best lap in a
-    /// lap race. Null when unknown (no timed lap yet).</summary>
+    /// <summary>Time left in the race: the clock in a timed race; laps left at his typical lap in a
+    /// lap race (Chris, 12-11; was his best lap, optimistic), his best before he has a typical lap.
+    /// Null when unknown (no timed lap yet).</summary>
     public static double? TimeLeftS(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -111,8 +112,12 @@ internal sealed class IncidentWatch
         {
             return session.SessionTimeRemain >= 0 ? session.SessionTimeRemain : null;
         }
-        return session.LapsRemaining is { } laps && session.PlayerCar?.BestLap(session.SessionNum)?.LapTimeS is { } best
-            ? laps * best
+        if (session.PlayerCar is not { } me || session.LapsRemaining is not { } laps)
+        {
+            return null;
+        }
+        return (session.PaceWindow.TypicalS(me, session.SessionNum) ?? me.BestLap(session.SessionNum)?.LapTimeS) is { } lapS
+            ? laps * lapS
             : null;
     }
 

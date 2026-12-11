@@ -48,6 +48,18 @@ public class IncidentTests
         return session;
     }
 
+    /// <summary>Time left in a lap race: laps left at his typical lap, not his best (Chris, 12-11). Laps 60, 61,
+    /// 59 (best), 62, 70: the middle 3 average 61; 10 laps left = 610 s.</summary>
+    [Fact]
+    public void LapRaceTimeLeftIsAtHisTypicalLap()
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+        session.DurationType = DurationType.Laps;
+        session.SessionLapsRemain = 10;
+        session.Cars[0] = PaceWindowTests.WithLaps(0, 60, 61, 59, 62, 70);
+        Assert.Equal(610, IncidentWatch.TimeLeftS(session)!.Value, 9);
+    }
+
     [Fact]
     public void StepsCloseTogetherAreSaidOnceSettled()
     {

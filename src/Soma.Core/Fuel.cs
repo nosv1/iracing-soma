@@ -23,6 +23,12 @@ internal sealed class FuelWatch
     /// <summary>Said again this often at the line, laps; set on the page.</summary>
     public int EveryLaps { get; set; } = DefaultEveryLaps;
 
+    /// <summary>Laps of fuel kept back: "enough" means enough with this left over (Chris, 12-11: 1.1 laps).</summary>
+    public const double DefaultReserveLaps = 1.1;
+
+    /// <summary>Set on the page.</summary>
+    public double ReserveLaps { get; set; } = DefaultReserveLaps;
+
     /// <summary>Clean green laps: litres used and seconds taken.</summary>
     private readonly Queue<(double Litres, double Seconds)> _burns = new();
     private double? _fuelAtLine;
@@ -82,11 +88,10 @@ internal sealed class FuelWatch
     private static double? LastLapS(Session session, Car me) =>
         me.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps) && laps.Count > 0 ? laps[laps.Keys.Max()].LapTimeS : null;
 
-    /// <summary>Litres a minute over his clean green laps (Chris, 12-09: fuel math in L/min, close per
-    /// track and tied to lap time, not per lap).</summary>
     /// <summary>Litres a green lap: L/min at his median green lap.</summary>
     public double? LitresPerLap => LitresPerMinute is { } perMin ? perMin / 60 * Median(_burns.Select(b => b.Seconds)) : null;
 
+    /// <summary>Litres a minute over his clean green laps (Chris, 12-09: tied to lap time).</summary>
     public double? LitresPerMinute => _burns.Count < MinLaps ? null : _burns.Sum(b => b.Litres) / _burns.Sum(b => b.Seconds) * 60;
 
     private FuelFact? AtLine(Session session)
@@ -106,27 +111,28 @@ internal sealed class FuelWatch
         return plan;
     }
 
-    /// <summary>In L/min: minutes of fuel against minutes to the end, both turned into his green laps
-    /// to say them. Minutes to the end: the clock plus a lap in a timed race (he finishes on the lap
-    /// after it runs out), else laps left at his green lap time. Null until the burn is known.</summary>
+    /// <summary>Laps of fuel against laps left (Chris, 12-11). Laps left: the leader's laps left, less the
+    /// whole laps he's down (<see cref="Session.LapsRemaining"/>). Laps of fuel: the tank at his green burn
+    /// (L/min at his median green lap), less <see cref="ReserveLaps"/>. Green burn under caution too: the
+    /// rest of the race is assumed green, for safety. Null until the burn is known.</summary>
     private FuelFact? Plan(Session session, bool caution)
     {
-        if (LitresPerMinute is not { } perMin || perMin <= 0)
+        if (LitresPerLap is not { } perLap || session.LapsRemaining is not { } lapsLeft)
         {
             return null;
         }
-        double lapS = Median(_burns.Select(b => b.Seconds));
-        double? needS = session.DurationType == DurationType.Timed && session.SessionTimeRemain > 0
-            ? session.SessionTimeRemain + lapS
-            : session.LapsRemaining is { } laps && laps >= 1 ? laps * lapS : null;
-        if (needS is not { } need)
+        return PlanFor(session.FuelLevelL, session.Info?.FuelMaxL ?? 0, perLap, lapsLeft, ReserveLaps, caution);
+    }
+
+    /// <summary>The plan's math, apart for tests: the reserve comes off both the tank in the car and a full one.</summary>
+    public static FuelFact? PlanFor(double fuelL, double tankL, double litresPerLap, int lapsLeft, double reserveLaps, bool caution)
+    {
+        if (litresPerLap <= 0 || lapsLeft < 1 || fuelL < 0 || reserveLaps < 0)
         {
             return null;
         }
-        double fuelS = session.FuelLevelL / perMin * 60;
-        double tankS = (session.Info?.FuelMaxL ?? 0) / perMin * 60;
-        int lapsLeft = Math.Max(1, (int)Math.Ceiling(need / lapS));
-        return new FuelFact(fuelS / lapS, lapsLeft, FullTankMakesIt: tankS >= need, caution);
+        double tankLaps = (tankL / litresPerLap) - reserveLaps;
+        return new FuelFact((fuelL / litresPerLap) - reserveLaps, lapsLeft, FullTankMakesIt: tankLaps >= lapsLeft, caution);
     }
 
     private static double Median(IEnumerable<double> values)

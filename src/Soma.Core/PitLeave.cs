@@ -23,11 +23,13 @@ internal sealed class PitLeaveWatch
     private int _lowestSaid = int.MaxValue;
     private (double Dist, double Time)? _pacePrev;
     private double? _paceLapsPerS;
+    private bool _spareSaid;
 
     public LeaveFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
         TrackPaceCar(session);
+        _spareSaid &= session.InPitStall;
         // Only while leaving is his call: required repairs that run past it mean the lap is gone
         // whatever he does (12-09 Bugatti: "Go now" with 6 minutes of repairs left).
         if (MarginS(session) is not { } now || session.PitRepairLeftS > now)
@@ -40,7 +42,14 @@ internal sealed class PitLeaveWatch
         _marginS = now;
         if (before is not { } b)
         {
-            return null; // stopping: arm only; a mark already passed isn't said late
+            // Stopping: arm, and say once what optional repair he'll leave behind (Chris, 12-11). A mark
+            // already passed isn't said late.
+            if (_spareSaid || SpareOptionalS(session, now) is not { } spare)
+            {
+                return null;
+            }
+            _spareSaid = true;
+            return new LeaveFact((int)Math.Floor(now), First: false, spare, (int)Math.Ceiling(session.PitOptRepairLeftS));
         }
         if (b > 0 && now <= 0 && _lowestSaid > 0)
         {
@@ -55,6 +64,20 @@ internal sealed class PitLeaveWatch
         bool first = _lowestSaid == int.MaxValue;
         _lowestSaid = passed;
         return new LeaveFact(passed, first);
+    }
+
+    /// <summary>Whole seconds of optional repair still to run when he must leave: required and optional
+    /// left, less the margin. Null when it all fits. Assumes the repairs run one after the other, required
+    /// first, with nothing else after them (fuel and tyres run alongside; unchecked).</summary>
+    public static int? SpareOptionalS(Session session, double marginS)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (!double.IsFinite(marginS) || session.PitOptRepairLeftS <= 0)
+        {
+            return null;
+        }
+        double spare = Math.Min(session.PitOptRepairLeftS, session.PitRepairLeftS + session.PitOptRepairLeftS - marginS);
+        return spare >= 1 ? (int)Math.Ceiling(spare) : null;
     }
 
     /// <summary>The pace car's speed, laps per second, from its last two positions.</summary>

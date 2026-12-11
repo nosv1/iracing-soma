@@ -80,6 +80,14 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   the math runs before he joins: **fuel needed, expected stops**. **Known after 5 clean laps; the value is the
   middle 3 of those 5** (drop the best and the worst). Still his: what else the checklist needs (tyres, track
   temperature, a goal); he's looking at the mock more.
+  **Fuel to take (12-11, his):** for qualifying and for the race, from his green burn at this track and car. Counts
+  the **laps before green**, measured per track from races.db (start fuel − lap 1 fuel − one green lap): short ovals
+  1.7–2.8 laps (South Boston, Lanier, Langley), big ovals 0.8–0.9 (Daytona, Pocono, Charlotte), road 0–0.3; a new
+  track falls back to its kind. Claude's proposal, awaiting his answer: race = (laps before green + race laps) ×
+  green burn + 1.1 laps reserve, all green; over a tank, "fill it, N stops". Qualifying not worked through yet.
+  **When a stop is unavoidable (his thought, later):** start lighter, e.g. ¾ tank. Any start fuel from (need − one
+  fill) to a full tank is one stop; less = lighter early, longer stop. Needs the fill rate (s per litre) and what
+  weight costs in lap time first.
 - **iRating through pit cycles (12-10, his):** every place gained on track now says the iRating available (passes,
   wrecks passed, tows). Places that change because cars pit are less clear: his to work out (say it after the cycle
   settles? only for his own stop?).

@@ -63,7 +63,7 @@ S2    391.27  spotter   Clear
 S2    402.27  spotter   Car left
 S2    406.27  spotter   Still there
 S2    410.27  spotter   Still there
-S2    412.67  engineer  Short 64 laps on fuel, more than one stop
+S2    412.67  engineer  Short 65 laps on fuel, more than one stop
 S2    412.67  engineer  Faster than P10 by 0.1 seconds / Gap to P10 is 1.1 seconds / You'll catch them in 6 laps
 S2    414.27  spotter   Still there
 S2    418.27  spotter   Still there
@@ -404,6 +404,7 @@ S2   4936.70  engineer  Box in 5
 S2   4939.10  engineer  3
 S2   4940.40  engineer  2
 S2   4941.90  engineer  1
+S2   4944.50  engineer  To not get lapped, spare 55 of 144 seconds of optional repair
 S2   4944.50  engineer  Optional repairs 2 minutes 24
 S2   4969.60  engineer  2 minutes
 S2   5003.70  engineer  Leave in 30 or lose a lap
@@ -441,7 +442,7 @@ S2   5368.50  engineer  Off track, you're at 22x
 S2   5370.50  spotter   Clear
 S2   5641.20  engineer  Pace car is rolling, 21 seconds ahead
 S2   5656.30  engineer  10 laps to go
-S2   5656.30  engineer  Box. 11 litres finishes it, 4 tyres
+S2   5656.30  engineer  Box. 12 litres finishes it, 4 tyres
 S2   5742.80  engineer  Stopping for 4 tyres, 13 litres of fuel and tearoff
 S2   5752.70  engineer  Box in 5
 S2   5754.80  engineer  3
@@ -458,7 +459,7 @@ S2   5841.30  engineer  3
 S2   5842.30  engineer  2
 S2   5843.30  engineer  1
 S2   5844.30  engineer  Optional repairs done
-S2   5909.70  engineer  Fuel to the end, 2 laps spare
+S2   5909.70  engineer  Fuel to the end, 1 lap spare
 S2   5973.30  engineer  Pace car in the pits
 S2   5977.60  engineer  Green
 S2   5987.00  spotter   Car left
@@ -474,7 +475,7 @@ S2   6017.30  spotter   Car left
 S2   6018.30  spotter   Clear
 S2   6019.20  engineer  Contact, you're at 26x
 S2   6041.60  engineer  Pace car is rolling, 16 seconds ahead
-S2   6045.20  engineer  Stay out. Fuel to the end, 2 laps spare, no tyres left
+S2   6045.20  engineer  Stay out. Fuel to the end, 1 lap spare, no tyres left
 S2   6148.30  engineer  5 laps to go
 S2   6246.10  engineer  Off track, you're at 27x
 S2   6263.60  engineer  Stopping for 19 litres of fuel and tearoff
@@ -488,7 +489,7 @@ S2   6384.40  engineer  3 laps to go
 S2   6386.90  engineer  P22 lapping you, 5 seconds back
 S2   6389.50  engineer  3 seconds
 S2   6410.10  engineer  Pace car is rolling, 26 seconds behind you
-S2   6453.20  engineer  Stay out. Fuel to the end, 13 laps spare, no tyres left
+S2   6453.20  engineer  Stay out. Fuel to the end, 12 laps spare, no tyres left
 S2   6742.20  engineer  Pace car in the pits
 S2   6746.20  engineer  Green
 S2   6752.80  spotter   Car right
@@ -505,7 +506,7 @@ S2   6791.10  spotter   Clear
 S2   6792.50  spotter   Car right
 S2   6793.40  spotter   Clear
 S2   6809.30  engineer  Pace car is rolling, 20 seconds ahead
-S2   6810.30  engineer  Stay out. Fuel to the end, 8 laps spare, no tyres left
+S2   6810.30  engineer  Stay out. Fuel to the end, 7 laps spare, no tyres left
 S2   7141.40  engineer  Pace car in the pits
 S2   7145.40  engineer  Green
 S2   7151.70  spotter   Car right

@@ -4,7 +4,7 @@ namespace Soma.Tests;
 /// line his last lap against a car ahead's typical, typical against typical for what comes next.</summary>
 public class PaceWindowTests
 {
-    private static Car WithLaps(int idx, params double[] times)
+    internal static Car WithLaps(int idx, params double[] times)
     {
         var car = new Car(idx, 1, 2, 0, TrackSurface.OnTrack, 0, times.Length);
         var laps = new Dictionary<int, Lap>();

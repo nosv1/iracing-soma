@@ -29,23 +29,16 @@ time only matters where it moves him against the iRating line (2).
   2.105–2.170 L over lap times of 48.6–51.3 s; Pocono (not flat out) 0.85 s faster *and* 0.1 L (5 %) less in the
   draft, because the tow lets him lift. Small samples (4 drafted laps at Daytona, 3 alone at Pocono).
 - **Lap time used:** the median of the same 5 laps.
-- **Time still to run:**
-  - Timed race: `clock left + one lap`. You finish the lap you're on when the clock hits zero.
-  - Lap race: `laps left × median lap`.
-- **Time the fuel lasts:** `fuel in the tank ÷ L/min`.
-- **Both are turned back into laps to say them:** `laps of fuel = fuel seconds ÷ median lap`, and
-  `laps left = ceil(time to run ÷ median lap)`. Enough when laps of fuel ≥ laps left.
-- **Under caution:** whether a full tank (`FuelMaxL`) would reach the end, i.e. whether a stop now would be
-  the last one.
+- **Laps left** (his, 12-11): the leader's laps left, less the whole laps he's down. A timed race uses section 4's
+  estimate; a lap race uses iRacing's `SessionLapsRemainEx` (the leader's, so not yet less laps down: errs safe).
+- **Laps of fuel:** `fuel ÷ L/lap − reserve`, where `L/lap = L/min × median lap ÷ 60`.
+- **Reserve** (his, 12-11): **1.1 laps**, a setting. Enough when laps of fuel ≥ laps left, i.e. with 1.1 laps left
+  over. The litres to add at a stop already carry it (the old "+ 1 lap" there is gone).
+- **Under caution:** whether a full tank (`FuelMaxL`, less the reserve) would reach the end, i.e. whether a stop
+  now would be the last one. Green burn throughout (his, 12-11: for safety, assume a green run to the end).
 
-Questions for him:
-- **?** Is "+ one lap" right for timed races? It's the leader's lap that ends the race, not his, and he
-  could be lapped.
-- **?** There's no safety margin. "Enough" means enough at exactly the average burn. Does he want a reserve
-  (half a lap, 1 L)?
-- **?** Caution laps burn less but take longer, and the green rate is used for them too. That's pessimistic
-  for fuel, so safe.
-- **?** The call says the problem, not the fix (his rule from 10-11: every call carries what to do). Save vs
+Parked (his, 12-11, until the proper strategy math):
+- The call says the problem, not the fix (his rule from 10-11: every call carries what to do). Save vs
   stop vs wait needs the saving he can do at this track and the pit loss (backlog: "Every call carries its fix").
 - **Gap:** the burn starts from nothing every race. Practice laps don't carry over (see the pre-race
   reminders idea in the backlog).
@@ -66,8 +59,12 @@ Questions for him:
 - **Silent when the required repairs alone run past the margin:** the lap is gone whatever he does.
 - Checked: at Pocono he left with 18 s of margin and was out about 15 s ahead of the pace car.
 
-Questions: **?** 2.5 s launch from one track. **?** Optional repairs: the countdown doesn't tell him
-how much optional repair he gives up by leaving.
+- **Optional repair given up** (his, 12-11): once, on stopping, when the repairs won't all fit: "To not get lapped,
+  spare N of M seconds of optional repair", `N = ceil(required + optional − margin)`, at most the optional; M = all
+  the optional (N = M: none of it gets done). How iRacing spends repair seconds on damaged parts is unknown. Assumes the
+  repairs run one after the other with nothing after them (unchecked).
+
+Questions: **?** 2.5 s launch from one track (Claude to measure on every stop in races.db).
 
 ## 3. Catch projection (`Handler.cs` CatchesBeforeFlag / Project, `Pace.cs`, `PaceWindow.cs`)
 
@@ -89,8 +86,8 @@ how much optional repair he gives up by leaving.
 - **Laps to catch:** `ceil((gap − within) ÷ gain)`. "Within" is a setting: road courses and ovals apart (12-10:
   ovals run closer; 0.7 s there).
 - **Fastest behind:** among cars within the range behind, the one gaining the most, if it passes the rule above.
-- **Slowest ahead:** only when that car was quicker than him by at most 1 % of his lap. **?** (1 % is
-  Claude's default.)
+- **Slowest ahead:** only when that car was quicker than him by at most 1 % of his lap, a setting (his, 12-11);
+  the page shows what the percent is on a 90 s lap.
 - **Gaps:** `CarIdxEstTime`, iRacing's own estimate, the same number as the relative.
 - **After a pass** (`Passes.cs`): typical against typical ("you're 0.3 a lap quicker"); no gap within sight (3 s,
   a setting); nothing in a pack (car ahead within 0.3 s).
@@ -113,7 +110,7 @@ penalty".
 - **Next line:** the penalty or DQ limit from the session.
 - **"1 every N from here":** `incidents left before the line ÷ time left`, rounded *down* to a round span
   (1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120 min).
-  - Time left in a lap race is `laps left × his best lap`. **?** (His best lap: optimistic.)
+  - Time left in a lap race is `laps left × his typical lap` (his, 12-11; his best lap before he has one).
 - **Budget (kept, not said):** `count − line × share of race done`. Plus means he's ahead of an even
   spread.
 
@@ -126,7 +123,7 @@ penalty".
 - **Strength of field:** `s · ln(N ÷ Σ e^(−r/s))`.
 - **Break-even ("iRating line"):** the worst finish that still gains.
 - **"Plus N iRating available" after a pass:** the *total* estimated change if he finished one place
-  higher, not the extra over his current place. **?** Is that the number he wants, or the difference?
+  higher, not the extra over his current place (his, 12-11: the total is the reminder he wants).
 - Everyone counts as a starter; DNFs aren't modelled.
 
 ## 7. Pit box and pit service (`PitBox.cs`, `PitStop.cs`)
