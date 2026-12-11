@@ -80,6 +80,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   the math runs before he joins: **fuel needed, expected stops**. **Known after 5 clean laps; the value is the
   middle 3 of those 5** (drop the best and the worst). Still his: what else the checklist needs (tyres, track
   temperature, a goal); he's looking at the mock more.
+- **iRating through pit cycles (12-10, his):** every place gained on track now says the iRating available (passes,
+  wrecks passed, tows). Places that change because cars pit are less clear: his to work out (say it after the cycle
+  settles? only for his own stop?).
 - **Learn the track live (12-10, his):** count calm stretches from his laps during the session and add them to
   races.db's, so a new track's windows (map green, queue) come within a few clean laps; and **"Look for new
   tracks" also reads new recordings into races.db** (today only a restart does, and Lanier showed no green).

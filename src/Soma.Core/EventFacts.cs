@@ -9,6 +9,14 @@ internal abstract record EventFact
 
     protected static string OneDecimal(double value) =>
         value.ToString("0.0", CultureInfo.InvariantCulture);
+
+    /// <summary>What finishing in the place ahead is worth in all (Chris, 12-09; an estimate), said after any
+    /// place he gains on track (12-10: "anytime I make a change on the track, it's a new iRating available").</summary>
+    protected static string IRatingSaid(double total)
+    {
+        long points = (long)Math.Round(total, MidpointRounding.AwayFromZero);
+        return points >= 0 ? $"plus {points} iRating available" : $"still minus {-points} iRating there";
+    }
 }
 
 internal sealed record SessionChangedFact : EventFact
@@ -184,9 +192,7 @@ internal sealed record PassFact(int Position, int GroupFront, double? GapS, doub
         }
         if (IRatingAvailable is { } total)
         {
-            // What finishing in the place ahead is worth in all (Chris, 12-09); an estimate.
-            long points = (long)Math.Round(total, MidpointRounding.AwayFromZero);
-            said += points >= 0 ? $", plus {points} iRating available" : $", still minus {-points} iRating there";
+            said += $", {IRatingSaid(total)}";
         }
         return said;
     }

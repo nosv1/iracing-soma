@@ -39,7 +39,9 @@ public class WentOffTests
     public void PassingAWreckIsYourPlaceATowIsWhoWasTowed()
     {
         Assert.Equal("Up to P13", new OffGainFact(13).ToSpeech());
+        Assert.Equal("Up to P13, plus 40 iRating available", new OffGainFact(13, 39.6).ToSpeech());
         Assert.Equal("P9 towed", new TowedFact(9, 0).ToSpeech());
+        Assert.Equal("P9 towed. Up to P12, still minus 4 iRating there", new TowedFact(9, 0, 12, -4.2).ToSpeech());
     }
 
     [Fact]
