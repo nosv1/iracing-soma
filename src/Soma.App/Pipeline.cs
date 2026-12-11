@@ -276,8 +276,10 @@ internal sealed class Pipeline(
             }
             facts.RemoveAll(f => !CallScheduler.IsLapFact(f) && rules.MomentsOf(CallScheduler.KindOf(f)).Contains(Moment.Straight));
             List<EventFact> due = _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority);
+            // Every frame, so the map sees the windows grow as he drives (12-10); worked out again only after a clean lap.
+            IReadOnlyList<StraightWindow> callWindows = WindowsFor(frame.Info.Weekend.TrackId, rules.StraightFlatDegS);
             if (_windowQueue.Count > 0
-                && _windowQueue.Due(_session, WindowsFor(frame.Info.Weekend.TrackId, rules.StraightFlatDegS), frame.CarLeftRight >= (int)CarLeftRight.CarLeft) is { } waited)
+                && _windowQueue.Due(_session, callWindows, frame.CarLeftRight >= (int)CarLeftRight.CarLeft) is { } waited)
             {
                 due.Add(waited);
             }
