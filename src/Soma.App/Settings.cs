@@ -30,6 +30,9 @@ internal sealed record SomaSettings
     public double PassClearS { get; init; } = PassWatch.DefaultClearOfPassedS;
     /// <summary>After a pass, a gap up to this he can see, so it isn't said (his, 12-10).</summary>
     public double PassVisibleS { get; init; } = PassWatch.DefaultVisibleS;
+    /// <summary>A car's typical lap (his, 12-10): its last this-many green laps, this many dropped at each end.</summary>
+    public int PaceLaps { get; init; } = PaceWindow.DefaultLaps;
+    public int PaceTrim { get; init; } = PaceWindow.DefaultTrim;
     /// <summary>Car ahead went off (his, 12-10): cars this far ahead are watched; back up to speed at this pace.</summary>
     public double WentOffWindowS { get; init; } = OffWatch.DefaultWindowS;
     public double WentOffUpToSpeed { get; init; } = OffWatch.DefaultUpToSpeed;
@@ -176,6 +179,8 @@ internal sealed record SomaSettings
         Facts = MilestonesAtTheLine(Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts)),
         LapPriority = CheckedPriority(LapPriority),
         MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),
+        PaceLaps = Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps),
+        PaceTrim = Math.Clamp(PaceTrim, 0, (Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps) - 1) / 2),
         PassVisibleS = Math.Clamp(double.IsFinite(PassVisibleS) ? PassVisibleS : PassWatch.DefaultVisibleS, 0, 20),
         PassClearS = Math.Clamp(double.IsFinite(PassClearS) ? PassClearS : PassWatch.DefaultClearOfPassedS, 0.1, 5),
         WentOffWindowS = Math.Clamp(double.IsFinite(WentOffWindowS) ? WentOffWindowS : OffWatch.DefaultWindowS, 1, 60),

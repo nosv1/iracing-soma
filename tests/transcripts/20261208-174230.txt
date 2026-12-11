@@ -48,7 +48,7 @@ S2    231.38  engineer  Slowest ahead is P5, 0.3 quicker
 S2    281.08  engineer  Fuel to the end, 17 laps spare
 S2    281.08  engineer  Slowest ahead is P5, 0.2 quicker
 S2    298.28  engineer  P4 lapping you, 1 second back
-S2    330.48  engineer  Even with P5, the slowest ahead
+S2    330.48  engineer  Slowest ahead is P4, 0.1 quicker
 S2    397.00  engineer  P4 lapping you, 1 second back
 S2    495.50  engineer  P4 lapping you, 1 second back
 S2    674.60  engineer  Yellow. P10 caused it, lapped car

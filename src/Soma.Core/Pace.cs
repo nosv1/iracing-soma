@@ -29,6 +29,9 @@ internal sealed class PaceWatch
     /// about them (Chris, 12-09; 1 s is Claude's default); set on the page.</summary>
     public double SeeS { get; set; } = DefaultSeeS;
 
+    /// <summary>How pace is read (shared with the player's other comparisons).</summary>
+    public PaceWindow Window { get; set; } = new();
+
     public const double DefaultSeeS = 1.0;
 
     /// <summary>Default for the catch projection (his number, 12-09).</summary>
@@ -53,22 +56,30 @@ internal sealed class PaceWatch
         ArgumentNullException.ThrowIfNull(me);
         Car? fastest = null;
         double best = double.MinValue;
+        double bestRate = 0;
         foreach (Car car in session.Cars.Values)
         {
             if (car.Idx == me.Idx || car.Position <= me.Position || Gaps.LiveS(session, me, car) is not { } gap
-                || gap > BehindRangeS || gap < SeeS || me.GetDeltaGapAfterLap(car) is not { } gained || gained <= best
-                || gained < GainedS || !Handler.CatchesBeforeFlag(gap, gained, session.LapsRemaining))
+                || gap > BehindRangeS || gap < SeeS || Gained(session, me, car) is not { } g || g.Line <= best
+                || g.Line < GainedS || !Handler.CatchesBeforeFlag(gap, g.Rate, session.LapsRemaining))
             {
                 continue;
             }
             fastest = car;
-            best = gained; // + = he was slower than this car: it gained
+            best = g.Line; // + = his last lap was slower than this car's typical: it gained
+            bestRate = g.Rate;
         }
         if (fastest is null)
         {
             return null;
         }
         double gapS = Gaps.LiveS(session, me, fastest) ?? 0;
-        return new BehindFact(fastest.Position, best, gapS, fastest.Idx, Handler.Project(gapS, best, session.LapsRemaining, CatchWithinS));
+        return new BehindFact(fastest.Position, best, gapS, fastest.Idx, Handler.Project(gapS, bestRate, session.LapsRemaining, CatchWithinS), bestRate);
     }
+
+    /// <summary>What <paramref name="car"/> gains on him a lap (+): his typical lap against its typical (12-10, his:
+    /// a car behind is about pace, not his last lap); the last shared lap before both have a typical lap.</summary>
+    private (double Line, double Rate)? Gained(Session session, Car me, Car car) =>
+        Window.TypicalVersus(me, car, session.SessionNum) is { } typical ? (typical, typical)
+            : me.GetDeltaGapAfterLap(car) is { } lap ? (lap, lap) : null;
 }

@@ -37,7 +37,6 @@ S2    748.68  engineer  Halfway home, 10 minutes left
 S2    926.78  engineer  5 laps to go
 S2    958.28  engineer  Off track, you're at 1x
 S2   1105.68  engineer  3 laps to go
-S2   1148.28  engineer  P4 gained 1.4, 2.3 behind / They'll be within 1 second next lap
 S2   1190.78  engineer  Off track, you're at 2x
 S2   1274.18  engineer  White flag
 S2   1280.58  engineer  Off track, you're at 3x

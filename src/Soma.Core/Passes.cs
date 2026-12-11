@@ -71,7 +71,7 @@ internal sealed class PassWatch
         // Still in a pack (12-09 Spa: "Gap to the P17 to P21 group is 0.0 seconds", four cars in 4 m; 12-10, his:
         // "I'm literally doing it"): nothing. A gap he can see isn't said (12-10 Lanier: "P1 to P2 group is 0.6
         // seconds" right behind them); the pace and the iRating still are (his call).
-        return AheadOf(session, me, GroupGapS) is { } ahead && ahead.GapS >= InAPackS
+        return AheadOf(session, me, GroupGapS, Window) is { } ahead && ahead.GapS >= InAPackS
             ? ahead with { GapS = ahead.GapS > VisibleS ? ahead.GapS : null, IRatingAvailable = IRatingAt(session, me.Position - 1) }
             : null;
     }
@@ -94,30 +94,12 @@ internal sealed class PassWatch
 
     public double VisibleS { get; set; } = DefaultVisibleS;
 
-    /// <summary>Rule 2: green laps looked at for a car's pace.</summary>
-    public const int PaceLaps = 5;
-
-    /// <summary>A car's typical lap (12-10, his: the middle 3 of the last 5 green laps; with 4, the middle 2;
-    /// with 3, all three); null with fewer than 3.</summary>
-    public static double? TypicalLapS(Car car, int sessionNum)
-    {
-        ArgumentNullException.ThrowIfNull(car);
-        if (!car.Laps.TryGetValue(sessionNum, out Dictionary<int, Lap>? laps))
-        {
-            return null;
-        }
-        List<double> recent = [.. laps.Values.Where(l => l.Green && l.LapTimeS is > 0).OrderByDescending(l => l.LapNumber)
-            .Take(PaceLaps).Select(l => l.LapTimeS!.Value).Order()];
-        if (recent.Count < 3)
-        {
-            return null;
-        }
-        return recent.Count > 3 ? recent.Skip(1).Take(recent.Count - 2).Average() : recent.Average();
-    }
+    /// <summary>How pace is read; the player's, shared with the caught call (12-10).</summary>
+    public PaceWindow Window { get; set; } = new();
 
     /// <summary>The car or group ahead, the gap to its nearest car and his pace against that car's. Null
     /// when he leads or no gap is known yet.</summary>
-    public static PassFact? AheadOf(Session session, Car me, double groupGapS)
+    public static PassFact? AheadOf(Session session, Car me, double groupGapS, PaceWindow? window = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(me);
@@ -136,7 +118,8 @@ internal sealed class PassWatch
             }
             front--;
         }
-        double? delta = TypicalLapS(nearest, session.SessionNum) is { } theirs && TypicalLapS(me, session.SessionNum) is { } mine
+        window ??= new PaceWindow();
+        double? delta = window.TypicalS(nearest, session.SessionNum) is { } theirs && window.TypicalS(me, session.SessionNum) is { } mine
             ? theirs - mine
             : null;
         return new PassFact(nearest.Position, front, gap, delta);

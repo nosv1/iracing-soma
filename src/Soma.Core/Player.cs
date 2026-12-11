@@ -15,6 +15,8 @@ internal sealed class Player
 
     public Player(PlayerConstants constants)
     {
+        Passes.Window = PaceWindow;
+        Pace.Window = PaceWindow;
         ArgumentNullException.ThrowIfNull(constants);
         Constants = constants;
         _next = constants;
@@ -35,6 +37,8 @@ internal sealed class Player
     public IReadOnlyList<RaceDistanceMilestone> RaceMilestones => _raceMilestones;
     public List<ReachedRaceDistanceMilestone> Events { get; } = [];
     public IncidentWatch Incidents { get; } = new();
+    /// <summary>How pace is read for every comparison (12-10, his: settings).</summary>
+    public PaceWindow PaceWindow { get; } = new();
     public PassWatch Passes { get; } = new();
     public OffWatch Offs { get; } = new();
     public TyreWatch Tyres { get; } = new();

@@ -470,6 +470,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "milestoneLaps", label: "Laps left", hint: "Comma-separated, e.g. 10, 5, 3, 1. From the next session.", list: true, min: 1, max: 999 },
       { key: "milestonePercents", label: "Percent of the race left", hint: "e.g. 50, 25. Said as time left in a timed race, laps in a lap race.", list: true, min: 1, max: 99 }],
     caughtCall: [
+      { key: "paceLaps", label: "Pace: laps looked at", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
+      { key: "paceTrim", label: "Pace: dropped at each end", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },
       { key: "seeS", label: "Close enough to see (s), road", hint: "Cars this close you can see or are battling: no caught, gap ahead or fastest behind call about them. Road courses. Shared.", min: 0, max: 5, step: 0.1 },
       { key: "catchWithinS", label: "Within (s), road", hint: "Says when you'll be this close with laps to go, e.g. within 1 second with 3 to go. 0 = when you'll catch them. Road courses. Shared with Fastest car behind.", min: 0, max: 10, step: 0.1 },
       { key: "seeOvalS", label: "Close enough to see (s), ovals", hint: "The same on ovals, where the field runs closer. Shared.", min: 0, max: 5, step: 0.05 },
@@ -478,6 +480,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "slowestAheadPercent", label: "Within (% of your lap)", hint: "Said only when the slowest car ahead was quicker by at most this much: 1 % is 0.9 s on a 90 s lap. Close to the pace: push a little.", min: 0.1, max: 10, step: 0.1 },
       { key: "quietAfterLaps", label: "Quiet after (laps)", hint: "Laps without catching anyone before the car-ahead calls fall silent; a catch brings them back. Also used for Fastest car behind.", min: 1, max: 99, step: 1 }],
     fastestBehind: [
+      { key: "paceLaps", label: "Pace: laps looked at", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
+      { key: "paceTrim", label: "Pace: dropped at each end", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },
       { key: "seeS", label: "Close enough to see (s), road", hint: "Cars this close you can see or are battling: not said. Road courses. Shared with Caught call.", min: 0, max: 5, step: 0.1 },
       { key: "catchWithinS", label: "Within (s), road", hint: "Says when they'll be this close with laps to go. 0 = when they'll catch you. Road courses. Shared with Caught call.", min: 0, max: 10, step: 0.1 },
       { key: "seeOvalS", label: "Close enough to see (s), ovals", hint: "The same on ovals. Shared with Caught call.", min: 0, max: 5, step: 0.05 },
@@ -502,6 +506,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "callMaxAgePercent", label: "Stale after (% of your lap)", hint: "A call waiting for a window is dropped after this; 30 s before you have a lap time. Shared by every call-window call.", min: 5, max: 100, step: 1 },
       { key: "racingRangeS", label: "Racing range (s)", hint: "No call-window call while a car is this close ahead or behind, or alongside. Shared.", min: 0, max: 3, step: 0.1 }],
     positionGained: [
+      { key: "paceLaps", label: "Pace: laps looked at", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
+      { key: "paceTrim", label: "Pace: dropped at each end", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },
       { key: "passVisibleS", label: "Gap visible within (s)", hint: "A gap this close you can see, so it isn't said; the pace and the iRating still are.", min: 0, max: 20, step: 0.5 },
       { key: "passSettleS", label: "Wait after the last pass (s)", hint: "Every pass restarts this; said once it runs out, so a run of passes is one call.", min: 0, max: 60, step: 1 },
       { key: "passClearS", label: "Clear of the car passed (s)", hint: "Said once you're this far ahead of it; a pass undone before then isn't said.", min: 0.1, max: 5, step: 0.1 },
