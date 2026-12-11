@@ -872,11 +872,29 @@ From his drive (voice), then home:
 - **Merged to main and published (20:01):** 321 tests. Lanier isn't in races.db until Soma restarts (the
   recording was live): learn the track live is next in the backlog.
 
+### 2026-12-10 (20:01 to 21:35): more oval races, his calls (Claude builds, he designs)
+
+- **Calls, his design:** catch calls once per car until one of you pulls away ("You're pulling away from P10");
+  behind: "P10 is faster than you by 0.7 seconds a lap / They'll catch you in 4 laps"; ahead: "You'll catch them in
+  3 laps" (no "within" number); "At this pace, the leader will lap you in N laps" (leader only, within 10 laps; others
+  get the 5/3/1 countdown); timed-race laps left from the leader's typical lap minus laps down; spot intro: Radio
+  call 2 only; race-start iRating calls wait until he's on the grid; gridding countdown in the car too.
+- **His flag, a silent race (Charlotte):** the pace car parked at pit exit after the green ("approaching pits", off
+  pit road) read as rolling, so the whole race was a caution: no lap, pass or fuel calls. Rolling now needs the
+  racing surface. Test from the recording first (`pace_car_parked`).
+- **Built:** "When it's said" by topic (one card per call, only its moments, its numbers), search for the whole app;
+  call windows learned live (this run's clean laps added to races.db's; the scan button reads recordings in).
+- **Lesson (mine):** his dev build runs from his repo; while he raced I worked in a worktree
+  (`C:/Users/chris/iracing-soma-work`, recordings joined to his read-only), but merged from a side folder, so his
+  repo stayed on an old branch and the dev build showed 21:09. Move his repo to main after each merge.
+- **Merged to main, published 21:33:** 325 tests.
+
 ## Next
 
-**Handoff, 12-10 20:01:** main = everything, published. Next, his picks: learn the track live (plus the "Look for
-new tracks" button reading new recordings into races.db), then the race briefing (his decisions in the backlog).
-Open: iRating through pit cycles; what else the briefing checklist needs.
+**Handoff, 12-10 21:35:** main = everything, published; his repo on main. His to go through: the formula page
+(strategy-math ? items), the race briefing mock, and his "what he knows" / milestone race update ideas (backlog).
+Then the briefing build. Open: iRating through pit cycles (paused). Worktree `iracing-soma-work` can stay; its
+`recordings` is a junction to his (remove the junction with `rmdir`, never a recursive delete).
 
 **Handoff, 12-10 16:17 (from a hub session; he's home, reopening here):**
 
