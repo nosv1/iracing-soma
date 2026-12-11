@@ -14,8 +14,8 @@ S1    376.15  engineer  Off track, you're at 2x
 S1    383.85  engineer  Meatball
 S2      1.12  engineer  session changed
 S2      1.12  engineer  Gridding has started
-S2      1.12  engineer  Strength of field 2039. You're 13th of 24 by iRating
-S2      1.12  engineer  P13 or better gains iRating
+S2     10.22  engineer  Strength of field 2039. You're 13th of 24 by iRating
+S2     10.22  engineer  P13 or better gains iRating
 S2    120.23  engineer  Gridding has ended
 S2    129.63  engineer  Green
 S2    142.03  spotter   Car left

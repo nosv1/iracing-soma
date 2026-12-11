@@ -16,9 +16,9 @@ S1    391.52  engineer  Down to P8
 S1    420.02  engineer  1 minute left in qualifying
 S2      1.18  engineer  session changed
 S2      1.18  engineer  Gridding has started
-S2      1.18  engineer  Strength of field 1780. You're 7th of 12 by iRating
-S2      1.18  engineer  P6 or better gains iRating
 S2     59.08  engineer  1 minute until gridding closes
+S2     65.07  engineer  Strength of field 1780. You're 7th of 12 by iRating
+S2     65.07  engineer  P6 or better gains iRating
 S2     74.88  engineer  Gridding has ended
 S2     83.88  engineer  Green
 S2     95.77  spotter   Car left

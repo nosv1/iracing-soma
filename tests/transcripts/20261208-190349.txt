@@ -13,8 +13,8 @@ S1    446.12  engineer  Down to P22
 S1    448.12  engineer  Down to P23
 S2      1.17  engineer  session changed
 S2      1.17  engineer  Gridding has started
-S2      1.17  engineer  Strength of field 1893. You're 15th of 30 by iRating
-S2      1.17  engineer  P15 or better gains iRating
+S2     26.07  engineer  Strength of field 1893. You're 15th of 30 by iRating
+S2     26.07  engineer  P15 or better gains iRating
 S2    105.18  engineer  Gridding has ended
 S2    229.98  engineer  Pace car in the pits
 S2    234.48  engineer  Green

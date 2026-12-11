@@ -14,8 +14,8 @@ S1    191.78  engineer  Down to P19
 S1    241.78  engineer  Down to P20
 S2      1.07  engineer  session changed
 S2      1.07  engineer  Gridding has started
-S2      1.07  engineer  Strength of field 1708. You're 19th of 28 by iRating
-S2      1.07  engineer  P15 or better gains iRating
+S2     32.65  engineer  Strength of field 1708. You're 19th of 28 by iRating
+S2     32.65  engineer  P15 or better gains iRating
 S2    120.07  engineer  Gridding has ended
 S2    134.97  engineer  Pace car is rolling, 1 seconds ahead
 S2    240.67  engineer  Pace car in the pits

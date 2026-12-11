@@ -9,8 +9,8 @@ S1    101.60  engineer  Down to P6
 S1    241.58  engineer  Down to P7
 S2      1.08  engineer  session changed
 S2      1.08  engineer  Gridding has started
-S2      1.08  engineer  Strength of field 2076. You're 11th of 13 by iRating
-S2      1.08  engineer  P8 or better gains iRating
+S2     43.77  engineer  Strength of field 2076. You're 11th of 13 by iRating
+S2     43.77  engineer  P8 or better gains iRating
 S2    101.68  engineer  Gridding has ended
 S2    183.58  engineer  Pace car in the pits
 S2    184.70  spotter   Car alongside

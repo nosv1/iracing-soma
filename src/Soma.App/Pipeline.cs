@@ -65,6 +65,8 @@ internal sealed class Pipeline(
     private SomaSettings? _rulesSeen;
     private SessionInfo? _lastInfo;
     private int _joinedSubSession = -1;
+    /// <summary>The race session opened; the race-start calls wait for him on the grid.</summary>
+    private bool _raceStartHeld;
 
     /// <summary>The track of the latest frame (the settings page sets its spots); null before one.</summary>
     public WeekendInfo? Weekend => Volatile.Read(ref _weekend);
@@ -192,11 +194,20 @@ internal sealed class Pipeline(
             }
             List<EventFact> facts = [.. packet.EventFacts, .. HistoryFacts(frame.Info)];
             SomaSettings rules = current ?? Defaults;
-            // Race start (Chris, 12-09: again at the grid, the field is final), said after this frame's other
-            // calls: broadest to most specific (12-10: session changed, gridding, then the iRating calls).
-            List<EventFact> raceStart = _session.IsRace && _session.Events.OfType<SessionChanged>().Any()
-                ? [.. FieldFacts(frame.Info).Where(f => rules.MomentsOf(CallScheduler.KindOf(f)).Contains(Moment.RaceStart))]
-                : [];
+            // Race start (Chris, 12-09: again at the grid, the field is final): held from the race session opening
+            // until he's in his car on the grid (12-10, his), or gridding ends without him; said after that frame's
+            // other calls, broadest to most specific (session changed, gridding, then the iRating calls).
+            if (_session.IsRace && _session.Events.OfType<SessionChanged>().Any())
+            {
+                _raceStartHeld = true;
+            }
+            List<EventFact> raceStart = [];
+            if (_raceStartHeld && (_session.PlayerInCar || _session.State >= SessionState.ParadeLaps
+                || _session.Events.OfType<GriddingClosed>().Any()))
+            {
+                _raceStartHeld = false;
+                raceStart = [.. FieldFacts(frame.Info).Where(f => rules.MomentsOf(CallScheduler.KindOf(f)).Contains(Moment.RaceStart))];
+            }
             double? lapDist = _session.PlayerCar?.LapDist;
             TrackSpots spots = rules.SpotsFor(frame.Info.Weekend.TrackId);
             if (_spotIntro.Update(_session, spots) is { } spot)
