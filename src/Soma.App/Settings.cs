@@ -30,6 +30,9 @@ internal sealed record SomaSettings
     public double PassClearS { get; init; } = PassWatch.DefaultClearOfPassedS;
     /// <summary>After a pass, a gap up to this he can see, so it isn't said (his, 12-10).</summary>
     public double PassVisibleS { get; init; } = PassWatch.DefaultVisibleS;
+    /// <summary>A car's typical lap (his, 12-10): its last this-many green laps, this many dropped at each end.</summary>
+    public int PaceLaps { get; init; } = PaceWindow.DefaultLaps;
+    public int PaceTrim { get; init; } = PaceWindow.DefaultTrim;
     /// <summary>Car ahead went off (his, 12-10): cars this far ahead are watched; back up to speed at this pace.</summary>
     public double WentOffWindowS { get; init; } = OffWatch.DefaultWindowS;
     public double WentOffUpToSpeed { get; init; } = OffWatch.DefaultUpToSpeed;
@@ -50,6 +53,10 @@ internal sealed record SomaSettings
     public double CatchWithinS { get; init; } = PaceWatch.DefaultCatchWithinS;
     /// <summary>Cars this close he can see: no caught, gap or fastest-behind call about them.</summary>
     public double SeeS { get; init; } = PaceWatch.DefaultSeeS;
+    /// <summary>Ovals run closer (his, 12-10: about half the road numbers; 0.7 so it is said as set): "close enough to see" and "within" there.</summary>
+    public double SeeOvalS { get; init; } = DefaultOvalS;
+    public double CatchWithinOvalS { get; init; } = DefaultOvalS;
+    public const double DefaultOvalS = 0.7;
     /// <summary>Slowest ahead: only when that car was quicker by at most this percent of his lap.</summary>
     public double SlowestAheadPercent { get; init; } = PaceWatch.DefaultSlowestAheadPercent;
     /// <summary>Pit box countdown (Chris, 12-09): seconds to the box at the pit speed limit.</summary>
@@ -172,6 +179,8 @@ internal sealed record SomaSettings
         Facts = MilestonesAtTheLine(Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts)),
         LapPriority = CheckedPriority(LapPriority),
         MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),
+        PaceLaps = Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps),
+        PaceTrim = Math.Clamp(PaceTrim, 0, (Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps) - 1) / 2),
         PassVisibleS = Math.Clamp(double.IsFinite(PassVisibleS) ? PassVisibleS : PassWatch.DefaultVisibleS, 0, 20),
         PassClearS = Math.Clamp(double.IsFinite(PassClearS) ? PassClearS : PassWatch.DefaultClearOfPassedS, 0.1, 5),
         WentOffWindowS = Math.Clamp(double.IsFinite(WentOffWindowS) ? WentOffWindowS : OffWatch.DefaultWindowS, 1, 60),
@@ -182,6 +191,8 @@ internal sealed record SomaSettings
         QuietAfterLaps = Math.Clamp(QuietAfterLaps, 1, 99),
         SlowestAheadPercent = Math.Clamp(double.IsFinite(SlowestAheadPercent) ? SlowestAheadPercent : PaceWatch.DefaultSlowestAheadPercent, 0.1, 10),
         SeeS = Math.Clamp(double.IsFinite(SeeS) ? SeeS : PaceWatch.DefaultSeeS, 0, 5),
+        SeeOvalS = Math.Clamp(double.IsFinite(SeeOvalS) ? SeeOvalS : DefaultOvalS, 0, 5),
+        CatchWithinOvalS = Math.Clamp(double.IsFinite(CatchWithinOvalS) ? CatchWithinOvalS : DefaultOvalS, 0, 10),
         CatchWithinS = Math.Clamp(double.IsFinite(CatchWithinS) ? CatchWithinS : PaceWatch.DefaultCatchWithinS, 0, 10),
         BehindRangeS = Math.Clamp(double.IsFinite(BehindRangeS) ? BehindRangeS : PaceWatch.DefaultBehindRangeS, 1, 60),
         PassSettleS = Math.Clamp(double.IsFinite(PassSettleS) ? PassSettleS : PassWatch.DefaultSettleS, 0, 60),

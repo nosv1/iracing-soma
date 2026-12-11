@@ -1,6 +1,8 @@
 namespace Soma;
 
-internal sealed record CarDeltaGap(int CarIdx, double DeltaGap);
+/// <summary><see cref="DeltaGap"/>: this lap (+ = self slower); <see cref="RateS"/>: a lap on typical pace, for what
+/// comes next (12-10); the same before both cars have a typical lap.</summary>
+internal sealed record CarDeltaGap(int CarIdx, double DeltaGap, double RateS);
 
 /// <summary>One car, kept for the whole run and updated in place each frame.</summary>
 internal sealed class Car
@@ -269,7 +271,7 @@ internal sealed class Car
 
     /// <summary>Cars ahead of this one, sorted most-gained-on first (most negative delta).</summary>
     public List<CarDeltaGap> GetDeltaGapsAhead(
-        IReadOnlyDictionary<int, Car> cars, IReadOnlyDictionary<int, int> positionToIdx)
+        IReadOnlyDictionary<int, Car> cars, IReadOnlyDictionary<int, int> positionToIdx, PaceWindow? window = null)
     {
         ArgumentNullException.ThrowIfNull(cars);
         ArgumentNullException.ThrowIfNull(positionToIdx);
@@ -280,9 +282,13 @@ internal sealed class Car
             {
                 continue;
             }
-            if (GetDeltaGapAfterLap(ahead) is { } delta)
+            if (window?.Versus(this, ahead, SessionNum) is { } v)
             {
-                gaps.Add(new CarDeltaGap(ahead.Idx, delta));
+                gaps.Add(new CarDeltaGap(ahead.Idx, v.Line, v.Rate));
+            }
+            else if (GetDeltaGapAfterLap(ahead) is { } delta)
+            {
+                gaps.Add(new CarDeltaGap(ahead.Idx, delta, delta));
             }
         }
         gaps.Sort((a, b) => a.DeltaGap.CompareTo(b.DeltaGap));

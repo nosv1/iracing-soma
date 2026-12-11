@@ -165,7 +165,7 @@ internal static class Handler
             {
                 Gap = now,
                 Position = now.Position,
-                Projection = caught.Projection is { } p ? Project(now.GapSAsPositive, caught.GainSAsPositive, session.LapsRemaining, p.SettingS) : null,
+                Projection = caught.Projection is { } p ? Project(now.GapSAsPositive, caught.RateSAsPositive ?? caught.GainSAsPositive, session.LapsRemaining, p.SettingS) : null,
             },
             WentOffFact off when session.PlayerCar is { } me && session.Cars.TryGetValue(off.CarIdx, out Car? car)
                 && car.Position < me.Position && Gaps.LiveS(session, car, me) is { } now
@@ -183,7 +183,7 @@ internal static class Handler
                 {
                     Position = car.Position,
                     GapS = live,
-                    Projection = behind.Projection is { } p ? Project(live, behind.GainedS, session.LapsRemaining, p.SettingS) : null,
+                    Projection = behind.Projection is { } p ? Project(live, behind.RateS ?? behind.GainedS, session.LapsRemaining, p.SettingS) : null,
                 },
             _ => fact,
         };
@@ -274,7 +274,7 @@ internal static class Handler
     private static List<EventFact> AheadFacts(Session session, Car player, PaceWatch pace, OffWatch? offs)
     {
         var facts = new List<EventFact>();
-        List<CarDeltaGap> deltaGaps = player.GetDeltaGapsAhead(session.Cars, session.Positions);
+        List<CarDeltaGap> deltaGaps = player.GetDeltaGapsAhead(session.Cars, session.Positions, pace.Window);
         if (deltaGaps.Count == 0)
         {
             return facts;
@@ -283,8 +283,9 @@ internal static class Handler
         // Sorted biggest gain first; only cars he'll reach at this rate count as caught.
         // Not a car he can see or is battling (Chris, 12-09: within SeeS, nothing to tell him), nor one
         // that went off this lap: that gain is the went-off call's (Chris, 12-10).
-        CarDeltaGap? catching = deltaGaps.FirstOrDefault(d => offs?.Affects(d.CarIdx, session.SessionTime) != true &&
-            player.GetGapTo(session.Cars[d.CarIdx]) is { } gap && Math.Abs(gap) >= pace.SeeS && CatchesBeforeFlag(gap, -d.DeltaGap, lapsLeft));
+        // Gained on this lap (his last against their typical), and catching them before the flag on typical pace (12-10).
+        CarDeltaGap? catching = deltaGaps.FirstOrDefault(d => offs?.Affects(d.CarIdx, session.SessionTime) != true && d.DeltaGap < 0 &&
+            player.GetGapTo(session.Cars[d.CarIdx]) is { } gap && Math.Abs(gap) >= pace.SeeS && CatchesBeforeFlag(gap, -d.RateS, lapsLeft));
         if (catching is null)
         {
             if (!pace.StillCatching())
@@ -315,7 +316,8 @@ internal static class Handler
                 Position: caught.Position,
                 GainSAsPositive: Math.Abs(catching.DeltaGap),
                 Gap: new GapFact(caught.Position, Math.Abs(gapToCaught), caught.Idx),
-                Projection: Project(gapToCaught, -catching.DeltaGap, lapsLeft, pace.CatchWithinS)));
+                Projection: Project(gapToCaught, -catching.RateS, lapsLeft, pace.CatchWithinS),
+                RateSAsPositive: -catching.RateS));
         }
         if (session.Positions.TryGetValue(player.Position - 1, out int aheadIdx)
             && aheadIdx != caught.Idx

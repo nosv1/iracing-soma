@@ -70,7 +70,7 @@ public class PaceTests
 
     [Fact]
     public void CaughtCallSaysWhenHeGetsThere() =>
-        Assert.Equal("Caught P5 by 0.5 seconds\nGap to P5 is 2.5 seconds\nYou'll be within 1 second in 3 laps",
+        Assert.Equal("Faster than P5 by 0.5 seconds\nGap to P5 is 2.5 seconds\nYou'll be within 1 second in 3 laps",
             new CaughtFact(5, 0.5, new GapFact(5, 2.5), new CatchProjection(3, 1)).ToSpeech());
 
     [Fact]

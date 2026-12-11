@@ -31,7 +31,8 @@ internal static class SessionInfoYaml
             TrackLengthM: TrackLengthM(OptionalText(weekend, IrsdkVars.TrackLength)),
             SeriesId: OptionalInt(weekend, IrsdkVars.SeriesId) ?? 0,
             Incidents: Limits(Mapping(weekend, IrsdkVars.WeekendOptions)),
-            PitSpeedLimitKph: Kph(OptionalText(weekend, IrsdkVars.TrackPitSpeedLimit)));
+            PitSpeedLimitKph: Kph(OptionalText(weekend, IrsdkVars.TrackPitSpeedLimit)),
+            IsOval: OptionalText(weekend, IrsdkVars.Category) is { } category && category.Contains("Oval", StringComparison.Ordinal));
 
         int driverCarIdx = Mapping(root, IrsdkVars.DriverInfo) is { } driverInfo
             ? OptionalInt(driverInfo, IrsdkVars.DriverCarIdx) ?? -1

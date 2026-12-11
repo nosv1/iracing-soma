@@ -481,7 +481,8 @@ internal sealed record GapFact(int Position, double GapSAsPositive, int CarIdx =
 
 /// <summary>The fastest car behind (Chris, 12-09): "P5 gained 0.4, 1.8 behind", or when nobody
 /// gained, "Fastest behind is P5, 0.2 slower". Placeholder wording.</summary>
-internal sealed record BehindFact(int Position, double GainedS, double GapS, int CarIdx = -1, CatchProjection? Projection = null) : EventFact
+/// <see cref="RateS"/>: what it gains a lap on typical pace, for the projection (12-10); null = <see cref="GainedS"/>.
+internal sealed record BehindFact(int Position, double GainedS, double GapS, int CarIdx = -1, CatchProjection? Projection = null, double? RateS = null) : EventFact
 {
     public override string ToSpeech() => (GainedS >= PaceWatch.GainedS
         ? $"P{Position} gained {OneDecimal(GainedS)}, {OneDecimal(GapS)} behind"
@@ -540,10 +541,11 @@ internal sealed record MilestoneFact(
     }
 }
 
-internal sealed record CaughtFact(int Position, double GainSAsPositive, GapFact Gap, CatchProjection? Projection = null) : EventFact
+/// <see cref="RateSAsPositive"/>: his gain a lap on typical pace, for the projection (12-10); null = the gain this lap.
+internal sealed record CaughtFact(int Position, double GainSAsPositive, GapFact Gap, CatchProjection? Projection = null, double? RateSAsPositive = null) : EventFact
 {
     public override string ToSpeech() =>
-        $"Caught P{Position} by {OneDecimal(GainSAsPositive)} seconds\n{Gap.ToSpeech()}"
+        $"Faster than P{Position} by {OneDecimal(GainSAsPositive)} seconds\n{Gap.ToSpeech()}" // his last lap against their typical (12-10, his wording)
         + (Projection is { } p ? $"\n{p.Say(ahead: true)}" : "");
 }
 

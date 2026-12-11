@@ -69,22 +69,31 @@ Questions for him:
 Questions: **?** 2.5 s launch from one track. **?** Optional repairs: the countdown doesn't tell him
 how much optional repair he gives up by leaving.
 
-## 3. Catch projection (`Handler.cs` CatchesBeforeFlag / Project, `Pace.cs`)
+## 3. Catch projection (`Handler.cs` CatchesBeforeFlag / Project, `Pace.cs`, `PaceWindow.cs`)
 
-**Says:** "They'll catch you in 5 laps", or for the car he's catching ahead.
+**Says:** "Faster than P5 by 0.4 seconds / Gap to P5 is 2.5 seconds / You'll be within 1 second in 3 laps", and
+"P9 gained 0.4, 5.3 behind / They'll be within 0.7 seconds in 10 laps".
 
-- **Gain per lap:** the gap change over the last lap both cars completed. One lap, not an average. **?**
+- **A car's typical lap** (his, 12-10): its last 5 green laps, the fastest and slowest dropped, the middle 3
+  averaged. Both counts are settings ("Pace: laps looked at", "Pace: dropped at each end"). Needs 3 green laps;
+  with 3 it's the median, with 4 the middle 2.
+- **Car ahead, at the line:** his last lap against its typical lap ("Faster than P5 by 0.4": how this lap sat
+  against their usual pace). **For what comes next** (whether he reaches them, laps to catch): his typical
+  against theirs, so one lap doesn't make the projection jump. A car ahead is "caught" only if he gained this
+  lap *and* reaches it before the flag on typical pace.
+- **Car behind:** typical against typical for both the number and the projection (his call: it's about pace,
+  not his last lap).
+- **Before both have a typical lap** (the first laps): the gap change over the last lap both completed, as before.
 - **Worth saying only if it closes before the flag:** `|gap| ≤ gain × laps left`. His rule from 12-09: 0.1 s
   faster but no catch by the end means silence; 0.05 s with a catch means it's said.
-- **Laps to catch:** `ceil((gap − within) ÷ gain)`. "Within" is 1.0 s (his number), meaning "on your
-  gearbox" rather than touching.
-- **Fastest behind:** among cars 1–10 s back, the one that gained the most, if it passes the rule above.
+- **Laps to catch:** `ceil((gap − within) ÷ gain)`. "Within" is a setting: road courses and ovals apart (12-10:
+  ovals run closer; 0.7 s there).
+- **Fastest behind:** among cars within the range behind, the one gaining the most, if it passes the rule above.
 - **Slowest ahead:** only when that car was quicker than him by at most 1 % of his lap. **?** (1 % is
   Claude's default.)
 - **Gaps:** `CarIdxEstTime`, iRacing's own estimate, the same number as the relative.
-
-Question: **?** One lap of gain is noisy (traffic, a mistake). An average of the last 2–3 laps would be
-steadier but slower to react.
+- **After a pass** (`Passes.cs`): typical against typical ("you're 0.3 a lap quicker"); no gap within sight (3 s,
+  a setting); nothing in a pack (car ahead within 0.3 s).
 
 ## 4. Laps left in a timed race (`Session.cs` EstimateLapsLeft)
 
