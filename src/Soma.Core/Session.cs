@@ -369,7 +369,7 @@ internal sealed class Session
     /// <summary>Marks said in practice and qualifying, in seconds left (Chris, 12-09; the marks are Claude's).</summary>
     public static readonly IReadOnlyList<int> SessionMarksS = [600, 300, 60];
 
-    /// <summary>The gridding countdown, in seconds left (Chris, 12-09): said only while he's out of the car.</summary>
+    /// <summary>The gridding countdown, in seconds left (Chris, 12-09); in the car on the grid too (12-10, his).</summary>
     public static readonly IReadOnlyList<int> GriddingMarksS = [60, 30, 15, 10, 5, 3, 2, 1];
 
     /// <summary>Session timing (Chris, 12-09, DRE-style). Recordings 12-08: a race's gridding is
@@ -394,7 +394,7 @@ internal sealed class Session
         }
         IReadOnlyList<int> marks = (gridding, newSession.IsRace, newSession.State) switch
         {
-            (true, _, _) when !newSession.PlayerInCar && newSession.SessionTimeRemain < newSession.SessionTimeTotal => GriddingMarksS,
+            (true, _, _) when newSession.SessionTimeRemain < newSession.SessionTimeTotal => GriddingMarksS,
             (false, false, SessionState.Racing) => SessionMarksS,
             _ => [],
         };

@@ -52,9 +52,10 @@ public class SessionTimingTests
         Assert.Equal(["Gridding has ended"], Said(
             At(SessionType.Race, SessionState.GetInCar, 0.5, inCar: inCar), At(SessionType.Race, SessionState.Warmup, -1, inCar: inCar)));
 
+    /// <summary>12-10, his: the countdown in the car on the grid too (it used to be out of the car only).</summary>
     [Fact]
-    public void GriddingClosingNotSaidInTheCar() =>
-        Assert.Empty(Said(
+    public void GriddingClosingIsSaidInTheCarToo() =>
+        Assert.Single(Said(
             At(SessionType.Race, SessionState.GetInCar, 60.4, inCar: true),
             At(SessionType.Race, SessionState.GetInCar, 59.9, inCar: true)));
 
