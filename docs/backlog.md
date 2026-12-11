@@ -83,6 +83,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **iRating through pit cycles (12-10, his):** every place gained on track now says the iRating available (passes,
   wrecks passed, tows). Places that change because cars pit are less clear: his to work out (say it after the cycle
   settles? only for his own stop?).
+- **Race-start iRating calls wait for the grid (12-10, his, mid-race):** strength of field and the iRating line
+  are said when the race session opens (gridding starts), often before he's in the car. Say them **once he's on
+  the grid**: in his car in the world during gridding (iRacing's GetInCar / warmup). Claude's read; if he's never
+  in the car before gridding ends, at "Gridding has ended". Order unchanged (broadest to most specific).
 - **"When it's said" page, redesigned (12-10, his; not built, mock first):** the grid (about 27 calls x 9 moment
   columns, numbers behind taps) is hard to find things in. Instead: a list of calls in **fixed topic groups** (Cars
   ahead, Cars behind, Passes, Race & flags, Pits & fuel, Start & field, You), so changing a call's moment never
