@@ -1,7 +1,11 @@
 namespace Soma.App;
 
 /// <summary>What the briefing tab asks for: a track and car, and the race's length when he typed it.</summary>
-internal sealed record BriefingAsk(int TrackId, int CarId, int? Laps, double? Minutes, bool Wet = false);
+internal sealed record BriefingAsk(int TrackId, int CarId, int? Laps, double? Minutes, bool Wet = false)
+{
+    /// <summary>Qualifying's length when he typed it (12-11, his: quali fuel too).</summary>
+    public RaceLength? Quali { get; init; }
+}
 
 /// <summary>One race, read once: the leaders' (P1–P3) and winner's typical laps, his, and the laps of fuel he used
 /// before the green.</summary>
@@ -51,9 +55,16 @@ internal sealed class BriefingSource(string dbPath)
         var facts = new BriefingFacts(mine, here, all, driveThroughs, BriefingData.Dbl(combo?[7]) ?? 0,
             KindOf(combo), settings.TrackSpots.ContainsKey(ask.TrackId)) { Wet = ask.Wet };
         RaceLength length = LengthFor(ask, here);
+        RaceLength quali = ask.Quali ?? (BriefingData.LastQualifying(db, ask.TrackId, ask.CarId) is var (ql, qs) && (ql is not null || qs is not null)
+            ? new RaceLength(ql, ql is null ? qs / 60 : null) : new RaceLength(null, null));
         RacePlan? plan = Briefing.Plan(facts.Inputs(), length, settings.FuelReserveLaps,
             StopCosts.Measured with { LaunchS = settings.PitLaunchS });
-        return BriefingReport.Build(facts, length, plan, settings.FuelReserveLaps);
+        return BriefingReport.Build(facts, length, plan, settings.FuelReserveLaps) with
+        {
+            QualiLaps = quali.Laps,
+            QualiMinutes = quali.Minutes,
+            QualiFuel = BriefingRows.QualiRow(facts, quali, settings.FuelReserveLaps),
+        };
     }
 
     /// <summary>The track's kind from its events row (category, length), as <see cref="RaceStats.Kind"/>.</summary>

@@ -57,6 +57,20 @@ internal static class BriefingRows
         return rows;
     }
 
+    /// <summary>Qualifying fuel (his, 12-11): out lap + timed laps + reserve, at his green burn.</summary>
+    public static BriefingRow QualiRow(BriefingFacts f, RaceLength length, double reserveLaps)
+    {
+        ArgumentNullException.ThrowIfNull(f);
+        ArgumentNullException.ThrowIfNull(length);
+        if (Briefing.QualiFuel(length, f.PerLap, f.Typical, reserveLaps) is not var (laps, fuel))
+        {
+            return new("Qualifying fuel", "Missing", "Not yet", f.PerLap is null ? "Needs your fuel burn here" : "Needs qualifying's length");
+        }
+        string timed = length.Laps is null ? $"{Num.F(length.Minutes ?? 0, 0)} min at your {Num.Lap(f.Typical)}: " : "";
+        return new("Qualifying fuel", "Known", $"{Num.F(Math.Ceiling(fuel * 10) / 10, 1)} L",
+            $"{timed}(1 out lap + {laps} laps + {Num.F(reserveLaps, 1)} reserve) × {Num.F(f.PerLap ?? 0, 3)} L = {Num.F(fuel, 2)} L");
+    }
+
     /// <summary>What to get in practice: one line per Missing or Thin row that driving can fix.</summary>
     public static List<BriefingRow> Todo(List<BriefingRow> rows)
     {

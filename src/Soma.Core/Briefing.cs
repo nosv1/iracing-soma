@@ -70,6 +70,25 @@ internal static class Briefing
         return new RacePlan(laps, extraAt, possible, fuelLaps, fuel, stops, stopS, after);
     }
 
+    /// <summary>Qualifying fuel (his, 12-11): his out lap, his timed laps, the reserve, at his green burn; no in-lap.
+    /// A timed session: the laps he can start at his typical lap, the one under way at the flag included.
+    /// Null without a burn, a length, or (timed) his lap.</summary>
+    public static (int Laps, double FuelL)? QualiFuel(RaceLength length, double? litresPerLap, double? typicalLapS, double reserveLaps)
+    {
+        ArgumentNullException.ThrowIfNull(length);
+        if (litresPerLap is not { } perLap || perLap <= 0 || reserveLaps < 0)
+        {
+            return null;
+        }
+        int laps = length switch
+        {
+            { Laps: > 0 and { } n } => n,
+            { IsTimed: true, Minutes: { } m } when typicalLapS is > 0 and { } lap => (int)Math.Floor(m * 60 / lap) + 1,
+            _ => 0,
+        };
+        return laps > 0 ? (laps, (1 + laps + reserveLaps) * perLap) : null;
+    }
+
     /// <summary>The leaders' lap: theirs here, else his typical lap less his usual gap to the winner.</summary>
     public static double? LeadersLap(BriefingInputs inputs)
     {

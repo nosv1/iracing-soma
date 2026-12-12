@@ -253,7 +253,12 @@ internal sealed class WebUi : IDisposable
         }
         int? laps = Number(request.QueryString["laps"]) is { } l and < 10_000 ? (int)l : null;
         double? minutes = Number(request.QueryString["minutes"]) is { } m and < 10_000 ? m : null;
-        return new BriefingAsk(track, car, laps, minutes, request.QueryString["wet"] == "1");
+        int? qLaps = Number(request.QueryString["qlaps"]) is { } ql and < 1000 ? (int)ql : null;
+        double? qMinutes = Number(request.QueryString["qminutes"]) is { } qm and < 1000 ? qm : null;
+        return new BriefingAsk(track, car, laps, minutes, request.QueryString["wet"] == "1")
+        {
+            Quali = qLaps is null && qMinutes is null ? null : new RaceLength(qLaps, qLaps is null ? qMinutes : null),
+        };
     }
 
     private void HandlePost(HttpListenerContext context, string path)

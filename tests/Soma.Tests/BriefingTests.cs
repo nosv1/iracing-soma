@@ -67,6 +67,18 @@ public class BriefingTests
         Assert.Equal(2.5, Briefing.Median([4, 1, 3, 2])!.Value, 9);
     }
 
+    /// <summary>Lone qualifying, 2 laps at 0.189 L: (1 out + 2 + 1.1) × 0.189 = 0.775 L. Open qualifying, 10 minutes
+    /// at 59 s: floor(600 ÷ 59) + 1 = 11 laps.</summary>
+    [Fact]
+    public void QualifyingFuel()
+    {
+        (int laps, double fuel) = Briefing.QualiFuel(new RaceLength(2, null), 0.189, 17.6, 1.1)!.Value;
+        Assert.Equal(2, laps);
+        Assert.Equal(4.1 * 0.189, fuel, 9);
+        Assert.Equal(11, Briefing.QualiFuel(new RaceLength(null, 10), 0.2, 59, 1.1)!.Value.Laps);
+        Assert.Null(Briefing.QualiFuel(new RaceLength(null, 10), 0.2, null, 1.1));
+    }
+
     [Fact]
     public void NothingWithoutABurnOrALength()
     {

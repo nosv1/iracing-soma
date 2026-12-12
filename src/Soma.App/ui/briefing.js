@@ -24,11 +24,13 @@
     loaded = true;
   }
 
-  function lengthQuery() {
-    const n = Number($("bf-len").value);
+  // Race and qualifying lengths as typed: laps, or minutes when the switch says timed.
+  function part(inputId, switchId, lapsKey, minutesKey) {
+    const n = Number($(inputId).value);
     if (!Number.isFinite(n) || n <= 0) return "";
-    return $("bf-timed").checked ? `&minutes=${n}` : `&laps=${Math.round(n)}`;
+    return $(switchId).checked ? `&${minutesKey}=${n}` : `&${lapsKey}=${Math.round(n)}`;
   }
+  const lengthQuery = () => part("bf-len", "bf-timed", "laps", "minutes") + part("bf-qlen", "bf-qtimed", "qlaps", "qminutes");
 
   // A newer request wins: an answer for an older pick is dropped.
   async function draw(useTyped) {
@@ -43,7 +45,7 @@
       $("bf-ready").textContent = b.ready;
       if (!useTyped) showLength(b);
       $("bf-cards").innerHTML = b.cards.map(k => `<div class="bf-card"><small>${esc(k.label)}</small><b>${esc(k.big)}</b><span>${esc(k.small)}</span></div>`).join("");
-      $("bf-plan").innerHTML = rows(b.plan);
+      $("bf-plan").innerHTML = rows([b.qualiFuel, ...b.plan].filter(Boolean));
       $("bf-rows").innerHTML = rows(b.rows);
       $("bf-todo").innerHTML = b.todo.length ? b.todo.map(t => `<li><b>${esc(t.what)}</b>: ${esc(t.value)}</li>`).join("") : "<li>Nothing: you're set.</li>";
     } catch (e) {
@@ -52,10 +54,12 @@
   }
 
   function showLength(b) {
-    const timed = b.laps == null && b.minutes != null;
+    const timed = b.laps == null && b.minutes != null, qTimed = b.qualiLaps == null && b.qualiMinutes != null;
     $("bf-timed").checked = timed;
+    $("bf-qtimed").checked = qTimed;
     marks();
     $("bf-len").value = timed ? Math.round(b.minutes) : (b.laps ?? "");
+    $("bf-qlen").value = qTimed ? Math.round(b.qualiMinutes) : (b.qualiLaps ?? "");
   }
 
   const rows = list => list.map(r => `<li><span class="bf-st ${esc(r.status)}">${esc(r.status)}</span>` +
@@ -75,11 +79,13 @@
   function marks() {
     $("bf-laps-w").classList.toggle("on", !$("bf-timed").checked);
     $("bf-min-w").classList.toggle("on", $("bf-timed").checked);
+    $("bf-qlaps-w").classList.toggle("on", !$("bf-qtimed").checked);
+    $("bf-qmin-w").classList.toggle("on", $("bf-qtimed").checked);
     $("bf-dry-w").classList.toggle("on", !$("bf-wet").checked);
     $("bf-wet-w").classList.toggle("on", $("bf-wet").checked);
   }
-  for (const id of ["bf-timed", "bf-wet"]) $(id).addEventListener("change", () => { marks(); draw(true); });
-  $("bf-len").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
+  for (const id of ["bf-timed", "bf-qtimed", "bf-wet"]) $(id).addEventListener("change", () => { marks(); draw(true); });
+  for (const id of ["bf-len", "bf-qlen"]) $(id).addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
   document.querySelector('.tabs button[data-page="briefing"]').addEventListener("click", open);
   if (!document.querySelector('section[data-page="briefing"]').hidden) open();
 })();

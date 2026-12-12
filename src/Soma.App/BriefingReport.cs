@@ -70,6 +70,13 @@ internal sealed record BriefingCard(string Label, string Big, string Small);
 internal sealed record BriefingReport(
     string Ready, List<BriefingCard> Cards, List<BriefingRow> Plan, List<BriefingRow> Rows, List<BriefingRow> Todo, int? Laps, double? Minutes)
 {
+    public int? QualiLaps { get; init; }
+
+    public double? QualiMinutes { get; init; }
+
+    /// <summary>Fuel for qualifying, shown first in the plan; null when it can't be worked out.</summary>
+    public BriefingRow? QualiFuel { get; init; }
+
     public static BriefingReport Build(BriefingFacts facts, RaceLength length, RacePlan? plan, double reserveLaps)
     {
         ArgumentNullException.ThrowIfNull(facts);

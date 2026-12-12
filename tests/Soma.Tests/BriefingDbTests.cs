@@ -31,6 +31,8 @@ public class BriefingDbTests(ITestOutputHelper output)
         {
             output.WriteLine($"card {card.Label}: {card.Big} ({card.Small})");
         }
+        output.WriteLine($"quali {report.QualiLaps} laps: {report.QualiFuel?.Value} [{report.QualiFuel?.Source}]");
+        Assert.Equal(2, report.QualiLaps);
         Assert.Equal(35, report.Laps);
         BriefingRow fuel = Assert.Single(report.Plan, r => r.What == "Fuel to take");
         Assert.StartsWith("7.", fuel.Value, StringComparison.Ordinal);

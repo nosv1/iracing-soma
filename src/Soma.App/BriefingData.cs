@@ -69,6 +69,17 @@ internal static class BriefingData
             """, trackId, carId).Select(ToRace)];
     }
 
+    /// <summary>The length of his last qualifying session at a track and car: laps, or seconds when timed.</summary>
+    public static (int? Laps, double? Seconds) LastQualifying(RaceDb db, int trackId, int carId)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        object?[]? row = db.Rows("""
+            SELECT s.laps_total, s.time_total_s FROM sessions s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
+            WHERE s.type LIKE '%Qualify%' AND e.track_id = $p0 AND e.car_id = $p1 ORDER BY e.started_utc DESC LIMIT 1
+            """, trackId, carId).FirstOrDefault();
+        return (Int(row?[0]) is > 0 and { } l ? l : null, Dbl(row?[1]) is > 0 and { } t ? t : null);
+    }
+
     /// <summary>Pit lane at the limit, no stop: every car's green stops at a track.</summary>
     public static List<double> DriveThroughs(RaceDb db, int trackId)
     {
