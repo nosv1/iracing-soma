@@ -110,6 +110,14 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   unmeasured). See wiki/strategy-math.md.
   **Fuel to take (his, 12-11):** `(laps before green + race laps) × green L/lap + reserve`, the reserve the same
   slider as the live fuel call (1.1 laps); all green.
+  **From his old strategy sheet (12-11, scratch.gs + screenshots, Laguna Seca / Spa / Suzuka):** race pace =
+  quali × 1.013 (cf. his measured 1.2 % gap to the winner); fuel by L/s × stint time, padding 0.5 lap at quali pace,
+  formation lap = L/lap × 1.05; pit: 1 L stop 8 s (box included), refuel 0.2 s/L, tyres 30 s + 5 s into the box,
+  drive-through per track (Laguna 21 s); "pit gap to avoid blue flag". Endurance: stint timer, drivers and max stint
+  blocks, tyre sets, Aggressive vs Conservative-with-refuel schedules (laps, fuel to add, stint time, pit, stop, start
+  and pit lap per stint). Qualifying: fuel for the session, the pack (drivers × gap), when to leave the pits to miss
+  it (optimal pit exit, pack interference). Next team event: Production Car Challenge, VIR, 4 h, 1–4 drivers, open
+  setup, 12-18/19.
   **When a stop is unavoidable (his thought, later):** start lighter, e.g. ¾ tank. Any start fuel from (need − one
   fill) to a full tank is one stop; less = lighter early, longer stop. Needs the fill rate (s per litre) and what
   weight costs in lap time first.
