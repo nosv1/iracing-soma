@@ -1,0 +1,80 @@
+# Domain brief: race strategy
+
+Started 12-11 (the profile's "Becoming the expert" protocol). What Claude knows about race strategy and where it
+comes from: sources, facts each with its source and the date checked, his situation, open questions. He feeds it:
+anything he hands over goes here, dated. Formulas he signs off live in [Strategy math](wiki/strategy-math.md);
+this page is the reading behind them.
+
+## Sources
+
+| Source | What it is | Read 12-11 |
+| --- | --- | --- |
+| Heilmeier, Graf, Lienkamp 2018, "A Race Simulation for Strategy Decisions in Circuit Motorsports", IEEE ITSC, doi 10.1109/itsc.2018.8570012 | The lap-time model (tyres, fuel, pit stops), deterministic | **Not read**: paywalled; TUM's copy ([mediatum 1462798](https://mediatum.ub.tum.de/node?id=1462798)) blocks automated fetches |
+| Heilmeier et al. 2020, [Monte Carlo race simulation](https://www.mdpi.com/2076-3417/10/12/4229/html), Applied Sciences 10(12) 4229 | Adds random events (accidents, failures, cautions, lap and pit spread) | Verbatim to section 3.4; the rest as a summary |
+| Heilmeier et al. 2020, [Virtual Strategy Engineer](https://www.mdpi.com/2076-3417/10/21/7805/htm), Applied Sciences 10(21) 7805 | Neural networks decide "pit this lap?" and the compound | Verbatim to section 3.2; the rest as a summary |
+| Boettinger, Klotz 2023, [Mastering Nordschleife](https://arxiv.org/abs/2306.16088), arXiv 2306.16088 | GT endurance simulation, reinforcement learning picks pit lap and fuel | Abstract only |
+| [TUMFTM/race-simulation](https://github.com/TUMFTM/race-simulation) | The group's simulator code, F1 parameter files | Tyre function and Monza 2019 file checked by hand |
+| Heilmeier 2022, [dissertation](https://mediatum.ub.tum.de/doc/1647512/1647512.pdf), TUM | The whole line of work in one place | **Not read** (same host blocks fetches) |
+
+All of it is **Formula 1** (2014–2019 seasons) except the Nordschleife paper (2020 NLS). The method carries over;
+the numbers don't.
+
+## Facts
+
+**How the pros model a race** (Monte Carlo paper, eq. 1, verbatim):
+`lap time = base + tyre(age, compound) + fuel(lap) + car + driver + grid start + pit in/out lap`, and race time is
+their running sum. Run the race thousands of times with random cautions and judge a strategy by the spread of
+results.
+
+- **The fastest strategy is often fragile** once random events are in (Monte Carlo paper, summary). A Verstappen
+  example: the single-run finish, P5, was only the second most likely (verbatim, race unnamed).
+- **Runs needed:** 10,000 per strategy. Average finishing position at 100 runs ±0.31 places, at 10,000 ±0.03
+  (summary, race unnamed).
+- **Lap spread:** fit a curve per stint, the leftover is a random spread per driver; first 2 laps, pit laps and
+  caution laps dropped (verbatim). Soma's clean green laps are the same filter.
+- **Caution rates (F1, 2014–2019):** 0 safety cars in 45.5 % of races, 1 in 41.3 %, 2 in 9.9 %, 3+ in 3.3 %
+  (summary). F1 only; not his races.
+
+**Tyres** (simulator code, `calc_tire_degradation.py`, checked 12-11): four shapes in tyre age (laps): linear
+`k0 + k1·age`, quadratic, cubic, logarithmic `k0 + k1·ln(k2·age + 1)`. Per driver and compound. Monza 2019 uses
+linear for everyone (Hamilton 0.063 s a lap on one compound, Verstappen 0.023). Cold tyres +1.0 s on the out lap.
+Under caution tyres age at half (virtual safety car) or a quarter (safety car) speed. Their cubic branch for a whole
+stint has a bug (uses the quadratic values): don't copy it.
+
+**Fuel** (simulator code, `combustioncar.py` and the Monza file): a straight line, `fuel mass × sensitivity`,
+0.027 s per kg at Monza. 110 kg at the start costs about 3.0 s a lap.
+
+**Pit loss** (Monza 2019 file): in-lap loss + out-lap loss + time stopped, with separate values under caution.
+Green 2.75 + 17.84 s, under the safety car 1.53 + 8.64 s: **about half**. The Monte Carlo paper's measured
+lane losses (2018–19, onboard video, summary): Catalunya 19.0 s green, 7.9 s under the safety car.
+
+**Machine learning strategist** (Virtual Strategy Engineer): trained on 121 races, 131,527 laps (verbatim); the pit
+decision scored about 0.59 (F1 score, summary), it learned real strategists' mistakes, and its edge was gone once
+cautions were modelled (summary). Not for 21 recordings.
+
+**iRacing:** fuel is reported in litres; the session data gives `DriverCarFuelKgPerLtr` per car (0.750 in his
+recordings, checked 12-11). Fuel in kg = litres × that.
+
+## His situation
+
+- **Race goals, in order** (12-10): finish, beat the iRating line, then race time. The iRating line is a
+  probability (how likely P8 or better), which is what a simulation answers and a single projection doesn't.
+- **Cautions** (his, 12-11): only in league oval races so far, none in official races.
+- **Tyre wear in iRacing is unknown** (his, 12-11): only slightly seen in ACC; may differ by car and conditions.
+  Nothing here assumes a shape for it.
+- **Data:** 21 recordings in races.db. Measured so far: fuel per lap by track, the draft effect at Daytona and
+  Pocono, pit drive-through per track (23–55 s), box in 1.8 s, launch 2.1 s, ARCA fill rate (see strategy math).
+- **Next event:** VIR 4 h team race, 12-18/19 (stints, driver swaps, refuelling).
+
+## Open questions
+
+1. **Does tyre wear show in iRacing lap times, and how?** Per car and conditions. Within one stint fuel burn and
+   any tyre wear both change every lap, so one stint can't tell them apart: it takes stints with different fuel
+   loads, or a tyre change without fuel ("measure on purpose in practice", backlog).
+2. **Lap time per kg of fuel**, per car. Same test as 1.
+3. **Pit loss under caution** in his races: league ovals are the only source so far.
+4. **Caution rates** for his series: from his recordings, or iRacing's results data (whether it has caution counts
+   is unchecked).
+5. **The 2018 paper and the dissertation:** the tyre and fuel fitting method and validation numbers. Needs a copy
+   he can download by hand.
+6. **The Nordschleife paper** in full: the closest to the VIR 4 h (fuel amounts, pit timing in GT endurance).
