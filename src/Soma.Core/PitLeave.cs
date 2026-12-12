@@ -11,8 +11,9 @@ internal sealed class PitLeaveWatch
     /// <summary>Marks in seconds left to leave (Claude's, 12-09); set on the page.</summary>
     public static readonly IReadOnlyList<int> DefaultMarksS = [30, 10, 5, 3, 2, 1];
 
-    /// <summary>Getting going from the stall, on top of the drive at the limit (Pocono: 12 s vs 9.5).</summary>
-    public const double DefaultLaunchS = 2.5;
+    /// <summary>Getting going from the stall, on top of the drive at the limit: median of 8 clean stops (12-11), may
+    /// differ by car.</summary>
+    public const double DefaultLaunchS = 2.1;
 
     private const double KphToMps = 1 / 3.6;
 
