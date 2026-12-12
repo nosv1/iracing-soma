@@ -73,19 +73,25 @@ recordings, checked 12-11). Fuel in kg = litres × that.
   Nothing here assumes a shape for it.
 - **Data:** 21 recordings in races.db. Measured so far: fuel per lap by track, the draft effect at Daytona and
   Pocono, pit drive-through per track (23–55 s), box in 1.8 s, launch 2.1 s, ARCA fill rate (see strategy math).
+- **His endurance strategy** (12-11): usually max fuel and tyres at each stop, then a splash and dash for the last
+  stint, the same as the Nordschleife paper's best plan.
 - **Next event:** VIR 4 h team race, 12-18/19 (stints, driver swaps, refuelling).
 
 ## Open questions
 
 1. **Does tyre wear show in iRacing lap times, and how?** Per car and conditions. Within one stint fuel burn and
    any tyre wear both change every lap, so one stint can't tell them apart: it takes stints with different fuel
-   loads, or a tyre change without fuel ("measure on purpose in practice", backlog).
+   loads, or a tyre change without fuel. His idea (12-11): a long and a short stint, both on fresh tyres; the
+   draft is "Fuel and tyre test" in the [backlog](backlog.md). Budget practice time.
 2. **Lap time per kg of fuel**, per car. Same test as 1.
-3. **Pit loss under caution** in his races: league ovals are the only source so far.
+3. **Pit loss under caution** in his races: league ovals are the only source so far. How to test is open (his,
+   12-11): he doesn't know the caution procedures of other races yet.
 4. **Caution rates** for his series: from his recordings, or iRacing's results data (whether it has caution counts
-   is unchecked).
+   is unchecked). Skipped for now (his, 12-11).
 5. **The 2018 paper and the dissertation:** the tyre and fuel fitting method and validation numbers. TUM's copy is
    the only free one (Semantic Scholar, OpenAlex, 12-11) and it's behind TUM's network for him too. Options: email
-   the author (Alexander Heilmeier, TUM FTM) or IEEE Xplore. Not blocking: the code has the formulas.
+   the author (Alexander Heilmeier, TUM FTM) or IEEE Xplore. Not blocking: the code has the formulas. Skipped
+   (his, 12-11).
 6. **The VIR 4 h rules:** minimum stop times, refuel rate for the car, driver swap time, fuel per stint. The
-   Nordschleife paper (read 12-11) had none of this; the event's own rules and a practice stop will.
+   Nordschleife paper (read 12-11) had none of this; the event's own rules and a practice stop will. Later tonight
+   (his, 12-11).

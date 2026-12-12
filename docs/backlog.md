@@ -219,6 +219,16 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   number per track and car wins over the race database's average. Claude's suggestion: a "pit test" in practice
   (a clean lap, then a lap through pit lane at the limit without stopping; Soma times the difference = the
   drive-through) or typed in by hand. Race stops stay as the fallback and a check.
+- **Fuel and tyre test** (12-11, his idea: a long stint and a short stint, both on fresh tyres; Claude drafts the
+  details, his sign-off pending). Measures lap time per kg of fuel and per lap of tyre age, per car (and
+  conditions), which one stint can't separate. Draft: stint A, fresh tyres and a full tank, about 20 clean laps;
+  pit for **tyres only, no fuel**; stint B, fresh tyres on what fuel is left, about 5 laps. A's early laps against
+  B's early laps (same tyre age) = the fuel effect; A's last laps against B's first (same fuel) = the tyre effect.
+  Fit `lap = base + a × fuel kg + b × tyre age` over both stints (fuel kg = litres × `DriverCarFuelKgPerLtr`).
+  Drop out-laps and laps with a car close ahead; keep the track temperature. Lap counts are set by his lap-to-lap
+  spread (to measure from races.db first). See [brief.md](brief.md), open questions 1 and 2.
+- **Sectors** (12-11, from the Nordschleife paper; his: "we're not tracking sectors yet"): lap times per sector,
+  for the lap-time model per sector (fuel and tyre effects differ by sector) and maybe sector calls.
 - **Stale skipped test:** `RecorderTests.EveryYamlTickIsAFrameTick` says the C# recorder isn't written; it is.
 
 - **Strategy math sign-off** (12-10, his rule: "if I know the math and agree to it, it's still my plan"):
