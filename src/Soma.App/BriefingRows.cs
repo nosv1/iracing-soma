@@ -10,29 +10,48 @@ internal static class BriefingRows
         (double before, string beforeSource, bool beforeHere) = f.BeforeGreen;
         return
         [
-            Laps(f, "Fuel", f.Mine.Burns.Count, f.PerLap is { } l ? $"{Num.F(l, 2)} L a lap" + (f.TankL > 0 ? $" · {Num.F(f.TankL / l, 0)} laps on a full tank ({Num.F(f.TankL, 1)} L)" : "") : "No fuel readings yet"),
-            Laps(f, "Lap pace", f.Mine.Times.Count, f.Typical is { } t ? $"Typical {Num.Lap(t)} · best {Num.Lap(f.Best)}" : "No green laps yet"),
-            f.LeadersLap is { } lead
-                ? new("Leaders' pace", "Known", $"P1–P3 typical {Num.Lap(lead)} · fastest winner held {Num.Lap(f.FastestLeader)}", $"{f.Condition} laps, " + BriefingFacts.Count(f.Here.Count(s => s.LeadersLapS is not null), "race") + " here",
-                    "The field's own laps in your races here")
-                : new("Leaders' pace", f.Typical is null ? "Missing" : "Thin", f.Typical is { } my ? $"About {Num.Lap(my / (1 + f.Gap))}: your typical less your usual {Num.F(f.Gap * 100, 1)} %" : "Needs your lap pace", "no races here yet",
-                    "No races here, so an estimate: your pace less how far off the winner you usually are"),
-            new("Laps before green", beforeHere ? "Known" : "Thin", $"{Num.F(before, 1)} laps of fuel", beforeSource,
-                beforeHere ? "Measured in your races here" : "Not measured here: taken from your races on this kind of track, or a default"),
-            f.DriveThroughs.Count switch
-            {
-                0 => new("Pit lane", "Missing", "No stops here yet", "A pit test in practice", "No car has stopped here in your recordings"),
-                var n => new("Pit lane", n >= 3 ? "Known" : "Thin", $"Drive-through {Num.F(f.DriveThrough ?? 0, 1)} s · a stop {Num.F((f.DriveThrough ?? 0) + 3.9, 1)} s + the fill", BriefingFacts.Count(n, "stop") + ", every car",
-                    n >= 3 ? "3 or more green stops here, any car" : "Only 1 or 2 stops here: one odd stop moves it"),
-            },
-            FillRow(f),
-            BoxRow(f),
+            Laps(f, "Fuel", f.Mine.Burns.Count, f.PerLap is { } l ? $"{Num.F(l, 2)} L a lap" + (f.TankL > 0 ? $" · {Num.F(f.TankL / l, 0)} laps on a full tank ({Num.F(f.TankL, 1)} L)" : "") : "No fuel readings yet")
+                with { Evidence = BriefingEvidence.Fuel(f) },
+            Laps(f, "Lap pace", f.Mine.Times.Count, f.Typical is { } t ? $"Typical {Num.Lap(t)} · best {Num.Lap(f.Best)}" : "No green laps yet")
+                with { Evidence = BriefingEvidence.LapPace(f) },
+            LeadersRow(f),
+            new BriefingRow("Laps before green", beforeHere ? "Known" : "Thin", $"{Num.F(before, 1)} laps of fuel", beforeSource,
+                beforeHere ? "Measured in your races here" : "Not measured here: taken from your races on this kind of track, or a default")
+                { Evidence = BriefingEvidence.BeforeGreen(f) },
+            PitLaneRow(f) with { Evidence = BriefingEvidence.PitLane(f) },
+            FillRow(f) with { Evidence = BriefingEvidence.Fill(f) },
+            BoxRow(f) with { Evidence = BriefingEvidence.Box(f) },
             new("Spots 1 and 2", f.SpotsSet ? "Known" : "Thin", f.SpotsSet ? "Set for this track" : "Default: the line and halfway", f.SpotsSet ? "" : "Set them on Track spots",
                 f.SpotsSet ? "You set them" : "The default spots, not chosen for this track"),
             f.Here.Count == 0
                 ? new("Past races", "Missing", "None yet", "Comes with your first race here", "No races here in your recordings")
-                : new("Past races", "Known", string.Join(" · ", f.Here.TakeLast(3).Select(Result)), BriefingFacts.Count(f.Here.Count, "race"), "Your results here, the last 3"),
+                : new BriefingRow("Past races", "Known", string.Join(" · ", f.Here.TakeLast(3).Select(Result)), BriefingFacts.Count(f.Here.Count, "race"), "Your results here, the last 3")
+                    { Evidence = BriefingEvidence.PastRaces(f) },
         ];
+    }
+
+    /// <summary>The leaders' pace: theirs in his races here, else an estimate from his pace.</summary>
+    private static BriefingRow LeadersRow(BriefingFacts f) =>
+        (f.LeadersLap is { } lead
+                ? new BriefingRow("Leaders' pace", "Known", $"P1–P3 typical {Num.Lap(lead)} · fastest winner held {Num.Lap(f.FastestLeader)}", $"{f.Condition} laps, " + BriefingFacts.Count(f.Here.Count(s => s.LeadersLapS is not null), "race") + " here",
+                    "The field's own laps in your races here")
+                : new("Leaders' pace", f.Typical is null ? "Missing" : "Thin", f.Typical is { } my ? $"About {Num.Lap(my / (1 + f.Gap))}: your typical less your usual {Num.F(f.Gap * 100, 1)} %" : "Needs your lap pace", "no races here yet",
+                    "No races here, so an estimate: your pace less how far off the winner you usually are"))
+        with { Evidence = BriefingEvidence.Leaders(f) };
+
+    /// <summary>Pit lane: the track's drive-through, and a stop's total with this car's box in and launch (his rule,
+    /// 12-11: no other car's data; the 3.9 s here before came from other cars).</summary>
+    private static BriefingRow PitLaneRow(BriefingFacts f)
+    {
+        int n = f.DriveThroughs.Count;
+        if (n == 0)
+        {
+            return new("Pit lane", "Missing", "No stops here yet", "A pit test in practice", "No car has stopped here in your recordings");
+        }
+        double lane = f.DriveThrough ?? 0;
+        string stop = f.Box.Count > 0 ? $"a stop {Num.F(lane + (f.BoxInS ?? 0) + (f.LaunchS ?? 0), 1)} s + the fill" : "box in and out not measured for this car";
+        return new("Pit lane", n >= 3 ? "Known" : "Thin", $"Drive-through {Num.F(lane, 1)} s · {stop}", BriefingFacts.Count(n, "stop") + ", every car",
+            n >= 3 ? "3 or more green stops here, any car" : "Only 1 or 2 stops here: one odd stop moves it");
     }
 
     /// <summary>The race plan (his rules, 12-11), or what's missing for it.</summary>
@@ -136,8 +155,11 @@ internal static class BriefingRows
             return new("Race", "Known", $"{laps} laps", "From the session", "A lap race: its length is fixed");
         }
         string pace = f.LeadersLap is { } lead ? $"leaders' {Num.Lap(lead)} (P1–P3 here)" : $"leaders' about {Num.Lap(Briefing.LeadersLap(f.Inputs()))} (your pace less {Num.F(f.Gap * 100, 1)} %)";
-        return new("Race", f.LeadersLap is null ? "Thin" : "Known", $"{Num.F(length.Minutes ?? 0, 0)} min: {plan.Laps} laps", $"At the {pace}, the leader's lap after the clock included",
-            f.LeadersLap is null ? "No races here: the leaders' pace is estimated from yours" : "The leaders' pace in your races here");
+        return new BriefingRow("Race", f.LeadersLap is null ? "Thin" : "Known", $"{Num.F(length.Minutes ?? 0, 0)} min: {plan.Laps} laps", $"At the {pace}, the leader's lap after the clock included",
+            f.LeadersLap is null ? "No races here: the leaders' pace is estimated from yours" : "The leaders' pace in your races here")
+        {
+            Evidence = BriefingEvidence.TimedRace(f, length, plan),
+        };
     }
 
     private static BriefingRow Laps(string what, int count, string value) =>
@@ -147,6 +169,6 @@ internal static class BriefingRows
     private static BriefingRow Laps(BriefingFacts f, string what, int count, string value) =>
         Laps(what, count, value) with { Source = BriefingFacts.Count(count, $"{f.Condition} green lap") };
 
-    private static string Result(RaceStats s) =>
+    public static string Result(RaceStats s) =>
         s.Race.Finish is { } p ? $"P{p} of {s.Race.FieldSize ?? 0}" + (s.Race.IRatingChange is { } ir ? $" ({(ir >= 0 ? "+" : "")}{Num.F(ir, 0)})" : "") : "no result";
 }

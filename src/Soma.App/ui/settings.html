@@ -31,14 +31,19 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}
 .bf-pick select,.bf-pick input[type=number]{font:inherit;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .bf-pick input[type=number]{width:7em}
+.bf-find{position:relative;flex:1 1 24em;max-width:40em}#bf-combo{width:100%;box-sizing:border-box}
+#bf-list{position:absolute;left:0;right:0;top:100%;z-index:9;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:min(60vh,420px);overflow:auto;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+#bf-list li{padding:8px 10px;border-radius:6px;cursor:pointer}#bf-list li b{display:block}#bf-list li span{color:var(--soft);font-size:14px}
+#bf-list li[aria-selected=true],#bf-list li[data-i]:hover{background:var(--panel)}#bf-list li[aria-selected=true]{outline:2px solid var(--red);outline-offset:-2px}
+#bf-list li.none{cursor:default;color:var(--soft)}
 .bf-form{display:grid;grid-template-columns:max-content max-content 1fr;align-items:center;gap:10px 16px;margin:12px 0}
 .bf-form input[type=number]{font:inherit;width:7em;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
-.bf-sw{display:inline-flex;align-items:center;gap:10px;color:var(--soft)}.bf-sw .on{color:var(--ink);font-weight:600}
-.bf-sw>span{min-width:4.2em}.bf-sw>span:first-child{text-align:right}
-.bf-sw input[type=checkbox]{appearance:none;margin:0;position:relative;width:46px;height:28px;border-radius:99px;background:var(--soft);cursor:pointer;flex:none}
-.bf-sw input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.35);transition:transform .15s}
-.bf-sw input[type=checkbox]:checked::before{transform:translateX(18px)}
-.bf-sw input[type=checkbox]:focus-visible{outline:2px solid var(--red);outline-offset:2px}.bf-ready{margin-left:auto;font-weight:600}
+.bf-seg{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--soft);border-radius:8px;overflow:hidden}
+.bf-seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.bf-seg label{min-width:6em;min-height:40px;display:flex;align-items:center;justify-content:center;padding:0 12px;cursor:pointer;background:var(--panel);color:var(--ink)}
+.bf-seg label:last-of-type{border-left:1px solid var(--soft)}
+.bf-seg input:checked+label{background:var(--red);color:#fff;font-weight:600}
+.bf-seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:-5px}.bf-ready{margin-left:auto;font-weight:600}
 .bf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
 .bf-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .bf-card small{display:block;color:var(--soft);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
@@ -56,6 +61,10 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-rows .bf-st[data-why]:hover::after,.bf-rows .bf-st[data-why]:focus-visible::after{content:attr(data-why);position:absolute;z-index:5;left:-6px;top:calc(100% + 8px);width:max-content;max-width:min(320px,70vw);padding:8px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font:500 14px/1.4 Barlow,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgb(0 0 0/.35);pointer-events:none}
 .bf-rows .bf-st[data-why]:hover::before,.bf-rows .bf-st[data-why]:focus-visible::before{content:"";position:absolute;z-index:5;left:10px;top:calc(100% + 2px);border:6px solid transparent;border-bottom-color:var(--ink);pointer-events:none}
 .bf-todo{margin:0;padding-left:22px}.bf-todo li{margin:4px 0}
+.bf-ev{grid-column:2;font-size:14px}.bf-ev summary{cursor:pointer;color:var(--soft);min-height:24px;width:max-content}
+.bf-ev summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.bf-rows .bf-ev ul{margin:6px 0 2px;padding-left:18px;font-variant-numeric:tabular-nums}
+.bf-rows .bf-ev li{display:list-item;padding:2px 0;border:0;overflow-wrap:anywhere}
 .chip.on{border-color:var(--ok);color:var(--ok)}
 .banner{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--redsoft);font-size:15px}
 .banner[hidden]{display:none}
@@ -257,18 +266,19 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   <section data-page="briefing" role="tabpanel">
     <p class="sub">What Soma knows for a track and car, the race plan from it, and what to get in practice. From races.db (your recordings).</p>
     <div class="bf-pick">
-      <label for="bf-combo"><b>Track and car</b></label><select id="bf-combo"></select>
+      <label for="bf-combo"><b>Track and car</b></label>
+      <span class="bf-find"><input type="text" id="bf-combo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bf-list" placeholder="Type a track or car: tsukuba, lights, langley..." autocomplete="off"><ul id="bf-list" role="listbox" aria-label="Tracks and cars" hidden></ul></span>
       <span class="bf-ready" id="bf-ready"></span>
     </div>
     <div class="bf-form">
       <b>Race</b>
-      <span class="bf-sw"><span class="on" id="bf-laps-w">Laps</span><input type="checkbox" role="switch" id="bf-timed" aria-label="Timed race (minutes)"><span id="bf-min-w">Minutes</span></span>
+      <span class="bf-seg" role="radiogroup" aria-label="Race length in"><input type="radio" name="bf-rl" id="bf-rlaps" checked><label for="bf-rlaps">Laps</label><input type="radio" name="bf-rl" id="bf-timed"><label for="bf-timed">Minutes</label></span>
       <span><label for="bf-len" class="vh">Race length</label><input type="number" id="bf-len" min="1" max="9999" step="1"></span>
       <b>Qualifying</b>
-      <span class="bf-sw"><span class="on" id="bf-qlaps-w">Laps</span><input type="checkbox" role="switch" id="bf-qtimed" aria-label="Timed qualifying (minutes)"><span id="bf-qmin-w">Minutes</span></span>
+      <span class="bf-seg" role="radiogroup" aria-label="Qualifying length in"><input type="radio" name="bf-ql" id="bf-qlaps" checked><label for="bf-qlaps">Laps</label><input type="radio" name="bf-ql" id="bf-qtimed"><label for="bf-qtimed">Minutes</label></span>
       <span><label for="bf-qlen" class="vh">Qualifying length</label><input type="number" id="bf-qlen" min="1" max="999" step="1"></span>
       <b>Track</b>
-      <span class="bf-sw"><span class="on" id="bf-dry-w">Dry</span><input type="checkbox" role="switch" id="bf-wet" aria-label="Wet track"><span id="bf-wet-w">Wet</span></span>
+      <span class="bf-seg" role="radiogroup" aria-label="Track"><input type="radio" name="bf-tr" id="bf-dry" checked><label for="bf-dry">Dry</label><input type="radio" name="bf-tr" id="bf-wet"><label for="bf-wet">Wet</label></span>
       <span class="note" style="margin:0">Wet: track wetness 3 (very lightly wet) and up.</span>
     </div>
     <div class="bf-cards" id="bf-cards"></div>

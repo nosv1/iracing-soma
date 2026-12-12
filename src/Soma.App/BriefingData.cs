@@ -10,11 +10,23 @@ internal sealed record DbLap(string Recording, int SessionNum, int CarIdx, int L
     public const int FirstWet = 3;
 
     public bool Wet => Wetness >= FirstWet;
+
+    /// <summary>The session's type (Race, Practice ...), read with his own laps only.</summary>
+    public string Session { get; init; } = "";
 }
+
+/// <summary>One number behind a briefing row and where it came from: the session (date, time, type) and lap.</summary>
+internal sealed record Point(string When, int Lap, double Value);
 
 /// <summary>A race session at a track and car in races.db.</summary>
 internal sealed record DbRace(string Recording, int SessionNum, int MyCarIdx, double? FuelStartL, int? LapsTotal, double? TimeTotalS,
-    int? Finish, int? FieldSize, double? IRatingChange, string Category, double TrackLengthM);
+    int? Finish, int? FieldSize, double? IRatingChange, string Category, double TrackLengthM)
+{
+    public string Track { get; init; } = "";
+
+    /// <summary>When it was raced, for the evidence lines: "12-08 17:42".</summary>
+    public string When => BriefingData.When(Recording, "");
+}
 
 /// <summary>The races.db reads behind the race briefing (Chris, 12-11). Every query is Soma's own SQL; rows are
 /// capped by <see cref="RaceDb.MaxRows"/>.</summary>
@@ -39,11 +51,13 @@ internal static class BriefingData
     {
         ArgumentNullException.ThrowIfNull(db);
         return [.. db.Rows("""
-            SELECT l.recording, l.session_num, l.car_idx, l.lap, l.lap_time_s, l.fuel_l, l.caution, l.pit_road, l.position, l.wetness
+            SELECT l.recording, l.session_num, l.car_idx, l.lap, l.lap_time_s, l.fuel_l, l.caution, l.pit_road, l.position, l.wetness,
+                   s.type
             FROM laps l JOIN events e ON e.recording = l.recording AND e.subsession_id = l.subsession_id
+            LEFT JOIN sessions s ON s.recording = l.recording AND s.subsession_id = l.subsession_id AND s.session_num = l.session_num
             WHERE e.track_id = $p0 AND e.car_id = $p1 AND l.car_idx = e.my_car_idx
             ORDER BY e.started_utc, l.recording, l.session_num, l.lap
-            """, trackId, carId).Select(ToLap)];
+            """, trackId, carId).Select(r => ToLap(r) with { Session = r[10] as string ?? "" })];
     }
 
     /// <summary>Every car's laps in one race session.</summary>
@@ -77,11 +91,11 @@ internal static class BriefingData
         ArgumentNullException.ThrowIfNull(db);
         return [.. db.Rows("""
             SELECT s.recording, s.session_num, e.my_car_idx, s.fuel_start_l, s.laps_total, s.time_total_s,
-                   s.finish_position, s.field_size, s.irating_change_est, e.category, e.track_length_m
+                   s.finish_position, s.field_size, s.irating_change_est, e.category, e.track_length_m, e.track
             FROM sessions s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
             WHERE s.type = 'Race' AND ($p0 = 0 OR (e.track_id = $p0 AND e.car_id = $p1))
             ORDER BY e.started_utc LIMIT 500
-            """, trackId, carId).Select(ToRace)];
+            """, trackId, carId).Select(r => ToRace(r) with { Track = r[11] as string ?? "" })];
     }
 
     /// <summary>The length of his last qualifying session at a track and car: laps, or seconds when timed.</summary>
@@ -96,35 +110,58 @@ internal static class BriefingData
     }
 
     /// <summary>His fuel-only stops in one car, anywhere: litres added and seconds stopped (no tyres, no repairs).</summary>
-    public static List<(double Litres, double StoppedS)> FuelStops(RaceDb db, int carId)
+    public static List<(string When, double Litres, double StoppedS)> FuelStops(RaceDb db, int carId)
     {
         ArgumentNullException.ThrowIfNull(db);
-        return [.. db.Rows("""
-            SELECT s.fuel_added_l, s.stopped_s FROM stops s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
+        return [.. db.Rows($"""
+            SELECT s.fuel_added_l, s.stopped_s, {StopWhen} FROM stops s {StopJoin}
             WHERE e.car_id = $p0 AND s.car_idx = e.my_car_idx AND s.fuel_added_l > 0.5 AND s.stopped_s > 0
               AND COALESCE(s.tyres_changed, 0) = 0 AND COALESCE(s.repair_s, 0) = 0
-            """, carId).Select(r => (Dbl(r[0]) ?? 0, Dbl(r[1]) ?? 0))];
+            """, carId).Select(r => (StopLabel(r, 2), Dbl(r[0]) ?? 0, Dbl(r[1]) ?? 0))];
     }
 
     /// <summary>His box in and launch times in one car, anywhere (builder version 4, 12-11).</summary>
-    public static List<(double BoxInS, double LaunchS)> BoxTimes(RaceDb db, int carId)
+    public static List<(string When, double BoxInS, double LaunchS)> BoxTimes(RaceDb db, int carId)
     {
         ArgumentNullException.ThrowIfNull(db);
-        return [.. db.Rows("""
-            SELECT s.box_in_s, s.launch_s FROM stops s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
+        return [.. db.Rows($"""
+            SELECT s.box_in_s, s.launch_s, {StopWhen} FROM stops s {StopJoin}
             WHERE e.car_id = $p0 AND s.car_idx = e.my_car_idx AND s.box_in_s IS NOT NULL AND s.launch_s IS NOT NULL
-            """, carId).Select(r => (Dbl(r[0]) ?? 0, Dbl(r[1]) ?? 0))];
+            """, carId).Select(r => (StopLabel(r, 2), Dbl(r[0]) ?? 0, Dbl(r[1]) ?? 0))];
     }
 
     /// <summary>Pit lane at the limit, no stop: every car's green stops at a track.</summary>
-    public static List<double> DriveThroughs(RaceDb db, int trackId)
+    public static List<Point> DriveThroughs(RaceDb db, int trackId)
     {
         ArgumentNullException.ThrowIfNull(db);
-        return [.. db.Rows("""
-            SELECT s.drive_through_s FROM stops s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
+        return [.. db.Rows($"""
+            SELECT s.drive_through_s, {StopWhen}, CASE WHEN s.car_idx = e.my_car_idx THEN 'you' ELSE d.name END FROM stops s {StopJoin}
+            LEFT JOIN drivers d ON d.recording = s.recording AND d.subsession_id = s.subsession_id AND d.session_num = s.session_num
+                AND d.car_idx = s.car_idx
             WHERE e.track_id = $p0 AND s.caution = 0 AND s.from_track = 1 AND s.drive_through_s > 0
-            """, trackId).Select(r => Dbl(r[0]) ?? 0).Where(v => v > 0)];
+            LIMIT 1000
+            """, trackId).Select(r => new Point(StopLabel(r, 1) + (r[4] is string who && who.Length > 0 ? $", {who}" : ""), Int(r[3]) ?? 0, Dbl(r[0]) ?? 0))
+            .Where(p => p.Value > 0)];
     }
+
+    /// <summary>"12-08 17:42 Race" from a recording's name (its local start, yyyyMMdd-HHmmss) and a session type.</summary>
+    public static string When(string recording, string type)
+    {
+        ArgumentNullException.ThrowIfNull(recording);
+        string day = recording.Length >= 13 && recording[8] == '-' ? $"{recording[4..6]}-{recording[6..8]} {recording[9..11]}:{recording[11..13]}" : recording;
+        return type.Length > 0 ? $"{day} {type}" : day;
+    }
+
+    /// <summary>The columns every stop read adds for its evidence line: recording, session type, lap.</summary>
+    private const string StopWhen = "s.recording, ss.type, s.lap";
+
+    private const string StopJoin = """
+        JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
+        LEFT JOIN sessions ss ON ss.recording = s.recording AND ss.subsession_id = s.subsession_id AND ss.session_num = s.session_num
+        """;
+
+    private static string StopLabel(object?[] r, int at) =>
+        When(r[at] as string ?? "", r[at + 1] as string ?? "") + (Int(r[at + 2]) is { } lap ? $", lap {lap}" : "");
 
     private static DbLap ToLap(object?[] r) => new(
         (string)r[0]!, Int(r[1]) ?? 0, Int(r[2]) ?? -1, Int(r[3]) ?? 0, Dbl(r[4]) is > 0 and { } t ? t : null, Dbl(r[5]),

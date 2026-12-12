@@ -4,7 +4,10 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  let combos = [], loaded = false, asked = 0, typing = 0;
+  // combos: the tracks and cars in races.db; pick: the one shown (an index into combos); shown: the indexes in the
+  // open list; active: the keyboard's place in shown.
+  let combos = [], pick = -1, shown = [], active = -1, loaded = false, asked = 0, typing = 0;
+  const label = c => `${c.track} · ${c.car} (${c.sessions} ${c.sessions === 1 ? "session" : "sessions"})`;
 
   async function getJson(url) {
     const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
@@ -17,11 +20,61 @@
     combos = await getJson("/api/briefing/options");
     const state = await getJson("/api/state").catch(() => null);
     const current = state?.status?.track?.id;
-    const pick = combos.findIndex(c => c.trackId === current);
-    $("bf-combo").innerHTML = combos.map((c, i) =>
-      `<option value="${i}">${esc(c.track)} · ${esc(c.car)} (${c.sessions} ${c.sessions === 1 ? "session" : "sessions"})</option>`).join("");
-    $("bf-combo").value = String(Math.max(0, pick));
+    pick = combos.length ? Math.max(0, combos.findIndex(c => c.trackId === current)) : -1;
+    $("bf-combo").value = pick >= 0 ? label(combos[pick]) : "";
     loaded = true;
+  }
+
+  // The picker (his ask, 12-11: typeable): every typed word must be in the track or car; the shown pick lists all.
+  function filter() {
+    const text = $("bf-combo").value, words = text.toLowerCase().split(/\s+/).filter(Boolean);
+    const all = pick >= 0 && text === label(combos[pick]);
+    shown = combos.map((_, i) => i).filter(i => all || words.every(w => label(combos[i]).toLowerCase().includes(w)));
+    active = shown.length ? Math.max(0, shown.indexOf(pick)) : -1;
+    render();
+  }
+
+  function render() {
+    const list = $("bf-list");
+    list.innerHTML = shown.length
+      ? shown.map((i, n) => `<li role="option" id="bf-opt-${n}" data-i="${i}" aria-selected="${n === active}"><b>${esc(combos[i].track)}</b>` +
+        `<span>${esc(combos[i].car)} · ${combos[i].sessions} ${combos[i].sessions === 1 ? "session" : "sessions"}</span></li>`).join("")
+      : `<li class="none">No track or car matches</li>`;
+    list.hidden = false;
+    $("bf-combo").setAttribute("aria-expanded", "true");
+    $("bf-combo").setAttribute("aria-activedescendant", active >= 0 ? `bf-opt-${active}` : "");
+    list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+  }
+
+  // Closing puts the shown pick back in the box, so it never sits empty or half typed.
+  function close() {
+    $("bf-list").hidden = true;
+    $("bf-combo").setAttribute("aria-expanded", "false");
+    $("bf-combo").removeAttribute("aria-activedescendant");
+    if (pick >= 0) $("bf-combo").value = label(combos[pick]);
+  }
+
+  function choose(i) {
+    if (!Number.isInteger(i) || i < 0 || i >= combos.length) { close(); return; }
+    const changed = i !== pick;
+    pick = i;
+    close();
+    if (changed) void draw(false); // draw shows its own failures in the note
+  }
+
+  function keys(e) {
+    const open = !$("bf-list").hidden;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) { filter(); return; }
+      if (shown.length) { active = Math.min(shown.length - 1, Math.max(0, active + (e.key === "ArrowDown" ? 1 : -1))); render(); }
+    } else if (e.key === "Enter" && open) {
+      e.preventDefault();
+      choose(shown[active]);
+    } else if (e.key === "Escape" && open) {
+      e.preventDefault();
+      close();
+    }
   }
 
   // Race and qualifying lengths as typed: laps, or minutes when the switch says timed.
@@ -34,7 +87,7 @@
 
   // A newer request wins: an answer for an older pick is dropped.
   async function draw(useTyped) {
-    const c = combos[Number($("bf-combo").value)];
+    const c = combos[pick];
     if (!c) { note("No tracks in races.db yet: record a session first."); return; }
     const ask = ++asked;
     try {
@@ -55,9 +108,8 @@
 
   function showLength(b) {
     const timed = b.laps == null && b.minutes != null, qTimed = b.qualiLaps == null && b.qualiMinutes != null;
-    $("bf-timed").checked = timed;
-    $("bf-qtimed").checked = qTimed;
-    marks();
+    $(timed ? "bf-timed" : "bf-rlaps").checked = true;
+    $(qTimed ? "bf-qtimed" : "bf-qlaps").checked = true;
     $("bf-len").value = timed ? Math.round(b.minutes) : (b.laps ?? "");
     $("bf-qlen").value = qTimed ? Math.round(b.qualiMinutes) : (b.qualiLaps ?? "");
   }
@@ -66,8 +118,12 @@
   const status = r => r.why
     ? `<span class="bf-st ${esc(r.status)}" tabindex="0" data-why="${esc(r.why)}">${esc(r.status)}<span class="vh">: ${esc(r.why)}</span></span>`
     : `<span class="bf-st ${esc(r.status)}">${esc(r.status)}</span>`;
+  // Every row's data, folded (his ask, 12-11: the evidence behind each number).
+  const evidence = r => r.evidence?.length
+    ? `<details class="bf-ev"><summary>Data: ${r.evidence.length} ${r.evidence.length === 1 ? "line" : "lines"}</summary><ul>${r.evidence.map(e => `<li>${esc(e)}</li>`).join("")}</ul></details>`
+    : "";
   const rows = list => list.map(r => `<li>${status(r)}` +
-    `<span><span class="what">${esc(r.what)}</span>: ${esc(r.value)}</span><span class="src">${esc(r.source)}</span></li>`).join("");
+    `<span><span class="what">${esc(r.what)}</span>: ${esc(r.value)}</span><span class="src">${esc(r.source)}</span>${evidence(r)}</li>`).join("");
 
   function note(text) { $("bf-note").textContent = text; $("bf-note").hidden = !text; }
 
@@ -78,17 +134,17 @@
     } catch (e) { note(`Briefing not read: ${e.message}`); }
   }
 
-  $("bf-combo").addEventListener("change", () => draw(false));
-  // The word on the chosen side of each switch is the bright one.
-  function marks() {
-    $("bf-laps-w").classList.toggle("on", !$("bf-timed").checked);
-    $("bf-min-w").classList.toggle("on", $("bf-timed").checked);
-    $("bf-qlaps-w").classList.toggle("on", !$("bf-qtimed").checked);
-    $("bf-qmin-w").classList.toggle("on", $("bf-qtimed").checked);
-    $("bf-dry-w").classList.toggle("on", !$("bf-wet").checked);
-    $("bf-wet-w").classList.toggle("on", $("bf-wet").checked);
-  }
-  for (const id of ["bf-timed", "bf-qtimed", "bf-wet"]) $(id).addEventListener("change", () => { marks(); draw(true); });
+  $("bf-combo").addEventListener("input", filter);
+  $("bf-combo").addEventListener("focus", () => { $("bf-combo").select(); filter(); });
+  $("bf-combo").addEventListener("blur", close);
+  $("bf-combo").addEventListener("keydown", keys);
+  // mousedown, not click: the box's blur would close the list before a click lands.
+  $("bf-list").addEventListener("mousedown", e => {
+    e.preventDefault();
+    const li = e.target.closest("li[data-i]");
+    if (li) choose(Number(li.dataset.i));
+  });
+  for (const id of ["bf-rlaps", "bf-timed", "bf-qlaps", "bf-qtimed", "bf-dry", "bf-wet"]) $(id).addEventListener("change", () => draw(true));
   for (const id of ["bf-len", "bf-qlen"]) $(id).addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
   document.querySelector('.tabs button[data-page="briefing"]').addEventListener("click", open);
   if (!document.querySelector('section[data-page="briefing"]').hidden) open();

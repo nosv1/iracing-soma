@@ -38,6 +38,31 @@ public class BriefingDbTests(ITestOutputHelper output)
         Assert.StartsWith("7.", fuel.Value, StringComparison.Ordinal);
     }
 
+    /// <summary>Tsukuba, Formula Lights (track 324, car 178), his flag 12-11: "says 0.1 but need the source". One race,
+    /// 12-08: (27.50 − 26.79 − 0.646) ÷ 0.646 = 0.09 laps (worked by hand from races.db). Prints every row's data.</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void TsukubaBeforeGreenHasItsSource()
+    {
+        if (DbPath is not { } path || !File.Exists(path))
+        {
+            output.WriteLine("races.db not on this machine, not checked");
+            return;
+        }
+        BriefingReport report = new BriefingSource(path).Report(new BriefingAsk(324, 178, null, null), new SomaSettings());
+        foreach (BriefingRow row in report.Plan.Concat(report.Rows))
+        {
+            output.WriteLine($"{row.Status,-8} {row.What}: {row.Value} [{row.Source}]");
+            foreach (string line in row.Evidence)
+            {
+                output.WriteLine($"         · {line}");
+            }
+        }
+        BriefingRow before = Assert.Single(report.Rows, r => r.What == "Laps before green");
+        Assert.Contains(before.Evidence, l => l.StartsWith("12-08 ", StringComparison.Ordinal)
+            && l.EndsWith("(27.50 − 26.79 − 0.646) ÷ 0.646 = 0.09 laps", StringComparison.Ordinal));
+    }
+
     /// <summary>Bugatti, Formula Lights (track 605, car 178): dry from 3 races, wet from 2 qualifying laps only
     /// (12-09 morning, wetness 5). The switch keeps them apart (his call, 12-11).</summary>
     [Fact]

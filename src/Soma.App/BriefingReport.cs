@@ -5,7 +5,7 @@ namespace Soma.App;
 /// <summary>Everything read for one track and car, and what it adds up to (Chris, 12-11). Known after 5 clean laps;
 /// the value is the middle 3 of those 5 (his rule, 12-10).</summary>
 internal sealed record BriefingFacts(
-    MyLaps Mine, List<RaceStats> Here, List<RaceStats> All, List<double> DriveThroughs, double TankL, string Kind, bool SpotsSet)
+    MyLaps Mine, List<RaceStats> Here, List<RaceStats> All, List<Point> DriveThroughs, double TankL, string Kind, bool SpotsSet)
 {
     /// <summary>Laps of fuel before the green when nothing is measured for the kind (12-11, his races).</summary>
     public static readonly IReadOnlyDictionary<string, double> DefaultBeforeGreen =
@@ -24,8 +24,11 @@ internal sealed record BriefingFacts(
     /// <summary>This car's fill rate, fitted from his fuel-only stops in it; null when it has none (12-11, his).</summary>
     public FillRate? Fill { get; init; }
 
+    /// <summary>The fuel-only stops the fill rate is fitted from.</summary>
+    public List<(string When, double Litres, double StoppedS)> FillStops { get; init; } = [];
+
     /// <summary>His box in and launch times in this car (12-11: per car, his rule).</summary>
-    public List<(double BoxInS, double LaunchS)> Box { get; init; } = [];
+    public List<(string When, double BoxInS, double LaunchS)> Box { get; init; } = [];
 
     public double? BoxInS => Briefing.Median([.. Box.Select(b => b.BoxInS)]);
 
@@ -46,7 +49,11 @@ internal sealed record BriefingFacts(
     public double Gap => Briefing.Median([.. All.Where(s => s.MyLapS is > 0 && s.WinnerLapS is > 0)
         .Select(s => (s.MyLapS!.Value / s.WinnerLapS!.Value) - 1)]) ?? DefaultGap;
 
-    public double? DriveThrough => Briefing.Median(DriveThroughs);
+    public double? DriveThrough => Briefing.Median([.. DriveThroughs.Select(p => p.Value)]);
+
+    /// <summary>The races the laps before green come from: here, else this kind of track; empty means the default.</summary>
+    public List<RaceStats> GreenRaces =>
+        Here.Any(s => s.LapsBeforeGreen is not null) ? Here : [.. All.Where(s => s.Kind == Kind && s.LapsBeforeGreen is not null)];
 
     /// <summary>Laps of fuel before the green: measured here, else his races on this kind of track, else the default.</summary>
     public (double Laps, string Source, bool Here) BeforeGreen
@@ -58,7 +65,7 @@ internal sealed record BriefingFacts(
             {
                 return (h, Count(here.Count, "race") + " here", true);
             }
-            List<double> kind = [.. All.Where(s => s.Kind == Kind).Select(s => s.LapsBeforeGreen).OfType<double>()];
+            List<double> kind = [.. GreenRaces.Select(s => s.LapsBeforeGreen).OfType<double>()];
             return Briefing.Median(kind) is { } k
                 ? (k, $"{Kind}s: {Count(kind.Count, "race")}", false)
                 : (DefaultBeforeGreen.GetValueOrDefault(Kind, 0.2), $"{Kind}s: no races yet", false);
@@ -73,7 +80,12 @@ internal sealed record BriefingFacts(
 
 /// <summary>A line on the briefing: what, Known / Thin / Missing, the value, where it came from, and why it has that
 /// status (the tooltip, 12-11: his ask).</summary>
-internal sealed record BriefingRow(string What, string Status, string Value, string Source, string Why = "");
+internal sealed record BriefingRow(string What, string Status, string Value, string Source, string Why = "")
+{
+    /// <summary>The data behind the value, one line each: the rule, every race, lap or stop it came from, and the
+    /// worked sum (his ask, 12-11: "data driven here, I want the details as much as possible").</summary>
+    public List<string> Evidence { get; init; } = [];
+}
 
 internal sealed record BriefingCard(string Label, string Big, string Small);
 
