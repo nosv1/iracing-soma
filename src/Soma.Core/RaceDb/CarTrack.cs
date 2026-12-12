@@ -7,7 +7,7 @@ internal readonly record struct CarTick(
     int LapCompleted, double Pct, int Position, bool OnPitRoad, int Surface, double LastLapS, uint Flags);
 
 /// <summary>What's the same for every car in a frame.</summary>
-internal readonly record struct TickContext(double T, bool Caution, double TrackLengthM);
+internal readonly record struct TickContext(double T, bool Caution, double TrackLengthM, double PitLimitMps = 0);
 
 /// <summary>Conditions and (his car only) fuel and incidents at a line crossing.</summary>
 internal readonly record struct LapExtras(double? FuelL, int? Incidents, double? TrackTempC, double? AirTempC, int Wetness, double? Precipitation);
@@ -42,7 +42,20 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
     {
         public double StoppedS { get; set; }
         public bool Caution { get; set; }
+
+        /// <summary>The first halt in the box and the last move off, for box in and launch (12-11).</summary>
+        public (double T, double Pct)? Halted { get; set; }
+        public (double T, double Pct)? MovedOff { get; set; }
+        public int Halts { get; set; }
+        public bool Still { get; set; }
+        public double PitLimitMps { get; set; }
+
+        /// <summary>Metres backed up in all (an overshot box, 12-11 Pocono: 2.9 and 5.4 m, a few tenths a frame).</summary>
+        public double ReversedM { get; set; }
     }
+
+    /// <summary>Backing up more than this in one stop is a missed box: box in and launch mean nothing then, m.</summary>
+    public const double ReverseM = 1.0;
 
     public int CarIdx => carIdx;
     public IReadOnlyList<LapRow> Laps => _laps;
@@ -148,7 +161,7 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
         if (car.OnPitRoad && _stop is null)
         {
             bool driven = _prev is { Surface: (int)TrackSurface.OnTrack or (int)TrackSurface.ApproachingPits };
-            _stop = new OpenStop(Math.Max(car.LapCompleted, 0) + 1, ctx.T, car.Pct, driven) { Caution = ctx.Caution };
+            _stop = new OpenStop(Math.Max(car.LapCompleted, 0) + 1, ctx.T, car.Pct, driven) { Caution = ctx.Caution, PitLimitMps = ctx.PitLimitMps };
             return;
         }
         if (_stop is not { } open)
@@ -158,21 +171,56 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
         if (car.OnPitRoad)
         {
             open.Caution |= ctx.Caution;
-            if (_prev is { } p && ctx.T > p.T && Moved(p.Pct, car.Pct) * ctx.TrackLengthM / (ctx.T - p.T) < StoppedMps)
+            if (_prev is { } p && ctx.T > p.T)
             {
-                open.StoppedS += ctx.T - p.T;
+                bool still = Moved(p.Pct, car.Pct) * ctx.TrackLengthM / (ctx.T - p.T) < StoppedMps;
+                open.StoppedS += still ? ctx.T - p.T : 0;
+                NoteHalt(open, still, (ctx.T, car.Pct), p.Pct, ctx.TrackLengthM);
             }
             return;
         }
         _stop = null;
         _stintStart = Math.Max(car.LapCompleted, 0);
         ClosedStop = new StopRow(subSessionId, sessionNum, carIdx, open.Lap, open.InAtS, ctx.T, open.StoppedS,
-            open.Caution, open.FromTrack, open.InPct, car.Pct);
+            open.Caution, open.FromTrack, open.InPct, car.Pct)
+        {
+            BoxInS = BoxIn(open, ctx),
+            LaunchS = Launch(open, ctx, car.Pct),
+        };
         if (_stops.Count < MaxStops)
         {
             _stops.Add(ClosedStop);
         }
     }
+
+    private static void NoteHalt(OpenStop open, bool still, (double T, double Pct) now, double prevPct, double trackLengthM)
+    {
+        double back = ((prevPct - now.Pct) % 1 + 1) % 1;
+        open.ReversedM += back < 0.5 ? back * trackLengthM : 0;
+        if (still && !open.Still)
+        {
+            open.Halts++;
+            open.Halted ??= now;
+        }
+        else if (!still && open.Still)
+        {
+            open.MovedOff = now;
+        }
+        open.Still = still;
+    }
+
+    /// <summary>Box in (12-11): pit entry to the halt, less that distance at the limit. One clean halt only.</summary>
+    private static double? BoxIn(OpenStop open, TickContext ctx) =>
+        Clean(open, ctx) && open.Halted is { } h ? h.T - open.InAtS - (Ahead(open.InPct, h.Pct) * ctx.TrackLengthM / open.PitLimitMps) : null;
+
+    /// <summary>Launch (12-11): moving off to pit exit, less that distance at the limit. One clean halt only.</summary>
+    private static double? Launch(OpenStop open, TickContext ctx, double exitPct) =>
+        Clean(open, ctx) && open.MovedOff is { } m ? ctx.T - m.T - (Ahead(m.Pct, exitPct) * ctx.TrackLengthM / open.PitLimitMps) : null;
+
+    private static bool Clean(OpenStop open, TickContext ctx) =>
+        open.FromTrack && open.Halts == 1 && open.ReversedM <= ReverseM && open.PitLimitMps > 0 && ctx.TrackLengthM > 0;
+
+    private static double Ahead(double from, double to) => ((to - from) % 1 + 1) % 1;
 
     /// <summary>Forward distance as a fraction of a lap; a step back (a reset) counts as none.</summary>
     private static double Moved(double from, double to)

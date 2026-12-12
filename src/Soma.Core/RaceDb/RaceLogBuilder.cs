@@ -61,7 +61,8 @@ internal sealed class RaceLogBuilder(string recording)
         int me = RawJson.Int(root, IrsdkVars.PlayerCarIdx) ?? -1;
         bool isRace = ev.Session(num)?.Type == "Race";
         _conditions.Update(root, isRace);
-        var ctx = new TickContext(RawJson.Double(root, IrsdkVars.SessionTime) ?? 0, Caution(root, ev), info.Weekend.TrackLengthM);
+        var ctx = new TickContext(RawJson.Double(root, IrsdkVars.SessionTime) ?? 0, Caution(root, ev), info.Weekend.TrackLengthM,
+            info.Weekend.PitSpeedLimitKph / 3.6);
         UpdateIncidents(root, me, ctx.T, ev.SubSessionId, num);
         UpdateCars(root, ev, ctx, me);
         if (me >= 0)

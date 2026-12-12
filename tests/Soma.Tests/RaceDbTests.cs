@@ -216,5 +216,12 @@ public class RaceDbTests
         Assert.False(mine[0].FromTrack);
         Assert.All(mine.Skip(1), s => Assert.True(s.FromTrack));
         Assert.Equal(143, mine.Max(s => s.OptRepairS!.Value), 0);
+        // Box in and launch (12-11, per car): the clean caution stops near tonight's scan (in 1.6-2.0 s, out 1.7-2.6 s);
+        // the two box misses he backed up from (726.6 s, 3444.3 s) get neither.
+        StopRow[] measured = [.. mine.Where(s => s.BoxInS is not null)];
+        Assert.InRange(measured.Length, 5, 8);
+        Assert.InRange(Briefing.Median([.. measured.Select(s => s.BoxInS!.Value)])!.Value, 1.2, 2.6);
+        Assert.InRange(Briefing.Median([.. measured.Select(s => s.LaunchS!.Value)])!.Value, 1.4, 2.8);
+        Assert.All(mine.Where(s => Math.Abs(s.InAtS - 726.6) < 1 || Math.Abs(s.InAtS - 3444.3) < 1), s => Assert.Null(s.BoxInS));
     }
 }

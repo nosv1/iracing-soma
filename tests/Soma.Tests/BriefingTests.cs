@@ -41,9 +41,9 @@ public class BriefingTests
         Assert.Equal(58.0 / 1.012, Briefing.FastestLeader(Inputs())!.Value, 9);
     }
 
-    /// <summary>An hour at 50 s, 2 L a lap, 35 L tank: 73 laps, (0.9 + 73 + 1.1) × 2 = 150 L, 4 stops. With no fill
-    /// rate for the car each stop is 28 + 1.8 + 2.1 = 31.9 s: 127.6 s off the clock, 70 laps. Fitted 3.4 s + L ÷ 7.8:
-    /// 4 × 35.3 + 115 ÷ 7.8 = 155.9 s, 69 laps.</summary>
+    /// <summary>An hour at 50 s, 2 L a lap, 35 L tank: 73 laps, (0.9 + 73 + 1.1) × 2 = 150 L, 4 stops. Nothing
+    /// measured for the car: pit lane only, 4 × 28 = 112 s off the clock, 70 laps. With box in 1.8, launch 2.1 and a fill
+    /// of 3.4 s + L ÷ 7.8: 4 × 35.3 + 115 ÷ 7.8 = 155.9 s, 69 laps.</summary>
     [Fact]
     public void StopsComeOffTheClock()
     {
@@ -52,9 +52,9 @@ public class BriefingTests
         Assert.Equal(73, plan.Laps);
         Assert.Equal(150, plan.FuelL, 9);
         Assert.Equal(4, plan.Stops);
-        Assert.Equal(4 * 31.9, plan.StopS, 6); // no fill measured: 28 + 1.8 + 2.1 a stop
-        Assert.Equal(70, plan.LapsAfterStops); // floor(3472.4 ÷ 50) + 1
-        RacePlan filled = Briefing.Plan(inputs, new RaceLength(null, 60), 1.1, StopCosts.Measured with { FillFixedS = 3.4, LitresPerS = 7.8 })!;
+        Assert.Equal(4 * 28.0, plan.StopS, 6); // nothing measured for the car: pit lane only
+        Assert.Equal(70, plan.LapsAfterStops); // floor(3488 ÷ 50) + 1
+        RacePlan filled = Briefing.Plan(inputs, new RaceLength(null, 60), 1.1, new StopCosts(1.8, 2.1, 3.4, 7.8))!;
         Assert.Equal((4 * 35.3) + (115 / 7.8), filled.StopS, 6);
         Assert.Equal(69, filled.LapsAfterStops);
     }

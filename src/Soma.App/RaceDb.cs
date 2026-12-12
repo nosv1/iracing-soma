@@ -13,7 +13,7 @@ namespace Soma.App;
 internal sealed class RaceDb : IDisposable
 {
     /// <summary>Raise when the builder changes what it writes: every recording is read again.</summary>
-    public const int BuilderVersion = 3; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights)
+    public const int BuilderVersion = 4; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights); 4: box in, launch
 
     /// <summary>Rule 2/3: recordings looked at in one pass.</summary>
     public const int MaxRecordings = 10_000;
@@ -33,6 +33,11 @@ internal sealed class RaceDb : IDisposable
         if (!HasColumn("events", "offline"))
         {
             Run(RaceDbSchema.AddOffline);
+        }
+        if (!HasColumn("stops", "box_in_s"))
+        {
+            Run(RaceDbSchema.AddBoxIn);
+            Run(RaceDbSchema.AddLaunch);
         }
     }
 

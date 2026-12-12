@@ -30,8 +30,8 @@ internal sealed record RacePlan(
 /// <paramref name="LitresPerS"/>, 0 when not measured for this car (his call, 12-11: another car's rate means nothing).</summary>
 internal sealed record StopCosts(double BoxInS, double LaunchS, double FillFixedS, double LitresPerS)
 {
-    /// <summary>12-11: into the box 1.8 s, out 2.1 s (8 clean stops); the fill unknown until fitted for the car.</summary>
-    public static readonly StopCosts Measured = new(1.8, 2.1, 0, 0);
+    /// <summary>Nothing known: box in, launch and fill each come from his stops in the car (12-11, his rule).</summary>
+    public static readonly StopCosts Measured = new(0, 0, 0, 0);
 }
 
 /// <summary>A car's fill, fitted from its fuel-only stops: <c>stopped = FixedS + litres ÷ LitresPerS</c>.</summary>

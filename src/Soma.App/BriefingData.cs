@@ -106,6 +106,16 @@ internal static class BriefingData
             """, carId).Select(r => (Dbl(r[0]) ?? 0, Dbl(r[1]) ?? 0))];
     }
 
+    /// <summary>His box in and launch times in one car, anywhere (builder version 4, 12-11).</summary>
+    public static List<(double BoxInS, double LaunchS)> BoxTimes(RaceDb db, int carId)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        return [.. db.Rows("""
+            SELECT s.box_in_s, s.launch_s FROM stops s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
+            WHERE e.car_id = $p0 AND s.car_idx = e.my_car_idx AND s.box_in_s IS NOT NULL AND s.launch_s IS NOT NULL
+            """, carId).Select(r => (Dbl(r[0]) ?? 0, Dbl(r[1]) ?? 0))];
+    }
+
     /// <summary>Pit lane at the limit, no stop: every car's green stops at a track.</summary>
     public static List<double> DriveThroughs(RaceDb db, int trackId)
     {

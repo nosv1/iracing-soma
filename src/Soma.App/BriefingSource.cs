@@ -57,13 +57,15 @@ internal sealed class BriefingSource(string dbPath)
         {
             Wet = ask.Wet,
             Fill = Briefing.FitFill(BriefingData.FuelStops(db, ask.CarId)),
+            Box = BriefingData.BoxTimes(db, ask.CarId),
         };
         RaceLength length = LengthFor(ask, here);
         RaceLength quali = ask.Quali ?? (BriefingData.LastQualifying(db, ask.TrackId, ask.CarId) is var (ql, qs) && (ql is not null || qs is not null)
             ? new RaceLength(ql, ql is null ? qs / 60 : null) : new RaceLength(null, null));
         RacePlan? plan = Briefing.Plan(facts.Inputs(), length, settings.FuelReserveLaps, StopCosts.Measured with
         {
-            LaunchS = settings.PitLaunchS,
+            BoxInS = facts.BoxInS ?? 0,
+            LaunchS = facts.LaunchS ?? 0,
             FillFixedS = facts.Fill?.FixedS ?? 0,
             LitresPerS = facts.Fill?.LitresPerS ?? 0,
         });

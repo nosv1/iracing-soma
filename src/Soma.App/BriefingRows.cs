@@ -26,6 +26,7 @@ internal static class BriefingRows
                     n >= 3 ? "3 or more green stops here, any car" : "Only 1 or 2 stops here: one odd stop moves it"),
             },
             FillRow(f),
+            BoxRow(f),
             new("Spots 1 and 2", f.SpotsSet ? "Known" : "Thin", f.SpotsSet ? "Set for this track" : "Default: the line and halfway", f.SpotsSet ? "" : "Set them on Track spots",
                 f.SpotsSet ? "You set them" : "The default spots, not chosen for this track"),
             f.Here.Count == 0
@@ -61,10 +62,11 @@ internal static class BriefingRows
             burn == "Known" ? "Your fuel burn here, 5 or more green laps" : "Your fuel burn here is from under 5 green laps"));
         if (plan.Stops > 0)
         {
-            rows.Add(new("Stops", f.DriveThrough is null || f.Fill is null ? "Thin" : "Known", $"{plan.Stops} for fuel · about {Num.F(plan.StopS, 0)} s in all",
+            rows.Add(new("Stops", f.DriveThrough is null || f.Fill is null || f.Box.Count == 0 ? "Thin" : "Known", $"{plan.Stops} for fuel · about {Num.F(plan.StopS, 0)} s in all",
                 length.Laps is null ? $"{plan.LapsAfterStops} laps once the stops come off the clock" : "Pit lane, in and out of the box, and the fill",
                 (f.DriveThrough is null ? "No stops here: pit lane time is missing from the sum. " : "Pit lane measured here. ")
-                + (f.Fill is null ? "No fill rate for this car: the fill is missing from the sum" : "The fill is this car's, from your stops")));
+                + (f.Fill is null ? "No fill rate for this car: the fill is missing from the sum. " : "The fill is this car's, from your stops. ")
+                + (f.Box.Count == 0 ? "No box in and out for this car: missing from the sum" : "Box in and out are this car's")));
         }
         return rows;
     }
@@ -98,9 +100,9 @@ internal static class BriefingRows
         {
             todo.Add(new("Pit test", "", "One clean lap, then a lap through pit lane at the limit without stopping.", ""));
         }
-        if (rows.Any(r => r.What == "Fill rate" && r.Status != "Known"))
+        if (rows.Any(r => r.What is "Fill rate" or "Box in and out" && r.Status != "Known"))
         {
-            todo.Add(new("Fill test", "", "Two or three stops adding different amounts (say 5, 15 and 30 L), no tyres: Soma fits the fill rate.", ""));
+            todo.Add(new("Stop test", "", "Two or three stops, driven in, adding different amounts (say 5, 15 and 30 L), no tyres: Soma measures the fill rate, box in and launch.", ""));
         }
         if (rows.Any(r => r.What == "Spots 1 and 2" && r.Status != "Known"))
         {
@@ -116,6 +118,15 @@ internal static class BriefingRows
         { } fill => new("Fill rate", fill.Stops >= 3 ? "Known" : "Thin", $"{Num.F(fill.FixedS, 1)} s + litres ÷ {Num.F(fill.LitresPerS, 1)} L/s",
             BriefingFacts.Count(fill.Stops, "fuel-only stop") + " in this car",
             fill.Stops >= 3 ? "Fitted from 3 or more of your fuel-only stops in this car" : "Fitted from only 2 stops: one slow stop moves it"),
+    };
+
+    /// <summary>Box in and launch: this car's only, from his stops in it (his call, 12-11).</summary>
+    private static BriefingRow BoxRow(BriefingFacts f) => f.Box.Count switch
+    {
+        0 => new("Box in and out", "Missing", "Not measured for this car", "Any stop in practice", "No clean stops of yours in this car (driven in, one halt, no reversing)"),
+        var n => new("Box in and out", n >= 3 ? "Known" : "Thin", $"Into the box {Num.F(f.BoxInS ?? 0, 1)} s · launch {Num.F(f.LaunchS ?? 0, 1)} s",
+            BriefingFacts.Count(n, "stop") + " in this car, beyond the same distance at the limit",
+            n >= 3 ? "3 or more of your clean stops in this car" : "Only 1 or 2 clean stops: one slow stop moves it"),
     };
 
     private static BriefingRow RaceRow(BriefingFacts f, RaceLength length, RacePlan plan)

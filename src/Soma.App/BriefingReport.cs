@@ -24,6 +24,13 @@ internal sealed record BriefingFacts(
     /// <summary>This car's fill rate, fitted from his fuel-only stops in it; null when it has none (12-11, his).</summary>
     public FillRate? Fill { get; init; }
 
+    /// <summary>His box in and launch times in this car (12-11: per car, his rule).</summary>
+    public List<(double BoxInS, double LaunchS)> Box { get; init; } = [];
+
+    public double? BoxInS => Briefing.Median([.. Box.Select(b => b.BoxInS)]);
+
+    public double? LaunchS => Briefing.Median([.. Box.Select(b => b.LaunchS)]);
+
     public double? Typical => Briefing.MiddleOfLast(Mine.Times);
 
     public double? Best => Mine.Times.Count > 0 ? Mine.Times.Min() : null;
@@ -96,7 +103,8 @@ internal sealed record BriefingReport(
         new("Lap", Num.Lap(f.Typical), f.Best is { } b ? $"typical · best {Num.Lap(b)}" : "no green laps yet"),
         new("Fuel", f.PerLap is { } l ? $"{Num.F(l, 2)} L" : "?", f.PerLap is > 0 and { } p && f.TankL > 0
             ? $"a lap · {Num.F(f.TankL / p, 0)} a tank" : "a lap"),
-        new("Pit stop", f.DriveThrough is { } d ? $"~{Num.F(d + 3.9, 0)} s" : "?", f.DriveThrough is null ? "no stops here yet" : "+ the fill"),
+        new("Pit stop", f.DriveThrough is { } d ? $"~{Num.F(d + (f.BoxInS ?? 0) + (f.LaunchS ?? 0), 0)} s" : "?",
+            f.DriveThrough is null ? "no stops here yet" : f.Box.Count == 0 ? "lane only: box in and out unknown" : "+ the fill"),
         new("Here before", f.Here.Count == 0 ? "none" : BriefingFacts.Count(f.Here.Count, "race"),
             f.Here.Count == 0 ? "first race" : $"best P{f.Here.Select(s => s.Race.Finish ?? 99).Min()}"),
     ];
