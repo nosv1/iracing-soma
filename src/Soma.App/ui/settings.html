@@ -28,6 +28,21 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
 .chip b{font-weight:600}
+.bf-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}
+.bf-pick select,.bf-pick input[type=number]{font:inherit;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.bf-pick input[type=number]{width:7em}.bf-ready{margin-left:auto;font-weight:600}
+.bf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.bf-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.bf-card small{display:block;color:var(--soft);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.bf-card b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.bf-card span{color:var(--soft);font-size:14px}
+.bf-h{margin-top:18px}
+.bf-rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.bf-rows li{display:grid;grid-template-columns:84px 1fr;gap:4px 12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.bf-rows li:last-child{border-bottom:0}
+.bf-st{font-weight:600;font-size:14px}.bf-st.Known{color:var(--ok)}.bf-st.Thin{color:light-dark(#9a6200,#e8b04a)}.bf-st.Missing{color:var(--red)}
+.bf-rows .what{font-weight:600}.bf-rows .src{grid-column:2;color:var(--soft);font-size:14px}
+.bf-todo{margin:0;padding-left:22px}.bf-todo li{margin:4px 0}
 .chip.on{border-color:var(--ok);color:var(--ok)}
 .banner{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--redsoft);font-size:15px}
 .banner[hidden]{display:none}
@@ -134,6 +149,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     <button type="button" role="tab" data-page="spots">Track spots</button>
     <button type="button" role="tab" data-page="facts">When it's said</button>
     <button type="button" role="tab" data-page="said">What Soma said</button>
+    <button type="button" role="tab" data-page="briefing">Race briefing</button>
   </nav>
   </header>
 
@@ -223,6 +239,28 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     <p class="sub">Every call, by what it's about. Tap one to choose when it's said and set its numbers. Nothing ticked = never.</p>
     <div id="grid"></div>
     <p class="note">Grey calls are not built yet. Race start: on the grid. Call window: the next calm stretch that fits, when you aren't racing anyone.</p>
+  </section>
+
+  <section data-page="briefing" role="tabpanel">
+    <p class="sub">What Soma knows for a track and car, the race plan from it, and what to get in practice. From races.db (your recordings).</p>
+    <div class="bf-pick">
+      <label for="bf-combo"><b>Track and car</b></label><select id="bf-combo"></select>
+      <span class="bf-ready" id="bf-ready"></span>
+    </div>
+    <div class="bf-pick" role="group" aria-label="Race length">
+      <b>Race</b>
+      <label><input type="radio" name="bf-kind" value="laps" checked> Laps</label>
+      <label><input type="radio" name="bf-kind" value="minutes"> Minutes</label>
+      <label for="bf-len" class="vh">Race length</label><input type="number" id="bf-len" min="1" max="9999" step="1">
+    </div>
+    <div class="bf-cards" id="bf-cards"></div>
+    <h2 class="bf-h">Race plan</h2>
+    <ul class="bf-rows" id="bf-plan"></ul>
+    <h2 class="bf-h">What's known</h2>
+    <ul class="bf-rows" id="bf-rows"></ul>
+    <h2 class="bf-h">In practice today</h2>
+    <ol class="bf-todo" id="bf-todo"></ol>
+    <p class="note" id="bf-note" hidden></p>
   </section>
 
   <section data-page="said" role="tabpanel">
@@ -734,5 +772,6 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   load().then(() => { loadTracks(); setInterval(poll, 2000); });
 }
 </script>
+<script src="/briefing.js"></script>
 </body>
 </html>

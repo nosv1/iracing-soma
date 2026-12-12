@@ -1,0 +1,77 @@
+namespace Soma.Tests;
+
+/// <summary>The race briefing's math (Chris, 12-11), on cases worked by hand.</summary>
+public class BriefingTests
+{
+    private static BriefingInputs Inputs(double? typical = 59.0, double? best = 58.0, double perLap = 0.2, double tank = 37.836,
+        double? leaders = null, double? fastest = null, double beforeGreen = 1.8, double? driveThrough = 24.0) =>
+        new(typical, best, perLap, tank, leaders, fastest, 0.012, beforeGreen, driveThrough);
+
+    /// <summary>Langley Mini Stock, 35 laps: (1.8 + 35 + 1.1) × 0.2 = 7.58 L, no stop.</summary>
+    [Fact]
+    public void LapRaceFuel()
+    {
+        RacePlan plan = Briefing.Plan(Inputs(), new RaceLength(35, null), 1.1, StopCosts.Measured)!;
+        Assert.Equal(35, plan.Laps);
+        Assert.Equal(7.58, plan.FuelL, 9);
+        Assert.Equal(0, plan.Stops);
+        Assert.Null(plan.ExtraLapAtS);
+    }
+
+    /// <summary>20 minutes at the leaders' 59.0: floor(1200 ÷ 59) + 1 = 21 laps; one more at 1200 ÷ 21 = 57.14 a lap.
+    /// A leader here held 57.0: possible, fuel for 22. Held 57.5: not.</summary>
+    [Theory]
+    [InlineData(57.0, true, 22)]
+    [InlineData(57.5, false, 21)]
+    public void TimedRaceExtraLap(double fastest, bool possible, int fuelLaps)
+    {
+        RacePlan plan = Briefing.Plan(Inputs(leaders: 59.0, fastest: fastest), new RaceLength(null, 20), 1.1, StopCosts.Measured)!;
+        Assert.Equal(21, plan.Laps);
+        Assert.Equal(1200.0 / 21, plan.ExtraLapAtS!.Value, 9);
+        Assert.Equal(possible, plan.ExtraLapPossible);
+        Assert.Equal(fuelLaps, plan.FuelLaps);
+    }
+
+    /// <summary>No field data: the leaders' lap is his typical less his usual gap (59 ÷ 1.012 = 58.30), the pace a
+    /// leader holds his best less the gap (58 ÷ 1.012 = 57.31).</summary>
+    [Fact]
+    public void NoFieldDataUsesHisGap()
+    {
+        Assert.Equal(59.0 / 1.012, Briefing.LeadersLap(Inputs())!.Value, 9);
+        Assert.Equal(58.0 / 1.012, Briefing.FastestLeader(Inputs())!.Value, 9);
+    }
+
+    /// <summary>An hour at 50 s, 2 L a lap, 35 L tank: 73 laps, (0.9 + 73 + 1.1) × 2 = 150 L, 4 stops. Each stop 28 +
+    /// 1.8 + 2.1 + 3.4 = 35.3 s, plus 115 L added at 7.8 L/s: 155.9 s off the clock, 69 laps.</summary>
+    [Fact]
+    public void StopsComeOffTheClock()
+    {
+        BriefingInputs inputs = Inputs(perLap: 2, tank: 35, leaders: 50, beforeGreen: 0.9, driveThrough: 28) with { BestLapS = null };
+        RacePlan plan = Briefing.Plan(inputs, new RaceLength(null, 60), 1.1, StopCosts.Measured)!;
+        Assert.Equal(73, plan.Laps);
+        Assert.Equal(150, plan.FuelL, 9);
+        Assert.Equal(4, plan.Stops);
+        Assert.Equal((4 * 35.3) + (115 / 7.8), plan.StopS, 6);
+        Assert.Equal(69, plan.LapsAfterStops);
+    }
+
+    /// <summary>His example (12-10): 59.8, 60.1, 59.6, 61.4, 59.9: the middle 3 are 59.8, 59.9, 60.1. Older laps
+    /// don't count; 2 laps average; 1 is itself.</summary>
+    [Fact]
+    public void MiddleThreeOfTheLastFive()
+    {
+        Assert.Equal((59.8 + 59.9 + 60.1) / 3, Briefing.MiddleOfLast([70, 59.8, 60.1, 59.6, 61.4, 59.9])!.Value, 9);
+        Assert.Equal(60.5, Briefing.MiddleOfLast([60, 61])!.Value, 9);
+        Assert.Equal(60, Briefing.MiddleOfLast([60])!.Value, 9);
+        Assert.Null(Briefing.MiddleOfLast([]));
+        Assert.Equal(2.5, Briefing.Median([4, 1, 3, 2])!.Value, 9);
+    }
+
+    [Fact]
+    public void NothingWithoutABurnOrALength()
+    {
+        Assert.Null(Briefing.Plan(Inputs() with { LitresPerLap = null }, new RaceLength(35, null), 1.1, StopCosts.Measured));
+        Assert.Null(Briefing.Plan(Inputs(), new RaceLength(null, null), 1.1, StopCosts.Measured));
+        Assert.Null(Briefing.Plan(Inputs(typical: null, leaders: null), new RaceLength(null, 20), 1.1, StopCosts.Measured));
+    }
+}

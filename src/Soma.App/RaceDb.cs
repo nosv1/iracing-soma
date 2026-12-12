@@ -186,6 +186,40 @@ internal sealed class RaceDb : IDisposable
         return best;
     }
 
+    /// <summary>Rule 3: rows one query returns.</summary>
+    public const int MaxRows = 100_000;
+
+    /// <summary>Rows of a read query (Soma's own SQL; values as $p0, $p1...), at most <see cref="MaxRows"/>.</summary>
+    public List<object?[]> Rows(string sql, params object[] values)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sql);
+        ArgumentNullException.ThrowIfNull(values);
+        if (!sql.TrimStart().StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException("read queries only", nameof(sql));
+        }
+        using SqliteCommand cmd = _db.CreateCommand();
+#pragma warning disable CA2100 // the SQL is Soma's own constants; values go in as parameters
+        cmd.CommandText = sql;
+#pragma warning restore CA2100
+        for (int i = 0; i < values.Length; i++)
+        {
+            cmd.Parameters.AddWithValue($"$p{i}", values[i]);
+        }
+        var rows = new List<object?[]>();
+        using SqliteDataReader r = cmd.ExecuteReader();
+        while (rows.Count < MaxRows && r.Read())
+        {
+            object?[] row = new object?[r.FieldCount];
+            for (int c = 0; c < r.FieldCount; c++)
+            {
+                row[c] = r.IsDBNull(c) ? null : r.GetValue(c);
+            }
+            rows.Add(row);
+        }
+        return rows;
+    }
+
     /// <summary>One number from a query, for tests and the build summary.</summary>
     public long Count(string table)
     {

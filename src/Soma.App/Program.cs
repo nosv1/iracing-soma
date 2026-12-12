@@ -246,7 +246,7 @@ internal static class Program
     {
         try
         {
-            return new WebUi(settings, status, preview, stop, maps, straights, importRecordings);
+            return new WebUi(settings, status, preview, stop, maps, straights, importRecordings, new BriefingSource(RaceDbPath));
         }
         catch (System.Net.HttpListenerException e)
         {

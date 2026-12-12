@@ -95,11 +95,12 @@ internal sealed class WebUi : IDisposable
     public long? MsSinceLastPage =>
         Volatile.Read(ref _lastPageMs) is var last and > 0 ? Environment.TickCount64 - last : null;
     private readonly string _pagePath;
+    private readonly BriefingSource _briefing;
     private readonly Task _loop;
     private readonly CancellationTokenSource _stop = new();
 
     public WebUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
-        Func<int, List<StraightWindow>> straights, Action importRecordings)
+        Func<int, List<StraightWindow>> straights, Action importRecordings, BriefingSource briefing)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _status = status ?? throw new ArgumentNullException(nameof(status));
@@ -108,6 +109,7 @@ internal sealed class WebUi : IDisposable
         _maps = maps ?? throw new ArgumentNullException(nameof(maps));
         _straights = straights ?? throw new ArgumentNullException(nameof(straights));
         _importRecordings = importRecordings ?? throw new ArgumentNullException(nameof(importRecordings));
+        _briefing = briefing ?? throw new ArgumentNullException(nameof(briefing));
         _pagePath = Path.Combine(AppContext.BaseDirectory, "ui", "settings.html");
         _listener.Prefixes.Add(Url);
         _listener.Start();
@@ -192,6 +194,13 @@ internal sealed class WebUi : IDisposable
             case "/icon-512.png":
                 RespondFile(context, "image/png", "icon-512.png");
                 break;
+            case "/briefing.js":
+                RespondFile(context, "text/javascript; charset=utf-8", "briefing.js");
+                break;
+            case "/api/briefing/options":
+            case "/api/briefing":
+                RespondBriefing(context, path);
+                break;
             case "/api/tracks":
                 Respond(context, 200, "application/json", JsonSerializer.Serialize(
                     _maps.Known().Select(t => new { id = t.Id, name = t.Name }), SettingsStore.Json));
@@ -216,6 +225,35 @@ internal sealed class WebUi : IDisposable
                 Respond(context, 404, "text/plain", "not found");
                 break;
         }
+    }
+
+    /// <summary>The race briefing tab (Chris, 12-11): the tracks and cars in races.db, or one's briefing.</summary>
+    private void RespondBriefing(HttpListenerContext context, string path)
+    {
+        try
+        {
+            object body = path == "/api/briefing/options" ? _briefing.Options() : _briefing.Report(BriefingAskOf(context.Request), _settings.Current);
+            Respond(context, 200, "application/json", JsonSerializer.Serialize(body, SettingsStore.Json));
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException e)
+        {
+            Log.Error("race briefing: races.db not read", e);
+            Respond(context, 503, "text/plain", "races.db can't be read: " + e.Message);
+        }
+    }
+
+    private static BriefingAsk BriefingAskOf(HttpListenerRequest request)
+    {
+        static double? Number(string? s) => double.TryParse(s, System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out double v) && double.IsFinite(v) && v > 0 ? v : null;
+        int track = (int)(Number(request.QueryString["track"]) ?? 0), car = (int)(Number(request.QueryString["car"]) ?? 0);
+        if (track <= 0 || car <= 0)
+        {
+            throw new ArgumentException("track and car are needed");
+        }
+        int? laps = Number(request.QueryString["laps"]) is { } l and < 10_000 ? (int)l : null;
+        double? minutes = Number(request.QueryString["minutes"]) is { } m and < 10_000 ? m : null;
+        return new BriefingAsk(track, car, laps, minutes);
     }
 
     private void HandlePost(HttpListenerContext context, string path)

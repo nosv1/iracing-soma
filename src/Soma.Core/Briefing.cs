@@ -1,0 +1,134 @@
+namespace Soma;
+
+/// <summary>What races.db knows for one track and car, as the briefing's math needs it. Null = not known.</summary>
+/// <param name="TypicalLapS">His typical green lap: the middle 3 of his last 5 (his rule, 12-10).</param>
+/// <param name="LitresPerLap">His green burn, the same middle 3 of 5.</param>
+/// <param name="LeadersLapS">P1–P3's typical lap in races here.</param>
+/// <param name="FastestLeaderLapS">The fastest race leader's typical lap here: the pace a leader has held.</param>
+/// <param name="GapToWinner">How much slower than the winner he usually is, all races (12-11: 0.012).</param>
+/// <param name="LapsBeforeGreen">Laps of fuel used before the green: this track's, else its kind's.</param>
+/// <param name="DriveThroughS">Pit lane at the limit, no stop, from every car's stops here.</param>
+internal sealed record BriefingInputs(
+    double? TypicalLapS, double? BestLapS, double? LitresPerLap, double TankL,
+    double? LeadersLapS, double? FastestLeaderLapS, double GapToWinner,
+    double LapsBeforeGreen, double? DriveThroughS);
+
+/// <summary>The race's length: laps, or minutes for a timed race.</summary>
+internal sealed record RaceLength(int? Laps, double? Minutes)
+{
+    public bool IsTimed => Laps is null && Minutes is > 0;
+}
+
+/// <summary>The briefing's numbers (Chris, 12-11). <paramref name="ExtraLapAtS"/>: in a timed race, the leader's lap
+/// that brings one more lap; <paramref name="ExtraLapPossible"/>: a leader here has held it. <paramref name="FuelLaps"/>
+/// counts that lap when it's possible. <paramref name="LapsAfterStops"/>: the laps once the stops are taken off.</summary>
+internal sealed record RacePlan(
+    int Laps, double? ExtraLapAtS, bool ExtraLapPossible, int FuelLaps, double FuelL,
+    int Stops, double StopS, int LapsAfterStops);
+
+/// <summary>Seconds a stop costs beyond pit lane at the limit, and the fill (measured 12-11, his stops).</summary>
+internal sealed record StopCosts(double BoxInS, double LaunchS, double FillFixedS, double LitresPerS)
+{
+    /// <summary>12-11: into the box 1.8 s, out 2.1 s (8 clean stops); fill 3.4 s + L ÷ 7.8 (ARCA at Pocono).</summary>
+    public static readonly StopCosts Measured = new(1.8, 2.1, 3.4, 7.8);
+}
+
+/// <summary>The race briefing's math (Chris, 12-11, worked through on his recordings). Every rule is his:
+/// a timed race ends on the leader's first crossing after the clock (measured, 6 of 6 races), so laps =
+/// floor(T ÷ leaders' lap) + 1; one more lap if the leader runs T ÷ N or faster and a leader here has held that;
+/// fuel = (laps before green + laps) × L/lap + reserve, the stop loss ignored (fuel sets the stops, the stops set
+/// the laps: a loop, and more fuel is the safe side); the laps shown take the stops off the clock.</summary>
+internal static class Briefing
+{
+    public static RacePlan? Plan(BriefingInputs inputs, RaceLength length, double reserveLaps, StopCosts costs)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(length);
+        ArgumentNullException.ThrowIfNull(costs);
+        if (reserveLaps < 0 || inputs.LitresPerLap is not { } perLap || perLap <= 0)
+        {
+            return null;
+        }
+        double? leader = LeadersLap(inputs);
+        (int laps, double? extraAt, bool possible) = length switch
+        {
+            { Laps: > 0 and { } n } => (n, null, false),
+            { IsTimed: true, Minutes: { } m } when leader is { } lap => TimedLaps(m * 60, lap, FastestLeader(inputs)),
+            _ => (0, null, false),
+        };
+        if (laps <= 0)
+        {
+            return null;
+        }
+        int fuelLaps = possible ? laps + 1 : laps;
+        double fuel = (inputs.LapsBeforeGreen + fuelLaps + reserveLaps) * perLap;
+        int stops = inputs.TankL > 0 ? Math.Max(0, (int)Math.Ceiling(fuel / inputs.TankL) - 1) : 0;
+        double stopS = stops == 0 ? 0 : StopSeconds(inputs, costs, stops, fuel);
+        int after = length.IsTimed && stops > 0 && leader is { } l && length.Minutes is { } min
+            ? TimedLaps((min * 60) - stopS, l, null).Laps
+            : laps;
+        return new RacePlan(laps, extraAt, possible, fuelLaps, fuel, stops, stopS, after);
+    }
+
+    /// <summary>The leaders' lap: theirs here, else his typical lap less his usual gap to the winner.</summary>
+    public static double? LeadersLap(BriefingInputs inputs)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        return inputs.LeadersLapS ?? (inputs.TypicalLapS is { } mine ? mine / (1 + inputs.GapToWinner) : null);
+    }
+
+    /// <summary>The pace a leader has held here, else his best lap less his usual gap (his, 12-11).</summary>
+    public static double? FastestLeader(BriefingInputs inputs)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        return inputs.FastestLeaderLapS ?? (inputs.BestLapS is { } best ? best / (1 + inputs.GapToWinner) : null);
+    }
+
+    /// <summary>Laps in <paramref name="seconds"/> at the leader's lap, the finish rule's + 1 included; the lap
+    /// that brings one more (T ÷ N) and whether <paramref name="fastest"/> reaches it.</summary>
+    public static (int Laps, double? ExtraLapAtS, bool Possible) TimedLaps(double seconds, double leaderLapS, double? fastest)
+    {
+        if (seconds <= 0 || leaderLapS <= 0)
+        {
+            return (0, null, false);
+        }
+        int laps = (int)Math.Floor(seconds / leaderLapS) + 1;
+        double extraAt = seconds / laps;
+        return (laps, extraAt, fastest is { } f && f <= extraAt);
+    }
+
+    /// <summary>His rule (12-10): the last <paramref name="last"/> values, the <paramref name="trim"/> highest and lowest
+    /// dropped, the rest averaged; with fewer, as many are trimmed as leaves one. Null when empty.</summary>
+    public static double? MiddleOfLast(IReadOnlyList<double> values, int last = 5, int trim = 1)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        if (values.Count == 0 || last < 1 || trim < 0)
+        {
+            return null;
+        }
+        double[] tail = [.. values.Skip(Math.Max(0, values.Count - last)).Order()];
+        int cut = Math.Min(trim, (tail.Length - 1) / 2);
+        return tail.Skip(cut).Take(tail.Length - (2 * cut)).Average();
+    }
+
+    public static double? Median(IReadOnlyList<double> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        if (values.Count == 0)
+        {
+            return null;
+        }
+        double[] sorted = [.. values.Order()];
+        int mid = sorted.Length / 2;
+        return sorted.Length % 2 == 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+
+    /// <summary>All the stops together: pit lane at the limit, into and out of the box, and the fill (starting full,
+    /// the rest of the fuel added across the stops).</summary>
+    private static double StopSeconds(BriefingInputs inputs, StopCosts costs, int stops, double fuel)
+    {
+        double lane = (inputs.DriveThroughS ?? 0) + costs.BoxInS + costs.LaunchS + costs.FillFixedS;
+        double added = Math.Max(0, fuel - inputs.TankL);
+        return (stops * lane) + (costs.LitresPerS > 0 ? added / costs.LitresPerS : 0);
+    }
+}
