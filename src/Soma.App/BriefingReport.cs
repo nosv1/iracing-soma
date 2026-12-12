@@ -20,7 +20,9 @@ internal sealed record BriefingFacts(
 
     public double? Best => Mine.Times.Count > 0 ? Mine.Times.Min() : null;
 
-    public double? PerLap => Briefing.MiddleOfLast(Mine.Burns);
+    /// <summary>The median of every green lap's burn here (his call, 12-11: the last 5 happened to be low at Langley,
+    /// 0.184 against 0.189 over 142 laps, a lap of fuel over 35 laps: the whole reserve).</summary>
+    public double? PerLap => Briefing.Median(Mine.Burns);
 
     public double? LeadersLap => Briefing.Median([.. Here.Select(s => s.LeadersLapS).OfType<double>()]);
 

@@ -48,7 +48,7 @@ internal static class BriefingRows
                 plan.ExtraLapPossible ? $"A winner here held {Num.Lap(Briefing.FastestLeader(f.Inputs()))}: fuel for {plan.Laps + 1}" : $"Fastest held {Num.Lap(Briefing.FastestLeader(f.Inputs()))}: not likely"));
         }
         rows.Add(new("Fuel to take", "Known", plan.Stops == 0 ? $"{Num.F(Math.Ceiling(plan.FuelL * 10) / 10, 1)} L" : $"Fill it ({Num.F(f.TankL, 1)} L)",
-            $"({Num.F(before, 1)} before green + {plan.FuelLaps} laps + {Num.F(reserveLaps, 1)} reserve) × {Num.F(f.PerLap ?? 0, 2)} L = {Num.F(plan.FuelL, 1)} L"));
+            $"({Num.F(before, 1)} before green + {plan.FuelLaps} laps + {Num.F(reserveLaps, 1)} reserve) × {Num.F(f.PerLap ?? 0, 3)} L = {Num.F(plan.FuelL, 2)} L"));
         if (plan.Stops > 0)
         {
             rows.Add(new("Stops", f.DriveThrough is null ? "Thin" : "Known", $"{plan.Stops} for fuel · about {Num.F(plan.StopS, 0)} s in all",
