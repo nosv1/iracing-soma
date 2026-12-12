@@ -102,8 +102,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   `T ÷ N` a lap or faster. Possible if a leader has held that pace here: the fastest race leader's typical lap at this
   track and car in races.db (no data: his best lap ÷ 1.012). If possible, fuel for N + 1 ("20 laps, 21 if the leader
   averages 1:29.9; the fastest here averaged 1:29.6. Fuel for 21").
-  **Pit stops (his, 12-11):** a race that needs a fuel stop takes the stop time off the race time, for the laps and
-  the litres. Leader's stops = `ceil(race fuel ÷ tank) − 1`. A stop = `drive-through + braking into the box + service
+  **Pit stops (his, 12-11):** a race that needs a fuel stop takes the stop time off the race time for the laps shown.
+  The fuel to take ignores the stop loss (his: fuel sets the stops, the stops set the laps, the laps set the fuel; a
+  loop, and more laps is the safe side). Leader's stops = `ceil(race fuel ÷ tank) − 1`. A stop = `drive-through + braking into the box + service
   + launch out of the box`; service = litres ÷ fill rate (+ tyres). Drive-through per track from races.db (23–55 s);
   box in / out and the fill rate not measured yet (only Pocono's 2.5 s launch).
   **Fuel to take (his, 12-11):** `(laps before green + race laps) × green L/lap + reserve`, the reserve the same
