@@ -106,7 +106,8 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   The fuel to take ignores the stop loss (his: fuel sets the stops, the stops set the laps, the laps set the fuel; a
   loop, and more laps is the safe side). Leader's stops = `ceil(race fuel ÷ tank) − 1`. A stop = `drive-through + braking into the box + service
   + launch out of the box`; service = litres ÷ fill rate (+ tyres). Drive-through per track from races.db (23–55 s);
-  box in / out and the fill rate not measured yet (only Pocono's 2.5 s launch).
+  measured 12-11: into the box 1.8 s, out 2.1 s; fill ≈ 3.4 s + litres ÷ 7.8 L/s (ARCA, Pocono only; other cars
+  unmeasured). See wiki/strategy-math.md.
   **Fuel to take (his, 12-11):** `(laps before green + race laps) × green L/lap + reserve`, the reserve the same
   slider as the live fuel call (1.1 laps); all green.
   **When a stop is unavoidable (his thought, later):** start lighter, e.g. ¾ tank. Any start fuel from (need − one
