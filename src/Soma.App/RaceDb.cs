@@ -98,8 +98,9 @@ internal sealed class RaceDb : IDisposable
         return read;
     }
 
-    /// <summary>One recording's rows, replacing any it had, in one transaction.</summary>
-    public void Import(string recording, RaceLog log)
+    /// <summary>One recording's rows, replacing any it had, in one transaction. Not <paramref name="finished"/>: read
+    /// while still recording (12-11, live practice), stored at version 0 so the finished recording is read again.</summary>
+    public void Import(string recording, RaceLog log, bool finished = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recording);
         ArgumentNullException.ThrowIfNull(log);
@@ -110,7 +111,7 @@ internal sealed class RaceDb : IDisposable
         }
         RaceDbWrite.All(this, recording, log);
         Run("INSERT OR REPLACE INTO recordings (recording, builder_version, read_utc) VALUES ($p0, $p1, $p2)",
-            recording, BuilderVersion, DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture));
+            recording, finished ? BuilderVersion : 0, DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture));
         tx.Commit();
     }
 

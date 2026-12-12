@@ -124,6 +124,29 @@ internal sealed class Pipeline(
 
     private SessionInfo? _info;
 
+    private int _sessionType;
+
+    /// <summary>Rule 3: facts waiting from outside the frame loop.</summary>
+    public const int MaxTold = 16;
+
+    private readonly System.Collections.Concurrent.ConcurrentQueue<EventFact> _told = new();
+
+    /// <summary>A fact from outside the frame loop (the practice watch, 12-11), said with the next frame's facts. Dropped
+    /// (logged) when <see cref="MaxTold"/> are already waiting, which means no frames are coming.</summary>
+    public void Tell(EventFact fact)
+    {
+        ArgumentNullException.ThrowIfNull(fact);
+        if (_told.Count >= MaxTold)
+        {
+            Log.Info($"told fact dropped, {MaxTold} waiting: {fact.ToSpeech()}");
+            return;
+        }
+        _told.Enqueue(fact);
+    }
+
+    /// <summary>The type of the session under way (the practice call is practice only, 12-11).</summary>
+    public SessionType SessionType => (SessionType)Volatile.Read(ref _sessionType);
+
     /// <summary>The session YAML of the latest frame (the briefing follows its track and car, 12-11); null before one.</summary>
     public SessionInfo? Info => Volatile.Read(ref _info);
 
@@ -246,12 +269,17 @@ internal sealed class Pipeline(
             FrameResult packet = Handler.OnFrame(_session, frame, player);
             _session = packet.Session;
             Volatile.Write(ref _clock, RaceClock.Of(_session));
+            Volatile.Write(ref _sessionType, (int)_session.SessionType);
             LearnTrack(frame, _session);
             if (_session.Events.OfType<SessionChanged>().Any())
             {
                 Log.Info($"session changed to {_session.SessionNum} ({_session.SessionType}), sub-session {_session.SubSessionId}, tick {frame.SessionTick}");
             }
             List<EventFact> facts = [.. packet.EventFacts, .. HistoryFacts(frame.Info)];
+            for (int i = 0; i < MaxTold && _told.TryDequeue(out EventFact? told); i++)
+            {
+                facts.Add(told);
+            }
             SomaSettings rules = current ?? Defaults;
             // Race start (Chris, 12-09: again at the grid, the field is final): held from the race session opening
             // until he's in his car on the grid (12-10, his), or gridding ends without him; said after that frame's

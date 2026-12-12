@@ -9,7 +9,7 @@
   // session: "trackId:carId" of the session iRacing has loaded ("" for none); follow: the pick tracks it (his ask,
   // 12-11: automatic on joining) until he picks another by hand; watching: a session check is under way.
   let combos = [], pick = -1, shown = [], active = -1, loaded = false, asked = 0, typing = 0;
-  let session = "", follow = true, watching = false;
+  let session = "", follow = true, watching = false, reads = 0;
   const keyOf = c => c ? `${c.trackId}:${c.carId}` : "";
   const liveIndex = () => session ? combos.findIndex(c => keyOf(c) === session) : -1;
   const label = c => `${c.track} · ${c.car} (${c.sessions} ${c.sessions === 1 ? "session" : "sessions"})`;
@@ -43,12 +43,15 @@
     watching = true;
     try {
       const state = await getJson("/api/state");
-      const now = keyOf(state?.status?.session);
+      const now = keyOf(state?.status?.session), read = state?.status?.practiceReads ?? 0;
       if (now !== session) {
         follow = true;
         await loadCombos();
         if (document.activeElement !== $("bf-combo")) await draw(false);
+      } else if (read !== reads && keyOf(combos[pick]) === session && document.activeElement !== $("bf-combo")) {
+        await draw(true); // practice just read in: the session's numbers firm up, his typed lengths kept
       }
+      reads = read;
     } catch (e) {
       note(`Session not read: ${e.message}`);
     } finally {

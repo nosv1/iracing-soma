@@ -91,9 +91,13 @@ internal static class Program
             : null;
         var started = DateTime.Now;
         _ = Task.Run(() => UpdateRaceDb(recorder?.Folder));
+        var watch = new PracticeWatch(RaceDbPath, new BriefingSource(RaceDbPath, () => LiveCombo.From(pipeline.Info)), new PracticeWatchInputs(
+            () => recorder?.Folder, () => LiveCombo.From(pipeline.Info), () => pipeline.SessionType == SessionType.Practice,
+            () => settings.Current, pipeline.Tell));
+        using var practiceTimer = new Timer(_ => watch.Tick(), null, PracticeWatch.Every, PracticeWatch.Every);
         using WebUi? ui = TryStartUi(
             settings,
-            () => Status(live, recorder, started, pipeline, said),
+            () => Status(live, recorder, started, pipeline, said, watch.Reads),
             name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)),
             stop.Cancel,
             StartTrackMaps(),
@@ -156,7 +160,7 @@ internal static class Program
     private static DateTime Built => File.GetLastWriteTime(typeof(Program).Assembly.Location);
 
     /// <summary>What the settings page shows at the top, and the track it sets spots for.</summary>
-    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said) => new
+    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said, int practiceReads) => new
     {
         iracing = live?.IsConnected ?? false,
         recording = recorder?.Folder,
@@ -164,6 +168,7 @@ internal static class Program
         built = Built.ToString("MM-dd HH:mm", CultureInfo.InvariantCulture),
         track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
         session = LiveCombo.From(pipeline.Info) is { } now ? new { trackId = now.TrackId, carId = now.CarId } : null, // the briefing follows it (12-11)
+        practiceReads, // the briefing draws again after each live read of practice (12-11)
         calls = said.Recent(),
     };
 

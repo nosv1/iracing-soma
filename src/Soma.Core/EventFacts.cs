@@ -597,3 +597,22 @@ internal sealed record CatchProjection(int Laps, double WithinS, double SettingS
         return ahead ? $"You'll catch them {when}" : $"They'll catch you {when}";
     }
 }
+
+/// <summary>In practice, what the race briefing just learnt from his laps, and what practice should get next (his ask,
+/// 12-11: "tell me when an unknown thing becomes known, and what's next in the practice"). <paramref name="Next"/> null:
+/// nothing left that driving can get.</summary>
+internal sealed record PracticeProgressFact(IReadOnlyList<string> Known, string? Next) : EventFact
+{
+    public override string ToSpeech()
+    {
+        List<string> names = [.. Known.Select((n, i) => i == 0 ? n : n.ToLowerInvariant())];
+        string known = names.Count switch
+        {
+            0 => "",
+            1 => $"{names[0]} known.",
+            _ => $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]} known.",
+        };
+        string next = Next is { Length: > 0 } n ? $"Next: {n}." : "That's everything practice can get.";
+        return known.Length == 0 ? next : $"{known} {next}";
+    }
+}

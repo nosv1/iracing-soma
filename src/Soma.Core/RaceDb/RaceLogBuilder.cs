@@ -208,11 +208,11 @@ internal sealed class RaceLogBuilder(string recording)
             : "";
 
     /// <summary>Reads a whole recording.</summary>
-    public static RaceLog FromRecording(string recordingDir)
+    public static RaceLog FromRecording(string recordingDir, bool live = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recordingDir);
         var builder = new RaceLogBuilder(Path.GetFileName(Path.TrimEndingDirectorySeparator(recordingDir)));
-        foreach (RawFrame frame in new RecordingLoader(recordingDir).RawFrames())
+        foreach (RawFrame frame in new RecordingLoader(recordingDir).RawFrames(live))
         {
             builder.Add(frame);
         }

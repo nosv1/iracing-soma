@@ -57,6 +57,9 @@ internal sealed class WebUi : IDisposable
             new TimeLeftFact(30, SessionType.Race, Gridding: true), new GriddingClosedFact(), new TimeLeftFact(300, SessionType.Practice, Gridding: false)), true, [Moment.OnChange]),
         new("familiarDrivers", "Drivers you've raced", Ex(null, new FamiliarDriversFact(
             [new FamiliarDriver(1, "Sam Smith", 2, "Spa", null, null), new FamiliarDriver(2, "Ana Lopez", 1, "Spa", null, null)])), true, [Moment.Joining]),
+        new("practiceProgress", "Practice: what's known", Ex("in practice, when your laps make a race briefing line Known, and what to get next",
+            new PracticeProgressFact(["Fuel", "Lap pace"], "a lap through pit lane at the limit, no stop"),
+            new PracticeProgressFact(["Fill rate", "Box in and out"], null)), true, [Moment.OnChange]),
         new("paceCar", "Pace car", Ex(null, new PaceCarFact(true), new PaceCarFact(false)), true, [Moment.OnChange]),
         new("somaReady", "Soma ready", "Soma ready. (once when Soma starts)", true, [Moment.OnChange]),
         new("connected", "Connected", "Connected (when iRacing connects)", true, [Moment.OnChange]),
