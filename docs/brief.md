@@ -71,6 +71,10 @@ recordings, checked 12-11). Fuel in kg = litres × that.
 - **Cautions** (his, 12-11): only in league oval races so far, none in official races.
 - **Tyre wear in iRacing is unknown** (his, 12-11): only slightly seen in ACC; may differ by car and conditions.
   Nothing here assumes a shape for it.
+- **Lap-to-lap spread** (12-11, races.db, clean dry green race laps, each stint's trend taken out): about 0.5 % of a
+  lap (Langley 0.11 s on 17.6 s, Tsukuba 0.23 s on 49.4 s, Bugatti 0.45 s on 89.1 s, Lime Rock 0.56 s on 61.3 s).
+  Stint trends are positive on short ovals (Langley +0.017 s a lap over 5 stints): fuel burn alone would make them
+  negative, so something slows him over a stint, likely tyres (evidence, not proof).
 - **Data:** 21 recordings in races.db. Measured so far: fuel per lap by track, the draft effect at Daytona and
   Pocono, pit drive-through per track (23–55 s), box in 1.8 s, launch 2.1 s, ARCA fill rate (see strategy math).
 - **His endurance strategy** (12-11): usually max fuel and tyres at each stop, then a splash and dash for the last

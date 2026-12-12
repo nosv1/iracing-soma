@@ -912,7 +912,42 @@ From his drive (voice), then home:
 - **Lesson (mine):** I guessed numbers in two tests instead of working them (0.3 vs 0.4, 71 vs 70 laps); and "Thin"
   used for an answer, not data quality. Work every expected number by hand.
 
+### 2026-12-11 (19:41 to 23:27): strategy brief, briefing evidence, live practice, Charlotte trucks (Claude builds, he designs)
+
+- **Race strategy brief** ([brief.md](brief.md), on main): the TUM race-simulation papers (F1, lap time = base +
+  tyre + fuel + ..., Monte Carlo over cautions), their simulator code (tyre shapes, fuel 0.027 s/kg at Monza, pit loss
+  halves under safety car; a cubic-tyre bug in their code), the Nordschleife paper (few numbers). The 2018 paper and
+  dissertation are behind TUM's network: skipped (his). His: endurance = max fuel and tyres, splash and dash last;
+  tyre wear in iRacing is unknown (car, conditions); cautions only in league ovals so far.
+- **Fuel and tyre test** (backlog, his idea; my draft, his OK on the order and on VIR in the 4 h car): stint A fresh
+  tyres full tank, a tyres-only stop, stint B fresh tyres on what's left. His lap-to-lap spread from races.db: about
+  0.5 % of a lap (0.11 s Langley, 0.45 s Bugatti, 0.56 s Lime Rock); at VIR about 0.5 s, so 20 laps see wear only
+  past ~0.04 s a lap; I suggested 25 + 5 (about 50 min), his call. Tread is only in the pit stall: stop in the box after
+  the last lap. iRacing gives fuel density per car (`DriverCarFuelKgPerLtr`, 0.750).
+- **Release build published 20:57** from main (strategy + qualifying), Launch set to 2.1 in settings.json.
+- **Briefing (branch `claude/briefing`, all merged into it, not into main):** every row's data (rule, every race /
+  lap / stop with date and lap, the worked sum; his flag: Tsukuba's "0.1 laps before green" = (27.50 − 26.79 − 0.646)
+  ÷ 0.646 = 0.09); a typeable picker; Laps / Minutes and Dry / Wet as two-way buttons; Pit lane's stop uses this
+  car's box times (a fixed 3.9 s from other cars before, his rule); follows the loaded session (track, car, tank,
+  lengths from the session; a first visit listed); **live practice**: the recording being written is read every 30 s
+  in practice, and a line turning Known is said ("Fuel and lap pace known. Next: a lap through pit lane at the limit,
+  no stop."; new call "Practice: what's known", my wording); recordings marked finished and read at once (his race
+  was skipped: Soma restarted 10 s after its last frame, inside the 2 min guard); a race read at cool-down; the tab
+  redraws when races.db changes. 370 tests.
+- **He raced the Charlotte truck series** (Silverado): P15 of 26, 38 laps; a second race ended meatballed.
+- **Lesson (mine):** a new call needs its topic group on the page (the test caught it); and a timer that parses a
+  whole recording must not run in a race (caught before merging, practice only).
+
 ## Next
+
+**Handoff, 12-11 23:27:** his repo on `claude/briefing` (dev build, everything tonight); `claude/briefing-live` is the
+same commit (can go). Main = strategy + qualifying, published 20:57; the briefing isn't in the release build until he
+merges `claude/briefing`. **Queued (his):** (1) session details per track and car ("4 sessions": by type, and a
+Sessions row with its data); (2) **qualifying bug**: a lap with an off-track called P1 (iRacing threw it out; he was
+about P4): a failing test from tonight's qualifying recording first; (3) **race debrief** at his checkered: finish,
+the iRating line, incidents as a rate per corner (safety rating is per corner; check whether iRacing gives corners per
+lap); his paused questions: "good job" or not, the grid gain, the iRating number. Then his proper look at the briefing,
+the VIR 4 h rules once the event opens (12-18/19).
 
 **Handoff, 12-11 18:52:** his repo is on `claude/briefing` (dev build), main = strategy and qualifying merged but
 **not published** (Soma was running). His to do: test the briefing tab (after the races.db rebuild at version 4),
