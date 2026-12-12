@@ -32,10 +32,10 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-pick select,.bf-pick input[type=number]{font:inherit;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .bf-pick input[type=number]{width:7em}
 .bf-sw{display:inline-flex;align-items:center;gap:8px;color:var(--soft)}.bf-sw .on{color:var(--ink);font-weight:600}
-.bf-sw input{appearance:none;margin:0;position:relative;width:46px;height:28px;border-radius:99px;background:var(--soft);cursor:pointer;flex:none}
-.bf-sw input::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.35);transition:transform .15s}
-.bf-sw input:checked::before{transform:translateX(18px)}
-.bf-sw input:focus-visible{outline:2px solid var(--red);outline-offset:2px}.bf-ready{margin-left:auto;font-weight:600}
+.bf-sw input[type=checkbox]{appearance:none;margin:0;position:relative;width:46px;height:28px;border-radius:99px;background:var(--soft);cursor:pointer;flex:none}
+.bf-sw input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.35);transition:transform .15s}
+.bf-sw input[type=checkbox]:checked::before{transform:translateX(18px)}
+.bf-sw input[type=checkbox]:focus-visible{outline:2px solid var(--red);outline-offset:2px}.bf-ready{margin-left:auto;font-weight:600}
 .bf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
 .bf-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .bf-card small{display:block;color:var(--soft);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
