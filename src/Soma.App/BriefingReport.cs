@@ -61,8 +61,9 @@ internal sealed record BriefingFacts(
     public static string Count(int n, string what) => n == 1 ? $"1 {what}" : $"{n} {what}s";
 }
 
-/// <summary>A line on the briefing: what, Known / Thin / Missing, the value, and where it came from.</summary>
-internal sealed record BriefingRow(string What, string Status, string Value, string Source);
+/// <summary>A line on the briefing: what, Known / Thin / Missing, the value, where it came from, and why it has that
+/// status (the tooltip, 12-11: his ask).</summary>
+internal sealed record BriefingRow(string What, string Status, string Value, string Source, string Why = "");
 
 internal sealed record BriefingCard(string Label, string Big, string Small);
 

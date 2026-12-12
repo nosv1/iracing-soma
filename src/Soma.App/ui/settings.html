@@ -45,11 +45,16 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-card b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .bf-card span{color:var(--soft);font-size:14px}
 .bf-h{margin-top:18px}
-.bf-rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.bf-rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
 .bf-rows li{display:grid;grid-template-columns:84px 1fr;gap:4px 12px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .bf-rows li:last-child{border-bottom:0}
 .bf-st{font-weight:600;font-size:14px}.bf-st.Known{color:var(--ok)}.bf-st.Thin{color:light-dark(#9a6200,#e8b04a)}.bf-st.Missing{color:var(--red)}
 .bf-rows .what{font-weight:600}.bf-rows .src{grid-column:2;color:var(--soft);font-size:14px}
+.bf-key{margin:6px 0 0;color:var(--soft);font-size:15px}.bf-key summary{cursor:pointer;color:var(--ink);font-weight:600}.bf-key p{margin:6px 0}
+.bf-rows .bf-st[data-why]{position:relative;align-self:start;justify-self:start;cursor:help;text-decoration:underline dotted;text-underline-offset:3px;border-radius:4px}
+.bf-rows .bf-st[data-why]:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.bf-rows .bf-st[data-why]:hover::after,.bf-rows .bf-st[data-why]:focus-visible::after{content:attr(data-why);position:absolute;z-index:5;left:-6px;top:calc(100% + 8px);width:max-content;max-width:min(320px,70vw);padding:8px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font:500 14px/1.4 Barlow,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgb(0 0 0/.35);pointer-events:none}
+.bf-rows .bf-st[data-why]:hover::before,.bf-rows .bf-st[data-why]:focus-visible::before{content:"";position:absolute;z-index:5;left:10px;top:calc(100% + 2px);border:6px solid transparent;border-bottom-color:var(--ink);pointer-events:none}
 .bf-todo{margin:0;padding-left:22px}.bf-todo li{margin:4px 0}
 .chip.on{border-color:var(--ok);color:var(--ok)}
 .banner{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--redsoft);font-size:15px}
@@ -267,6 +272,12 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       <span class="note" style="margin:0">Wet: track wetness 3 (very lightly wet) and up.</span>
     </div>
     <div class="bf-cards" id="bf-cards"></div>
+    <details class="bf-key"><summary>What Known, Thin and Missing mean</summary>
+      <p><b class="bf-st Known">Known</b>: enough data to trust. Your laps: 5 or more green laps here. Pit lane: 3 or more stops here. Leaders: the field's laps in your races here.</p>
+      <p><b class="bf-st Thin">Thin</b>: there's a number, but from little data (1 to 4 laps, 1 or 2 stops) or borrowed (another car, another track, a default, or worked out from your pace).</p>
+      <p><b class="bf-st Missing">Missing</b>: nothing yet. In practice today says how to get it.</p>
+      <p>Hover a status, or Tab to it, for why that line has it.</p>
+    </details>
     <h2 class="bf-h">Race plan</h2>
     <ul class="bf-rows" id="bf-plan"></ul>
     <h2 class="bf-h">What's known</h2>

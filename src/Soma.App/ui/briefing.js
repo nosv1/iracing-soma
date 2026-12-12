@@ -62,7 +62,11 @@
     $("bf-qlen").value = qTimed ? Math.round(b.qualiMinutes) : (b.qualiLaps ?? "");
   }
 
-  const rows = list => list.map(r => `<li><span class="bf-st ${esc(r.status)}">${esc(r.status)}</span>` +
+  // The status carries its why: a styled tooltip on hover or keyboard focus, and hidden text for screen readers.
+  const status = r => r.why
+    ? `<span class="bf-st ${esc(r.status)}" tabindex="0" data-why="${esc(r.why)}">${esc(r.status)}<span class="vh">: ${esc(r.why)}</span></span>`
+    : `<span class="bf-st ${esc(r.status)}">${esc(r.status)}</span>`;
+  const rows = list => list.map(r => `<li>${status(r)}` +
     `<span><span class="what">${esc(r.what)}</span>: ${esc(r.value)}</span><span class="src">${esc(r.source)}</span></li>`).join("");
 
   function note(text) { $("bf-note").textContent = text; $("bf-note").hidden = !text; }
