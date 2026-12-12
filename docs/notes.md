@@ -889,7 +889,36 @@ From his drive (voice), then home:
   repo stayed on an old branch and the dev build showed 21:09. Move his repo to main after each merge.
 - **Merged to main, published 21:33:** 325 tests.
 
+### 2026-12-11 (16:43 to 18:52): strategy math signed off, qualifying calls, race briefing tab (Claude builds, he designs)
+
+- **Strategy math, his answers:** fuel reserve 1.1 laps (setting); laps left = the leader's, less laps down; caution
+  assumes green to the end; the fuel call's fix parked; incident rate on his typical lap; "+N iRating" stays the
+  total; slowest-ahead % hint shows seconds on a 90 s lap; on stopping, "To not get lapped, spare X of Y seconds of
+  optional repair". Merged to main.
+- **Qualifying (his flag at Langley, second lap silent):** iRacing's checkered came mid-lap 2. Now every timed lap is
+  said at the line on Soma's clock ("Still P6, now 0.4 off P1"), drops settled 5 s (setting), cool-down laps
+  ignored (fixed Winton and Tsukuba results), wrap-up at cool-down, ties "on pace with P7". Merged to main.
+- **Measured from his recordings:** Soma's lap clock within 0.003 s of iRacing's (35 laps); laps before green by
+  track (short ovals 1.7–2.8, big ovals 0.8–0.9, road 0–0.3); his gap to the winner 1.2 % (19 races); the "+1"
+  finish rule holds (6 of 6 timed races); two Pocono box misses (backed up 2.9 and 5.4 m). Launch 2.1 s merged.
+- **Race briefing tab (branch `claude/briefing`, not merged):** in the settings window (his call: in the app). Track
+  and car picker, race and qualifying length (switches), dry / wet (wetness 3+), cards, race plan (laps, the extra
+  lap test, laps before green, fuel to take, qualifying fuel, stops off the clock), Known / Thin / Missing with a key
+  and tooltips, in practice today. His rules: fuel burn = median of every green lap there; fuel ignores pit loss;
+  **no other car's data** (fill rate, box in, launch and leaders all per car). races.db builder version 4 records
+  box in and launch per stop: every recording is read again on the next start.
+- **Backlog:** voice speed sliders (his flag), fixed setups (Langley locks fuel), his old ACC strategy sheet
+  (endurance stints, qualifying pit exit), the VIR 4 h team event 12-18/19.
+- **Lesson (mine):** I guessed numbers in two tests instead of working them (0.3 vs 0.4, 71 vs 70 laps); and "Thin"
+  used for an answer, not data quality. Work every expected number by hand.
+
 ## Next
+
+**Handoff, 12-11 18:52:** his repo is on `claude/briefing` (dev build), main = strategy and qualifying merged but
+**not published** (Soma was running). His to do: test the briefing tab (after the races.db rebuild at version 4),
+then merge `claude/briefing`. Then publish, Soma closed, and set "Launch" in settings.json from 2.5 to 2.1 (his OK).
+Open: the live leave-the-pits countdown on the per-car launch; a series filter for per-car numbers; the track map in
+the briefing; the stint planner (VIR 4 h).
 
 **Handoff, 12-10 21:35:** main = everything, published; his repo on main. His to go through: the formula page
 (strategy-math ? items), the race briefing mock, and his "what he knows" / milestone race update ideas (backlog).
