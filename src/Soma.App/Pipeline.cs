@@ -122,6 +122,11 @@ internal sealed class Pipeline(
     /// <summary>The track of the latest frame (the settings page sets its spots); null before one.</summary>
     public WeekendInfo? Weekend => Volatile.Read(ref _weekend);
 
+    private SessionInfo? _info;
+
+    /// <summary>The session YAML of the latest frame (the briefing follows its track and car, 12-11); null before one.</summary>
+    public SessionInfo? Info => Volatile.Read(ref _info);
+
     private RaceClock? _clock;
 
     /// <summary>His lap and what's left of the session as of the latest frame, for "What Soma said"
@@ -187,6 +192,7 @@ internal sealed class Pipeline(
     {
         ArgumentNullException.ThrowIfNull(frame);
         Volatile.Write(ref _weekend, frame.Info.Weekend);
+        Volatile.Write(ref _info, frame.Info);
         SomaSettings? current = settings?.Current;
         if (current is not null && !ReferenceEquals(current, _rulesSeen))
         {

@@ -43,8 +43,10 @@ internal sealed record MyLaps(List<Point> TimePoints, List<Point> BurnPoints)
 }
 
 /// <summary>The race briefing's data (Chris, 12-11): races.db read for one track and car, then
-/// <see cref="Briefing.Plan"/> on it. Opened per request; a database that can't be read is the caller's error.</summary>
-internal sealed class BriefingSource(string dbPath)
+/// <see cref="Briefing.Plan"/> on it. Opened per request; a database that can't be read is the caller's error.
+/// <paramref name="live"/>: the session iRacing has loaded, if any; its track and car are listed even before races.db
+/// has them, and its tank, kind and lengths are used for it (12-11, his: automatic on joining).</summary>
+internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = null)
 {
     /// <summary>A lap slower than this times his median green lap here is a start, an out lap or a mistake.</summary>
     public const double SlowLapFactor = 1.07;
@@ -55,7 +57,7 @@ internal sealed class BriefingSource(string dbPath)
     public object Options()
     {
         using var db = new RaceDb(dbPath);
-        return BriefingData.Combos(db).Select(r => new
+        var combos = BriefingData.Combos(db).Select(r => new
         {
             trackId = BriefingData.Int(r[0]),
             track = r[2] is string config && config.Length > 0 ? $"{r[1]} · {config}" : r[1],
@@ -63,6 +65,11 @@ internal sealed class BriefingSource(string dbPath)
             car = r[4],
             sessions = BriefingData.Int(r[5]),
         }).ToList();
+        if (live?.Invoke() is { } now && !combos.Any(c => c.trackId == now.TrackId && c.carId == now.CarId))
+        {
+            combos.Insert(0, new { trackId = (int?)now.TrackId, track = (object?)now.Track, carId = (int?)now.CarId, car = (object?)now.Car, sessions = (int?)0 });
+        }
+        return combos;
     }
 
     public BriefingReport Report(BriefingAsk ask, SomaSettings settings)
@@ -76,17 +83,18 @@ internal sealed class BriefingSource(string dbPath)
         List<RaceStats> here = [.. all.Where(s => hereKeys.Contains((s.Race.Recording, s.Race.SessionNum)))];
         List<(string When, double Litres, double StoppedS)> fuelStops = BriefingData.FuelStops(db, ask.CarId);
         object?[]? combo = BriefingData.Combos(db).FirstOrDefault(r => BriefingData.Int(r[0]) == ask.TrackId && BriefingData.Int(r[3]) == ask.CarId);
+        LiveCombo? now = LiveFor(ask);
         List<Point> driveThroughs = BriefingData.DriveThroughs(db, ask.TrackId);
-        var facts = new BriefingFacts(mine, here, all, driveThroughs, BriefingData.Dbl(combo?[7]) ?? 0,
-            KindOf(combo), settings.TrackSpots.ContainsKey(ask.TrackId))
+        var facts = new BriefingFacts(mine, here, all, driveThroughs, now is { TankL: > 0 } ? now.TankL : BriefingData.Dbl(combo?[7]) ?? 0,
+            now?.Kind ?? KindOf(combo), settings.TrackSpots.ContainsKey(ask.TrackId))
         {
             Wet = ask.Wet,
             FillStops = fuelStops,
             Fill = Briefing.FitFill([.. fuelStops.Select(s => (s.Litres, s.StoppedS))]),
             Box = BriefingData.BoxTimes(db, ask.CarId),
         };
-        RaceLength length = LengthFor(ask, here);
-        RaceLength quali = ask.Quali ?? (BriefingData.LastQualifying(db, ask.TrackId, ask.CarId) is var (ql, qs) && (ql is not null || qs is not null)
+        RaceLength length = LengthFor(ask, here, now?.Race);
+        RaceLength quali = ask.Quali ?? Given(now?.Quali) ?? (BriefingData.LastQualifying(db, ask.TrackId, ask.CarId) is var (ql, qs) && (ql is not null || qs is not null)
             ? new RaceLength(ql, ql is null ? qs / 60 : null) : new RaceLength(null, null));
         RacePlan? plan = Briefing.Plan(facts.Inputs(), length, settings.FuelReserveLaps, StopCosts.Measured with
         {
@@ -103,16 +111,26 @@ internal sealed class BriefingSource(string dbPath)
         };
     }
 
+    /// <summary>A length that says something (laps or minutes); else null.</summary>
+    private static RaceLength? Given(RaceLength? length) => length is { } l && (l.Laps is not null || l.Minutes is not null) ? l : null;
+
+    /// <summary>The loaded session when it's the asked track and car; else null.</summary>
+    private LiveCombo? LiveFor(BriefingAsk ask) => live?.Invoke() is { } l && l.Is(ask.TrackId, ask.CarId) ? l : null;
+
     /// <summary>The track's kind from its events row (category, length), as <see cref="RaceStats.Kind"/>.</summary>
     private static string KindOf(object?[]? combo) =>
         combo?[8] as string != "Oval" ? "road" : BriefingData.Dbl(combo?[9]) is > 0 and < 1700 ? "short oval" : "oval";
 
-    /// <summary>The length he typed, else the last race's here.</summary>
-    private static RaceLength LengthFor(BriefingAsk ask, List<RaceStats> here)
+    /// <summary>The length he typed, else the loaded session's race, else the last race's here.</summary>
+    private static RaceLength LengthFor(BriefingAsk ask, List<RaceStats> here, RaceLength? session)
     {
         if (ask.Laps is > 0 || ask.Minutes is > 0)
         {
             return new RaceLength(ask.Laps is > 0 ? ask.Laps : null, ask.Laps is > 0 ? null : ask.Minutes);
+        }
+        if (Given(session) is { } s)
+        {
+            return s;
         }
         DbRace? last = here.Count > 0 ? here[^1].Race : null;
         return last switch

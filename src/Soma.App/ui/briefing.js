@@ -6,7 +6,12 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // combos: the tracks and cars in races.db; pick: the one shown (an index into combos); shown: the indexes in the
   // open list; active: the keyboard's place in shown.
+  // session: "trackId:carId" of the session iRacing has loaded ("" for none); follow: the pick tracks it (his ask,
+  // 12-11: automatic on joining) until he picks another by hand; watching: a session check is under way.
   let combos = [], pick = -1, shown = [], active = -1, loaded = false, asked = 0, typing = 0;
+  let session = "", follow = true, watching = false;
+  const keyOf = c => c ? `${c.trackId}:${c.carId}` : "";
+  const liveIndex = () => session ? combos.findIndex(c => keyOf(c) === session) : -1;
   const label = c => `${c.track} · ${c.car} (${c.sessions} ${c.sessions === 1 ? "session" : "sessions"})`;
 
   async function getJson(url) {
@@ -15,14 +20,40 @@
     return r.json();
   }
 
-  // The tracks and cars in races.db; the one iRacing has loaded first, else the newest.
+  // The tracks and cars in races.db, and the loaded session's even when races.db has none of it yet. Following: the
+  // session's, else the newest. Not following: the same one he picked.
   async function loadCombos() {
+    const kept = follow ? "" : keyOf(combos[pick]);
+    const state = await getJson("/api/state").catch(() => null); // no state: nothing to follow, the newest is shown
+    session = keyOf(state?.status?.session);
     combos = await getJson("/api/briefing/options");
-    const state = await getJson("/api/state").catch(() => null);
-    const current = state?.status?.track?.id;
-    pick = combos.length ? Math.max(0, combos.findIndex(c => c.trackId === current)) : -1;
+    const want = follow ? liveIndex() : combos.findIndex(c => keyOf(c) === kept);
+    pick = combos.length ? Math.max(0, want) : -1;
     $("bf-combo").value = pick >= 0 ? label(combos[pick]) : "";
+    liveButton();
     loaded = true;
+  }
+
+  // "Current session" shows when a session is loaded and another track or car is shown.
+  function liveButton() { $("bf-live").hidden = !session || keyOf(combos[pick]) === session; }
+
+  // Every 5 s while the tab is open: a new session (joined, or another car) is picked and briefed on its own.
+  async function watch() {
+    if (watching || !loaded || document.querySelector('section[data-page="briefing"]').hidden) return;
+    watching = true;
+    try {
+      const state = await getJson("/api/state");
+      const now = keyOf(state?.status?.session);
+      if (now !== session) {
+        follow = true;
+        await loadCombos();
+        if (document.activeElement !== $("bf-combo")) await draw(false);
+      }
+    } catch (e) {
+      note(`Session not read: ${e.message}`);
+    } finally {
+      watching = false;
+    }
   }
 
   // The picker (his ask, 12-11: typeable): every typed word must be in the track or car; the shown pick lists all.
@@ -38,7 +69,8 @@
     const list = $("bf-list");
     list.innerHTML = shown.length
       ? shown.map((i, n) => `<li role="option" id="bf-opt-${n}" data-i="${i}" aria-selected="${n === active}"><b>${esc(combos[i].track)}</b>` +
-        `<span>${esc(combos[i].car)} · ${combos[i].sessions} ${combos[i].sessions === 1 ? "session" : "sessions"}</span></li>`).join("")
+        `<span>${esc(combos[i].car)} · ${combos[i].sessions} ${combos[i].sessions === 1 ? "session" : "sessions"}` +
+        `${keyOf(combos[i]) === session ? " · loaded in iRacing" : ""}</span></li>`).join("")
       : `<li class="none">No track or car matches</li>`;
     list.hidden = false;
     $("bf-combo").setAttribute("aria-expanded", "true");
@@ -58,6 +90,8 @@
     if (!Number.isInteger(i) || i < 0 || i >= combos.length) { close(); return; }
     const changed = i !== pick;
     pick = i;
+    follow = keyOf(combos[i]) === session;
+    liveButton();
     close();
     if (changed) void draw(false); // draw shows its own failures in the note
   }
@@ -134,6 +168,8 @@
     } catch (e) { note(`Briefing not read: ${e.message}`); }
   }
 
+  $("bf-live").addEventListener("click", () => { follow = true; if (liveIndex() >= 0) choose(liveIndex()); });
+  setInterval(() => void watch(), 5000); // watch shows its own failures in the note
   $("bf-combo").addEventListener("input", filter);
   $("bf-combo").addEventListener("focus", () => { $("bf-combo").select(); filter(); });
   $("bf-combo").addEventListener("blur", close);

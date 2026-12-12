@@ -36,6 +36,8 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 #bf-list li{padding:8px 10px;border-radius:6px;cursor:pointer}#bf-list li b{display:block}#bf-list li span{color:var(--soft);font-size:14px}
 #bf-list li[aria-selected=true],#bf-list li[data-i]:hover{background:var(--panel)}#bf-list li[aria-selected=true]{outline:2px solid var(--red);outline-offset:-2px}
 #bf-list li.none{cursor:default;color:var(--soft)}
+#bf-live{font:600 16px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--red);background:var(--bg);color:var(--ink);cursor:pointer}
+#bf-live:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .bf-form{display:grid;grid-template-columns:max-content max-content 1fr;align-items:center;gap:10px 16px;margin:12px 0}
 .bf-form input[type=number]{font:inherit;width:7em;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .bf-seg{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--soft);border-radius:8px;overflow:hidden}
@@ -268,6 +270,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     <div class="bf-pick">
       <label for="bf-combo"><b>Track and car</b></label>
       <span class="bf-find"><input type="text" id="bf-combo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bf-list" placeholder="Type a track or car: tsukuba, lights, langley..." autocomplete="off"><ul id="bf-list" role="listbox" aria-label="Tracks and cars" hidden></ul></span>
+      <button type="button" id="bf-live" hidden>Current session</button>
       <span class="bf-ready" id="bf-ready"></span>
     </div>
     <div class="bf-form">

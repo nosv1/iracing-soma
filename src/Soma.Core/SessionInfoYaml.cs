@@ -144,7 +144,8 @@ internal static class SessionInfoYaml
                 SessionNum: Int(entry, "SessionNum"),
                 SessionType: Text(entry, IrsdkVars.SessionType),
                 SessionLaps: Text(entry, IrsdkVars.SessionLaps),
-                Results: ReadResults(entry)));
+                Results: ReadResults(entry),
+                TimeS: Seconds(OptionalText(entry, "SessionTime"))));
         }
         return sessions;
     }
@@ -190,10 +191,18 @@ internal static class SessionInfoYaml
                 UserId: OptionalInt(entry, IrsdkVars.UserId) ?? 0,
                 IRating: OptionalInt(entry, IrsdkVars.IRating) ?? 0,
                 IsSpectator: OptionalText(entry, IrsdkVars.IsSpectator) == "1",
-                CarClassId: OptionalInt(entry, IrsdkVars.CarClassId) ?? 0));
+                CarClassId: OptionalInt(entry, IrsdkVars.CarClassId) ?? 0,
+                CarId: OptionalInt(entry, "CarID") ?? 0,
+                CarName: OptionalText(entry, "CarScreenName") ?? ""));
         }
         return drivers;
     }
+
+    /// <summary>"1200.0000 sec" to 1200; "unlimited", missing or not a number to 0.</summary>
+    private static double Seconds(string? text) =>
+        (text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries) is [{ } first, ..]
+            && double.TryParse(first, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double s)
+            && double.IsFinite(s) && s > 0 ? s : 0;
 
     private static YamlNode? Child(YamlMappingNode parent, string key) =>
         parent.Children.TryGetValue(new YamlScalarNode(key), out YamlNode? node) ? node : null;

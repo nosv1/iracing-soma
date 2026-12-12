@@ -97,13 +97,14 @@ internal sealed record WeekendInfo(
     int SessionId, int SubSessionId, int TrackId = 0, string TrackName = "", double TrackLengthM = 0, int SeriesId = 0,
     IncidentLimits? Incidents = null, double PitSpeedLimitKph = 0, bool IsOval = false);
 
-/// <summary><paramref name="SessionLaps"/> is "unlimited" for timed sessions, else a count.</summary>
+/// <summary><paramref name="SessionLaps"/> is "unlimited" for timed sessions, else a count. <paramref name="TimeS"/>:
+/// the session's clock in seconds (YAML SessionTime), 0 when "unlimited" or missing.</summary>
 internal sealed record SessionEntry(
-    int SessionNum, string SessionType, string SessionLaps, IReadOnlyList<ResultEntry>? Results = null);
+    int SessionNum, string SessionType, string SessionLaps, IReadOnlyList<ResultEntry>? Results = null, double TimeS = 0);
 
 internal sealed record DriverEntry(
     int CarIdx, string UserName, bool IsPaceCar = false, int UserId = 0, int IRating = 0, bool IsSpectator = false,
-    int CarClassId = 0)
+    int CarClassId = 0, int CarId = 0, string CarName = "")
 {
     /// <summary>A real driver in a car: not the pace car, not spectating, with an iRacing id.</summary>
     public bool IsRacer => !IsPaceCar && !IsSpectator && UserId > 0;

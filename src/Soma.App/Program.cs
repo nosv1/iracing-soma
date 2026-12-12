@@ -104,7 +104,8 @@ internal static class Program
             {
                 UpdateRaceDb(recorder?.Folder); // "Look for new tracks" reads finished recordings in too (12-10, his)
                 pipeline.ForgetRecordedWindows();
-            }));
+            }),
+            () => LiveCombo.From(pipeline.Info));
         if (ui is null)
         {
             return 1;
@@ -162,6 +163,7 @@ internal static class Program
         started,
         built = Built.ToString("MM-dd HH:mm", CultureInfo.InvariantCulture),
         track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
+        session = LiveCombo.From(pipeline.Info) is { } now ? new { trackId = now.TrackId, carId = now.CarId } : null, // the briefing follows it (12-11)
         calls = said.Recent(),
     };
 
@@ -242,11 +244,11 @@ internal static class Program
     /// which in practice means another Soma is running.</summary>
     private static WebUi? TryStartUi(
         SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
-        Func<int, List<StraightWindow>> straights, Action importRecordings)
+        Func<int, List<StraightWindow>> straights, Action importRecordings, Func<LiveCombo?> live)
     {
         try
         {
-            return new WebUi(settings, status, preview, stop, maps, straights, importRecordings, new BriefingSource(RaceDbPath));
+            return new WebUi(settings, status, preview, stop, maps, straights, importRecordings, new BriefingSource(RaceDbPath, live));
         }
         catch (System.Net.HttpListenerException e)
         {
