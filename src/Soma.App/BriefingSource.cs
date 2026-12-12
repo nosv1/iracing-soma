@@ -53,12 +53,20 @@ internal sealed class BriefingSource(string dbPath)
         object?[]? combo = BriefingData.Combos(db).FirstOrDefault(r => BriefingData.Int(r[0]) == ask.TrackId && BriefingData.Int(r[3]) == ask.CarId);
         List<double> driveThroughs = BriefingData.DriveThroughs(db, ask.TrackId);
         var facts = new BriefingFacts(mine, here, all, driveThroughs, BriefingData.Dbl(combo?[7]) ?? 0,
-            KindOf(combo), settings.TrackSpots.ContainsKey(ask.TrackId)) { Wet = ask.Wet };
+            KindOf(combo), settings.TrackSpots.ContainsKey(ask.TrackId))
+        {
+            Wet = ask.Wet,
+            Fill = Briefing.FitFill(BriefingData.FuelStops(db, ask.CarId)),
+        };
         RaceLength length = LengthFor(ask, here);
         RaceLength quali = ask.Quali ?? (BriefingData.LastQualifying(db, ask.TrackId, ask.CarId) is var (ql, qs) && (ql is not null || qs is not null)
             ? new RaceLength(ql, ql is null ? qs / 60 : null) : new RaceLength(null, null));
-        RacePlan? plan = Briefing.Plan(facts.Inputs(), length, settings.FuelReserveLaps,
-            StopCosts.Measured with { LaunchS = settings.PitLaunchS });
+        RacePlan? plan = Briefing.Plan(facts.Inputs(), length, settings.FuelReserveLaps, StopCosts.Measured with
+        {
+            LaunchS = settings.PitLaunchS,
+            FillFixedS = facts.Fill?.FixedS ?? 0,
+            LitresPerS = facts.Fill?.LitresPerS ?? 0,
+        });
         return BriefingReport.Build(facts, length, plan, settings.FuelReserveLaps) with
         {
             QualiLaps = quali.Laps,
@@ -107,12 +115,16 @@ internal sealed class BriefingSource(string dbPath)
         return new MyLaps(times, burns);
     }
 
-    /// <summary>One race's leaders, winner and his pace in the asked condition, and his fuel before the green.</summary>
+    /// <summary>One race's leaders, winner and his pace in the asked condition, and his fuel before the green. The
+    /// leaders and winner are the first three home in his car (multi-class fields, 12-11: his rule, no other car's data).</summary>
     private static RaceStats Stats(RaceDb db, DbRace race, bool wet)
     {
         List<DbLap> laps = BriefingData.RaceLaps(db, race.Recording, race.SessionNum);
+        Dictionary<int, string> models = BriefingData.RaceCars(db, race.Recording);
+        string? mine = models.GetValueOrDefault(race.MyCarIdx);
         Dictionary<int, List<DbLap>> byCar = laps.GroupBy(l => l.CarIdx).ToDictionary(g => g.Key, g => g.ToList());
         List<(int Car, int Finish)> finishers = [.. byCar
+            .Where(kv => mine is null || models.GetValueOrDefault(kv.Key) == mine)
             .Select(kv => (Car: kv.Key, Finish: kv.Value[^1].Position))
             .Where(f => f.Finish > 0).OrderBy(f => f.Finish)];
         double? Typical(int car) => byCar.TryGetValue(car, out List<DbLap>? l)

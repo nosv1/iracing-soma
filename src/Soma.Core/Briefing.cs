@@ -26,12 +26,16 @@ internal sealed record RacePlan(
     int Laps, double? ExtraLapAtS, bool ExtraLapPossible, int FuelLaps, double FuelL,
     int Stops, double StopS, int LapsAfterStops);
 
-/// <summary>Seconds a stop costs beyond pit lane at the limit, and the fill (measured 12-11, his stops).</summary>
+/// <summary>Seconds a stop costs beyond pit lane at the limit, and the fill: <paramref name="FillFixedS"/> + litres ÷
+/// <paramref name="LitresPerS"/>, 0 when not measured for this car (his call, 12-11: another car's rate means nothing).</summary>
 internal sealed record StopCosts(double BoxInS, double LaunchS, double FillFixedS, double LitresPerS)
 {
-    /// <summary>12-11: into the box 1.8 s, out 2.1 s (8 clean stops); fill 3.4 s + L ÷ 7.8 (ARCA at Pocono).</summary>
-    public static readonly StopCosts Measured = new(1.8, 2.1, 3.4, 7.8);
+    /// <summary>12-11: into the box 1.8 s, out 2.1 s (8 clean stops); the fill unknown until fitted for the car.</summary>
+    public static readonly StopCosts Measured = new(1.8, 2.1, 0, 0);
 }
+
+/// <summary>A car's fill, fitted from its fuel-only stops: <c>stopped = FixedS + litres ÷ LitresPerS</c>.</summary>
+internal sealed record FillRate(double FixedS, double LitresPerS, int Stops);
 
 /// <summary>The race briefing's math (Chris, 12-11, worked through on his recordings). Every rule is his:
 /// a timed race ends on the leader's first crossing after the clock (measured, 6 of 6 races), so laps =
@@ -68,6 +72,36 @@ internal static class Briefing
             ? TimedLaps((min * 60) - stopS, l, null).Laps
             : laps;
         return new RacePlan(laps, extraAt, possible, fuelLaps, fuel, stops, stopS, after);
+    }
+
+    /// <summary>Rule 3: stops fitted at most (pairs grow with the square).</summary>
+    public const int MaxFillStops = 200;
+
+    /// <summary>The fill rate from (litres added, seconds stopped) on fuel-only stops of one car (12-11): the slope is
+    /// the median of every pair's slope (Theil–Sen), so a missed box or a slow crew doesn't drag it; the fixed part the
+    /// median left over. Null with fewer than 2 stops, or no spread in the litres.</summary>
+    public static FillRate? FitFill(IReadOnlyList<(double Litres, double StoppedS)> stops)
+    {
+        ArgumentNullException.ThrowIfNull(stops);
+        var use = stops.Where(s => s.Litres > 0 && s.StoppedS > 0).Take(MaxFillStops).ToList();
+        var slopes = new List<double>();
+        for (int i = 0; i < use.Count; i++)
+        {
+            for (int j = i + 1; j < use.Count; j++)
+            {
+                double dl = use[j].Litres - use[i].Litres;
+                if (Math.Abs(dl) >= 1)
+                {
+                    slopes.Add((use[j].StoppedS - use[i].StoppedS) / dl);
+                }
+            }
+        }
+        if (Median(slopes) is not { } perLitre || perLitre <= 0)
+        {
+            return null;
+        }
+        double fixedS = Median([.. use.Select(s => s.StoppedS - (s.Litres * perLitre))]) ?? 0;
+        return new FillRate(Math.Max(0, fixedS), 1 / perLitre, use.Count);
     }
 
     /// <summary>Qualifying fuel (his, 12-11): his out lap, his timed laps, the reserve, at his green burn; no in-lap.

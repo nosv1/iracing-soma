@@ -41,8 +41,9 @@ public class BriefingTests
         Assert.Equal(58.0 / 1.012, Briefing.FastestLeader(Inputs())!.Value, 9);
     }
 
-    /// <summary>An hour at 50 s, 2 L a lap, 35 L tank: 73 laps, (0.9 + 73 + 1.1) × 2 = 150 L, 4 stops. Each stop 28 +
-    /// 1.8 + 2.1 + 3.4 = 35.3 s, plus 115 L added at 7.8 L/s: 155.9 s off the clock, 69 laps.</summary>
+    /// <summary>An hour at 50 s, 2 L a lap, 35 L tank: 73 laps, (0.9 + 73 + 1.1) × 2 = 150 L, 4 stops. With no fill
+    /// rate for the car each stop is 28 + 1.8 + 2.1 = 31.9 s: 127.6 s off the clock, 70 laps. Fitted 3.4 s + L ÷ 7.8:
+    /// 4 × 35.3 + 115 ÷ 7.8 = 155.9 s, 69 laps.</summary>
     [Fact]
     public void StopsComeOffTheClock()
     {
@@ -51,8 +52,11 @@ public class BriefingTests
         Assert.Equal(73, plan.Laps);
         Assert.Equal(150, plan.FuelL, 9);
         Assert.Equal(4, plan.Stops);
-        Assert.Equal((4 * 35.3) + (115 / 7.8), plan.StopS, 6);
-        Assert.Equal(69, plan.LapsAfterStops);
+        Assert.Equal(4 * 31.9, plan.StopS, 6); // no fill measured: 28 + 1.8 + 2.1 a stop
+        Assert.Equal(70, plan.LapsAfterStops); // floor(3472.4 ÷ 50) + 1
+        RacePlan filled = Briefing.Plan(inputs, new RaceLength(null, 60), 1.1, StopCosts.Measured with { FillFixedS = 3.4, LitresPerS = 7.8 })!;
+        Assert.Equal((4 * 35.3) + (115 / 7.8), filled.StopS, 6);
+        Assert.Equal(69, filled.LapsAfterStops);
     }
 
     /// <summary>His example (12-10): 59.8, 60.1, 59.6, 61.4, 59.9: the middle 3 are 59.8, 59.9, 60.1. Older laps
@@ -77,6 +81,19 @@ public class BriefingTests
         Assert.Equal(4.1 * 0.189, fuel, 9);
         Assert.Equal(11, Briefing.QualiFuel(new RaceLength(null, 10), 0.2, 59, 1.1)!.Value.Laps);
         Assert.Null(Briefing.QualiFuel(new RaceLength(null, 10), 0.2, null, 1.1));
+    }
+
+    /// <summary>His clean Pocono ARCA stops (12-11): 4.8 L in 4.0 s ... 18.1 L in 5.7 s, plus the 16.5 L stop where he
+    /// missed the box and backed up (7.5 s). The fit stays near 3.4 s + L ÷ 7.8; one stop, or one amount, fits nothing.</summary>
+    [Fact]
+    public void FillRateFromStops()
+    {
+        FillRate fit = Briefing.FitFill([(4.8, 4.0), (6.1, 4.4), (6.4, 4.2), (10.7, 4.8), (18.1, 5.7), (16.5, 7.5)])!;
+        Assert.InRange(fit.LitresPerS, 6.5, 9.5);
+        Assert.InRange(fit.FixedS, 3.0, 3.8);
+        Assert.Equal(6, fit.Stops);
+        Assert.Null(Briefing.FitFill([(10, 5)]));
+        Assert.Null(Briefing.FitFill([(10, 5), (10, 6)]));
     }
 
     [Fact]

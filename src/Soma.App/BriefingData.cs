@@ -56,6 +56,21 @@ internal static class BriefingData
             """, recording, sessionNum).Select(ToLap)];
     }
 
+    /// <summary>Each car's model in one recording (multi-class fields: the leaders and winner must be his car, 12-11).</summary>
+    public static Dictionary<int, string> RaceCars(RaceDb db, string recording)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        var cars = new Dictionary<int, string>();
+        foreach (object?[] r in db.Rows("SELECT DISTINCT car_idx, car FROM drivers WHERE recording = $p0", recording))
+        {
+            if (Int(r[0]) is { } idx && r[1] is string car)
+            {
+                cars[idx] = car;
+            }
+        }
+        return cars;
+    }
+
     /// <summary>Race sessions, at a track and car, or everywhere when <paramref name="trackId"/> is 0.</summary>
     public static List<DbRace> Races(RaceDb db, int trackId, int carId)
     {
@@ -78,6 +93,17 @@ internal static class BriefingData
             WHERE s.type LIKE '%Qualify%' AND e.track_id = $p0 AND e.car_id = $p1 ORDER BY e.started_utc DESC LIMIT 1
             """, trackId, carId).FirstOrDefault();
         return (Int(row?[0]) is > 0 and { } l ? l : null, Dbl(row?[1]) is > 0 and { } t ? t : null);
+    }
+
+    /// <summary>His fuel-only stops in one car, anywhere: litres added and seconds stopped (no tyres, no repairs).</summary>
+    public static List<(double Litres, double StoppedS)> FuelStops(RaceDb db, int carId)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        return [.. db.Rows("""
+            SELECT s.fuel_added_l, s.stopped_s FROM stops s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
+            WHERE e.car_id = $p0 AND s.car_idx = e.my_car_idx AND s.fuel_added_l > 0.5 AND s.stopped_s > 0
+              AND COALESCE(s.tyres_changed, 0) = 0 AND COALESCE(s.repair_s, 0) = 0
+            """, carId).Select(r => (Dbl(r[0]) ?? 0, Dbl(r[1]) ?? 0))];
     }
 
     /// <summary>Pit lane at the limit, no stop: every car's green stops at a track.</summary>

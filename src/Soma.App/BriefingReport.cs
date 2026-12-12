@@ -21,6 +21,9 @@ internal sealed record BriefingFacts(
 
     public string Condition => Wet ? "wet" : "dry";
 
+    /// <summary>This car's fill rate, fitted from his fuel-only stops in it; null when it has none (12-11, his).</summary>
+    public FillRate? Fill { get; init; }
+
     public double? Typical => Briefing.MiddleOfLast(Mine.Times);
 
     public double? Best => Mine.Times.Count > 0 ? Mine.Times.Min() : null;
