@@ -12,6 +12,8 @@ S2      1.08  engineer  session changed
 S2      1.08  engineer  Gridding has started
 S2     43.77  engineer  Strength of field 2076. You're 11th of 13 by iRating
 S2     43.77  engineer  P8 or better gains iRating
+S2     60.08  engineer  1 minute until gridding closes
+S2     90.08  engineer  30 seconds
 S2    101.68  engineer  Gridding has ended
 S2    182.48  engineer  Pace car in the pits
 S2    184.70  spotter   Car alongside
@@ -24,8 +26,11 @@ S2    254.80  engineer  Even with P2, the slowest ahead
 S2    276.70  spotter   Car left
 S2    277.10  spotter   Clear
 S2    279.20  engineer  P1 lapping you, 5 seconds back
+S2    328.20  engineer  Blue flag car ahead, 3 seconds
 S2    362.30  spotter   Car right
 S2    364.00  spotter   Clear
+S2    418.40  engineer  Blue flag car ahead, 3 seconds
+S2    475.20  engineer  Next 2 cars are blue flags, 3 seconds
 S2    504.80  spotter   Car right
 S2    508.80  spotter   Still there
 S2    510.90  spotter   Clear
@@ -37,15 +42,18 @@ S2    544.12  spotter   Still there
 S2    544.52  spotter   Clear
 S2    545.22  spotter   Car right
 S2    548.12  spotter   Clear
+S2    551.12  engineer  Blue flag car ahead, 3 seconds
 S2    611.62  spotter   Car left
 S2    614.22  spotter   Clear
 S2    616.52  engineer  P4 ahead, even pace, plus 73 iRating available
+S2    633.22  engineer  Blue flag car ahead, 3 seconds
 S2    637.92  engineer  P4 ahead, even pace, plus 73 iRating available
 S2    682.32  engineer  10 laps to go
 S2    765.32  engineer  5 laps to go
 S2    798.52  engineer  3 laps to go
 S2    820.02  engineer  P3 ahead, they're 0.1 a lap quicker, plus 88 iRating available
 S2    828.12  engineer  White flag
+S2    828.82  engineer  Blue flag car ahead, 3 seconds
 S2    832.02  engineer  Last lap
 S2    844.92  engineer  Checkered flag
 frame errors: 0

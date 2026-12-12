@@ -10,6 +10,9 @@
   // 12-11: automatic on joining) until he picks another by hand; watching: a session check is under way.
   let combos = [], pick = -1, shown = [], active = -1, loaded = false, asked = 0, typing = 0;
   let session = "", follow = true, watching = false, reads = 0;
+  // Live practice reads races.db on a timer (12-12, his: a countdown "so that I'm not wondering"): when it's due, by
+  // this page's clock, synced at every session check; null when practice isn't being read.
+  let nextReadAt = null;
   const keyOf = c => c ? `${c.trackId}:${c.carId}` : "";
   const liveIndex = () => session ? combos.findIndex(c => keyOf(c) === session) : -1;
   const label = c => `${c.track} · ${c.car} (${c.sessions} ${c.sessions === 1 ? "session" : "sessions"})`;
@@ -45,6 +48,9 @@
     try {
       const state = await getJson("/api/state");
       const now = keyOf(state?.status?.session), read = state?.status?.raceDbChanges ?? 0;
+      const next = state?.status?.nextRead;
+      nextReadAt = typeof next === "number" ? Date.now() + next * 1000 : null;
+      showNextRead();
       if (document.activeElement === $("bf-combo")) return; // he's picking: try again on the next check
       if (now !== session) {
         follow = true;
@@ -178,6 +184,15 @@
 
   $("bf-live").addEventListener("click", () => { follow = true; if (liveIndex() >= 0) choose(liveIndex()); });
   setInterval(() => void watch(), 5000); // watch shows its own failures in the note
+  setInterval(showNextRead, 1000);
+
+  function showNextRead() {
+    const el = $("bf-next");
+    el.hidden = nextReadAt === null;
+    if (nextReadAt === null) return;
+    const left = Math.ceil((nextReadAt - Date.now()) / 1000);
+    el.textContent = left > 0 ? `Practice read in ${left} s` : "Reading practice…";
+  }
   $("bf-combo").addEventListener("input", filter);
   $("bf-combo").addEventListener("focus", () => { $("bf-combo").select(); filter(); });
   $("bf-combo").addEventListener("blur", close);

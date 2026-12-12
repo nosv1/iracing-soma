@@ -62,6 +62,30 @@ internal sealed class AudioOut : IDisposable
         return memory.ToArray();
     }
 
+    /// <summary>The grid alarm (Chris, 12-12): three short 1 kHz beeps, 0.1 s on, 0.06 s off, near full scale. Not a
+    /// voice: he's tuned out the calls by then.</summary>
+    public static byte[] AlarmClip()
+    {
+        const int rate = 24_000;
+        const int beeps = 3;
+        const int onSamples = rate / 10;
+        const int offSamples = rate * 6 / 100;
+        var samples = new short[beeps * (onSamples + offSamples)];
+        for (int i = 0; i < samples.Length; i++)
+        {
+            bool on = i % (onSamples + offSamples) < onSamples;
+            samples[i] = on ? (short)(Math.Sin(2 * Math.PI * 1000 * i / rate) * short.MaxValue * 0.8) : (short)0;
+        }
+        var bytes = new byte[samples.Length * 2];
+        Buffer.BlockCopy(samples, 0, bytes, 0, bytes.Length);
+        using var memory = new MemoryStream();
+        using (var writer = new WaveFileWriter(memory, new WaveFormat(rate, 16, 1)))
+        {
+            writer.Write(bytes, 0, bytes.Length);
+        }
+        return memory.ToArray();
+    }
+
     public void PlaySpotter(byte[] wav)
     {
         ArgumentNullException.ThrowIfNull(wav);

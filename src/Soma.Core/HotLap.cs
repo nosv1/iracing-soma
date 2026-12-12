@@ -1,0 +1,94 @@
+namespace Soma;
+
+/// <summary>A car on a hot lap coming up behind him while he's on his out lap (Chris, 12-12: "a heads up in practice
+/// when a car is on a hot lap and I'm on an outlap"). Practice and qualifying. Hot lap, his rule: any car on track on a
+/// second lap or later since leaving the pits. The nearest such car behind him on track (within half a lap); its gap, at
+/// its pace, counted at each mark as it closes, like the blue flag countdown. Unlike that one, a car already inside the
+/// first mark when first seen (he's just come out of the pits in front of it) is said at once, at the mark above its gap.</summary>
+internal sealed class HotLapWatch
+{
+    /// <summary>Claude's defaults (12-12), the blue flag's; set on the page.</summary>
+    public static readonly IReadOnlyList<int> DefaultMarksS = [5, 3, 1];
+
+    public IReadOnlyList<int> MarksS { get; set; } = DefaultMarksS;
+
+    /// <summary>A car counted in isn't counted again for this long.</summary>
+    public const double QuietS = 60;
+
+    /// <summary>Rule 3: cars remembered (the field, at most).</summary>
+    public const int MaxRemembered = 64;
+
+    private int? _carIdx;
+    private double _gapS;
+    private int _lowestSaid = int.MaxValue;
+    private readonly Dictionary<int, double> _countedAt = [];
+
+    public HotLapFact? Update(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        Car? me = session.PlayerCar;
+        if (session.IsRace || MarksS.Count == 0 || me is not { OnOutLap: true, LapDist: >= 0 }
+            || me.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack) || Nearest(session, me) is not { } hot)
+        {
+            _carIdx = null;
+            return null;
+        }
+        bool first = _carIdx != hot.Car.Idx;
+        double before = first ? double.MaxValue : _gapS;
+        _carIdx = hot.Car.Idx;
+        _gapS = hot.GapS;
+        int top = MarksS.Max();
+        bool approach = first || before > top; // a new approach: named, and the quiet time checked
+        if (hot.GapS > top
+            || (approach && _countedAt.TryGetValue(hot.Car.Idx, out double at) && session.SessionTime - at < QuietS))
+        {
+            return null;
+        }
+        if (approach)
+        {
+            _lowestSaid = int.MaxValue;
+        }
+        // First seen inside the marks: the mark just above its gap; after that, each mark it closes past.
+        int? mark = first
+            ? MarksS.Where(m => m >= hot.GapS).Select(m => (int?)m).Min()
+            : MarksS.Where(m => before > m && hot.GapS <= m && m < _lowestSaid).Select(m => (int?)m).Min();
+        if (mark is not { } said)
+        {
+            return null;
+        }
+        _lowestSaid = said;
+        if (approach)
+        {
+            if (_countedAt.Count >= MaxRemembered)
+            {
+                _countedAt.Clear();
+            }
+            _countedAt[hot.Car.Idx] = session.SessionTime;
+        }
+        return new HotLapFact(said, First: approach);
+    }
+
+    /// <summary>The nearest car behind him on track (within half a lap) on a hot lap, and its gap at its pace.</summary>
+    private static (Car Car, double GapS)? Nearest(Session session, Car me)
+    {
+        (Car, double)? nearest = null;
+        foreach (Car car in session.Cars.Values)
+        {
+            if (car.Idx == me.Idx || !car.InFrame(session) || car.LapDist < 0 || car.OnOutLap || car.OnPitRoad
+                || car.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack))
+            {
+                continue;
+            }
+            double behindLaps = (((me.LapDist - car.LapDist) % 1) + 1) % 1;
+            if (behindLaps >= 0.5 || (BlueFlagWatch.Pace(session, car) ?? BlueFlagWatch.Pace(session, me)) is not { } paceS)
+            {
+                continue;
+            }
+            if (nearest is null || behindLaps * paceS < nearest.Value.Item2)
+            {
+                nearest = (car, behindLaps * paceS);
+            }
+        }
+        return nearest;
+    }
+}

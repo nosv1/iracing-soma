@@ -71,6 +71,24 @@ public class PracticeWatchTests
         Assert.False(PracticeWatch.ShouldRead(SessionType.LoneQualify, SessionState.CoolDown, 7, 0));
     }
 
+    /// <summary>The briefing tab's countdown (12-12): shown while a tick would read, from 30 s down.</summary>
+    [Fact]
+    public void CountdownShowsWhilePracticeIsRead()
+    {
+        var combo = new LiveCombo(1, "Langley", 2, "Street Stock", 50, "oval", new RaceLength(null, null), new RaceLength(null, null));
+        SessionType type = SessionType.Practice;
+        string? recording = "recordings/20261212-120000";
+        var watch = new PracticeWatch("unused.db", new BriefingSource("unused.db"), new PracticeWatchInputs(
+            () => recording, () => combo, () => (type, SessionState.Racing, 7), () => new SomaSettings(), _ => { }));
+        Assert.True(watch.WillRead());
+        Assert.InRange(watch.NextReadInS, 29, 30);
+        type = SessionType.Race;
+        Assert.False(watch.WillRead()); // racing: no reads, no countdown
+        type = SessionType.Practice;
+        recording = null;
+        Assert.False(watch.WillRead()); // not recording yet
+    }
+
     /// <summary>His race, 12-11: Soma restarted 10 s after the race's last frame, and races.db skipped it as maybe still
     /// being written. Written just now: skipped without the finished mark, read with it.</summary>
     [Fact]

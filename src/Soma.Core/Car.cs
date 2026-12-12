@@ -64,6 +64,20 @@ internal sealed class Car
     /// <summary>The lap under way touched pit road or a caution.</summary>
     private bool _lapNotGreen;
     private bool _wasOnPitRoad;
+    /// <summary>The lap under way touched pit road.</summary>
+    private bool _lapOnPitRoad;
+
+    /// <summary>Out of the pits and not yet across the line (12-12): an out lap. Any other lap on track is a hot lap
+    /// in practice (his rule: a second lap or later since leaving the pits).</summary>
+    public bool OnOutLap => _lapOnPitRoad && !OnPitRoad;
+
+    /// <summary>In this frame: a car missing from a frame keeps its last state in the session (12-12: three cars from
+    /// the server he'd just left sat frozen on track, and read as cars beside him as he drove past them).</summary>
+    public bool InFrame(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return SessionNum == session.SessionNum && SessionTime == session.SessionTime;
+    }
 
     public bool IsPastLapOne => Laps.TryGetValue(SessionNum, out var laps) && laps.Count > 1;
 
@@ -127,15 +141,18 @@ internal sealed class Car
         {
             HandleNewLap(newCar, green: !_lapNotGreen);
             _lapNotGreen = notGreenNow;
+            _lapOnPitRoad = newCar.OnPitRoad;
         }
         else if (timeFirstLap && newCar.DidStartFirstLap(this))
         {
             HandleNewLap(newCar, green: false, finished: false);
             _lapNotGreen = notGreenNow;
+            _lapOnPitRoad = newCar.OnPitRoad;
         }
         else
         {
             _lapNotGreen |= notGreenNow;
+            _lapOnPitRoad |= newCar.OnPitRoad;
         }
         UpdateCar(newCar);
     }

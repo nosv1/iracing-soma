@@ -97,7 +97,7 @@ internal static class Program
         using var practiceTimer = new Timer(_ => watch.Tick(), null, PracticeWatch.Every, PracticeWatch.Every);
         using WebUi? ui = TryStartUi(
             settings,
-            () => Status(live, recorder, started, pipeline, said, RaceDb.Changes.Count),
+            () => Status(live, recorder, started, pipeline, said, new BriefingStatus(RaceDb.Changes.Count, watch.NextReadInS, watch.WillRead())),
             name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)),
             stop.Cancel,
             StartTrackMaps(),
@@ -160,7 +160,7 @@ internal static class Program
     private static DateTime Built => File.GetLastWriteTime(typeof(Program).Assembly.Location);
 
     /// <summary>What the settings page shows at the top, and the track it sets spots for.</summary>
-    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said, int raceDbChanges) => new
+    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said, BriefingStatus briefing) => new
     {
         iracing = live?.IsConnected ?? false,
         recording = recorder?.Folder,
@@ -168,7 +168,8 @@ internal static class Program
         built = Built.ToString("MM-dd HH:mm", CultureInfo.InvariantCulture),
         track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
         session = LiveCombo.From(pipeline.Info) is { } now ? new { trackId = now.TrackId, carId = now.CarId } : null, // the briefing follows it (12-11)
-        raceDbChanges, // the briefing draws again after anything is read into races.db (12-11)
+        raceDbChanges = briefing.RaceDbChanges, // the briefing draws again after anything is read into races.db (12-11)
+        nextRead = briefing.Reading ? Math.Round(briefing.NextReadS, 1) : (double?)null, // its countdown; null when practice isn't read (12-12)
         calls = said.Recent(),
     };
 
@@ -378,6 +379,7 @@ internal static class Program
     private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said)
     {
         Pipeline? pipeline = null; // the calls below run inside pipeline.Handle, after it's assigned
+        byte[] alarm = AudioOut.AlarmClip();
         pipeline = new(
         new Player(Constants),
         settings,
@@ -389,6 +391,13 @@ internal static class Program
         },
         (fact, t) =>
         {
+            if (fact is GridAlarmFact)
+            {
+                audio.PlaySpotter(alarm); // a sound, not a line: cuts off whatever is playing (12-12)
+                said.Add("engineer", fact.ToSpeech(), t, pipeline?.Clock);
+                Log.Info($"grid alarm: {fact.ToSpeech()}");
+                return;
+            }
             string line = fact.ToSpeech();
             said.Add("engineer", line.Replace('\n', ' '), t, pipeline?.Clock);
             engineer.Say(line, onCut: CallScheduler.IsLapFact(fact) ? () => pipeline?.CutOff(fact) : null);

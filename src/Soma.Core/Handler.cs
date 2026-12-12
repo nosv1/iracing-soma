@@ -20,6 +20,15 @@ internal static class Handler
         Session session = HandleFrame(oldSession, player, frame);
         var facts = new List<EventFact>();
         facts.AddRange(HandleSessionEvents(session));
+        if (player?.NewGridAlarm is { } alarm)
+        {
+            facts.RemoveAll(f => f is TimeLeftFact { Gridding: true }); // the alarm instead of the spoken countdown
+            facts.Add(alarm);
+        }
+        else if (player?.NewGridMark is { } mark)
+        {
+            facts.Add(mark);
+        }
         if (player is not null)
         {
             if (!session.Flags.HasFlag(SessionFlags.Checkered)) // race over: nothing left to count down
@@ -47,6 +56,14 @@ internal static class Handler
             if (player.NewBlue is { } blue)
             {
                 facts.Add(blue);
+            }
+            if (player.NewLappedAhead is { } lappedAhead)
+            {
+                facts.Add(lappedAhead);
+            }
+            if (player.NewHotLap is { } hotLap)
+            {
+                facts.Add(hotLap);
             }
             if (player.NewStrategy is { } strategy)
             {

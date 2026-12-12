@@ -247,6 +247,11 @@ internal sealed class Pipeline(
             player.Fuel.EveryLaps = current.FuelEveryLaps;
             player.Fuel.ReserveLaps = current.FuelReserveLaps;
             player.BlueFlags.WindowS = current.LappingWindowS;
+            player.LappedAhead.MarkS = current.LappedAheadMarkS;
+            player.LappedAhead.GroupGapS = current.PassGroupS;
+            player.Grid.LengthS = current.GridLengthS;
+            player.Grid.AlarmS = current.GridAlarmS;
+            player.HotLap.MarksS = current.HotLapMarksS;
             player.PitLeave.MarksS = current.PitLeaveMarksS;
             player.PitLeave.LaunchS = current.PitLaunchS;
             player.TyreStints.SetsToUse = current.TyreSetsToUse;

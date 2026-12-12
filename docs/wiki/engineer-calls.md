@@ -117,6 +117,37 @@ half a lap) that's at least half a lap ahead in the race: "P1 lapping you, 5 sec
 seconds", "1 second" (the gap at the lapping car's pace). Each mark once per approach; a car counted
 in stays quiet for 60 s (after his long repair, P14 and he swapped places three times).
 
+## Hot lap behind (12-12)
+
+His ask: "a heads up in practice when a car is on a hot lap and I'm on an outlap". Practice and qualifying, while he's
+on his out lap (out of the pits, not yet across the line). A hot lap, his rule: any car on track on a lap after its own
+out lap. The nearest such car behind him (within half a lap), its gap at its pace, counted at 5, 3 and 1 s (setting) as
+it closes: "Hot lap behind, 5 seconds", "3 seconds", "1 second" (my wording, the blue flag's shape). A car already inside
+5 s when he comes out is said at once, at the mark above its gap; a car counted in stays quiet for 60 s.
+
+## Grid alarm (12-12)
+
+His ask after missing the grid at Charlotte (12-11): "if we get to sub 10 seconds and I've still not gridded, we need
+some kind of alarm to play, I've likely spaced out and am ignoring the calls." Out of the car with 10 s of gridding left
+(setting): three 1 kHz beeps every second, through the spotter's channel (it cuts off whatever is playing), until he's
+in the car or gridding ends. The spoken countdown steps aside while it sounds.
+
+That race was a lap race, and it had no countdown at all: a lap race holds 604800 (its total) on `SessionTimeRemain`
+through gridding, and nothing else counts down (every variable checked against that recording). Gridding there is taken
+as 120 s from the session start (setting; 33 recorded races never ran past 120 s, and it ends about 4 s after the last
+car grids; a session can set it shorter: his call, assume 120). The lap-race countdown (60, 30, 15, 10, 5, 3, 2, 1) runs
+on that clock; a timed race keeps iRacing's.
+
+## Lapped car ahead (12-12)
+
+His ask: "if I'm catching a guy that isn't for position, I need that heads up" at 3 s, and a clump as one call, like the
+P4 to P6 group: "next 3 cars are blue flags". The nearest car ahead of him on track (within half a lap) that's at least
+half a lap behind him in the race, said once as its gap (at his pace) closes past the mark: "Blue flag car ahead, 3
+seconds" (one car, my wording) or "Next 3 cars are blue flags, 3 seconds". The clump is the lapped cars straight after
+it on the road, each within After a pass's group gap (1 s) of the one before; a car on his lap ends it. A car first seen
+inside the mark (out of the pits behind it) isn't said; a car said stays quiet for 60 s. Not under caution or before the
+green. The mark is a setting (1 to 10 s).
+
 ## Qualifying result (12-09)
 
 After his checkered in qualifying, once his result reaches the YAML (`ResultsPositions`, ~13 s

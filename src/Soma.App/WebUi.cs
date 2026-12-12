@@ -33,6 +33,10 @@ internal sealed class WebUi : IDisposable
             new QualifyingFact(7, null, null, null, QualifyingCall.Dropped), new QualifyingFact(7, 0.2, null, null, QualifyingCall.Final)), true, [Moment.OnChange]),
         new("lappedComing", "Car lapping you", Ex("at the line when the leader will lap you at this pace, once; then a countdown as any lapping car arrives",
             new LappedFact(1, 0, 6), new BlueFact(1, 5, First: true), new BlueFact(1, 3, First: false), new BlueFact(1, 1, First: false)), true, [Moment.OnChange]),
+        new("lappedAhead", "Lapped car ahead", Ex("once, as you close to 3 s of a car you're lapping; a clump of them within the group gap is one call",
+            new LappedAheadFact(1, 3), new LappedAheadFact(3, 3)), true, [Moment.OnChange]),
+        new("hotLapBehind", "Hot lap behind", Ex("practice and qualifying, on your out lap: a car on any later lap closing from behind, counted in; at once if it's already close when you come out",
+            new HotLapFact(5, First: true), new HotLapFact(3, First: false), new HotLapFact(1, First: false)), true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", Ex("then a countdown",
             new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
         new("pitLeave", "Leave or lose a lap", Ex("in the stall while repairing: the pace car (caution) or leader to pit exit, less your drive out",
@@ -55,6 +59,7 @@ internal sealed class WebUi : IDisposable
             new IncidentFact(1, 6, (17, false), 0, 27000), new IncidentFact(4, 14, (17, false), 0, 600)), true, [Moment.OnChange]),
         new("sessionTiming", "Session timing", Ex(null, new GridUpFact(), new TimeLeftFact(60, SessionType.Race, Gridding: true),
             new TimeLeftFact(30, SessionType.Race, Gridding: true), new GriddingClosedFact(), new TimeLeftFact(300, SessionType.Practice, Gridding: false)), true, [Moment.OnChange]),
+        new("gridAlarm", "Grid alarm", Ex("an alarm, not this line: three beeps every second from 10 s of gridding left while you're out of the car; the spoken countdown steps aside", new GridAlarmFact(10)), true, [Moment.OnChange]),
         new("familiarDrivers", "Drivers you've raced", Ex(null, new FamiliarDriversFact(
             [new FamiliarDriver(1, "Sam Smith", 2, "Spa", null, null), new FamiliarDriver(2, "Ana Lopez", 1, "Spa", null, null)])), true, [Moment.Joining]),
         new("practiceProgress", "Practice: what's known", Ex("in practice, when your laps make a race briefing line Known, and what to get next",

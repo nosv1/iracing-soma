@@ -82,6 +82,9 @@ one small class per call, each with an `Update(session)` that returns a fact or 
 | `PitStopWatch` | `PitStop.cs` | repair time in the stall |
 | `PitBoxWatch`, `PitServiceWatch` | `PitBox.cs` | what the stop is for; counting him into his pit box |
 | `BlueFlagWatch` | `BlueFlags.cs` | a car a lap up closing from behind |
+| `LappedAheadWatch` | `LappedAhead.cs` | catching a car (or clump) a lap down on him |
+| `GridWatch` | `GridWatch.cs` | a lap race's gridding countdown; the grid alarm out of the car |
+| `HotLapWatch` | `HotLap.cs` | a car on a hot lap closing on his out lap (practice, qualifying) |
 | `QualifyingWatch` | `Qualifying.cs` | your qualifying result, then drops |
 | `PaceWatch` | `Pace.cs` | catching vs managing; the fastest car behind |
 
@@ -170,6 +173,9 @@ the unit tests and fixtures).
 | --- | --- |
 | **Soma.Core** | |
 | `BlueFlags.cs` | Car lapping you, counted in at 5 / 3 / 1 s |
+| `LappedAhead.cs` | Lapped car ahead, once at 3 s; a clump is one call |
+| `GridWatch.cs` | Grid alarm from 10 s left out of the car; lap-race gridding taken as 120 s |
+| `HotLap.cs` | Hot lap behind on his out lap, counted at 5 / 3 / 1 s |
 | `Calls.cs` | `FactKind`, `Moment`, track spots, `CallScheduler` (when, priority, one per spot) |
 | `Car.cs` | One car for the run: position, laps, lap distance, speed, estimated time, lap times, gains |
 | `CorruptRecordingException.cs` | A recording or frame missing something Soma needs |

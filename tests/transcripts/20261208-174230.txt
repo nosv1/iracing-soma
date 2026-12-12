@@ -56,6 +56,7 @@ S2    330.48  engineer  Slowest ahead is P4, 0.1 quicker
 S2    397.00  engineer  P4 lapping you, 1 second back
 S2    495.50  engineer  P4 lapping you, 1 second back
 S2    674.60  engineer  Yellow. P10 caused it, lapped car
+S2    678.80  engineer  Blue flag car ahead, 3 seconds
 S2    680.00  engineer  Yellow cleared
 S2    681.00  engineer  Debris
 S2    724.00  engineer  Yellow. P11 caused it, lapped car
@@ -67,14 +68,18 @@ S2    777.60  spotter   Still there
 S2    778.70  spotter   Clear
 S2    780.40  spotter   Car left
 S2    783.00  spotter   Clear
+S2    786.50  engineer  Blue flag car ahead, 3 seconds
 S2    873.50  engineer  10 laps to go
+S2    901.50  engineer  Blue flag car ahead, 3 seconds
 S2   1021.30  engineer  5 minutes left
 S2   1050.70  spotter   Car left
 S2   1052.50  spotter   Clear
 S2   1120.50  engineer  5 laps to go
 S2   1219.00  engineer  3 laps to go
+S2   1246.60  engineer  Next 2 cars are blue flags, 3 seconds
 S2   1311.70  engineer  White flag
 S2   1318.10  engineer  Last lap
+S2   1331.70  engineer  Blue flag car ahead, 3 seconds
 S2   1357.70  engineer  Gap to the P2 to P4 group is 11.3 seconds, P4 is 0.2 a lap quicker, plus 62 iRating available
 S2   1361.50  engineer  Checkered flag
 S2   1367.50  engineer  Yellow. P6 caused it, lapped car

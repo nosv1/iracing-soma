@@ -112,7 +112,8 @@ internal sealed class BlueFlagWatch
         return nearest;
     }
 
-    private static double? Pace(Session session, Car car)
+    /// <summary>A car's last lap, else its best; null without one. Shared with <see cref="LappedAheadWatch"/>.</summary>
+    internal static double? Pace(Session session, Car car)
     {
         double? last = car.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps) && laps.Count > 0
             ? laps[laps.Keys.Max()].LapTimeS

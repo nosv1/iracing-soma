@@ -1,6 +1,9 @@
 S0   3342.43  engineer  Strength of field 1699. You're 18th of 26 by iRating
 S0   3342.43  engineer  P14 or better gains iRating
 S0   3540.03  engineer  1 minute left in practice
+S0   3560.93  engineer  Hot lap behind, 1 second
+S0   3562.73  engineer  Hot lap behind, 5 seconds
+S0   3565.83  engineer  3 seconds
 S0   3574.13  engineer  Black flag
 S0   3581.03  engineer  Radio call 2
 S0   3601.23  engineer  Checkered flag

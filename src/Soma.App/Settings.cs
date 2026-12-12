@@ -69,6 +69,13 @@ internal sealed record SomaSettings
     public double FuelReserveLaps { get; init; } = FuelWatch.DefaultReserveLaps;
     /// <summary>Car lapping you: cars first seen inside this window aren't counted in until they drop out.</summary>
     public double LappingWindowS { get; init; } = BlueFlagWatch.DefaultWindowS;
+    /// <summary>Lapped car ahead: said this many seconds ahead on the road (12-12).</summary>
+    public int LappedAheadMarkS { get; init; } = LappedAheadWatch.DefaultMarkS;
+    /// <summary>Grid alarm (12-12): a lap race's gridding length (assumed), and the alarm's start (seconds left).</summary>
+    public double GridLengthS { get; init; } = GridWatch.DefaultLengthS;
+    public int GridAlarmS { get; init; } = GridWatch.DefaultAlarmS;
+    /// <summary>Hot lap behind on his out lap (12-12): marks, seconds behind.</summary>
+    public int[] HotLapMarksS { get; init; } = [.. HotLapWatch.DefaultMarksS];
     /// <summary>Leave the pits: marks (seconds left) and the launch allowance.</summary>
     public int[] PitLeaveMarksS { get; init; } = [.. PitLeaveWatch.DefaultMarksS];
     public double PitLaunchS { get; init; } = PitLeaveWatch.DefaultLaunchS;
@@ -109,6 +116,9 @@ internal sealed record SomaSettings
         [FactKind.CautionStrategy] = [Moment.CautionFirstLine],
         [FactKind.PitLeave] = [Moment.OnChange],
         [FactKind.LappedComing] = [Moment.OnChange],
+        [FactKind.LappedAhead] = [Moment.OnChange],
+        [FactKind.GridAlarm] = [Moment.OnChange],
+        [FactKind.HotLapBehind] = [Moment.OnChange],
         [FactKind.QualifyingResult] = [Moment.OnChange],
         [FactKind.SpotIntro] = [Moment.OnChange],
         [FactKind.FastestBehind] = [Moment.Spot2],
@@ -212,6 +222,10 @@ internal sealed record SomaSettings
         TyreSetsToUse = Math.Clamp(TyreSetsToUse, 0, 20),
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
         LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),
+        LappedAheadMarkS = Math.Clamp(LappedAheadMarkS, 1, 10),
+        GridLengthS = Math.Clamp(double.IsFinite(GridLengthS) ? GridLengthS : GridWatch.DefaultLengthS, 10, 600),
+        GridAlarmS = Math.Clamp(GridAlarmS, 1, 60),
+        HotLapMarksS = CheckedMarks(HotLapMarksS, 1, 30),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []
             : TrackSpots.ToDictionary(pair => pair.Key, pair => pair.Value.Checked()),

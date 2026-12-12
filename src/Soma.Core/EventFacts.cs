@@ -73,6 +73,13 @@ internal sealed record GriddingClosedFact : EventFact
     public override string ToSpeech() => "Gridding has ended";
 }
 
+/// <summary>Out of the car with gridding about to close (Chris, 12-12): Soma plays an alarm, not this line; the line is
+/// what the transcript shows.</summary>
+internal sealed record GridAlarmFact(int SecondsLeft) : EventFact
+{
+    public override string ToSpeech() => $"Grid alarm, {SecondsLeft} seconds";
+}
+
 /// <summary>Session timing (Chris, 12-09): the race session opened for gridding.</summary>
 internal sealed record GridUpFact : EventFact
 {
@@ -247,6 +254,27 @@ internal sealed record QualifyingFact(int Position, double? GapS, int? LinePosit
         }
         // A tie at a tenth (Chris, 12-11): "on pace with", not "0.0 off".
         return Math.Round(toLine, 1) == 0 ? $"{said}, on pace with P{line} for iRating" : $"{said}, {OneDecimal(toLine)} off P{line} for iRating";
+    }
+}
+
+/// <summary>Catching a car he's lapping, or a clump of them (Chris, 12-12: "next 3 cars are blue flags"; one car is
+/// Claude's wording).</summary>
+internal sealed record LappedAheadFact(int Cars, int SecondsAhead) : EventFact
+{
+    public override string ToSpeech()
+    {
+        string ahead = SecondsAhead == 1 ? "1 second" : $"{SecondsAhead} seconds";
+        return Cars == 1 ? $"Blue flag car ahead, {ahead}" : $"Next {Cars} cars are blue flags, {ahead}";
+    }
+}
+
+/// <summary>A car on a hot lap closing on him on his out lap (Chris, 12-12). Claude's wording, like the blue flag's.</summary>
+internal sealed record HotLapFact(int SecondsBack, bool First) : EventFact
+{
+    public override string ToSpeech()
+    {
+        string back = SecondsBack == 1 ? "1 second" : $"{SecondsBack} seconds";
+        return First ? $"Hot lap behind, {back}" : back;
     }
 }
 

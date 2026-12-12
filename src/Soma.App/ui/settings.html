@@ -45,7 +45,7 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-seg label{min-width:6em;min-height:40px;display:flex;align-items:center;justify-content:center;padding:0 12px;cursor:pointer;background:var(--panel);color:var(--ink)}
 .bf-seg label:last-of-type{border-left:1px solid var(--soft)}
 .bf-seg input:checked+label{background:var(--red);color:#fff;font-weight:600}
-.bf-seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:-5px}.bf-ready{margin-left:auto;font-weight:600}
+.bf-seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:-5px}.bf-ready{margin-left:auto;font-weight:600}.bf-next{color:var(--soft);font-variant-numeric:tabular-nums}
 .bf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
 .bf-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .bf-card small{display:block;color:var(--soft);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
@@ -272,6 +272,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       <span class="bf-find"><input type="text" id="bf-combo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bf-list" placeholder="Type a track or car: tsukuba, lights, langley..." autocomplete="off"><ul id="bf-list" role="listbox" aria-label="Tracks and cars" hidden></ul></span>
       <button type="button" id="bf-live" hidden>Current session</button>
       <span class="bf-ready" id="bf-ready"></span>
+      <span class="bf-next" id="bf-next" role="status" hidden></span>
     </div>
     <div class="bf-form">
       <b>Race</b>
@@ -530,10 +531,10 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   // "When it's said" (12-10, his): calls in fixed topic groups, so changing when one is said never moves it; tap one
   // for its card (only the moments it can use, and its numbers). The spot order is its own small card on top.
   const GROUPS = [
-    ["Cars ahead", ["caughtCall", "slowestAhead", "gapAhead", "wentOff"]],
-    ["Cars behind", ["fastestBehind", "lappedComing"]],
+    ["Cars ahead", ["caughtCall", "slowestAhead", "gapAhead", "wentOff", "lappedAhead"]],
+    ["Cars behind", ["fastestBehind", "lappedComing", "hotLapBehind"]],
     ["Passes", ["positionGained"]],
-    ["Race & flags", ["flags", "raceMilestone", "paceCar", "sessionTiming", "sessionChanged"]],
+    ["Race & flags", ["flags", "raceMilestone", "paceCar", "sessionTiming", "gridAlarm", "sessionChanged"]],
     ["Pits & fuel", ["fuel", "cautionStrategy", "pitService", "pitBox", "pitLeave", "pitStop"]],
     ["Start & field", ["strengthOfField", "iRatingLine", "familiarDrivers", "qualifyingResult", "spotIntro"]],
     ["Practice", ["practiceProgress"]],
@@ -630,6 +631,13 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     lappedComing: [
       { key: "lappedWithinLaps", label: "Leader will lap you: within (laps)", hint: "At the line, when the leader will lap you at this pace within this many laps (and before the flag); once, until it no longer will. Other cars lapping you: the countdown only.", min: 1, max: 100, step: 1 },
       { key: "lappingWindowS", label: "Watch window (s behind)", hint: "A car first seen inside this (a restart, off pit road) isn't counted in until it drops back out. Counted at 5, 3 and 1 s.", min: 6, max: 30, step: 1 }],
+    hotLapBehind: [
+      { key: "hotLapMarksS", label: "Count at (s behind)", hint: "Comma-separated, e.g. 5, 3, 1. On your out lap, a car on a hot lap (any lap after its out lap) closing from behind.", list: true, min: 1, max: 30 }],
+    gridAlarm: [
+      { key: "gridAlarmS", label: "Alarm from (s left)", hint: "Out of the car with this many seconds of gridding left: three beeps every second until you're in.", min: 1, max: 60, step: 1 },
+      { key: "gridLengthS", label: "Lap race: gridding (s)", hint: "A lap race has no gridding clock, so it's taken as this long from the session start (120 in every recorded race; a session can set it shorter). Also the countdown's clock in a lap race.", min: 10, max: 600, step: 5 }],
+    lappedAhead: [
+      { key: "lappedAheadMarkS", label: "Said at (s ahead)", hint: "Once, as you close to this many seconds of a car a lap down on you. Cars within After a pass's group gap of each other are one call. A car first seen inside this (out of the pits) isn't said.", min: 1, max: 10, step: 1 }],
     cautionStrategy: [
       { key: "tyreSetsToUse", label: "Tyre sets to use", hint: "In a race with a set limit, the start included: 2 = one change. 0 = every set allowed.", min: 0, max: 20, step: 1 }],
     pitLeave: [
@@ -654,7 +662,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "passVisibleS", label: "Gap visible within (s)", hint: "A gap this close you can see, so it isn't said; the pace and the iRating still are.", min: 0, max: 20, step: 0.5 },
       { key: "passSettleS", label: "Wait after the last pass (s)", hint: "Every pass restarts this; said once it runs out, so a run of passes is one call.", min: 0, max: 60, step: 1 },
       { key: "passClearS", label: "Clear of the car passed (s)", hint: "Said once you're this far ahead of it; a pass undone before then isn't said.", min: 0.1, max: 5, step: 0.1 },
-      { key: "passGroupS", label: "Group gap (s)", hint: "Cars ahead this close to each other are named as one group. 0 = never.", min: 0, max: 5, step: 0.1 }],
+      { key: "passGroupS", label: "Group gap (s)", hint: "Cars ahead this close to each other are named as one group. 0 = never. Shared with Lapped car ahead.", min: 0, max: 5, step: 0.1 }],
   };
   let editing = null;
   // A hint is text, or a function of the field's value (slowest ahead: what the % is on a 90 s lap).

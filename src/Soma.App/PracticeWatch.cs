@@ -9,6 +9,9 @@ internal sealed record PracticeWatchInputs(
     Func<string?> Recording, Func<LiveCombo?> Live, Func<(SessionType Type, SessionState State, int SubSessionId)> Session,
     Func<SomaSettings> Settings, Action<EventFact> Tell);
 
+/// <summary>What the briefing tab is told about races.db: reads so far, and when live practice reads next.</summary>
+internal sealed record BriefingStatus(int RaceDbChanges, double NextReadS, bool Reading);
+
 /// <summary>Live practice (his ask, 12-11: "this needs to be live, and I need it to tell me when an unknown thing becomes
 /// known, and then what's next in the practice"). Every tick: the recording being written is read into races.db (marked
 /// unfinished, so it's read again once finished), the loaded track and car are briefed again, and any line that turned
@@ -26,6 +29,19 @@ internal sealed class PracticeWatch(string dbPath, BriefingSource briefing, Prac
     private string _combo = "";
     private HashSet<string> _known = [];
     private int _raceRead;
+    /// <summary>When the last tick began (Environment.TickCount64); the timer starts with the watch.</summary>
+    private long _lastTickMs = Environment.TickCount64;
+
+    /// <summary>Seconds to the next tick, for the briefing tab's countdown (his ask, 12-12: "so that I'm not wondering").</summary>
+    public double NextReadInS =>
+        Math.Max(0, Every.TotalSeconds - ((Environment.TickCount64 - Volatile.Read(ref _lastTickMs)) / 1000.0));
+
+    /// <summary>Whether a tick now would read: practice (or a race at cool-down), with a recording and a session loaded.</summary>
+    public bool WillRead()
+    {
+        (SessionType type, SessionState state, int sub) = inputs.Session();
+        return ShouldRead(type, state, sub, Volatile.Read(ref _raceRead)) && inputs.Recording() is not null && inputs.Live() is not null;
+    }
 
     /// <summary>Live reads so far: the briefing tab draws again when it changes.</summary>
     public int Reads => Volatile.Read(ref _reads);
@@ -33,6 +49,7 @@ internal sealed class PracticeWatch(string dbPath, BriefingSource briefing, Prac
     /// <summary>One read, from a timer; a tick that comes while one is running is skipped.</summary>
     public void Tick()
     {
+        Volatile.Write(ref _lastTickMs, Environment.TickCount64);
         if (Interlocked.Exchange(ref _busy, 1) == 1)
         {
             return;

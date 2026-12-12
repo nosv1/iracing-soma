@@ -59,7 +59,8 @@ public class SessionTimingTests
             At(SessionType.Race, SessionState.GetInCar, 60.4, inCar: true),
             At(SessionType.Race, SessionState.GetInCar, 59.9, inCar: true)));
 
-    /// <summary>A lap race holds 604800 (its total) through gridding: no countdown to say.</summary>
+    /// <summary>A lap race holds 604800 (its total) through gridding: the session has no countdown to say; the
+    /// player's <see cref="GridWatch"/> counts it from an assumed 120 s (12-12).</summary>
     [Fact]
     public void LapRaceGriddingHasNoCountdown() =>
         Assert.Empty(Said(
