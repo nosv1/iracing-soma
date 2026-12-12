@@ -147,6 +147,11 @@ internal sealed class Pipeline(
     /// <summary>The type of the session under way (the practice call is practice only, 12-11).</summary>
     public SessionType SessionType => (SessionType)Volatile.Read(ref _sessionType);
 
+    private int _sessionState;
+
+    /// <summary>The state of the session under way (a race is read once it reaches cool-down, 12-11).</summary>
+    public SessionState SessionState => (SessionState)Volatile.Read(ref _sessionState);
+
     /// <summary>The session YAML of the latest frame (the briefing follows its track and car, 12-11); null before one.</summary>
     public SessionInfo? Info => Volatile.Read(ref _info);
 
@@ -270,6 +275,7 @@ internal sealed class Pipeline(
             _session = packet.Session;
             Volatile.Write(ref _clock, RaceClock.Of(_session));
             Volatile.Write(ref _sessionType, (int)_session.SessionType);
+            Volatile.Write(ref _sessionState, (int)_session.State);
             LearnTrack(frame, _session);
             if (_session.Events.OfType<SessionChanged>().Any())
             {

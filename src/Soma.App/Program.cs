@@ -87,12 +87,12 @@ internal static class Program
 
         LiveSource? live = null;
         using Recorder? recorder = options.Record && options.ReplayDir is null
-            ? new Recorder(ResolveFromRepo("recordings"))
+            ? new Recorder(ResolveFromRepo("recordings"), finished => Task.Run(() => UpdateRaceDb(null))) // read at once (12-11)
             : null;
         var started = DateTime.Now;
         _ = Task.Run(() => UpdateRaceDb(recorder?.Folder));
         var watch = new PracticeWatch(RaceDbPath, new BriefingSource(RaceDbPath, () => LiveCombo.From(pipeline.Info)), new PracticeWatchInputs(
-            () => recorder?.Folder, () => LiveCombo.From(pipeline.Info), () => pipeline.SessionType == SessionType.Practice,
+            () => recorder?.Folder, () => LiveCombo.From(pipeline.Info), () => (pipeline.SessionType, pipeline.SessionState, pipeline.Weekend?.SubSessionId ?? 0),
             () => settings.Current, pipeline.Tell));
         using var practiceTimer = new Timer(_ => watch.Tick(), null, PracticeWatch.Every, PracticeWatch.Every);
         using WebUi? ui = TryStartUi(

@@ -59,6 +59,43 @@ public class PracticeWatchTests
         }
     }
 
+    /// <summary>Practice: always. A race: once it reaches cool-down, once per sub-session. Qualifying: never.</summary>
+    [Fact]
+    public void WhenARecordingIsReadLive()
+    {
+        Assert.True(PracticeWatch.ShouldRead(SessionType.Practice, SessionState.Racing, 7, 0));
+        Assert.False(PracticeWatch.ShouldRead(SessionType.Race, SessionState.Racing, 7, 0));
+        Assert.False(PracticeWatch.ShouldRead(SessionType.Race, SessionState.Checkered, 7, 0));
+        Assert.True(PracticeWatch.ShouldRead(SessionType.Race, SessionState.CoolDown, 7, 0));
+        Assert.False(PracticeWatch.ShouldRead(SessionType.Race, SessionState.CoolDown, 7, 7));
+        Assert.False(PracticeWatch.ShouldRead(SessionType.LoneQualify, SessionState.CoolDown, 7, 0));
+    }
+
+    /// <summary>His race, 12-11: Soma restarted 10 s after the race's last frame, and races.db skipped it as maybe still
+    /// being written. Written just now: skipped without the finished mark, read with it.</summary>
+    [Fact]
+    public void AFinishedRecordingIsReadAtOnce()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "soma-finished-" + Guid.NewGuid().ToString("N"));
+        string recording = Path.Combine(root, "recordings", "20261211-220652");
+        try
+        {
+            CopyRecording(Path.Combine(Recordings.RepoRoot, "tests", "recordings", "laps"), recording);
+            File.SetLastWriteTimeUtc(Path.Combine(recording, "frames.txt"), DateTime.UtcNow);
+            using var db = new RaceDb(Path.Combine(root, "races.db"));
+
+            Assert.Equal(0, db.ImportAll(Path.Combine(root, "recordings")));
+            File.WriteAllText(Path.Combine(recording, Recorder.FinishedFile), "");
+            Assert.Equal(1, db.ImportAll(Path.Combine(root, "recordings")));
+            Assert.True(db.Has("20261211-220652"));
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); // the file stays open in the pool otherwise
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static BriefingReport Report(List<BriefingRow> rows, List<BriefingRow> todo) => new("", [], [], rows, todo, null, null);
 
     private static void CopyRecording(string from, string to)
