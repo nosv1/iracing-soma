@@ -12,7 +12,8 @@ this page is the reading behind them.
 | Heilmeier, Graf, Lienkamp 2018, "A Race Simulation for Strategy Decisions in Circuit Motorsports", IEEE ITSC, doi 10.1109/itsc.2018.8570012 | The lap-time model (tyres, fuel, pit stops), deterministic | **Not read**: paywalled; TUM's copy ([mediatum 1462798](https://mediatum.ub.tum.de/node?id=1462798)) blocks automated fetches |
 | Heilmeier et al. 2020, [Monte Carlo race simulation](https://www.mdpi.com/2076-3417/10/12/4229/html), Applied Sciences 10(12) 4229 | Adds random events (accidents, failures, cautions, lap and pit spread) | Verbatim to section 3.4; the rest as a summary |
 | Heilmeier et al. 2020, [Virtual Strategy Engineer](https://www.mdpi.com/2076-3417/10/21/7805/htm), Applied Sciences 10(21) 7805 | Neural networks decide "pit this lap?" and the compound | Verbatim to section 3.2; the rest as a summary |
-| Boettinger, Klotz 2023, [Mastering Nordschleife](https://arxiv.org/abs/2306.16088), arXiv 2306.16088 | GT endurance simulation, reinforcement learning picks pit lap and fuel | Abstract only |
+| Boettinger, Klotz 2023, [Mastering Nordschleife](https://arxiv.org/abs/2306.16088), arXiv 2306.16088 | GT endurance simulation, reinforcement learning picks pit lap and fuel | Full text (ar5iv), 12-11; figures not read |
+| [AI-Assisted Decision Support for F1 Pit-Stop Strategy](https://arxiv.org/pdf/2611.26909), arXiv 2611.26909 | Reinforcement learning and mathematical programming for F1 pit stops | **Not read** (found 12-11) |
 | [TUMFTM/race-simulation](https://github.com/TUMFTM/race-simulation) | The group's simulator code, F1 parameter files | Tyre function and Monza 2019 file checked by hand |
 | Heilmeier 2022, [dissertation](https://mediatum.ub.tum.de/doc/1647512/1647512.pdf), TUM | The whole line of work in one place | **Not read** (same host blocks fetches) |
 
@@ -52,6 +53,14 @@ lane losses (2018–19, onboard video, summary): Catalunya 19.0 s green, 7.9 s u
 decision scored about 0.59 (F1 score, summary), it learned real strategists' mistakes, and its edge was gone once
 cautions were modelled (summary). Not for 21 recordings.
 
+**GT endurance** (Nordschleife paper, full text, verbatim): the same lap-time sum, but per sector: base sector time
+less tyre (logarithmic, after Sulsters 2018), fuel (a straight line), traffic and start effects, each scaled per
+sector. Stints were limited by fuel, not tyres. NLS early stops carry a mandatory standing time, the last one
+doesn't. The reinforcement-learning agent picked only "pit and refuel for 4, 6 or 8 laps" each lap; best found:
+8-lap stints and a short last stop. **No numbers** for fuel, tyres, pit loss or Code 60 rates, no validation
+figures, no comparison with real teams; the authors say their data was "worse than expected". Its use here: the
+sector-level model and the reminder that stop rules (minimum standing times) shape the strategy.
+
 **iRacing:** fuel is reported in litres; the session data gives `DriverCarFuelKgPerLtr` per car (0.750 in his
 recordings, checked 12-11). Fuel in kg = litres × that.
 
@@ -75,6 +84,8 @@ recordings, checked 12-11). Fuel in kg = litres × that.
 3. **Pit loss under caution** in his races: league ovals are the only source so far.
 4. **Caution rates** for his series: from his recordings, or iRacing's results data (whether it has caution counts
    is unchecked).
-5. **The 2018 paper and the dissertation:** the tyre and fuel fitting method and validation numbers. Needs a copy
-   he can download by hand.
-6. **The Nordschleife paper** in full: the closest to the VIR 4 h (fuel amounts, pit timing in GT endurance).
+5. **The 2018 paper and the dissertation:** the tyre and fuel fitting method and validation numbers. TUM's copy is
+   the only free one (Semantic Scholar, OpenAlex, 12-11) and it's behind TUM's network for him too. Options: email
+   the author (Alexander Heilmeier, TUM FTM) or IEEE Xplore. Not blocking: the code has the formulas.
+6. **The VIR 4 h rules:** minimum stop times, refuel rate for the car, driver swap time, fuel per stint. The
+   Nordschleife paper (read 12-11) had none of this; the event's own rules and a practice stop will.
