@@ -27,7 +27,7 @@
   function lengthQuery() {
     const n = Number($("bf-len").value);
     if (!Number.isFinite(n) || n <= 0) return "";
-    return document.querySelector('input[name="bf-kind"]:checked').value === "laps" ? `&laps=${Math.round(n)}` : `&minutes=${n}`;
+    return $("bf-timed").checked ? `&minutes=${n}` : `&laps=${Math.round(n)}`;
   }
 
   // A newer request wins: an answer for an older pick is dropped.
@@ -36,7 +36,7 @@
     if (!c) { note("No tracks in races.db yet: record a session first."); return; }
     const ask = ++asked;
     try {
-      const wet = document.querySelector('input[name="bf-wet"]:checked').value === "1" ? "&wet=1" : "";
+      const wet = $("bf-wet").checked ? "&wet=1" : "";
       const b = await getJson(`/api/briefing?track=${c.trackId}&car=${c.carId}${wet}${useTyped ? lengthQuery() : ""}`);
       if (ask !== asked) return;
       note("");
@@ -53,7 +53,8 @@
 
   function showLength(b) {
     const timed = b.laps == null && b.minutes != null;
-    document.querySelector(`input[name="bf-kind"][value="${timed ? "minutes" : "laps"}"]`).checked = true;
+    $("bf-timed").checked = timed;
+    marks();
     $("bf-len").value = timed ? Math.round(b.minutes) : (b.laps ?? "");
   }
 
@@ -70,8 +71,14 @@
   }
 
   $("bf-combo").addEventListener("change", () => draw(false));
-  for (const r of document.querySelectorAll('input[name="bf-kind"]')) r.addEventListener("change", () => draw(true));
-  for (const r of document.querySelectorAll('input[name="bf-wet"]')) r.addEventListener("change", () => draw(true));
+  // The word on the chosen side of each switch is the bright one.
+  function marks() {
+    $("bf-laps-w").classList.toggle("on", !$("bf-timed").checked);
+    $("bf-min-w").classList.toggle("on", $("bf-timed").checked);
+    $("bf-dry-w").classList.toggle("on", !$("bf-wet").checked);
+    $("bf-wet-w").classList.toggle("on", $("bf-wet").checked);
+  }
+  for (const id of ["bf-timed", "bf-wet"]) $(id).addEventListener("change", () => { marks(); draw(true); });
   $("bf-len").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
   document.querySelector('.tabs button[data-page="briefing"]').addEventListener("click", open);
   if (!document.querySelector('section[data-page="briefing"]').hidden) open();

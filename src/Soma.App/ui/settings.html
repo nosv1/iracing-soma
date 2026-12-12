@@ -31,12 +31,11 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}
 .bf-pick select,.bf-pick input[type=number]{font:inherit;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .bf-pick input[type=number]{width:7em}
-.bf-seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
-.bf-seg label{position:relative;min-height:40px;min-width:76px;padding:0 14px;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer;color:var(--soft)}
-.bf-seg label+label{border-left:1px solid var(--line)}
-.bf-seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
-.bf-seg label:has(input:checked){background:var(--ink);color:var(--bg)}
-.bf-seg label:has(input:focus-visible){outline:2px solid var(--red);outline-offset:-2px}.bf-ready{margin-left:auto;font-weight:600}
+.bf-sw{display:inline-flex;align-items:center;gap:8px;color:var(--soft)}.bf-sw .on{color:var(--ink);font-weight:600}
+.bf-sw input{appearance:none;margin:0;position:relative;width:46px;height:28px;border-radius:99px;background:var(--soft);cursor:pointer;flex:none}
+.bf-sw input::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.35);transition:transform .15s}
+.bf-sw input:checked::before{transform:translateX(18px)}
+.bf-sw input:focus-visible{outline:2px solid var(--red);outline-offset:2px}.bf-ready{margin-left:auto;font-weight:600}
 .bf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
 .bf-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .bf-card small{display:block;color:var(--soft);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
@@ -255,12 +254,12 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     </div>
     <div class="bf-pick" role="group" aria-label="Race length">
       <b>Race</b>
-      <span class="bf-seg"><label><input type="radio" name="bf-kind" value="laps" checked>Laps</label><label><input type="radio" name="bf-kind" value="minutes">Minutes</label></span>
+      <span class="bf-sw"><span class="on" id="bf-laps-w">Laps</span><input type="checkbox" role="switch" id="bf-timed" aria-label="Timed race (minutes)"><span id="bf-min-w">Minutes</span></span>
       <label for="bf-len" class="vh">Race length</label><input type="number" id="bf-len" min="1" max="9999" step="1">
     </div>
     <div class="bf-pick" role="group" aria-label="Track condition">
       <b>Track</b>
-      <span class="bf-seg"><label><input type="radio" name="bf-wet" value="0" checked>Dry</label><label><input type="radio" name="bf-wet" value="1">Wet</label></span>
+      <span class="bf-sw"><span class="on" id="bf-dry-w">Dry</span><input type="checkbox" role="switch" id="bf-wet" aria-label="Wet track"><span id="bf-wet-w">Wet</span></span>
       <span class="note" style="margin:0">Wet: iRacing's track wetness 3 (very lightly wet) and up.</span>
     </div>
     <div class="bf-cards" id="bf-cards"></div>
