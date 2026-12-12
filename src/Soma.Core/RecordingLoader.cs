@@ -75,7 +75,7 @@ internal sealed class RecordingLoader
     /// <summary>Every frame as recorded (all of iRacing's vars, not only the ones Soma's calls read),
     /// with the YAML text on the frames where it changed. For the race database (12-10). The root is
     /// valid only until the next frame is asked for.</summary>
-    public IEnumerable<RawFrame> RawFrames()
+    public IEnumerable<RawFrame> RawFrames(bool live = false)
     {
         var pending = new Dictionary<int, string>(_yamlIndex);
         bool haveYaml = false;
@@ -87,7 +87,11 @@ internal sealed class RecordingLoader
             {
                 continue;
             }
-            using JsonDocument doc = JsonDocument.Parse(line);
+            if (Parse(line, live) is not { } parsed)
+            {
+                yield break; // live: the recorder's last line, half flushed
+            }
+            using JsonDocument doc = parsed;
             int tick = FrameJson.ReadTick(doc.RootElement);
             string? fileName = NewYamlFile(tick, pending, haveYaml);
             if (fileName is null && !haveYaml && tick == 0)
@@ -101,6 +105,24 @@ internal sealed class RecordingLoader
             haveYaml = true;
             string? yaml = fileName is null ? null : File.ReadAllText(Path.Combine(_yamlDir, fileName), Cp1252);
             yield return new RawFrame(tick, doc.RootElement, yaml, fileName);
+        }
+    }
+
+    /// <summary>A frame line; null for a broken one only when <paramref name="live"/> (a recording still being written
+    /// ends in a half-flushed line, 12-11). A broken line in a finished recording is corrupt.</summary>
+    private static JsonDocument? Parse(string line, bool live)
+    {
+        if (!live)
+        {
+            return JsonDocument.Parse(line);
+        }
+        try
+        {
+            return JsonDocument.Parse(line);
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 

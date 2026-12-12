@@ -84,6 +84,13 @@ internal sealed record StopRow(
     public double? WearRf { get; init; }
     public double? WearLr { get; init; }
     public double? WearRr { get; init; }
+
+    /// <summary>Pit entry to the halt in the box, beyond that distance at the limit; null when he reversed or halted
+    /// twice (12-11, per car: his rule, no other car's numbers).</summary>
+    public double? BoxInS { get; init; }
+
+    /// <summary>Moving off to pit exit, beyond that distance at the limit; null as <see cref="BoxInS"/>.</summary>
+    public double? LaunchS { get; init; }
 }
 
 /// <summary>His incident count going up: where and how much.</summary>

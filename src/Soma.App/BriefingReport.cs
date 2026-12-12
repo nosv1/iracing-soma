@@ -1,0 +1,132 @@
+using System.Globalization;
+
+namespace Soma.App;
+
+/// <summary>Everything read for one track and car, and what it adds up to (Chris, 12-11). Known after 5 clean laps;
+/// the value is the middle 3 of those 5 (his rule, 12-10).</summary>
+internal sealed record BriefingFacts(
+    MyLaps Mine, List<RaceStats> Here, List<RaceStats> All, List<Point> DriveThroughs, double TankL, string Kind, bool SpotsSet)
+{
+    /// <summary>Laps of fuel before the green when nothing is measured for the kind (12-11, his races).</summary>
+    public static readonly IReadOnlyDictionary<string, double> DefaultBeforeGreen =
+        new Dictionary<string, double> { ["road"] = 0.2, ["short oval"] = 2.2, ["oval"] = 0.9 };
+
+    /// <summary>His usual gap to the winner when no race is recorded (12-11: 1.2 % over 19 races).</summary>
+    public const double DefaultGap = 0.012;
+
+    public const int KnownLaps = 5;
+
+    /// <summary>The condition asked for: wet laps only, else dry (12-11, his).</summary>
+    public bool Wet { get; init; }
+
+    public string Condition => Wet ? "wet" : "dry";
+
+    /// <summary>This car's fill rate, fitted from his fuel-only stops in it; null when it has none (12-11, his).</summary>
+    public FillRate? Fill { get; init; }
+
+    /// <summary>The fuel-only stops the fill rate is fitted from.</summary>
+    public List<(string When, double Litres, double StoppedS)> FillStops { get; init; } = [];
+
+    /// <summary>His box in and launch times in this car (12-11: per car, his rule).</summary>
+    public List<(string When, double BoxInS, double LaunchS)> Box { get; init; } = [];
+
+    public double? BoxInS => Briefing.Median([.. Box.Select(b => b.BoxInS)]);
+
+    public double? LaunchS => Briefing.Median([.. Box.Select(b => b.LaunchS)]);
+
+    public double? Typical => Briefing.MiddleOfLast(Mine.Times);
+
+    public double? Best => Mine.Times.Count > 0 ? Mine.Times.Min() : null;
+
+    /// <summary>The median of every green lap's burn here (his call, 12-11: the last 5 happened to be low at Langley,
+    /// 0.184 against 0.189 over 142 laps, a lap of fuel over 35 laps: the whole reserve).</summary>
+    public double? PerLap => Briefing.Median(Mine.Burns);
+
+    public double? LeadersLap => Briefing.Median([.. Here.Select(s => s.LeadersLapS).OfType<double>()]);
+
+    public double? FastestLeader => Here.Select(s => s.WinnerLapS).OfType<double>().Order().Cast<double?>().FirstOrDefault();
+
+    public double Gap => Briefing.Median([.. All.Where(s => s.MyLapS is > 0 && s.WinnerLapS is > 0)
+        .Select(s => (s.MyLapS!.Value / s.WinnerLapS!.Value) - 1)]) ?? DefaultGap;
+
+    public double? DriveThrough => Briefing.Median([.. DriveThroughs.Select(p => p.Value)]);
+
+    /// <summary>The races the laps before green come from: here, else this kind of track; empty means the default.</summary>
+    public List<RaceStats> GreenRaces =>
+        Here.Any(s => s.LapsBeforeGreen is not null) ? Here : [.. All.Where(s => s.Kind == Kind && s.LapsBeforeGreen is not null)];
+
+    /// <summary>Laps of fuel before the green: measured here, else his races on this kind of track, else the default.</summary>
+    public (double Laps, string Source, bool Here) BeforeGreen
+    {
+        get
+        {
+            List<double> here = [.. Here.Select(s => s.LapsBeforeGreen).OfType<double>()];
+            if (Briefing.Median(here) is { } h)
+            {
+                return (h, Count(here.Count, "race") + " here", true);
+            }
+            List<double> kind = [.. GreenRaces.Select(s => s.LapsBeforeGreen).OfType<double>()];
+            return Briefing.Median(kind) is { } k
+                ? (k, $"{Kind}s: {Count(kind.Count, "race")}", false)
+                : (DefaultBeforeGreen.GetValueOrDefault(Kind, 0.2), $"{Kind}s: no races yet", false);
+        }
+    }
+
+    public BriefingInputs Inputs() =>
+        new(Typical, Best, PerLap, TankL, LeadersLap, FastestLeader, Gap, BeforeGreen.Laps, DriveThrough);
+
+    public static string Count(int n, string what) => n == 1 ? $"1 {what}" : $"{n} {what}s";
+}
+
+/// <summary>A line on the briefing: what, Known / Thin / Missing, the value, where it came from, and why it has that
+/// status (the tooltip, 12-11: his ask).</summary>
+internal sealed record BriefingRow(string What, string Status, string Value, string Source, string Why = "")
+{
+    /// <summary>The data behind the value, one line each: the rule, every race, lap or stop it came from, and the
+    /// worked sum (his ask, 12-11: "data driven here, I want the details as much as possible").</summary>
+    public List<string> Evidence { get; init; } = [];
+}
+
+internal sealed record BriefingCard(string Label, string Big, string Small);
+
+/// <summary>The race briefing tab's content (Chris, 12-10 mock, 12-11 math).</summary>
+internal sealed record BriefingReport(
+    string Ready, List<BriefingCard> Cards, List<BriefingRow> Plan, List<BriefingRow> Rows, List<BriefingRow> Todo, int? Laps, double? Minutes)
+{
+    public int? QualiLaps { get; init; }
+
+    public double? QualiMinutes { get; init; }
+
+    /// <summary>Fuel for qualifying, shown first in the plan; null when it can't be worked out.</summary>
+    public BriefingRow? QualiFuel { get; init; }
+
+    public static BriefingReport Build(BriefingFacts facts, RaceLength length, RacePlan? plan, double reserveLaps)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+        ArgumentNullException.ThrowIfNull(length);
+        List<BriefingRow> rows = BriefingRows.Checklist(facts);
+        int known = rows.Count(r => r.Status == "Known");
+        return new BriefingReport($"{known} of {rows.Count} known", CardsOf(facts), BriefingRows.Plan(facts, length, plan, reserveLaps),
+            rows, BriefingRows.Todo(rows), length.Laps, length.Minutes);
+    }
+
+    private static List<BriefingCard> CardsOf(BriefingFacts f) =>
+    [
+        new("Lap", Num.Lap(f.Typical), f.Best is { } b ? $"typical · best {Num.Lap(b)}" : "no green laps yet"),
+        new("Fuel", f.PerLap is { } l ? $"{Num.F(l, 2)} L" : "?", f.PerLap is > 0 and { } p && f.TankL > 0
+            ? $"a lap · {Num.F(f.TankL / p, 0)} a tank" : "a lap"),
+        new("Pit stop", f.DriveThrough is { } d ? $"~{Num.F(d + (f.BoxInS ?? 0) + (f.LaunchS ?? 0), 0)} s" : "?",
+            f.DriveThrough is null ? "no stops here yet" : f.Box.Count == 0 ? "lane only: box in and out unknown" : "+ the fill"),
+        new("Here before", f.Here.Count == 0 ? "none" : BriefingFacts.Count(f.Here.Count, "race"),
+            f.Here.Count == 0 ? "first race" : $"best P{f.Here.Select(s => s.Race.Finish ?? 99).Min()}"),
+    ];
+}
+
+/// <summary>Number formats for the briefing: invariant, a lap as m:ss.ss past a minute.</summary>
+internal static class Num
+{
+    public static string F(double v, int places) => v.ToString("F" + places.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+
+    public static string Lap(double? s) => s is not { } v ? "?"
+        : v >= 60 ? $"{(int)(v / 60)}:{(v % 60).ToString("00.00", CultureInfo.InvariantCulture)}" : F(v, 2);
+}

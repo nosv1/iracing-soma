@@ -28,6 +28,45 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
 .chip b{font-weight:600}
+.bf-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}
+.bf-pick select,.bf-pick input[type=number]{font:inherit;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.bf-pick input[type=number]{width:7em}
+.bf-find{position:relative;flex:1 1 24em;max-width:40em}#bf-combo{width:100%;box-sizing:border-box}
+#bf-list{position:absolute;left:0;right:0;top:100%;z-index:9;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:min(60vh,420px);overflow:auto;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+#bf-list li{padding:8px 10px;border-radius:6px;cursor:pointer}#bf-list li b{display:block}#bf-list li span{color:var(--soft);font-size:14px}
+#bf-list li[aria-selected=true],#bf-list li[data-i]:hover{background:var(--panel)}#bf-list li[aria-selected=true]{outline:2px solid var(--red);outline-offset:-2px}
+#bf-list li.none{cursor:default;color:var(--soft)}
+#bf-live{font:600 16px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--red);background:var(--bg);color:var(--ink);cursor:pointer}
+#bf-live:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.bf-form{display:grid;grid-template-columns:max-content max-content 1fr;align-items:center;gap:10px 16px;margin:12px 0}
+.bf-form input[type=number]{font:inherit;width:7em;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.bf-seg{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--soft);border-radius:8px;overflow:hidden}
+.bf-seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.bf-seg label{min-width:6em;min-height:40px;display:flex;align-items:center;justify-content:center;padding:0 12px;cursor:pointer;background:var(--panel);color:var(--ink)}
+.bf-seg label:last-of-type{border-left:1px solid var(--soft)}
+.bf-seg input:checked+label{background:var(--red);color:#fff;font-weight:600}
+.bf-seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:-5px}.bf-ready{margin-left:auto;font-weight:600}
+.bf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.bf-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.bf-card small{display:block;color:var(--soft);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.bf-card b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.bf-card span{color:var(--soft);font-size:14px}
+.bf-h{margin-top:18px}
+.bf-rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
+.bf-rows li{display:grid;grid-template-columns:84px 1fr;gap:4px 12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.bf-rows li:last-child{border-bottom:0}
+.bf-st{font-weight:600;font-size:14px}.bf-st.Known{color:var(--ok)}.bf-st.Thin{color:light-dark(#9a6200,#e8b04a)}.bf-st.Missing{color:var(--red)}
+.bf-rows .what{font-weight:600}.bf-rows .src{grid-column:2;color:var(--soft);font-size:14px}
+.bf-key{margin:6px 0 0;color:var(--soft);font-size:15px}.bf-key summary{cursor:pointer;color:var(--ink);font-weight:600}.bf-key p{margin:6px 0}
+.bf-rows .bf-st[data-why]{position:relative;align-self:start;justify-self:start;cursor:help;text-decoration:underline dotted;text-underline-offset:3px;border-radius:4px}
+.bf-rows .bf-st[data-why]:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.bf-rows .bf-st[data-why]:hover::after,.bf-rows .bf-st[data-why]:focus-visible::after{content:attr(data-why);position:absolute;z-index:5;left:-6px;top:calc(100% + 8px);width:max-content;max-width:min(320px,70vw);padding:8px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font:500 14px/1.4 Barlow,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgb(0 0 0/.35);pointer-events:none}
+.bf-rows .bf-st[data-why]:hover::before,.bf-rows .bf-st[data-why]:focus-visible::before{content:"";position:absolute;z-index:5;left:10px;top:calc(100% + 2px);border:6px solid transparent;border-bottom-color:var(--ink);pointer-events:none}
+.bf-todo{margin:0;padding-left:22px}.bf-todo li{margin:4px 0}
+.bf-ev{grid-column:2;font-size:14px}.bf-ev summary{cursor:pointer;color:var(--soft);min-height:24px;width:max-content}
+.bf-ev summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.bf-rows .bf-ev ul{margin:6px 0 2px;padding-left:18px;font-variant-numeric:tabular-nums}
+.bf-rows .bf-ev li{display:list-item;padding:2px 0;border:0;overflow-wrap:anywhere}
 .chip.on{border-color:var(--ok);color:var(--ok)}
 .banner{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--redsoft);font-size:15px}
 .banner[hidden]{display:none}
@@ -134,6 +173,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     <button type="button" role="tab" data-page="spots">Track spots</button>
     <button type="button" role="tab" data-page="facts">When it's said</button>
     <button type="button" role="tab" data-page="said">What Soma said</button>
+    <button type="button" role="tab" data-page="briefing">Race briefing</button>
   </nav>
   </header>
 
@@ -223,6 +263,41 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     <p class="sub">Every call, by what it's about. Tap one to choose when it's said and set its numbers. Nothing ticked = never.</p>
     <div id="grid"></div>
     <p class="note">Grey calls are not built yet. Race start: on the grid. Call window: the next calm stretch that fits, when you aren't racing anyone.</p>
+  </section>
+
+  <section data-page="briefing" role="tabpanel">
+    <p class="sub">What Soma knows for a track and car, the race plan from it, and what to get in practice. From races.db (your recordings).</p>
+    <div class="bf-pick">
+      <label for="bf-combo"><b>Track and car</b></label>
+      <span class="bf-find"><input type="text" id="bf-combo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bf-list" placeholder="Type a track or car: tsukuba, lights, langley..." autocomplete="off"><ul id="bf-list" role="listbox" aria-label="Tracks and cars" hidden></ul></span>
+      <button type="button" id="bf-live" hidden>Current session</button>
+      <span class="bf-ready" id="bf-ready"></span>
+    </div>
+    <div class="bf-form">
+      <b>Race</b>
+      <span class="bf-seg" role="radiogroup" aria-label="Race length in"><input type="radio" name="bf-rl" id="bf-rlaps" checked><label for="bf-rlaps">Laps</label><input type="radio" name="bf-rl" id="bf-timed"><label for="bf-timed">Minutes</label></span>
+      <span><label for="bf-len" class="vh">Race length</label><input type="number" id="bf-len" min="1" max="9999" step="1"></span>
+      <b>Qualifying</b>
+      <span class="bf-seg" role="radiogroup" aria-label="Qualifying length in"><input type="radio" name="bf-ql" id="bf-qlaps" checked><label for="bf-qlaps">Laps</label><input type="radio" name="bf-ql" id="bf-qtimed"><label for="bf-qtimed">Minutes</label></span>
+      <span><label for="bf-qlen" class="vh">Qualifying length</label><input type="number" id="bf-qlen" min="1" max="999" step="1"></span>
+      <b>Track</b>
+      <span class="bf-seg" role="radiogroup" aria-label="Track"><input type="radio" name="bf-tr" id="bf-dry" checked><label for="bf-dry">Dry</label><input type="radio" name="bf-tr" id="bf-wet"><label for="bf-wet">Wet</label></span>
+      <span class="note" style="margin:0">Wet: track wetness 3 (very lightly wet) and up.</span>
+    </div>
+    <div class="bf-cards" id="bf-cards"></div>
+    <details class="bf-key"><summary>What Known, Thin and Missing mean</summary>
+      <p><b class="bf-st Known">Known</b>: enough data to trust. Your laps: 5 or more green laps here. Pit lane: 3 or more stops here. Leaders: the field's laps in your races here.</p>
+      <p><b class="bf-st Thin">Thin</b>: there's a number, but from little data (1 to 4 laps, 1 or 2 stops) or borrowed (another car, another track, a default, or worked out from your pace).</p>
+      <p><b class="bf-st Missing">Missing</b>: nothing yet. In practice today says how to get it.</p>
+      <p>Hover a status, or Tab to it, for why that line has it.</p>
+    </details>
+    <h2 class="bf-h">Race plan</h2>
+    <ul class="bf-rows" id="bf-plan"></ul>
+    <h2 class="bf-h">What's known</h2>
+    <ul class="bf-rows" id="bf-rows"></ul>
+    <h2 class="bf-h">In practice today</h2>
+    <ol class="bf-todo" id="bf-todo"></ol>
+    <p class="note" id="bf-note" hidden></p>
   </section>
 
   <section data-page="said" role="tabpanel">
@@ -461,6 +536,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     ["Race & flags", ["flags", "raceMilestone", "paceCar", "sessionTiming", "sessionChanged"]],
     ["Pits & fuel", ["fuel", "cautionStrategy", "pitService", "pitBox", "pitLeave", "pitStop"]],
     ["Start & field", ["strengthOfField", "iRatingLine", "familiarDrivers", "qualifyingResult", "spotIntro"]],
+    ["Practice", ["practiceProgress"]],
     ["You", ["incidents", "tyres"]],
     ["Soma", ["somaReady", "connected"]],
   ];
@@ -734,5 +810,6 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   load().then(() => { loadTracks(); setInterval(poll, 2000); });
 }
 </script>
+<script src="/briefing.js"></script>
 </body>
 </html>

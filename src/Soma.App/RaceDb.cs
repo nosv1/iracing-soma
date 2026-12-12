@@ -13,7 +13,7 @@ namespace Soma.App;
 internal sealed class RaceDb : IDisposable
 {
     /// <summary>Raise when the builder changes what it writes: every recording is read again.</summary>
-    public const int BuilderVersion = 3; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights)
+    public const int BuilderVersion = 4; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights); 4: box in, launch
 
     /// <summary>Rule 2/3: recordings looked at in one pass.</summary>
     public const int MaxRecordings = 10_000;
@@ -34,6 +34,11 @@ internal sealed class RaceDb : IDisposable
         {
             Run(RaceDbSchema.AddOffline);
         }
+        if (!HasColumn("stops", "box_in_s"))
+        {
+            Run(RaceDbSchema.AddBoxIn);
+            Run(RaceDbSchema.AddLaunch);
+        }
     }
 
     /// <summary>Whether a table already has a column (a database made by an older Soma may not).</summary>
@@ -53,6 +58,10 @@ internal sealed class RaceDb : IDisposable
 
     public void Dispose() => _db.Dispose();
 
+    /// <summary>Recordings written into races.db by this Soma (any read, finished or live): the briefing tab draws again
+    /// when it changes (12-11, his: "redraw intelligently").</summary>
+    public static RaceDbChanges Changes { get; } = new();
+
     /// <summary>Recordings read at this builder version.</summary>
     public bool Has(string recording)
     {
@@ -62,8 +71,9 @@ internal sealed class RaceDb : IDisposable
         return cmd.ExecuteScalar() is long version && version >= BuilderVersion;
     }
 
-    /// <summary>Every recording not yet read (or read by an older builder); <paramref name="skip"/> is the
-    /// one being written now. Returns how many were read.</summary>
+    /// <summary>Every recording not yet read (or read by an older builder, or read unfinished); <paramref name="skip"/>
+    /// is the one being written now. One marked finished is read at once; one without the mark (a crash, or recorded
+    /// before 12-11) only once its frames are <see cref="StillWriting"/> old. Returns how many were read.</summary>
     public int ImportAll(string recordingsDir, string? skip = null)
     {
         if (!Directory.Exists(recordingsDir))
@@ -76,7 +86,7 @@ internal sealed class RaceDb : IDisposable
             string name = Path.GetFileName(dir);
             string frames = Path.Combine(dir, "frames.txt");
             if (Has(name) || (skip is not null && Path.GetFullPath(dir) == Path.GetFullPath(skip)) || !File.Exists(frames)
-                || DateTime.UtcNow - File.GetLastWriteTimeUtc(frames) < StillWriting)
+                || (!File.Exists(Path.Combine(dir, Recorder.FinishedFile)) && DateTime.UtcNow - File.GetLastWriteTimeUtc(frames) < StillWriting))
             {
                 continue;
             }
@@ -93,8 +103,9 @@ internal sealed class RaceDb : IDisposable
         return read;
     }
 
-    /// <summary>One recording's rows, replacing any it had, in one transaction.</summary>
-    public void Import(string recording, RaceLog log)
+    /// <summary>One recording's rows, replacing any it had, in one transaction. Not <paramref name="finished"/>: read
+    /// while still recording (12-11, live practice), stored at version 0 so the finished recording is read again.</summary>
+    public void Import(string recording, RaceLog log, bool finished = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recording);
         ArgumentNullException.ThrowIfNull(log);
@@ -105,8 +116,9 @@ internal sealed class RaceDb : IDisposable
         }
         RaceDbWrite.All(this, recording, log);
         Run("INSERT OR REPLACE INTO recordings (recording, builder_version, read_utc) VALUES ($p0, $p1, $p2)",
-            recording, BuilderVersion, DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture));
+            recording, finished ? BuilderVersion : 0, DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture));
         tx.Commit();
+        Changes.Add();
     }
 
     /// <summary>A statement with positional values $p0, $p1, ...; null is NULL, bool is 0/1.</summary>
@@ -186,6 +198,40 @@ internal sealed class RaceDb : IDisposable
         return best;
     }
 
+    /// <summary>Rule 3: rows one query returns.</summary>
+    public const int MaxRows = 100_000;
+
+    /// <summary>Rows of a read query (Soma's own SQL; values as $p0, $p1...), at most <see cref="MaxRows"/>.</summary>
+    public List<object?[]> Rows(string sql, params object[] values)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sql);
+        ArgumentNullException.ThrowIfNull(values);
+        if (!sql.TrimStart().StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException("read queries only", nameof(sql));
+        }
+        using SqliteCommand cmd = _db.CreateCommand();
+#pragma warning disable CA2100 // the SQL is Soma's own constants; values go in as parameters
+        cmd.CommandText = sql;
+#pragma warning restore CA2100
+        for (int i = 0; i < values.Length; i++)
+        {
+            cmd.Parameters.AddWithValue($"$p{i}", values[i]);
+        }
+        var rows = new List<object?[]>();
+        using SqliteDataReader r = cmd.ExecuteReader();
+        while (rows.Count < MaxRows && r.Read())
+        {
+            object?[] row = new object?[r.FieldCount];
+            for (int c = 0; c < r.FieldCount; c++)
+            {
+                row[c] = r.IsDBNull(c) ? null : r.GetValue(c);
+            }
+            rows.Add(row);
+        }
+        return rows;
+    }
+
     /// <summary>One number from a query, for tests and the build summary.</summary>
     public long Count(string table)
     {
@@ -199,4 +245,15 @@ internal sealed class RaceDb : IDisposable
 #pragma warning restore CA2100
         return cmd.ExecuteScalar() is long n ? n : 0;
     }
+}
+
+/// <summary>A count of recordings written into races.db, safe across threads (startup, the recorder and the practice
+/// watch all write).</summary>
+internal sealed class RaceDbChanges
+{
+    private int _count;
+
+    public int Count => Volatile.Read(ref _count);
+
+    public void Add() => Interlocked.Increment(ref _count);
 }

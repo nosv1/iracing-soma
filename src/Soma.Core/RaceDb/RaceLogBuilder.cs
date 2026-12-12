@@ -61,7 +61,8 @@ internal sealed class RaceLogBuilder(string recording)
         int me = RawJson.Int(root, IrsdkVars.PlayerCarIdx) ?? -1;
         bool isRace = ev.Session(num)?.Type == "Race";
         _conditions.Update(root, isRace);
-        var ctx = new TickContext(RawJson.Double(root, IrsdkVars.SessionTime) ?? 0, Caution(root, ev), info.Weekend.TrackLengthM);
+        var ctx = new TickContext(RawJson.Double(root, IrsdkVars.SessionTime) ?? 0, Caution(root, ev), info.Weekend.TrackLengthM,
+            info.Weekend.PitSpeedLimitKph / 3.6);
         UpdateIncidents(root, me, ctx.T, ev.SubSessionId, num);
         UpdateCars(root, ev, ctx, me);
         if (me >= 0)
@@ -207,11 +208,11 @@ internal sealed class RaceLogBuilder(string recording)
             : "";
 
     /// <summary>Reads a whole recording.</summary>
-    public static RaceLog FromRecording(string recordingDir)
+    public static RaceLog FromRecording(string recordingDir, bool live = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recordingDir);
         var builder = new RaceLogBuilder(Path.GetFileName(Path.TrimEndingDirectorySeparator(recordingDir)));
-        foreach (RawFrame frame in new RecordingLoader(recordingDir).RawFrames())
+        foreach (RawFrame frame in new RecordingLoader(recordingDir).RawFrames(live))
         {
             builder.Add(frame);
         }

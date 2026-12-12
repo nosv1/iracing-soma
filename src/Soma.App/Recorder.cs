@@ -30,8 +30,13 @@ internal sealed class Recorder : IDisposable
     // iRacing's session YAML is cp1252; keep the bytes as the Python recorder did.
     private static readonly Encoding Cp1252 = CreateCp1252();
 
-    /// <summary>Frame lines for the writer thread; a Switch item hands it the next folder's file.</summary>
-    private readonly BlockingCollection<(string? Line, StreamWriter? Switch)> _lines = new(MaxQueued);
+    /// <summary>Written into a recording once its last frame is on disk (12-11): races.db reads a finished recording at
+    /// once, instead of waiting out <see cref="RaceDb.StillWriting"/> (his race wasn't read after a quick restart).</summary>
+    public const string FinishedFile = "finished";
+
+    /// <summary>Frame lines for the writer thread; a Switch item hands it the next folder's file (and its folder).</summary>
+    private readonly BlockingCollection<(string? Line, StreamWriter? Switch, string? Folder)> _lines = new(MaxQueued);
+    private readonly Action<string>? _finished;
     private readonly Dictionary<string, string> _yamlIndex = [];
     private readonly string _parentDir;
     private readonly Thread _writer;
@@ -40,10 +45,13 @@ internal sealed class Recorder : IDisposable
     private int _prevSessionInfoUpdate = -1;
     private int _dropped;
 
-    public Recorder(string parentDir)
+    /// <summary><paramref name="finished"/>: called (writer thread) with a recording's folder once a new event has
+    /// replaced it and it's marked finished; not on closing, when Soma is on its way out.</summary>
+    public Recorder(string parentDir, Action<string>? finished = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(parentDir);
         _parentDir = parentDir;
+        _finished = finished;
         _writer = new Thread(WriteLoop) { IsBackground = false, Name = "recorder" };
         _writer.Start();
     }
@@ -65,7 +73,7 @@ internal sealed class Recorder : IDisposable
         _yamlDir = Path.Combine(folder, "yaml_history");
         Directory.CreateDirectory(_yamlDir);
         var frames = new StreamWriter(Path.Combine(folder, "frames.txt"), append: false, new UTF8Encoding(false));
-        _lines.Add((null, frames)); // blocks if full: a new folder must not be dropped
+        _lines.Add((null, frames, folder)); // blocks if full: a new folder must not be dropped
         _yamlIndex.Clear();
         _prevSessionInfoUpdate = -1; // the new folder needs its own YAML
         Volatile.Write(ref _folder, folder);
@@ -100,7 +108,7 @@ internal sealed class Recorder : IDisposable
         {
             StartFolder();
         }
-        if (!_lines.TryAdd((FrameJson(data), null)))
+        if (!_lines.TryAdd((FrameJson(data), null, null)))
         {
             _dropped++;
             return;
@@ -186,12 +194,17 @@ internal sealed class Recorder : IDisposable
     {
         int sinceFlush = 0;
         StreamWriter? frames = null;
-        foreach ((string? line, StreamWriter? next) in _lines.GetConsumingEnumerable())
+        string? folder = null;
+        foreach ((string? line, StreamWriter? next, string? nextFolder) in _lines.GetConsumingEnumerable())
         {
             if (next is not null)
             {
                 frames?.Dispose(); // flushes the last event's file
-                frames = next;
+                if (folder is not null && MarkFinished(folder))
+                {
+                    _finished?.Invoke(folder);
+                }
+                (frames, folder) = (next, nextFolder);
                 sinceFlush = 0;
                 continue;
             }
@@ -207,6 +220,25 @@ internal sealed class Recorder : IDisposable
             }
         }
         frames?.Dispose();
+        if (folder is not null)
+        {
+            _ = MarkFinished(folder); // logged when it fails; the next start falls back to the file's age
+        }
+    }
+
+    /// <summary>The finished mark; false (logged) when it can't be written.</summary>
+    private static bool MarkFinished(string folder)
+    {
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, FinishedFile), DateTime.Now.ToString("O", CultureInfo.InvariantCulture));
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Error($"recording not marked finished: {folder}", e);
+            return false;
+        }
     }
 
     private static Encoding CreateCp1252()

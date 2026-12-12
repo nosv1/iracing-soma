@@ -87,13 +87,17 @@ internal static class Program
 
         LiveSource? live = null;
         using Recorder? recorder = options.Record && options.ReplayDir is null
-            ? new Recorder(ResolveFromRepo("recordings"))
+            ? new Recorder(ResolveFromRepo("recordings"), finished => Task.Run(() => UpdateRaceDb(null))) // read at once (12-11)
             : null;
         var started = DateTime.Now;
         _ = Task.Run(() => UpdateRaceDb(recorder?.Folder));
+        var watch = new PracticeWatch(RaceDbPath, new BriefingSource(RaceDbPath, () => LiveCombo.From(pipeline.Info)), new PracticeWatchInputs(
+            () => recorder?.Folder, () => LiveCombo.From(pipeline.Info), () => (pipeline.SessionType, pipeline.SessionState, pipeline.Weekend?.SubSessionId ?? 0),
+            () => settings.Current, pipeline.Tell));
+        using var practiceTimer = new Timer(_ => watch.Tick(), null, PracticeWatch.Every, PracticeWatch.Every);
         using WebUi? ui = TryStartUi(
             settings,
-            () => Status(live, recorder, started, pipeline, said),
+            () => Status(live, recorder, started, pipeline, said, RaceDb.Changes.Count),
             name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)),
             stop.Cancel,
             StartTrackMaps(),
@@ -104,7 +108,8 @@ internal static class Program
             {
                 UpdateRaceDb(recorder?.Folder); // "Look for new tracks" reads finished recordings in too (12-10, his)
                 pipeline.ForgetRecordedWindows();
-            }));
+            }),
+            () => LiveCombo.From(pipeline.Info));
         if (ui is null)
         {
             return 1;
@@ -155,13 +160,15 @@ internal static class Program
     private static DateTime Built => File.GetLastWriteTime(typeof(Program).Assembly.Location);
 
     /// <summary>What the settings page shows at the top, and the track it sets spots for.</summary>
-    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said) => new
+    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said, int raceDbChanges) => new
     {
         iracing = live?.IsConnected ?? false,
         recording = recorder?.Folder,
         started,
         built = Built.ToString("MM-dd HH:mm", CultureInfo.InvariantCulture),
         track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
+        session = LiveCombo.From(pipeline.Info) is { } now ? new { trackId = now.TrackId, carId = now.CarId } : null, // the briefing follows it (12-11)
+        raceDbChanges, // the briefing draws again after anything is read into races.db (12-11)
         calls = said.Recent(),
     };
 
@@ -242,11 +249,11 @@ internal static class Program
     /// which in practice means another Soma is running.</summary>
     private static WebUi? TryStartUi(
         SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
-        Func<int, List<StraightWindow>> straights, Action importRecordings)
+        Func<int, List<StraightWindow>> straights, Action importRecordings, Func<LiveCombo?> live)
     {
         try
         {
-            return new WebUi(settings, status, preview, stop, maps, straights, importRecordings);
+            return new WebUi(settings, status, preview, stop, maps, straights, importRecordings, new BriefingSource(RaceDbPath, live));
         }
         catch (System.Net.HttpListenerException e)
         {

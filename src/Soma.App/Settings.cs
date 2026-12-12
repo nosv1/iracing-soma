@@ -113,6 +113,7 @@ internal sealed record SomaSettings
         [FactKind.SpotIntro] = [Moment.OnChange],
         [FactKind.FastestBehind] = [Moment.Spot2],
         [FactKind.FamiliarDrivers] = [Moment.Joining],
+        [FactKind.PracticeProgress] = [Moment.OnChange],
         [FactKind.StrengthOfField] = [Moment.Joining, Moment.RaceStart],
         [FactKind.IRatingLine] = [Moment.Joining, Moment.RaceStart],
         [FactKind.SomaReady] = [Moment.OnChange],

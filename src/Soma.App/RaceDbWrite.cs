@@ -64,9 +64,9 @@ internal static class RaceDbWrite
     private static void Stop(RaceDb db, string recording, StopRow s) =>
         db.Run("""
             INSERT INTO stops VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10,$p11,$p12,$p13,$p14,$p15,$p16,
-                $p17,$p18,$p19,$p20,$p21,$p22)
+                $p17,$p18,$p19,$p20,$p21,$p22,$p23,$p24)
             """,
             recording, s.SubSessionId, s.SessionNum, s.CarIdx, s.Lap, s.InAtS, s.OutAtS, s.LaneS, s.StoppedS, s.Caution,
             s.FromTrack, s.InPct, s.OutPct, s.LossS, s.DriveThroughS, s.FuelAddedL, s.TyresChanged, s.RepairS,
-            s.OptRepairS, s.WearLf, s.WearRf, s.WearLr, s.WearRr);
+            s.OptRepairS, s.WearLf, s.WearRf, s.WearLr, s.WearRr, s.BoxInS, s.LaunchS);
 }

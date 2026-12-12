@@ -1,0 +1,210 @@
+namespace Soma.App;
+
+/// <summary>What the briefing tab asks for: a track and car, and the race's length when he typed it.</summary>
+internal sealed record BriefingAsk(int TrackId, int CarId, int? Laps, double? Minutes, bool Wet = false)
+{
+    /// <summary>Qualifying's length when he typed it (12-11, his: quali fuel too).</summary>
+    public RaceLength? Quali { get; init; }
+}
+
+/// <summary>One race, read once: the leaders' (P1–P3) and winner's typical laps, his, and the laps of fuel he used
+/// before the green.</summary>
+internal sealed record RaceStats(DbRace Race, double? LeadersLapS, double? WinnerLapS, double? MyLapS, double? LapsBeforeGreen)
+{
+    /// <summary>The typical laps of the first three home in his car, P1 first (the leaders' pace is their average).</summary>
+    public List<double> LeaderLaps { get; init; } = [];
+
+    /// <summary>How the laps before green were worked out; null when they couldn't be.</summary>
+    public GreenFuel? Green { get; init; }
+
+    /// <summary>Road, short oval (under 1700 m: Langley, South Boston, Lanier) or oval: laps before green differ by kind.</summary>
+    public string Kind => Race.Category != "Oval" ? "road" : Race.TrackLengthM is > 0 and < 1700 ? "short oval" : "oval";
+}
+
+/// <summary>Fuel at the start, at his first line, and a green lap (the median of his first green burns, listed):
+/// laps before green = (start − at the line − a lap) ÷ a lap (12-11, his).</summary>
+internal sealed record GreenFuel(double StartL, double AtLineL, double LapL, List<double> Burns)
+{
+    public double Laps => (StartL - AtLineL - LapL) / LapL;
+}
+
+/// <summary>His laps at one track and car: green lap times and fuel burns, oldest first, each with where it came from;
+/// and the slow-lap line that dropped starts, out laps and mistakes.</summary>
+internal sealed record MyLaps(List<Point> TimePoints, List<Point> BurnPoints)
+{
+    public List<double> Times => [.. TimePoints.Select(p => p.Value)];
+
+    public List<double> Burns => [.. BurnPoints.Select(p => p.Value)];
+
+    /// <summary>Green laps slower than this were dropped; 0 when there were none.</summary>
+    public double SlowLimitS { get; init; }
+
+    public int Dropped { get; init; }
+}
+
+/// <summary>The race briefing's data (Chris, 12-11): races.db read for one track and car, then
+/// <see cref="Briefing.Plan"/> on it. Opened per request; a database that can't be read is the caller's error.
+/// <paramref name="live"/>: the session iRacing has loaded, if any; its track and car are listed even before races.db
+/// has them, and its tank, kind and lengths are used for it (12-11, his: automatic on joining).</summary>
+internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = null)
+{
+    /// <summary>A lap slower than this times his median green lap here is a start, an out lap or a mistake.</summary>
+    public const double SlowLapFactor = 1.07;
+
+    /// <summary>Green laps a race car needs before its typical lap counts.</summary>
+    public const int MinRaceLaps = 5;
+
+    public object Options()
+    {
+        using var db = new RaceDb(dbPath);
+        var combos = BriefingData.Combos(db).Select(r => new
+        {
+            trackId = BriefingData.Int(r[0]),
+            track = r[2] is string config && config.Length > 0 ? $"{r[1]} · {config}" : r[1],
+            carId = BriefingData.Int(r[3]),
+            car = r[4],
+            sessions = BriefingData.Int(r[5]),
+        }).ToList();
+        if (live?.Invoke() is { } now && !combos.Any(c => c.trackId == now.TrackId && c.carId == now.CarId))
+        {
+            combos.Insert(0, new { trackId = (int?)now.TrackId, track = (object?)now.Track, carId = (int?)now.CarId, car = (object?)now.Car, sessions = (int?)0 });
+        }
+        return combos;
+    }
+
+    public BriefingReport Report(BriefingAsk ask, SomaSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(ask);
+        ArgumentNullException.ThrowIfNull(settings);
+        using var db = new RaceDb(dbPath);
+        MyLaps mine = Mine(BriefingData.MyLaps(db, ask.TrackId, ask.CarId), ask.Wet);
+        List<RaceStats> all = [.. BriefingData.Races(db, 0, 0).Take(BriefingData.MaxRaces).Select(r => Stats(db, r, ask.Wet))];
+        HashSet<(string, int)> hereKeys = [.. BriefingData.Races(db, ask.TrackId, ask.CarId).Select(r => (r.Recording, r.SessionNum))];
+        List<RaceStats> here = [.. all.Where(s => hereKeys.Contains((s.Race.Recording, s.Race.SessionNum)))];
+        List<(string When, double Litres, double StoppedS)> fuelStops = BriefingData.FuelStops(db, ask.CarId);
+        object?[]? combo = BriefingData.Combos(db).FirstOrDefault(r => BriefingData.Int(r[0]) == ask.TrackId && BriefingData.Int(r[3]) == ask.CarId);
+        LiveCombo? now = LiveFor(ask);
+        List<Point> driveThroughs = BriefingData.DriveThroughs(db, ask.TrackId);
+        var facts = new BriefingFacts(mine, here, all, driveThroughs, now is { TankL: > 0 } ? now.TankL : BriefingData.Dbl(combo?[7]) ?? 0,
+            now?.Kind ?? KindOf(combo), settings.TrackSpots.ContainsKey(ask.TrackId))
+        {
+            Wet = ask.Wet,
+            FillStops = fuelStops,
+            Fill = Briefing.FitFill([.. fuelStops.Select(s => (s.Litres, s.StoppedS))]),
+            Box = BriefingData.BoxTimes(db, ask.CarId),
+        };
+        RaceLength length = LengthFor(ask, here, now?.Race);
+        RaceLength quali = ask.Quali ?? Given(now?.Quali) ?? (BriefingData.LastQualifying(db, ask.TrackId, ask.CarId) is var (ql, qs) && (ql is not null || qs is not null)
+            ? new RaceLength(ql, ql is null ? qs / 60 : null) : new RaceLength(null, null));
+        RacePlan? plan = Briefing.Plan(facts.Inputs(), length, settings.FuelReserveLaps, StopCosts.Measured with
+        {
+            BoxInS = facts.BoxInS ?? 0,
+            LaunchS = facts.LaunchS ?? 0,
+            FillFixedS = facts.Fill?.FixedS ?? 0,
+            LitresPerS = facts.Fill?.LitresPerS ?? 0,
+        });
+        return BriefingReport.Build(facts, length, plan, settings.FuelReserveLaps) with
+        {
+            QualiLaps = quali.Laps,
+            QualiMinutes = quali.Minutes,
+            QualiFuel = BriefingRows.QualiRow(facts, quali, settings.FuelReserveLaps),
+        };
+    }
+
+    /// <summary>A length that says something (laps or minutes); else null.</summary>
+    private static RaceLength? Given(RaceLength? length) => length is { } l && (l.Laps is not null || l.Minutes is not null) ? l : null;
+
+    /// <summary>The loaded session when it's the asked track and car; else null.</summary>
+    private LiveCombo? LiveFor(BriefingAsk ask) => live?.Invoke() is { } l && l.Is(ask.TrackId, ask.CarId) ? l : null;
+
+    /// <summary>The track's kind from its events row (category, length), as <see cref="RaceStats.Kind"/>.</summary>
+    private static string KindOf(object?[]? combo) =>
+        combo?[8] as string != "Oval" ? "road" : BriefingData.Dbl(combo?[9]) is > 0 and < 1700 ? "short oval" : "oval";
+
+    /// <summary>The length he typed, else the loaded session's race, else the last race's here.</summary>
+    private static RaceLength LengthFor(BriefingAsk ask, List<RaceStats> here, RaceLength? session)
+    {
+        if (ask.Laps is > 0 || ask.Minutes is > 0)
+        {
+            return new RaceLength(ask.Laps is > 0 ? ask.Laps : null, ask.Laps is > 0 ? null : ask.Minutes);
+        }
+        if (Given(session) is { } s)
+        {
+            return s;
+        }
+        DbRace? last = here.Count > 0 ? here[^1].Race : null;
+        return last switch
+        {
+            { LapsTotal: > 0 } => new RaceLength(last.LapsTotal, null),
+            { TimeTotalS: > 0 } => new RaceLength(null, last.TimeTotalS / 60),
+            _ => new RaceLength(null, null),
+        };
+    }
+
+    /// <summary>His green lap times in the asked condition (starts, out laps and mistakes dropped) and burns (lap to
+    /// next lap, green, same condition).</summary>
+    private static MyLaps Mine(List<DbLap> laps, bool wet)
+    {
+        List<Point> green = [.. laps.Where(l => l.Green && l.Wet == wet && l.TimeS is > 0).Select(l => PointOf(l, l.TimeS!.Value))];
+        double limit = (Briefing.Median([.. green.Select(p => p.Value)]) ?? 0) * SlowLapFactor;
+        List<Point> times = [.. green.Where(p => p.Value <= limit)];
+        var burns = new List<Point>();
+        for (int i = 1; i < laps.Count; i++)
+        {
+            DbLap prev = laps[i - 1], cur = laps[i];
+            if (cur.Green && cur.Wet == wet && cur.Recording == prev.Recording && cur.SessionNum == prev.SessionNum && cur.Lap == prev.Lap + 1
+                && prev.FuelL - cur.FuelL is > 0 and < 20 and { } burn)
+            {
+                burns.Add(PointOf(cur, burn));
+            }
+        }
+        return new MyLaps(times, burns) { SlowLimitS = limit, Dropped = green.Count - times.Count };
+    }
+
+    private static Point PointOf(DbLap lap, double value) => new(BriefingData.When(lap.Recording, lap.Session), lap.Lap, value);
+
+    /// <summary>One race's leaders, winner and his pace in the asked condition, and his fuel before the green. The
+    /// leaders and winner are the first three home in his car (multi-class fields, 12-11: his rule, no other car's data).</summary>
+    private static RaceStats Stats(RaceDb db, DbRace race, bool wet)
+    {
+        List<DbLap> laps = BriefingData.RaceLaps(db, race.Recording, race.SessionNum);
+        Dictionary<int, string> models = BriefingData.RaceCars(db, race.Recording);
+        string? mine = models.GetValueOrDefault(race.MyCarIdx);
+        Dictionary<int, List<DbLap>> byCar = laps.GroupBy(l => l.CarIdx).ToDictionary(g => g.Key, g => g.ToList());
+        List<(int Car, int Finish)> finishers = [.. byCar
+            .Where(kv => mine is null || models.GetValueOrDefault(kv.Key) == mine)
+            .Select(kv => (Car: kv.Key, Finish: kv.Value[^1].Position))
+            .Where(f => f.Finish > 0).OrderBy(f => f.Finish)];
+        double? Typical(int car) => byCar.TryGetValue(car, out List<DbLap>? l)
+            && l.Where(x => x.Lap > 1 && x.Green && x.Wet == wet && x.TimeS is > 0).Select(x => x.TimeS!.Value).ToList() is { Count: >= MinRaceLaps } t
+            ? Briefing.Median(t) : null;
+        List<double> leaders = [.. finishers.Take(3).Select(f => Typical(f.Car)).OfType<double>()];
+        double? winner = finishers.Count > 0 ? Typical(finishers[0].Car) : null;
+        GreenFuel? green = BeforeGreen(race, byCar.GetValueOrDefault(race.MyCarIdx) ?? []);
+        return new RaceStats(race, leaders.Count > 0 ? leaders.Average() : null, winner, Typical(race.MyCarIdx), green?.Laps)
+        {
+            LeaderLaps = leaders,
+            Green = green,
+        };
+    }
+
+    /// <summary>Fuel at the start, less fuel at his first line, less one green lap: in laps (12-11, his).</summary>
+    private static GreenFuel? BeforeGreen(DbRace race, List<DbLap> mine)
+    {
+        DbLap? first = mine.FirstOrDefault(l => l.Lap == 1);
+        List<double> burns = [];
+        for (int i = 1; i < mine.Count && burns.Count < 5; i++)
+        {
+            if (mine[i].Lap >= 2 && mine[i].Green && mine[i - 1].FuelL - mine[i].FuelL is > 0 and < 20 and { } b)
+            {
+                burns.Add(b);
+            }
+        }
+        if (race.FuelStartL is not { } start || first?.FuelL is not { } atLine || Briefing.Median(burns) is not { } lap)
+        {
+            return null;
+        }
+        var green = new GreenFuel(start, atLine, lap, burns);
+        return green.Laps is >= 0 and < 10 ? green : null;
+    }
+}
