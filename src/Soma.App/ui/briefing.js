@@ -36,7 +36,8 @@
     if (!c) { note("No tracks in races.db yet: record a session first."); return; }
     const ask = ++asked;
     try {
-      const b = await getJson(`/api/briefing?track=${c.trackId}&car=${c.carId}${useTyped ? lengthQuery() : ""}`);
+      const wet = document.querySelector('input[name="bf-wet"]:checked').value === "1" ? "&wet=1" : "";
+      const b = await getJson(`/api/briefing?track=${c.trackId}&car=${c.carId}${wet}${useTyped ? lengthQuery() : ""}`);
       if (ask !== asked) return;
       note("");
       $("bf-ready").textContent = b.ready;
@@ -70,6 +71,7 @@
 
   $("bf-combo").addEventListener("change", () => draw(false));
   for (const r of document.querySelectorAll('input[name="bf-kind"]')) r.addEventListener("change", () => draw(true));
+  for (const r of document.querySelectorAll('input[name="bf-wet"]')) r.addEventListener("change", () => draw(true));
   $("bf-len").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
   document.querySelector('.tabs button[data-page="briefing"]').addEventListener("click", open);
   if (!document.querySelector('section[data-page="briefing"]').hidden) open();

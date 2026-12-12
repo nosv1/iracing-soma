@@ -253,6 +253,12 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       <label><input type="radio" name="bf-kind" value="minutes"> Minutes</label>
       <label for="bf-len" class="vh">Race length</label><input type="number" id="bf-len" min="1" max="9999" step="1">
     </div>
+    <div class="bf-pick" role="group" aria-label="Track condition">
+      <b>Track</b>
+      <label><input type="radio" name="bf-wet" value="0" checked> Dry</label>
+      <label><input type="radio" name="bf-wet" value="1"> Wet</label>
+      <span class="note" style="margin:0">Wet: iRacing's track wetness 3 (very lightly wet) and up.</span>
+    </div>
     <div class="bf-cards" id="bf-cards"></div>
     <h2 class="bf-h">Race plan</h2>
     <ul class="bf-rows" id="bf-plan"></ul>

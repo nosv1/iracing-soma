@@ -16,6 +16,11 @@ internal sealed record BriefingFacts(
 
     public const int KnownLaps = 5;
 
+    /// <summary>The condition asked for: wet laps only, else dry (12-11, his).</summary>
+    public bool Wet { get; init; }
+
+    public string Condition => Wet ? "wet" : "dry";
+
     public double? Typical => Briefing.MiddleOfLast(Mine.Times);
 
     public double? Best => Mine.Times.Count > 0 ? Mine.Times.Min() : null;

@@ -3,7 +3,14 @@ using System.Globalization;
 namespace Soma.App;
 
 /// <summary>One car's lap in races.db, as the briefing reads it.</summary>
-internal sealed record DbLap(string Recording, int SessionNum, int CarIdx, int Lap, double? TimeS, double? FuelL, bool Green, int Position);
+internal sealed record DbLap(string Recording, int SessionNum, int CarIdx, int Lap, double? TimeS, double? FuelL, bool Green, int Position, int Wetness)
+{
+    /// <summary>iRacing's TrackWetness: 1 dry, 2 mostly dry, 3 very lightly wet ... 7 extremely wet. Wet from 3
+    /// (12-11: his call to split dry and wet; the line is Claude's, he has little wet running yet).</summary>
+    public const int FirstWet = 3;
+
+    public bool Wet => Wetness >= FirstWet;
+}
 
 /// <summary>A race session at a track and car in races.db.</summary>
 internal sealed record DbRace(string Recording, int SessionNum, int MyCarIdx, double? FuelStartL, int? LapsTotal, double? TimeTotalS,
@@ -32,7 +39,7 @@ internal static class BriefingData
     {
         ArgumentNullException.ThrowIfNull(db);
         return [.. db.Rows("""
-            SELECT l.recording, l.session_num, l.car_idx, l.lap, l.lap_time_s, l.fuel_l, l.caution, l.pit_road, l.position
+            SELECT l.recording, l.session_num, l.car_idx, l.lap, l.lap_time_s, l.fuel_l, l.caution, l.pit_road, l.position, l.wetness
             FROM laps l JOIN events e ON e.recording = l.recording AND e.subsession_id = l.subsession_id
             WHERE e.track_id = $p0 AND e.car_id = $p1 AND l.car_idx = e.my_car_idx
             ORDER BY e.started_utc, l.recording, l.session_num, l.lap
@@ -44,7 +51,7 @@ internal static class BriefingData
     {
         ArgumentNullException.ThrowIfNull(db);
         return [.. db.Rows("""
-            SELECT recording, session_num, car_idx, lap, lap_time_s, fuel_l, caution, pit_road, position
+            SELECT recording, session_num, car_idx, lap, lap_time_s, fuel_l, caution, pit_road, position, wetness
             FROM laps WHERE recording = $p0 AND session_num = $p1 ORDER BY car_idx, lap
             """, recording, sessionNum).Select(ToLap)];
     }
@@ -74,7 +81,7 @@ internal static class BriefingData
 
     private static DbLap ToLap(object?[] r) => new(
         (string)r[0]!, Int(r[1]) ?? 0, Int(r[2]) ?? -1, Int(r[3]) ?? 0, Dbl(r[4]) is > 0 and { } t ? t : null, Dbl(r[5]),
-        Green: Int(r[6]) == 0 && Int(r[7]) == 0, Int(r[8]) ?? 0);
+        Green: Int(r[6]) == 0 && Int(r[7]) == 0, Int(r[8]) ?? 0, Int(r[9]) ?? 1);
 
     private static DbRace ToRace(object?[] r) => new(
         (string)r[0]!, Int(r[1]) ?? 0, Int(r[2]) ?? -1, Dbl(r[3]), Int(r[4]), Dbl(r[5]), Int(r[6]), Int(r[7]), Dbl(r[8]),

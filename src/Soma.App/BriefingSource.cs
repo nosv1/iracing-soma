@@ -1,7 +1,7 @@
 namespace Soma.App;
 
 /// <summary>What the briefing tab asks for: a track and car, and the race's length when he typed it.</summary>
-internal sealed record BriefingAsk(int TrackId, int CarId, int? Laps, double? Minutes);
+internal sealed record BriefingAsk(int TrackId, int CarId, int? Laps, double? Minutes, bool Wet = false);
 
 /// <summary>One race, read once: the leaders' (P1–P3) and winner's typical laps, his, and the laps of fuel he used
 /// before the green.</summary>
@@ -42,14 +42,14 @@ internal sealed class BriefingSource(string dbPath)
         ArgumentNullException.ThrowIfNull(ask);
         ArgumentNullException.ThrowIfNull(settings);
         using var db = new RaceDb(dbPath);
-        MyLaps mine = Mine(BriefingData.MyLaps(db, ask.TrackId, ask.CarId));
-        List<RaceStats> all = [.. BriefingData.Races(db, 0, 0).Take(BriefingData.MaxRaces).Select(r => Stats(db, r))];
+        MyLaps mine = Mine(BriefingData.MyLaps(db, ask.TrackId, ask.CarId), ask.Wet);
+        List<RaceStats> all = [.. BriefingData.Races(db, 0, 0).Take(BriefingData.MaxRaces).Select(r => Stats(db, r, ask.Wet))];
         HashSet<(string, int)> hereKeys = [.. BriefingData.Races(db, ask.TrackId, ask.CarId).Select(r => (r.Recording, r.SessionNum))];
         List<RaceStats> here = [.. all.Where(s => hereKeys.Contains((s.Race.Recording, s.Race.SessionNum)))];
         object?[]? combo = BriefingData.Combos(db).FirstOrDefault(r => BriefingData.Int(r[0]) == ask.TrackId && BriefingData.Int(r[3]) == ask.CarId);
         List<double> driveThroughs = BriefingData.DriveThroughs(db, ask.TrackId);
         var facts = new BriefingFacts(mine, here, all, driveThroughs, BriefingData.Dbl(combo?[7]) ?? 0,
-            KindOf(combo), settings.TrackSpots.ContainsKey(ask.TrackId));
+            KindOf(combo), settings.TrackSpots.ContainsKey(ask.TrackId)) { Wet = ask.Wet };
         RaceLength length = LengthFor(ask, here);
         RacePlan? plan = Briefing.Plan(facts.Inputs(), length, settings.FuelReserveLaps,
             StopCosts.Measured with { LaunchS = settings.PitLaunchS });
@@ -76,17 +76,18 @@ internal sealed class BriefingSource(string dbPath)
         };
     }
 
-    /// <summary>His green lap times (starts, out laps and mistakes dropped) and burns (lap to next lap, green).</summary>
-    private static MyLaps Mine(List<DbLap> laps)
+    /// <summary>His green lap times in the asked condition (starts, out laps and mistakes dropped) and burns (lap to
+    /// next lap, green, same condition).</summary>
+    private static MyLaps Mine(List<DbLap> laps, bool wet)
     {
-        List<double> green = [.. laps.Where(l => l.Green && l.TimeS is > 0).Select(l => l.TimeS!.Value)];
+        List<double> green = [.. laps.Where(l => l.Green && l.Wet == wet && l.TimeS is > 0).Select(l => l.TimeS!.Value)];
         double limit = (Briefing.Median(green) ?? 0) * SlowLapFactor;
         List<double> times = [.. green.Where(t => t <= limit)];
         var burns = new List<double>();
         for (int i = 1; i < laps.Count; i++)
         {
             DbLap prev = laps[i - 1], cur = laps[i];
-            if (cur.Green && cur.Recording == prev.Recording && cur.SessionNum == prev.SessionNum && cur.Lap == prev.Lap + 1
+            if (cur.Green && cur.Wet == wet && cur.Recording == prev.Recording && cur.SessionNum == prev.SessionNum && cur.Lap == prev.Lap + 1
                 && prev.FuelL - cur.FuelL is > 0 and < 20 and { } burn)
             {
                 burns.Add(burn);
@@ -95,8 +96,8 @@ internal sealed class BriefingSource(string dbPath)
         return new MyLaps(times, burns);
     }
 
-    /// <summary>One race's leaders, winner, his pace and his fuel before the green.</summary>
-    private static RaceStats Stats(RaceDb db, DbRace race)
+    /// <summary>One race's leaders, winner and his pace in the asked condition, and his fuel before the green.</summary>
+    private static RaceStats Stats(RaceDb db, DbRace race, bool wet)
     {
         List<DbLap> laps = BriefingData.RaceLaps(db, race.Recording, race.SessionNum);
         Dictionary<int, List<DbLap>> byCar = laps.GroupBy(l => l.CarIdx).ToDictionary(g => g.Key, g => g.ToList());
@@ -104,7 +105,7 @@ internal sealed class BriefingSource(string dbPath)
             .Select(kv => (Car: kv.Key, Finish: kv.Value[^1].Position))
             .Where(f => f.Finish > 0).OrderBy(f => f.Finish)];
         double? Typical(int car) => byCar.TryGetValue(car, out List<DbLap>? l)
-            && l.Where(x => x.Lap > 1 && x.Green && x.TimeS is > 0).Select(x => x.TimeS!.Value).ToList() is { Count: >= MinRaceLaps } t
+            && l.Where(x => x.Lap > 1 && x.Green && x.Wet == wet && x.TimeS is > 0).Select(x => x.TimeS!.Value).ToList() is { Count: >= MinRaceLaps } t
             ? Briefing.Median(t) : null;
         List<double> leaders = [.. finishers.Take(3).Select(f => Typical(f.Car)).OfType<double>()];
         double? winner = finishers.Count > 0 ? Typical(finishers[0].Car) : null;

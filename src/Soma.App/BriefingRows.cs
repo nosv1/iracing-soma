@@ -10,10 +10,10 @@ internal static class BriefingRows
         (double before, string beforeSource, bool beforeHere) = f.BeforeGreen;
         return
         [
-            Laps("Fuel", f.Mine.Burns.Count, f.PerLap is { } l ? $"{Num.F(l, 2)} L a lap" + (f.TankL > 0 ? $" · {Num.F(f.TankL / l, 0)} laps on a full tank ({Num.F(f.TankL, 1)} L)" : "") : "No fuel readings yet"),
-            Laps("Lap pace", f.Mine.Times.Count, f.Typical is { } t ? $"Typical {Num.Lap(t)} · best {Num.Lap(f.Best)}" : "No green laps yet"),
+            Laps(f, "Fuel", f.Mine.Burns.Count, f.PerLap is { } l ? $"{Num.F(l, 2)} L a lap" + (f.TankL > 0 ? $" · {Num.F(f.TankL / l, 0)} laps on a full tank ({Num.F(f.TankL, 1)} L)" : "") : "No fuel readings yet"),
+            Laps(f, "Lap pace", f.Mine.Times.Count, f.Typical is { } t ? $"Typical {Num.Lap(t)} · best {Num.Lap(f.Best)}" : "No green laps yet"),
             f.LeadersLap is { } lead
-                ? new("Leaders' pace", "Known", $"P1–P3 typical {Num.Lap(lead)} · fastest winner held {Num.Lap(f.FastestLeader)}", BriefingFacts.Count(f.Here.Count, "race") + " here")
+                ? new("Leaders' pace", "Known", $"P1–P3 typical {Num.Lap(lead)} · fastest winner held {Num.Lap(f.FastestLeader)}", $"{f.Condition} laps, " + BriefingFacts.Count(f.Here.Count(s => s.LeadersLapS is not null), "race") + " here")
                 : new("Leaders' pace", f.Typical is null ? "Missing" : "Thin", f.Typical is { } my ? $"About {Num.Lap(my / (1 + f.Gap))}: your typical less your usual {Num.F(f.Gap * 100, 1)} %" : "Needs your lap pace", "no races here yet"),
             new("Laps before green", beforeHere ? "Known" : "Thin", $"{Num.F(before, 1)} laps of fuel", beforeSource),
             f.DriveThroughs.Count switch
@@ -89,6 +89,9 @@ internal static class BriefingRows
 
     private static BriefingRow Laps(string what, int count, string value) =>
         new(what, count >= BriefingFacts.KnownLaps ? "Known" : count > 0 ? "Thin" : "Missing", value, BriefingFacts.Count(count, "green lap"));
+
+    private static BriefingRow Laps(BriefingFacts f, string what, int count, string value) =>
+        Laps(what, count, value) with { Source = BriefingFacts.Count(count, $"{f.Condition} green lap") };
 
     private static string Result(RaceStats s) =>
         s.Race.Finish is { } p ? $"P{p} of {s.Race.FieldSize ?? 0}" + (s.Race.IRatingChange is { } ir ? $" ({(ir >= 0 ? "+" : "")}{Num.F(ir, 0)})" : "") : "no result";
