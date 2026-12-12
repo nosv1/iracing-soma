@@ -26,6 +26,7 @@
     const kept = follow ? "" : keyOf(combos[pick]);
     const state = await getJson("/api/state").catch(() => null); // no state: nothing to follow, the newest is shown
     session = keyOf(state?.status?.session);
+    reads = state?.status?.raceDbChanges ?? reads; // what this load already shows
     combos = await getJson("/api/briefing/options");
     const want = follow ? liveIndex() : combos.findIndex(c => keyOf(c) === kept);
     pick = combos.length ? Math.max(0, want) : -1;
@@ -43,13 +44,15 @@
     watching = true;
     try {
       const state = await getJson("/api/state");
-      const now = keyOf(state?.status?.session), read = state?.status?.practiceReads ?? 0;
+      const now = keyOf(state?.status?.session), read = state?.status?.raceDbChanges ?? 0;
+      if (document.activeElement === $("bf-combo")) return; // he's picking: try again on the next check
       if (now !== session) {
         follow = true;
         await loadCombos();
-        if (document.activeElement !== $("bf-combo")) await draw(false);
-      } else if (read !== reads && keyOf(combos[pick]) === session && document.activeElement !== $("bf-combo")) {
-        await draw(true); // practice just read in: the session's numbers firm up, his typed lengths kept
+        await draw(false);
+      } else if (read !== reads) {
+        await loadCombos(); // the counts, and any track or car new to races.db; his pick kept
+        await draw(true); // his typed lengths kept
       }
       reads = read;
     } catch (e) {
@@ -135,8 +138,9 @@
       $("bf-ready").textContent = b.ready;
       if (!useTyped) showLength(b);
       $("bf-cards").innerHTML = b.cards.map(k => `<div class="bf-card"><small>${esc(k.label)}</small><b>${esc(k.big)}</b><span>${esc(k.small)}</span></div>`).join("");
-      $("bf-plan").innerHTML = rows([b.qualiFuel, ...b.plan].filter(Boolean));
-      $("bf-rows").innerHTML = rows(b.rows);
+      const open = new Set([...document.querySelectorAll(".bf-ev[open]")].map(d => d.dataset.what));
+      $("bf-plan").innerHTML = rows([b.qualiFuel, ...b.plan].filter(Boolean), open);
+      $("bf-rows").innerHTML = rows(b.rows, open);
       $("bf-todo").innerHTML = b.todo.length ? b.todo.map(t => `<li><b>${esc(t.what)}</b>: ${esc(t.value)}</li>`).join("") : "<li>Nothing: you're set.</li>";
     } catch (e) {
       if (ask === asked) note(`Briefing not read: ${e.message}`);
@@ -156,11 +160,12 @@
     ? `<span class="bf-st ${esc(r.status)}" tabindex="0" data-why="${esc(r.why)}">${esc(r.status)}<span class="vh">: ${esc(r.why)}</span></span>`
     : `<span class="bf-st ${esc(r.status)}">${esc(r.status)}</span>`;
   // Every row's data, folded (his ask, 12-11: the evidence behind each number).
-  const evidence = r => r.evidence?.length
-    ? `<details class="bf-ev"><summary>Data: ${r.evidence.length} ${r.evidence.length === 1 ? "line" : "lines"}</summary><ul>${r.evidence.map(e => `<li>${esc(e)}</li>`).join("")}</ul></details>`
+  // A redraw keeps the Data lists he had open (by row).
+  const evidence = (r, open) => r.evidence?.length
+    ? `<details class="bf-ev" data-what="${esc(r.what)}"${open.has(r.what) ? " open" : ""}><summary>Data: ${r.evidence.length} ${r.evidence.length === 1 ? "line" : "lines"}</summary><ul>${r.evidence.map(e => `<li>${esc(e)}</li>`).join("")}</ul></details>`
     : "";
-  const rows = list => list.map(r => `<li>${status(r)}` +
-    `<span><span class="what">${esc(r.what)}</span>: ${esc(r.value)}</span><span class="src">${esc(r.source)}</span>${evidence(r)}</li>`).join("");
+  const rows = (list, open) => list.map(r => `<li>${status(r)}` +
+    `<span><span class="what">${esc(r.what)}</span>: ${esc(r.value)}</span><span class="src">${esc(r.source)}</span>${evidence(r, open)}</li>`).join("");
 
   function note(text) { $("bf-note").textContent = text; $("bf-note").hidden = !text; }
 

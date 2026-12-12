@@ -58,6 +58,10 @@ internal sealed class RaceDb : IDisposable
 
     public void Dispose() => _db.Dispose();
 
+    /// <summary>Recordings written into races.db by this Soma (any read, finished or live): the briefing tab draws again
+    /// when it changes (12-11, his: "redraw intelligently").</summary>
+    public static RaceDbChanges Changes { get; } = new();
+
     /// <summary>Recordings read at this builder version.</summary>
     public bool Has(string recording)
     {
@@ -114,6 +118,7 @@ internal sealed class RaceDb : IDisposable
         Run("INSERT OR REPLACE INTO recordings (recording, builder_version, read_utc) VALUES ($p0, $p1, $p2)",
             recording, finished ? BuilderVersion : 0, DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture));
         tx.Commit();
+        Changes.Add();
     }
 
     /// <summary>A statement with positional values $p0, $p1, ...; null is NULL, bool is 0/1.</summary>
@@ -240,4 +245,15 @@ internal sealed class RaceDb : IDisposable
 #pragma warning restore CA2100
         return cmd.ExecuteScalar() is long n ? n : 0;
     }
+}
+
+/// <summary>A count of recordings written into races.db, safe across threads (startup, the recorder and the practice
+/// watch all write).</summary>
+internal sealed class RaceDbChanges
+{
+    private int _count;
+
+    public int Count => Volatile.Read(ref _count);
+
+    public void Add() => Interlocked.Increment(ref _count);
 }

@@ -86,8 +86,10 @@ public class PracticeWatchTests
 
             Assert.Equal(0, db.ImportAll(Path.Combine(root, "recordings")));
             File.WriteAllText(Path.Combine(recording, Recorder.FinishedFile), "");
+            int before = RaceDb.Changes.Count;
             Assert.Equal(1, db.ImportAll(Path.Combine(root, "recordings")));
             Assert.True(db.Has("20261211-220652"));
+            Assert.True(RaceDb.Changes.Count > before, "the briefing tab redraws on a write"); // other tests write too: more, not exactly 1
         }
         finally
         {
