@@ -110,7 +110,8 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   unmeasured). See wiki/strategy-math.md.
   **Fuel to take (his, 12-11):** `(laps before green + race laps) × green L/lap + reserve`, the reserve the same
   slider as the live fuel call (1.1 laps); all green.
-  **From his old strategy sheet (12-11, scratch.gs + screenshots, Laguna Seca / Spa / Suzuka):** race pace =
+  **From his old strategy sheet (12-11, scratch.gs + screenshots; ACC, SRO GT3 rules, not iRacing: the method
+  carries over, the pit numbers don't):** race pace =
   quali × 1.013 (cf. his measured 1.2 % gap to the winner); fuel by L/s × stint time, padding 0.5 lap at quali pace,
   formation lap = L/lap × 1.05; pit: 1 L stop 8 s (box included), refuel 0.2 s/L, tyres 30 s + 5 s into the box,
   drive-through per track (Laguna 21 s); "pit gap to avoid blue flag". Endurance: stint timer, drivers and max stint
