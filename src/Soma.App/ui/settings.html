@@ -570,6 +570,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "wentOffSettleS", label: "Passing a wreck: wait (s)", hint: "Going past cars that went off: one call with your place once this long passes with no more.", min: 0, max: 30, step: 1 },
       { key: "callMaxAgePercent", label: "Stale after (% of your lap)", hint: "A call waiting for a window is dropped after this; 30 s before you have a lap time. Shared by every call-window call.", min: 5, max: 100, step: 1 },
       { key: "racingRangeS", label: "Racing range (s)", hint: "No call-window call while a car is this close ahead or behind, or alongside. Shared.", min: 0, max: 3, step: 0.1 }],
+    qualifyingResult: [
+      { key: "qualifyingDropSettleS", label: "Places lost: wait (s)", hint: "Places lost while others run are said once nobody has beaten you for this long, so a run of them is one call. 0 = each at once.", min: 0, max: 60, step: 1 }],
     positionGained: [
       { key: "paceLaps", label: "Pace: laps looked at", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
       { key: "paceTrim", label: "Pace: dropped at each end", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },

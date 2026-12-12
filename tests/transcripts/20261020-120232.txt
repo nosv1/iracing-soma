@@ -6,13 +6,15 @@ S1      1.22  engineer  session changed
 S1    112.20  engineer  Radio call 2
 S1    118.10  engineer  Loss of control, you're at 2x
 S1    180.02  engineer  5 minutes left in qualifying
+S1    214.52  engineer  P5, 1.9 off P1
+S1    227.52  engineer  Down to P6
 S1    260.32  engineer  Meatball
 S1    264.03  engineer  Off track, you're at 3x
-S1    271.43  engineer  P6, 1.9 off P1
-S1    272.53  engineer  Down to P7
+S1    277.63  engineer  Down to P7
 S1    280.02  engineer  No service ticked
-S1    391.52  engineer  Down to P8
+S1    396.62  engineer  Down to P8
 S1    420.02  engineer  1 minute left in qualifying
+S1    481.22  engineer  Qualified P8, 1.9 off P1, 1.0 off P6 for iRating
 S2      1.18  engineer  session changed
 S2      1.18  engineer  Gridding has started
 S2     59.08  engineer  1 minute until gridding closes

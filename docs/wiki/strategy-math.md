@@ -64,7 +64,10 @@ Parked (his, 12-11, until the proper strategy math):
   the optional (N = M: none of it gets done). How iRacing spends repair seconds on damaged parts is unknown. Assumes the
   repairs run one after the other with nothing after them (unchecked).
 
-Questions: **?** 2.5 s launch from one track (Claude to measure on every stop in races.db).
+**Measured 12-11** (his stops in the recordings, read-only; 8 clean stops, 7 at Pocono, 1 at Bugatti): **launch out of
+the box 2.1 s** (median; the setting is still 2.5, from one Pocono stop: his call), **braking into the box 1.8 s**,
+both beyond the same distance at the limit. Left out: three Pocono stops where he stopped twice; two were misses he
+backed up from (2.9 m at 743 s, 5.4 m at 3462 s, the 4-tyre stop), one rolled back 0.9 m.
 
 ## 3. Catch projection (`Handler.cs` CatchesBeforeFlag / Project, `Pace.cs`, `PaceWindow.cs`)
 
@@ -99,7 +102,9 @@ His design (12-10): the leader ends the race.
   leader's **typical lap** (middle 3 of its last 5 green laps; its best lap before it has one).
 - **His laps left:** the leader's, **minus the whole laps he's down**.
 - Not yet counted: pit stops still to come, the leader's or anyone's (later, his call).
-- **?** The "+ 1" finish rule is still unmeasured.
+- **The "+ 1" finish rule, measured 12-11:** in all 6 timed races whose recording covers the clock reaching zero
+  (Tsukuba, Spa, Bugatti ×3, 12-08 night), the leader crossed the line once after zero and that crossing ended the
+  race. The 5 older recordings stop short of it.
 - Everything above that says "laps left" in a timed race inherits this.
 
 ## 5. Incidents (`Incidents.cs`, `EventFacts.cs`)
@@ -134,7 +139,9 @@ the service he's set ("4 tyres, fuel and tearoff"). Under caution: fuel and tyre
 ## Not modelled yet (strategy he might expect)
 
 - **Pit loss:** time lost to a stop (lane time − the same distance at racing speed + service time). Needed
-  for "pit now or stay out" and undercut calls.
+  for "pit now or stay out" and undercut calls. **Parts measured 12-11:** a stop = drive-through (per track in
+  races.db, 23–55 s) + 1.8 s into the box + service + 2.1 s out. **Fill rate, first estimate:** time stopped ≈ 3.4 s
+  + litres ÷ 7.8 L/s (ARCA at Pocono, five fuel-only stops of 4.8–18.1 L). No sports-car refuelling recorded yet.
 - **Tyre wear vs lap time:** no deg model. Tyre calls today are wet vs dry only.
 - **Fuel to add:** "add 23 L to finish" (`laps left × L/lap − fuel + margin`) is one step from what
   exists.

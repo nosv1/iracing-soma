@@ -255,7 +255,7 @@ internal sealed class Session
             // Cars missing from this frame keep their state (dropped out; not handled yet).
             if (newSession.Cars.TryGetValue(idx, out Car? newCar))
             {
-                car.HandleFrame(newCar, CautionOut);
+                car.HandleFrame(newCar, CautionOut, timeFirstLap: !IsRace);
                 if (car.Events.Contains(CarEvent.LeftPitRoad))
                 {
                     LearnPitExit(car.LapDist, car.EstTimeS);

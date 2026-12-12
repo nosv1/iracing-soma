@@ -209,26 +209,44 @@ internal sealed record PassFact(int Position, int GroupFront, double? GapS, doub
     }
 }
 
-/// <summary>Qualifying wrap-up (Chris, 12-09): "P6, 3.5 off P1, 1.2 off P4 for iRating"; P1 says the
-/// gap to P2; later drops: "Down to P7". Placeholder wording.</summary>
-internal sealed record QualifyingFact(int Position, double? GapS, int? LinePosition, double? ToLineS, bool Dropped) : EventFact
+/// <summary>Which qualifying call (Chris, 12-11).</summary>
+internal enum QualifyingCall { FirstLap, Improved, NoImprovement, Dropped, Final }
+
+/// <summary>Qualifying (Chris, 12-09; per lap and the wrap-up 12-11): "P5, 0.5 off P1", "Still P6, now 0.2 off P1",
+/// "Up to P4, 0.2 off P1", "No improvement, still P6", "Down to P7", "Qualified P7, 0.4 off P1, 0.1 off P6 for
+/// iRating"; P1 says the gap to P2. <c>Before</c>: his place before this lap. Placeholder wording.</summary>
+internal sealed record QualifyingFact(int Position, double? GapS, int? LinePosition, double? ToLineS, QualifyingCall Call) : EventFact
 {
+    public int? Before { get; init; }
+
     public override string ToSpeech()
     {
-        if (Dropped)
+        switch (Call)
         {
-            return $"Down to P{Position}";
+            case QualifyingCall.Dropped:
+                return $"Down to P{Position}";
+            case QualifyingCall.NoImprovement:
+                return $"No improvement, still P{Position}";
+            default:
+                break;
         }
-        string said = $"P{Position}";
-        if (GapS is { } gap)
+        bool same = Call == QualifyingCall.Improved && Before == Position;
+        string place = Call switch
         {
-            said += Position == 1 ? $", {OneDecimal(gap)} clear of P2" : $", {OneDecimal(gap)} off P1";
-        }
-        if (LinePosition is { } line && ToLineS is { } toLine && line > 1)
+            QualifyingCall.Improved when same => $"Still P{Position}",
+            QualifyingCall.Improved when Before > Position => $"Up to P{Position}",
+            QualifyingCall.Final => $"Qualified P{Position}",
+            _ => $"P{Position}",
+        };
+        string said = GapS is not { } gap ? place
+            : Position == 1 ? $"{place}, {(same ? "now " : "")}{OneDecimal(gap)} clear of P2"
+            : $"{place}, {(same ? "now " : "")}{OneDecimal(gap)} off P1";
+        if (LinePosition is not { } line || ToLineS is not { } toLine || line <= 1)
         {
-            said += $", {OneDecimal(toLine)} off P{line} for iRating";
+            return said;
         }
-        return said;
+        // A tie at a tenth (Chris, 12-11): "on pace with", not "0.0 off".
+        return Math.Round(toLine, 1) == 0 ? $"{said}, on pace with P{line} for iRating" : $"{said}, {OneDecimal(toLine)} off P{line} for iRating";
     }
 }
 
