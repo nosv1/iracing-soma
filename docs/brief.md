@@ -16,6 +16,7 @@ this page is the reading behind them.
 | [AI-Assisted Decision Support for F1 Pit-Stop Strategy](https://arxiv.org/pdf/2611.26909), arXiv 2611.26909 | Reinforcement learning and mathematical programming for F1 pit stops | **Not read** (found 12-11) |
 | [TUMFTM/race-simulation](https://github.com/TUMFTM/race-simulation) | The group's simulator code, F1 parameter files | Tyre function and Monza 2019 file checked by hand |
 | Heilmeier 2022, [dissertation](https://mediatum.ub.tum.de/doc/1647512/1647512.pdf), TUM | The whole line of work in one place | **Not read** (same host blocks fetches) |
+| iRacing Official Sporting Code, v2026.03.10 (his upload, 12-13) | The rules for every iRacing race: flags, starts, pits, tows, penalties, incidents. Per-series rules are left to supplementary regulations (1.2.5, 5.3.3.2, 14) and the session's settings (YAML `WeekendOptions`) | Read 12-13: sections 6, 7, 12 and 13 in full; the rest skimmed |
 
 All of it is **Formula 1** (2014–2019 seasons) except the Nordschleife paper (2020 NLS). The method carries over;
 the numbers don't.
