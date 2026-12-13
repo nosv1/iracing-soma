@@ -34,11 +34,18 @@ public class LappedAheadTests
         Assert.Equal(["Next 3 cars are blue flags, 3 seconds"], Said(new LappedAheadWatch(),
             At(0, (0.04, 4), (0.05, 4), (0.055, 4)), At(1, (0.03, 4), (0.04, 4), (0.045, 4))));
 
-    /// <summary>The second car is on his lap, racing him (P11): named, and the clump goes on past it (his call, 12-12).</summary>
+    /// <summary>The second car is on his lap, racing him (P11), behind the third (lapped): it may be held up, so it's
+    /// named (his call, 12-12).</summary>
     [Fact]
-    public void ACarRacingHimInTheClumpIsNamed() =>
-        Assert.Equal(["P11 in with 2 blue flags, 3 seconds"], Said(new LappedAheadWatch(),
+    public void ACarRacingHimBehindABlueFlagIsNamed() =>
+        Assert.Equal(["2 blue flags ahead of P11, 3 seconds"], Said(new LappedAheadWatch(),
             At(0, (0.04, 4), (0.05, 5), (0.055, 4)), At(1, (0.03, 4), (0.04, 5), (0.045, 4))));
+
+    /// <summary>A car racing him already past the lapped car (0.9 s up the road from it) isn't held up by it: not named.</summary>
+    [Fact]
+    public void ACarRacingHimPastTheBlueFlagIsNotNamed() =>
+        Assert.Equal(["Blue flag car ahead, 3 seconds"], Said(new LappedAheadWatch(),
+            At(0, (0.04, 4), (0.05, 5)), At(1, (0.03, 4), (0.04, 5))));
 
     /// <summary>12-12 Charlotte (20261212-170158, 1538.8 s), him P2 on a 30 s lap: the leader 0.0917 lap ahead, side by
     /// side with P19 (0.0928, a lap down), then P18 (0.1146) and P17 (0.1191). Said "Next 3 cars are blue flags", the
@@ -60,7 +67,7 @@ public class LappedAheadTests
             session.Cars[11] = new Car(11, 17, 0, time, TrackSurface.OnTrack, 0.5 + 0.1191 + extra, 30);
             return session;
         }
-        Assert.Equal(["P1 in with 3 blue flags, 3 seconds"], Said(new LappedAheadWatch(), Charlotte(0, 0.01), Charlotte(1, 0)));
+        Assert.Equal(["3 blue flags ahead of P1, 3 seconds"], Said(new LappedAheadWatch(), Charlotte(0, 0.01), Charlotte(1, 0)));
     }
 
     [Fact]

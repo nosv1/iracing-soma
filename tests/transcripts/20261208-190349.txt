@@ -111,6 +111,6 @@ S2   1354.92  spotter   Clear
 S2   1363.62  engineer  Last lap
 S2   1363.62  engineer  Slowest ahead is P8, 0.4 quicker
 S2   1404.32  engineer  Debris
-S2   1491.22  engineer  P8 to P10 in with a blue flag, 3 seconds
+S2   1491.22  engineer  Blue flag ahead of P8 to P10, 3 seconds
 S2   1491.52  engineer  Checkered flag
 frame errors: 0

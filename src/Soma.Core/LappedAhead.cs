@@ -46,6 +46,9 @@ internal sealed class LappedAheadWatch
             return null;
         }
         List<Car> clump = Clump(session, me, lapped.Car, paceS);
+        // Only cars behind a blue flag car can be held up by it (12-12, his): the clump ends at the last lapped car.
+        int last = clump.FindLastIndex(c => IsLapped(me, c)); // 0 at least: the clump starts from a lapped car
+        clump.RemoveRange(last + 1, clump.Count - last - 1);
         List<Car> lappedCars = [.. clump.Where(c => IsLapped(me, c))];
         if (_saidAt.Count + lappedCars.Count > MaxRemembered)
         {
