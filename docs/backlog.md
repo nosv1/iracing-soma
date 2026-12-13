@@ -82,6 +82,14 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Tyre change time in the briefing** (12-13, his yes): a row like the fill rate, measured from his tyre stops in this
   car. First data: Glen test drive, 4 tyres + tearoff, stall 20.3 s and 20.2 s (service 19.6 s and 19.4 s); iRacing's
   estimate was about 20 s. Needs the `PitSvFlags` tyre fix (Bugs) for test-drive stops.
+- **Practice calls** (12-13, his): every lap's time; best lap; best sector. Sectors aren't in iRacing's telemetry:
+  split by lap distance (his choice of split points, per track, or iRacing's own `SplitTimeInfo` from the session info).
+- **"Soma learned it" confirmations** (12-13, his): when a briefing number that was missing or thin gets new data, say
+  so. "That stop was 20.3 s in the box. Pit loss is now 41 s." Fill rate, tyre change, box in and launch, pit loss,
+  burn. Only on new information.
+- **Mechanic** (12-13, his): help with car setups. First case: Merc GT3 at the Glen doesn't rotate, needs high-speed
+  rotation. Measure understeer from telemetry (steering angle against yaw rate and speed, by corner, low against high
+  speed) before advising; then the change and why.
 - **GT3 restart line at the Glen** (12-13): he stopped level with the pit-entry barrels on his out lap, lap distance
   0.9567 (pit road starts at 0.9533). For the split start: his class may go after this point, and has started by the
   S/F line (league rule). Also kept (his, 12-13): fuel-only stops still exclude any stop with optional repairs on offer
