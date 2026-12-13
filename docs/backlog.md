@@ -86,7 +86,7 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   split by lap distance (his choice of split points, per track, or iRacing's own `SplitTimeInfo` from the session info).
   Goal (his): replace the HUD's optimal-sectors box, and ideally the delta bar (less immersive). A new best lap that
   was slow in a sector says so: "Personal best, 2 tenths slow in sector 1" (margin a setting), so he knows the
-  theoretical best. Test drives can have a reference car: its sector times are a target too.
+  theoretical best. Test drives can have a reference car: its sector times are a target too. Unchecked: the 12-13 test drive `20261213-144308` has only his car in telemetry and the session info; record a run with the reference car on to see if iRacing exposes it.
 - **"Soma learned it" confirmations** (12-13, his): when a briefing number that was missing or thin gets new data, say
   so. "That stop was 20.3 s in the box. Pit loss is now 41 s." Fill rate, tyre change, box in and launch, pit loss,
   burn. Only on new information.
