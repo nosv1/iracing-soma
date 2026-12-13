@@ -78,7 +78,7 @@ internal sealed class RejoinWatch
         Car? me = session.PlayerCar;
         double now = session.SessionTime;
         double? pace = me is null ? null : PaceNow(me, now);
-        if (me is null || !session.IsRace || session.State != SessionState.Racing || session.CautionOut || me.OnPitRoad
+        if (me is null || !session.IsRace || session.State != SessionState.Racing || !session.ClassStarted || session.CautionOut || me.OnPitRoad
             || me.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack))
         {
             Reset();

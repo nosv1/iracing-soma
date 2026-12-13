@@ -66,6 +66,13 @@ internal sealed class Session
     public double? PaceCarLapDist { get; set; }
     public bool IsRace => SessionType.IsRace();
 
+    /// <summary>His class has started racing (<see cref="ClassStartWatch"/>, 12-13): iRacing's green in the fastest
+    /// class; its own leader going in a slower one. Set by the player each frame; true outside races.</summary>
+    public bool ClassStarted { get; set; } = true;
+
+    /// <summary>Not racing yet: before iRacing's green, or before his class has gone (a split start, 12-13).</summary>
+    public bool BeforeStart => State < SessionState.Racing || !ClassStarted;
+
     /// <summary>Another class's car as said (12-13, his: "a GTP is lapping you"): iRacing's short class name without a
     /// trailing "Class" ("GT3 Class" is "GT3"), with "a" or "an"; "a car from another class" when iRacing gives none.</summary>
     public string ClassNameOf(int carIdx)

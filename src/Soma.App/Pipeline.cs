@@ -348,6 +348,8 @@ internal sealed class Pipeline(
             player.BestLaps.GroupGapS = current.PassGroupS;
             player.PitLeave.MarksS = current.PitLeaveMarksS;
             player.PitLeave.LaunchS = current.PitLaunchS;
+            player.ClassStart.MarginKph = current.ClassStartMarginKph;
+            player.ClassStart.HoldS = current.ClassStartHoldS;
             player.TyreStints.SetsToUse = current.TyreSetsToUse;
         }
         // Road or oval values (12-10, his: ovals run closer), by the track loaded now.
@@ -361,7 +363,7 @@ internal sealed class Pipeline(
             _spotter.StillThereIntervalS = current.StillThereS;
             _spotter.CountDropHoldS = current.CountDropHoldS;
         }
-        bool level = _startWindow.Update(frame) && frame.CarLeftRight == (int)CarLeftRight.Clear && Proximity.CarLevel(frame);
+        bool level = _startWindow.Update(frame, _session?.ClassStarted ?? true) && frame.CarLeftRight == (int)CarLeftRight.Clear && Proximity.CarLevel(frame);
         if (_spotter.Update((CarLeftRight)frame.CarLeftRight, frame.SessionTime, frame.IsOnTrack, level) is { } call)
         {
             onSpotter(call, frame.SessionTime);
