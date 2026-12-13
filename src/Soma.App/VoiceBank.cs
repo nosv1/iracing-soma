@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using KokoroSharp;
 using KokoroSharp.Core;
 using NAudio.Wave;
@@ -18,6 +19,17 @@ internal sealed class VoiceBank : IDisposable
     private readonly Lock _synthLock = new();
     private readonly string _cacheDir;
     private Dictionary<SpotterCall, byte[]> _spotterClips;
+    /// <summary>The rejoin calls' phrases in the spotter voice (12-13, his: "pre-rendered and ready to go"), filled in
+    /// the background on start and on a voice change, cached on disk like the spotter clips.</summary>
+    private ConcurrentDictionary<string, byte[]> _phraseClips = new();
+    /// <summary>The spotter voice and speed, for a phrase not rendered yet (boxed for Volatile).</summary>
+    private object _spotter;
+
+    /// <summary>Silence between the phrases of one call.</summary>
+    private const int PhraseGapMs = 120;
+
+    /// <summary>Rule 3: phrases joined into one call.</summary>
+    public const int MaxPhrases = 8;
     private KokoroVoice _engineerVoice;
     /// <summary>Engineer pace, times Kokoro's normal (12-09, a setting); boxed for Volatile.</summary>
     private object _engineerSpeed = 1.0;
@@ -36,6 +48,8 @@ internal sealed class VoiceBank : IDisposable
         _cacheDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "soma", "clips");
         _spotterClips = RenderSpotterClips(Voice(spotterVoice), spotterSpeed);
+        _spotter = (Voice(spotterVoice), spotterSpeed);
+        RenderPhrasesInBackground();
         _engineerVoice = Voice(engineerVoice);
         SetEngineerSpeed(engineerSpeed);
     }
@@ -67,6 +81,68 @@ internal sealed class VoiceBank : IDisposable
     {
         Dictionary<SpotterCall, byte[]> clips = RenderSpotterClips(Voice(voiceName), speed);
         Volatile.Write(ref _spotterClips, clips);
+        Volatile.Write(ref _spotter, (Voice(voiceName), speed));
+        Volatile.Write(ref _phraseClips, new ConcurrentDictionary<string, byte[]>());
+        RenderPhrasesInBackground();
+    }
+
+    /// <summary>Phrases in the spotter voice as one WAV, a short gap between them. A phrase not rendered yet is
+    /// rendered now (slow: only before the background render reaches it).</summary>
+    public byte[] SpotterPhrases(IReadOnlyList<string> phrases)
+    {
+        ArgumentNullException.ThrowIfNull(phrases);
+        ConcurrentDictionary<string, byte[]> clips = Volatile.Read(ref _phraseClips);
+        using var output = new MemoryStream();
+        using (var writer = new WaveFileWriter(output, KokoroFormat))
+        {
+            byte[] gap = new byte[KokoroFormat.AverageBytesPerSecond * PhraseGapMs / 1000];
+            foreach (string phrase in phrases.Take(MaxPhrases))
+            {
+                if (writer.Length > 0)
+                {
+                    writer.Write(gap, 0, gap.Length);
+                }
+                using var reader = new WaveFileReader(new MemoryStream(clips.GetOrAdd(phrase, RenderPhrase)));
+                reader.CopyTo(writer);
+            }
+        }
+        return output.ToArray();
+    }
+
+    private byte[] RenderPhrase(string phrase)
+    {
+        (KokoroVoice voice, double speed) = ((KokoroVoice, double))Volatile.Read(ref _spotter);
+        string file = Path.Combine(ClipDir(voice, speed), phrase.Replace(' ', '_') + ".wav");
+        if (!File.Exists(file))
+        {
+            File.WriteAllBytes(file, Render(phrase, voice, Math.Clamp(double.IsFinite(speed) ? speed : 1.0, MinSpeed, MaxSpeed)));
+        }
+        return File.ReadAllBytes(file);
+    }
+
+    private void RenderPhrasesInBackground()
+    {
+        ConcurrentDictionary<string, byte[]> clips = Volatile.Read(ref _phraseClips);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                foreach (string phrase in RejoinPhrases.All())
+                {
+                    if (!ReferenceEquals(clips, Volatile.Read(ref _phraseClips)))
+                    {
+                        return; // the voice changed: a new render has started
+                    }
+                    clips.GetOrAdd(phrase, RenderPhrase);
+                }
+                Log.Info($"rejoin clips ready: {clips.Count}");
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                Log.Error("rejoin clips not rendered; rendered when first said", e);
+            }
+        }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "phrase clips" };
+        thread.Start();
     }
 
     public void SetEngineerVoice(string voiceName) => Volatile.Write(ref _engineerVoice, Voice(voiceName));
@@ -84,9 +160,7 @@ internal sealed class VoiceBank : IDisposable
     private Dictionary<SpotterCall, byte[]> RenderSpotterClips(KokoroVoice voice, double speed)
     {
         speed = Math.Clamp(double.IsFinite(speed) ? speed : 1.0, MinSpeed, MaxSpeed);
-        string folder = Math.Abs(speed - 1.0) < 0.001 ? voice.Name : $"{voice.Name}@{speed.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}";
-        string dir = Path.Combine(_cacheDir, folder);
-        Directory.CreateDirectory(dir);
+        string dir = ClipDir(voice, speed);
         var clips = new Dictionary<SpotterCall, byte[]>();
         foreach (SpotterCall call in Enum.GetValues<SpotterCall>())
         {
@@ -99,6 +173,16 @@ internal sealed class VoiceBank : IDisposable
             clips[call] = File.ReadAllBytes(file);
         }
         return clips;
+    }
+
+    /// <summary>A voice and speed's clip folder, made if missing.</summary>
+    private string ClipDir(KokoroVoice voice, double speed)
+    {
+        speed = Math.Clamp(double.IsFinite(speed) ? speed : 1.0, MinSpeed, MaxSpeed);
+        string folder = Math.Abs(speed - 1.0) < 0.001 ? voice.Name : $"{voice.Name}@{speed.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}";
+        string dir = Path.Combine(_cacheDir, folder);
+        Directory.CreateDirectory(dir);
+        return dir;
     }
 
     private byte[] Render(string text, KokoroVoice voice, double speed = 1.0)

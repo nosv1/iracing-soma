@@ -76,6 +76,11 @@ internal sealed record SomaSettings
     public int GridAlarmS { get; init; } = GridWatch.DefaultAlarmS;
     /// <summary>Hot lap behind on his out lap (12-12): marks, seconds behind.</summary>
     public int[] HotLapMarksS { get; init; } = [.. HotLapWatch.DefaultMarksS];
+    /// <summary>Wait / safe to rejoin (12-13): the safe gap, how often "Wait" repeats, and the pace below which he's off the race.</summary>
+    public double RejoinSafeGapS { get; init; } = RejoinWatch.DefaultSafeGapS;
+    public double RejoinWaitEveryS { get; init; } = RejoinWatch.DefaultWaitEveryS;
+    public double RejoinSlowPace { get; init; } = RejoinWatch.DefaultSlowPace;
+    public double RejoinGoingPace { get; init; } = RejoinWatch.DefaultGoingPace;
     /// <summary>Leave the pits: marks (seconds left) and the launch allowance.</summary>
     public int[] PitLeaveMarksS { get; init; } = [.. PitLeaveWatch.DefaultMarksS];
     public double PitLaunchS { get; init; } = PitLeaveWatch.DefaultLaunchS;
@@ -119,6 +124,7 @@ internal sealed record SomaSettings
         [FactKind.LappedAhead] = [Moment.OnChange],
         [FactKind.GridAlarm] = [Moment.OnChange],
         [FactKind.HotLapBehind] = [Moment.OnChange],
+        [FactKind.Rejoin] = [Moment.OnChange],
         [FactKind.SessionBest] = [Moment.Straight], // a call window, not a spot (his, 12-12)
         [FactKind.PersonalBest] = [Moment.Straight],
         [FactKind.QualifyingResult] = [Moment.OnChange],
@@ -228,6 +234,10 @@ internal sealed record SomaSettings
         GridLengthS = Math.Clamp(double.IsFinite(GridLengthS) ? GridLengthS : GridWatch.DefaultLengthS, 10, 600),
         GridAlarmS = Math.Clamp(GridAlarmS, 1, 60),
         HotLapMarksS = CheckedMarks(HotLapMarksS, 1, 30),
+        RejoinSafeGapS = Math.Clamp(double.IsFinite(RejoinSafeGapS) ? RejoinSafeGapS : RejoinWatch.DefaultSafeGapS, 1, 15),
+        RejoinWaitEveryS = Math.Clamp(double.IsFinite(RejoinWaitEveryS) ? RejoinWaitEveryS : RejoinWatch.DefaultWaitEveryS, 1, 10),
+        RejoinSlowPace = Math.Clamp(double.IsFinite(RejoinSlowPace) ? RejoinSlowPace : RejoinWatch.DefaultSlowPace, 0.1, 0.8),
+        RejoinGoingPace = Math.Clamp(double.IsFinite(RejoinGoingPace) ? RejoinGoingPace : RejoinWatch.DefaultGoingPace, 0.01, 0.5),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []
             : TrackSpots.ToDictionary(pair => pair.Key, pair => pair.Value.Checked()),

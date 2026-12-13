@@ -1,0 +1,59 @@
+namespace Soma.Tests;
+
+/// <summary>"Wait" / "Safe to rejoin" (Chris, 12-13): the spotter, while he's stopped or slow after being up to
+/// speed, from clips rendered ahead.</summary>
+public class RejoinTests
+{
+    /// <summary>snmp_spin: 12-13 Southern National race, 412-472 s. Contact with car 11 at 444 s spun him on the track
+    /// (P4, never off it); stopped facing backwards, turned round in reverse from 460 s, pulled forward at 463.5 s, back
+    /// up to speed about 469 s. Gaps on iRacing's reference lap (15.74 s). At 448 s the first gap of 4 s or more was
+    /// after car 11, stopped just up the road (a lap away, so its time held at 15 s), until it got going; from 451 s none
+    /// was, so the biggest (2 s, after the car then P5) counted down to the 5 s that opened at 462.1 s. He went at
+    /// 463.5 s: quiet from there (before this rule: "Wait" at 463.7 s as he pulled away).</summary>
+    [Fact]
+    public void TheSpinAtSouthernNational()
+    {
+        List<string> said = [.. Said("snmp_spin").Select(s => $"{s.Time:F1} {s.Fact.ToSpeech()}")];
+
+        Assert.Equal([
+            "443.8 Wait, After P6, 3 seconds",
+            "445.9 Wait, 1 second",
+            "447.0 Safe to rejoin",
+            "448.0 Wait, After P10, 15 seconds",
+            "450.1 Wait, 15 seconds",
+            "451.1 Wait, After P5, 12 seconds, 2 second gap",
+            "453.2 Wait, 9 seconds",
+            "455.3 Wait, 7 seconds",
+            "457.4 Wait, 5 seconds",
+            "459.5 Wait, 3 seconds",
+            "461.6 Wait, 1 second",
+            "462.1 Safe to rejoin",
+        ], said);
+    }
+
+    [Fact]
+    public void EveryPhraseHasAClip()
+    {
+        string[] all = [.. RejoinPhrases.All()];
+        Assert.Equal(all.Length, all.Distinct().Count());
+        Assert.Contains("After P5", all);
+        Assert.Contains("14 seconds", all);
+        Assert.Contains("1 second", all);
+        Assert.Contains("2 second gap", all);
+        Assert.Equal("Wait, After P5, 14 seconds", new RejoinFact([RejoinPhrases.Wait, RejoinPhrases.After(5), RejoinPhrases.Seconds(14)]).ToSpeech());
+    }
+
+    private static List<(double Time, EventFact Fact)> Said(string fixture)
+    {
+        Session? session = null;
+        var player = new Player(new PlayerConstants([]));
+        var said = new List<(double, EventFact)>();
+        foreach (Frame frame in Recordings.Loader(fixture).Frames())
+        {
+            FrameResult packet = Handler.OnFrame(session, frame, player);
+            session = packet.Session;
+            said.AddRange(packet.EventFacts.Where(f => f is RejoinFact).Select(f => (frame.SessionTime, f)));
+        }
+        return said;
+    }
+}

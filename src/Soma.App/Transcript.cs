@@ -28,7 +28,7 @@ internal static class Transcript
             new Player(constants),
             null,
             (call, t) => Add("spotter", Spotter.Phrase(call), t),
-            (fact, t) => Add("engineer", fact.ToSpeech(), t));
+            (fact, t) => Add(fact is RejoinFact ? "spotter" : "engineer", fact.ToSpeech(), t));
         foreach (Frame frame in new RecordingLoader(recordingDir).Frames())
         {
             sessionNum = frame.SessionNum;

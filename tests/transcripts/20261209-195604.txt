@@ -417,6 +417,7 @@ S2   4757.30  spotter   Car left
 S2   4761.30  spotter   Still there
 S2   4765.30  spotter   Still there
 S2   4768.50  spotter   Clear
+S2   4797.30  spotter   Wait, After P20, 10 seconds
 S2   4797.50  engineer  Contact, you're at 21x
 S2   4814.90  engineer  Pace car is rolling, 21 seconds ahead
 S2   4829.00  engineer  Box. Fill it, another stop to come, 4 tyres

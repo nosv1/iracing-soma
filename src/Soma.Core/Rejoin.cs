@@ -1,0 +1,234 @@
+namespace Soma;
+
+/// <summary>"Wait" / "Safe to rejoin" (Chris, 12-13, after the Southern National spin: facing backwards he saw the
+/// pack coming and waited, but didn't know the gap or how long until one). Said by the spotter from clips rendered
+/// ahead (<see cref="RejoinPhrases"/>), so nothing renders while he's stopped. Placeholder wording.</summary>
+internal sealed record RejoinFact(IReadOnlyList<string> Parts) : EventFact
+{
+    public override string ToSpeech() => string.Join(", ", Parts);
+}
+
+/// <summary>Every phrase the rejoin calls use, so each can be rendered once per voice and cached.</summary>
+internal static class RejoinPhrases
+{
+    public const string Wait = "Wait";
+    public const string Safe = "Safe to rejoin";
+
+    /// <summary>Rule 3: positions and seconds with a clip; past these, no number is said.</summary>
+    public const int MaxPosition = 64, MaxSeconds = 30;
+
+    public static string After(int position) => $"After P{position}";
+
+    public static string Seconds(int seconds) => seconds == 1 ? "1 second" : $"{seconds} seconds";
+
+    /// <summary>The biggest gap coming, when none is as big as the safe gap.</summary>
+    public static string GapOf(int seconds) => $"{seconds} second gap";
+
+    public static IEnumerable<string> All()
+    {
+        yield return Wait;
+        yield return Safe;
+        for (int p = 1; p <= MaxPosition; p++)
+        {
+            yield return After(p);
+        }
+        for (int s = 1; s <= MaxSeconds; s++)
+        {
+            yield return Seconds(s);
+            yield return GapOf(s);
+        }
+    }
+}
+
+/// <summary>
+/// His rules (12-13). Armed once he's been up to speed (<see cref="OffWatch.DefaultUpToSpeed"/> of a normal lap for
+/// <see cref="OffWatch.SteadyS"/>) under green in a race, off pit road. Dropping below <see cref="SlowPace"/> starts
+/// the watch; getting back up to speed, a caution or pit road ends it, and once he's stopped and pulls away
+/// (<see cref="GoingPace"/>) it falls silent. While it runs, the cars behind on track and when
+/// each reaches his spot: none inside <see cref="SafeGapS"/> = "Safe to rejoin", once; otherwise "Wait",
+/// with the first gap of <see cref="SafeGapS"/> or more coming (after which car, in how long), or the biggest one
+/// when none is that big ("2 second gap"), and again every <see cref="WaitEveryS"/> with the time left.
+/// 12-13 at 448 s: "Wait, After P5, 14 seconds" (P5 passed at 462.1 s; P1 next at about 467.7 s).
+/// </summary>
+internal sealed class RejoinWatch
+{
+    /// <summary>His defaults (12-13: "nerf the safe gap down to 4 seconds"); set on the page.</summary>
+    public const double DefaultSafeGapS = 4, DefaultWaitEveryS = 2, DefaultSlowPace = 0.5, DefaultGoingPace = 0.05;
+
+    public double SafeGapS { get; set; } = DefaultSafeGapS;
+    public double WaitEveryS { get; set; } = DefaultWaitEveryS;
+
+    /// <summary>Below this much of a normal lap's pace he's off the race: the watch starts.</summary>
+    public double SlowPace { get; set; } = DefaultSlowPace;
+
+    /// <summary>Stopped (below this), then forward past it: he's going, and "Wait" would be wrong (12-13: it said
+    /// "Wait" at 463.7 s as he pulled away at 0.06; turning round in reverse ran negative, shuffling at 0.04).</summary>
+    public double GoingPace { get; set; } = DefaultGoingPace;
+
+    /// <summary>Rule 3: cars looked at (the field, at most).</summary>
+    public const int MaxCars = 64;
+
+    private double? _lastEst, _lastT, _fastSince, _saidAt;
+    private bool _armed, _watching, _saidSafe, _stopped, _going;
+    private int? _targetIdx;
+
+    public RejoinFact? Update(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        Car? me = session.PlayerCar;
+        double now = session.SessionTime;
+        double? pace = me is null ? null : PaceNow(me, now);
+        if (me is null || !session.IsRace || session.State != SessionState.Racing || session.CautionOut || me.OnPitRoad
+            || me.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack))
+        {
+            Reset();
+            return null;
+        }
+        if (pace is not { } p)
+        {
+            return null; // across the line or no estimate: this frame says nothing
+        }
+        bool upToSpeed = UpToSpeed(me, p, now);
+        if (!_watching)
+        {
+            _armed |= upToSpeed;
+            _watching = _armed && p < SlowPace;
+            return null;
+        }
+        if (upToSpeed)
+        {
+            Reset();
+            _armed = true;
+            return null;
+        }
+        _stopped |= p < GoingPace;
+        _going |= _stopped && p >= GoingPace;
+        return _going ? null : Call(session, me, now);
+    }
+
+    private void Reset()
+    {
+        (_armed, _watching, _saidSafe, _stopped, _going) = (false, false, false, false, false);
+        (_targetIdx, _saidAt, _fastSince) = (null, null, null);
+    }
+
+    /// <summary>How fast his estimated lap time ran since the last frame (1.0 = a normal lap); null across the line.</summary>
+    private double? PaceNow(Car me, double now)
+    {
+        (double? prevEst, double? prevT) = (_lastEst, _lastT);
+        (_lastEst, _lastT) = (me.EstTimeS, now);
+        if (me.EstTimeS is not { } est || prevEst is not { } before || prevT is not { } then || now <= then || est < before - 1)
+        {
+            return null;
+        }
+        return (est - before) / (now - then);
+    }
+
+    private bool UpToSpeed(Car me, double pace, double now)
+    {
+        if (me.TrackSurface != TrackSurface.OnTrack || pace < OffWatch.DefaultUpToSpeed)
+        {
+            _fastSince = null;
+            return false;
+        }
+        _fastSince ??= now;
+        return now - _fastSince.Value >= OffWatch.SteadyS;
+    }
+
+    private RejoinFact? Call(Session session, Car me, double now)
+    {
+        List<(Car Car, double AtS)> coming = Coming(session, me);
+        if (coming.Count == 0 || coming[0].AtS >= SafeGapS)
+        {
+            if (_saidSafe)
+            {
+                return null;
+            }
+            (_saidSafe, _targetIdx, _saidAt) = (true, null, now);
+            return new RejoinFact([RejoinPhrases.Safe]);
+        }
+        _saidSafe = false;
+        (Car after, double inS, double gapS) = Target(session, coming);
+        bool newTarget = after.Idx != _targetIdx;
+        if (!newTarget && _saidAt is { } at && now - at < WaitEveryS)
+        {
+            return null;
+        }
+        (_targetIdx, _saidAt) = (after.Idx, now);
+        int seconds = Math.Max(1, (int)Math.Round(inS, MidpointRounding.AwayFromZero));
+        if (seconds > RejoinPhrases.MaxSeconds || after.Position is < 1 or > RejoinPhrases.MaxPosition)
+        {
+            return new RejoinFact([RejoinPhrases.Wait]);
+        }
+        List<string> parts = [RejoinPhrases.Wait];
+        if (newTarget)
+        {
+            parts.Add(RejoinPhrases.After(after.Position));
+        }
+        parts.Add(RejoinPhrases.Seconds(seconds));
+        int gap = (int)Math.Floor(gapS);
+        if (newTarget && gapS < SafeGapS && gap >= 1)
+        {
+            parts.Add(RejoinPhrases.GapOf(gap));
+        }
+        return new RejoinFact(parts);
+    }
+
+    /// <summary>The first gap of the safe size coming (the car it opens after, when, how big), else the biggest.
+    /// After the last car the next is the first one again, a lap later.</summary>
+    private (Car After, double InS, double GapS) Target(Session session, List<(Car Car, double AtS)> coming)
+    {
+        (Car, double, double)? biggest = null;
+        for (int i = 0; i < coming.Count; i++)
+        {
+            double next = i + 1 < coming.Count ? coming[i + 1].AtS
+                : coming[0].AtS + (LapS(session, coming[0].Car) ?? double.MaxValue / 2);
+            double gap = next - coming[i].AtS;
+            if (gap >= SafeGapS)
+            {
+                return (coming[i].Car, coming[i].AtS, gap);
+            }
+            if (biggest is null || gap > biggest.Value.Item3)
+            {
+                biggest = (coming[i].Car, coming[i].AtS, gap);
+            }
+        }
+        return biggest!.Value;
+    }
+
+    /// <summary>The cars on track behind him, soonest first, and the seconds until each reaches his spot.</summary>
+    private static List<(Car Car, double AtS)> Coming(Session session, Car me)
+    {
+        var coming = new List<(Car Car, double AtS)>();
+        foreach (Car car in session.Cars.Values.Take(MaxCars))
+        {
+            if (car.Idx == me.Idx || !car.InFrame(session) || car.LapDist < 0 || car.OnPitRoad
+                || car.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack)
+                || BehindS(session, me, car) is not { } atS)
+            {
+                continue;
+            }
+            coming.Add((car, atS));
+        }
+        coming.Sort((a, b) => a.AtS.CompareTo(b.AtS));
+        return coming;
+    }
+
+    /// <summary>Seconds until <paramref name="car"/> reaches his spot: iRacing's reference lap, the same for every car
+    /// (a car's own last lap ran long when it slowed past him: 12-13 the gaps came out a third short), else the
+    /// distance at its last lap.</summary>
+    private static double? BehindS(Session session, Car me, Car car)
+    {
+        double estLap = session.Info?.EstLapTimeS ?? 0;
+        if (me.EstTimeS is { } mine && car.EstTimeS is { } theirs && estLap > 0)
+        {
+            return me.LapDist >= car.LapDist ? Math.Max(0, mine - theirs) : mine + estLap - theirs;
+        }
+        double behindLaps = (((me.LapDist - car.LapDist) % 1) + 1) % 1;
+        return BlueFlagWatch.Pace(session, car) is { } lapS ? behindLaps * lapS : null;
+    }
+
+    /// <summary>A lap: the reference lap, else the car's last.</summary>
+    private static double? LapS(Session session, Car car) =>
+        session.Info?.EstLapTimeS is > 0 and { } est ? est : BlueFlagWatch.Pace(session, car);
+}

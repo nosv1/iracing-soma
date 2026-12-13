@@ -537,7 +537,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   // for its card (only the moments it can use, and its numbers). The spot order is its own small card on top.
   const GROUPS = [
     ["Cars ahead", ["caughtCall", "slowestAhead", "gapAhead", "wentOff", "lappedAhead"]],
-    ["Cars behind", ["fastestBehind", "lappedComing", "hotLapBehind"]],
+    ["Cars behind", ["fastestBehind", "lappedComing", "hotLapBehind", "rejoin"]],
     ["Passes", ["positionGained"]],
     ["Race & flags", ["flags", "raceMilestone", "paceCar", "sessionTiming", "gridAlarm", "sessionBest", "personalBest", "sessionChanged"]],
     ["Pits & fuel", ["fuel", "cautionStrategy", "pitService", "pitBox", "pitLeave", "pitStop"]],
@@ -638,6 +638,11 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "lappingWindowS", label: "Watch window (s behind)", hint: "A car first seen inside this (a restart, off pit road) isn't counted in until it drops back out. Counted at 5, 3 and 1 s.", min: 6, max: 30, step: 1 }],
     hotLapBehind: [
       { key: "hotLapMarksS", label: "Count at (s behind)", hint: "Comma-separated, e.g. 5, 3, 1. On your out lap, a car on a hot lap (any lap after its out lap) closing from behind.", list: true, min: 1, max: 30 }],
+    rejoin: [
+      { key: "rejoinSafeGapS", label: "Safe gap (s)", hint: "No car this close behind, at its pace: \"Safe to rejoin\". Otherwise \"Wait\", after which car the first gap this big opens and in how long (the biggest gap and its size when none is this big).", min: 1, max: 15, step: 0.5 },
+      { key: "rejoinWaitEveryS", label: "Wait every (s)", hint: "How often \"Wait\" repeats, with the seconds left.", min: 1, max: 10, step: 0.5 },
+      { key: "rejoinSlowPace", label: "Starts below (of normal pace)", hint: "After being up to speed under green, dropping below this much of a normal lap's pace starts the call; back to 0.9 for a second ends it.", min: 0.1, max: 0.8, step: 0.05 },
+      { key: "rejoinGoingPace", label: "Quiet once going (of normal pace)", hint: "Stopped, then moving forward faster than this: you're rejoining, so no more calls. Turning round in reverse doesn't count.", min: 0.01, max: 0.5, step: 0.01 }],
     gridAlarm: [
       { key: "gridAlarmS", label: "Alarm from (s left)", hint: "Out of the car with this many seconds of gridding left: three beeps every second until you're in.", min: 1, max: 60, step: 1 },
       { key: "gridLengthS", label: "Lap race: gridding (s)", hint: "A lap race has no gridding clock, so it's taken as this long from the session start (120 in every recorded race; a session can set it shorter). Also the countdown's clock in a lap race.", min: 10, max: 600, step: 5 }],

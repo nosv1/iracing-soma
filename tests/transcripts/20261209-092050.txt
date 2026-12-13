@@ -48,7 +48,10 @@ S2    926.78  engineer  5 laps to go
 S2    958.28  engineer  Off track, you're at 1x
 S2   1105.68  engineer  3 laps to go
 S2   1190.78  engineer  Off track, you're at 2x
+S2   1277.38  spotter   Wait, After P4, 1 second
+S2   1279.48  spotter   Wait, 1 second
 S2   1280.58  engineer  Off track, you're at 3x
+S2   1281.58  spotter   Wait, 1 second
 S2   1284.88  engineer  Last lap
 S2   1364.58  engineer  Checkered flag
 frame errors: 0

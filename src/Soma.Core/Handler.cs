@@ -65,6 +65,10 @@ internal static class Handler
             {
                 facts.Add(hotLap);
             }
+            if (player.NewRejoin is { } rejoin)
+            {
+                facts.Add(rejoin);
+            }
             if (player.NewBestLap is { } bestLap)
             {
                 facts.Add(bestLap);

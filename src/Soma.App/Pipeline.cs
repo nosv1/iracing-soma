@@ -300,6 +300,10 @@ internal sealed class Pipeline(
             player.Grid.LengthS = current.GridLengthS;
             player.Grid.AlarmS = current.GridAlarmS;
             player.HotLap.MarksS = current.HotLapMarksS;
+            player.Rejoin.SafeGapS = current.RejoinSafeGapS;
+            player.Rejoin.WaitEveryS = current.RejoinWaitEveryS;
+            player.Rejoin.SlowPace = current.RejoinSlowPace;
+            player.Rejoin.GoingPace = current.RejoinGoingPace;
             player.BestLaps.GroupGapS = current.PassGroupS;
             player.PitLeave.MarksS = current.PitLeaveMarksS;
             player.PitLeave.LaunchS = current.PitLaunchS;

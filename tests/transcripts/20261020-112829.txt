@@ -59,6 +59,7 @@ S2    500.37  engineer  Halfway home, 5 minutes left
 S2    561.57  engineer  5 laps to go
 S2    561.57  engineer  Personal best, 1:00.62
 S2    683.87  engineer  3 laps to go
+S2    693.67  spotter   Safe to rejoin
 S2    695.67  engineer  Off track, you're at 9x
 S2    811.97  engineer  Last lap
 S2    848.87  engineer  Off track, you're at 10x

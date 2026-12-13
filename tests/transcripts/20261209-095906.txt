@@ -62,9 +62,14 @@ S2    182.73  spotter   Clear
 S2    183.53  spotter   Car left
 S2    183.93  spotter   Two left
 S2    184.43  spotter   Clear
+S2    185.53  spotter   Wait, After P21, 5 seconds
 S2    186.63  engineer  Contact, you're at 4x
 S2    186.93  spotter   Car right
+S2    187.53  spotter   Wait, 4 seconds
 S2    187.63  spotter   Three wide
 S2    188.43  spotter   Clear right
 S2    188.93  spotter   Clear
+S2    189.53  spotter   Wait, 3 seconds
+S2    191.53  spotter   Wait, 1 second
+S2    192.83  spotter   Wait, After P21, 1 second
 frame errors: 0

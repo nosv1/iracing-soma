@@ -429,6 +429,13 @@ internal static class Program
                 Log.Info($"grid alarm: {fact.ToSpeech()}");
                 return;
             }
+            if (fact is RejoinFact rejoin)
+            {
+                audio.PlaySpotter(voice.SpotterPhrases(rejoin.Parts)); // clips rendered ahead, the spotter's voice (12-13)
+                said.Add("spotter", fact.ToSpeech(), t, pipeline?.Clock);
+                Log.Info($"spotter: {fact.ToSpeech()} (session {t.ToString("F2", CultureInfo.InvariantCulture)} s)");
+                return;
+            }
             string line = fact.ToSpeech();
             said.Add("engineer", line.Replace('\n', ' '), t, pipeline?.Clock);
             engineer.Say(line, onCut: CallScheduler.IsLapFact(fact) ? () => pipeline?.CutOff(fact) : null);
