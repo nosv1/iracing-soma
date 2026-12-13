@@ -349,6 +349,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   counts arrive in the last YAML, after the flag), or a race debrief page.
 - **Race prep / practice** (12-09, later): what Soma does outside the race; his officials serve as
   practice for the endurance races.
+- **DRE's voice commands as a menu** (12-13, his: "make note of them for soma ... haven't dug into what i want"):
+  [dre-commands.md](dre-commands.md) lists all 521 commands from DRE, the app he used before, plus how DRE
+  understands a request (one slot for any driver, split then match by meaning) and Claude's picks that feed the
+  items here (Requests, Keep me posted, Pit margin, Hold and repeat, Weather). Nothing picked yet.
 - **Kokoro dials** (12-08): per-voice speed (the 1.2x "Soma ready." showed it matters), blends.
 - **Australian voice** (12-08): Kokoro has only American and British English; look at other engines.
 - **Voice personalities**: traits → voice, speed, and a wording set; wording is the bigger part.
