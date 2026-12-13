@@ -1028,6 +1028,12 @@ GT3; [league-brief.md](league-brief.md)).
   golden moved. 448 tests passed. Release build published 13:33.
 - **Still mine to check:** "the leader will lap you" means his class leader. No multiclass recording exists yet; his
   test race is the first, though an official multiclass race starts every class on one green.
+- **Split start (his design, 13:36; his OK 13:43, merged on his "merge those"):** not in the fastest class (shortest
+  `CarClassEstLapTime`), his class starts after iRacing's green once its leader runs 15 kph over `TrackPaceSpeed` for
+  0.5 s (both settings, Flags card, my picks), or crosses the S/F line, whichever comes first; Soma starts anyway after
+  120 s. "Green" is said then, and the start window, passes, went off, blue flag car ahead and rejoin wait for it; the same
+  after every caution. Measured on the 12-08 Spa GT3 start: the leader ran up to 29 kph over pace speed on the pace laps,
+  so it only counts after the green. To test in a multiclass race. The text below was written before it was built.
 - **Open, his to design:** the GT3 start. iRacing's green is for the whole field, and the GT3s go when their class pole
   goes (after the pit-entry barrels, by the S/F line). Soma's start calls key on the green, so they come early, and again
   at every safety car restart. Also open: whether the End of Line penalty at the lap-2 class split shows as a black flag
