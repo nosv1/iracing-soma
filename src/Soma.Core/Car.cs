@@ -29,6 +29,8 @@ internal sealed class Car
     /// <summary>In a race, the order on track (Session.RankOnTrack); otherwise iRacing's. In a multiclass session,
     /// the place within the car's class (his, 12-13: "always position in class"; Session.RankInClass).</summary>
     public int Position { get; set; }
+    /// <summary>In a race, the place on track among every class (0 outside races): the overall leader ends a timed race.</summary>
+    public int OverallPosition { get; set; }
     /// <summary>iRacing's car class (DriverInfo CarClassID); 0 when the session info lacks it (old fixtures),
     /// <see cref="NoClass"/> for the pace car.</summary>
     public int ClassId { get; set; }
@@ -215,6 +217,7 @@ internal sealed class Car
         Position = newCar.Position;
         OfficialPosition = newCar.OfficialPosition;
         ClassId = newCar.ClassId;
+        OverallPosition = newCar.OverallPosition;
         LapDist = newCar.LapDist;
         EventLapsCompleted = newCar.EventLapsCompleted;
     }

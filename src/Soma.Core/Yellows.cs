@@ -33,7 +33,10 @@ internal static class Yellows
                 nearestM = aheadM;
             }
         }
-        return nearest is null ? null : new YellowCause(nearest.Position, Lapped: nearest.RaceDistance < me.RaceDistance - 0.5);
+        return nearest is null ? null : new YellowCause(nearest.Position, Lapped: nearest.RaceDistance < me.RaceDistance - 0.5)
+        {
+            OtherClass = nearest.SameClass(me) ? null : session.ClassNameOf(nearest.Idx), // no place: not his race (12-13)
+        };
     }
 
     /// <summary>Off track, or on it and slow or going backwards. Pit lane doesn't count.</summary>
@@ -46,4 +49,8 @@ internal static class Yellows
 }
 
 /// <summary>The car that caused a yellow: its position, and whether he has lapped it.</summary>
-internal sealed record YellowCause(int Position, bool Lapped);
+internal sealed record YellowCause(int Position, bool Lapped)
+{
+    /// <summary>Another class's car, as said ("a GTP"); null for his own class (12-13).</summary>
+    public string? OtherClass { get; init; }
+}

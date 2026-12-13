@@ -45,6 +45,16 @@ internal sealed class LappedAheadWatch
         {
             return null;
         }
+        if (!lapped.Car.SameClass(me))
+        {
+            // Another class: awareness only, no place or gap (12-13, his: "next car is a X").
+            if (_saidAt.Count >= MaxRemembered)
+            {
+                _saidAt.Clear();
+            }
+            _saidAt[lapped.Car.Idx] = session.SessionTime;
+            return new LappedAheadFact(1, MarkS, [], lapped.Car.Idx) { OtherClass = session.ClassNameOf(lapped.Car.Idx) };
+        }
         List<Car> clump = Clump(session, me, lapped.Car, paceS);
         // Only cars behind a blue flag car can be held up by it (12-12, his): the clump ends at the last lapped car.
         int last = clump.FindLastIndex(c => IsLapped(me, c)); // 0 at least: the clump starts from a lapped car
@@ -62,14 +72,14 @@ internal sealed class LappedAheadWatch
         return new LappedAheadFact(lappedCars.Count, MarkS, racing, lapped.Car.Idx);
     }
 
-    /// <summary>The nearest car ahead on the road he's lapping, and how far ahead (laps).</summary>
+    /// <summary>The nearest car ahead on the road he's lapping, or of another class (12-13), and how far ahead (laps).</summary>
     private static (Car Car, double Laps)? Nearest(Session session, Car me)
     {
         (Car, double)? nearest = null;
         foreach (Car car in session.Cars.Values)
         {
             double ahead = AheadLaps(me, car);
-            if (car.Idx != me.Idx && OnTrack(session, car) && ahead is > 0 and < 0.5 && IsLapped(me, car)
+            if (car.Idx != me.Idx && OnTrack(session, car) && ahead is > 0 and < 0.5 && (IsLapped(me, car) || !car.SameClass(me))
                 && (nearest is null || ahead < nearest.Value.Item2))
             {
                 nearest = (car, ahead);

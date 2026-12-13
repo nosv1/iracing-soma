@@ -28,9 +28,12 @@ internal sealed record SessionChangedFact : EventFact
 internal sealed record FlagsChangedFact(SessionFlags NewFlag, YellowCause? Cause = null) : EventFact
 {
     /// <summary>Placeholder wording for the cause (Chris, 12-09: phrasing later).</summary>
-    public override string ToSpeech() => Cause is { } cause
-        ? $"{Phrase(NewFlag)}. P{cause.Position} caused it{(cause.Lapped ? ", lapped car" : "")}"
-        : Phrase(NewFlag);
+    public override string ToSpeech() => Cause switch
+    {
+        { OtherClass: { } other } => $"{Phrase(NewFlag)}. {char.ToUpperInvariant(other[0])}{other[1..]} caused it",
+        { } cause => $"{Phrase(NewFlag)}. P{cause.Position} caused it{(cause.Lapped ? ", lapped car" : "")}",
+        null => Phrase(NewFlag),
+    };
 
     public static string Phrase(SessionFlags flag) => flag switch
     {
@@ -263,8 +266,15 @@ internal sealed record QualifyingFact(int Position, double? GapS, int? LinePosit
 /// <paramref name="CarIdx"/>: the first lapped car, so a repeat can measure its gap again (12-13); -1 unknown.
 internal sealed record LappedAheadFact(int Cars, int SecondsAhead, IReadOnlyList<int> Racing, int CarIdx = -1) : EventFact
 {
+    /// <summary>A car of another class he's closing on, as said ("a GTP"); null for a car he's lapping (12-13).</summary>
+    public string? OtherClass { get; init; }
+
     public override string ToSpeech()
     {
+        if (OtherClass is { } other)
+        {
+            return $"Next car is {other}"; // his words, 12-13
+        }
         string ahead = SecondsAhead == 1 ? "1 second" : $"{SecondsAhead} seconds";
         if (Racing.Count > 0)
         {
@@ -314,11 +324,18 @@ internal sealed record HotLapFact(int SecondsBack, bool First, int CarIdx = -1) 
 /// <paramref name="CarIdx"/>: the car, so a repeat can measure its gap again (12-13); -1 unknown.
 internal sealed record BlueFact(int Position, int SecondsBack, bool First, int CarIdx = -1) : EventFact
 {
+    /// <summary>Another class's car, as said ("a GTP"); null for his own class (12-13).</summary>
+    public string? OtherClass { get; init; }
+
     public override string ToSpeech()
     {
         string back = SecondsBack == 1 ? "1 second" : $"{SecondsBack} seconds";
-        return First ? $"P{Position} lapping you, {back} back" : back;
+        return !First ? back
+            : OtherClass is { } other ? $"{Capital(other)} is lapping you, {back} back"
+            : $"P{Position} lapping you, {back} back";
     }
+
+    private static string Capital(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 }
 
 /// <summary>A spot, said as he passes it on his first lap of practice or qualifying (Chris, 12-09).</summary>

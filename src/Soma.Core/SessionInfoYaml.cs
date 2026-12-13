@@ -195,7 +195,8 @@ internal static class SessionInfoYaml
                 IsSpectator: OptionalText(entry, IrsdkVars.IsSpectator) == "1",
                 CarClassId: OptionalInt(entry, IrsdkVars.CarClassId) ?? 0,
                 CarId: OptionalInt(entry, "CarID") ?? 0,
-                CarName: OptionalText(entry, "CarScreenName") ?? ""));
+                CarName: OptionalText(entry, "CarScreenName") ?? "",
+                CarClassName: OptionalText(entry, "CarClassShortName") ?? ""));
         }
         return drivers;
     }

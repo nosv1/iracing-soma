@@ -75,7 +75,10 @@ internal sealed class BlueFlagWatch
             }
             _countedAt[l.car.Idx] = session.SessionTime;
         }
-        return new BlueFact(l.car.Position, passed, First: named, l.car.Idx);
+        return new BlueFact(l.car.Position, passed, First: named, l.car.Idx)
+        {
+            OtherClass = l.car.SameClass(me) ? null : session.ClassNameOf(l.car.Idx), // no place: not his race (12-13)
+        };
     }
 
     /// <summary>Cars behind him on track (within half a lap) that are at least half a lap ahead in

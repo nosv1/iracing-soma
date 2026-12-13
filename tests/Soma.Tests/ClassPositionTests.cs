@@ -124,4 +124,120 @@ public class ClassPositionTests
         }
         return session;
     }
+    // Other classes: awareness only (12-13, his: "a blue flag vibe ... not race relevant").
+
+    private static SessionInfo Classes() => new(new WeekendInfo(0, 0), [],
+    [
+        new DriverEntry(0, "Chris", CarClassId: Gt3, CarClassName: "GT3 Class"),
+        new DriverEntry(1, "GT3 driver", CarClassId: Gt3, CarClassName: "GT3 Class"),
+        new DriverEntry(10, "GTP driver", CarClassId: Gtp, CarClassName: "GTP"),
+        new DriverEntry(11, "LMP2 driver", CarClassId: 99, CarClassName: "LMP2"),
+        new DriverEntry(12, "Unnamed", CarClassId: 98),
+    ], DriverCarIdx: 0);
+
+    [Theory]
+    [InlineData(10, "a GTP")]
+    [InlineData(1, "a GT3")] // "GT3 Class" without "Class"
+    [InlineData(11, "an LMP2")]
+    [InlineData(12, "a car from another class")]
+    public void AClassIsSaidByItsName(int carIdx, string said)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        session.Info = Classes();
+        Assert.Equal(said, session.ClassNameOf(carIdx));
+    }
+
+    /// <summary>A GTP lapping him: its class, never its place (laps in 90 s, so 0.01 lap is 0.9 s).</summary>
+    [Fact]
+    public void AnotherClassLappingHimIsSaidByClass()
+    {
+        var watch = new BlueFlagWatch();
+        List<string> said = [.. new[] { (-1.0, 0.1), (0, 0.07), (1, 0.055) }.Select(s =>
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+            session.Info = Classes();
+            session.SessionTime = s.Item1;
+            session.Cars[0] = new Car(0, 3, 0, s.Item1, TrackSurface.OnTrack, 0.5, 5) { ClassId = Gt3 };
+            var gtp = new Car(10, 1, 0, s.Item1, TrackSurface.OnTrack, 0.5 - s.Item2, 6) { ClassId = Gtp };
+            gtp.Laps[0] = new Dictionary<int, Lap> { [5] = new Lap(10, 0, 5, 90.0, 0, 0) };
+            session.Cars[10] = gtp;
+            return watch.Update(session)?.ToSpeech();
+        }).OfType<string>()];
+        Assert.Equal(["A GTP is lapping you, 5 seconds back"], said);
+    }
+
+    /// <summary>A car of another class ahead on the road (on his lap), closing past the 3 s mark: "Next car is a GTP".
+    /// His laps 90 s, so 0.04 lap is 3.6 s, 0.03 lap 2.7 s.</summary>
+    [Fact]
+    public void ClosingOnAnotherClassSaysWhatItIs() =>
+        Assert.Equal(["Next car is a GTP"], AheadSaid((0, 0.05), (1, 0.04), (2, 0.03), (3, 0.02)));
+
+    /// <summary>Pulling away from him (a GTP after it passed): nothing said.</summary>
+    [Fact]
+    public void AnotherClassPullingAwayIsNotSaid() =>
+        Assert.Empty(AheadSaid((0, 0.02), (1, 0.03), (2, 0.04), (3, 0.05)));
+
+    /// <summary>A GTP ahead on the road, frames of (time, lap ahead of him); him car 0, a GT3, on lap 5.</summary>
+    private static List<string> AheadSaid(params (double Time, double Ahead)[] steps)
+    {
+        var watch = new LappedAheadWatch();
+        return [.. steps.Select(s =>
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+            session.Info = Classes();
+            session.SessionTime = s.Time;
+            session.State = SessionState.Racing;
+            var me = new Car(0, 3, 0, s.Time, TrackSurface.OnTrack, 0.5, 5) { ClassId = Gt3 };
+            me.Laps[0] = new Dictionary<int, Lap> { [5] = new Lap(0, 0, 5, 90.0, 0, 0) };
+            session.Cars[0] = me;
+            session.Cars[10] = new Car(10, 1, 0, s.Time, TrackSurface.OnTrack, 0.5 + s.Ahead, 5) { ClassId = Gtp };
+            return watch.Update(session)?.ToSpeech();
+        }).OfType<string>()];
+    }
+
+    /// <summary>A yellow caused by another class's car names its class, not a place.</summary>
+    [Fact]
+    public void AYellowFromAnotherClassNamesTheClass()
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        session.Info = Classes();
+        session.TrackLengthM = 5000;
+        session.Cars[0] = new Car(0, 3, 0, 100, TrackSurface.OnTrack, 0.50, 5) { ClassId = Gt3 };
+        session.Cars[10] = new Car(10, 1, 0, 100, TrackSurface.OffTrack, 0.52, 6) { ClassId = Gtp };
+        YellowCause? cause = Yellows.Find(session);
+        Assert.NotNull(cause);
+        Assert.Equal("Yellow. A GTP caused it", new FlagsChangedFact(SessionFlags.Yellow, cause).ToSpeech());
+    }
+
+    /// <summary>Laps left in a timed race come from the overall leader (12-13, his): the GTP leader on 60 s laps, 10 laps
+    /// done, at the line; the GT3 leader on 66 s laps; him a GT3 half a lap behind it. 600 s left: the GTP leader runs
+    /// 600 / 60 + 1 = 11 more laps, and he's 0.5 laps down on the road, no whole lap: 11. (The GT3 leader would give
+    /// 600 / 66 + 1 = 10.)</summary>
+    [Fact]
+    public void LapsLeftComeFromTheOverallLeader()
+    {
+        static Car WithLaps(Car car, double lapS)
+        {
+            car.Laps[0] = Enumerable.Range(1, 5).ToDictionary(n => n, n => new Lap(car.Idx, 0, n, lapS, n * lapS, n * lapS) { Green = true });
+            return car;
+        }
+        var cars = new Dictionary<int, Car>
+        {
+            [10] = WithLaps(CarAt(10, Gtp, 0.0, laps: 10), 60),
+            [1] = WithLaps(CarAt(1, Gt3, 0.9, laps: 9), 66),
+            [0] = WithLaps(CarAt(0, Gt3, 0.5, laps: 9), 66),
+        };
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        Session now = SessionFlagTests.SessionWith(SessionFlags.None);
+        foreach ((int idx, Car car) in Ranked(cars))
+        {
+            session.Cars[idx] = car;
+            now.Cars[idx] = car;
+        }
+        session.HandleFrame(now);
+        session.SessionTimeRemain = 600;
+        Assert.Equal(1, session.Positions.Keys.Min()); // P1 of his class is the GT3 leader
+        Assert.Equal(1, session.Positions[1]);
+        Assert.Equal(11, session.EstimateLapsLeft());
+    }
 }

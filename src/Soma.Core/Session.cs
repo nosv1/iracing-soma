@@ -53,6 +53,8 @@ internal sealed class Session
     public Dictionary<int, Driver> Drivers { get; init; } = [];
     /// <summary>{position: car idx}, his class only in a multiclass session (12-13).</summary>
     public Dictionary<int, int> Positions { get; private set; } = [];
+    /// <summary>The overall leader on track this frame, any class (races only; null otherwise).</summary>
+    public int? OverallLeaderIdx { get; private set; }
     /// <summary>Events noticed on the latest frame; cleared every frame.</summary>
     public List<SessionEvent> Events { get; } = [];
 
@@ -63,6 +65,26 @@ internal sealed class Session
     /// <summary>The pace car's lap distance; null when there's none or it's not in the world.</summary>
     public double? PaceCarLapDist { get; set; }
     public bool IsRace => SessionType.IsRace();
+
+    /// <summary>Another class's car as said (12-13, his: "a GTP is lapping you"): iRacing's short class name without a
+    /// trailing "Class" ("GT3 Class" is "GT3"), with "a" or "an"; "a car from another class" when iRacing gives none.</summary>
+    public string ClassNameOf(int carIdx)
+    {
+        string name = Info?.Drivers.FirstOrDefault(d => d.CarIdx == carIdx)?.CarClassName.Trim() ?? "";
+        if (name.EndsWith(" Class", StringComparison.OrdinalIgnoreCase))
+        {
+            name = name[..^" Class".Length].TrimEnd();
+        }
+        if (name.Length == 0)
+        {
+            return "a car from another class";
+        }
+        // "an" before a vowel, or before a letter said with one when it starts an abbreviation ("an LMP2", "an SF Lights").
+        bool abbreviation = name.Length > 1 && char.IsUpper(name[0]) && (char.IsUpper(name[1]) || char.IsDigit(name[1]));
+        bool an = "AEIOU".Contains(char.ToUpperInvariant(name[0]), StringComparison.Ordinal)
+            || (abbreviation && "FHLMNRSX".Contains(name[0], StringComparison.Ordinal));
+        return (an ? "an " : "a ") + name;
+    }
 
     /// <summary>A caution is out: iRacing's caution bits (never seen in his recordings, 12-09) or the
     /// pace car out, from "Pace car is rolling" to "Pace car in the pits" (seen live). Not the pace
@@ -159,7 +181,10 @@ internal sealed class Session
     /// measured. Pit stops still to come aren't counted yet (backlog). Null without P1 or a lap time.</summary>
     public int? EstimateLapsLeft()
     {
-        if (!Positions.TryGetValue(1, out int leaderIdx) || !Cars.TryGetValue(leaderIdx, out Car? leader))
+        // The overall leader ends the race, whatever its class (12-13, his: "need to use the overall leader").
+        Car? leader = OverallLeaderIdx is { } overall ? Cars.GetValueOrDefault(overall)
+            : Positions.TryGetValue(1, out int leaderIdx) ? Cars.GetValueOrDefault(leaderIdx) : null;
+        if (leader is null)
         {
             return null;
         }
@@ -209,6 +234,7 @@ internal sealed class Session
             Cars = cars,
             Drivers = Driver.FromInfo(frame.Info),
             Positions = PositionsOf(cars, frame.PlayerCarIdx),
+            OverallLeaderIdx = cars.Values.FirstOrDefault(c => c.OverallPosition == 1)?.Idx,
             PaceCarOnPitRoad = PaceCarOnPitRoadOf(frame),
             PaceCarLapDist = PaceCarOnPitRoadOf(frame) is not null && frame.Info.PaceCarIdx is { } pace && pace < frame.CarIdxLapDistPct.Count
                 && frame.CarIdxLapDistPct[pace] >= 0 ? frame.CarIdxLapDistPct[pace] : null,
@@ -307,6 +333,7 @@ internal sealed class Session
         PitRepairLeftS = newSession.PitRepairLeftS;
         PitOptRepairLeftS = newSession.PitOptRepairLeftS;
         Positions = PositionsOf(newSession.Cars, newSession.PlayerCarIdx);
+        OverallLeaderIdx = newSession.Cars.Values.FirstOrDefault(c => c.OverallPosition == 1)?.Idx;
         PaceCarOnPitRoad = newSession.PaceCarOnPitRoad;
         PaceCarLapDist = newSession.PaceCarLapDist;
         foreach ((int idx, Driver driver) in newSession.Drivers)
@@ -452,6 +479,7 @@ internal sealed class Session
         for (int i = 0; i < order.Count; i++)
         {
             order[i].Position = i + 1;
+            order[i].OverallPosition = i + 1;
         }
     }
 

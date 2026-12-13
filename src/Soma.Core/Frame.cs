@@ -107,7 +107,7 @@ internal sealed record SessionEntry(
 
 internal sealed record DriverEntry(
     int CarIdx, string UserName, bool IsPaceCar = false, int UserId = 0, int IRating = 0, bool IsSpectator = false,
-    int CarClassId = 0, int CarId = 0, string CarName = "")
+    int CarClassId = 0, int CarId = 0, string CarName = "", string CarClassName = "")
 {
     /// <summary>A real driver in a car: not the pace car, not spectating, with an iRacing id.</summary>
     public bool IsRacer => !IsPaceCar && !IsSpectator && UserId > 0;
