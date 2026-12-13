@@ -101,7 +101,6 @@ S2   1104.13  engineer  Fastest lap, P1, 1:27.72
 S2   1117.83  engineer  Off track, you're at 14x
 S2   1125.83  engineer  Debris
 S2   1140.43  engineer  3 laps to go
-S2   1311.43  engineer  White flag
 S2   1317.43  engineer  Off track, you're at 15x
 S2   1321.03  engineer  Last lap
 S2   1402.43  engineer  Checkered flag

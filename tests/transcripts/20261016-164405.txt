@@ -58,7 +58,6 @@ S2    662.93  engineer  Debris
 S2    683.73  engineer  Off track, you're at 2x
 S2    809.33  engineer  3 laps to go
 S2    948.23  engineer  Off track, you're at 3x
-S2    967.73  engineer  White flag
 S2    976.73  engineer  Last lap
 S2    987.93  spotter   Car right
 S2    988.53  spotter   Clear

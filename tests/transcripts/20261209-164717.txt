@@ -57,7 +57,6 @@ S2    682.32  engineer  10 laps to go
 S2    765.32  engineer  5 laps to go
 S2    798.52  engineer  3 laps to go
 S2    820.02  engineer  P3 ahead, they're 0.1 a lap quicker, plus 88 iRating available
-S2    828.12  engineer  White flag
 S2    828.82  engineer  Blue flag car ahead, 3 seconds
 S2    832.02  engineer  Last lap
 S2    844.92  engineer  Checkered flag

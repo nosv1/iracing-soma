@@ -83,7 +83,6 @@ S2   1183.20  spotter   Car left
 S2   1187.20  spotter   Still there
 S2   1191.20  spotter   Still there
 S2   1195.10  spotter   Clear
-S2   1207.90  engineer  White flag
 S2   1211.50  engineer  Last lap
 S2   1256.90  engineer  Checkered flag
 frame errors: 0

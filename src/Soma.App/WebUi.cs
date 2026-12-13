@@ -26,7 +26,7 @@ internal sealed class WebUi : IDisposable
         new("fastestBehind", "Fastest car behind", Ex("only a car that reaches you before the flag at that rate; once, until one of you pulls away", new BehindFact(5, 0.4, 1.8, Projection: new CatchProjection(6, 1)), new PullingAwayFact(5, 0)), true, [Moment.Spot1, Moment.Spot2]),
         new("gapAhead", "Gap to the car ahead", Ex("the fallback when Slowest car ahead is off", new GapFact(4, 0.9)), true, [Moment.Spot1, Moment.Spot2]),
         new("flags", "Flags", Ex(null, new FlagsChangedFact(SessionFlags.Green), new FlagsChangedFact(SessionFlags.YellowWaving, new YellowCause(4, false)),
-            new YellowClearedFact(), new FlagsChangedFact(SessionFlags.White), new FlagsChangedFact(SessionFlags.Meatball)), true, [Moment.OnChange]),
+            new YellowClearedFact(), new FlagsChangedFact(SessionFlags.Checkered), new FlagsChangedFact(SessionFlags.Meatball)), true, [Moment.OnChange]),
         new("spotIntro", "Where the spots are", Ex("as you pass spot 2, first lap of practice and qualifying", new SpotFact(2)), true, [Moment.OnChange]),
         new("qualifyingResult", "Qualifying result", Ex("after each of your laps, each drop as results come in, and where you qualified when it ends",
             new QualifyingFact(6, 0.5, 4, 0.3, QualifyingCall.FirstLap), new QualifyingFact(6, 0.2, null, null, QualifyingCall.Improved) { Before = 6 },

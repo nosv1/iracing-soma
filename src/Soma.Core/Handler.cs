@@ -117,10 +117,11 @@ internal static class Handler
 
     /// <summary>Qualifying (Chris, 12-08): only yellows, in case other cars are out, and his own
     /// black and meatball; green, white and checkered are noise there. Every other session says
-    /// every flag.</summary>
+    /// every flag but white (his, 12-13: "Last lap" says it, every race that had one said both).</summary>
     public static bool IsSpokenIn(SessionType type, SessionFlags flag) =>
-        type is not (SessionType.LoneQualify or SessionType.OpenQualify)
-        || flag is SessionFlags.Yellow or SessionFlags.YellowWaving or SessionFlags.Black or SessionFlags.Meatball;
+        flag != SessionFlags.White
+        && (type is not (SessionType.LoneQualify or SessionType.OpenQualify)
+            || flag is SessionFlags.Yellow or SessionFlags.YellowWaving or SessionFlags.Black or SessionFlags.Meatball);
 
     /// <summary>New flags, one phrase each; a yellow names its cause when one fits; the last
     /// yellow going off is said too (Chris, 12-09).</summary>

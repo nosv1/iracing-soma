@@ -113,7 +113,6 @@ S2   1314.42  spotter   Still there
 S2   1315.52  spotter   Clear
 S2   1321.92  spotter   Car left
 S2   1323.32  spotter   Clear
-S2   1352.32  engineer  White flag
 S2   1352.52  spotter   Car left
 S2   1354.92  spotter   Clear
 S2   1363.62  engineer  Last lap

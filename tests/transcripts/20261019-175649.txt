@@ -129,7 +129,6 @@ S2    900.17  engineer  Gap to P6 ahead is 1.5 seconds
 S2    932.17  spotter   Car left
 S2    933.47  spotter   Clear
 S2    948.17  engineer  Off track, you're at 7x
-S2    986.47  engineer  White flag
 S2    995.17  engineer  Last lap
 S2    995.17  engineer  Even with P6, the slowest ahead
 S2    995.17  engineer  Fastest lap, P14, 1:33.09

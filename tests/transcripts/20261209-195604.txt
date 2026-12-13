@@ -543,7 +543,6 @@ S2   7185.30  spotter   Two right
 S2   7189.30  spotter   Still there
 S2   7193.30  spotter   Still there
 S2   7197.30  spotter   Still there
-S2   7200.80  engineer  White flag
 S2   7201.30  spotter   Still there
 S2   7204.70  spotter   Car right
 S2   7204.90  engineer  Last lap

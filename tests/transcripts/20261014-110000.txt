@@ -67,7 +67,6 @@ S2    730.43  engineer  3 laps to go
 S2    730.43  engineer  Personal best, 58.80
 S2    773.73  engineer  Fastest lap, P1, 57.82
 S2    831.43  engineer  Fastest lap, P1, 57.69
-S2    838.43  engineer  White flag
 S2    848.43  engineer  Last lap
 S2    897.23  engineer  Checkered flag
 S2    907.03  engineer  Personal best, 58.68

@@ -80,11 +80,12 @@ public class SessionFlagTests
     }
 
     [Fact]
-    public void RaceSaysEveryFlag()
+    public void RaceSaysEveryFlagButWhite()
     {
         Assert.Equal(
-            [new FlagsChangedFact(SessionFlags.White)],
-            FlagFactsFor(SessionType.Race, SessionFlags.Green, SessionFlags.Green | SessionFlags.White));
+            [new FlagsChangedFact(SessionFlags.Checkered)],
+            FlagFactsFor(SessionType.Race, SessionFlags.Green, SessionFlags.Green | SessionFlags.Checkered));
+        Assert.Empty(FlagFactsFor(SessionType.Race, SessionFlags.Green, SessionFlags.Green | SessionFlags.White)); // "Last lap" says it (his, 12-13)
     }
 
     [Fact]
