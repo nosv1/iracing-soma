@@ -30,39 +30,38 @@ S2    330.90  engineer  P9 towed
 S2    344.10  engineer  Up to P13, still minus 10 iRating there
 S2    373.50  engineer  Faster than P5 by 4.0 seconds / Gap to P5 is 7.1 seconds / You'll catch them in 2 laps
 S2    377.60  engineer  Gap to the P6 to P10 group is 4.9 seconds, plus 9 iRating available
-S2    418.70  engineer  Fastest lap, P6, 48.23
+S2    417.60  engineer  Fastest lap, P6, 48.23
 S2    424.70  engineer  Fuel to the end, 10 laps spare
 S2    424.70  engineer  Faster than P4 by 1.8 seconds / Gap to P4 is 10.9 seconds / You'll catch them in 6 laps
 S2    441.60  engineer  Blue flag car ahead, 3 seconds
 S2    462.80  spotter   Car left
 S2    465.60  spotter   Clear
-S2    467.10  engineer  Fastest lap, P9, 47.70
 S2    475.70  engineer  Even with P1, the slowest ahead
-S2    477.80  engineer  Personal best, 51.02
+S2    475.70  engineer  Fastest lap, P9, 47.70
 S2    500.90  engineer  P12 is faster than you by 0.3 seconds a lap / They'll catch you in 8 laps
-S2    514.90  engineer  Fastest lap, P16, 47.34
 S2    525.50  engineer  Slowest ahead is P5, 0.1 quicker
-S2    527.60  engineer  Personal best, 49.79
+S2    525.50  engineer  Fastest lap, P16, 47.34
 S2    549.90  engineer  You're pulling away from P12
 S2    574.40  engineer  Slowest ahead is P5, 0.2 quicker
-S2    576.50  engineer  Personal best, 48.90
+S2    574.40  engineer  Personal best, 49.79
 S2    603.10  spotter   Car right
 S2    603.80  spotter   Clear
 S2    608.00  engineer  Gap to P9 is 3.6 seconds, they're 0.1 a lap quicker, plus 18 iRating available
 S2    623.50  engineer  Faster than P8 by 2.7 seconds / Gap to P8 is 4.3 seconds / You'll catch them in 3 laps
+S2    623.50  engineer  Personal best, 48.90
 S2    647.90  engineer  P11 is faster than you by 1.9 seconds a lap / They'll catch you in 2 laps
 S2    672.30  engineer  Faster than P8 by 2.2 seconds / Gap to P8 is 1.1 seconds / You'll catch them next lap
-S2    674.40  engineer  Personal best, 48.81
 S2    680.00  spotter   Car left
 S2    682.80  spotter   Clear
 S2    693.40  spotter   Car left
 S2    696.40  spotter   Clear
 S2    704.70  engineer  Gap to the P1 to P7 group is 16.9 seconds, P7 is 1.0 a lap quicker, plus 37 iRating available
 S2    720.90  engineer  Even with P2, the slowest ahead
-S2    723.00  engineer  Personal best, 48.58
+S2    720.90  engineer  Personal best, 48.81
 S2    745.10  engineer  You're pulling away from P11
 S2    769.60  engineer  10 laps to go
 S2    769.60  engineer  Slowest ahead is P2, 0.2 quicker
+S2    769.60  engineer  Personal best, 48.58
 S2    792.10  spotter   Car left
 S2    796.10  spotter   Still there
 S2    800.30  spotter   Clear

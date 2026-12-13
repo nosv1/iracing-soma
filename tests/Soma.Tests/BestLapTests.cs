@@ -32,28 +32,28 @@ public class BestLapTests
 
     [Fact]
     public void TheFirstLapOnlySetsTheMark() =>
-        Assert.Empty(Said(new BestLapWatch { SettleS = 0 }, Frame(30, SessionType.Race, (0, 30.40))));
+        Assert.Empty(Said(new BestLapWatch(), Frame(30, SessionType.Race, (0, 30.40))));
 
     /// <summary>Lap 1 never counts (his, 12-12: "allow the best lap calls after lap 1").</summary>
     [Fact]
     public void LapOneNeverCounts() =>
-        Assert.Empty(Said(new BestLapWatch { SettleS = 0 }, Frame(30, SessionType.Race, lapNumber: 1, (0, 30.40)), Frame(60, SessionType.Race, lapNumber: 1, (1, 30.10))));
+        Assert.Empty(Said(new BestLapWatch(), Frame(30, SessionType.Race, lapNumber: 1, (0, 30.40)), Frame(60, SessionType.Race, lapNumber: 1, (1, 30.10))));
 
     [Fact]
     public void HisPersonalBest() =>
-        Assert.Equal(["Personal best, 30.35"], Said(new BestLapWatch { SettleS = 0 },
+        Assert.Equal(["Personal best, 30.35"], Said(new BestLapWatch(),
             Frame(30, SessionType.Race, (1, 30.10)), Frame(31, SessionType.Race, (0, 30.40)), Frame(61, SessionType.Race, (0, 30.35))));
 
     /// <summary>His lap beats everyone's: the session's fastest, which says it all (no personal best too).</summary>
     [Fact]
     public void HisFastestLapOfTheSession() =>
-        Assert.Equal(["Fastest lap of the session, 30.05"], Said(new BestLapWatch { SettleS = 0 },
+        Assert.Equal(["Fastest lap of the session, 30.05"], Said(new BestLapWatch(),
             Frame(30, SessionType.Race, (1, 30.10), (0, 30.40)), Frame(61, SessionType.Race, (0, 30.05))));
 
     /// <summary>Another car, P4 (car 1 here): named by position.</summary>
     [Fact]
     public void AnotherCarsFastestLap() =>
-        Assert.Equal(["Fastest lap, P4, 29.98"], Said(new BestLapWatch { SettleS = 0 },
+        Assert.Equal(["Fastest lap, P4, 29.98"], Said(new BestLapWatch(),
             Frame(30, SessionType.Practice, (1, 30.10)), Frame(61, SessionType.Practice, (1, 29.98))));
 
     [Fact]
@@ -62,16 +62,21 @@ public class BestLapTests
 
     [Fact]
     public void NotInQualifying() =>
-        Assert.Empty(Said(new BestLapWatch { SettleS = 0 },
+        Assert.Empty(Said(new BestLapWatch(),
             Frame(30, SessionType.LoneQualify, (0, 30.40)), Frame(60, SessionType.LoneQualify, (0, 30.10))));
 
-    /// <summary>Cars in a draft improving together (12-10 goldens: three in 0.3 s): only the newest, once 2 s pass with
-    /// no newer one.</summary>
+    /// <summary>His rule (12-12): a chunk crossing the line trades fastest laps; said once the chunk is across. Car 1
+    /// crosses at 61 with car 2 0.3 s from the line (0.01 lap of 30 s): held. Car 2 crosses with 30.10, nobody near: said.</summary>
     [Fact]
-    public void ABurstIsOneCall() =>
+    public void AChunkCrossingIsOneCall()
+    {
+        Session crossing = Frame(61, SessionType.Race, (1, 30.20));
+        var approaching = new Car(2, 5, 0, 61, TrackSurface.OnTrack, 0.99, 4);
+        approaching.Laps[0] = new Dictionary<int, Lap> { [4] = new Lap(2, 0, 4, 30.0, 31, 31) };
+        crossing.Cars[2] = approaching;
         Assert.Equal(["Fastest lap, P5, 30.10"], Said(new BestLapWatch(),
-            Frame(30, SessionType.Race, (1, 30.40)), Frame(61, SessionType.Race, (1, 30.20)), Frame(61.2, SessionType.Race, (2, 30.10)),
-            Frame(62.0, SessionType.Race), Frame(63.3, SessionType.Race)));
+            Frame(30, SessionType.Race, (1, 30.40)), crossing, Frame(61.3, SessionType.Race, (2, 30.10))));
+    }
 
     /// <summary>12-09 goldens: iRacing's lap count for the leader went 87, 88, back to 87, and the next lap was timed from
     /// the wrong crossing (45.25 against a 52.49 best). The lap after a lap taken back isn't green.</summary>
@@ -89,6 +94,6 @@ public class BestLapTests
     /// <summary>A lap with pit road or a caution in it isn't a best (12-12 goldens: 45.25 against a 52.49 best).</summary>
     [Fact]
     public void OnlyGreenLapsCount() =>
-        Assert.Empty(Said(new BestLapWatch { SettleS = 0 },
+        Assert.Empty(Said(new BestLapWatch(),
             Frame(30, SessionType.Race, (1, 52.49)), Frame(90, SessionType.Race, green: false, (1, 45.25))));
 }

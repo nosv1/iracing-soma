@@ -78,6 +78,31 @@ public class WentOffTests
         Assert.Null(WindowQueue.Containing(lanier, 0.2));
     }
 
+    /// <summary>12-12, his: in a pack a call window rarely opens and best laps were dropped (all 12 of an endurance race's).
+    /// Past its age (30 s with no lap time yet) a best lap is said at his next line crossing instead, a car alongside or not.</summary>
+    [Fact]
+    public void ABestLapThatWaitedTooLongIsSaidAtTheLine()
+    {
+        static Session At(double time, double lapDist, bool atLine)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+            session.SessionTime = time;
+            var me = new Car(0, 4, 0, time, TrackSurface.OnTrack, lapDist, 6);
+            if (atLine)
+            {
+                me.Events.Add(CarEvent.NewLap);
+            }
+            session.Cars[0] = me;
+            return session;
+        }
+        StraightWindow[] windows = [new(0.2, 0.3)];
+        var queue = new WindowQueue();
+        queue.Hold(new BestLapFact(30.12, null, Mine: true, SessionBest: false), 0);
+        Assert.Null(queue.Due(At(1, 0.25, atLine: false), windows, alongside: true));  // a window, but a car beside him
+        Assert.Null(queue.Due(At(31, 0.6, atLine: false), windows, alongside: true));  // too old: not dropped, waits
+        Assert.Equal("Personal best, 30.12", queue.Due(At(40, 0.0, atLine: true), windows, alongside: true)?.ToSpeech());
+    }
+
     [Fact]
     public void ACallIsTimedByItsWords()
     {

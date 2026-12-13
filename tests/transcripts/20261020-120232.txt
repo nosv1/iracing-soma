@@ -41,5 +41,6 @@ S2    216.68  engineer  10 laps to go
 S2    216.68  engineer  Even with P2, the slowest ahead
 S2    255.28  engineer  Off track, you're at 1x
 S2    260.78  engineer  Meatball
+S2    276.08  engineer  Fastest lap, P1, 1:00.28
 S2    278.58  engineer  Fastest lap, P2, 1:00.09
 frame errors: 0

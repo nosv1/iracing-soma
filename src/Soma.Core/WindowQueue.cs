@@ -9,7 +9,8 @@ namespace Soma;
 /// was held (every call gets one chance: at Lanier, 20 % of a 15 s lap was gone before the next straight),
 /// or no longer relevant (<see cref="Relevant"/>). A call longer than every window at the track (short
 /// ovals: Lanier's two are 1.3 and 1.5 s) goes at the start of the longest one. A track with no windows
-/// known yet says them at once, racing rule aside. One call at a time: the next waits until the last is done.
+/// known yet says them at once, racing rule aside. One call at a time: the next waits until the last is done. Best
+/// laps aren't dropped for age: they're said at his next line crossing instead (12-12, his).
 /// </summary>
 internal sealed class WindowQueue
 {
@@ -43,7 +44,13 @@ internal sealed class WindowQueue
     private double _busyUntil = double.NegativeInfinity;
     private bool _wasInWindow;
 
-    public int Count => _held.Count;
+    /// <summary>A call too good to drop that waited too long (12-12, his: best laps; in a pack a window rarely opens):
+    /// said at his next line crossing instead, racing or not. The newest only.</summary>
+    private EventFact? _atLine;
+
+    private static bool SaidAnyway(EventFact fact) => fact is BestLapFact;
+
+    public int Count => _held.Count + (_atLine is null ? 0 : 1);
 
     public void Hold(EventFact fact, double now)
     {
@@ -64,6 +71,7 @@ internal sealed class WindowQueue
         if (session.Events.OfType<SessionChanged>().Any())
         {
             _held.Clear();
+            _atLine = null;
             return null;
         }
         double now = session.SessionTime;
@@ -76,7 +84,17 @@ internal sealed class WindowQueue
         {
             h.HadAChance = true;
         }
+        foreach (Held h in _held.Where(h => h.HadAChance && now - h.At > maxAge && SaidAnyway(h.Fact)))
+        {
+            _atLine = h.Fact; // the newest last
+        }
         _held.RemoveAll(h => (h.HadAChance && now - h.At > maxAge) || !Relevant(h.Fact, session));
+        if (_atLine is { } anyway && session.PlayerCar is { NewLapDetected: true })
+        {
+            _atLine = null;
+            _busyUntil = now + LengthS(anyway);
+            return anyway;
+        }
         if (_held.Count == 0 || now < _busyUntil || session.PlayerCar is not { LapDist: >= 0 } me
             || alongside || Racing(session, me))
         {

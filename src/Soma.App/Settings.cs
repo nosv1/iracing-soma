@@ -76,8 +76,6 @@ internal sealed record SomaSettings
     public int GridAlarmS { get; init; } = GridWatch.DefaultAlarmS;
     /// <summary>Hot lap behind on his out lap (12-12): marks, seconds behind.</summary>
     public int[] HotLapMarksS { get; init; } = [.. HotLapWatch.DefaultMarksS];
-    /// <summary>Best laps (12-12): said once no newer one has come for this long.</summary>
-    public double BestLapSettleS { get; init; } = BestLapWatch.DefaultSettleS;
     /// <summary>Leave the pits: marks (seconds left) and the launch allowance.</summary>
     public int[] PitLeaveMarksS { get; init; } = [.. PitLeaveWatch.DefaultMarksS];
     public double PitLaunchS { get; init; } = PitLeaveWatch.DefaultLaunchS;
@@ -121,8 +119,8 @@ internal sealed record SomaSettings
         [FactKind.LappedAhead] = [Moment.OnChange],
         [FactKind.GridAlarm] = [Moment.OnChange],
         [FactKind.HotLapBehind] = [Moment.OnChange],
-        [FactKind.SessionBest] = [Moment.OnChange],
-        [FactKind.PersonalBest] = [Moment.OnChange],
+        [FactKind.SessionBest] = [Moment.Straight], // a call window, not a spot (his, 12-12)
+        [FactKind.PersonalBest] = [Moment.Straight],
         [FactKind.QualifyingResult] = [Moment.OnChange],
         [FactKind.SpotIntro] = [Moment.OnChange],
         [FactKind.FastestBehind] = [Moment.Spot2],
@@ -230,7 +228,6 @@ internal sealed record SomaSettings
         GridLengthS = Math.Clamp(double.IsFinite(GridLengthS) ? GridLengthS : GridWatch.DefaultLengthS, 10, 600),
         GridAlarmS = Math.Clamp(GridAlarmS, 1, 60),
         HotLapMarksS = CheckedMarks(HotLapMarksS, 1, 30),
-        BestLapSettleS = Math.Clamp(double.IsFinite(BestLapSettleS) ? BestLapSettleS : BestLapWatch.DefaultSettleS, 0, 10),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []
             : TrackSpots.ToDictionary(pair => pair.Key, pair => pair.Value.Checked()),

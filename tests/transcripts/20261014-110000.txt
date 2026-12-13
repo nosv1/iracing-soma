@@ -39,36 +39,36 @@ S2    255.63  engineer  Slowest ahead is P6, 0.1 quicker
 S2    279.23  spotter   Car right
 S2    281.93  spotter   Clear
 S2    282.03  engineer  Contact, you're at 4x
-S2    311.23  engineer  Fastest lap, P1, 58.39
 S2    313.23  spotter   Car right
 S2    314.23  spotter   Clear
+S2    314.33  engineer  Fastest lap, P1, 58.39
 S2    315.93  engineer  10 laps to go
 S2    315.93  engineer  Fuel to the end, 14 laps spare
 S2    315.93  engineer  Slowest ahead is P5, 0.4 quicker
 S2    319.13  engineer  P5 ahead, plus 45 iRating available
-S2    369.33  engineer  Fastest lap, P1, 58.10
+S2    367.23  engineer  Fastest lap, P1, 58.10
 S2    375.33  engineer  Slowest ahead is P3, 0.1 quicker
-S2    377.43  engineer  Personal best, 59.35
-S2    427.43  engineer  Fastest lap, P1, 58.10
-S2    436.43  engineer  Personal best, 58.99
+S2    375.33  engineer  Personal best, 59.35
+S2    440.33  engineer  Personal best, 58.99
 S2    457.53  spotter   Car right
 S2    460.23  spotter   Clear
 S2    462.33  engineer  Contact, you're at 8x
 S2    494.13  engineer  Halfway home, 6 minutes left
+S2    494.13  engineer  Fastest lap, P1, 58.10
 S2    504.23  spotter   Car left
 S2    505.03  spotter   Clear
 S2    509.93  engineer  Gap to P3 is 3.4 seconds, they're 0.4 a lap quicker, plus 78 iRating available
-S2    543.53  engineer  Fastest lap, P1, 57.99
+S2    541.43  engineer  Fastest lap, P1, 57.99
 S2    612.73  engineer  5 laps to go
-S2    659.53  engineer  Fastest lap, P1, 57.91
+S2    657.43  engineer  Fastest lap, P1, 57.91
 S2    671.63  engineer  3 minutes left
-S2    673.73  engineer  Personal best, 58.98
+S2    671.63  engineer  Personal best, 58.98
 S2    730.43  engineer  3 laps to go
-S2    732.53  engineer  Personal best, 58.80
-S2    775.83  engineer  Fastest lap, P1, 57.82
-S2    833.53  engineer  Fastest lap, P1, 57.69
+S2    730.43  engineer  Personal best, 58.80
+S2    773.73  engineer  Fastest lap, P1, 57.82
+S2    831.43  engineer  Fastest lap, P1, 57.69
 S2    838.43  engineer  White flag
 S2    848.43  engineer  Last lap
 S2    897.23  engineer  Checkered flag
-S2    909.13  engineer  Personal best, 58.68
+S2    907.03  engineer  Personal best, 58.68
 frame errors: 0

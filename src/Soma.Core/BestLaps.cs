@@ -12,15 +12,12 @@ internal sealed class BestLapWatch
     private double? _fieldBestS;
     private double? _myBestS;
 
-    /// <summary>Claude's default (12-12); set on the page.</summary>
-    public const double DefaultSettleS = 2;
-
-    /// <summary>A best is said once no newer one has come for this long: cars in a draft improve together (12-12
-    /// goldens: "Fastest lap" three times in 0.3 s), and only the newest is said.</summary>
-    public double SettleS { get; set; } = DefaultSettleS;
+    /// <summary>A chunk of cars crossing the line (his rule, 12-12): cars within this of the line, or of each other, are
+    /// one chunk, and a best is said once the chunk is across: "1 through 5 go through, they trade fastest laps, but once
+    /// the chunk goes through, we can say that fastest lap". Shared with the pass call's group gap.</summary>
+    public double GroupGapS { get; set; } = PassWatch.DefaultGroupGapS;
 
     private BestLapFact? _pending;
-    private double _pendingAt;
 
     public BestLapFact? Update(Session session)
     {
@@ -39,15 +36,35 @@ internal sealed class BestLapWatch
             if (car.Events.Contains(CarEvent.NewLap) && car.InFrame(session) && NewLapS(session, car) is { } lapS
                 && NewBest(session, car, lapS) is { } best && (_pending is not { SessionBest: true } || best.SessionBest))
             {
-                (_pending, _pendingAt) = (best, session.SessionTime); // the newest wins; a session best over his own
+                _pending = best; // the newest wins; a session best over his own
             }
         }
-        if (_pending is not { } said || session.SessionTime - _pendingAt < SettleS)
+        if (_pending is not { } said || ChunkCrossing(session))
         {
             return null;
         }
         _pending = null;
         return said;
+    }
+
+    /// <summary>Another car of the chunk is about to cross: one within the group gap of the line.</summary>
+    private bool ChunkCrossing(Session session)
+    {
+        double? estimate = session.Info?.EstLapTimeS;
+        foreach (Car car in session.Cars.Values)
+        {
+            if (!car.InFrame(session) || car.OnPitRoad || car.LapDist < 0
+                || car.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack)
+                || (estimate is > 0 ? estimate : BlueFlagWatch.Pace(session, car)) is not { } lapS)
+            {
+                continue;
+            }
+            if ((1 - car.LapDist) * lapS <= GroupGapS)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>Records the lap against the marks; the best it set, if one is said (the first lap only sets the mark).</summary>
