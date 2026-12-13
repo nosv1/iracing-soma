@@ -30,7 +30,7 @@ internal sealed class LappedAheadWatch
         ArgumentNullException.ThrowIfNull(session);
         Car? me = session.PlayerCar;
         if (!session.IsRace || me is not { LapDist: >= 0, TrackSurface: TrackSurface.OnTrack or TrackSurface.OffTrack }
-            || session.State < SessionState.Racing || session.Flags.HasFlag(SessionFlags.Checkered) || session.CautionOut
+            || session.BeforeStart || session.Flags.HasFlag(SessionFlags.Checkered) || session.CautionOut
             || BlueFlagWatch.Pace(session, me) is not { } paceS || Nearest(session, me) is not { } lapped)
         {
             _carIdx = null;

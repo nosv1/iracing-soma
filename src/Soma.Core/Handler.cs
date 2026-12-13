@@ -20,6 +20,10 @@ internal static class Handler
         Session session = HandleFrame(oldSession, player, frame);
         var facts = new List<EventFact>();
         facts.AddRange(HandleSessionEvents(session));
+        if (player?.ClassStart.NewGreen == true)
+        {
+            facts.Add(new FlagsChangedFact(SessionFlags.Green)); // his class went (split start, 12-13)
+        }
         if (player?.NewGridAlarm is { } alarm)
         {
             facts.RemoveAll(f => f is TimeLeftFact { Gridding: true }); // the alarm instead of the spoken countdown
@@ -135,7 +139,8 @@ internal static class Handler
         // Nobody can be lapping him before he's done a lap (12-09: "Blue flag" 2.7 s after the green).
         bool lapOne = session.IsRace && session.PlayerCar is not { EventLapsCompleted: >= 1 };
         List<EventFact> facts = [.. flags.NewFlags
-            .Where(flag => IsSpokenIn(session.SessionType, flag) && !(lapOne && flag == SessionFlags.Blue))
+            .Where(flag => IsSpokenIn(session.SessionType, flag) && !(lapOne && flag == SessionFlags.Blue)
+                && !(flag == SessionFlags.Green && !session.ClassStarted)) // his class's green comes later (12-13)
             .Select(flag => new FlagsChangedFact(flag, (flag & Yellows.Mask) != 0 ? cause : null))
             .DistinctBy(fact => fact.ToSpeech())]; // both yellows on one frame: one "Yellow"
         if ((flags.OldFlags & Yellows.Mask) != 0 && (flags.CurFlags & Yellows.Mask) == 0)

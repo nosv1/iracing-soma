@@ -40,6 +40,8 @@ internal sealed class Player
     /// <summary>How pace is read for every comparison (12-10, his: settings).</summary>
     public PaceWindow PaceWindow { get; } = new();
     public PassWatch Passes { get; } = new();
+    /// <summary>When his class starts (12-13, BWRL's split start).</summary>
+    public ClassStartWatch ClassStart { get; } = new();
     public OffWatch Offs { get; } = new();
     public TyreWatch Tyres { get; } = new();
     public PitStopWatch PitStop { get; } = new();
@@ -125,6 +127,7 @@ internal sealed class Player
         {
             HandleSessionChange();
         }
+        session.ClassStarted = ClassStart.Update(session);
         CheckForLapMilestones(session);
         if (session.CautionOut)
         {

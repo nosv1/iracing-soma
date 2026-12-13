@@ -71,6 +71,10 @@ internal sealed record SomaSettings
     public double LappingWindowS { get; init; } = BlueFlagWatch.DefaultWindowS;
     /// <summary>Lapped car ahead: said this many seconds ahead on the road (12-12).</summary>
     public int LappedAheadMarkS { get; init; } = LappedAheadWatch.DefaultMarkS;
+    /// <summary>A slower class's start (12-13): its leader this far over the pace speed...</summary>
+    public double ClassStartMarginKph { get; init; } = ClassStartWatch.DefaultMarginKph;
+    /// <summary>...for this long.</summary>
+    public double ClassStartHoldS { get; init; } = ClassStartWatch.DefaultHoldS;
     /// <summary>Grid alarm (12-12): a lap race's gridding length (assumed), and the alarm's start (seconds left).</summary>
     public double GridLengthS { get; init; } = GridWatch.DefaultLengthS;
     public int GridAlarmS { get; init; } = GridWatch.DefaultAlarmS;
@@ -231,6 +235,8 @@ internal sealed record SomaSettings
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
         LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),
         LappedAheadMarkS = Math.Clamp(LappedAheadMarkS, 1, 10),
+        ClassStartMarginKph = Math.Clamp(ClassStartMarginKph, 1, 60),
+        ClassStartHoldS = Math.Clamp(ClassStartHoldS, 0.1, 3),
         GridLengthS = Math.Clamp(double.IsFinite(GridLengthS) ? GridLengthS : GridWatch.DefaultLengthS, 10, 600),
         GridAlarmS = Math.Clamp(GridAlarmS, 1, 60),
         HotLapMarksS = CheckedMarks(HotLapMarksS, 1, 30),

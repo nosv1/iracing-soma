@@ -32,6 +32,7 @@ internal static class SessionInfoYaml
             SeriesId: OptionalInt(weekend, IrsdkVars.SeriesId) ?? 0,
             Incidents: Limits(Mapping(weekend, IrsdkVars.WeekendOptions)),
             PitSpeedLimitKph: Kph(OptionalText(weekend, IrsdkVars.TrackPitSpeedLimit)),
+            PaceSpeedKph: Kph(OptionalText(weekend, "TrackPaceSpeed")),
             IsOval: OptionalText(weekend, IrsdkVars.Category) is { } category && category.Contains("Oval", StringComparison.Ordinal),
             TrackType: OptionalText(weekend, IrsdkVars.TrackType) ?? "",
             EventType: OptionalText(weekend, IrsdkVars.EventType) ?? "");
@@ -196,7 +197,10 @@ internal static class SessionInfoYaml
                 CarClassId: OptionalInt(entry, IrsdkVars.CarClassId) ?? 0,
                 CarId: OptionalInt(entry, "CarID") ?? 0,
                 CarName: OptionalText(entry, "CarScreenName") ?? "",
-                CarClassName: OptionalText(entry, "CarClassShortName") ?? ""));
+                CarClassName: OptionalText(entry, "CarClassShortName") ?? "",
+                CarClassEstLapS: OptionalText(entry, "CarClassEstLapTime") is { } classLap
+                    && double.TryParse(classLap, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double cls)
+                    && cls > 0 ? cls : 0));
         }
         return drivers;
     }
