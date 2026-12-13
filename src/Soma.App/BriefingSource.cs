@@ -143,6 +143,14 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
 
     /// <summary>His green lap times in the asked condition (starts, out laps and mistakes dropped) and burns (lap to
     /// next lap, green, same condition).</summary>
+    /// <summary>His green burn at one track and car, dry or wet: the briefing's Fuel line (the median of his green
+    /// burns there); null without one. The live fuel call starts from it (12-12).</summary>
+    public double? LitresPerLap(int trackId, int carId, bool wet)
+    {
+        using var db = new RaceDb(dbPath);
+        return Briefing.Median(Mine(BriefingData.MyLaps(db, trackId, carId), wet).Burns);
+    }
+
     private static MyLaps Mine(List<DbLap> laps, bool wet)
     {
         List<Point> green = [.. laps.Where(l => l.Green && l.Wet == wet && l.TimeS is > 0).Select(l => PointOf(l, l.TimeS!.Value))];

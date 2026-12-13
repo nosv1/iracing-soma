@@ -34,7 +34,7 @@ internal sealed class WebUi : IDisposable
         new("lappedComing", "Car lapping you", Ex("at the line when the leader will lap you at this pace, once; then a countdown as any lapping car arrives",
             new LappedFact(1, 0, 6), new BlueFact(1, 5, First: true), new BlueFact(1, 3, First: false), new BlueFact(1, 1, First: false)), true, [Moment.OnChange]),
         new("lappedAhead", "Lapped car ahead", Ex("once, as you close to 3 s of a car you're lapping; a clump of them within the group gap is one call",
-            new LappedAheadFact(1, 3), new LappedAheadFact(3, 3)), true, [Moment.OnChange]),
+            new LappedAheadFact(1, 3, []), new LappedAheadFact(3, 3, []), new LappedAheadFact(3, 3, [1])), true, [Moment.OnChange]),
         new("hotLapBehind", "Hot lap behind", Ex("practice and qualifying, on your out lap: a car on any later lap closing from behind, counted in; at once if it's already close when you come out",
             new HotLapFact(5, First: true), new HotLapFact(3, First: false), new HotLapFact(1, First: false)), true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", Ex("then a countdown",

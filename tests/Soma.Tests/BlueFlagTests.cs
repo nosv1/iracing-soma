@@ -48,6 +48,24 @@ public class BlueFlagTests
         Assert.Empty(Closing.Select((b, i) => watch.Update(At(i, b, lapperLapsUp: 0))).OfType<BlueFact>());
     }
 
+    /// <summary>12-12 Michigan, live only (a replay starts fresh): a car from an earlier race, missing from every frame,
+    /// held frozen a lap "up" behind him; said every other lap. A car not in this frame isn't counted in.</summary>
+    [Fact]
+    public void ACarMissingFromTheFrameIsNotLappingHim()
+    {
+        // The steps of CountsTheLapperIn (three calls there), but the lapper's last report is 100 s old each frame.
+        static Session Ghost(double time, double behind)
+        {
+            Session session = At(time, behind);
+            session.SessionTime = time + 100;
+            session.Cars[0] = new Car(0, 9, 0, time + 100, TrackSurface.OnTrack, 0.5, 5);
+            return session;
+        }
+        var watch = new BlueFlagWatch();
+        (double Time, double Behind)[] steps = [(-1, 0.1), (0, 0.07), (1, 0.055), (2, 0.03), (3, 0.01)];
+        Assert.Empty(steps.Select(s => watch.Update(Ghost(s.Time, s.Behind))).OfType<BlueFact>());
+    }
+
     /// <summary>12-09 Pocono: restarting beside the leaders, each car already a second back was
     /// counted in, 41 times. A car first seen inside the window is ignored until it drops back out.</summary>
     [Fact]

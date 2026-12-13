@@ -11,6 +11,13 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Open design calls (his)
 
+- **Ghost cars** (12-12): a car missing from a frame keeps its last state in the session, on track (`Session.cs`,
+  "dropped out; not handled yet"). The new calls skip them (`Car.InFrame`); the older ones that scan every car don't.
+  His idea: track the time since each car's last report. Note: a server switch resets the clock, so a ghost's last
+  time can be later than now.
+- **Box call buried** (12-12 Charlotte): "Box. Fuel to the end, 4 tyres" came 2 s after "5 laps to go" and 10 s after
+  "Pace car is rolling"; he didn't hear it. A box call likely outranks the rest (first, or alone).
+
 - **Every tuning number a setting** (his rule, 12-09): each goes in its call's tap panel. Done: pass
   clear / group gaps, quiet-after laps, behind range, milestones, voice speeds. Left (Soma.Core):
   lapping marks 5/3/1 s, re-arm 8 s, quiet 60 s (`BlueFlags.cs`); incident close-to-line 4, settle

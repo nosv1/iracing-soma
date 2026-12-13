@@ -216,11 +216,59 @@ internal sealed class Pipeline(
         return join;
     }
 
+    /// <summary>His green burn from races.db for (track, car, wet); null without one. Looked up off the frame thread.</summary>
+    public Func<int, int, bool, double?>? GreenBurn { get; init; }
+
+    /// <summary>A green burn looked up for a track, car and dry / wet, as "track:car:wet".</summary>
+    private sealed record PriorBurn(string Key, double? Litres);
+
+    private string _burnKey = "";
+    private PriorBurn? _burnFound;
+
+    /// <summary>The fuel call starts from his burn in earlier races here (12-12, his): looked up when the track, car or
+    /// dry / wet changes, applied once it's back.</summary>
+    private void UpdatePriorBurn(Frame frame)
+    {
+        if (GreenBurn is not { } lookup || LiveCombo.From(frame.Info) is not { } combo)
+        {
+            return;
+        }
+        bool wet = frame.TrackWetness >= DbLap.FirstWet;
+        string key = $"{combo.TrackId}:{combo.CarId}:{wet}";
+        if (key != _burnKey)
+        {
+            _burnKey = key;
+            player.Fuel.PriorLitresPerLap = null;
+            // Fire and forget: the lookup logs its own failure, and the fuel call waits for its own laps meanwhile.
+            _ = Task.Run(() => Volatile.Write(ref _burnFound, new PriorBurn(key, LookUp(lookup, combo.TrackId, combo.CarId, wet))));
+        }
+        if (Volatile.Read(ref _burnFound) is { } found && found.Key == _burnKey)
+        {
+            player.Fuel.PriorLitresPerLap = found.Litres;
+        }
+    }
+
+    private static double? LookUp(Func<int, int, bool, double?> lookup, int trackId, int carId, bool wet)
+    {
+        try
+        {
+            double? litres = lookup(trackId, carId, wet);
+            Log.Info($"fuel: starting burn for track {trackId}, car {carId}{(wet ? ", wet" : "")}: {(litres is { } l ? $"{l:F3} L a lap (races.db)" : "none in races.db")}");
+            return litres;
+        }
+        catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException or InvalidOperationException)
+        {
+            Log.Error("fuel: races.db burn not read", e);
+            return null;
+        }
+    }
+
     public void Handle(Frame frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
         Volatile.Write(ref _weekend, frame.Info.Weekend);
         Volatile.Write(ref _info, frame.Info);
+        UpdatePriorBurn(frame);
         SomaSettings? current = settings?.Current;
         if (current is not null && !ReferenceEquals(current, _rulesSeen))
         {

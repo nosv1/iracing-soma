@@ -88,8 +88,14 @@ internal sealed class FuelWatch
     private static double? LastLapS(Session session, Car me) =>
         me.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps) && laps.Count > 0 ? laps[laps.Keys.Max()].LapTimeS : null;
 
-    /// <summary>Litres a green lap: L/min at his median green lap.</summary>
-    public double? LitresPerLap => LitresPerMinute is { } perMin ? perMin / 60 * Median(_burns.Select(b => b.Seconds)) : null;
+    /// <summary>His green burn here from earlier races (races.db, the briefing's Fuel line), litres a lap; used until
+    /// this race has <see cref="MinLaps"/> clean green laps of its own (his, 12-12 Charlotte: "the fuel burn should have
+    /// been based on my old races"; a caution on lap 1 and another a lap after the restart left the call silent).</summary>
+    public double? PriorLitresPerLap { get; set; }
+
+    /// <summary>Litres a green lap: L/min at his median green lap; until that's known, <see cref="PriorLitresPerLap"/>.</summary>
+    public double? LitresPerLap => LitresPerMinute is { } perMin ? perMin / 60 * Median(_burns.Select(b => b.Seconds))
+        : PriorLitresPerLap is > 0 ? PriorLitresPerLap : null;
 
     /// <summary>Litres a minute over his clean green laps (Chris, 12-09: tied to lap time).</summary>
     public double? LitresPerMinute => _burns.Count < MinLaps ? null : _burns.Sum(b => b.Litres) / _burns.Sum(b => b.Seconds) * 60;

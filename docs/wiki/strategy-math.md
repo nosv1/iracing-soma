@@ -40,8 +40,9 @@ time only matters where it moves him against the iRating line (2).
 Parked (his, 12-11, until the proper strategy math):
 - The call says the problem, not the fix (his rule from 10-11: every call carries what to do). Save vs
   stop vs wait needs the saving he can do at this track and the pit loss (backlog: "Every call carries its fix").
-- **Gap:** the burn starts from nothing every race. Practice laps don't carry over (see the pre-race
-  reminders idea in the backlog).
+- **Closed 12-12 (his):** the burn starts from his races.db burn for this track, car and dry / wet (the briefing's
+  Fuel line: the median of his green burns there) until this race has 2 clean green laps; then this race's own.
+  Charlotte 12-12: a caution on lap 1 and another a lap after the restart left the call silent twice.
 
 ## 2. Leave or lose a lap (`PitLeave.cs`)
 
@@ -143,5 +144,19 @@ the service he's set ("4 tyres, fuel and tearoff"). Under caution: fuel and tyre
   races.db, 23–55 s) + 1.8 s into the box + service + 2.1 s out. **Fill rate, first estimate:** time stopped ≈ 3.4 s
   + litres ÷ 7.8 L/s (ARCA at Pocono, five fuel-only stops of 4.8–18.1 L). No sports-car refuelling recorded yet.
 - **Tyre wear vs lap time:** no deg model. Tyre calls today are wet vs dry only.
+- **Box or stay out under caution: priced in places** (his design, 12-12, to build). Today's tyre rule only spreads
+  the sets evenly (any unused set with few laps left says box), so it could send him in three times in a 40-lap
+  race. His model:
+  - **Stay out costs** the places the fresh-tyre cars take over the laps left: fresh-tyre gain = (his lap now −
+    his lap on fresh tyres, both measured this run) × green laps left.
+  - **Box costs** the cars ahead that stay out ("if I see the people stay out ahead of me, I'm not pitting").
+  - **Worked example, Charlotte trucks 12-12** (20261212-170158): 30.2 s on fresh tyres, 32.3 s after 24 green laps
+    (+2.1 s, about 0.09 s a lap a lap, steeper later). Caution with 5 to go; everyone around him boxed, the leader
+    too, and he stayed out: P1 on the caution laps, restart with 2 to go. His estimate: about 3 places on pace (P1 to
+    P4); he finished P12, most of it from getting loose out of turn 2 and being hit. Boxing would have cost about 0.
+  - **The call** (his OK, 12-12): on the caution lap, as the cars ahead reach pit entry, who's in: "Leader's boxing,
+    5 of the 6 ahead are in", then box or stay out before his own pit entry. "Box" / "Stay out" pre-rendered like
+    the spotter's phrases (renders take 1-2 s). To measure first: seconds between the cars ahead reaching pit entry
+    and him, under caution; pit entry per track (learned like pit exit).
 - **Fuel to add:** "add 23 L to finish" (`laps left × L/lap − fuel + margin`) is one step from what
   exists.

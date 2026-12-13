@@ -46,15 +46,17 @@ internal sealed class LappedAheadWatch
             return null;
         }
         List<Car> clump = Clump(session, me, lapped.Car, paceS);
-        if (_saidAt.Count + clump.Count > MaxRemembered)
+        List<Car> lappedCars = [.. clump.Where(c => IsLapped(me, c))];
+        if (_saidAt.Count + lappedCars.Count > MaxRemembered)
         {
             _saidAt.Clear();
         }
-        foreach (Car car in clump)
+        foreach (Car car in lappedCars)
         {
             _saidAt[car.Idx] = session.SessionTime;
         }
-        return new LappedAheadFact(clump.Count, MarkS);
+        int[] racing = [.. clump.Where(c => !IsLapped(me, c)).Select(c => c.Position).Order()];
+        return new LappedAheadFact(lappedCars.Count, MarkS, racing);
     }
 
     /// <summary>The nearest car ahead on the road he's lapping, and how far ahead (laps).</summary>
@@ -73,32 +75,44 @@ internal sealed class LappedAheadWatch
         return nearest;
     }
 
-    /// <summary>The lapped car and the lapped cars straight after it on the road, each within the group gap of the one
-    /// before; a car racing him (not lapped) ends the clump.</summary>
+    /// <summary>The cars on the road around the lapped car, each within the group gap of the next, between him and the
+    /// clump's far end (12-12 Charlotte: the leader, side by side with the first lapped car and a hair nearer him, was
+    /// left out of "next 3 cars are blue flags"; his call: name the cars he's racing, "P1 in with 3 blue flags").</summary>
     private List<Car> Clump(Session session, Car me, Car first, double paceS)
     {
         var clump = new List<Car> { first };
-        Car last = first;
-        for (int i = 1; i < PassWatch.MaxGroup; i++)
+        for (Car edge = first; clump.Count < PassWatch.MaxGroup && Neighbour(session, me, edge, paceS, ahead: false) is { } prev; edge = prev)
         {
-            Car? next = null;
-            double nextLaps = 1;
-            foreach (Car car in session.Cars.Values)
-            {
-                double ahead = AheadLaps(last, car);
-                if (car.Idx != me.Idx && car.Idx != last.Idx && OnTrack(session, car) && ahead > 0 && ahead < nextLaps)
-                {
-                    (next, nextLaps) = (car, ahead);
-                }
-            }
-            if (next is null || nextLaps * paceS > GroupGapS || !IsLapped(me, next))
-            {
-                break;
-            }
+            clump.Insert(0, prev);
+        }
+        for (Car edge = first; clump.Count < PassWatch.MaxGroup && Neighbour(session, me, edge, paceS, ahead: true) is { } next; edge = next)
+        {
             clump.Add(next);
-            last = next;
         }
         return clump;
+    }
+
+    /// <summary>The nearest car on the road ahead of (or behind) <paramref name="from"/> within the group gap; behind,
+    /// only a car still ahead of him.</summary>
+    private Car? Neighbour(Session session, Car me, Car from, double paceS, bool ahead)
+    {
+        Car? best = null;
+        double bestLaps = 1;
+        double fromAheadOfMe = AheadLaps(me, from);
+        foreach (Car car in session.Cars.Values)
+        {
+            if (car.Idx == me.Idx || car.Idx == from.Idx || !OnTrack(session, car)
+                || (!ahead && AheadLaps(me, car) >= fromAheadOfMe))
+            {
+                continue;
+            }
+            double laps = ahead ? AheadLaps(from, car) : AheadLaps(car, from);
+            if (laps > 0 && laps < bestLaps)
+            {
+                (best, bestLaps) = (car, laps);
+            }
+        }
+        return best is not null && bestLaps * paceS <= GroupGapS ? best : null;
     }
 
     /// <summary>How far <paramref name="car"/> is ahead of <paramref name="from"/> on the road, 0 to 1 lap.</summary>

@@ -144,7 +144,9 @@ His ask: "if I'm catching a guy that isn't for position, I need that heads up" a
 P4 to P6 group: "next 3 cars are blue flags". The nearest car ahead of him on track (within half a lap) that's at least
 half a lap behind him in the race, said once as its gap (at his pace) closes past the mark: "Blue flag car ahead, 3
 seconds" (one car, my wording) or "Next 3 cars are blue flags, 3 seconds". The clump is the lapped cars straight after
-it on the road, each within After a pass's group gap (1 s) of the one before; a car on his lap ends it. A car first seen
+it on the road, each within After a pass's group gap (1 s) of the one before, both ways from it (up to him). A car
+he's racing inside the clump leads the call (12-12 Charlotte, him P2: the leader beside the first lapped car was left
+out; his call): "P1 in with 3 blue flags, 3 seconds". A car first seen
 inside the mark (out of the pits behind it) isn't said; a car said stays quiet for 60 s. Not under caution or before the
 green. The mark is a setting (1 to 10 s).
 

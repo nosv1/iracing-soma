@@ -34,11 +34,34 @@ public class LappedAheadTests
         Assert.Equal(["Next 3 cars are blue flags, 3 seconds"], Said(new LappedAheadWatch(),
             At(0, (0.04, 4), (0.05, 4), (0.055, 4)), At(1, (0.03, 4), (0.04, 4), (0.045, 4))));
 
-    /// <summary>The second car is on his lap, racing him: the clump ends before it.</summary>
+    /// <summary>The second car is on his lap, racing him (P11): named, and the clump goes on past it (his call, 12-12).</summary>
     [Fact]
-    public void ACarRacingHimEndsTheClump() =>
-        Assert.Equal(["Blue flag car ahead, 3 seconds"], Said(new LappedAheadWatch(),
+    public void ACarRacingHimInTheClumpIsNamed() =>
+        Assert.Equal(["P11 in with 2 blue flags, 3 seconds"], Said(new LappedAheadWatch(),
             At(0, (0.04, 4), (0.05, 5), (0.055, 4)), At(1, (0.03, 4), (0.04, 5), (0.045, 4))));
+
+    /// <summary>12-12 Charlotte (20261212-170158, 1538.8 s), him P2 on a 30 s lap: the leader 0.0917 lap ahead, side by
+    /// side with P19 (0.0928, a lap down), then P18 (0.1146) and P17 (0.1191). Said "Next 3 cars are blue flags", the
+    /// leader left out. Here 0.01 lap further first (3.08 s to P19), then as recorded (2.78 s).</summary>
+    [Fact]
+    public void TheLeaderBesideALappedCarIsNamed()
+    {
+        static Session Charlotte(double time, double extra)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+            session.SessionTime = time;
+            session.State = SessionState.Racing;
+            var me = new Car(0, 2, 0, time, TrackSurface.OnTrack, 0.5, 31);
+            me.Laps[0] = new Dictionary<int, Lap> { [31] = new Lap(0, 0, 31, 30.0, 0, 0) };
+            session.Cars[0] = me;
+            session.Cars[1] = new Car(1, 1, 0, time, TrackSurface.OnTrack, 0.5 + 0.0917 + extra, 31);
+            session.Cars[16] = new Car(16, 19, 0, time, TrackSurface.OnTrack, 0.5 + 0.0928 + extra, 30);
+            session.Cars[5] = new Car(5, 18, 0, time, TrackSurface.OnTrack, 0.5 + 0.1146 + extra, 30);
+            session.Cars[11] = new Car(11, 17, 0, time, TrackSurface.OnTrack, 0.5 + 0.1191 + extra, 30);
+            return session;
+        }
+        Assert.Equal(["P1 in with 3 blue flags, 3 seconds"], Said(new LappedAheadWatch(), Charlotte(0, 0.01), Charlotte(1, 0)));
+    }
 
     [Fact]
     public void CarOnHisLapIsNotSaid() =>

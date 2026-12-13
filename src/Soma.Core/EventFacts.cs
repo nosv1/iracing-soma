@@ -259,11 +259,22 @@ internal sealed record QualifyingFact(int Position, double? GapS, int? LinePosit
 
 /// <summary>Catching a car he's lapping, or a clump of them (Chris, 12-12: "next 3 cars are blue flags"; one car is
 /// Claude's wording).</summary>
-internal sealed record LappedAheadFact(int Cars, int SecondsAhead) : EventFact
+internal sealed record LappedAheadFact(int Cars, int SecondsAhead, IReadOnlyList<int> Racing) : EventFact
 {
     public override string ToSpeech()
     {
         string ahead = SecondsAhead == 1 ? "1 second" : $"{SecondsAhead} seconds";
+        if (Racing.Count > 0)
+        {
+            // Cars he's racing inside the clump lead the call (12-12, his: "P1 in with 3 blue flags").
+            string names = Racing.Count switch
+            {
+                1 => $"P{Racing[0]}",
+                2 => $"P{Racing[0]} and P{Racing[1]}",
+                _ => $"P{Racing[0]} to P{Racing[^1]}",
+            };
+            return $"{names} in with {(Cars == 1 ? "a blue flag" : $"{Cars} blue flags")}, {ahead}";
+        }
         return Cars == 1 ? $"Blue flag car ahead, {ahead}" : $"Next {Cars} cars are blue flags, {ahead}";
     }
 }

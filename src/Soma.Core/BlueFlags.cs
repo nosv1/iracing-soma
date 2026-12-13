@@ -86,7 +86,10 @@ internal sealed class BlueFlagWatch
         (Car, double)? nearest = null;
         foreach (Car car in session.Cars.Values)
         {
-            if (car.Idx == me.Idx || car.LapDist < 0 || car.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack)
+            // A car missing from this frame isn't there (12-12 Michigan: a car from an earlier race, still held by the
+            // running Soma, sat frozen past turn 4 a lap "up": "P37 lapping you, 1 second back" every other lap).
+            if (car.Idx == me.Idx || !car.InFrame(session) || car.LapDist < 0
+                || car.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack)
                 || car.RaceDistance < me.RaceDistance + 0.5)
             {
                 continue;

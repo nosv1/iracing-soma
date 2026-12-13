@@ -403,7 +403,10 @@ internal static class Program
             engineer.Say(line, onCut: CallScheduler.IsLapFact(fact) ? () => pipeline?.CutOff(fact) : null);
         },
         StartRaceHistory(),
-        RecordedBins);
+        RecordedBins)
+        {
+            GreenBurn = (track, car, wet) => new BriefingSource(RaceDbPath).LitresPerLap(track, car, wet), // the fuel call's start (12-12)
+        };
         return pipeline;
     }
 

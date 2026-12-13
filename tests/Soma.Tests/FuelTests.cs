@@ -51,6 +51,27 @@ public class FuelTests
         Assert.Equal(fullTankMakesIt, plan.FullTankMakesIt);
     }
 
+    /// <summary>12-12 Charlotte (20261212-170158): a caution 17 s after the green, and another a lap after the restart, so
+    /// no 2 clean green laps and no call. His burn from earlier races here (races.db) starts it (his, 12-12). 40 L at
+    /// 0.9 L a lap is 44.4 laps, 43.3 with the 1.1 reserve: 5 spare over 38 laps left.</summary>
+    [Fact]
+    public void ACautionOnLapOneUsesHisBurnFromEarlierRaces()
+    {
+        static Session CautionOnLapOne()
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+            session.DurationType = DurationType.Laps;
+            session.SessionLapsRemain = 38;
+            session.FuelLevelL = 40;
+            session.UnderCaution = true;
+            session.Cars[0] = new Car(0, 2, 0, 232, TrackSurface.OnTrack, 0.3, 1);
+            return session;
+        }
+        Assert.Null(new FuelWatch().Update(CautionOnLapOne())); // as on 12-12: silent
+        Assert.Equal("Caution. Fuel to the end, 5 laps spare",
+            new FuelWatch { PriorLitresPerLap = 0.9 }.Update(CautionOnLapOne())?.ToSpeech());
+    }
+
     [Fact]
     public void ShortByTheReserveIsSaidShort() =>
         Assert.Equal("Short 1 lap on fuel, one stop does it", FuelWatch.PlanFor(30, 60, 2, 14, 1.1, false)!.ToSpeech());
