@@ -125,8 +125,17 @@ internal sealed class QualifyingWatch
         return new QualifyingFact(position, gap, toLine is null ? null : line, toLine, call);
     }
 
-    private static IEnumerable<double> OthersFastest(Session session) =>
-        Results(session).Where(r => r.CarIdx != session.PlayerCarIdx && r.FastestTimeS > 0).Select(r => r.FastestTimeS);
+    /// <summary>The other posted times in his class (12-13: "always position in class").</summary>
+    private static IEnumerable<double> OthersFastest(Session session)
+    {
+        int myClass = ClassOf(session, session.PlayerCarIdx);
+        return Results(session).Where(r => r.CarIdx != session.PlayerCarIdx && r.FastestTimeS > 0 && ClassOf(session, r.CarIdx) == myClass)
+            .Select(r => r.FastestTimeS);
+    }
+
+    /// <summary>A car's class from the session info; 0 when it isn't listed (old fixtures carry no classes).</summary>
+    private static int ClassOf(Session session, int carIdx) =>
+        session.Info?.Drivers.FirstOrDefault(d => d.CarIdx == carIdx)?.CarClassId ?? 0;
 
     private static double MyPostedTime(Session session) =>
         Results(session).FirstOrDefault(r => r.CarIdx == session.PlayerCarIdx)?.FastestTimeS ?? -1;

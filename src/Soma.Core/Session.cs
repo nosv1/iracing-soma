@@ -51,7 +51,7 @@ internal sealed class Session
     public double PitOptRepairLeftS { get; set; }
     public Dictionary<int, Car> Cars { get; init; } = [];
     public Dictionary<int, Driver> Drivers { get; init; } = [];
-    /// <summary>{position: car idx}</summary>
+    /// <summary>{position: car idx}, his class only in a multiclass session (12-13).</summary>
     public Dictionary<int, int> Positions { get; private set; } = [];
     /// <summary>Events noticed on the latest frame; cleared every frame.</summary>
     public List<SessionEvent> Events { get; } = [];
@@ -187,6 +187,7 @@ internal sealed class Session
         {
             RankOnTrack(cars);
         }
+        RankInClass(cars);
         return new Session
         {
             SubSessionId = frame.Info.Weekend.SubSessionId,
@@ -207,7 +208,7 @@ internal sealed class Session
             Flags = SessionFlagsExtensions.FromRaw(frame.SessionFlags),
             Cars = cars,
             Drivers = Driver.FromInfo(frame.Info),
-            Positions = PositionsOf(cars),
+            Positions = PositionsOf(cars, frame.PlayerCarIdx),
             PaceCarOnPitRoad = PaceCarOnPitRoadOf(frame),
             PaceCarLapDist = PaceCarOnPitRoadOf(frame) is not null && frame.Info.PaceCarIdx is { } pace && pace < frame.CarIdxLapDistPct.Count
                 && frame.CarIdxLapDistPct[pace] >= 0 ? frame.CarIdxLapDistPct[pace] : null,
@@ -305,7 +306,7 @@ internal sealed class Session
         TireSetsUsed = newSession.TireSetsUsed;
         PitRepairLeftS = newSession.PitRepairLeftS;
         PitOptRepairLeftS = newSession.PitOptRepairLeftS;
-        Positions = PositionsOf(newSession.Cars);
+        Positions = PositionsOf(newSession.Cars, newSession.PlayerCarIdx);
         PaceCarOnPitRoad = newSession.PaceCarOnPitRoad;
         PaceCarLapDist = newSession.PaceCarLapDist;
         foreach ((int idx, Driver driver) in newSession.Drivers)
@@ -454,12 +455,38 @@ internal sealed class Session
         }
     }
 
-    private static Dictionary<int, int> PositionsOf(Dictionary<int, Car> cars)
+    /// <summary>Multiclass (his, 12-13: "always position in class"): each car's <see cref="Car.Position"/> becomes
+    /// its place among the cars of its class, in the order it already has (on track in a race, iRacing's otherwise).
+    /// Unplaced cars (position 0) stay 0. A session with one class is left exactly as it was.</summary>
+    internal static void RankInClass(Dictionary<int, Car> cars)
+    {
+        ArgumentNullException.ThrowIfNull(cars);
+        if (cars.Values.Where(c => c.ClassId != Car.NoClass).Select(c => c.ClassId).Distinct().Count() <= 1)
+        {
+            return;
+        }
+        foreach (IGrouping<int, Car> cls in cars.Values.Where(c => c.Position > 0).GroupBy(c => c.ClassId))
+        {
+            int place = 0;
+            foreach (Car car in cls.OrderBy(c => c.Position))
+            {
+                car.Position = ++place;
+            }
+        }
+    }
+
+    /// <summary>{position: car idx} for the cars of his class (every car in a one-class session); a car of
+    /// another class has a place in its own class only, so it isn't listed.</summary>
+    private static Dictionary<int, int> PositionsOf(Dictionary<int, Car> cars, int playerIdx)
     {
         var positions = new Dictionary<int, int>(cars.Count);
+        int? myClass = cars.TryGetValue(playerIdx, out Car? me) ? me.ClassId : null;
         foreach (Car car in cars.Values)
         {
-            positions[car.Position] = car.Idx;
+            if (myClass is null || car.ClassId == myClass)
+            {
+                positions[car.Position] = car.Idx;
+            }
         }
         return positions;
     }

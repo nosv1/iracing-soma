@@ -89,7 +89,7 @@ internal sealed class PaceWatch
         (Car Car, int Laps)? first = null;
         foreach (Car car in session.Cars.Values)
         {
-            if (car.Idx == me.Idx || car.Position != 1 || car.Position >= me.Position || car.OnPitRoad
+            if (car.Idx == me.Idx || !car.SameClass(me) || car.Position != 1 || car.Position >= me.Position || car.OnPitRoad
                 || car.RaceDistance <= me.RaceDistance || car.EstTimeS is not { } theirs
                 || Window.TypicalVersus(me, car, session.SessionNum) is not { } rate || rate < GainedS)
             {
@@ -133,7 +133,7 @@ internal sealed class PaceWatch
         double bestRate = 0;
         foreach (Car car in session.Cars.Values)
         {
-            if (car.Idx == me.Idx || car.Position <= me.Position || Gaps.LiveS(session, me, car) is not { } gap
+            if (car.Idx == me.Idx || !car.SameClass(me) || car.Position <= me.Position || Gaps.LiveS(session, me, car) is not { } gap
                 || gap > BehindRangeS || gap < SeeS || Gained(session, me, car) is not { } g || g.Line <= best
                 || g.Line < GainedS || !Handler.CatchesBeforeFlag(gap, g.Rate, session.LapsRemaining))
             {

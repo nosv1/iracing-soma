@@ -31,9 +31,11 @@ internal sealed class BestLapWatch
         {
             (_session, _fieldBestS, _myBestS, _pending) = (key, null, null, null);
         }
+        Car? me = session.PlayerCar;
         foreach (Car car in session.Cars.Values)
         {
-            if (car.Events.Contains(CarEvent.NewLap) && car.InFrame(session) && NewLapS(session, car) is { } lapS
+            // His class only (12-13): another class's laps aren't his session's best.
+            if (car.Events.Contains(CarEvent.NewLap) && car.InFrame(session) && (me is null || car.SameClass(me)) && NewLapS(session, car) is { } lapS
                 && NewBest(session, car, lapS) is { } best && (_pending is not { SessionBest: true } || best.SessionBest))
             {
                 _pending = best; // the newest wins; a session best over his own
@@ -74,7 +76,7 @@ internal sealed class BestLapWatch
         BestLapFact? best = null;
         if (_fieldBestS is { } field && lapS < field)
         {
-            int position = session.IsRace ? car.Position : car.OfficialPosition; // practice: iRacing's, by best lap
+            int position = car.Position; // practice: iRacing's, by best lap (in his class when multiclass, 12-13)
             best = new BestLapFact(lapS, position > 0 ? position : null, mine, SessionBest: true);
         }
         else if (mine && _myBestS is { } mark && lapS < mark)

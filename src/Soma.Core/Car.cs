@@ -26,8 +26,22 @@ internal sealed class Car
     }
 
     public int Idx { get; }
-    /// <summary>In a race, the order on track (Session.RankOnTrack); otherwise iRacing's.</summary>
+    /// <summary>In a race, the order on track (Session.RankOnTrack); otherwise iRacing's. In a multiclass session,
+    /// the place within the car's class (his, 12-13: "always position in class"; Session.RankInClass).</summary>
     public int Position { get; set; }
+    /// <summary>iRacing's car class (DriverInfo CarClassID); 0 when the session info lacks it (old fixtures),
+    /// <see cref="NoClass"/> for the pace car.</summary>
+    public int ClassId { get; set; }
+
+    /// <summary>The pace car's class: never counted as a class of its own.</summary>
+    public const int NoClass = -1;
+
+    /// <summary>Same car class as <paramref name="other"/> (12-13): only these are raced for position.</summary>
+    public bool SameClass(Car other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return ClassId == other.ClassId;
+    }
     /// <summary>iRacing's CarIdxPosition: updated at the line, lags passes.</summary>
     public int OfficialPosition { get; set; }
     public int SessionNum { get; set; }
@@ -96,7 +110,16 @@ internal sealed class Car
             EstTimeS = idx < frame.CarIdxEstTime.Count && frame.CarIdxLapDistPct[idx] >= 0 ? frame.CarIdxEstTime[idx] : null,
             OnPitRoad = idx < frame.CarIdxOnPitRoad.Count && frame.CarIdxOnPitRoad[idx],
             Flags = idx < frame.CarIdxSessionFlags.Count ? (SessionFlags)frame.CarIdxSessionFlags[idx] : 0,
+            ClassId = ClassOf(frame.Info, idx),
         };
+    }
+
+    /// <summary>The car's class from the session info: <see cref="NoClass"/> for the pace car, 0 when not listed.</summary>
+    private static int ClassOf(SessionInfo info, int idx)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        DriverEntry? entry = info.Drivers.FirstOrDefault(d => d.CarIdx == idx);
+        return entry is null ? 0 : entry.IsPaceCar ? NoClass : entry.CarClassId;
     }
 
     /// <summary>Cars with a position this frame (position 0 = empty or unscored slot).</summary>
@@ -191,6 +214,7 @@ internal sealed class Car
         SessionNum = newCar.SessionNum;
         Position = newCar.Position;
         OfficialPosition = newCar.OfficialPosition;
+        ClassId = newCar.ClassId;
         LapDist = newCar.LapDist;
         EventLapsCompleted = newCar.EventLapsCompleted;
     }

@@ -145,7 +145,7 @@ internal sealed class OffWatch
         {
             TrackSurface was = _surface.GetValueOrDefault(car.Idx, car.TrackSurface);
             _surface[car.Idx] = car.TrackSurface;
-            if (car.Idx == me.Idx || was != TrackSurface.OnTrack || car.TrackSurface != TrackSurface.OffTrack
+            if (car.Idx == me.Idx || !car.SameClass(me) || was != TrackSurface.OnTrack || car.TrackSurface != TrackSurface.OffTrack
                 || car.Position <= 0 || car.Position >= me.Position || _offs.Count >= MaxOffs
                 || _offs.Any(o => o.CarIdx == car.Idx))
             {
