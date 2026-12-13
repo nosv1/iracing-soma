@@ -99,3 +99,23 @@ recordings, checked 12-11). Fuel in kg = litres × that.
 6. **The VIR 4 h rules:** minimum stop times, refuel rate for the car, driver swap time, fuel per stint. The
    Nordschleife paper (read 12-11) had none of this; the event's own rules and a practice stop will. Later tonight
    (his, 12-11).
+
+## Data to collect (12-12, his ask: endurance and oval races, "not tonight")
+
+For his open questions: does following pay (draft, dirty air) by track; tyre and pace falloff as a stint goes; pit
+windows against other cars (undercut, defend); predicting other drivers' pace and strategies. Found by web search
+12-12; **no file below has been opened or parsed yet**: check each before building on it.
+
+| Source | What's in it | Answers | Access |
+| --- | --- | --- | --- |
+| **iRacing Data API** ([wrapper docs](https://adrianjsclark.github.io/aydsko-iracingdata/api/Aydsko.iRacingData.Results.SubsessionLap.html), [Python wrapper](https://github.com/jasondilworth56/iracingdataapi)) | Every lap of every driver in any official race (`result_lap_data(subsession_id, cust_id)`), with lap flags: invalid, discontinuity, driver change, first lap; a lap chart model too | All four, **in iRacing itself** (same tyre and draft model): falloff by stint, following vs alone, pit cycles, other drivers' pace, for races he wasn't in (Daytona 24, Petit Le Mans, every oval series) | His iRacing login; free. Per driver per race, so a whole field is one call per car. Exact endpoints unverified (third-party docs) |
+| **IMSA timing archive** ([Road America 2025 race time cards](https://imsa.results.alkamelcloud.com/Results/25_2025/16_Road%20America/01_IMSA%20WeatherTech%20SportsCar%20Championship/202508031310_Race/23_Time%20Cards_Race.PDF)) | "Time Cards" PDF per session: every car's every lap, three sectors, speed, pit laps marked "P"; folders by year / event / session since at least 2024 | Real endurance and GT: falloff per stint (laps since "P"), pit cycles and undercuts in multi-class traffic | Free PDFs; needs a PDF parser. A CSV export unconfirmed |
+| **FIA WEC timing archive** ([Le Mans 2026 qualifying analysis](https://fiawec.alkamelsystems.com/Results/15_2026/03_LE%20MANS/657_FIA%20WEC/202606101930_Qualifying%20HYPERCAR/23_AnalysisEnduranceWithSections_Qualifying%20HYPERCAR.PDF)) | Same provider (Al Kamel): per-lap analysis with sections; race files assumed to follow the same path pattern | Le Mans, Spa, Fuji: long stints, driver swaps, GT3 (LMGT3) | Free PDFs; race files unverified |
+| **TracingInsights F1** ([dataset](https://www.mintlify.com/TracingInsights/RaceData)) | CC0, lap_times.csv (616,742 laps), pit_stops.csv (22,146 stops); tyre compound and age | The method for falloff and undercut, on clean data, before the messier sources | Free CSV, GitHub |
+| **NASCAR** ([Sportradar](https://developer.sportradar.com/racing/docs/nascar-ig-historical-data), [nascaR.data](https://ftp.fau.de/cran/web/packages/nascaR.data/readme/README.html), [Racing-Reference pit stops](https://www.racing-reference.info/pitstops/2025-30/W), [loop data seasons](https://tobychristie.com/loop-data-2021-nascar-cup-series/)) | Sportradar: lap by lap for Cup, Xfinity and Trucks since 2012 (paid, licensed). nascaR.data: results (lap data unclear). Racing-Reference: pit stops per race (some races "not available"). Loop data: season summaries | Ovals: pit strategy, cautions; per-lap falloff only from Sportradar | Lap by lap is paid; NASCAR's own live feed is undocumented (terms unchecked) |
+| **Drafting aerodynamics** (SAE [710213](https://saemobilus.sae.org/papers/aerodynamics-race-cars-drafting-passing-situations-710213), 1971; [2008-01-2990](https://saemobilus.sae.org/content/2008-01-2990), wind tunnel wake) | Drag on following cars by spacing; a "drag bubble" at some spacings (secondhand) | Why following helps or hurts; no lap-time numbers | Paywalled |
+
+**Claude's pick:** the iRacing Data API first: it's the sim he races, it covers ovals and endurance, and lap flags mark
+the laps to drop. Then IMSA time cards for real-world endurance pit cycles. His own recordings already hold the draft
+data for his races (races.db: gaps at the line, fuel per lap; 12-10's fuel report) and keep growing.
+
