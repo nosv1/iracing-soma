@@ -938,7 +938,40 @@ From his drive (voice), then home:
 - **Lesson (mine):** a new call needs its topic group on the page (the test caught it); and a timer that parses a
   whole recording must not run in a race (caught before merging, practice only).
 
+### 2026-12-12 (16:38 to 20:55): race-day calls, ghost cars, best laps, fuel from races.db (Claude builds, he designs)
+
+- **Main is the working branch today (his call):** `claude/briefing` merged first; every later branch fast-forwarded in.
+  Release build published 20:54 from `887430b`. Races tonight: Charlotte trucks (P2, then P12 after a hit on the 2-to-go
+  restart), Michigan.
+- **New calls:** lapped car ahead, once at 3 s ("Blue flag car ahead"; a clump is one call, and only the cars he's
+  racing *behind* a blue flag car are named, his rule: "Blue flag ahead of P3 to P5"); grid alarm (beeps every second
+  from 10 s, out of the car; a lap race has no gridding clock, so 120 s is assumed, his call, a setting); hot lap behind
+  on his out lap (practice, qualifying; 5 / 3 / 1); best laps in races and practice ("Fastest lap, P3, 29.98",
+  "Personal best", green laps from lap 2, said once the chunk of cars crossing the line is across (his rule), in a call
+  window, at the next line if it waited too long); briefing tab "Practice read in N s".
+- **Fixes:** fuel and caution strategy start from his races.db burn for the track and car until 2 clean green laps
+  (Charlotte: no call for two early cautions); ghost cars (a car missing from a frame keeps its last state on track:
+  cars from an earlier race or server read as lappers, "P37 lapping you" every other lap at Michigan) skipped by the new
+  calls and the blue-flag countdown; a lap after iRacing takes a lap back isn't green (a 45.25 "fastest lap"); the
+  spots page follows the session's track; replay skips empty tick-0 frames before the session info (Michigan).
+- **His designs, written up:** box or stay out under caution priced in places ([strategy-math](wiki/strategy-math.md):
+  stay out costs the places fresh tyres take, box costs the cars ahead that stay out; the call as cars ahead reach pit
+  entry, "Leader's boxing, 5 of the 6 ahead are in"); Charlotte as the worked example (+2.1 s a lap after 24 green laps).
+- **Parked (his):** a spotter / engineer / strategist split, and a strategist voice ("James here") only for strategy up
+  for discussion; which side a wreck is on (dropped: iRacing gives no sideways position; "low" is knowable from the
+  surface); the practice programme (a planned race the briefing works toward); offline sessions (ignore).
+- **Lessons (mine):** check a recording before guessing (three wrong guesses on P37 before the replay showed it); a
+  `git checkout` of whole files threw away my own uncommitted work on them; a filter relative to a mark (5 % too fast)
+  stalled when the mark was wrong.
+
 ## Next
+
+**Handoff, 12-12 20:55:** main = everything tonight, published 20:54; his repo on main. Next he named: road course work
+when week 13 ends and the GT3 series are back. Open, his to design: ghost cars at the source (his idea: time since each
+car's last report; a server switch resets the clock); the pit-entry call under caution (measure first: seconds between
+the cars ahead reaching pit entry and him; pit entry per track); tyre falloff measured live for box-or-stay-out; a box
+call buried in a burst (Charlotte: 2 s after "5 laps to go"); the roles idea; the practice programme. Worktree
+`iracing-soma-work` is on `claude/replay-early-frames` (merged; can go); `claude/briefing-live` can go.
 
 **Handoff, 12-11 23:27:** his repo on `claude/briefing` (dev build, everything tonight); `claude/briefing-live` is the
 same commit (can go). Main = strategy + qualifying, published 20:57; the briefing isn't in the release build until he
