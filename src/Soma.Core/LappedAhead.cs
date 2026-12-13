@@ -78,9 +78,11 @@ internal sealed class LappedAheadWatch
         return nearest;
     }
 
-    /// <summary>The cars on the road around the lapped car, each within the group gap of the next, between him and the
-    /// clump's far end (12-12 Charlotte: the leader, side by side with the first lapped car and a hair nearer him, was
-    /// left out of "next 3 cars are blue flags"; his call: name the cars he's racing, "P1 in with 3 blue flags").</summary>
+    /// <summary>The cars on the road from him to the clump's far end: every car between him and the lapped car (12-13
+    /// Southern National: P1 1.05 s short of the lapped car, past the group gap, was left out of "Blue flag car ahead";
+    /// his flag), then on past it each within the group gap of the next (12-12 Charlotte: the leader, side by side with
+    /// the first lapped car and a hair nearer him, was left out of "next 3 cars are blue flags"; his call: name the cars
+    /// he's racing, "P1 in with 3 blue flags").</summary>
     private List<Car> Clump(Session session, Car me, Car first, double paceS)
     {
         var clump = new List<Car> { first };
@@ -95,8 +97,8 @@ internal sealed class LappedAheadWatch
         return clump;
     }
 
-    /// <summary>The nearest car on the road ahead of (or behind) <paramref name="from"/> within the group gap; behind,
-    /// only a car still ahead of him.</summary>
+    /// <summary>The nearest car on the road ahead of <paramref name="from"/> within the group gap, or behind it and still
+    /// ahead of him at any gap.</summary>
     private Car? Neighbour(Session session, Car me, Car from, double paceS, bool ahead)
     {
         Car? best = null;
@@ -115,7 +117,7 @@ internal sealed class LappedAheadWatch
                 (best, bestLaps) = (car, laps);
             }
         }
-        return best is not null && bestLaps * paceS <= GroupGapS ? best : null;
+        return best is not null && (!ahead || bestLaps * paceS <= GroupGapS) ? best : null;
     }
 
     /// <summary>How far <paramref name="car"/> is ahead of <paramref name="from"/> on the road, 0 to 1 lap.</summary>

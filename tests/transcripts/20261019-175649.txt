@@ -115,16 +115,16 @@ S2    642.07  spotter   Still there
 S2    645.67  spotter   Clear
 S2    645.77  spotter   Car left
 S2    646.37  spotter   Clear
-S2    670.37  engineer  Blue flag car ahead, 3 seconds
+S2    670.37  engineer  Blue flag ahead of P6 and P7, 3 seconds
 S2    711.47  engineer  Faster than P6 by 0.8 seconds / Gap to P6 ahead is 1.4 seconds / You'll catch them in 2 laps
-S2    740.47  engineer  Blue flag car ahead, 3 seconds
+S2    740.47  engineer  Blue flag ahead of P6 and P7, 3 seconds
 S2    798.07  engineer  Debris
 S2    803.97  engineer  Fastest lap, P5, 1:33.09
 S2    805.77  engineer  3 laps to go
 S2    805.77  engineer  Faster than P2 by 1.7 seconds / Gap to P2 ahead is 2.9 seconds / You'll catch them in 2 laps
 S2    806.47  engineer  Personal best, 1:34.23
 S2    868.87  engineer  P2 to P6 group ahead, you're 0.2 a lap quicker than P6, plus 80 iRating available
-S2    875.07  engineer  Blue flag ahead of P5, 3 seconds
+S2    875.07  engineer  Blue flag ahead of P5 and P6, 3 seconds
 S2    900.17  engineer  Gap to P6 ahead is 1.5 seconds
 S2    932.17  spotter   Car left
 S2    933.47  spotter   Clear

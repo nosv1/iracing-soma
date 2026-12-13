@@ -70,6 +70,31 @@ public class LappedAheadTests
         Assert.Equal(["3 blue flags ahead of P1, 3 seconds"], Said(new LappedAheadWatch(), Charlotte(0, 0.01), Charlotte(1, 0)));
     }
 
+    /// <summary>A car racing him well ahead of the lapped car's clump (0.01 lap = 0.9 s up the road from him, the lapped car
+    /// 1.8 s further on: past the group gap) is still between him and it, so it's named (his, 12-13).</summary>
+    [Fact]
+    public void EveryCarRacingHimBetweenHimAndTheBlueFlagIsNamed() =>
+        Assert.Equal(["Blue flag ahead of P10, 3 seconds"], Said(new LappedAheadWatch(),
+            At(0, (0.02, 5), (0.04, 4)), At(1, (0.01, 5), (0.03, 4))));
+
+    /// <summary>blue_behind_p1: 12-13 Southern National race, 612-653 s, him P2 (car 5). At 651.2 s P1 (car 7) ran 1.9 s up
+    /// the road and car 12 (P16, 27 laps down) 1.05 s beyond it: just past the 1 s group gap, so live it said "Blue flag car
+    /// ahead" as if the lapped car were next; P1 was (his flag: "I'm pretty sure P1 is ahead of me").</summary>
+    [Fact]
+    public void P1BetweenHimAndTheLappedCarAtSouthernNational()
+    {
+        Session? session = null;
+        var player = new Player(new PlayerConstants([]));
+        var said = new List<string>();
+        foreach (Frame frame in Recordings.Loader("blue_behind_p1").Frames())
+        {
+            FrameResult packet = Handler.OnFrame(session, frame, player);
+            session = packet.Session;
+            said.AddRange(packet.EventFacts.OfType<LappedAheadFact>().Select(f => f.ToSpeech()));
+        }
+        Assert.Equal(["Blue flag ahead of P1, 3 seconds"], said);
+    }
+
     [Fact]
     public void CarOnHisLapIsNotSaid() =>
         Assert.Empty(Said(new LappedAheadWatch(), At(0, (0.04, 5)), At(1, (0.03, 5)), At(2, (0.02, 5))));
