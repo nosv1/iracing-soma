@@ -16,6 +16,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   page didn't update. Unchecked: whether the race database reads a recording before Soma closes (the log says "0 new
   recording(s) read" mid-run, "1 new" at the next start), or whether the page itself doesn't reload.
   Recording `20261213-144308` (his second practice: stops, in and out laps, hot laps) is to analyze.
+- **Finding a track took forever** (12-13, his flag; which page unconfirmed, likely the spots page): its list is
+  `TrackMaps.Known()`, only tracks already traced, and tracing reads whole recordings (the OneDrive archive
+  included) off the main thread, skipping the live one: a new track (the Glen) shows only after a later start traces
+  it. Fix (his idea): list tracks from races.db (`SELECT DISTINCT track_id, track, track_config`), instant; the map
+  fills in when traced.
 - **Shutdown error** (12-13): closing Soma logged `ObjectDisposedException` on the recorder's BlockingCollection after
   "recording saved". The recording was fine; shutdown order.
 
