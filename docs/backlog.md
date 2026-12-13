@@ -12,6 +12,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   never moved in the 12-13 Glen test drive (`20261213-141941`, laps 8 and 9: 4 tyres + tearoff, `tyres_changed` 0).
   Races are fine (11 four-tyre stops on record). Fix: read the tyre bits of `PitSvFlags` at service start, and
   `PlayerCarPitSvStatus` reaching done (2).
+- **Briefing doesn't refresh in a test drive** (12-13, his flag): after new stops in the Glen test drive the briefing
+  page didn't update. Unchecked: whether the race database reads a recording before Soma closes (the log says "0 new
+  recording(s) read" mid-run, "1 new" at the next start), or whether the page itself doesn't reload.
+  Recording `20261213-144308` (his second practice: stops, in and out laps, hot laps) is to analyze.
 - **Shutdown error** (12-13): closing Soma logged `ObjectDisposedException` on the recorder's BlockingCollection after
   "recording saved". The recording was fine; shutdown order.
 
