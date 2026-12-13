@@ -82,6 +82,13 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Race updates in the call windows, a part at a time** (12-13, his): the rejoin report and the like are said
   in the call windows, rendered ahead. When the spotter steps on one, only the part he stepped on is said again,
   not the whole update. (Today a call is one clip rendered as it's played, so a cut repeats all of it.)
+- **Overtime fuel reserve** (12-09, his, decided that night, not built; notes 12-09 "Late, decided"): only when
+  cautions are likely. Caution rate = cautions per green lap so far (Pocono ~1 per 3); each green-white-checkered
+  attempt ~3 caution laps + 2 green (measure from Pocono's late cautions); weight each attempt by its chance;
+  reserve when the overtime chance passes a threshold (a setting, ~50 %). Up to 3 attempts at Pocono (the
+  YAML's `GreenWhiteCheckeredLimit`); 12-13: Overstreet's Pocono strategy was sound until overtime (80 → 87 laps).
+- **One countdown in the stall** (12-09, his, not built): once "Leave or lose a lap" runs, it replaces the repair
+  countdown (Pocono caution 10 interleaved them).
 - **Requests** (12-13, his, maybe today): he asks, Soma answers: car ahead, race update, best lap, and more.
   The rejoin report is the race update said on its own.
 - **A third spot on long tracks** (12-09, later): tracks of 2 minutes or more might get three spots;
