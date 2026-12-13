@@ -84,6 +84,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   estimate was about 20 s. Needs the `PitSvFlags` tyre fix (Bugs) for test-drive stops.
 - **Practice calls** (12-13, his): every lap's time; best lap; best sector. Sectors aren't in iRacing's telemetry:
   split by lap distance (his choice of split points, per track, or iRacing's own `SplitTimeInfo` from the session info).
+  Goal (his): replace the HUD's optimal-sectors box, and ideally the delta bar (less immersive). A new best lap that
+  was slow in a sector says so: "Personal best, 2 tenths slow in sector 1" (margin a setting), so he knows the
+  theoretical best. Test drives can have a reference car: its sector times are a target too.
 - **"Soma learned it" confirmations** (12-13, his): when a briefing number that was missing or thin gets new data, say
   so. "That stop was 20.3 s in the box. Pit loss is now 41 s." Fill rate, tyre change, box in and launch, pit loss,
   burn. Only on new information.
