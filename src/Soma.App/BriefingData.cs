@@ -109,14 +109,18 @@ internal static class BriefingData
         return (Int(row?[0]) is > 0 and { } l ? l : null, Dbl(row?[1]) is > 0 and { } t ? t : null);
     }
 
-    /// <summary>His fuel-only stops in one car, anywhere: litres added and seconds stopped (no tyres, no repairs).</summary>
+    /// <summary>His measured fuel-only stops in one car, anywhere: litres added and seconds stopped. Measured (his rule,
+    /// 12-13): driven in from the track, stopped once in the box, driven out (what box in and launch need, so a sit in
+    /// the stall before the start and a box miss backed up from have none); no tyres, no repairs, none optional either
+    /// (Pocono lap 58: 72 s for 35 L with 143 s on offer; lap 75's 0.015 s was a repair he left a hair early).</summary>
     public static List<(string When, double Litres, double StoppedS)> FuelStops(RaceDb db, int carId)
     {
         ArgumentNullException.ThrowIfNull(db);
         return [.. db.Rows($"""
             SELECT s.fuel_added_l, s.stopped_s, {StopWhen} FROM stops s {StopJoin}
             WHERE e.car_id = $p0 AND s.car_idx = e.my_car_idx AND s.fuel_added_l > 0.5 AND s.stopped_s > 0
-              AND COALESCE(s.tyres_changed, 0) = 0 AND COALESCE(s.repair_s, 0) = 0
+              AND s.box_in_s IS NOT NULL AND s.launch_s IS NOT NULL
+              AND COALESCE(s.tyres_changed, 0) = 0 AND COALESCE(s.repair_s, 0) = 0 AND COALESCE(s.opt_repair_s, 0) = 0
             """, carId).Select(r => (StopLabel(r, 2), Dbl(r[0]) ?? 0, Dbl(r[1]) ?? 0))];
     }
 

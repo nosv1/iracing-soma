@@ -65,6 +65,42 @@ public class BriefingEvidenceTests
             Green = green,
         };
 
+    /// <summary>Only a measured stop times the fill (his rule, 12-13): driven in from the track, stopped once in the box,
+    /// driven out, nothing repaired. Pocono 12-09 (ARCA, car 198) logged eight fuel-only stops of his: the two box misses
+    /// he backed up from (lap 8, 7.7 s; lap 38, 18.0 s) and the two with optional repairs (lap 58, 72.2 s for 35.2 L;
+    /// lap 70, 85.3 s; lap 75, 0.015 s left when he drove off with the damage still showing) timed something else,
+    /// leaving five of 4.1-5.6 s. Charlotte 12-11 (Trucks, car 111) logged his sit in
+    /// the stall before the start as a lap-1 stop (4.5 L, 88.5 s). Full recordings, this PC only.</summary>
+    [Fact]
+    public void OnlyAMeasuredStopTimesTheFill()
+    {
+        Dictionary<string, string> full = Recordings.Full();
+        if (!full.TryGetValue("20261209-195604", out string? pocono) || !full.TryGetValue("20261211-230419", out string? charlotte))
+        {
+            return; // full recordings are local only
+        }
+        string path = Path.Combine(Path.GetTempPath(), $"soma-fuelstops-{Guid.NewGuid():N}.db");
+        try
+        {
+            using (var db = new RaceDb(path))
+            {
+                db.Import("20261209-195604", RaceLogBuilder.FromRecording(pocono));
+                db.Import("20261211-230419", RaceLogBuilder.FromRecording(charlotte));
+
+                List<(string When, double Litres, double StoppedS)> arca = BriefingData.FuelStops(db, 198);
+
+                Assert.Equal(5, arca.Count);
+                Assert.All(arca, s => Assert.InRange(s.StoppedS, 4.0, 6.0));
+                Assert.Empty(BriefingData.FuelStops(db, 111));
+            }
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            File.Delete(path);
+        }
+    }
+
     private static BriefingFacts Facts(List<RaceStats> here, List<Point>? lane = null) =>
         new(new MyLaps([], []), here, here, lane ?? [], 0, "road", SpotsSet: false);
 }
