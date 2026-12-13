@@ -11,6 +11,13 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Open design calls (his)
 
+- **Spotter / engineer / strategist** (12-12, parked: "needs more thought"): split the calls by role. His points so far:
+  strategy normally goes to the engineer to say; a strategist voice ("Chris, James here") only for strategy that's up
+  for discussion. Which calls are the spotter's (blue flags, lapping, hot lap, went off, flags, pace car) is open.
+- **Practice programme** (12-12): a race coming up, created ahead of the session (track, car, lengths), that practice at
+  that track and car works toward, since an official practice doesn't carry the race's length. The briefing tab and
+  "Practice: what's known" are most of it already.
+
 - **Ghost cars** (12-12): a car missing from a frame keeps its last state in the session, on track (`Session.cs`,
   "dropped out; not handled yet"). The new calls skip them (`Car.InFrame`); the older ones that scan every car don't.
   His idea: track the time since each car's last report. Note: a server switch resets the clock, so a ghost's last
