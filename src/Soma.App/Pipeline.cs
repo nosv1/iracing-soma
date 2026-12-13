@@ -46,6 +46,23 @@ internal sealed class Pipeline(
 
     /// <summary>A lap call as said was cut off by the spotter (Chris, 12-09): it moves to the next
     /// spot instead of being said again straight away. Any thread.</summary>
+    private void SayRepeat(EventFact cut, double now)
+    {
+        if (Handler.Again(cut, _session!) is not { } again)
+        {
+            return; // the car is past him: nothing left to warn of
+        }
+        lock (_saidLock)
+        {
+            if (_repeats.Count >= MaxCut)
+            {
+                _repeats.RemoveAt(0);
+            }
+            _repeats.Add(again);
+        }
+        onFact(again, now);
+    }
+
     /// <summary>A track's call windows at a calm limit: the recorded counts plus this run's clean laps, worked
     /// out again after each clean lap; none without recordings (replays: the calls go out at once).</summary>
     private IReadOnlyList<StraightWindow> WindowsFor(int trackId, double flatDegS)
@@ -95,6 +112,30 @@ internal sealed class Pipeline(
         _live.Add(new PlayerTick(onTrack ? frame.CarIdxLapDistPct[me] : -1, frame.YawRateRadS, frame.Brake, frame.Throttle,
             frame.SpeedMs, onPitRoad, session.CautionOut, frame.PlayerIncidents));
     }
+
+    /// <summary>Any other call the spotter cut off (his, 12-13): said again on the next frame, its gap measured again
+    /// (<see cref="Handler.Again"/>); never a third time. Any thread.</summary>
+    public void SayAgain(EventFact said)
+    {
+        ArgumentNullException.ThrowIfNull(said);
+        if (_again.Count < MaxCut)
+        {
+            _again.Enqueue(said);
+        }
+    }
+
+    /// <summary>Whether <paramref name="said"/> is itself a repeat (cut off again: not said a third time). Any thread.</summary>
+    public bool IsRepeat(EventFact said)
+    {
+        lock (_saidLock)
+        {
+            return _repeats.Any(r => ReferenceEquals(r, said));
+        }
+    }
+
+    private readonly System.Collections.Concurrent.ConcurrentQueue<EventFact> _again = new();
+    /// <summary>The last few repeats said (rule 3: <see cref="MaxCut"/>).</summary>
+    private readonly List<EventFact> _repeats = [];
 
     public void CutOff(EventFact said)
     {
@@ -368,6 +409,10 @@ internal sealed class Pipeline(
             while (_cut.TryDequeue(out EventFact? cut))
             {
                 _scheduler.CutOff(cut, lapDist, spots);
+            }
+            while (_again.TryDequeue(out EventFact? again))
+            {
+                SayRepeat(again, frame.SessionTime);
             }
             // Calls that can wait go to the call windows (12-10); the rest to the spots and moments as before.
             foreach (EventFact fact in facts.Where(f => !CallScheduler.IsLapFact(f) && rules.MomentsOf(CallScheduler.KindOf(f)).Contains(Moment.Straight)))

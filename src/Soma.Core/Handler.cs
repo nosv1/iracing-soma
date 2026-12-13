@@ -178,6 +178,55 @@ internal static class Handler
         return facts;
     }
 
+    /// <summary>A call the spotter cut off, said again (his, 12-13: "repeat it with the gap measured again"; a blue flag
+    /// countdown repeated as it was said "3 seconds" 3.5 s late). The countdowns get the car's gap now, null once the
+    /// car is past him or about to be (nothing left to warn of); the rest as <see cref="AtSayTime"/>.</summary>
+    public static EventFact? Again(EventFact fact, Session session)
+    {
+        ArgumentNullException.ThrowIfNull(fact);
+        ArgumentNullException.ThrowIfNull(session);
+        Car? me = session.PlayerCar;
+        return fact switch
+        {
+            BlueFact { CarIdx: >= 0 } blue => Behind(session, me, blue.CarIdx) is { } s ? blue with { SecondsBack = s } : null,
+            HotLapFact { CarIdx: >= 0 } hot => Behind(session, me, hot.CarIdx) is { } s ? hot with { SecondsBack = s } : null,
+            LappedAheadFact { CarIdx: >= 0 } lapped => Ahead(session, me, lapped.CarIdx) is { } s ? lapped with { SecondsAhead = s } : null,
+            _ => AtSayTime(fact, session),
+        };
+    }
+
+    /// <summary>Whole seconds a car is behind him on the road at its pace (as the countdowns measure); null when it's
+    /// not within half a lap behind or under half a second away.</summary>
+    private static int? Behind(Session session, Car? me, int carIdx)
+    {
+        if (me is null || !session.Cars.TryGetValue(carIdx, out Car? car) || me.LapDist < 0 || car.LapDist < 0)
+        {
+            return null;
+        }
+        double laps = (((me.LapDist - car.LapDist) % 1) + 1) % 1;
+        return Seconds(laps, BlueFlagWatch.Pace(session, car) ?? BlueFlagWatch.Pace(session, me));
+    }
+
+    /// <summary>Whole seconds a car is ahead of him on the road at his pace; null as <see cref="Behind"/>.</summary>
+    private static int? Ahead(Session session, Car? me, int carIdx)
+    {
+        if (me is null || !session.Cars.TryGetValue(carIdx, out Car? car) || me.LapDist < 0 || car.LapDist < 0)
+        {
+            return null;
+        }
+        double laps = (((car.LapDist - me.LapDist) % 1) + 1) % 1;
+        return Seconds(laps, BlueFlagWatch.Pace(session, me));
+    }
+
+    private static int? Seconds(double laps, double? paceS)
+    {
+        double s = laps * (paceS ?? 0);
+        return laps >= 0.5 || paceS is null || s < MinRepeatS ? null : Math.Max(1, (int)Math.Round(s, MidpointRounding.AwayFromZero));
+    }
+
+    /// <summary>Closer than this, a countdown repeat is too late to help.</summary>
+    private const double MinRepeatS = 0.5;
+
     /// <summary>A gap is said as it is when it's said (12-09: measured at the line, said at spot 1
     /// halfway round, it was 0.4 s stale). Gap and caught calls get the car's position and live gap
     /// now; anything else, or a gap that can't be measured, is said as it was.</summary>

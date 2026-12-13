@@ -260,7 +260,8 @@ internal sealed record QualifyingFact(int Position, double? GapS, int? LinePosit
 
 /// <summary>Catching a car he's lapping, or a clump of them (Chris, 12-12: "next 3 cars are blue flags"; one car is
 /// Claude's wording).</summary>
-internal sealed record LappedAheadFact(int Cars, int SecondsAhead, IReadOnlyList<int> Racing) : EventFact
+/// <paramref name="CarIdx"/>: the first lapped car, so a repeat can measure its gap again (12-13); -1 unknown.
+internal sealed record LappedAheadFact(int Cars, int SecondsAhead, IReadOnlyList<int> Racing, int CarIdx = -1) : EventFact
 {
     public override string ToSpeech()
     {
@@ -299,7 +300,8 @@ internal sealed record BestLapFact(double LapS, int? Position, bool Mine, bool S
 }
 
 /// <summary>A car on a hot lap closing on him on his out lap (Chris, 12-12). Claude's wording, like the blue flag's.</summary>
-internal sealed record HotLapFact(int SecondsBack, bool First) : EventFact
+/// <paramref name="CarIdx"/>: the car, so a repeat can measure its gap again (12-13); -1 unknown.
+internal sealed record HotLapFact(int SecondsBack, bool First, int CarIdx = -1) : EventFact
 {
     public override string ToSpeech()
     {
@@ -309,7 +311,8 @@ internal sealed record HotLapFact(int SecondsBack, bool First) : EventFact
 }
 
 /// <summary>A car lapping him, counted in (Chris, 12-09). Placeholder wording.</summary>
-internal sealed record BlueFact(int Position, int SecondsBack, bool First) : EventFact
+/// <paramref name="CarIdx"/>: the car, so a repeat can measure its gap again (12-13); -1 unknown.
+internal sealed record BlueFact(int Position, int SecondsBack, bool First, int CarIdx = -1) : EventFact
 {
     public override string ToSpeech()
     {

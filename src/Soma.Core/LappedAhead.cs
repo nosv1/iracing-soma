@@ -59,7 +59,7 @@ internal sealed class LappedAheadWatch
             _saidAt[car.Idx] = session.SessionTime;
         }
         int[] racing = [.. clump.Where(c => !IsLapped(me, c)).Select(c => c.Position).Order()];
-        return new LappedAheadFact(lappedCars.Count, MarkS, racing);
+        return new LappedAheadFact(lappedCars.Count, MarkS, racing, lapped.Car.Idx);
     }
 
     /// <summary>The nearest car ahead on the road he's lapping, and how far ahead (laps).</summary>

@@ -65,7 +65,7 @@ internal sealed class HotLapWatch
             }
             _countedAt[hot.Car.Idx] = session.SessionTime;
         }
-        return new HotLapFact(said, First: approach);
+        return new HotLapFact(said, First: approach, hot.Car.Idx);
     }
 
     /// <summary>The nearest car behind him on track (within half a lap) on a hot lap, and its gap at its pace.</summary>
