@@ -11,7 +11,7 @@ S1    364.42  engineer  Off track, you're at 1x
 S1    372.22  engineer  Down to P17
 S1    420.02  engineer  1 minute left in qualifying
 S1    440.22  engineer  Down to P20
-S1    450.92  engineer  No improvement, still P23
+S1    450.92  engineer  Invalid lap, down to P23
 S1    481.12  engineer  Qualified P23, 2.4 off P1, 1.1 off P15 for iRating
 S2      1.17  engineer  session changed
 S2      1.17  engineer  Gridding has started

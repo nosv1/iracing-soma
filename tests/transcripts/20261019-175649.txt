@@ -27,11 +27,8 @@ S1      1.17  engineer  session changed
 S1     90.48  engineer  Radio call 2
 S1    148.58  engineer  Off track, you're at 1x
 S1    180.08  engineer  5 minutes left in qualifying
-S1    235.28  engineer  P10, 3.4 off P1
-S1    300.08  engineer  Down to P11
-S1    324.08  engineer  Down to P13
-S1    330.08  engineer  Down to P14
-S1    330.28  engineer  Up to P12, 2.2 off P1
+S1    235.28  engineer  Invalid lap
+S1    330.28  engineer  P12, 2.2 off P1
 S1    339.48  engineer  Off track, you're at 2x
 S1    385.08  engineer  Down to P13
 S1    449.08  engineer  Down to P14

@@ -140,6 +140,7 @@ internal sealed class Player
         }
         TyreStints.Update(session, LastLapGreen);
         NewIncidents = Incidents.Update(session);
+        MarkLapClean(session); // before the watches that read it (qualifying, 12-13)
         NewWentOff = Offs.Update(session);
         NewPass = Passes.Update(session, Offs);
         NewTyres = Tyres.Update(session);
@@ -161,7 +162,6 @@ internal sealed class Player
         NewRejoin = Rejoin.Update(session);
         NewBestLap = BestLaps.Update(session);
         NewQualifying = Qualifying.Update(session);
-        MarkLapClean(session);
     }
 
     /// <summary>Stamps the lap the player just finished clean or not.</summary>

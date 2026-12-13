@@ -5,8 +5,9 @@ namespace Soma;
 /// against everyone's posted times ("Still P6, now 0.2 off P1", "No improvement, still P6"). Between his laps, places
 /// lost as others post, said once they've settled for <see cref="DropSettleS"/> ("Down to P17", not nine calls). When
 /// the session cools down, a wrap-up ("Qualified P7, ..."). 12-11 Langley: iRacing showed the checkered halfway
-/// through his second lap, so a wrap-up on the checkered spoke for his first lap only. Unchecked: a lap iRacing
-/// throws out (off track) still counts here.</summary>
+/// through his second lap, so a wrap-up on the checkered spoke for his first lap only. A lap with an incident
+/// doesn't count (12-11 Charlotte: four wheels off, iRacing threw the lap out, Soma said "Up to P1" from P4); an
+/// incident that lands after the line (an off in the last tenth) is missed.</summary>
 internal sealed class QualifyingWatch
 {
     /// <summary>Two lap times closer than this are the same lap.</summary>
@@ -48,7 +49,8 @@ internal sealed class QualifyingWatch
         return NewLap(session) ?? Dropped(session);
     }
 
-    /// <summary>His timed lap, at the line: said, improved or not. The out lap has no time. A lap started after the
+    /// <summary>His timed lap, at the line: said, improved or not, or invalid (an incident in it). The out lap has no
+    /// time. A lap started after the
     /// checkered is a cool-down lap: ignored (Chris, 12-11). The checkered can come mid-lap (Langley: halfway
     /// through his second lap), so it's the lap's start that counts.</summary>
     private QualifyingFact? NewLap(Session session)
@@ -60,11 +62,17 @@ internal sealed class QualifyingWatch
         {
             return null;
         }
-        bool improved = _bestS <= 0 || lap < _bestS - SameLapS;
+        bool valid = done.Clean != false;
+        bool improved = valid && (_bestS <= 0 || lap < _bestS - SameLapS);
         _bestS = improved ? lap : _bestS;
         _drop = null;
         int? before = _saidPosition;
-        QualifyingCall call = before is null ? QualifyingCall.FirstLap
+        if (!valid && _bestS <= 0)
+        {
+            return new QualifyingFact(0, null, null, null, QualifyingCall.Invalid);
+        }
+        QualifyingCall call = !valid ? QualifyingCall.Invalid
+            : before is null ? QualifyingCall.FirstLap
             : improved ? QualifyingCall.Improved : QualifyingCall.NoImprovement;
         QualifyingFact standing = Standing(session, _bestS, call);
         _saidPosition = standing.Position;

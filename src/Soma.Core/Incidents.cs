@@ -93,11 +93,17 @@ internal sealed class IncidentWatch
         return fact;
     }
 
+    /// <summary>The count at each lap's start. The end of the out lap starts the first timed lap too (12-13: an off on
+    /// the 10-20 qualifying out lap marked his first timed lap, which iRacing kept, as not clean).</summary>
     private void TrackLap(Session session, int count)
     {
         if (session.PlayerCar is { NewLapDetected: true })
         {
             LastLapClean = count == _atLapStart;
+            _atLapStart = count;
+        }
+        else if (session.PlayerCar is { } me && me.Events.Contains(CarEvent.FirstLapStarted))
+        {
             _atLapStart = count;
         }
     }

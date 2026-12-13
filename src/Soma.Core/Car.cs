@@ -248,13 +248,11 @@ internal sealed class Car
             && oldCar.LapDist > LapDist;
     }
 
-    /// <summary>Records the crossing as a lap; <paramref name="finished"/> false = only a start mark, no NewLap event.</summary>
+    /// <summary>Records the crossing as a lap; <paramref name="finished"/> false = only a start mark, FirstLapStarted
+    /// instead of NewLap.</summary>
     private void HandleNewLap(Car newCar, bool green, bool finished = true)
     {
-        if (finished)
-        {
-            Events.Add(CarEvent.NewLap);
-        }
+        Events.Add(finished ? CarEvent.NewLap : CarEvent.FirstLapStarted);
         if (!Laps.TryGetValue(SessionNum, out Dictionary<int, Lap>? sessionLaps))
         {
             sessionLaps = [];
