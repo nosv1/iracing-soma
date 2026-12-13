@@ -65,6 +65,25 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Calls to build
 
+- **Rejoin report** (12-13, his, after the Southern National spin; wording waiting on his OK): once he's back up
+  to speed after an off, a spin or a stop, the situation. In order: his place ("Down to P7" / "Still P7"); who's
+  directly ahead on track ("lapping you" / "lapped car" when on another lap); the car he's chasing (the place
+  ahead) only when that's someone else, with its gap and pace against his; who's directly behind on track, gap,
+  faster or slower, lapping or lapped. Trigger (from every race recording): up to speed under green, below 0.9
+  of pace, 3 s or more lost (a setting), back at 0.9 for 1 s; not after pit road or a caution (pit exits and
+  restarts never got up to speed first). Wobbles and traffic lose up to 2.3 s; the 10 real incidents lost 3.2 s
+  or more. The 12-13 case at 472 s: "Down to P7. P1 right ahead, lapping you. P6 is 9.9 seconds up the road,
+  even pace. Behind, P11, lapped car, 0.6 back, 1.2 a lap slower."
+- **Safe to rejoin** (12-13, his, the same spin: facing backwards, he saw the pack and waited, but didn't know
+  the gap): the spotter says "Wait" (every 2 s) while a car is inside the safe gap at its normal pace, then "Safe
+  to rejoin" when none is. Only after he's dropped from racing speed (not pit road, not cautions). Safe gap a
+  setting, default open: 12-13 at 15.5 s laps with 12 cars, 5 s opened twice for half a second (446.5 s,
+  462.5 s), 6 s never in 25 s; he took ~9 s back to speed and P1 caught him from 4.1 s.
+- **Race updates in the call windows, a part at a time** (12-13, his): the rejoin report and the like are said
+  in the call windows, rendered ahead. When the spotter steps on one, only the part he stepped on is said again,
+  not the whole update. (Today a call is one clip rendered as it's played, so a cut repeats all of it.)
+- **Requests** (12-13, his, maybe today): he asks, Soma answers: car ahead, race update, best lap, and more.
+  The rejoin report is the race update said on its own.
 - **A third spot on long tracks** (12-09, later): tracks of 2 minutes or more might get three spots;
   then the management phase counts sections (spot to spot) instead of laps.
 - **Gridding countdown in lap races** (12-09): SessionTimeRemain holds 604800 there; gridding lasted
