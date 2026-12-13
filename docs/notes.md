@@ -1009,6 +1009,31 @@ From his drive (voice), then home:
   `git checkout` of whole files threw away my own uncommitted work on them; a filter relative to a mark (5 % too fast)
   stalled when the mark was wrong.
 
+### 2026-12-13 (afternoon, 13:00 to 13:33): BWRL prep, multiclass (Claude builds, he designs)
+
+From a project thread, run on his PC. For the BWRL Watkins Glen race, Tuesday 12-15 (GTP and GT3; he drives the Merc
+GT3; [league-brief.md](league-brief.md)).
+
+- **Recording checked:** the Stream Deck "Soma" key runs `publish/working/Soma.exe` with no arguments, so it records;
+  "Soma Dev" restarts on code changes and splits a recording, so not for the race. The raw rate is about 7 MB a minute (the
+  12-13 43 min run was 297 MB, 24 MB archived). C: has 809 GB free, and the OneDrive archive works. The desktop "soma.bat"
+  shortcut is the old ACC Python version.
+- **His calls:** **always position in class.** Other classes are "a blue flag vibe", awareness only: never a place, gap
+  or catch rate. Said by class: "A GTP is lapping you, 5 seconds back", "Next car is a GTP" (closing on one ahead, the
+  3 s blue-flag mark, my pick), "Yellow. A GTP caused it". **Laps left uses the overall leader.** Class names come from
+  `CarClassShortName` without a trailing "Class".
+- **Built and merged to main (his "merge it"):** `c8ba6eb` (places ranked within each class; the positions map holds his
+  class; went off, fastest behind, the leader lapping him, best laps, qualifying standing and blue-flag racing are all
+  in-class) and `28e9fd3` (the other-class lines, the overall leader for laps left). A one-class session is unchanged: no
+  golden moved. 448 tests passed. Release build published 13:33.
+- **Still mine to check:** "the leader will lap you" means his class leader. No multiclass recording exists yet; his
+  test race is the first, though an official multiclass race starts every class on one green.
+- **Open, his to design:** the GT3 start. iRacing's green is for the whole field, and the GT3s go when their class pole
+  goes (after the pit-entry barrels, by the S/F line). Soma's start calls key on the green, so they come early, and again
+  at every safety car restart. Also open: whether the End of Line penalty at the lap-2 class split shows as a black flag
+  (Soma would say "Black flag"), and whether the league's safety car is an iRacing caution. Only the Glen recording settles
+  these.
+
 ## Next
 
 **Handoff, 12-12 20:55:** main = everything tonight, published 20:54; his repo on main. Next he named: road course work
