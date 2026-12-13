@@ -1040,7 +1040,28 @@ GT3; [league-brief.md](league-brief.md)).
   (Soma would say "Black flag"), and whether the league's safety car is an iRacing caution. Only the Glen recording settles
   these.
 
+### 2026-12-13 (13:56 to 14:13): qualifying counted an invalid lap (Claude builds, he designs)
+
+From a project thread, run on his PC, in worktree `C:\Users\chris\soma-quali`.
+
+- **His flag (12-11):** Charlotte trucks qualifying (`20261211-230419`, 23:03): four wheels off at turn 4 on lap 2, an
+  incident, iRacing threw the lap out (he was P4 on 30.566), Soma said "Up to P1, 0.0 clear of P2". Now a lap with an
+  incident isn't a time: "Invalid lap, still P4" ("down to P5" when he dropped meanwhile; "Invalid lap" with no time yet).
+  Test `quali_off_track`, red first with his exact line.
+- **Second bug, found by the golden diff:** the end of the out lap (iRacing's lap count -1 to 0) wasn't a lap start for
+  incidents, so an off on the out lap spoiled the first timed lap (10-20 twice, laps iRacing kept). New `CarEvent.FirstLapStarted`;
+  test `quali_out_lap_off`, red then green.
+- **Goldens:** 8 recordings changed; every changed line checked against iRacing's own last lap time (-1 = thrown out),
+  all match. Five old sessions had the same bogus call ("P6, 11.5 off P1" on 12-08). 461 tests pass.
+- **Branch `claude/project-thread-v54ibx` (150b1b4), not pushed, not merged, not published** (his to OK). The 12-08
+  19:47 session lost its "Qualified P9" wrap-up (no valid lap): backlogged with the wording.
+- **Not checked:** an incident that lands after the line (an off in the last tenth) is missed; practice best laps
+  ("Personal best") don't look at incidents either.
+
 ## Next
+
+**Handoff, 12-13 14:13:** main = split start merged (2d20edf). The invalid-lap fix waits on his OK to merge and publish
+(branch above, worktree `soma-quali`). He's finding a multiclass race to record.
 
 **Handoff, 12-12 20:55:** main = everything tonight, published 20:54; his repo on main. Next he named: road course work
 when week 13 ends and the GT3 series are back. Open, his to design: ghost cars at the source (his idea: time since each

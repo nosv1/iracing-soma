@@ -11,6 +11,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Open design calls (his)
 
+- **Qualifying with no valid lap** (12-13, his "backlog it"): when every timed lap had an incident, iRacing posts no time
+  and Soma now says no "Qualified P…" at the end (12-08 19:47, three invalid laps). Say something there ("No time, you
+  start from the back")? Also his to word: "Invalid lap, still P4" (my placeholder) on branch `claude/project-thread-v54ibx`.
+
 - **Spotter / engineer / strategist** (12-12, parked: "needs more thought"): split the calls by role. His points so far:
   strategy normally goes to the engineer to say; a strategist voice ("Chris, James here") only for strategy that's up
   for discussion. Which calls are the spotter's (blue flags, lapping, hot lap, went off, flags, pace car) is open.
