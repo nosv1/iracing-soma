@@ -184,10 +184,10 @@ public class RaceDbTests
         string path = root + ".db";
         try
         {
-            Directory.CreateDirectory(Path.Combine(root, "20990101-000000"));
+            Directory.CreateDirectory(Path.Combine(root, "20990101-000000", "yaml_history"));
             File.WriteAllText(Path.Combine(root, "20990101-000000", "frames.txt"), "");
             using var db = new RaceDb(path);
-            Assert.Equal(0, db.ImportAll(root));
+            Assert.Equal(0, db.ImportAll(RecordingFiles.Find(root, null)));
             Assert.Equal(0, db.Count("recordings"));
         }
         finally
@@ -202,8 +202,7 @@ public class RaceDbTests
     [Fact]
     public void PoconoRaceAsHeRanIt()
     {
-        string dir = Path.Combine(Recordings.RepoRoot, "recordings", "20261209-195604");
-        if (!Directory.Exists(dir))
+        if (!Recordings.Full().TryGetValue("20261209-195604", out string? dir))
         {
             return; // full recordings are local only
         }

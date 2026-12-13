@@ -27,6 +27,7 @@ internal sealed class TrackMaps
     private readonly string _cacheDir;
     private readonly Lock _lock = new();
     private readonly string _recordingsDir;
+    private readonly string? _archiveDir;
     private readonly Dictionary<int, TrackMap> _maps = [];
     /// <summary>1 while a background scan runs (startup, or "Look for new tracks").</summary>
     private int _scanning;
@@ -45,7 +46,7 @@ internal sealed class TrackMaps
         {
             try
             {
-                BuildMissing(_recordingsDir, skip: null);
+                BuildMissing(RecordingFiles.Find(_recordingsDir, _archiveDir), skip: null);
             }
             finally
             {
@@ -55,12 +56,14 @@ internal sealed class TrackMaps
         return true;
     }
 
-    public TrackMaps(string cacheDir, string recordingsDir)
+    /// <summary>Recordings are traced from <paramref name="recordingsDir"/> (raw) and <paramref name="archiveDir"/>.</summary>
+    public TrackMaps(string cacheDir, string recordingsDir, string? archiveDir)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(cacheDir);
         ArgumentException.ThrowIfNullOrWhiteSpace(recordingsDir);
         _cacheDir = cacheDir;
         _recordingsDir = recordingsDir;
+        _archiveDir = archiveDir;
         Directory.CreateDirectory(cacheDir);
         foreach (string file in Directory.GetFiles(cacheDir, "*.json").Take(MaxRecordings))
         {
@@ -94,15 +97,12 @@ internal sealed class TrackMaps
         }
     }
 
-    /// <summary>Traces tracks without a map from the recordings (except <paramref name="skip"/>, the
-    /// live one). Slow (reads whole recordings): run it off the main thread.</summary>
-    public void BuildMissing(string recordingsDir, string? skip)
+    /// <summary>Traces tracks without a map from <paramref name="recordings"/> (<see cref="RecordingFiles.Find"/>, except
+    /// <paramref name="skip"/>, the live one). Slow (reads whole recordings): run it off the main thread.</summary>
+    public void BuildMissing(IEnumerable<string> recordings, string? skip)
     {
-        if (!Directory.Exists(recordingsDir))
-        {
-            return;
-        }
-        foreach (string dir in Directory.GetDirectories(recordingsDir).Order(StringComparer.Ordinal).Take(MaxRecordings))
+        ArgumentNullException.ThrowIfNull(recordings);
+        foreach (string dir in recordings.Take(MaxRecordings))
         {
             if (skip is not null && Path.GetFullPath(dir) == Path.GetFullPath(skip))
             {
@@ -112,7 +112,8 @@ internal sealed class TrackMaps
             {
                 BuildFrom(dir);
             }
-            catch (Exception e) when (e is IOException or JsonException or CorruptRecordingException or InvalidOperationException)
+            catch (Exception e) when (e is IOException or JsonException or CorruptRecordingException or InvalidOperationException
+                or InvalidDataException)
             {
                 Log.Error($"track map: recording skipped: {dir}", e);
             }
@@ -121,12 +122,11 @@ internal sealed class TrackMaps
 
     private void BuildFrom(string dir)
     {
-        string index = Path.Combine(dir, "yaml_history", "index.json");
-        if (!File.Exists(index) || !File.Exists(Path.Combine(dir, "frames.txt")))
+        if (!RecordingFiles.IsRecording(dir))
         {
             return;
         }
-        SortedList<int, WeekendInfo> tracks = TracksByTick(dir, index);
+        SortedList<int, WeekendInfo> tracks = TracksByTick(dir);
         if (!OneTrack(tracks.Values))
         {
             // 12-09: 20261208-213203 (Bugatti, then Daytona on another server) gave Daytona a Bugatti
@@ -157,14 +157,13 @@ internal sealed class TrackMaps
         return tracks.Select(t => t.TrackId).Where(id => id != 0).Distinct().Take(2).Count() <= 1;
     }
 
-    private static SortedList<int, WeekendInfo> TracksByTick(string dir, string indexPath)
+    private static SortedList<int, WeekendInfo> TracksByTick(string dir)
     {
         var tracks = new SortedList<int, WeekendInfo>();
-        using JsonDocument index = JsonDocument.Parse(File.ReadAllText(indexPath));
-        foreach (JsonProperty entry in index.RootElement.EnumerateObject())
+        using var yaml = new YamlFiles(dir);
+        foreach ((int tick, string file) in yaml.ReadIndex().OrderBy(e => e.Key)) // tick order: an archive reads front to back
         {
-            string yaml = File.ReadAllText(Path.Combine(dir, "yaml_history", entry.Value.GetString() ?? ""), RecordingLoader.Cp1252);
-            tracks[int.Parse(entry.Name, CultureInfo.InvariantCulture)] = SessionInfoYaml.Parse(yaml).Weekend;
+            tracks[tick] = SessionInfoYaml.Parse(yaml.Read(file)).Weekend;
         }
         return tracks;
     }
@@ -176,8 +175,7 @@ internal sealed class TrackMaps
         var current = new List<(double Pct, double Yaw)>();
         double? prev = null;
         int lines = 0;
-        using var stream = new FileStream(Path.Combine(dir, "frames.txt"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        using var reader = new StreamReader(stream);
+        using StreamReader reader = RecordingFiles.OpenFrames(dir);
         for (string? line = reader.ReadLine(); line is not null && lines < MaxLinesPerRecording; line = reader.ReadLine(), lines++)
         {
             if (!TryReadPoint(line, out int tick, out double pct, out double yaw, out bool usable))

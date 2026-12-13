@@ -1,31 +1,27 @@
-using System.Globalization;
 using System.Text;
 using System.Text.Json;
 
 namespace Soma;
 
-/// <summary>Replays a recording folder (frames.txt + yaml_history/) as frames.
+/// <summary>Replays a recording folder, raw or archived (<see cref="RecordingFiles"/>), as frames.
 /// Each YAML file takes effect on the frame with the same tick.</summary>
 internal sealed class RecordingLoader
 {
     // iRacing writes its session YAML in cp1252 (names like "Ånders").
     internal static readonly Encoding Cp1252 = CreateCp1252();
 
-    private readonly string _framesPath;
-    private readonly string _yamlDir;
     private readonly Dictionary<int, string> _yamlIndex;
 
     public RecordingLoader(string recordingPath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recordingPath);
         RecordingPath = recordingPath;
-        _framesPath = Path.Combine(recordingPath, "frames.txt");
-        _yamlDir = Path.Combine(recordingPath, "yaml_history");
-        if (!File.Exists(_framesPath))
+        if (!RecordingFiles.IsRecording(recordingPath))
         {
-            throw new CorruptRecordingException($"no frames.txt in {recordingPath}");
+            throw new CorruptRecordingException($"no frames in {recordingPath}");
         }
-        _yamlIndex = ReadIndex(Path.Combine(_yamlDir, "index.json"));
+        using var yaml = new YamlFiles(recordingPath);
+        _yamlIndex = yaml.ReadIndex();
     }
 
     public string RecordingPath { get; }
@@ -35,15 +31,15 @@ internal sealed class RecordingLoader
         var pending = new Dictionary<int, string>(_yamlIndex);
         SessionInfo? info = null;
         // Shared read: a recording Soma is still writing can be replayed (up to what's flushed).
-        using var stream = new FileStream(_framesPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        using var reader = new StreamReader(stream);
+        using StreamReader reader = RecordingFiles.OpenFrames(RecordingPath);
+        using var yaml = new YamlFiles(RecordingPath);
         for (string? line = reader.ReadLine(); line is not null; line = reader.ReadLine())
         {
             if (line.Length == 0)
             {
                 continue;
             }
-            if (ParseLine(line, pending, info) is not { } parsed)
+            if (ParseLine(line, pending, info, yaml) is not { } parsed)
             {
                 continue;
             }
@@ -61,14 +57,14 @@ internal sealed class RecordingLoader
 
     /// <summary>The frame and the session info it goes with; null for an empty frame (tick 0) written before iRacing
     /// had data, which <see cref="RawFrames"/> skips too (12-12: Michigan's race wouldn't replay for one).</summary>
-    private (Frame Frame, SessionInfo Info)? ParseLine(
-        string line, Dictionary<int, string> pending, SessionInfo? info)
+    private static (Frame Frame, SessionInfo Info)? ParseLine(
+        string line, Dictionary<int, string> pending, SessionInfo? info, YamlFiles yaml)
     {
         using JsonDocument doc = JsonDocument.Parse(line);
         int tick = FrameJson.ReadTick(doc.RootElement);
         if (NewYamlFile(tick, pending, info is not null) is { } fileName)
         {
-            info = SessionInfoYaml.Parse(File.ReadAllText(Path.Combine(_yamlDir, fileName), Cp1252));
+            info = SessionInfoYaml.Parse(yaml.Read(fileName));
         }
         if (info is null && tick == 0)
         {
@@ -88,8 +84,8 @@ internal sealed class RecordingLoader
     {
         var pending = new Dictionary<int, string>(_yamlIndex);
         bool haveYaml = false;
-        using var stream = new FileStream(_framesPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        using var reader = new StreamReader(stream);
+        using StreamReader reader = RecordingFiles.OpenFrames(RecordingPath);
+        using var yamlFiles = new YamlFiles(RecordingPath);
         for (string? line = reader.ReadLine(); line is not null; line = reader.ReadLine())
         {
             if (line.Length == 0)
@@ -112,7 +108,7 @@ internal sealed class RecordingLoader
                 throw new CorruptRecordingException($"frame at tick {tick} has no session YAML before it");
             }
             haveYaml = true;
-            string? yaml = fileName is null ? null : File.ReadAllText(Path.Combine(_yamlDir, fileName), Cp1252);
+            string? yaml = fileName is null ? null : yamlFiles.Read(fileName);
             yield return new RawFrame(tick, doc.RootElement, yaml, fileName);
         }
     }
@@ -152,27 +148,6 @@ internal sealed class RecordingLoader
             return latest;
         }
         return null;
-    }
-
-    private static Dictionary<int, string> ReadIndex(string indexPath)
-    {
-        if (!File.Exists(indexPath))
-        {
-            throw new CorruptRecordingException($"no YAML index at {indexPath}");
-        }
-        Dictionary<string, string> raw =
-            JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(indexPath))
-            ?? throw new CorruptRecordingException($"empty YAML index at {indexPath}");
-        var index = new Dictionary<int, string>(raw.Count);
-        foreach ((string tick, string fileName) in raw)
-        {
-            if (!int.TryParse(tick, NumberStyles.Integer, CultureInfo.InvariantCulture, out int key))
-            {
-                throw new CorruptRecordingException($"YAML index key is not a tick: '{tick}'");
-            }
-            index[key] = fileName;
-        }
-        return index;
     }
 
     private static Encoding CreateCp1252()

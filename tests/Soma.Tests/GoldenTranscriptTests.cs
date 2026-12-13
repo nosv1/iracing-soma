@@ -5,7 +5,8 @@ namespace Soma.Tests;
 
 /// <summary>
 /// Golden transcripts (Chris, 12-08: recorded data drives development). Every file in
-/// tests/transcripts is what Soma said over the recording of the same name in recordings/:
+/// tests/transcripts is what Soma said over the recording of the same name (raw in recordings/, or archived in
+/// OneDrive's "Soma shares", 12-13):
 /// replayed and compared line for line, so any change in what Soma says shows up as a diff
 /// he approves or rejects. Full recordings are local (gitignored, 100s of MB): one that isn't
 /// on this machine is listed in the output, not failed. To accept a change on purpose:
@@ -26,11 +27,11 @@ public class GoldenTranscriptTests(ITestOutputHelper output)
         Assert.NotEmpty(goldens);
         var failures = new List<string>();
         int checkedCount = 0;
+        Dictionary<string, string> recordings = Recordings.Full();
         foreach (string golden in goldens)
         {
             string name = Path.GetFileNameWithoutExtension(golden);
-            string recording = Path.Combine(Recordings.RepoRoot, "recordings", name);
-            if (!Directory.Exists(recording))
+            if (!recordings.TryGetValue(name, out string? recording))
             {
                 output.WriteLine($"not on this machine, not checked: {name}");
                 continue;

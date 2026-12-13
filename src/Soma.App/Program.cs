@@ -87,10 +87,10 @@ internal static class Program
 
         LiveSource? live = null;
         using Recorder? recorder = options.Record && options.ReplayDir is null
-            ? new Recorder(ResolveFromRepo("recordings"), finished => Task.Run(() => UpdateRaceDb(null))) // read at once (12-11)
+            ? new Recorder(ResolveFromRepo("recordings"), finished => Task.Run(() => UpdateAndArchive(null))) // read at once (12-11)
             : null;
         var started = DateTime.Now;
-        _ = Task.Run(() => UpdateRaceDb(recorder?.Folder));
+        _ = Task.Run(() => UpdateAndArchive(recorder?.Folder));
         var watch = new PracticeWatch(RaceDbPath, new BriefingSource(RaceDbPath, () => LiveCombo.From(pipeline.Info)), new PracticeWatchInputs(
             () => recorder?.Folder, () => LiveCombo.From(pipeline.Info), () => (pipeline.SessionType, pipeline.SessionState, pipeline.Weekend?.SubSessionId ?? 0),
             () => settings.Current, pipeline.Tell));
@@ -178,7 +178,7 @@ internal static class Program
     {
         var maps = new TrackMaps(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "soma", "trackmaps"),
-            ResolveFromRepo("recordings"));
+            ResolveFromRepo("recordings"), RecordingFiles.DefaultArchive());
         maps.ScanInBackground();
         return maps;
     }
@@ -315,7 +315,7 @@ internal static class Program
     private static int BuildRaceDb()
     {
         using var db = new RaceDb(RaceDbPath);
-        int read = db.ImportAll(ResolveFromRepo("recordings"));
+        int read = db.ImportAll(AllRecordings());
         Console.WriteLine($"race database: {RaceDbPath}");
         Console.WriteLine($"read {read} recording(s); now holds {db.Count("recordings")} recordings, {db.Count("sessions")} sessions, "
             + $"{db.Count("laps")} laps, {db.Count("stops")} stops, {db.Count("incidents")} incidents");
@@ -359,7 +359,7 @@ internal static class Program
         try
         {
             using var db = new RaceDb(RaceDbPath);
-            int read = db.ImportAll(ResolveFromRepo("recordings"), recording);
+            int read = db.ImportAll(AllRecordings(), recording);
             Log.Info($"race database: {read} new recording(s) read");
         }
         catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or UnauthorizedAccessException)
@@ -372,8 +372,39 @@ internal static class Program
     private static RaceHistoryStore StartRaceHistory()
     {
         var history = new RaceHistoryStore(ResolveFromRepo(Path.Combine("history", "races.json")));
-        _ = Task.Run(() => history.SeedFrom(ResolveFromRepo("recordings")));
+        _ = Task.Run(() => history.SeedFrom(AllRecordings()));
         return history;
+    }
+
+    /// <summary>Raw recordings in recordings/ and archived ones in OneDrive's "Soma shares" (12-13).</summary>
+    private static List<string> AllRecordings() => RecordingFiles.Find(ResolveFromRepo("recordings"), RecordingFiles.DefaultArchive());
+
+    /// <summary>1 while finished recordings are being archived (one run at a time; shared by the startup task and
+    /// the recorder's finished callback).</summary>
+    private static int _archiving;
+
+    /// <summary>New recordings into races.db first (it reads them raw), then finished ones into the archive, on a
+    /// low-priority thread: compressing a long race takes a while and must not take the CPU from iRacing (12-13).</summary>
+    private static void UpdateAndArchive(string? recording)
+    {
+        UpdateRaceDb(recording);
+        if (RecordingFiles.DefaultArchive() is not { } archive || Interlocked.CompareExchange(ref _archiving, 1, 0) != 0)
+        {
+            return;
+        }
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                int done = RecordingArchiver.ArchiveFinished(ResolveFromRepo("recordings"), archive);
+                Log.Info($"archive: {done} recording(s) compressed into {archive}");
+            }
+            finally
+            {
+                Volatile.Write(ref _archiving, 0);
+            }
+        }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "archiver" };
+        thread.Start();
     }
 
     private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said)

@@ -102,10 +102,10 @@ public class PracticeWatchTests
             File.SetLastWriteTimeUtc(Path.Combine(recording, "frames.txt"), DateTime.UtcNow);
             using var db = new RaceDb(Path.Combine(root, "races.db"));
 
-            Assert.Equal(0, db.ImportAll(Path.Combine(root, "recordings")));
+            Assert.Equal(0, db.ImportAll(RecordingFiles.Find(Path.Combine(root, "recordings"), null)));
             File.WriteAllText(Path.Combine(recording, Recorder.FinishedFile), "");
             int before = RaceDb.Changes.Count;
-            Assert.Equal(1, db.ImportAll(Path.Combine(root, "recordings")));
+            Assert.Equal(1, db.ImportAll(RecordingFiles.Find(Path.Combine(root, "recordings"), null)));
             Assert.True(db.Has("20261211-220652"));
             Assert.True(RaceDb.Changes.Count > before, "the briefing tab redraws on a write"); // other tests write too: more, not exactly 1
         }

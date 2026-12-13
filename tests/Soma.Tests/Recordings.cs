@@ -12,6 +12,11 @@ internal static class Recordings
 
     public static RecordingLoader Loader(string name) => new(Path.Combine(Root, name));
 
+    /// <summary>Full recordings (this PC only), by name: raw in recordings/ or archived in OneDrive (12-13).</summary>
+    public static Dictionary<string, string> Full() =>
+        RecordingFiles.Find(Path.Combine(RepoRoot, "recordings"), RecordingFiles.DefaultArchive())
+            .ToDictionary(dir => Path.GetFileName(dir), StringComparer.Ordinal);
+
     public static List<Frame> Frames(string name) => [.. Loader(name).Frames()];
 
     /// <summary>Every frame through Handler.OnFrame; the session at the end.</summary>

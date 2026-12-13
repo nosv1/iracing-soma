@@ -71,22 +71,19 @@ internal sealed class RaceDb : IDisposable
         return cmd.ExecuteScalar() is long version && version >= BuilderVersion;
     }
 
-    /// <summary>Every recording not yet read (or read by an older builder, or read unfinished); <paramref name="skip"/>
-    /// is the one being written now. One marked finished is read at once; one without the mark (a crash, or recorded
-    /// before 12-11) only once its frames are <see cref="StillWriting"/> old. Returns how many were read.</summary>
-    public int ImportAll(string recordingsDir, string? skip = null)
+    /// <summary>Every recording not yet read (or read by an older builder, or read unfinished) of
+    /// <paramref name="recordings"/> (<see cref="RecordingFiles.Find"/>); <paramref name="skip"/> is the one being written
+    /// now. An archived one is finished; a raw one marked finished is read at once; one without the mark (a crash, or
+    /// recorded before 12-11) only once its frames are <see cref="StillWriting"/> old. Returns how many were read.</summary>
+    public int ImportAll(IEnumerable<string> recordings, string? skip = null)
     {
-        if (!Directory.Exists(recordingsDir))
-        {
-            return 0;
-        }
+        ArgumentNullException.ThrowIfNull(recordings);
         int read = 0;
-        foreach (string dir in Directory.GetDirectories(recordingsDir).Order(StringComparer.Ordinal).Take(MaxRecordings))
+        foreach (string dir in recordings.Take(MaxRecordings))
         {
             string name = Path.GetFileName(dir);
-            string frames = Path.Combine(dir, "frames.txt");
-            if (Has(name) || (skip is not null && Path.GetFullPath(dir) == Path.GetFullPath(skip)) || !File.Exists(frames)
-                || (!File.Exists(Path.Combine(dir, Recorder.FinishedFile)) && DateTime.UtcNow - File.GetLastWriteTimeUtc(frames) < StillWriting))
+            if (Has(name) || (skip is not null && Path.GetFullPath(dir) == Path.GetFullPath(skip))
+                || !(RecordingFiles.IsArchived(dir) || RecordingArchiver.IsFinished(dir)))
             {
                 continue;
             }
@@ -95,7 +92,8 @@ internal sealed class RaceDb : IDisposable
                 Import(name, RaceLogBuilder.FromRecording(dir));
                 read++;
             }
-            catch (Exception e) when (e is CorruptRecordingException or IOException or JsonException or SqliteException)
+            catch (Exception e) when (e is CorruptRecordingException or IOException or JsonException or SqliteException
+                or InvalidDataException)
             {
                 Log.Error($"race database: recording skipped: {dir}", e);
             }

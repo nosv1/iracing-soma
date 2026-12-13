@@ -71,42 +71,51 @@ internal sealed class RaceHistoryStore
         }
     }
 
-    /// <summary>Races from the recordings (each YAML in write order; the last one per race wins).</summary>
-    public void SeedFrom(string recordingsDir)
+    /// <summary>Races from <paramref name="recordings"/> (<see cref="RecordingFiles.Find"/>; each YAML in write order,
+    /// which is the order it's stored in; the last one per race wins).</summary>
+    public void SeedFrom(IEnumerable<string> recordings)
     {
-        if (!Directory.Exists(recordingsDir))
-        {
-            return;
-        }
+        ArgumentNullException.ThrowIfNull(recordings);
         int added = 0;
-        foreach (string dir in Directory.GetDirectories(recordingsDir).Order(StringComparer.Ordinal).Take(TrackMapsLimit))
+        foreach (string dir in recordings.Take(TrackMapsLimit))
         {
-            string yamlDir = Path.Combine(dir, "yaml_history");
-            if (!Directory.Exists(yamlDir))
+            try
             {
-                continue;
+                added += SeedFromOne(dir);
             }
-            foreach (string file in Directory.GetFiles(yamlDir, "*.yaml").OrderBy(WrittenAt).Take(MaxYamlPerRecording))
+            catch (Exception e) when (e is IOException or CorruptRecordingException or InvalidDataException)
             {
-                try
-                {
-                    SessionInfo info = SessionInfoYaml.Parse(File.ReadAllText(file, RecordingLoader.Cp1252));
-                    string started = DateTimeOffset.FromUnixTimeMilliseconds((long)(WrittenAt(file) * 1000)).UtcDateTime
-                        .ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
-                    if (RaceHistory.FromSessionInfo(info, started) is { } race)
-                    {
-                        int before = Count;
-                        Upsert(race);
-                        added += Count - before;
-                    }
-                }
-                catch (Exception e) when (e is IOException or CorruptRecordingException)
-                {
-                    Log.Error($"race history: YAML skipped: {file}", e);
-                }
+                Log.Error($"race history: recording skipped: {dir}", e);
             }
         }
         Log.Info($"race history: {Count} races ({added} new from recordings)");
+    }
+
+    /// <summary>One recording's races; how many were new. One YAML that doesn't parse is skipped (logged).</summary>
+    private int SeedFromOne(string dir)
+    {
+        int added = 0;
+        using var yaml = new YamlFiles(dir);
+        foreach ((string file, string text) in yaml.All().Take(MaxYamlPerRecording))
+        {
+            try
+            {
+                SessionInfo info = SessionInfoYaml.Parse(text);
+                string started = DateTimeOffset.FromUnixTimeMilliseconds((long)(WrittenAt(file) * 1000)).UtcDateTime
+                    .ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+                if (RaceHistory.FromSessionInfo(info, started) is { } race)
+                {
+                    int before = Count;
+                    Upsert(race);
+                    added += Count - before;
+                }
+            }
+            catch (CorruptRecordingException e)
+            {
+                Log.Error($"race history: YAML skipped: {dir} {file}", e);
+            }
+        }
+        return added;
     }
 
     private const int TrackMapsLimit = 500;
