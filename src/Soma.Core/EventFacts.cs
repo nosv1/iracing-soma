@@ -172,6 +172,7 @@ internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? N
 /// 12-10 (his): no gap when it's within sight (<see cref="PassWatch.VisibleS"/>); instead of their last lap, how
 /// his pace compares with theirs (<see cref="PaceDeltaS"/>, + = he's quicker a lap), which means something
 /// without knowing his own lap times.
+/// 12-13 (his): "ahead" after the position, a clue to where it is when he's lost track of his own.
 internal sealed record PassFact(int Position, int GroupFront, double? GapS, double? PaceDeltaS, double? IRatingAvailable = null) : EventFact
 {
     public override string ToSpeech()
@@ -179,8 +180,8 @@ internal sealed record PassFact(int Position, int GroupFront, double? GapS, doub
         bool group = GroupFront < Position;
         string said = (GapS, group) switch
         {
-            ({ } gap, true) => $"Gap to the P{GroupFront} to P{Position} group is {OneDecimal(gap)} seconds",
-            ({ } gap, false) => $"Gap to P{Position} is {OneDecimal(gap)} seconds",
+            ({ } gap, true) => $"Gap to the P{GroupFront} to P{Position} group ahead is {OneDecimal(gap)} seconds",
+            ({ } gap, false) => $"Gap to P{Position} ahead is {OneDecimal(gap)} seconds",
             (null, true) => $"P{GroupFront} to P{Position} group ahead",
             (null, false) => $"P{Position} ahead",
         };
@@ -550,10 +551,11 @@ internal sealed record IRatingLineFact(int BreakEven, int Field) : EventFact
     };
 }
 
-/// <summary><paramref name="CarIdx"/>: the car, so the gap can be measured again when it's said; -1 unknown.</summary>
+/// <summary>A car ahead. <paramref name="CarIdx"/>: the car, so the gap can be measured again when it's said; -1 unknown.
+/// "ahead" in the words (his, 12-13): a clue to where P4 is when he's lost track of his own position.</summary>
 internal sealed record GapFact(int Position, double GapSAsPositive, int CarIdx = -1) : EventFact
 {
-    public override string ToSpeech() => $"Gap to P{Position} is {OneDecimal(GapSAsPositive)} seconds";
+    public override string ToSpeech() => $"Gap to P{Position} ahead is {OneDecimal(GapSAsPositive)} seconds";
 }
 
 /// <summary>The fastest car behind (Chris, 12-09): "P5 gained 0.4, 1.8 behind", or when nobody

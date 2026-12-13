@@ -31,7 +31,7 @@ S2    279.20  engineer  P1 lapping you, 5 seconds back
 S2    328.20  engineer  Blue flag car ahead, 3 seconds
 S2    362.30  spotter   Car right
 S2    364.00  spotter   Clear
-S2    385.00  engineer  Faster than P4 by 0.1 seconds / Gap to P4 is 1.0 seconds / You'll catch them in 7 laps
+S2    385.00  engineer  Faster than P4 by 0.1 seconds / Gap to P4 ahead is 1.0 seconds / You'll catch them in 7 laps
 S2    417.60  engineer  Even with P2, the slowest ahead
 S2    418.40  engineer  Blue flag ahead of P2 to P6, 3 seconds
 S2    433.90  engineer  Even with P4, the slowest ahead

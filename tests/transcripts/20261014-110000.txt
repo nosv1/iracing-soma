@@ -57,7 +57,7 @@ S2    494.13  engineer  Halfway home, 6 minutes left
 S2    494.13  engineer  Fastest lap, P1, 58.10
 S2    504.23  spotter   Car left
 S2    505.03  spotter   Clear
-S2    509.93  engineer  Gap to P3 is 3.4 seconds, they're 0.4 a lap quicker, plus 78 iRating available
+S2    509.93  engineer  Gap to P3 ahead is 3.4 seconds, they're 0.4 a lap quicker, plus 78 iRating available
 S2    541.43  engineer  Fastest lap, P1, 57.99
 S2    612.73  engineer  5 laps to go
 S2    657.43  engineer  Fastest lap, P1, 57.91

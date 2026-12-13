@@ -64,7 +64,7 @@ S2    264.78  engineer  2
 S2    265.78  engineer  1
 S2    267.88  engineer  Repairs 6 minutes 33, optional 2 minutes 13
 S2    364.88  engineer  5 minutes
-S2    396.68  engineer  Gap to P16 is 75.4 seconds, still minus 38 iRating there
+S2    396.68  engineer  Gap to P16 ahead is 75.4 seconds, still minus 38 iRating there
 S2    424.58  engineer  4 minutes
 S2    439.68  engineer  Fastest lap, P2, 1:41.63
 S2    484.48  engineer  3 minutes
@@ -113,7 +113,7 @@ S2    879.28  engineer  P1 lapping you, 5 seconds back
 S2    882.88  engineer  3 seconds
 S2    890.08  engineer  1 second
 S2    890.68  engineer  Loss of control, you're at 6x
-S2    892.68  engineer  Gap to P15 is 232.8 seconds, still minus 29 iRating there
+S2    892.68  engineer  Gap to P15 ahead is 232.8 seconds, still minus 29 iRating there
 S2    907.68  engineer  Off track, you're at 7x
 S2    907.78  engineer  P3 lapping you, 5 seconds back
 S2    914.38  engineer  3 seconds

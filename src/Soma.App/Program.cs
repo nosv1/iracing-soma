@@ -98,7 +98,7 @@ internal static class Program
         using WebUi? ui = TryStartUi(
             settings,
             () => Status(live, recorder, started, pipeline, said, new BriefingStatus(RaceDb.Changes.Count, watch.NextReadInS, watch.WillRead())),
-            name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 is 0.9 seconds.", name)),
+            name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 ahead is 0.9 seconds.", name)),
             stop.Cancel,
             StartTrackMaps(),
             id => pipeline.CallWindows is var (track, windows) && track == id

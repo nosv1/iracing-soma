@@ -41,7 +41,7 @@ public class PaceTests
     /// <summary>12-09: after a pass, the total iRating for finishing in the place ahead. 12-10: the gap only when
     /// he can't see it, and his pace against theirs.</summary>
     [Theory]
-    [InlineData(4, 4.6, 0.3, 14.2, "Gap to P4 is 4.6 seconds, you're 0.3 a lap quicker, plus 14 iRating available")]
+    [InlineData(4, 4.6, 0.3, 14.2, "Gap to P4 ahead is 4.6 seconds, you're 0.3 a lap quicker, plus 14 iRating available")]
     [InlineData(4, null, -0.2, 14.2, "P4 ahead, they're 0.2 a lap quicker, plus 14 iRating available")]
     [InlineData(2, null, 0.02, 14.2, "P2 to P4 group ahead, even pace with P4, plus 14 iRating available")]
     [InlineData(4, null, null, -4.8, "P4 ahead, still minus 5 iRating there")]
@@ -79,7 +79,7 @@ public class PaceTests
 
     [Fact]
     public void CaughtCallSaysWhenHeGetsThere() =>
-        Assert.Equal("Faster than P5 by 0.5 seconds\nGap to P5 is 2.5 seconds\nYou'll catch them in 3 laps",
+        Assert.Equal("Faster than P5 by 0.5 seconds\nGap to P5 ahead is 2.5 seconds\nYou'll catch them in 3 laps",
             new CaughtFact(5, 0.5, new GapFact(5, 2.5), new CatchProjection(3, 1)).ToSpeech());
 
     [Fact]

@@ -56,11 +56,11 @@ S2    499.68  engineer  P19 to P20 group ahead, still minus 30 iRating there
 S2    515.08  engineer  Fastest lap, P2, 2:19.58
 S2    517.18  engineer  Yellow. P17 caused it
 S2    517.98  engineer  Fastest lap, P5, 2:18.39
-S2    519.08  engineer  Gap to the P10 to P18 group is 3.5 seconds, still minus 17 iRating there
+S2    519.08  engineer  Gap to the P10 to P18 group ahead is 3.5 seconds, still minus 17 iRating there
 S2    528.38  engineer  Yellow cleared
 S2    528.78  engineer  7 laps to go
-S2    528.78  engineer  Faster than P17 by 2.0 seconds / Gap to P17 is 3.5 seconds / You'll catch them in 2 laps
-S2    532.88  engineer  Gap to the P16 to P17 group is 3.2 seconds, still minus 10 iRating there
+S2    528.78  engineer  Faster than P17 by 2.0 seconds / Gap to P17 ahead is 3.5 seconds / You'll catch them in 2 laps
+S2    532.88  engineer  Gap to the P16 to P17 group ahead is 3.2 seconds, still minus 10 iRating there
 S2    617.38  engineer  Debris
 S2    651.18  engineer  Debris
 S2    658.48  engineer  Fastest lap, P8, 2:18.25
@@ -70,7 +70,7 @@ S2    737.98  engineer  P21 is faster than you by 0.8 seconds a lap / They'll ca
 S2    798.68  engineer  P13 to P16 group ahead, still minus 4 iRating there
 S2    800.48  engineer  Fastest lap, P12, 2:17.56
 S2    806.88  engineer  5 laps to go
-S2    806.88  engineer  Faster than P14 by 1.4 seconds / Gap to P14 is 3.8 seconds / You'll catch them in 3 laps
+S2    806.88  engineer  Faster than P14 by 1.4 seconds / Gap to P14 ahead is 3.8 seconds / You'll catch them in 3 laps
 S2    806.88  engineer  Personal best, 2:19.03
 S2    877.08  engineer  You're pulling away from P20
 S2    914.78  engineer  P14 to P15 group ahead, you're 0.7 a lap quicker than P15, plus 3 iRating available
