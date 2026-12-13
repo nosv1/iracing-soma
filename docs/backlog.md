@@ -14,6 +14,19 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Spotter / engineer / strategist** (12-12, parked: "needs more thought"): split the calls by role. His points so far:
   strategy normally goes to the engineer to say; a strategist voice ("Chris, James here") only for strategy that's up
   for discussion. Which calls are the spotter's (blue flags, lapping, hot lap, went off, flags, pace car) is open.
+  **Later the same night (his):** box calls need a different voice: "engineer is wearing a lot of hats right now, but
+  when the strategist talks, we listen". So a strategist voice for the decisions (box or stay out, the pit-entry call).
+- **Ghost cars in a bin** (12-12, his idea): a car not reported for a while goes in a bin every call ignores; it comes
+  out when it's reported again. Replaces the per-call `Car.InFrame` checks. The time is a setting; the bin has a cap;
+  a server switch resets the clock (compare session numbers too).
+- **Following or not, strategy-wise** (12-12, his): needs science first. Real-world data if it can be found (not
+  tonight), and his recordings: the draft's effect on lap time and fuel per track (12-10's fuel report started this).
+- **Tyre and pace falloff from history, as it happens** (12-12, his): practice should give it, but he doesn't do
+  dedicated practice anymore, so observe it live: lap time against laps on the set, this stint and past stints at the
+  track (Charlotte 12-12: +2.1 s a lap after 24 green laps). Feeds box-or-stay-out ([strategy-math](wiki/strategy-math.md)).
+- **Road courses, next on the plate** (12-12, his, when week 13 ends and the GT3 series are back): the pit window in
+  terms of other cars' positions (box to defend, box to undercut); predicting other drivers' pace, their races, and
+  their strategies.
 - **Practice programme** (12-12): a race coming up, created ahead of the session (track, car, lengths), that practice at
   that track and car works toward, since an official practice doesn't carry the race's length. The briefing tab and
   "Practice: what's known" are most of it already.
