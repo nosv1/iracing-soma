@@ -43,9 +43,12 @@ internal sealed class RecordingLoader
             {
                 continue;
             }
-            (Frame frame, SessionInfo current) = ParseLine(line, pending, info);
-            info = current;
-            yield return frame;
+            if (ParseLine(line, pending, info) is not { } parsed)
+            {
+                continue;
+            }
+            info = parsed.Info;
+            yield return parsed.Frame;
         }
 
         if (pending.Count != 0)
@@ -56,7 +59,9 @@ internal sealed class RecordingLoader
         }
     }
 
-    private (Frame Frame, SessionInfo Info) ParseLine(
+    /// <summary>The frame and the session info it goes with; null for an empty frame (tick 0) written before iRacing
+    /// had data, which <see cref="RawFrames"/> skips too (12-12: Michigan's race wouldn't replay for one).</summary>
+    private (Frame Frame, SessionInfo Info)? ParseLine(
         string line, Dictionary<int, string> pending, SessionInfo? info)
     {
         using JsonDocument doc = JsonDocument.Parse(line);
@@ -64,6 +69,10 @@ internal sealed class RecordingLoader
         if (NewYamlFile(tick, pending, info is not null) is { } fileName)
         {
             info = SessionInfoYaml.Parse(File.ReadAllText(Path.Combine(_yamlDir, fileName), Cp1252));
+        }
+        if (info is null && tick == 0)
+        {
+            return null;
         }
         if (info is null)
         {
