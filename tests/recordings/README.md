@@ -22,6 +22,8 @@ Fixtures in the recorder's format (`frames.txt` + `yaml_history/`), read with `L
 | `pace_car_parked` | 12-10 Charlotte race, 170–260 s: green at 185 s; the pace car off pit road but parked at pit exit ("approaching pits") from 203 s on, read as rolling all race | `trim_recording.py` |
 | `went_off` | 10-20 race, 300–420 s: P6 (car 6) off at 384.1 s about 380 m ahead of him (P10), inside the yellow range; back up to speed at 395 s | `trim_recording.py` |
 | `quali_wrap` | 12-09 lone qualifying, 415–485 s: his checkered at 419.4 s, his result P6 in the YAML ~13 s later, then dropped to P7 | `trim_recording.py` |
+| `quali_off_track` | 12-11 Charlotte trucks lone qualifying, 60–140 s: lap 1 30.566 at 103.0 s (P2, then P4 as others post); lap 2 four wheels off at 131.7 s, an incident, the line at 133.3 s; iRacing threw the lap out | `trim_recording.py` |
+| `quali_out_lap_off` | 10-20 lone qualifying, 55–160 s: off on the out lap at 65.6 s (incidents 0 to 1), out lap ends at 92.9 s, a clean first timed lap to 155.9 s (iRacing 63.021) | `trim_recording.py` |
 | `snmp_spin` | 12-13 Southern National race, 412–472 s: contact at 444 s spins him on the track (P4); stopped facing backwards, turns round from 460 s, pulls away at 463.5 s; the field streaming past | `trim_recording.py` |
 | `blue_behind_p1` | 12-13 Southern National race, 612–653 s: him P2; at 651.2 s P1 1.9 s up the road, a lapped car 1.05 s beyond it (past the 1 s group gap) | `trim_recording.py` |
 

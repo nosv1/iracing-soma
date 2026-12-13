@@ -4,6 +4,8 @@ namespace Soma;
 internal enum CarEvent
 {
     NewLap,
+    /// <summary>The -1 -> 0 crossing at the end of an out lap: no lap finished, the first timed lap starts.</summary>
+    FirstLapStarted,
     /// <summary>Came off pit road onto the track this frame (where: its lap distance).</summary>
     LeftPitRoad,
 }

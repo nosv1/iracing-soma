@@ -221,11 +221,12 @@ internal sealed record PassFact(int Position, int GroupFront, double? GapS, doub
 }
 
 /// <summary>Which qualifying call (Chris, 12-11).</summary>
-internal enum QualifyingCall { FirstLap, Improved, NoImprovement, Dropped, Final }
+internal enum QualifyingCall { FirstLap, Improved, NoImprovement, Dropped, Final, Invalid }
 
 /// <summary>Qualifying (Chris, 12-09; per lap and the wrap-up 12-11): "P5, 0.5 off P1", "Still P6, now 0.2 off P1",
 /// "Up to P4, 0.2 off P1", "No improvement, still P6", "Down to P7", "Qualified P7, 0.4 off P1, 0.1 off P6 for
-/// iRating"; P1 says the gap to P2. <c>Before</c>: his place before this lap. Placeholder wording.</summary>
+/// iRating"; P1 says the gap to P2. A lap with an incident (12-13): "Invalid lap, still P4", "Invalid lap" with no
+/// time yet (<c>Position</c> 0). <c>Before</c>: his place before this lap. Placeholder wording.</summary>
 internal sealed record QualifyingFact(int Position, double? GapS, int? LinePosition, double? ToLineS, QualifyingCall Call) : EventFact
 {
     public int? Before { get; init; }
@@ -238,6 +239,10 @@ internal sealed record QualifyingFact(int Position, double? GapS, int? LinePosit
                 return $"Down to P{Position}";
             case QualifyingCall.NoImprovement:
                 return $"No improvement, still P{Position}";
+            case QualifyingCall.Invalid:
+                return Position < 1 ? "Invalid lap"
+                    : Before is { } was && Position > was ? $"Invalid lap, down to P{Position}"
+                    : $"Invalid lap, still P{Position}";
             default:
                 break;
         }

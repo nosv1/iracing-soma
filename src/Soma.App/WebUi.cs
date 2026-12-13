@@ -30,6 +30,7 @@ internal sealed class WebUi : IDisposable
         new("spotIntro", "Where the spots are", Ex("as you pass spot 2, first lap of practice and qualifying", new SpotFact(2)), true, [Moment.OnChange]),
         new("qualifyingResult", "Qualifying result", Ex("after each of your laps, each drop as results come in, and where you qualified when it ends",
             new QualifyingFact(6, 0.5, 4, 0.3, QualifyingCall.FirstLap), new QualifyingFact(6, 0.2, null, null, QualifyingCall.Improved) { Before = 6 },
+            new QualifyingFact(6, null, null, null, QualifyingCall.Invalid) { Before = 6 },
             new QualifyingFact(7, null, null, null, QualifyingCall.Dropped), new QualifyingFact(7, 0.2, null, null, QualifyingCall.Final)), true, [Moment.OnChange]),
         new("lappedComing", "Car lapping you", Ex("at the line when the leader will lap you at this pace, once; then a countdown as any lapping car arrives",
             new LappedFact(1, 0, 6), new BlueFact(1, 5, First: true), new BlueFact(1, 3, First: false), new BlueFact(1, 1, First: false)), true, [Moment.OnChange]),
