@@ -8,6 +8,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Voice speed sliders don't seem to work** (12-11, live at Langley): changing a voice's speed on the page made no
   audible difference. Unchecked: whether the setting reaches the synthesizer, and when (new calls only, or after a
   restart).
+- **Tyre stops in a test drive count as no tyres** (12-13, his OK to fix): the race database reads `TiresUsed`, which
+  never moved in the 12-13 Glen test drive (`20261213-141941`, laps 8 and 9: 4 tyres + tearoff, `tyres_changed` 0).
+  Races are fine (11 four-tyre stops on record). Fix: read the tyre bits of `PitSvFlags` at service start, and
+  `PlayerCarPitSvStatus` reaching done (2).
+- **Shutdown error** (12-13): closing Soma logged `ObjectDisposedException` on the recorder's BlockingCollection after
+  "recording saved". The recording was fine; shutdown order.
 
 ## Open design calls (his)
 
@@ -68,6 +74,14 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   engineer off like a spotter call?
 
 ## Calls to build
+
+- **Tyre change time in the briefing** (12-13, his yes): a row like the fill rate, measured from his tyre stops in this
+  car. First data: Glen test drive, 4 tyres + tearoff, stall 20.3 s and 20.2 s (service 19.6 s and 19.4 s); iRacing's
+  estimate was about 20 s. Needs the `PitSvFlags` tyre fix (Bugs) for test-drive stops.
+- **GT3 restart line at the Glen** (12-13): he stopped level with the pit-entry barrels on his out lap, lap distance
+  0.9567 (pit road starts at 0.9533). For the split start: his class may go after this point, and has started by the
+  S/F line (league rule). Also kept (his, 12-13): fuel-only stops still exclude any stop with optional repairs on offer
+  (the Glen lap 7 fill, 24.8 L in 11.0 s, stays out).
 
 - **Rejoin report** (12-13, his, after the Southern National spin; wording waiting on his OK): once he's back up
   to speed after an off, a spin or a stop, the situation. In order: his place ("Down to P7" / "Still P7"); who's
