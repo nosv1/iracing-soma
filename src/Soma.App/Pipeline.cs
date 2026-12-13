@@ -300,6 +300,7 @@ internal sealed class Pipeline(
             player.Grid.LengthS = current.GridLengthS;
             player.Grid.AlarmS = current.GridAlarmS;
             player.HotLap.MarksS = current.HotLapMarksS;
+            player.BestLaps.SettleS = current.BestLapSettleS;
             player.PitLeave.MarksS = current.PitLeaveMarksS;
             player.PitLeave.LaunchS = current.PitLaunchS;
             player.TyreStints.SetsToUse = current.TyreSetsToUse;

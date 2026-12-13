@@ -279,6 +279,24 @@ internal sealed record LappedAheadFact(int Cars, int SecondsAhead, IReadOnlyList
     }
 }
 
+/// <summary>A best lap as it happens (Chris, 12-12): the session's fastest (anyone's), or his own best. Claude's wording.</summary>
+internal sealed record BestLapFact(double LapS, int? Position, bool Mine, bool SessionBest) : EventFact
+{
+    public override string ToSpeech()
+    {
+        string time = LapS < 60
+            ? LapS.ToString("0.00", CultureInfo.InvariantCulture)
+            : $"{(int)(LapS / 60)}:{(LapS % 60).ToString("00.00", CultureInfo.InvariantCulture)}";
+        return (SessionBest, Mine, Position) switch
+        {
+            (true, true, _) => $"Fastest lap of the session, {time}",
+            (true, false, { } p) => $"Fastest lap, P{p}, {time}",
+            (true, false, null) => $"Fastest lap, {time}",
+            _ => $"Personal best, {time}",
+        };
+    }
+}
+
 /// <summary>A car on a hot lap closing on him on his out lap (Chris, 12-12). Claude's wording, like the blue flag's.</summary>
 internal sealed record HotLapFact(int SecondsBack, bool First) : EventFact
 {

@@ -1,6 +1,9 @@
 S0     51.57  engineer  Strength of field 2076. You're 11th of 13 by iRating
 S0     51.57  engineer  P8 or better gains iRating
+S0    152.13  engineer  Fastest lap, P4, 16.50
+S0    168.53  engineer  Fastest lap, P4, 16.46
 S0    181.23  engineer  Checkered flag
+S0    186.13  engineer  Fastest lap, P6, 16.10
 S1      1.08  engineer  session changed
 S1     38.30  engineer  Radio call 2
 S1     63.40  engineer  P5, 0.7 off P1
@@ -22,14 +25,20 @@ S2    187.30  spotter   Clear
 S2    222.40  engineer  Even with P6, the slowest ahead
 S2    238.70  engineer  Fuel to the end, 265 laps spare
 S2    238.70  engineer  Slowest ahead is P7, 0.1 quicker
+S2    240.70  engineer  Personal best, 16.28
+S2    254.10  engineer  Fastest lap, P1, 15.96
 S2    254.80  engineer  Even with P2, the slowest ahead
+S2    256.80  engineer  Personal best, 16.08
 S2    276.70  spotter   Car left
 S2    277.10  spotter   Clear
 S2    279.20  engineer  P1 lapping you, 5 seconds back
 S2    328.20  engineer  Blue flag car ahead, 3 seconds
 S2    362.30  spotter   Car right
 S2    364.00  spotter   Clear
+S2    385.00  engineer  Faster than P4 by 0.1 seconds / Gap to P4 is 1.0 seconds / You'll catch them in 7 laps
+S2    417.60  engineer  Even with P2, the slowest ahead
 S2    418.40  engineer  Blue flag ahead of P2 to P6, 3 seconds
+S2    433.90  engineer  Even with P4, the slowest ahead
 S2    475.20  engineer  3 blue flags ahead of P2 and P3, 3 seconds
 S2    504.80  spotter   Car right
 S2    508.80  spotter   Still there

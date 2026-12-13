@@ -65,6 +65,10 @@ internal static class Handler
             {
                 facts.Add(hotLap);
             }
+            if (player.NewBestLap is { } bestLap)
+            {
+                facts.Add(bestLap);
+            }
             if (player.NewStrategy is { } strategy)
             {
                 facts.Add(strategy);

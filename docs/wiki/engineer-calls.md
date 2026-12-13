@@ -117,6 +117,16 @@ half a lap) that's at least half a lap ahead in the race: "P1 lapping you, 5 sec
 seconds", "1 second" (the gap at the lapping car's pace). Each mark once per approach; a car counted
 in stays quiet for 60 s (after his long repair, P14 and he swapped places three times).
 
+## Best laps (12-12)
+
+His ask: "overall session best, and personal session best when they happen", races and practice. The session's fastest
+lap when anyone beats it ("Fastest lap, P3, 29.98"; his own: "Fastest lap of the session, 29.98") and his best this
+session ("Personal best, 30.12"). Green laps only (no pit road or caution in the lap: a 45.25 "fastest" against a 52.49
+best was a lap through the pits), none under 80 % of iRacing's estimated lap. A lap after iRacing takes a lap back isn't green either (a leader's count once
+went 87, 88, back to 87, and the next lap was timed from the wrong crossing). Lap 1 never counts (his, 12-12: "allow the best lap calls after lap 1"); the
+first timed lap after it only sets the mark. Cars in a draft improve together, so a best is said once no newer one has come for 2 s
+(setting), the newest only. Position in a race is the order on track; in practice it's iRacing's (by best lap).
+
 ## Hot lap behind (12-12)
 
 His ask: "a heads up in practice when a car is on a hot lap and I'm on an outlap". Practice and qualifying, while he's

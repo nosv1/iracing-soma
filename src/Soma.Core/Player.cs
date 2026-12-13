@@ -57,6 +57,7 @@ internal sealed class Player
     public LappedAheadWatch LappedAhead { get; } = new();
     public GridWatch Grid { get; } = new();
     public HotLapWatch HotLap { get; } = new();
+    public BestLapWatch BestLaps { get; } = new();
     public QualifyingWatch Qualifying { get; } = new();
     /// <summary>Catching or managing, across laps (lap calls).</summary>
     public PaceWatch Pace { get; } = new();
@@ -71,6 +72,8 @@ internal sealed class Player
     public GridAlarmFact? NewGridAlarm { get; private set; }
     /// <summary>A hot lap closing on his out lap, this frame; null most frames.</summary>
     public HotLapFact? NewHotLap { get; private set; }
+    /// <summary>A session or personal best this frame; null most frames.</summary>
+    public BestLapFact? NewBestLap { get; private set; }
     /// <summary>Box or stay out, fuel and tyres, when a caution starts (said at its first line); null most frames.</summary>
     public StrategyFact? NewStrategy { get; private set; }
     /// <summary>Leave the pits or lose a lap, counting down in the stall; null most frames.</summary>
@@ -149,6 +152,7 @@ internal sealed class Player
         NewLappedAhead = LappedAhead.Update(session);
         (NewGridMark, NewGridAlarm) = Grid.Update(session);
         NewHotLap = HotLap.Update(session);
+        NewBestLap = BestLaps.Update(session);
         NewQualifying = Qualifying.Update(session);
         MarkLapClean(session);
     }

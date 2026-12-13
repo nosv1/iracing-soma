@@ -85,6 +85,7 @@ one small class per call, each with an `Update(session)` that returns a fact or 
 | `LappedAheadWatch` | `LappedAhead.cs` | catching a car (or clump) a lap down on him |
 | `GridWatch` | `GridWatch.cs` | a lap race's gridding countdown; the grid alarm out of the car |
 | `HotLapWatch` | `HotLap.cs` | a car on a hot lap closing on his out lap (practice, qualifying) |
+| `BestLapWatch` | `BestLaps.cs` | the session's fastest lap and his best, as they happen |
 | `QualifyingWatch` | `Qualifying.cs` | your qualifying result, then drops |
 | `PaceWatch` | `Pace.cs` | catching vs managing; the fastest car behind |
 

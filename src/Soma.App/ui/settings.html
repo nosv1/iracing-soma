@@ -381,6 +381,9 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 
   // The picked track's two spots (settings.trackSpots by iRacing TrackID; default line + halfway).
   let tracks = [], picked = null, map = null, view = null, fromSample = false;
+  // The session's track last followed: a new one is picked, as the briefing follows (12-12, his: dragged Charlotte's
+  // spots at Michigan, the page still on the track it opened with). A track picked by hand holds until the session's changes.
+  let followed = null;
   // Page state kept between visits (the app window opens without the #tab): tab and track.
   const remember = (k, v) => { try { localStorage.setItem(`soma.${k}`, v); } catch (e) { /* private mode */ } };
   const recall = k => { try { return localStorage.getItem(`soma.${k}`); } catch (e) { return null; } };
@@ -416,9 +419,11 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     if (now && !list.some(t => t.id === now.id)) list.push({ id: now.id, name: now.name });
     for (const id of Object.keys(state.settings.trackSpots || {})) if (!list.some(t => String(t.id) === id)) list.push({ id: +id, name: `Track ${id}` });
     list.sort((a, b) => a.name.localeCompare(b.name));
-    if (list.length === tracks.length && list.every((t, i) => t.id === tracks[i].id)) return;
+    const sessionTrack = now ? String(now.id) : null, moved = sessionTrack !== null && sessionTrack !== followed;
+    if (moved) followed = sessionTrack;
+    if (!moved && list.length === tracks.length && list.every((t, i) => t.id === tracks[i].id)) return;
     tracks = list;
-    if (!picked && now) picked = String(now.id);
+    if (moved) picked = sessionTrack;
     if (!picked && list.some(t => String(t.id) === recall("track"))) picked = recall("track");
     if (!picked && tracks.length) picked = String(tracks[0].id);
     drawTrackOptions(now);
@@ -534,7 +539,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     ["Cars ahead", ["caughtCall", "slowestAhead", "gapAhead", "wentOff", "lappedAhead"]],
     ["Cars behind", ["fastestBehind", "lappedComing", "hotLapBehind"]],
     ["Passes", ["positionGained"]],
-    ["Race & flags", ["flags", "raceMilestone", "paceCar", "sessionTiming", "gridAlarm", "sessionChanged"]],
+    ["Race & flags", ["flags", "raceMilestone", "paceCar", "sessionTiming", "gridAlarm", "sessionBest", "personalBest", "sessionChanged"]],
     ["Pits & fuel", ["fuel", "cautionStrategy", "pitService", "pitBox", "pitLeave", "pitStop"]],
     ["Start & field", ["strengthOfField", "iRatingLine", "familiarDrivers", "qualifyingResult", "spotIntro"]],
     ["Practice", ["practiceProgress"]],
@@ -631,6 +636,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     lappedComing: [
       { key: "lappedWithinLaps", label: "Leader will lap you: within (laps)", hint: "At the line, when the leader will lap you at this pace within this many laps (and before the flag); once, until it no longer will. Other cars lapping you: the countdown only.", min: 1, max: 100, step: 1 },
       { key: "lappingWindowS", label: "Watch window (s behind)", hint: "A car first seen inside this (a restart, off pit road) isn't counted in until it drops back out. Counted at 5, 3 and 1 s.", min: 6, max: 30, step: 1 }],
+    sessionBest: [
+      { key: "bestLapSettleS", label: "Wait for more (s)", hint: "Cars in a draft improve together: said once no newer best has come for this long, the newest only. Shared with Your best lap.", min: 0, max: 10, step: 0.5 }],
     hotLapBehind: [
       { key: "hotLapMarksS", label: "Count at (s behind)", hint: "Comma-separated, e.g. 5, 3, 1. On your out lap, a car on a hot lap (any lap after its out lap) closing from behind.", list: true, min: 1, max: 30 }],
     gridAlarm: [

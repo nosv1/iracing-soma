@@ -136,7 +136,10 @@ internal sealed class Car
             Events.Add(CarEvent.LeftPitRoad);
         }
         _wasOnPitRoad = newCar.OnPitRoad;
-        bool notGreenNow = newCar.OnPitRoad || caution;
+        // iRacing took a lap back (12-09 goldens: the leader's count went 87, 88, back to 87): the next lap is timed
+        // from the wrong crossing (45.25 against a 52.49 best), so it isn't a green lap.
+        bool lapTakenBack = newCar.EventLapsCompleted >= 0 && newCar.EventLapsCompleted < EventLapsCompleted && newCar.SessionNum == SessionNum;
+        bool notGreenNow = newCar.OnPitRoad || caution || lapTakenBack;
         if (newCar.DidFinishLap(this))
         {
             HandleNewLap(newCar, green: !_lapNotGreen);

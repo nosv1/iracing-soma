@@ -1,5 +1,8 @@
 S0   3342.43  engineer  Strength of field 1699. You're 18th of 26 by iRating
 S0   3342.43  engineer  P14 or better gains iRating
+S0   3419.32  engineer  Fastest lap, P16, 53.47
+S0   3433.62  engineer  Fastest lap, P5, 53.27
+S0   3477.23  engineer  Fastest lap, P9, 53.15
 S0   3540.03  engineer  1 minute left in practice
 S0   3560.93  engineer  Hot lap behind, 1 second
 S0   3562.73  engineer  Hot lap behind, 5 seconds
@@ -63,6 +66,7 @@ S2    319.57  spotter   Clear
 S2    320.07  spotter   Car left
 S2    324.07  spotter   Still there
 S2    326.57  spotter   Clear
+S2    358.27  engineer  Fastest lap, P2, 53.16
 S2    359.07  engineer  Faster than P7 by 0.1 seconds / Gap to P7 is 1.4 seconds / You'll catch them in 6 laps
 S2    374.67  spotter   Car right
 S2    377.37  spotter   Clear
@@ -71,9 +75,11 @@ S2    391.27  spotter   Clear
 S2    402.27  spotter   Car left
 S2    406.27  spotter   Still there
 S2    410.27  spotter   Still there
+S2    411.17  engineer  Fastest lap, P2, 52.86
 S2    412.67  engineer  Short 65 laps on fuel, more than one stop
 S2    412.67  engineer  Faster than P10 by 0.1 seconds / Gap to P10 is 1.1 seconds / You'll catch them in 6 laps
 S2    414.27  spotter   Still there
+S2    414.77  engineer  Personal best, 53.58
 S2    418.27  spotter   Still there
 S2    422.27  spotter   Still there
 S2    426.27  spotter   Still there
@@ -102,6 +108,7 @@ S2    505.97  spotter   Still there
 S2    509.97  spotter   Still there
 S2    513.97  spotter   Still there
 S2    516.77  spotter   Clear
+S2    518.47  engineer  Fastest lap, P3, 52.84
 S2    519.77  spotter   Car right
 S2    520.27  engineer  Slowest ahead is P14, 0.1 quicker
 S2    523.77  spotter   Still there
@@ -112,6 +119,7 @@ S2    545.27  spotter   Car right
 S2    549.27  spotter   Still there
 S2    551.78  spotter   Clear
 S2    573.57  engineer  Even with P2, the slowest ahead
+S2    575.67  engineer  Personal best, 53.22
 S2    597.15  spotter   Car right
 S2    601.15  spotter   Clear
 S2    601.57  spotter   Car right
@@ -147,6 +155,7 @@ S2   1104.48  spotter   Car right
 S2   1108.48  spotter   Still there
 S2   1109.58  spotter   Clear
 S2   1119.68  engineer  P1 to P8 group ahead, even pace with P8, plus 56 iRating available
+S2   1134.08  engineer  Personal best, 53.12
 S2   1189.08  engineer  Pace car is rolling, 11 seconds ahead
 S2   1191.38  engineer  Box. Fill it, another stop to come, keep the tyres, 8 of 18 green laps
 S2   1285.78  engineer  Stopping for 35 litres of fuel and tearoff
@@ -205,6 +214,7 @@ S2   2088.58  spotter   Car left
 S2   2092.58  spotter   Still there
 S2   2094.78  engineer  Faster than P1 by 1.7 seconds / Gap to P1 is 0.8 seconds / You'll catch them next lap
 S2   2096.58  spotter   Still there
+S2   2096.78  engineer  Fastest lap of the session, 52.78
 S2   2100.58  spotter   Still there
 S2   2104.58  spotter   Still there
 S2   2105.88  spotter   Clear
@@ -343,6 +353,7 @@ S2   4241.20  engineer  P22 lapping you, 5 seconds back
 S2   4250.40  spotter   Car left
 S2   4254.40  spotter   Still there
 S2   4258.20  spotter   Clear
+S2   4281.20  engineer  Fastest lap, P1, 52.66
 S2   4281.90  engineer  Faster than P22 by 2.8 seconds / Gap to P22 is 46.5 seconds / You'll catch them in 28 laps
 S2   4305.00  spotter   Car right
 S2   4309.00  spotter   Still there
@@ -352,6 +363,7 @@ S2   4325.80  spotter   Car right
 S2   4329.80  spotter   Still there
 S2   4331.70  spotter   Clear
 S2   4334.70  engineer  Gap to P24 is 33.6 seconds
+S2   4335.60  engineer  Fastest lap, P8, 52.62
 S2   4344.70  spotter   Car right
 S2   4346.90  spotter   Clear
 S2   4347.80  spotter   Car right
@@ -364,6 +376,7 @@ S2   4375.30  spotter   Car right
 S2   4379.30  spotter   Still there
 S2   4383.30  spotter   Still there
 S2   4387.30  spotter   Still there
+S2   4387.50  engineer  Fastest lap, P2, 52.60
 S2   4387.70  engineer  Faster than P22 by 3.0 seconds / Gap to P22 is 42.9 seconds / You'll catch them in 20 laps
 S2   4389.80  spotter   Clear
 S2   4420.20  spotter   Car left
@@ -372,6 +385,7 @@ S2   4428.30  spotter   Clear
 S2   4432.30  spotter   Car right
 S2   4436.30  spotter   Still there
 S2   4437.00  spotter   Clear
+S2   4441.30  engineer  Fastest lap, P6, 52.49
 S2   4479.00  spotter   Car right
 S2   4483.10  spotter   Clear
 S2   4483.70  spotter   Car right
@@ -551,6 +565,7 @@ S2   7254.10  engineer  Checkered flag
 S2   7254.60  spotter   Car left
 S2   7255.40  engineer  Loss of control, you're at 31x
 S2   7258.70  spotter   Clear
+S2   7258.70  engineer  Fastest lap, P2, 52.49
 S2   7260.00  spotter   Car left
 S2   7260.50  spotter   Clear
 frame errors: 0
