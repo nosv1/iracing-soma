@@ -329,6 +329,7 @@ internal sealed class WebUi : IDisposable
             QualiLastLapFinishes = request.QueryString["qfinish"] != "0",
             QualiRun = Number(request.QueryString["qrun"]) is { } qr and < 1000 ? (int)qr : null,
             QualiWindowEndS = Number(request.QueryString["qend"]) is { } qe and < QualiExitSaved.MaxClockS ? qe : 0,
+            OverallLeaderLapS = Number(request.QueryString["lead"]) is { } ld and >= 10 and < 1000 ? ld : null,
         };
     }
 

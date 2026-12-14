@@ -41,6 +41,18 @@ public class BriefingTests
         Assert.Equal(58.0 / 1.012, Briefing.FastestLeader(Inputs())!.Value, 9);
     }
 
+    /// <summary>Multiclass (his, 12-14): the BWRL Glen, 90 min, a GTP leading at 1:33.0. It runs floor(5400 ÷ 93) + 1 = 59
+    /// laps, done at 59 × 93 = 5487 s; he, at 1:42.6, has done floor(5487 ÷ 102.6) = 53 by then and finishes the one
+    /// he's on: 54 laps, and his fuel is for 54, not 59.</summary>
+    [Fact]
+    public void MulticlassRunsHisLapsInTheLeadersTime()
+    {
+        BriefingInputs inputs = Inputs(typical: 102.6, perLap: 3.394, tank: 84.8, leaders: 93, fastest: 93, beforeGreen: 0.2) with { OverallLeaderLapS = 93 };
+        RacePlan plan = Briefing.Plan(inputs, new RaceLength(null, 90), 1.1, StopCosts.Measured)!;
+        Assert.Equal(54, plan.Laps);
+        Assert.Equal((0.2 + 54 + 1.1) * 3.394, plan.FuelL, 9);
+    }
+
     /// <summary>An hour at 50 s, 2 L a lap, 35 L tank: 73 laps, (0.9 + 73 + 1.1) × 2 = 150 L, 4 stops. Nothing
     /// measured for the car: pit lane only, 4 × 28 = 112 s off the clock, 70 laps. With box in 1.8, launch 2.1 and a fill
     /// of 3.4 s + L ÷ 7.8: 4 × 35.3 + 115 ÷ 7.8 = 155.9 s, 69 laps.</summary>

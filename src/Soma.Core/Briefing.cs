@@ -8,10 +8,12 @@ namespace Soma;
 /// <param name="GapToWinner">How much slower than the winner he usually is, all races (12-11: 0.012).</param>
 /// <param name="LapsBeforeGreen">Laps of fuel used before the green: this track's, else its kind's.</param>
 /// <param name="DriveThroughS">Pit lane at the limit, no stop, from every car's stops here.</param>
+/// <param name="OverallLeaderLapS">Multiclass (12-14): the fastest class's lap, when he gave it; the overall leader ends
+/// the race, and he runs the laps he can start before it finishes.</param>
 internal sealed record BriefingInputs(
     double? TypicalLapS, double? BestLapS, double? LitresPerLap, double TankL,
     double? LeadersLapS, double? FastestLeaderLapS, double GapToWinner,
-    double LapsBeforeGreen, double? DriveThroughS);
+    double LapsBeforeGreen, double? DriveThroughS, double? OverallLeaderLapS = null);
 
 /// <summary>The race's length: laps, or minutes for a timed race.</summary>
 internal sealed record RaceLength(int? Laps, double? Minutes)
@@ -110,6 +112,14 @@ internal static class Briefing
             return null;
         }
         int fuelLaps = possible ? laps + 1 : laps;
+        // Multiclass (12-14, his): the overall leader's laps end the race at laps × its lap; he has done the whole laps
+        // he can by then and finishes the one he's on.
+        if (length.IsTimed && inputs.OverallLeaderLapS is > 0 and { } overall && inputs.TypicalLapS is > 0 and { } mine)
+        {
+            int Mine(int leaderLaps) => (int)Math.Floor(leaderLaps * overall / mine) + 1;
+            fuelLaps = Mine(fuelLaps);
+            laps = Mine(laps);
+        }
         double fuel = (inputs.LapsBeforeGreen + fuelLaps + reserveLaps) * perLap;
         int stops = inputs.TankL > 0 ? Math.Max(0, (int)Math.Ceiling(fuel / inputs.TankL) - 1) : 0;
         double stopS = stops == 0 ? 0 : StopSeconds(inputs, costs, stops, fuel);

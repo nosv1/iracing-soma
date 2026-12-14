@@ -15,6 +15,9 @@ internal sealed record BriefingAsk(int TrackId, int CarId, int? Laps, double? Mi
 
     /// <summary>The session clock (seconds left) when his qualifying window ends (12-14: split sessions); 0 = the end.</summary>
     public double QualiWindowEndS { get; init; }
+
+    /// <summary>The fastest class's lap (12-14, multiclass: the overall leader ends a timed race); null: his class.</summary>
+    public double? OverallLeaderLapS { get; init; }
 }
 
 /// <summary>One race, read once: the leaders' (P1–P3) and winner's typical laps, his, and the laps of fuel he used
@@ -99,6 +102,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             now?.Kind ?? KindOf(combo), settings.TrackSpots.ContainsKey(ask.TrackId))
         {
             Wet = ask.Wet,
+            OverallLeaderLapS = ask.OverallLeaderLapS,
             FillStops = fuelStops,
             Fill = Briefing.FitFill([.. fuelStops.Select(s => (s.Litres, s.StoppedS))]),
             Box = BriefingData.BoxTimes(db, ask.CarId),
@@ -106,7 +110,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         RaceLength length = LengthFor(ask, here, now?.Race);
         RaceLength quali = ask.Quali ?? Given(now?.Quali) ?? (BriefingData.LastQualifying(db, ask.TrackId, ask.CarId) is var (ql, qs) && (ql is not null || qs is not null)
             ? new RaceLength(ql, ql is null ? qs / 60 : null) : new RaceLength(null, null));
-        RacePlan? plan = Briefing.Plan(facts.Inputs(), length, settings.FuelReserveLaps, StopCosts.Measured with
+        RacePlan? plan = Briefing.Plan(facts.RaceInputs(), length, settings.FuelReserveLaps, StopCosts.Measured with
         {
             BoxInS = facts.BoxInS ?? 0,
             LaunchS = facts.LaunchS ?? 0,

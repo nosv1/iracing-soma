@@ -284,6 +284,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
           <div class="bf-in">
             <span class="bf-seg" role="radiogroup" aria-label="Race length in"><input type="radio" name="bf-rl" id="bf-rlaps" checked><label for="bf-rlaps">Laps</label><input type="radio" name="bf-rl" id="bf-timed"><label for="bf-timed">Minutes</label></span>
             <span><label for="bf-len" class="vh">Race length</label><input type="number" id="bf-len" min="1" max="9999" step="1"></span>
+            <label class="bf-end" title="Multiclass: the overall leader ends a timed race, so its class's pace sets your laps. Blank = your class's leaders.">Fastest class lap <input type="text" id="bf-lead" inputmode="decimal" placeholder="1:33.0" autocomplete="off"></label>
           </div>
           <!-- The picker for a briefing with no strategy charts (no typical lap yet); with them, Race this on each strategy picks (12-14, his). -->
           <div class="bf-strategy" id="bf-pick">

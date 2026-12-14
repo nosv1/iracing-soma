@@ -133,6 +133,12 @@
   }
   // Qualifying's last-lap rule and his laps, sent with every ask (12-14).
   const qualiQuery = () => `&qfinish=${$("bf-qflag").checked ? 0 : 1}${qrun ? `&qrun=${qrun}` : ""}${clockS($("bf-qend").value) ? `&qend=${clockS($("bf-qend").value)}` : ""}`;
+  // The fastest class's lap as he types it (12-14, multiclass): m:ss.s or seconds; 0 when blank or not a lap.
+  function lapS(text) {
+    const m = /^\s*(?:(\d{1,2}):)?(\d{1,3}(?:\.\d+)?)\s*$/.exec(text || "");
+    return m ? (Number(m[1] || 0) * 60) + Number(m[2]) : 0;
+  }
+  const raceQuery = () => lapS($("bf-lead").value) ? `&lead=${lapS($("bf-lead").value)}` : "";
   // The window's end as he types it: m:ss, or whole minutes; 0 when blank or not a time.
   function clockS(text) {
     const m = /^\s*(\d{1,3})(?::([0-5]\d))?\s*$/.exec(text || "");
@@ -176,7 +182,7 @@
     const ask = ++asked;
     try {
       const wet = $("bf-wet").checked ? "&wet=1" : "";
-      const b = await getJson(`/api/briefing?track=${c.trackId}&car=${c.carId}${wet}${useTyped ? lengthQuery() : ""}${qualiQuery()}`);
+      const b = await getJson(`/api/briefing?track=${c.trackId}&car=${c.carId}${wet}${useTyped ? lengthQuery() : ""}${qualiQuery()}${raceQuery()}`);
       if (ask !== asked) return;
       note("");
       $("bf-ready").textContent = b.ready;
@@ -369,6 +375,7 @@
   $("bf-trace").addEventListener("pointerleave", () => { hover = -1; $("bf-tip").hidden = true; drawTrace(); });
   const traceSize = new ResizeObserver(drawTrace);
   traceSize.observe($("bf-trace"));
+  $("bf-lead").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
   $("bf-qend").addEventListener("input", () => { qTouched = true; clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
   for (const id of ["bf-len", "bf-qlen"]) $(id).addEventListener("input", () => { if (id === "bf-qlen") { qrun = null; qTouched = true; } clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
   for (const id of ["bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag"]) $(id).addEventListener("change", () => { qrun = null; qTouched = true; void draw(true); });

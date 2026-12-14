@@ -79,6 +79,16 @@ internal sealed record BriefingFacts(
     public BriefingInputs Inputs() =>
         new(Typical, Best, PerLap, TankL, LeadersLap, FastestLeader, Gap, BeforeGreen.Laps, DriveThrough);
 
+    /// <summary>The fastest class's lap as he typed it (12-14, his: multiclass, the overall leader ends the race); null:
+    /// his class's leaders.</summary>
+    public double? OverallLeaderLapS { get; init; }
+
+    /// <summary>For the race's length: the overall leader's lap when he gave it, else the leaders here. Only the length
+    /// (laps, one more lap); the box-ahead call stays with his class leader.</summary>
+    public BriefingInputs RaceInputs() => OverallLeaderLapS is { } overall
+        ? Inputs() with { LeadersLapS = overall, FastestLeaderLapS = overall, OverallLeaderLapS = overall }
+        : Inputs();
+
     public static string Count(int n, string what) => n == 1 ? $"1 {what}" : $"{n} {what}s";
 }
 

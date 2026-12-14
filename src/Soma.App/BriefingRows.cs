@@ -68,12 +68,15 @@ internal static class BriefingRows
         var rows = new List<BriefingRow> { RaceRow(f, length, plan) };
         if (plan.ExtraLapAtS is { } at)
         {
-            bool held = f.FastestLeader is not null;
-            string fastest = Num.Lap(Briefing.FastestLeader(f.Inputs()));
-            rows.Add(new("One more lap", held ? "Known" : "Thin",
-                $"{plan.Laps + 1} if the leader averages {Num.Lap(at)} or faster: " + (plan.ExtraLapPossible ? $"possible, fuel for {plan.Laps + 1}" : "not likely"),
-                held ? $"The fastest winner here held {fastest}" : $"No races here: a winner's pace estimated at {fastest}",
-                held ? "Decided by the fastest pace a winner has held here" : "No races here: the winner's pace is your best less your usual gap"));
+            bool typed = f.OverallLeaderLapS is not null, held = typed || f.FastestLeader is not null;
+            string fastest = Num.Lap(Briefing.FastestLeader(f.RaceInputs()));
+            // Multiclass: the one more lap is the overall leader's; his fuel laps follow from it (Briefing.Plan).
+            string more = typed && length.Minutes is { } min && f.OverallLeaderLapS is { } overall
+                ? $"the leader runs {Briefing.TimedLaps(min * 60, overall, null).Laps + 1} if it averages {Num.Lap(at)} or faster: " + (plan.ExtraLapPossible ? $"possible, fuel for {plan.FuelLaps}" : "not likely")
+                : $"{plan.Laps + 1} if the leader averages {Num.Lap(at)} or faster: " + (plan.ExtraLapPossible ? $"possible, fuel for {plan.Laps + 1}" : "not likely");
+            rows.Add(new("One more lap", held ? "Known" : "Thin", more,
+                typed ? $"The fastest class's lap you gave, {fastest}" : held ? $"The fastest winner here held {fastest}" : $"No races here: a winner's pace estimated at {fastest}",
+                typed ? "The overall leader ends the race: the fastest class's lap" : held ? "Decided by the fastest pace a winner has held here" : "No races here: the winner's pace is your best less your usual gap"));
         }
         string burn = f.Mine.Burns.Count >= BriefingFacts.KnownLaps ? "Known" : "Thin";
         rows.Add(new("Fuel to take", burn, plan.Stops == 0 ? $"{Num.F(Math.Ceiling(plan.FuelL * 10) / 10, 1)} L" : $"Fill it ({Num.F(f.TankL, 1)} L)",
@@ -254,6 +257,13 @@ internal static class BriefingRows
         if (length.Laps is { } laps)
         {
             return new("Race", "Known", $"{laps} laps", "From the session", "A lap race: its length is fixed");
+        }
+        if (f.OverallLeaderLapS is { } overall && length.Minutes is { } min)
+        {
+            int leaderLaps = Briefing.TimedLaps(min * 60, overall, null).Laps;
+            return new BriefingRow("Race", "Known", $"{Num.F(min, 0)} min: {plan.Laps} laps",
+                $"The overall leader runs {leaderLaps} laps at {Num.Lap(overall)}, done at {Num.Clock(leaderLaps * overall)}; you, at {Num.Lap(f.Typical)}, finish the lap you're on then",
+                "Multiclass: the fastest class's lap you gave ends the race");
         }
         string pace = f.LeadersLap is { } lead ? $"leaders' {Num.Lap(lead)} (P1–P3 here)" : $"leaders' about {Num.Lap(Briefing.LeadersLap(f.Inputs()))} (your pace less {Num.F(f.Gap * 100, 1)} %)";
         return new BriefingRow("Race", f.LeadersLap is null ? "Thin" : "Known", $"{Num.F(length.Minutes ?? 0, 0)} min: {plan.Laps} laps", $"At the {pace}, the leader's lap after the clock included",
