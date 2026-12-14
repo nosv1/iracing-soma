@@ -34,6 +34,13 @@ internal sealed record StopCosts(double BoxInS, double LaunchS, double FillFixed
     public static readonly StopCosts Measured = new(0, 0, 0, 0);
 }
 
+/// <summary>Qualifying as he sets it (12-14): its length, whether a lap under way at the flag may finish (league) or
+/// the flag ends it (official), and the laps he'll run (null: all possible).</summary>
+internal sealed record QualiAsk(RaceLength Length, bool LastLapFinishes = true, int? Run = null);
+
+/// <summary>Qualifying's bottom line (12-14, his sheet): laps possible (out lap included), laps run, fuel.</summary>
+internal sealed record QualiPlan(int Possible, int Laps, double FuelL);
+
 /// <summary>His race strategies (12-13, from his endurance sheet): conservative (full tanks, a splash to finish),
 /// aggressive (the fewest stops, equal stints, the least fuel in each), and one stop fewer (full tanks on a saving burn);
 /// aggressive two (12-14): one stint on a full tank, the start, and the rest equal.</summary>
@@ -134,24 +141,30 @@ internal static class Briefing
         return new FillRate(Math.Max(0, fixedS), 1 / perLitre, use.Count);
     }
 
-    /// <summary>Qualifying fuel (his, 12-11): his out lap and his timed laps at his green burn; no in-lap, and no
-    /// reserve (his, 12-14: not on qualifying laps).
-    /// A timed session: the laps he can start at his typical lap, the one under way at the flag included.
-    /// Null without a burn, a length, or (timed) his lap.</summary>
-    public static (int Laps, double FuelL)? QualiFuel(RaceLength length, double? litresPerLap, double? typicalLapS)
+    /// <summary>Qualifying fuel (his, 12-11; counted as his sheet, 12-14): the out lap is inside the session. A lap
+    /// count: the out lap and those laps. Timed, at his typical lap: the laps started before the flag when a lap under way
+    /// may finish (league), the laps finished before it when the flag ends it (official). He runs at most that many; fuel
+    /// is the laps run at his green burn, no reserve. Null without a burn, a length, or (timed) his lap.</summary>
+    public static QualiPlan? QualiFuel(QualiAsk ask, double? litresPerLap, double? typicalLapS)
     {
-        ArgumentNullException.ThrowIfNull(length);
+        ArgumentNullException.ThrowIfNull(ask);
         if (litresPerLap is not { } perLap || perLap <= 0)
         {
             return null;
         }
-        int laps = length switch
+        int possible = ask.Length switch
         {
-            { Laps: > 0 and { } n } => n,
-            { IsTimed: true, Minutes: { } m } when typicalLapS is > 0 and { } lap => (int)Math.Floor(m * 60 / lap) + 1,
+            { Laps: > 0 and { } n } => n + 1,
+            { IsTimed: true, Minutes: { } m } when typicalLapS is > 0 and { } lap =>
+                (int)Math.Floor(m * 60 / lap) + (ask.LastLapFinishes ? 1 : 0),
             _ => 0,
         };
-        return laps > 0 ? (laps, (1 + laps) * perLap) : null;
+        if (possible <= 0)
+        {
+            return null;
+        }
+        int laps = ask.Run is > 0 and { } run ? Math.Min(run, possible) : possible;
+        return new QualiPlan(possible, laps, laps * perLap);
     }
 
     /// <summary>The leaders' lap: theirs here, else his typical lap less his usual gap to the winner.</summary>

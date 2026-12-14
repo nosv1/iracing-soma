@@ -63,6 +63,7 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-board .bf-rows .src{grid-column:2}.bf-board .bf-ev{grid-column:3;grid-row:2}.bf-board .bf-ev[open]{grid-column:2/-1;grid-row:auto}
 .bf-board .bf-seg label{min-width:0;padding:0 10px;white-space:nowrap}
 .bf-pick .bf-seg label{min-width:4.5em}
+.bf-step{display:flex;align-items:center;gap:8px}.bf-step button{min-width:40px;min-height:40px;font:600 20px Barlow,sans-serif;border-radius:8px}.bf-step output{min-width:2ch;text-align:center;font:700 24px "Barlow Condensed",sans-serif;color:var(--ink)}
 .bf-strategy{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px 0 8px}.bf-strategy[hidden]{display:none}
 .bf-seg.bf-seg3{grid-template-columns:repeat(4,auto)}
 .bf-confirm{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
@@ -266,6 +267,13 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
           <div class="bf-in">
             <span class="bf-seg" role="radiogroup" aria-label="Qualifying length in"><input type="radio" name="bf-ql" id="bf-qlaps" checked><label for="bf-qlaps">Laps</label><input type="radio" name="bf-ql" id="bf-qtimed"><label for="bf-qtimed">Minutes</label></span>
             <span><label for="bf-qlen" class="vh">Qualifying length</label><input type="number" id="bf-qlen" min="1" max="999" step="1"></span>
+          </div>
+          <div class="bf-in">
+            <span class="bf-seg" role="radiogroup" aria-label="Qualifying's last lap" title="League rules: a lap started before the flag may be finished. Official: the flag ends the session."><input type="radio" name="bf-qend" id="bf-qfin" checked><label for="bf-qfin">Last lap finishes</label><input type="radio" name="bf-qend" id="bf-qflag"><label for="bf-qflag">Flag ends it</label></span>
+          </div>
+          <!-- His sheet (12-14): laps possible, then how many he'll run, out lap included. -->
+          <div class="bf-in" id="bf-runbox" hidden>
+            <span class="bf-step">Run <button type="button" id="bf-qdn" aria-label="One lap fewer">&minus;</button><output id="bf-qrun" aria-live="polite"></output><button type="button" id="bf-qup" aria-label="One lap more">+</button> of <b id="bf-qpos"></b> laps possible, out lap included</span>
           </div>
           <ul class="bf-rows" id="bf-qout"></ul>
         </section>

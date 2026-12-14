@@ -301,6 +301,8 @@ internal sealed class WebUi : IDisposable
         return new BriefingAsk(track, car, laps, minutes, request.QueryString["wet"] == "1")
         {
             Quali = qLaps is null && qMinutes is null ? null : new RaceLength(qLaps, qLaps is null ? qMinutes : null),
+            QualiLastLapFinishes = request.QueryString["qfinish"] != "0",
+            QualiRun = Number(request.QueryString["qrun"]) is { } qr and < 1000 ? (int)qr : null,
         };
     }
 

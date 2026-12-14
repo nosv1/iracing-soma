@@ -9,6 +9,8 @@
   // session: "trackId:carId" of the session iRacing has loaded ("" for none); follow: the pick tracks it (his ask,
   // 12-11: automatic on joining) until he picks another by hand; watching: a session check is under way.
   let combos = [], pick = -1, shown = [], active = -1, loaded = false, asked = 0, typing = 0;
+  // qrun: the qualifying laps he'll run (his up/down, 12-14), null = all possible; qpos: the laps possible last shown.
+  let qrun = null, qpos = 0;
   let session = "", follow = true, watching = false, reads = 0;
   // Live practice reads races.db on a timer (12-12, his: a countdown "so that I'm not wondering"): when it's due, by
   // this page's clock, synced at every session check; null when practice isn't being read.
@@ -105,7 +107,7 @@
     follow = keyOf(combos[i]) === session;
     liveButton();
     close();
-    if (changed) void draw(false); // draw shows its own failures in the note
+    if (changed) { qrun = null; void draw(false); } // draw shows its own failures in the note
   }
 
   function keys(e) {
@@ -129,6 +131,21 @@
     if (!Number.isFinite(n) || n <= 0) return "";
     return $(switchId).checked ? `&${minutesKey}=${n}` : `&${lapsKey}=${Math.round(n)}`;
   }
+  // Qualifying's last-lap rule and his laps, sent with every ask (12-14).
+  const qualiQuery = () => `&qfinish=${$("bf-qflag").checked ? 0 : 1}${qrun ? `&qrun=${qrun}` : ""}`;
+  function showRun(b) {
+    qpos = b.qualiPossible ?? 0;
+    $("bf-runbox").hidden = !qpos;
+    $("bf-qpos").textContent = String(qpos);
+    $("bf-qrun").textContent = String(b.qualiRun ?? qpos);
+    $("bf-qdn").disabled = (b.qualiRun ?? qpos) <= 1;
+    $("bf-qup").disabled = (b.qualiRun ?? qpos) >= qpos;
+  }
+  function stepRun(by) {
+    const now = qrun ?? qpos;
+    qrun = Math.max(1, Math.min(qpos, now + by));
+    void draw(true); // draw shows its own failures in the note
+  }
   const lengthQuery = () => part("bf-len", "bf-timed", "laps", "minutes") + part("bf-qlen", "bf-qtimed", "qlaps", "qminutes");
 
   // A newer request wins: an answer for an older pick is dropped.
@@ -138,11 +155,12 @@
     const ask = ++asked;
     try {
       const wet = $("bf-wet").checked ? "&wet=1" : "";
-      const b = await getJson(`/api/briefing?track=${c.trackId}&car=${c.carId}${wet}${useTyped ? lengthQuery() : ""}`);
+      const b = await getJson(`/api/briefing?track=${c.trackId}&car=${c.carId}${wet}${useTyped ? lengthQuery() : ""}${qualiQuery()}`);
       if (ask !== asked) return;
       note("");
       $("bf-ready").textContent = b.ready;
       if (!useTyped) showLength(b);
+      showRun(b);
       // The cards are information, not answers (12-14, his): one quiet line.
       $("bf-cards").innerHTML = b.cards.map(k => `<span>${esc(k.label)} <b>${esc(k.big)}</b> ${esc(k.small)}</span>`).join("");
       const open = new Set([...document.querySelectorAll(".bf-ev[open]")].map(d => d.dataset.what));
@@ -318,7 +336,7 @@
     const li = e.target.closest("li[data-i]");
     if (li) choose(Number(li.dataset.i));
   });
-  for (const id of ["bf-rlaps", "bf-timed", "bf-qlaps", "bf-qtimed", "bf-dry", "bf-wet"]) $(id).addEventListener("change", () => draw(true));
+  for (const id of ["bf-rlaps", "bf-timed", "bf-dry", "bf-wet"]) $(id).addEventListener("change", () => draw(true));
   for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.addEventListener("change", () => { $("bf-confirm").checked = false; saveStrategy(el.value, false); });
   $("bf-confirm").addEventListener("change", () => saveStrategy(document.querySelector('input[name="bf-sg"]:checked')?.value ?? "fullTanks", $("bf-confirm").checked));
   $("bf-stints").addEventListener("click", e => {
@@ -329,7 +347,10 @@
   $("bf-trace").addEventListener("pointerleave", () => { hover = -1; $("bf-tip").hidden = true; drawTrace(); });
   const traceSize = new ResizeObserver(drawTrace);
   traceSize.observe($("bf-trace"));
-  for (const id of ["bf-len", "bf-qlen"]) $(id).addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
+  for (const id of ["bf-len", "bf-qlen"]) $(id).addEventListener("input", () => { if (id === "bf-qlen") qrun = null; clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
+  for (const id of ["bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag"]) $(id).addEventListener("change", () => { qrun = null; void draw(true); });
+  $("bf-qdn").addEventListener("click", () => stepRun(-1));
+  $("bf-qup").addEventListener("click", () => stepRun(1));
   document.querySelector('.tabs button[data-page="briefing"]').addEventListener("click", open);
   if (!document.querySelector('section[data-page="briefing"]').hidden) open();
 })();

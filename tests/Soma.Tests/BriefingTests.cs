@@ -71,16 +71,33 @@ public class BriefingTests
         Assert.Equal(2.5, Briefing.Median([4, 1, 3, 2])!.Value, 9);
     }
 
-    /// <summary>Lone qualifying, 2 laps at 0.189 L: (1 out + 2) × 0.189 = 0.567 L, no reserve (his, 12-14: not on
-    /// qualifying laps). Open qualifying, 10 minutes at 59 s: floor(600 ÷ 59) + 1 = 11 laps.</summary>
+    /// <summary>His sheet's count (12-14): the out lap is inside the session. Lone qualifying, 2 laps: the out lap and
+    /// 2, 3 × 0.189 L, no reserve. The Glen tomorrow, 10 minutes at 1:42.6: 600 ÷ 102.6 = 5.85, so 6 laps start before
+    /// the flag (league: a lap under way may finish) and 5 finish (official: the flag ends it).</summary>
     [Fact]
-    public void QualifyingFuel()
+    public void QualifyingLapsAreHisSheets()
     {
-        (int laps, double fuel) = Briefing.QualiFuel(new RaceLength(2, null), 0.189, 17.6)!.Value;
-        Assert.Equal(2, laps);
-        Assert.Equal(3 * 0.189, fuel, 9);
-        Assert.Equal(11, Briefing.QualiFuel(new RaceLength(null, 10), 0.2, 59)!.Value.Laps);
-        Assert.Null(Briefing.QualiFuel(new RaceLength(null, 10), 0.2, null));
+        QualiPlan lone = Briefing.QualiFuel(new QualiAsk(new RaceLength(2, null)), 0.189, 17.6)!;
+        Assert.Equal(3, lone.Possible);
+        Assert.Equal(3, lone.Laps);
+        Assert.Equal(3 * 0.189, lone.FuelL, 9);
+        var glen = new RaceLength(null, 10);
+        Assert.Equal(6, Briefing.QualiFuel(new QualiAsk(glen, LastLapFinishes: true), 3.394, 102.6)!.Possible);
+        Assert.Equal(5, Briefing.QualiFuel(new QualiAsk(glen, LastLapFinishes: false), 3.394, 102.6)!.Possible);
+        Assert.Null(Briefing.QualiFuel(new QualiAsk(glen), 3.394, null));
+    }
+
+    /// <summary>His up/down (12-14): the laps he'll run, at most the laps possible; fuel is those laps.</summary>
+    [Theory]
+    [InlineData(4, 4)]
+    [InlineData(9, 6)]
+    [InlineData(null, 6)]
+    public void QualifyingRunsTheLapsHePicks(int? run, int laps)
+    {
+        QualiPlan p = Briefing.QualiFuel(new QualiAsk(new RaceLength(null, 10), Run: run), 3.394, 102.6)!;
+        Assert.Equal(6, p.Possible);
+        Assert.Equal(laps, p.Laps);
+        Assert.Equal(laps * 3.394, p.FuelL, 9);
     }
 
     /// <summary>His clean Pocono ARCA stops (12-11): 4.8 L in 4.0 s ... 18.1 L in 5.7 s, plus the 16.5 L stop where he

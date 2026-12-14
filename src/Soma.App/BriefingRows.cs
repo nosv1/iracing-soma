@@ -170,19 +170,22 @@ internal static class BriefingRows
             "Pays if you can lap this fast on this burn; a fuel-saving test in practice tells you. Tyres count the same either way");
     }
 
-    /// <summary>Qualifying fuel (his, 12-11): out lap + timed laps at his green burn, no reserve (his, 12-14).</summary>
-    public static BriefingRow QualiRow(BriefingFacts f, RaceLength length)
+    /// <summary>Qualifying fuel (his, 12-11; his sheet's count, 12-14): the laps he runs, out lap included, at his green
+    /// burn, no reserve.</summary>
+    public static BriefingRow QualiRow(BriefingFacts f, QualiPlan? plan, QualiAsk ask)
     {
         ArgumentNullException.ThrowIfNull(f);
-        ArgumentNullException.ThrowIfNull(length);
-        if (Briefing.QualiFuel(length, f.PerLap, f.Typical) is not var (laps, fuel))
+        ArgumentNullException.ThrowIfNull(ask);
+        if (plan is null)
         {
             return new("Qualifying fuel", "Missing", "Not yet", f.PerLap is null ? "Needs your fuel burn here" : "Needs qualifying's length", "Can't be worked out yet");
         }
-        string timed = length.Laps is null ? $"{Num.F(length.Minutes ?? 0, 0)} min at your {Num.Lap(f.Typical)}: " : "";
+        string possible = ask.Length.Laps is null
+            ? $"{Num.F(ask.Length.Minutes ?? 0, 0)} min at your {Num.Lap(f.Typical)}, {(ask.LastLapFinishes ? "a lap started before the flag finishes" : "the flag ends it")}: {plan.Possible} laps possible. "
+            : $"{plan.Possible} laps possible. ";
         bool known = f.Mine.Burns.Count >= BriefingFacts.KnownLaps;
-        return new("Qualifying fuel", known ? "Known" : "Thin", $"{Num.F(Math.Ceiling(fuel * 10) / 10, 1)} L",
-            $"{timed}(1 out lap + {laps} laps) × {Num.F(f.PerLap ?? 0, 3)} L = {Num.F(fuel, 2)} L",
+        return new("Qualifying fuel", known ? "Known" : "Thin", $"{Num.F(Math.Ceiling(plan.FuelL * 10) / 10, 1)} L",
+            $"{possible}{plan.Laps} laps, out lap included, × {Num.F(f.PerLap ?? 0, 3)} L = {Num.F(plan.FuelL, 2)} L",
             known ? "Your fuel burn here, 5 or more green laps" : "Your fuel burn here is from under 5 green laps");
     }
 

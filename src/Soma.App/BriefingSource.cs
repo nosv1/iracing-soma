@@ -5,6 +5,13 @@ internal sealed record BriefingAsk(int TrackId, int CarId, int? Laps, double? Mi
 {
     /// <summary>Qualifying's length when he typed it (12-11, his: quali fuel too).</summary>
     public RaceLength? Quali { get; init; }
+
+    /// <summary>Qualifying's last lap (12-14, his): true = a lap started before the flag finishes (league); false = the
+    /// flag ends it (official).</summary>
+    public bool QualiLastLapFinishes { get; init; } = true;
+
+    /// <summary>The qualifying laps he'll run, out lap included (his up/down, 12-14); null = all possible.</summary>
+    public int? QualiRun { get; init; }
 }
 
 /// <summary>One race, read once: the leaders' (P1–P3) and winner's typical laps, his, and the laps of fuel he used
@@ -113,11 +120,15 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         {
             report.Plan.Add(boxAhead);
         }
+        var qAsk = new QualiAsk(quali, ask.QualiLastLapFinishes, ask.QualiRun);
+        QualiPlan? qPlan = Briefing.QualiFuel(qAsk, facts.PerLap, facts.Typical);
         return report with
         {
             QualiLaps = quali.Laps,
             QualiMinutes = quali.Minutes,
-            QualiFuel = BriefingRows.QualiRow(facts, quali),
+            QualiFuel = BriefingRows.QualiRow(facts, qPlan, qAsk),
+            QualiPossible = qPlan?.Possible,
+            QualiRun = qPlan?.Laps,
             Strategy = settings.Strategy,
             Strategies = StrategiesFor(facts, plan, settings, now?.FullTankL ?? 0),
             TypicalLapS = facts.Typical,

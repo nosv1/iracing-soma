@@ -104,6 +104,11 @@ internal sealed record BriefingReport(
     /// <summary>Fuel for qualifying, shown first in the plan; null when it can't be worked out.</summary>
     public BriefingRow? QualiFuel { get; init; }
 
+    /// <summary>Qualifying's laps possible (out lap included) and the laps run (12-14, his up/down); null unknown.</summary>
+    public int? QualiPossible { get; init; }
+
+    public int? QualiRun { get; init; }
+
     /// <summary>His strategy, and whether it's confirmed for this track and car (12-13).</summary>
     public Strategy Strategy { get; init; }
 
