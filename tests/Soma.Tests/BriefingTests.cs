@@ -167,3 +167,13 @@ public class StintPlanTests
     internal void LiveFill(Strategy strategy, double needed, double fill) =>
         Assert.Equal(fill, BoxAheadWatch.Fill(needed, 84.8, strategy), 6);
 }
+
+public class TenthUpTests
+{
+    /// <summary>12-13: the Glen's tank, 106 × 0.8, read 84.9 L, more than it holds.</summary>
+    [Theory]
+    [InlineData(106 * 0.8, 84.8)]
+    [InlineData(62.66, 62.7)]
+    [InlineData(18.4, 18.4)]
+    internal void UpToATenth(double litres, double shown) => Assert.Equal(shown, Soma.App.BriefingRows.TenthUp(litres), 6);
+}

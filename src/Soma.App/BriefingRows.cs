@@ -127,12 +127,12 @@ internal static class BriefingRows
             return;
         }
         double full = tyres.FullTankL > 0 ? tyres.FullTankL : f.TankL;
-        string Stop(double add, int i) => $"stop {i + 1}: add {Num.F(Math.Ceiling(add * 10) / 10, 1)} L"
+        string Stop(double add, int i) => $"stop {i + 1}: add {Num.F(TenthUp(add), 1)} L"
             + (f.Kind == "road" && BoxAheadWatch.Tyres(add, full, tyres.OverPercent, 1) ? ", 4 tyres" : ", fuel only");
         int at = rows.FindIndex(r => r.What == "Fuel to take");
         if (at >= 0)
         {
-            rows[at] = rows[at] with { Value = $"{Num.F(Math.Ceiling(stints.StartL * 10) / 10, 1)} L" + (stints.StartL >= f.TankL - 0.05 ? " (fill it)" : "") };
+            rows[at] = rows[at] with { Value = $"{Num.F(TenthUp(stints.StartL), 1)} L" + (stints.StartL >= f.TankL - 0.05 ? " (fill it)" : "") };
         }
         string name = strategy switch
         {
@@ -143,6 +143,9 @@ internal static class BriefingRows
         rows.Insert(Math.Max(0, at + 1), new("Stints", "Thin", string.Join(" · ", stints.AddsL.Select(Stop)), name,
             "Each stop arrives on the reserve; live, Soma works the fill out again from your real burn"));
     }
+
+    /// <summary>Litres up to the next tenth, float noise aside (84.8000001 is 84.8, not 84.9: 12-13, more than the tank).</summary>
+    public static double TenthUp(double litres) => Math.Ceiling(Math.Round(litres * 10, 6)) / 10;
 
     /// <summary>One stop fewer (his, 12-13: "the lap time I need and the burn for it, so I can see if it's possible").</summary>
     public static BriefingRow? OneStopFewerRow(BriefingFacts f, RacePlan? plan)

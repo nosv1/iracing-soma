@@ -163,8 +163,23 @@ ahead of the leader on the road, so the stop doesn't drop him into the leader's 
   lap 1:42.6, burn 3.4 L, tank 84.8 L (106 × 0.8 BoP). 90 min ≈ 54 laps ≈ 188 L: two stops, the first a full tank.
   That stop is about 65 s fuel only, 86 s with tyres; at a 1:41.6 leader (his lap less his road gap): trail by under
   about 33 s, or about 12 s with tyres.
-- **?** for him: Missed and LeaderBy wording (Claude's); tyres on by default; whether tyres and fuel are really
-  sequential here (one stop measured).
+- **Signed off (his, 12-13):** the gap limit, the stop's cost, tyres after the fuel (sequential: one Glen stop measured,
+  21 s), the wording.
+
+## 9. Strategies and one stop fewer (`Briefing.cs` Stints / OneStopFewer, `BoxAhead.cs` Fill)
+
+His endurance sheet's strategies (his, 12-13; signed off the same night), picked in the briefing:
+
+- **Full tanks + a splash** (his "conservative with refuel"): start full, every stop fills, the last tops up.
+- **Aggressive** (minimum fuel per stint): the race's fuel in equal parts, start and every stop. Live: what's still
+  needed ÷ the stops still needed (each at most a tank). The Glen: 62.7 L each.
+- **One stop fewer**: full tanks, one stop fewer, on a saving burn = (stops × tank) ÷ the same laps (before green, race,
+  reserve). Its time budget: the dropped stop (lane, box, launch, fill fixed) + the litres no longer added ÷ the fill
+  rate, spread over the race's laps; target lap = his typical + that; target burn a minute = burn a lap ÷ target lap.
+  The Glen: 3.07 L a lap, 1.78 L/min at 1:43.3 or faster (pushing: 1.99), a 10 % cut, 40 s to spend.
+- **Confirmed** (a tick in the briefing, for that track and car, 24 h): the box call sets the stop's fuel and tyres in
+  iRacing (the SDK's pit command, as DRE does); live only, logged.
+
 
 ## Not modelled yet (strategy he might expect)
 
