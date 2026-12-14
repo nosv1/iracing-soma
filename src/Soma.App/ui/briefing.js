@@ -146,6 +146,8 @@
       $("bf-cards").innerHTML = b.cards.map(k => `<div class="bf-card"><small>${esc(k.label)}</small><b>${esc(k.big)}</b><span>${esc(k.small)}</span></div>`).join("");
       const open = new Set([...document.querySelectorAll(".bf-ev[open]")].map(d => d.dataset.what));
       $("bf-plan").innerHTML = rows([b.qualiFuel, ...b.plan].filter(Boolean), open);
+      for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.checked = el.value === b.strategy;
+      $("bf-confirm").checked = !!b.confirmed;
       $("bf-rows").innerHTML = rows(b.rows, open);
       $("bf-todo").innerHTML = b.todo.length ? b.todo.map(t => `<li><b>${esc(t.what)}</b>: ${esc(t.value)}</li>`).join("") : "<li>Nothing: you're set.</li>";
     } catch (e) {
@@ -172,6 +174,22 @@
     : "";
   const rows = (list, open) => list.map(r => `<li>${status(r)}` +
     `<span><span class="what">${esc(r.what)}</span>: ${esc(r.value)}</span><span class="src">${esc(r.source)}</span>${evidence(r, open)}</li>`).join("");
+
+  // His strategy (12-13): picking another unconfirms it; ticking confirms it for this track and car, and then Soma sets
+  // the pit fuel and tyres when it calls the stop.
+  async function saveStrategy(confirmed) {
+    const c = combos[pick];
+    if (!c) return;
+    const strategy = document.querySelector('input[name="bf-sg"]:checked')?.value ?? "fullTanks";
+    try {
+      const r = await fetch(`/api/strategy?track=${c.trackId}&car=${c.carId}`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ strategy, confirmed }), signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      await draw(true);
+    } catch (e) {
+      note(`Strategy not saved: ${e.message}`);
+    }
+  }
 
   function note(text) { $("bf-note").textContent = text; $("bf-note").hidden = !text; }
 
@@ -204,6 +222,8 @@
     if (li) choose(Number(li.dataset.i));
   });
   for (const id of ["bf-rlaps", "bf-timed", "bf-qlaps", "bf-qtimed", "bf-dry", "bf-wet"]) $(id).addEventListener("change", () => draw(true));
+  for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.addEventListener("change", () => { $("bf-confirm").checked = false; saveStrategy(false); });
+  $("bf-confirm").addEventListener("change", () => saveStrategy($("bf-confirm").checked));
   for (const id of ["bf-len", "bf-qlen"]) $(id).addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
   document.querySelector('.tabs button[data-page="briefing"]').addEventListener("click", open);
   if (!document.querySelector('section[data-page="briefing"]').hidden) open();

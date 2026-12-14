@@ -43,6 +43,11 @@ internal sealed record SomaSettings
     public double BoxAheadTyresOverPercent { get; init; } = BoxAheadWatch.DefaultTyresOverPercent;
     /// <summary>"Box, box": the call window this many before pit entry (12-13, his: 1 or 2).</summary>
     public int BoxReminderWindows { get; init; } = BoxReminder.DefaultWindowsBefore;
+    /// <summary>His race strategy (12-13, the briefing's choice).</summary>
+    public Strategy Strategy { get; init; } = Strategy.FullTanks;
+    /// <summary>He confirmed the strategy for a track and car (12-13): Soma then sets the stop's fuel and tyres when it
+    /// calls it. Null: not confirmed.</summary>
+    public StrategyConfirmation? StrategyConfirmed { get; init; }
     public int PaceTrim { get; init; } = PaceWindow.DefaultTrim;
     /// <summary>Car ahead went off (his, 12-10): cars this far ahead are watched; back up to speed at this pace.</summary>
     public double WentOffWindowS { get; init; } = OffWatch.DefaultWindowS;
@@ -221,6 +226,7 @@ internal sealed record SomaSettings
         LappedWithinLaps = Math.Clamp(LappedWithinLaps, 1, 100),
         BoxAheadWithinLaps = Math.Clamp(BoxAheadWithinLaps, 1, 20),
         BoxReminderWindows = Math.Clamp(BoxReminderWindows, 1, 5),
+        Strategy = Enum.IsDefined(Strategy) ? Strategy : Strategy.FullTanks,
         BoxAheadTyresOverPercent = Math.Clamp(double.IsFinite(BoxAheadTyresOverPercent) ? BoxAheadTyresOverPercent : BoxAheadWatch.DefaultTyresOverPercent, 0, 100),
         BoxAheadMarginS = Math.Clamp(double.IsFinite(BoxAheadMarginS) ? BoxAheadMarginS : BoxAheadWatch.DefaultMarginS, 0, 30),
         BoxAheadTyresS = Math.Clamp(double.IsFinite(BoxAheadTyresS) ? BoxAheadTyresS : BoxAheadWatch.DefaultTyresS, 0, 120),
@@ -361,4 +367,14 @@ internal sealed class SettingsStore
     /// <summary>The array's strings; anything else (a number, null) is skipped.</summary>
     private static IEnumerable<string> Strings(JsonArray array) =>
         array.Select(node => node is JsonValue v && v.TryGetValue(out string? text) ? text : null).OfType<string>();
+}
+
+/// <summary>A strategy he confirmed in the briefing for one track and car (12-13). It holds for
+/// <see cref="HoldsForHours"/>: a race day, not next week's race at the same track.</summary>
+internal sealed record StrategyConfirmation(int TrackId, int CarId, DateTime AtUtc)
+{
+    public const double HoldsForHours = 24;
+
+    public bool Holds(int trackId, int carId, DateTime nowUtc) =>
+        TrackId == trackId && CarId == carId && nowUtc >= AtUtc && (nowUtc - AtUtc).TotalHours <= HoldsForHours;
 }

@@ -104,6 +104,11 @@ internal sealed record BriefingReport(
     /// <summary>Fuel for qualifying, shown first in the plan; null when it can't be worked out.</summary>
     public BriefingRow? QualiFuel { get; init; }
 
+    /// <summary>His strategy, and whether it's confirmed for this track and car (12-13).</summary>
+    public Strategy Strategy { get; init; }
+
+    public bool Confirmed { get; init; }
+
     public static BriefingReport Build(BriefingFacts facts, RaceLength length, RacePlan? plan, double reserveLaps)
     {
         ArgumentNullException.ThrowIfNull(facts);

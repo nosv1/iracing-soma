@@ -116,6 +116,34 @@ internal static class BriefingRows
             "Trail by more and the stop puts you out behind the leader, in their traffic. Live, Soma counts it down from your real gap");
     }
 
+    /// <summary>His strategy (12-13) in the plan: "Fuel to take" is its start, and a Stints row says what each stop adds
+    /// and whether it takes tyres (road courses, over half the car's tank as built).</summary>
+    public static void UseStrategy(List<BriefingRow> rows, BriefingFacts f, RacePlan? plan, Strategy strategy, (double OverPercent, double FullTankL) tyres)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(f);
+        if (plan is not { Stops: > 0 } || Briefing.Stints(plan, f.TankL, strategy) is not { } stints)
+        {
+            return;
+        }
+        double full = tyres.FullTankL > 0 ? tyres.FullTankL : f.TankL;
+        string Stop(double add, int i) => $"stop {i + 1}: add {Num.F(Math.Ceiling(add * 10) / 10, 1)} L"
+            + (f.Kind == "road" && BoxAheadWatch.Tyres(add, full, tyres.OverPercent, 1) ? ", 4 tyres" : ", fuel only");
+        int at = rows.FindIndex(r => r.What == "Fuel to take");
+        if (at >= 0)
+        {
+            rows[at] = rows[at] with { Value = $"{Num.F(Math.Ceiling(stints.StartL * 10) / 10, 1)} L" + (stints.StartL >= f.TankL - 0.05 ? " (fill it)" : "") };
+        }
+        string name = strategy switch
+        {
+            Strategy.Aggressive => "Aggressive: equal stints, the least fuel in each",
+            Strategy.OneStopFewer => "One stop fewer: full tanks on the saving burn",
+            _ => "Full tanks, a splash to finish",
+        };
+        rows.Insert(Math.Max(0, at + 1), new("Stints", "Thin", string.Join(" · ", stints.AddsL.Select(Stop)), name,
+            "Each stop arrives on the reserve; live, Soma works the fill out again from your real burn"));
+    }
+
     /// <summary>One stop fewer (his, 12-13: "the lap time I need and the burn for it, so I can see if it's possible").</summary>
     public static BriefingRow? OneStopFewerRow(BriefingFacts f, RacePlan? plan)
     {

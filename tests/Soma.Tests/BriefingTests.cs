@@ -126,3 +126,44 @@ public class OneStopFewerTests
     public void NoStopIsNothingToDrop() =>
         Assert.Null(Briefing.OneStopFewer(Glen with { Stops = 0 }, 84.8, 3.4, 102.6, 32.7, 2.6));
 }
+
+/// <summary>His strategies (12-13), the Glen: 188 L, two stops, an 84.8 L tank.</summary>
+public class StintPlanTests
+{
+    private static readonly RacePlan Glen = new(54, null, false, 54, 188.0, 2, 0, 54);
+
+    [Fact]
+    public void FullTanksAndASplash()
+    {
+        StintPlan p = Briefing.Stints(Glen, 84.8, Strategy.FullTanks)!;
+        Assert.Equal(84.8, p.StartL, 6);
+        Assert.Equal(2, p.AddsL.Count);
+        Assert.Equal(84.8, p.AddsL[0], 6);
+        Assert.Equal(18.4, p.AddsL[1], 6); // the splash
+    }
+
+    [Fact]
+    public void AggressiveIsEqualStints()
+    {
+        StintPlan p = Briefing.Stints(Glen, 84.8, Strategy.Aggressive)!;
+        Assert.Equal(188.0 / 3, p.StartL, 6);
+        Assert.Equal(2, p.AddsL.Count);
+        Assert.All(p.AddsL, a => Assert.Equal(188.0 / 3, a, 6));
+    }
+
+    [Fact]
+    public void OneStopFewerIsTwoFullTanks()
+    {
+        StintPlan p = Briefing.Stints(Glen, 84.8, Strategy.OneStopFewer)!;
+        Assert.Equal(84.8, p.StartL, 6);
+        Assert.Equal([84.8], p.AddsL.Select(a => Math.Round(a, 6)));
+    }
+
+    /// <summary>Live: 103 L still needed on an 84.8 L tank is two stops; aggressive takes half now.</summary>
+    [Theory]
+    [InlineData(Strategy.FullTanks, 103.0, 103.0)]
+    [InlineData(Strategy.Aggressive, 103.0, 51.5)]
+    [InlineData(Strategy.Aggressive, 40.0, 40.0)]
+    internal void LiveFill(Strategy strategy, double needed, double fill) =>
+        Assert.Equal(fill, BoxAheadWatch.Fill(needed, 84.8, strategy), 6);
+}

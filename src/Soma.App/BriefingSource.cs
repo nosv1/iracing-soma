@@ -104,6 +104,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             LitresPerS = facts.Fill?.LitresPerS ?? 0,
         });
         BriefingReport report = BriefingReport.Build(facts, length, plan, settings.FuelReserveLaps);
+        BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, (settings.BoxAheadTyresOverPercent, now?.FullTankL ?? 0));
         if (BriefingRows.OneStopFewerRow(facts, plan) is { } fewer)
         {
             report.Plan.Add(fewer);
@@ -117,6 +118,8 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             QualiLaps = quali.Laps,
             QualiMinutes = quali.Minutes,
             QualiFuel = BriefingRows.QualiRow(facts, quali, settings.FuelReserveLaps),
+            Strategy = settings.Strategy,
+            Confirmed = settings.StrategyConfirmed?.Holds(ask.TrackId, ask.CarId, DateTime.UtcNow) == true,
         };
     }
 

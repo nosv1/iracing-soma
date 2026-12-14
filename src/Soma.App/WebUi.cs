@@ -247,6 +247,29 @@ internal sealed class WebUi : IDisposable
         }
     }
 
+    /// <summary>The briefing's strategy (12-13): his choice, and whether he's confirmed it for this track and car. A new
+    /// choice is unconfirmed until he ticks it again.</summary>
+    private void SetStrategy(HttpListenerContext context)
+    {
+        BriefingAsk ask = BriefingAskOf(context.Request);
+        StrategyChoice choice = JsonSerializer.Deserialize<StrategyChoice>(ReadBody(context), SettingsStore.Json)
+            ?? throw new ArgumentException("empty strategy");
+        if (!Enum.IsDefined(choice.Strategy))
+        {
+            throw new ArgumentException("unknown strategy");
+        }
+        SomaSettings current = _settings.Current;
+        _settings.Update(current with
+        {
+            Strategy = choice.Strategy,
+            StrategyConfirmed = choice.Confirmed ? new StrategyConfirmation(ask.TrackId, ask.CarId, DateTime.UtcNow) : null,
+        });
+        Log.Info($"strategy: {choice.Strategy}{(choice.Confirmed ? $", confirmed for track {ask.TrackId}, car {ask.CarId}" : ", not confirmed")}");
+        Respond(context, 200, "application/json", "{}");
+    }
+
+    private sealed record StrategyChoice(Strategy Strategy, bool Confirmed);
+
     /// <summary>The race briefing tab (Chris, 12-11): the tracks and cars in races.db, or one's briefing.</summary>
     private void RespondBriefing(HttpListenerContext context, string path)
     {
@@ -292,10 +315,14 @@ internal sealed class WebUi : IDisposable
             case "/api/settings":
                 SomaSettings next = JsonSerializer.Deserialize<SomaSettings>(ReadBody(context), SettingsStore.Json)
                     ?? throw new ArgumentException("empty settings");
-                _settings.Update(next);
+                // The strategy is the briefing's (12-13): the settings page's older copy never undoes a confirmation.
+                _settings.Update(next with { Strategy = _settings.Current.Strategy, StrategyConfirmed = _settings.Current.StrategyConfirmed });
                 Respond(context, 200, "application/json", State());
                 break;
             // Stop Soma cleanly (recording flushed), for restarts from scripts.
+            case "/api/strategy":
+                SetStrategy(context);
+                break;
             case "/api/stop":
                 Respond(context, 200, "application/json", "{}");
                 Log.Info("stop requested from the settings page");

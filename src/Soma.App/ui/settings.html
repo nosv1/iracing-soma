@@ -52,6 +52,10 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-card b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .bf-card span{color:var(--soft);font-size:14px}
 .bf-h{margin-top:18px}
+.bf-strategy{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
+.bf-seg.bf-seg3{grid-template-columns:repeat(3,auto)}
+.bf-confirm{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
+.bf-confirm input{width:20px;height:20px}
 .bf-rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
 .bf-rows li{display:grid;grid-template-columns:84px 1fr;gap:4px 12px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .bf-rows li:last-child{border-bottom:0}
@@ -293,6 +297,10 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       <p>Hover a status, or Tab to it, for why that line has it.</p>
     </details>
     <h2 class="bf-h">Race plan</h2>
+    <div class="bf-strategy">
+      <span class="bf-seg bf-seg3" role="radiogroup" aria-label="Strategy"><input type="radio" name="bf-sg" id="bf-sg-full" value="fullTanks" checked><label for="bf-sg-full">Full tanks + splash</label><input type="radio" name="bf-sg" id="bf-sg-agg" value="aggressive"><label for="bf-sg-agg">Aggressive</label><input type="radio" name="bf-sg" id="bf-sg-fewer" value="oneStopFewer"><label for="bf-sg-fewer">One stop fewer</label></span>
+      <label class="bf-confirm"><input type="checkbox" id="bf-confirm">Strategy confirmed: Soma sets your pit fuel and tyres when it calls the stop</label>
+    </div>
     <ul class="bf-rows" id="bf-plan"></ul>
     <h2 class="bf-h">What's known</h2>
     <ul class="bf-rows" id="bf-rows"></ul>

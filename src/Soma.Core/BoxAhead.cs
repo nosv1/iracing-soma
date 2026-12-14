@@ -40,6 +40,9 @@ internal sealed class BoxAheadWatch
     public static bool Tyres(double litres, double tankL, double overPercent, double tyresS) =>
         tyresS > 0 && tankL > 0 && litres > tankL * overPercent / 100;
 
+    /// <summary>His strategy (the briefing's): aggressive splits what's left evenly over the stops left.</summary>
+    public Strategy Strategy { get; set; } = Strategy.FullTanks;
+
     /// <summary>The stop here from races.db; null = not known, silent.</summary>
     public StopPrior? Prior { get; set; }
 
@@ -148,10 +151,21 @@ internal sealed class BoxAheadWatch
         double atEntryL = Math.Max(0, session.FuelLevelL - (toEntry * perLap));
         double tankSpace = Math.Max(0, (session.Info?.FuelMaxL ?? 0) - atEntryL);
         double needed = (plan.LapsLeft - plan.LapsOfFuel) * perLap;
-        double litres = Math.Ceiling(Math.Min(needed, tankSpace));
+        double litres = Math.Ceiling(Math.Min(Fill(needed, session.Info?.FuelMaxL ?? 0, Strategy), tankSpace));
         // Ovals: fuel only (his, 12-13: tyres there go by green running, another strategy, not designed yet).
         bool tyres = session.Info?.Weekend.IsOval != true && Tyres(litres, session.Info?.FullTankL ?? 0, TyresOverPercent, TyresS);
         return (StopSeconds(prior, litres, tyres ? TyresS : 0), plan.LapsOfFuel, new PitPlan(tyres, litres));
+    }
+
+    /// <summary>This stop's fill: what's needed to the end, or under the aggressive strategy an equal share of it over the
+    /// stops still needed (each at most a tank).</summary>
+    public static double Fill(double neededL, double tankL, Strategy strategy)
+    {
+        if (strategy != Strategy.Aggressive || tankL <= 0 || neededL <= 0)
+        {
+            return neededL;
+        }
+        return neededL / Math.Ceiling(neededL / tankL);
     }
 
     /// <summary>A stop's cost: the fixed part, the fill, the tyres.</summary>

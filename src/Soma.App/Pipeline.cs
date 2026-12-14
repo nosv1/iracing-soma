@@ -260,6 +260,23 @@ internal sealed class Pipeline(
     /// <summary>His green burn from races.db for (track, car, wet); null without one. Looked up off the frame thread.</summary>
     public Func<int, int, bool, double?>? GreenBurn { get; init; }
 
+    /// <summary>Sets the stop's fuel and tyres in iRacing (live only, 12-13); null in a replay.</summary>
+    public Func<PitPlan, bool>? SetPitService { get; init; }
+
+    /// <summary>A box call with a service sets it in iRacing, once he's confirmed the strategy for this track and car
+    /// (12-13, his: "then I can let Soma set the fuel and tyres too; I can always change them after").</summary>
+    private void SetService(EventFact fact, SessionInfo info, SomaSettings? current)
+    {
+        if (fact is not BoxAheadFact { Service: { } service } || SetPitService is not { } set
+            || current?.StrategyConfirmed is not { } confirmed || LiveCombo.From(info) is not { } combo
+            || !confirmed.Holds(combo.TrackId, combo.CarId, DateTime.UtcNow))
+        {
+            return;
+        }
+        bool sent = set(service);
+        Log.Info($"pit service {(sent ? "set" : "NOT set (Windows refused)")}: {service.Say()}");
+    }
+
     /// <summary>His stop at a track in a car from races.db (the box-ahead call, 12-13); null when not known.</summary>
     public Func<int, int, StopPrior?>? StopCost { get; init; }
 
@@ -361,6 +378,7 @@ internal sealed class Pipeline(
             player.BoxAhead.TyresS = current.BoxAheadTyresS;
             player.BoxAhead.TyresOverPercent = current.BoxAheadTyresOverPercent;
             player.BoxReminder.WindowsBefore = current.BoxReminderWindows;
+            player.BoxAhead.Strategy = current.Strategy;
             player.PaceWindow.Trim = current.PaceTrim;
             player.Pace.SlowestAheadPercent = current.SlowestAheadPercent;
             player.PitBox.MarksS = current.PitBoxMarksS;
@@ -477,6 +495,7 @@ internal sealed class Pipeline(
                     _said.Add((said, fact));
                 }
                 onFact(said, frame.SessionTime);
+                SetService(said, frame.Info, settings?.Current);
             }
             foreach (EventFact fact in raceStart)
             {

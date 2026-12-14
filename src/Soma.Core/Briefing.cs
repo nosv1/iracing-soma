@@ -34,6 +34,18 @@ internal sealed record StopCosts(double BoxInS, double LaunchS, double FillFixed
     public static readonly StopCosts Measured = new(0, 0, 0, 0);
 }
 
+/// <summary>His race strategies (12-13, from his endurance sheet): conservative (full tanks, a splash to finish),
+/// aggressive (the fewest stops, equal stints, the least fuel in each), and one stop fewer (full tanks on a saving burn).</summary>
+internal enum Strategy
+{
+    FullTanks,
+    Aggressive,
+    OneStopFewer,
+}
+
+/// <summary>The fuel at the start and what each stop adds, litres.</summary>
+internal sealed record StintPlan(double StartL, IReadOnlyList<double> AddsL);
+
 /// <summary>One stop fewer: litres a lap, the seconds a stop fewer gains, the slowest lap that still pays, the burn a
 /// minute at that lap, and the cut from his push burn a minute.</summary>
 internal sealed record SaveTarget(double LitresPerLap, double GainS, double LapS, double LitresPerMin, double Cut);
@@ -170,6 +182,42 @@ internal static class Briefing
         double lapS = typicalLapS + (gainS / plan.Laps);
         return new SaveTarget(perLap, gainS, lapS, perLap / lapS * 60, 1 - (perLap / lapS / (litresPerLap / typicalLapS)));
     }
+
+    /// <summary>The fuel for each stint under a strategy (his, 12-13). Full tanks: fill to the end, each stop fills, the
+    /// last tops up. Aggressive: the race's fuel in equal parts, start and every stop. One stop fewer: full tanks, one stop
+    /// fewer (the saving burn makes them reach). Stops arrive empty but for the reserve, so a fill is the fuel burnt.
+    /// Null with no plan; rule 2: at most <see cref="MaxStints"/> stops.</summary>
+    public static StintPlan? Stints(RacePlan plan, double tankL, Strategy strategy)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        if (tankL <= 0 || plan.FuelL <= 0 || plan.Stops > MaxStints)
+        {
+            return null;
+        }
+        int stops = strategy == Strategy.OneStopFewer ? plan.Stops - 1 : plan.Stops;
+        if (stops < 0)
+        {
+            return null;
+        }
+        if (strategy == Strategy.Aggressive)
+        {
+            double each = plan.FuelL / (stops + 1);
+            return new StintPlan(each, [.. Enumerable.Repeat(each, stops)]);
+        }
+        double fuel = strategy == Strategy.OneStopFewer ? (stops + 1) * tankL : plan.FuelL;
+        double start = Math.Min(fuel, tankL), left = fuel - start;
+        var adds = new List<double>(stops);
+        for (int i = 0; i < stops && left > 0; i++)
+        {
+            double add = Math.Min(tankL, left);
+            adds.Add(add);
+            left -= add;
+        }
+        return new StintPlan(start, adds);
+    }
+
+    /// <summary>Rule 2: stops planned at most.</summary>
+    public const int MaxStints = 50;
 
     /// <summary>His rule (12-10): the last <paramref name="last"/> values, the <paramref name="trim"/> highest and lowest
     /// dropped, the rest averaged; with fewer, as many are trimmed as leaves one. Null when empty.</summary>
