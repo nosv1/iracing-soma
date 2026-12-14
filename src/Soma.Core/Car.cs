@@ -160,6 +160,11 @@ internal sealed class Car
         {
             Events.Add(CarEvent.LeftPitRoad);
         }
+        // Driven in: a short step along the track (a tow jumps to the stall).
+        if (!_wasOnPitRoad && newCar.OnPitRoad && LapDist >= 0 && newCar.LapDist >= 0 && (((newCar.LapDist - LapDist) % 1) + 1) % 1 < 0.01)
+        {
+            Events.Add(CarEvent.EnteredPitRoad);
+        }
         _wasOnPitRoad = newCar.OnPitRoad;
         // iRacing took a lap back (12-09 goldens: the leader's count went 87, 88, back to 87): the next lap is timed
         // from the wrong crossing (45.25 against a 52.49 best), so it isn't a green lap.

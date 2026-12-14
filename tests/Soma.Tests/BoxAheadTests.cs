@@ -10,24 +10,27 @@ public class BoxAheadTests
     [InlineData(BoxAheadCall.LeaderBy, 0, "Leader's by. Box this lap")]
     internal void Says(BoxAheadCall call, int laps, string said) => Assert.Equal(said, new BoxAheadFact(call, laps).ToSpeech());
 
-    /// <summary>The leader 60 s back on the road, a 40 s stop, 3 s clear: 17 s of cushion, gone at 6 s a lap in 3 laps.</summary>
+    /// <summary>Just past pit entry, the leader 60 s back on the road, a 40 s stop, 3 s clear: 17 s of cushion. At 6 s a lap
+    /// it's 11 at the next entry, 5 at the one after, gone at the third: 2 entries left.</summary>
     [Theory]
-    [InlineData(60, 40, 3, 6.0, 3)]
-    [InlineData(60, 40, 3, 17.0, 1)]
-    [InlineData(60, 40, 3, 100.0, 1)]
-    [InlineData(43, 40, 3, 6.0, 0)] // no cushion left: too late
+    [InlineData(60, 40, 3, 5.0, 3)]
+    [InlineData(60, 40, 3, 6.0, 2)]
+    [InlineData(60, 40, 3, 16.0, 1)]
+    [InlineData(60, 40, 3, 17.0, 0)] // exactly gone at the next entry: that one's too late
+    [InlineData(60, 40, 3, 100.0, 0)]
+    [InlineData(43, 40, 3, 6.0, 0)] // no cushion now
     [InlineData(30, 40, 3, 6.0, 0)]
-    internal void LapsUntilTheWindowCloses(double behindS, double stopS, double marginS, double gainS, int laps) =>
-        Assert.Equal(laps, BoxAheadWatch.LapsLeft(behindS, stopS, marginS, gainS));
+    internal void PitEntriesLeft(double behindS, double stopS, double marginS, double gainS, int entries) =>
+        Assert.Equal(entries, BoxAheadWatch.BoxesLeft(behindS, stopS, marginS, gainS));
 
     [Theory]
     [InlineData(null)]
     [InlineData(0.0)]
     [InlineData(-0.5)] // he's the quicker one
-    internal void NotClosingIsNoCall(double? gainS) => Assert.Null(BoxAheadWatch.LapsLeft(60, 40, 3, gainS));
+    internal void NotClosingIsNoCall(double? gainS) => Assert.Null(BoxAheadWatch.BoxesLeft(60, 40, 3, gainS));
 
     [Fact]
-    public void AnUnknownStopIsNoCall() => Assert.Null(BoxAheadWatch.LapsLeft(60, double.NaN, 3, 6));
+    public void AnUnknownStopIsNoCall() => Assert.Null(BoxAheadWatch.BoxesLeft(60, double.NaN, 3, 6));
 
     /// <summary>The Glen in the Merc (12-13): 29 s lane + 1.0 box in + 1.4 launch + 1.3 fill fixed, 2.6 L/s; 52 L and tyres.</summary>
     [Fact]
@@ -74,4 +77,38 @@ public class BoxAheadStepTests
     [Fact]
     public void ItsASetting() =>
         Assert.Equal("Box within 5 laps to stay ahead of the leader", new BoxAheadWatch { WithinLaps = 5 }.Step(false, 5, 10)?.ToSpeech());
+}
+
+/// <summary>Pit entry, learned from the cars that drive onto pit road (12-13: the box-ahead call decides there).</summary>
+public class PitEntryTests
+{
+    private static Session Frame(double time, params (int Idx, double Dist, bool OnPitRoad)[] cars)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        session.SessionTime = time;
+        foreach ((int idx, double dist, bool pit) in cars)
+        {
+            session.Cars[idx] = new Car(idx, idx + 1, 0, time, TrackSurface.OnTrack, dist, 10) { OnPitRoad = pit };
+        }
+        return session;
+    }
+
+    /// <summary>The Glen (12-13): pit road starts at 0.9533.</summary>
+    [Fact]
+    public void ThreeCarsDrivingInTeachIt()
+    {
+        Session session = Frame(0);
+        session.HandleFrame(Frame(1, (1, 0.951, false), (2, 0.952, false), (3, 0.950, false)));
+        session.HandleFrame(Frame(2, (1, 0.9533, true), (2, 0.9534, true), (3, 0.9532, true)));
+        Assert.Equal(0.9533, session.PitEntryPct!.Value, 4);
+    }
+
+    [Fact]
+    public void ATowIsntAnEntry()
+    {
+        Session session = Frame(0);
+        session.HandleFrame(Frame(1, (1, 0.40, false), (2, 0.41, false), (3, 0.42, false)));
+        session.HandleFrame(Frame(2, (1, 0.97, true), (2, 0.97, true), (3, 0.97, true)));
+        Assert.Null(session.PitEntryPct);
+    }
 }

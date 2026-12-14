@@ -7,11 +7,13 @@ internal sealed record StopPrior(double FixedS, double LitresPerS);
 /// <summary>Box ahead of the class leader (Chris, 12-13, from his old endurance sheet: "the biggest gap to P1 to be able
 /// to pit and come out before the leader", so the stop doesn't put him in the leader's traffic). The leader is
 /// behind him on the road by the time it takes them to reach him; a stop costs the drive-through, the box, the fill and
-/// the tyres. While a stop is due and that cushion, less the stop and <see cref="MarginS"/>, runs out within
-/// <see cref="WithinLaps"/> laps at the leader's gain on typical pace: "Box within N laps", every lap, at the line, at once (his, 12-13: "if it's an emergency for strategy's sake, the engineer can step in at any time"). Once
-/// it's gone: "Too late", then, when the leader is by, "Box this lap" (his: go as long as possible until lapped).
-/// Silent without the stop's numbers (no stops here), a burn, or a stop due; fuel short before the window closes is
-/// the fuel call's.</summary>
+/// the tyres. The decision is pit entry (his, 12-13: "that call is relative to the pit entry line"): just past it, staying
+/// out, with a stop due, the pit entries left before that cushion, less the stop and <see cref="MarginS"/>, is gone at the
+/// leader's gain on typical pace. Within <see cref="WithinLaps"/>: "Box within N laps", every lap, at once (his: "if it's
+/// an emergency for strategy's sake, the engineer can step in at any time"). None left: "Too late", right there; then,
+/// the moment the leader is by, "Box this lap" (his: go as long as possible until lapped). Pit entry is learned from the
+/// cars that use it; until 3 have, the line stands in. Silent without the stop's numbers (no stops here), a burn, or a
+/// stop due; fuel short before the window closes is the fuel call's.</summary>
 internal sealed class BoxAheadWatch
 {
     /// <summary>His defaults (12-13); set on the page.</summary>
@@ -30,8 +32,12 @@ internal sealed class BoxAheadWatch
     /// <summary>The stop here from races.db; null = not known, silent.</summary>
     public StopPrior? Prior { get; set; }
 
+    /// <summary>Past pit entry by this much before deciding he stayed out (pit road can flip a frame late).</summary>
+    public const double PastEntryM = 30;
+
     private bool _missed;
     private bool _done;
+    private double _lastDist = -1;
 
     public BoxAheadFact? Update(Session session, FuelWatch fuel, PaceWindow window)
     {
@@ -41,30 +47,44 @@ internal sealed class BoxAheadWatch
         if (!session.IsRace || session.PlayerOnPitRoad || session.Events.OfType<SessionChanged>().Any())
         {
             _missed = _done = false; // a stop (or a new session) starts it over
+            _lastDist = -1;
             return null;
         }
-        if (session.PlayerCar is not { NewLapDetected: true, IsPastLapOne: true } me || session.CautionOut
-            || session.Flags.HasFlag(SessionFlags.Checkered) || _done)
+        if (session.PlayerCar is not { IsPastLapOne: true } me || session.CautionOut || session.Flags.HasFlag(SessionFlags.Checkered))
         {
             return null;
         }
-        if (Due(session, fuel) is not { } due || ClassLeader(session, me) is not { } leader)
+        bool decide = PassedDecision(session, me);
+        if (_done || (!decide && !_missed) || Due(session, fuel) is not { } due || ClassLeader(session, me) is not { } leader)
         {
-            _missed = false;
             return null;
         }
         bool by = leader.RaceDistance - me.RaceDistance >= 1;
-        double? behindOnRoadS = BehindOnRoadS(session, me, leader);
-        if (!by && behindOnRoadS is null)
+        if (by || !decide)
         {
-            return null;
+            return by ? Step(true, null, due.LapsOfFuel) : null; // the leader by: at once, wherever he is
         }
-        int? laps = by ? null : LapsLeft(behindOnRoadS!.Value, due.StopS, MarginS, window.TypicalVersus(me, leader, session.SessionNum));
-        return Step(by, laps, due.LapsOfFuel);
+        return BehindOnRoadS(session, me, leader) is { } behind
+            ? Step(false, BoxesLeft(behind, due.StopS, MarginS, window.TypicalVersus(me, leader, session.SessionNum)), due.LapsOfFuel)
+            : null;
     }
 
-    /// <summary>One line crossing with a stop due: the leader by (a lap up on him), else the laps until a stop puts him
-    /// behind the leader (0 = already, null = not closing), and the laps his fuel lasts.</summary>
+    /// <summary>He just went past the decision point, on track: pit entry (learned) and <see cref="PastEntryM"/>, else the line.</summary>
+    private bool PassedDecision(Session session, Car me)
+    {
+        double last = _lastDist, now = me.LapDist;
+        _lastDist = now;
+        if (session.PitEntryPct is not { } entry || session.TrackLengthM <= 0)
+        {
+            return me.NewLapDetected;
+        }
+        double point = (entry + (PastEntryM / session.TrackLengthM)) % 1;
+        double step = (((now - last) % 1) + 1) % 1;
+        return last >= 0 && now >= 0 && step < 0.5 && (((point - last) % 1) + 1) % 1 is > 0 and var ahead && ahead <= step;
+    }
+
+    /// <summary>With a stop due: the leader by (a lap up on him), else, just past pit entry, the pit entries he has left
+    /// to come out ahead of the leader (0 = none, null = not closing), and the laps his fuel lasts.</summary>
     public BoxAheadFact? Step(bool leaderBy, int? laps, double lapsOfFuel)
     {
         if (leaderBy)
@@ -121,8 +141,9 @@ internal sealed class BoxAheadWatch
             : null;
     }
 
-    /// <summary>Laps until a stop puts him behind the leader on the road: 0 = already; null = not closing.</summary>
-    public static int? LapsLeft(double behindOnRoadS, double stopS, double marginS, double? leaderGainS)
+    /// <summary>Pit entries left, just past one, before a stop puts him behind the leader on the road: the next is k laps
+    /// on, with the cushion down by k × the leader's gain; it counts while some cushion is left. Null = not closing.</summary>
+    public static int? BoxesLeft(double behindOnRoadS, double stopS, double marginS, double? leaderGainS)
     {
         if (!double.IsFinite(stopS) || !double.IsFinite(behindOnRoadS))
         {
@@ -133,6 +154,6 @@ internal sealed class BoxAheadWatch
         {
             return 0;
         }
-        return leaderGainS is > 0 and { } gain ? Math.Max(1, (int)Math.Ceiling(cushion / gain)) : null;
+        return leaderGainS is > 0 and { } gain ? (int)Math.Ceiling(cushion / gain) - 1 : null;
     }
 }
