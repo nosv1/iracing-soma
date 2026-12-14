@@ -136,10 +136,10 @@ internal static class BriefingRows
         }
         string name = strategy switch
         {
-            Strategy.Aggressive => "Aggressive: equal stints, the least fuel in each",
-            Strategy.OneStopFewer => "One stop fewer: full tanks on the saving burn",
-            Strategy.AggressiveTwo => "Aggressive two: start full, then equal stints",
-            _ => "Full tanks, a splash to finish",
+            Strategy.Aggressive => "Even stints: the least fuel in each",
+            Strategy.OneStopFewer => "Save a stop: full tanks on a saving burn",
+            Strategy.AggressiveTwo => "Full, then even: start full, the other stints equal",
+            _ => "Full tanks: a splash to finish",
         };
         rows.Insert(Math.Max(0, at + 1), new("Stints", "Thin", string.Join(" · ", stints.AddsL.Select(Stop)), name,
             "Each stop arrives on the reserve; live, Soma works the fill out again from your real burn"));
@@ -156,7 +156,7 @@ internal static class BriefingRows
         {
             return null;
         }
-        const string what = "One stop fewer";
+        const string what = "Save a stop";
         double box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
         if (f.DriveThrough is not { } lane || f.Fill is not { } fill
             || Briefing.OneStopFewer(plan, f.TankL, perLap, typical, lane + box + fill.FixedS, fill.LitresPerS) is not { } t)

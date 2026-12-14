@@ -47,7 +47,7 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-seg{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--soft);border-radius:8px;overflow:hidden}
 .bf-seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .bf-seg label{min-width:6em;min-height:40px;display:flex;align-items:center;justify-content:center;padding:0 12px;cursor:pointer;background:var(--panel);color:var(--ink)}
-.bf-seg label:last-of-type{border-left:1px solid var(--soft)}
+.bf-seg label:not(:first-of-type){border-left:1px solid var(--soft)}
 .bf-seg input:checked+label{background:var(--accent);color:var(--bg);font-weight:600}
 .bf-seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:-5px}.bf-ready{margin-left:auto;font-weight:600}.bf-next{color:var(--soft);font-variant-numeric:tabular-nums}
 .bf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
@@ -275,7 +275,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
         Race this picks a strategy and confirms it: Soma sets your pit fuel and tyres when it calls the stop. Tap Racing this again to take the confirmation back.</p>
       <div class="sg-rows" id="bf-stints"></div>
       <h2 class="bf-h">Race trace</h2>
-      <p class="note">Seconds lost to your typical lap with no stops, lap by lap: each drop is a stop, one stop fewer's slope its saving. Lower is worse.</p>
+      <p class="note">Seconds lost to your typical lap with no stops, lap by lap: each drop is a stop, save a stop's slope its saving. Lower is worse.</p>
       <div class="sg-legend" id="bf-sg-legend"></div>
       <svg id="bf-trace" role="img" aria-label="Race trace: time lost per strategy, lap by lap"></svg>
       <div id="bf-tip" role="status" hidden></div>
@@ -283,7 +283,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
     <h2 class="bf-h">Race plan</h2>
     <!-- The picker for a briefing with no strategy charts (no typical lap yet); with them, the rows above pick (12-14, his). -->
     <div class="bf-strategy" id="bf-pick">
-      <span class="bf-seg bf-seg3" role="radiogroup" aria-label="Strategy"><input type="radio" name="bf-sg" id="bf-sg-full" value="fullTanks" checked><label for="bf-sg-full">Full tanks + splash</label><input type="radio" name="bf-sg" id="bf-sg-agg" value="aggressive"><label for="bf-sg-agg">Aggressive</label><input type="radio" name="bf-sg" id="bf-sg-agg2" value="aggressiveTwo"><label for="bf-sg-agg2">Aggressive two</label><input type="radio" name="bf-sg" id="bf-sg-fewer" value="oneStopFewer"><label for="bf-sg-fewer">One stop fewer</label></span>
+      <span class="bf-seg bf-seg3" role="radiogroup" aria-label="Strategy"><input type="radio" name="bf-sg" id="bf-sg-full" value="fullTanks" checked><label for="bf-sg-full">Full tanks</label><input type="radio" name="bf-sg" id="bf-sg-agg" value="aggressive"><label for="bf-sg-agg">Even stints</label><input type="radio" name="bf-sg" id="bf-sg-agg2" value="aggressiveTwo"><label for="bf-sg-agg2">Full, then even</label><input type="radio" name="bf-sg" id="bf-sg-fewer" value="oneStopFewer"><label for="bf-sg-fewer">Save a stop</label></span>
       <label class="bf-confirm"><input type="checkbox" id="bf-confirm">Strategy confirmed: Soma sets your pit fuel and tyres when it calls the stop</label>
     </div>
     <ul class="bf-rows" id="bf-plan"></ul>
@@ -579,7 +579,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
   ];
   // Groups per column, in GROUPS order: each stays put when a row opens; a narrow window wraps whole columns.
   const COLUMNS = [3, 3, 1, 2, 4];
-  const STRATEGIES = { fullTanks: "Full tanks + splash", aggressive: "Aggressive", aggressiveTwo: "Aggressive two", oneStopFewer: "One stop fewer" };
+  const STRATEGIES = { fullTanks: "Full tanks", aggressive: "Even stints", aggressiveTwo: "Full, then even", oneStopFewer: "Save a stop" };
   const momentLabel = m => (MOMENTS.find(([k]) => k === m) || [m, m])[1];
   const fieldOf = k => SETTINGS.find(f => f.key === k);
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -654,7 +654,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
   function drawNeeds() {
     const s = (state.status || {}).session, show = !!(live && s && !confirmedNow());
     $("needs").hidden = !show;
-    if (show) $("needs-text").textContent = `Strategy ${STRATEGIES[state.settings.strategy] || "Full tanks + splash"} isn't confirmed for this track and car, so the box call won't set your pit fuel and tyres.`;
+    if (show) $("needs-text").textContent = `Strategy ${STRATEGIES[state.settings.strategy] || "Full tanks"} isn't confirmed for this track and car, so the box call won't set your pit fuel and tyres.`;
   }
   async function confirmStrategy() {
     const s = (state.status || {}).session; if (!s || !live) return;
