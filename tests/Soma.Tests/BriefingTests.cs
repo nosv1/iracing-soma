@@ -151,6 +151,26 @@ public class StintPlanTests
         Assert.All(p.AddsL, a => Assert.Equal(188.0 / 3, a, 6));
     }
 
+    /// <summary>His, 12-14: one stint on a full tank (the start), the rest equal: 188 − 84.8 = 103.2 L in two stops.</summary>
+    [Fact]
+    public void AggressiveTwoStartsFullThenEqualStints()
+    {
+        StintPlan p = Briefing.Stints(Glen, 84.8, Strategy.AggressiveTwo)!;
+        Assert.Equal(84.8, p.StartL, 6);
+        Assert.Equal(2, p.AddsL.Count);
+        Assert.All(p.AddsL, a => Assert.Equal(51.6, a, 6));
+    }
+
+    /// <summary>One stop: start full, the rest at the stop, as full tanks.</summary>
+    [Fact]
+    public void AggressiveTwoWithOneStopIsFullTanks()
+    {
+        var oneStop = new RacePlan(30, null, false, 30, 120.0, 1, 0, 30);
+        StintPlan p = Briefing.Stints(oneStop, 84.8, Strategy.AggressiveTwo)!;
+        Assert.Equal(84.8, p.StartL, 6);
+        Assert.Equal([35.2], p.AddsL.Select(a => Math.Round(a, 6)));
+    }
+
     [Fact]
     public void OneStopFewerIsTwoFullTanks()
     {
@@ -164,6 +184,7 @@ public class StintPlanTests
     [InlineData(Strategy.FullTanks, 103.0, 103.0)]
     [InlineData(Strategy.Aggressive, 103.0, 51.5)]
     [InlineData(Strategy.Aggressive, 40.0, 40.0)]
+    [InlineData(Strategy.AggressiveTwo, 103.0, 51.5)]
     internal void LiveFill(Strategy strategy, double needed, double fill) =>
         Assert.Equal(fill, BoxAheadWatch.Fill(needed, 84.8, strategy), 6);
 }

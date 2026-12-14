@@ -157,11 +157,11 @@ internal sealed class BoxAheadWatch
         return (StopSeconds(prior, litres, tyres ? TyresS : 0), plan.LapsOfFuel, new PitPlan(tyres, litres));
     }
 
-    /// <summary>This stop's fill: what's needed to the end, or under the aggressive strategy an equal share of it over the
-    /// stops still needed (each at most a tank).</summary>
+    /// <summary>This stop's fill: what's needed to the end, or under the aggressive strategies an equal share of it over
+    /// the stops still needed (each at most a tank). Aggressive two only starts full, so its stops are aggressive's.</summary>
     public static double Fill(double neededL, double tankL, Strategy strategy)
     {
-        if (strategy != Strategy.Aggressive || tankL <= 0 || neededL <= 0)
+        if (strategy is not (Strategy.Aggressive or Strategy.AggressiveTwo) || tankL <= 0 || neededL <= 0)
         {
             return neededL;
         }

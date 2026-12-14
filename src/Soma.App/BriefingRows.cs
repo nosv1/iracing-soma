@@ -138,6 +138,7 @@ internal static class BriefingRows
         {
             Strategy.Aggressive => "Aggressive: equal stints, the least fuel in each",
             Strategy.OneStopFewer => "One stop fewer: full tanks on the saving burn",
+            Strategy.AggressiveTwo => "Aggressive two: start full, then equal stints",
             _ => "Full tanks, a splash to finish",
         };
         rows.Insert(Math.Max(0, at + 1), new("Stints", "Thin", string.Join(" · ", stints.AddsL.Select(Stop)), name,

@@ -35,11 +35,13 @@ internal sealed record StopCosts(double BoxInS, double LaunchS, double FillFixed
 }
 
 /// <summary>His race strategies (12-13, from his endurance sheet): conservative (full tanks, a splash to finish),
-/// aggressive (the fewest stops, equal stints, the least fuel in each), and one stop fewer (full tanks on a saving burn).</summary>
+/// aggressive (the fewest stops, equal stints, the least fuel in each), and one stop fewer (full tanks on a saving burn);
+/// aggressive two (12-14): one stint on a full tank, the start, and the rest equal.</summary>
 internal enum Strategy
 {
     FullTanks,
     Aggressive,
+    AggressiveTwo,
     OneStopFewer,
 }
 
@@ -198,7 +200,8 @@ internal static class Briefing
 
     /// <summary>The fuel for each stint under a strategy (his, 12-13). Full tanks: fill to the end, each stop fills, the
     /// last tops up. Aggressive: the race's fuel in equal parts, start and every stop. One stop fewer: full tanks, one stop
-    /// fewer (the saving burn makes them reach). Stops arrive empty but for the reserve, so a fill is the fuel burnt.
+    /// fewer (the saving burn makes them reach). Aggressive two: start full, then the rest in equal parts. Stops arrive
+    /// empty but for the reserve, so a fill is the fuel burnt.
     /// Null with no plan; rule 2: at most <see cref="MaxStints"/> stops.</summary>
     public static StintPlan? Stints(RacePlan plan, double tankL, Strategy strategy)
     {
@@ -217,6 +220,11 @@ internal static class Briefing
             double each = plan.FuelL / (stops + 1);
             return new StintPlan(each, [.. Enumerable.Repeat(each, stops)]);
         }
+        if (strategy == Strategy.AggressiveTwo)
+        {
+            double full = Math.Min(plan.FuelL, tankL), rest = stops > 0 ? (plan.FuelL - full) / stops : 0;
+            return new StintPlan(full, [.. Enumerable.Repeat(rest, rest > 0 ? stops : 0)]);
+        }
         double fuel = strategy == Strategy.OneStopFewer ? (stops + 1) * tankL : plan.FuelL;
         double start = Math.Min(fuel, tankL), left = fuel - start;
         var adds = new List<double>(stops);
@@ -229,13 +237,13 @@ internal static class Briefing
         return new StintPlan(start, adds);
     }
 
-    /// <summary>The three strategies side by side (12-13, his: "graphs for each strategy"). Stints split the race's laps
+    /// <summary>The strategies side by side (12-13, his: "graphs for each strategy"). Stints split the race's laps
     /// by their share of the fuel; one stop fewer runs at its break-even lap. No tyre wear or fuel weight yet.</summary>
     public static List<StrategyLine> Compare(RacePlan plan, double tankL, double typicalS, double litresPerLap, StopModel stop)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(stop);
-        var lines = new List<StrategyLine>(3);
+        var lines = new List<StrategyLine>(4);
         if (typicalS <= 0 || stop.LitresPerS <= 0 || plan.Laps <= 0)
         {
             return lines;

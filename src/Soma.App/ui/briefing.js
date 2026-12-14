@@ -177,8 +177,8 @@
     `<span><span class="what">${esc(r.what)}</span>: ${esc(r.value)}</span><span class="src">${esc(r.source)}</span>${evidence(r, open)}</li>`).join("");
 
   // The strategy charts (12-13, his, from the mock): stint bars and a race trace, the numbers Soma's (Briefing.Compare).
-  const NAMES = { fullTanks: "Full tanks + splash", aggressive: "Aggressive", oneStopFewer: "One stop fewer" };
-  const COLOURS = { fullTanks: "var(--s1)", aggressive: "var(--s2)", oneStopFewer: "var(--s3)" };
+  const NAMES = { fullTanks: "Full tanks + splash", aggressive: "Aggressive", aggressiveTwo: "Aggressive two", oneStopFewer: "One stop fewer" };
+  const COLOURS = { fullTanks: "var(--s1)", aggressive: "var(--s2)", aggressiveTwo: "var(--s4)", oneStopFewer: "var(--s3)" };
   const lapText = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, "0")}`;
   // chosen: the strategy saved for this track and car, and whether it's confirmed; the rows' Race this buttons read it.
   let trace = null, hover = -1, chosen = { strategy: "fullTanks", confirmed: false };
