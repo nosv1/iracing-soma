@@ -119,8 +119,24 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             QualiMinutes = quali.Minutes,
             QualiFuel = BriefingRows.QualiRow(facts, quali, settings.FuelReserveLaps),
             Strategy = settings.Strategy,
+            Strategies = StrategiesFor(facts, plan, settings, now?.FullTankL ?? 0),
+            TypicalLapS = facts.Typical,
             Confirmed = settings.StrategyConfirmed?.Holds(ask.TrackId, ask.CarId, DateTime.UtcNow) == true,
         };
+    }
+
+    /// <summary>The strategies for the charts: needs a stop, his lap and burn here, the drive-through and the fill rate.</summary>
+    private static List<StrategyLine> StrategiesFor(BriefingFacts f, RacePlan? plan, SomaSettings settings, double fullTankL)
+    {
+        if (plan is not { Stops: > 0 } || f.Typical is not { } typical || f.PerLap is not { } perLap
+            || f.DriveThrough is not { } lane || f.Fill is not { } fill)
+        {
+            return [];
+        }
+        double box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
+        var stop = new StopModel(lane + box + fill.FixedS, fill.LitresPerS, settings.BoxAheadTyresS, f.Kind == "road",
+            fullTankL > 0 ? fullTankL : f.TankL, settings.BoxAheadTyresOverPercent);
+        return Briefing.Compare(plan, f.TankL, typical, perLap, stop);
     }
 
     /// <summary>A length that says something (laps or minutes); else null.</summary>

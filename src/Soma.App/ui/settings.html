@@ -16,6 +16,7 @@
    COLOUR white / near-black, ink, radio red #d90c1c, steel #5b6b7a
    TYPE Barlow Condensed 700 + Barlow
    LAYOUT one column to 760px: status, then tabs: voices & sound, spotter timing (timeline first), the grid */
+:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888)}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#111418,#eceef0);--soft:light-dark(#5b6b7a,#9aa7b3);--line:light-dark(#dfe3e7,#2a2f35);--panel:light-dark(#f5f6f7,#1a1d21);--red:#d90c1c;--redsoft:light-dark(#fde7e8,#3a1418);--ok:light-dark(#1d7a3a,#5fd08a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -56,6 +57,19 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-seg.bf-seg3{grid-template-columns:repeat(3,auto)}
 .bf-confirm{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
 .bf-confirm input{width:20px;height:20px}
+.sg-rows{display:grid;gap:14px;margin-top:8px}
+.sg-row h3{margin:0 0 6px;font:600 16px/1.3 Barlow,sans-serif;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sg-row h3 em{font-style:normal;color:var(--soft);font-weight:400;font-size:14px}
+.sg-sw{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}
+.sg-bar{display:flex;gap:2px;height:44px}
+.sg-seg{border-radius:4px;color:#fff;font-size:13px;line-height:1.2;padding:4px 6px;overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;justify-content:center}
+.sg-stops{position:relative;height:22px;font-size:13px;color:var(--soft)}
+.sg-stops span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.sg-stops span::before{content:"";display:block;width:2px;height:6px;background:var(--ink);margin:0 auto 1px}
+#bf-trace{width:100%;height:320px;display:block;touch-action:pan-y}
+#bf-trace text{font:13px Barlow,sans-serif;fill:var(--soft)}#bf-trace .lab{font-weight:600;fill:var(--ink)}
+.sg-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0}.sg-legend span{display:flex;gap:6px;align-items:center}
+#bf-tip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;box-shadow:0 6px 18px rgb(0 0 0/.2);z-index:9}
 .bf-rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
 .bf-rows li{display:grid;grid-template-columns:84px 1fr;gap:4px 12px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .bf-rows li:last-child{border-bottom:0}
@@ -302,6 +316,16 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       <label class="bf-confirm"><input type="checkbox" id="bf-confirm">Strategy confirmed: Soma sets your pit fuel and tyres when it calls the stop</label>
     </div>
     <ul class="bf-rows" id="bf-plan"></ul>
+    <section id="bf-sg" hidden>
+      <h2 class="bf-h">Strategies</h2>
+      <p class="note">Laps and fuel per stint; under each stop, what it takes and what it costs against driving by. No tyre wear, fuel weight or safety cars yet.</p>
+      <div class="sg-rows" id="bf-stints"></div>
+      <h2 class="bf-h">Race trace</h2>
+      <p class="note">Seconds lost to your typical lap with no stops, lap by lap: each drop is a stop, one stop fewer's slope its saving. Lower is worse.</p>
+      <div class="sg-legend" id="bf-sg-legend"></div>
+      <svg id="bf-trace" role="img" aria-label="Race trace: time lost per strategy, lap by lap"></svg>
+      <div id="bf-tip" role="status" hidden></div>
+    </section>
     <h2 class="bf-h">What's known</h2>
     <ul class="bf-rows" id="bf-rows"></ul>
     <h2 class="bf-h">In practice today</h2>

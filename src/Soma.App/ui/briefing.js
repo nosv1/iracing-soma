@@ -148,6 +148,7 @@
       $("bf-plan").innerHTML = rows([b.qualiFuel, ...b.plan].filter(Boolean), open);
       for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.checked = el.value === b.strategy;
       $("bf-confirm").checked = !!b.confirmed;
+      strategies(b);
       $("bf-rows").innerHTML = rows(b.rows, open);
       $("bf-todo").innerHTML = b.todo.length ? b.todo.map(t => `<li><b>${esc(t.what)}</b>: ${esc(t.value)}</li>`).join("") : "<li>Nothing: you're set.</li>";
     } catch (e) {
@@ -174,6 +175,75 @@
     : "";
   const rows = (list, open) => list.map(r => `<li>${status(r)}` +
     `<span><span class="what">${esc(r.what)}</span>: ${esc(r.value)}</span><span class="src">${esc(r.source)}</span>${evidence(r, open)}</li>`).join("");
+
+  // The strategy charts (12-13, his, from the mock): stint bars and a race trace, the numbers Soma's (Briefing.Compare).
+  const NAMES = { fullTanks: "Full tanks + splash", aggressive: "Aggressive", oneStopFewer: "One stop fewer" };
+  const COLOURS = { fullTanks: "var(--s1)", aggressive: "var(--s2)", oneStopFewer: "var(--s3)" };
+  const lapText = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, "0")}`;
+  let trace = null, hover = -1;
+  function strategies(b) {
+    const lines = b.strategies ?? [];
+    $("bf-sg").hidden = !lines.length || !b.typicalLapS;
+    if ($("bf-sg").hidden) { trace = null; return; }
+    const laps = lines[0].stintLaps.reduce((a, n) => a + n, 0), best = Math.min(...lines.map(l => l.totalS));
+    $("bf-stints").innerHTML = lines.map(l => {
+      let lap = 0;
+      const segs = l.stintLaps.map((n, i) => { const from = lap + 1; lap += n;
+        return `<div class="sg-seg" style="flex:${n};background:${COLOURS[l.strategy]}" title="${esc(`${l.fuelL[i].toFixed(1)} L over ${n} laps`)}"><b>L${from}–${lap}</b>${l.fuelL[i].toFixed(1)} L</div>`; }).join("");
+      let at = 0;
+      const marks = l.stops.map((s, i) => { at += l.stintLaps[i];
+        return `<span style="left:${(at / laps) * 100}%">${s.tyres ? "4 tyres" : "fuel"} · ${s.seconds.toFixed(0)} s</span>`; }).join("");
+      const d = l.totalS - best;
+      return `<div class="sg-row"><h3><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])} <em>${d < 0.5 ? "best" : `+${d.toFixed(0)} s`} · at ${lapText(l.lapS)}</em></h3>
+        <div class="sg-bar">${segs}</div><div class="sg-stops">${marks}</div></div>`;
+    }).join("");
+    $("bf-sg-legend").innerHTML = lines.map(l => `<span><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])}</span>`).join("");
+    trace = { laps, lines: lines.map(l => {
+      const lost = [0]; let at = 0, i = 0;
+      for (let lap = 1; lap <= laps; lap++) {
+        let t = lost[lap - 1] + (l.lapS - b.typicalLapS);
+        if (i < l.stops.length && lap === at + l.stintLaps[i]) { t += l.stops[i].seconds; at += l.stintLaps[i]; i++; }
+        lost.push(t);
+      }
+      return { name: NAMES[l.strategy], colour: COLOURS[l.strategy], lost };
+    }) };
+    drawTrace();
+  }
+  function drawTrace() {
+    const svg = $("bf-trace");
+    if (!trace || !svg.clientWidth) return;
+    const W = svg.clientWidth, H = svg.clientHeight, L = 44, R = W < 560 ? 12 : 150, T = 10, B = 28, n = trace.laps;
+    const max = Math.max(25, Math.ceil(Math.max(...trace.lines.map(t => t.lost[n])) / 25) * 25);
+    const x = lap => L + (lap / n) * (W - L - R), y = v => T + (Math.max(0, v) / max) * (H - T - B);
+    let h = "";
+    for (let v = 0; v <= max; v += 25) h += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v} s</text>`;
+    for (let k = 0; k <= 6; k++) { const lap = Math.max(1, Math.round((n * k) / 6)); h += `<text x="${x(lap)}" y="${H - 8}" text-anchor="middle">${lap}</text>`; }
+    for (const t of trace.lines) h += `<polyline fill="none" stroke="${t.colour}" stroke-width="2" stroke-linejoin="round" points="${t.lost.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>`;
+    if (R > 100) {
+      const ends = trace.lines.map(t => ({ t, y: y(t.lost[n]) })).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 34) ends[i].y = ends[i - 1].y + 34;
+      for (const e of ends) h += `<text class="lab" x="${W - R + 8}" y="${e.y - 2}">${esc(e.t.name)}</text><text x="${W - R + 8}" y="${e.y + 14}">${e.t.lost[n].toFixed(0)} s lost</text>`;
+    }
+    if (hover >= 0) {
+      h += `<line x1="${x(hover)}" x2="${x(hover)}" y1="${T}" y2="${H - B}" stroke="var(--soft)" stroke-dasharray="3 3"/>`;
+      for (const t of trace.lines) h += `<circle cx="${x(hover)}" cy="${y(t.lost[hover])}" r="5" fill="${t.colour}" stroke="var(--bg)" stroke-width="2"/>`;
+    }
+    svg.innerHTML = h;
+    svg.dataset.l = L; svg.dataset.r = R;
+  }
+  function traceHover(ev) {
+    const svg = $("bf-trace"), tip = $("bf-tip");
+    if (!trace) return;
+    const r = svg.getBoundingClientRect(), L = +svg.dataset.l, R = +svg.dataset.r;
+    const lap = Math.round(((ev.clientX - r.left - L) / (r.width - L - R)) * trace.laps);
+    hover = lap >= 0 && lap <= trace.laps ? lap : -1;
+    drawTrace();
+    tip.hidden = hover < 0;
+    if (hover < 0) return;
+    tip.innerHTML = `<b>Lap ${hover}</b><br>` + trace.lines.map(t => `${esc(t.name)}: ${t.lost[hover].toFixed(0)} s`).join("<br>");
+    tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px";
+    tip.style.top = (ev.clientY + 14) + "px";
+  }
 
   // His strategy (12-13): picking another unconfirms it; ticking confirms it for this track and car, and then Soma sets
   // the pit fuel and tyres when it calls the stop.
@@ -224,6 +294,10 @@
   for (const id of ["bf-rlaps", "bf-timed", "bf-qlaps", "bf-qtimed", "bf-dry", "bf-wet"]) $(id).addEventListener("change", () => draw(true));
   for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.addEventListener("change", () => { $("bf-confirm").checked = false; saveStrategy(false); });
   $("bf-confirm").addEventListener("change", () => saveStrategy($("bf-confirm").checked));
+  $("bf-trace").addEventListener("pointermove", traceHover);
+  $("bf-trace").addEventListener("pointerleave", () => { hover = -1; $("bf-tip").hidden = true; drawTrace(); });
+  const traceSize = new ResizeObserver(drawTrace);
+  traceSize.observe($("bf-trace"));
   for (const id of ["bf-len", "bf-qlen"]) $(id).addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
   document.querySelector('.tabs button[data-page="briefing"]').addEventListener("click", open);
   if (!document.querySelector('section[data-page="briefing"]').hidden) open();

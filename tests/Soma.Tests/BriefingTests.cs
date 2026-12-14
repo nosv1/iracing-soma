@@ -177,3 +177,24 @@ public class TenthUpTests
     [InlineData(18.4, 18.4)]
     internal void UpToATenth(double litres, double shown) => Assert.Equal(shown, Soma.App.BriefingRows.TenthUp(litres), 6);
 }
+
+/// <summary>The strategy charts' numbers (12-13), the Glen: full tanks beats aggressive by its extra tyre change and
+/// fill; one stop fewer ties full tanks at its break-even lap.</summary>
+public class StrategyCompareTests
+{
+    [Fact]
+    public void TheGlen()
+    {
+        var plan = new RacePlan(54, null, false, 54, 187.6, 2, 0, 54);
+        var stop = new StopModel(32.7, 2.6, 21, TyresHere: true, FullTankL: 106, TyresOverPercent: 50);
+        List<StrategyLine> lines = Briefing.Compare(plan, 84.8, 102.6, 3.394, stop);
+        StrategyLine full = lines.Single(l => l.Strategy == Strategy.FullTanks), agg = lines.Single(l => l.Strategy == Strategy.Aggressive),
+            fewer = lines.Single(l => l.Strategy == Strategy.OneStopFewer);
+        Assert.Equal(54, full.StintLaps.Sum());
+        Assert.Equal([true, false], full.Stops.Select(s => s.Tyres));
+        Assert.Equal([true, true], agg.Stops.Select(s => s.Tyres));
+        Assert.Single(fewer.Stops);
+        Assert.InRange(agg.TotalS - full.TotalS, 25, 35);
+        Assert.InRange(Math.Abs(fewer.TotalS - full.TotalS), 0, 2);
+    }
+}

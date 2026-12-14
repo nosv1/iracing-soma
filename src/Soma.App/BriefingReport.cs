@@ -109,6 +109,12 @@ internal sealed record BriefingReport(
 
     public bool Confirmed { get; init; }
 
+    /// <summary>The strategies side by side, for the charts (12-13); empty without a stop or the stop's numbers.</summary>
+    public List<StrategyLine> Strategies { get; init; } = [];
+
+    /// <summary>His typical lap here: the race trace's zero (a lap with no stops).</summary>
+    public double? TypicalLapS { get; init; }
+
     public static BriefingReport Build(BriefingFacts facts, RaceLength length, RacePlan? plan, double reserveLaps)
     {
         ArgumentNullException.ThrowIfNull(facts);

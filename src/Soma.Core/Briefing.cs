@@ -43,6 +43,18 @@ internal enum Strategy
     OneStopFewer,
 }
 
+/// <summary>A stop in a strategy: litres added, tyres or not, seconds against driving by.</summary>
+internal sealed record StopCost(double Litres, bool Tyres, double Seconds);
+
+/// <summary>One strategy for the briefing's charts (12-13, his): its lap, each stint's laps and fuel, each stop, and
+/// the race's time (laps × lap + the stops).</summary>
+internal sealed record StrategyLine(Strategy Strategy, double LapS, IReadOnlyList<int> StintLaps, IReadOnlyList<double> FuelL,
+    IReadOnlyList<StopCost> Stops, double TotalS);
+
+/// <summary>What a stop costs here: lane, box, launch and the fill's fixed part; the fill rate; tyres (seconds, and
+/// whether this track takes them, over this share of the car's tank as built).</summary>
+internal sealed record StopModel(double FixedS, double LitresPerS, double TyresS, bool TyresHere, double FullTankL, double TyresOverPercent);
+
 /// <summary>The fuel at the start and what each stop adds, litres.</summary>
 internal sealed record StintPlan(double StartL, IReadOnlyList<double> AddsL);
 
@@ -214,6 +226,51 @@ internal static class Briefing
             left -= add;
         }
         return new StintPlan(start, adds);
+    }
+
+    /// <summary>The three strategies side by side (12-13, his: "graphs for each strategy"). Stints split the race's laps
+    /// by their share of the fuel; one stop fewer runs at its break-even lap. No tyre wear or fuel weight yet.</summary>
+    public static List<StrategyLine> Compare(RacePlan plan, double tankL, double typicalS, double litresPerLap, StopModel stop)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(stop);
+        var lines = new List<StrategyLine>(3);
+        if (typicalS <= 0 || stop.LitresPerS <= 0 || plan.Laps <= 0)
+        {
+            return lines;
+        }
+        foreach (Strategy strategy in Enum.GetValues<Strategy>())
+        {
+            double lapS = strategy == Strategy.OneStopFewer
+                ? OneStopFewer(plan, tankL, litresPerLap, typicalS, stop.FixedS, stop.LitresPerS)?.LapS ?? 0
+                : typicalS;
+            if (lapS > 0 && Stints(plan, tankL, strategy) is { } stints)
+            {
+                lines.Add(Line(strategy, lapS, plan.Laps, stints, stop));
+            }
+        }
+        return lines;
+    }
+
+    private static StrategyLine Line(Strategy strategy, double lapS, int laps, StintPlan stints, StopModel stop)
+    {
+        List<double> fuel = [stints.StartL, .. stints.AddsL];
+        double total = fuel.Sum(), done = 0;
+        var stintLaps = new List<int>(fuel.Count);
+        int lapsSoFar = 0;
+        foreach (double f in fuel)
+        {
+            done += f;
+            int end = (int)Math.Floor(laps * Math.Round(done / total, 9));
+            stintLaps.Add(end - lapsSoFar);
+            lapsSoFar = end;
+        }
+        List<StopCost> stops = [.. stints.AddsL.Select(l =>
+        {
+            bool tyres = stop.TyresHere && BoxAheadWatch.Tyres(l, stop.FullTankL, stop.TyresOverPercent, stop.TyresS);
+            return new StopCost(l, tyres, stop.FixedS + (l / stop.LitresPerS) + (tyres ? stop.TyresS : 0));
+        })];
+        return new StrategyLine(strategy, lapS, stintLaps, fuel, stops, (laps * lapS) + stops.Sum(s => s.Seconds));
     }
 
     /// <summary>Rule 2: stops planned at most.</summary>
