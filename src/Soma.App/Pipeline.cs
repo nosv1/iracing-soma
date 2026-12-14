@@ -359,6 +359,7 @@ internal sealed class Pipeline(
             player.BoxAhead.WithinLaps = current.BoxAheadWithinLaps;
             player.BoxAhead.MarginS = current.BoxAheadMarginS;
             player.BoxAhead.TyresS = current.BoxAheadTyresS;
+            player.BoxReminder.WindowsBefore = current.BoxReminderWindows;
             player.PaceWindow.Trim = current.PaceTrim;
             player.Pace.SlowestAheadPercent = current.SlowestAheadPercent;
             player.PitBox.MarksS = current.PitBoxMarksS;
@@ -454,6 +455,7 @@ internal sealed class Pipeline(
             List<EventFact> due = _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority);
             // Every frame, so the map sees the windows grow as he drives (12-10); worked out again only after a clean lap.
             IReadOnlyList<StraightWindow> callWindows = WindowsFor(frame.Info.Weekend.TrackId, rules.StraightFlatDegS);
+            player.BoxReminder.Windows = callWindows; // "Box, box" goes in one before pit entry (next frame on)
             if (_windowQueue.Count > 0
                 && _windowQueue.Due(_session, callWindows, frame.CarLeftRight >= (int)CarLeftRight.CarLeft) is { } waited)
             {

@@ -112,3 +112,35 @@ public class PitEntryTests
         Assert.Null(session.PitEntryPct);
     }
 }
+
+/// <summary>"Box, box" a call window or two before pit entry (his, 12-13). Pit entry at 0.95; straights at 0.10–0.20,
+/// 0.55–0.70 and 0.80–0.88.</summary>
+public class BoxReminderTests
+{
+    private static readonly StraightWindow[] Glen = [new(0.10, 0.20), new(0.55, 0.70), new(0.80, 0.88)];
+
+    [Theory]
+    [InlineData(1, 0.80)] // the last straight before pit entry
+    [InlineData(2, 0.55)]
+    [InlineData(5, 0.55)] // only two within half a lap: the furthest
+    internal void SaidAtTheStartOfAWindowBeforePitEntry(int before, double at) =>
+        Assert.Equal(at, BoxReminder.Point(0.95, Glen, before, 100), 6);
+
+    /// <summary>A window running into pit entry ends after it: too late for a reminder.</summary>
+    [Fact]
+    public void AWindowPastPitEntryDoesntCount() =>
+        Assert.Equal(0.80, BoxReminder.Point(0.95, [.. Glen, new StraightWindow(0.93, 0.02)], 1, 100), 6);
+
+    [Fact]
+    public void NoWindowsIsTenSecondsBefore() =>
+        Assert.Equal(0.85, BoxReminder.Point(0.95, [], 1, 100), 6);
+
+    [Theory]
+    [InlineData(0.79, 0.81, 0.80, true)]
+    [InlineData(0.80, 0.81, 0.80, false)] // already past
+    [InlineData(0.99, 0.01, 0.00, true)] // across the line
+    [InlineData(0.81, 0.79, 0.80, false)] // backwards
+    [InlineData(-1, 0.81, 0.80, false)] // no last frame
+    internal void Crossing(double last, double now, double point, bool crossed) =>
+        Assert.Equal(crossed, BoxReminder.Crossed(last, now, point));
+}

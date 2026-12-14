@@ -38,6 +38,7 @@ internal enum FactKind
     WentOff,
     Rejoin,
     BoxAhead,
+    BoxReminder,
 }
 
 /// <summary>When a fact is said (Chris, 12-08). Spot1/Spot2: points on the lap, set per track
@@ -139,6 +140,7 @@ internal sealed class CallScheduler
         WentOffFact or OffGainFact or TowedFact => FactKind.WentOff,
         RejoinFact => FactKind.Rejoin,
         BoxAheadFact => FactKind.BoxAhead,
+        BoxReminderFact => FactKind.BoxReminder,
         _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
     };
 

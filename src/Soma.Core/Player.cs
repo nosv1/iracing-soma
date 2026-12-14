@@ -50,6 +50,8 @@ internal sealed class Player
     public PitLeaveWatch PitLeave { get; } = new();
     /// <summary>Box ahead of the class leader (12-13).</summary>
     public BoxAheadWatch BoxAhead { get; } = new();
+    /// <summary>"Box, box" before pit entry on the lap he's coming in (12-13).</summary>
+    public BoxReminder BoxReminder { get; } = new();
     public TyreStintWatch TyreStints { get; } = new();
 
     /// <summary>The lap he just finished had no caution in it (12-09: no caught calls from a
@@ -73,6 +75,20 @@ internal sealed class Player
     /// <summary>Catching a car he's lapping, this frame; null most frames.</summary>
     public LappedAheadFact? NewLappedAhead { get; private set; }
     public BoxAheadFact? NewBoxAhead { get; private set; }
+    public BoxReminderFact? NewBoxReminder { get; private set; }
+
+    /// <summary>A "box this lap" arms the reminder; "too late" takes it back.</summary>
+    private void ArmBoxReminder(BoxAheadFact? boxAhead)
+    {
+        if (boxAhead is { Call: BoxAheadCall.LeaderBy } or { Call: BoxAheadCall.Within, Laps: <= 1 })
+        {
+            BoxReminder.Arm();
+        }
+        else if (boxAhead is { Call: BoxAheadCall.Missed })
+        {
+            BoxReminder.Disarm();
+        }
+    }
     /// <summary>A lap race's gridding countdown mark, and the grid alarm, this frame; null most frames.</summary>
     public TimeLeftFact? NewGridMark { get; private set; }
     public GridAlarmFact? NewGridAlarm { get; private set; }
@@ -155,6 +171,8 @@ internal sealed class Player
             NewFuel = null;
         }
         NewBoxAhead = BoxAhead.Update(session, Fuel, PaceWindow);
+        ArmBoxReminder(NewBoxAhead);
+        NewBoxReminder = BoxReminder.Update(session);
         NewLeave = PitLeave.Update(session);
         NewPitService = PitService.Update(session);
         NewPitBox = PitBox.Update(session);

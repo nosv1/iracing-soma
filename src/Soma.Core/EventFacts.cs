@@ -627,6 +627,12 @@ internal sealed record BoxAheadFact(BoxAheadCall Call, int Laps = 0) : EventFact
     };
 }
 
+/// <summary>The reminder on the lap he's coming in, before pit entry (<see cref="BoxReminder"/>; his wording, 12-13).</summary>
+internal sealed record BoxReminderFact : EventFact
+{
+    public override string ToSpeech() => "Box, box";
+}
+
 /// <summary>The car that was catching him has stopped gaining (12-10, his: "hey, good job").</summary>
 internal sealed record PullingAwayFact(int Position, int CarIdx) : EventFact
 {

@@ -78,9 +78,7 @@ internal sealed class BoxAheadWatch
         {
             return me.NewLapDetected;
         }
-        double point = (entry + (PastEntryM / session.TrackLengthM)) % 1;
-        double step = (((now - last) % 1) + 1) % 1;
-        return last >= 0 && now >= 0 && step < 0.5 && (((point - last) % 1) + 1) % 1 is > 0 and var ahead && ahead <= step;
+        return BoxReminder.Crossed(last, now, (entry + (PastEntryM / session.TrackLengthM)) % 1);
     }
 
     /// <summary>With a stop due: the leader by (a lap up on him), else, just past pit entry, the pit entries he has left

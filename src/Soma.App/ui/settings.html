@@ -540,7 +540,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     ["Cars behind", ["fastestBehind", "lappedComing", "hotLapBehind", "rejoin"]],
     ["Passes", ["positionGained"]],
     ["Race & flags", ["flags", "raceMilestone", "paceCar", "sessionTiming", "gridAlarm", "sessionBest", "personalBest", "sessionChanged"]],
-    ["Pits & fuel", ["boxAhead", "fuel", "cautionStrategy", "pitService", "pitBox", "pitLeave", "pitStop"]],
+    ["Pits & fuel", ["boxAhead", "boxReminder", "fuel", "cautionStrategy", "pitService", "pitBox", "pitLeave", "pitStop"]],
     ["Start & field", ["strengthOfField", "iRatingLine", "familiarDrivers", "qualifyingResult", "spotIntro"]],
     ["Practice", ["practiceProgress"]],
     ["You", ["incidents", "tyres"]],
@@ -660,6 +660,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       { key: "boxAheadWithinLaps", label: "Said from (laps out)", hint: "While a stop is due: every lap once a stop would put you behind your class leader on the road within this many laps.", min: 1, max: 20, step: 1 },
       { key: "boxAheadMarginS", label: "Clear of the leader (s)", hint: "Out of the pits at least this far ahead of the leader.", min: 0, max: 30, step: 0.5 },
       { key: "boxAheadTyresS", label: "Tyres in the stop (s)", hint: "Added to the stop (sequential service: tyres after the fuel). 0 = fuel only. The rest of the stop comes from your stops here: drive-through, box, fill.", min: 0, max: 120, step: 0.5 }],
+    boxReminder: [
+      { key: "boxReminderWindows", label: "Call windows before pit entry", hint: "Said as you enter this call window, counting back from pit entry (1 = the last straight before it). No windows at a track yet: 10 s before pit entry.", min: 1, max: 5, step: 1 }],
     fuel: [
       { key: "fuelEveryLaps", label: "Every (laps)", hint: "Said again at the line this often; also when it flips between enough and short, and when a caution comes out.", min: 1, max: 99, step: 1 },
       { key: "fuelReserveLaps", label: "Reserve (laps)", hint: "Fuel kept back: enough means enough with this many laps left over in the tank. Also in the litres to add at a stop.", min: 0, max: 5, step: 0.1 }],
