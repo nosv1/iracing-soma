@@ -8,7 +8,7 @@ internal sealed record StopPrior(double FixedS, double LitresPerS);
 /// to pit and come out before the leader", so the stop doesn't put him in the leader's traffic). The leader is
 /// behind him on the road by the time it takes them to reach him; a stop costs the drive-through, the box, the fill and
 /// the tyres. While a stop is due and that cushion, less the stop and <see cref="MarginS"/>, runs out within
-/// <see cref="WithinLaps"/> laps at the leader's gain on typical pace: "Box within N laps", every lap, at spot 2. Once
+/// <see cref="WithinLaps"/> laps at the leader's gain on typical pace: "Box within N laps", every lap, at the line, at once (his, 12-13: "if it's an emergency for strategy's sake, the engineer can step in at any time"). Once
 /// it's gone: "Too late", then, when the leader is by, "Box this lap" (his: go as long as possible until lapped).
 /// Silent without the stop's numbers (no stops here), a burn, or a stop due; fuel short before the window closes is
 /// the fuel call's.</summary>

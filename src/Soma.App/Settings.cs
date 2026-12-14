@@ -139,7 +139,7 @@ internal sealed record SomaSettings
         [FactKind.QualifyingResult] = [Moment.OnChange],
         [FactKind.SpotIntro] = [Moment.OnChange],
         [FactKind.FastestBehind] = [Moment.Spot2],
-        [FactKind.BoxAhead] = [Moment.Spot2], // the spot before pit entry (12-13, his)
+        [FactKind.BoxAhead] = [Moment.OnChange], // at the line, a lap before pit entry: strategy can cut in (12-13, his)
         [FactKind.FamiliarDrivers] = [Moment.Joining],
         [FactKind.PracticeProgress] = [Moment.OnChange],
         [FactKind.StrengthOfField] = [Moment.Joining, Moment.RaceStart],
@@ -172,20 +172,11 @@ internal sealed record SomaSettings
     }
 
     /// <summary>Rule 5: only lap slots (a car-ahead kind counts as its group's), each once, in the
-    /// saved order; one missing goes in at its place in the default order (a new call, 12-13: the box-ahead call
-    /// tops spot 2).</summary>
+    /// saved order; any missing go last in the default order.</summary>
     private static FactKind[] CheckedPriority(FactKind[]? saved)
     {
-        List<FactKind> kept = [.. (saved ?? []).Take(64).Where(CallScheduler.IsLapKind).Select(CallScheduler.SlotOf).Distinct()];
-        for (int i = 0; i < CallScheduler.DefaultLapPriority.Count; i++)
-        {
-            FactKind kind = CallScheduler.DefaultLapPriority[i];
-            if (!kept.Contains(kind))
-            {
-                kept.Insert(Math.Min(i, kept.Count), kind);
-            }
-        }
-        return [.. kept];
+        IEnumerable<FactKind> kept = (saved ?? []).Take(64).Where(CallScheduler.IsLapKind).Select(CallScheduler.SlotOf).Distinct();
+        return [.. kept.Concat(CallScheduler.DefaultLapPriority).Distinct()];
     }
 
     /// <summary>Rule 5: in range, each once, largest first, at most <see cref="MaxMilestones"/>.</summary>

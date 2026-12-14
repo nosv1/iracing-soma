@@ -530,8 +530,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 
   // Lap call slots first, in his priority order (settings.lapPriority); the rest after, as listed.
   // The car-ahead calls share one slot (keyed caughtCall): one a lap, the first that applies.
-  const LAP_DEFAULT = ["boxAhead", "caughtCall", "fastestBehind"], CAR_AHEAD = ["caughtCall", "slowestAhead", "gapAhead"];
-  const lapOrder = () => { const o = (state.settings.lapPriority || []).filter(k => LAP_DEFAULT.includes(k)); LAP_DEFAULT.forEach((k, i) => { if (!o.includes(k)) o.splice(Math.min(i, o.length), 0, k); }); return o; };
+  const LAP_DEFAULT = ["caughtCall", "fastestBehind"], CAR_AHEAD = ["caughtCall", "slowestAhead", "gapAhead"];
+  const lapOrder = () => { const o = (state.settings.lapPriority || []).filter(k => LAP_DEFAULT.includes(k)); return [...o, ...LAP_DEFAULT.filter(k => !o.includes(k))]; };
 
   // "When it's said" (12-10, his): calls in fixed topic groups, so changing when one is said never moves it; tap one
   // for its card (only the moments it can use, and its numbers). The spot order is its own small card on top.

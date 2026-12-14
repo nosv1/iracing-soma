@@ -150,7 +150,7 @@ ahead of the leader on the road, so the stop doesn't drop him into the leader's 
   tank's space.
 - **Margin:** 3 s, as the blue-flag mark (setting).
 - **Leader:** his class leader (places are in class since 12-13); gaining at typical against typical pace.
-- **Says** (spot 2, the last spot before pit entry, his): while a stop is due, every lap once the cushion runs out
+- **Says** (at the line, at once: strategy can cut in any time before the pit, his 12-13; a call window is a setting): while a stop is due, every lap once the cushion runs out
   within 3 laps (setting): "Box within 3 laps to stay ahead of the leader", "Box this lap…". Once it's gone: "Too
   late to box ahead of the leader. Stay out till they're by", then once they pass: "Leader's by. Box this lap" (his:
   go as long as possible until lapped). Silent when fuel brings him in first (the fuel call's), under caution, or
