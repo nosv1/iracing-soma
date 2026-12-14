@@ -239,7 +239,7 @@ internal sealed record SomaSettings
         BoxAheadWithinLaps = Math.Clamp(BoxAheadWithinLaps, 1, 20),
         BoxReminderWindows = Math.Clamp(BoxReminderWindows, 1, 5),
         Strategy = Enum.IsDefined(Strategy) ? Strategy : Strategy.FullTanks,
-        TyreLifePercent = Math.Clamp(double.IsFinite(TyreLifePercent) ? TyreLifePercent : BoxAheadWatch.DefaultTyreLifePercent, 50, 500),
+        TyreLifePercent = Math.Clamp(double.IsFinite(TyreLifePercent) ? TyreLifePercent : BoxAheadWatch.DefaultTyreLifePercent, 10, 500),
         BoxAheadMarginS = Math.Clamp(double.IsFinite(BoxAheadMarginS) ? BoxAheadMarginS : BoxAheadWatch.DefaultMarginS, 0, 30),
         BoxAheadTyresS = Math.Clamp(double.IsFinite(BoxAheadTyresS) ? BoxAheadTyresS : BoxAheadWatch.DefaultTyresS, 0, 120),
         PaceTrim = Math.Clamp(PaceTrim, 0, (Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps) - 1) / 2),
