@@ -52,7 +52,7 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:-5px}.bf-ready{margin-left:auto;font-weight:600}.bf-next{color:var(--soft);font-variant-numeric:tabular-nums}
 /* The briefing on one screen (12-14 evening, his): three columns, each input beside its answer; stacked when narrow. */
 
-.bf-facts{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;color:var(--soft);font-size:15px}.bf-facts b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.bf-facts{display:flex;flex-wrap:wrap;gap:8px;margin:0;color:var(--soft);font-size:14px}.bf-facts>span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px}.bf-facts b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .bf-board{display:grid;grid-template-columns:minmax(300px,1fr) minmax(440px,1.7fr) minmax(280px,1fr);gap:0 14px;align-items:start}
 @media(max-width:1100px){.bf-board{grid-template-columns:1fr}}
 .bf-board .note{margin:0 0 6px;font-size:14px}.bf-hint{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}.bf-sub{margin-top:12px!important}
@@ -74,12 +74,12 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .sg-race.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}.sg-race.warn{border-color:var(--amberline);color:var(--amber)}
 .sg-row h3 em{font-style:normal;color:var(--soft);font-weight:400;font-size:14px}
 .sg-sw{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}
-.sg-bar{display:flex;gap:2px;height:30px}
-.sg-seg{border-radius:4px;color:#fff;font-size:13px;line-height:1.2;padding:4px 6px;overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;justify-content:center}
+.sg-bar{display:flex;gap:3px;height:44px}
+.sg-seg{border-radius:5px;color:#fff;font-size:13px;line-height:1.3;padding:5px 10px;overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;justify-content:center}
 .sg-stops{position:relative;height:22px;font-size:13px;color:var(--soft)}
 .sg-stops span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .sg-stops span::before{content:"";display:block;width:2px;height:6px;background:var(--ink);margin:0 auto 1px}
-#bf-trace{width:100%;height:225px;display:block;touch-action:pan-y}
+#bf-trace{width:100%;height:200px;display:block;touch-action:pan-y}
 #bf-trace text{font:13px Barlow,sans-serif;fill:var(--soft)}#bf-trace .lab{font-weight:600;fill:var(--ink)}
 .sg-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0}.sg-legend span{display:flex;gap:6px;align-items:center}
 #bf-tip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;box-shadow:0 6px 18px rgb(0 0 0/.2);z-index:9}
