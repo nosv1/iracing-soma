@@ -45,6 +45,11 @@ internal sealed class WebUi : IDisposable
             new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
         new("pitLeave", "Leave or lose a lap", Ex("in the stall while repairing: the pace car (caution) or leader to pit exit, less your drive out",
             new LeaveFact(30, First: true), new LeaveFact(10, First: false), new LeaveFact(1, First: false), new LeaveFact(0, First: false)), true, [Moment.OnChange]),
+        new("boxAhead", "Box ahead of the leader", Ex("at the line, races with a stop due: every lap once a stop would put you behind your class leader within a few laps; then once when it has",
+            new BoxAheadFact(BoxAheadCall.Within, 3), new BoxAheadFact(BoxAheadCall.Within, 1), new BoxAheadFact(BoxAheadCall.Missed),
+            new BoxAheadFact(BoxAheadCall.Catching)), true, [Moment.OnChange, Moment.Straight]),
+        new("boxReminder", "Box, box", Ex("on the lap you're coming in, after the box call: as you enter the call window before pit entry, racing or not",
+            new BoxReminderFact()), true, [Moment.OnChange]),
         new("fuel", "Fuel to the end", Ex("at the line once it can tell, and when it changes; races",
             new FuelFact(23.4, 20, true, false), new FuelFact(17.2, 20, true, false)), true, [Moment.OnChange]),
         new("cautionStrategy", "Pit call under caution", Ex("fuel to the flag and the tyre sets shared over the green laps left; skipped once you've pitted",
@@ -242,6 +247,29 @@ internal sealed class WebUi : IDisposable
         }
     }
 
+    /// <summary>The briefing's strategy (12-13): his choice, and whether he's confirmed it for this track and car. A new
+    /// choice is unconfirmed until he ticks it again.</summary>
+    private void SetStrategy(HttpListenerContext context)
+    {
+        BriefingAsk ask = BriefingAskOf(context.Request);
+        StrategyChoice choice = JsonSerializer.Deserialize<StrategyChoice>(ReadBody(context), SettingsStore.Json)
+            ?? throw new ArgumentException("empty strategy");
+        if (!Enum.IsDefined(choice.Strategy))
+        {
+            throw new ArgumentException("unknown strategy");
+        }
+        SomaSettings current = _settings.Current;
+        _settings.Update(current with
+        {
+            Strategy = choice.Strategy,
+            StrategyConfirmed = choice.Confirmed ? new StrategyConfirmation(ask.TrackId, ask.CarId, DateTime.UtcNow) : null,
+        });
+        Log.Info($"strategy: {choice.Strategy}{(choice.Confirmed ? $", confirmed for track {ask.TrackId}, car {ask.CarId}" : ", not confirmed")}");
+        Respond(context, 200, "application/json", "{}");
+    }
+
+    private sealed record StrategyChoice(Strategy Strategy, bool Confirmed);
+
     /// <summary>The race briefing tab (Chris, 12-11): the tracks and cars in races.db, or one's briefing.</summary>
     private void RespondBriefing(HttpListenerContext context, string path)
     {
@@ -287,10 +315,14 @@ internal sealed class WebUi : IDisposable
             case "/api/settings":
                 SomaSettings next = JsonSerializer.Deserialize<SomaSettings>(ReadBody(context), SettingsStore.Json)
                     ?? throw new ArgumentException("empty settings");
-                _settings.Update(next);
+                // The strategy is the briefing's (12-13): the settings page's older copy never undoes a confirmation.
+                _settings.Update(next with { Strategy = _settings.Current.Strategy, StrategyConfirmed = _settings.Current.StrategyConfirmed });
                 Respond(context, 200, "application/json", State());
                 break;
             // Stop Soma cleanly (recording flushed), for restarts from scripts.
+            case "/api/strategy":
+                SetStrategy(context);
+                break;
             case "/api/stop":
                 Respond(context, 200, "application/json", "{}");
                 Log.Info("stop requested from the settings page");

@@ -137,6 +137,50 @@ penalty".
 Distance counts only, no strategy: "Box in 5…1" from his distance to the stall, and on entering pit road
 the service he's set ("4 tyres, fuel and tearoff"). Under caution: fuel and tyres in one line.
 
+## 8. Box ahead of the leader (`BoxAhead.cs`, the briefing's plan)
+
+From his old endurance spreadsheet (his, 12-13): the biggest gap to class P1 that still lets him stop and come out
+ahead of the leader on the road, so the stop doesn't drop him into the leader's traffic and blue flags.
+
+- `limit = leader's lap − stop − margin` (briefing: "Trail P1 by under X s"). Live, the same in road terms:
+  `cushion = leader's time to reach him on the road − stop − margin`.
+- **Stop** = drive-through (every car's green stops at the track, none with repairs) + box in + launch (his, in the
+  car) + fill (fixed + litres ÷ rate, his fuel-only stops in the car) + **tyres** (a setting, 21 s from his one Glen
+  tyre stop; the league's service is sequential). Litres: what's still needed to the end with the reserve, up to the
+  tank's space.
+- **Margin:** 3 s, as the blue-flag mark (setting).
+- **Leader:** his class leader (places are in class since 12-13); gaining at typical against typical pace.
+- **Says** (at the line, at once: strategy can cut in any time before the pit, his 12-13; a call window is a setting): while a stop is due, every lap once the cushion runs out
+  within 3 laps (setting): "Box within 3 laps to stay ahead of the leader", "Box this lap…". Once it's gone: "Too
+  late to box ahead of the leader. Stay out till they're by", then, at the pit entry before the lap the leader
+  catches him: "The leader will catch you this lap. Box this lap" (his: in the pits as they come by; "Leader's by. Box
+  this lap" if they get by sooner than the pace said). Each "box this lap" arms "Box, box" in the call window before pit
+  entry (a setting, 1 or 2 back). Decided 30 m past pit entry, on track, his pit-road flag off; pit entry learned from
+  the cars that use it. Tyres when the fill is over 50 % of the car's tank as built, not the BoP cap (his, 12-13: a set lasts about a standard tank; the Merc: over 53 L), else fuel only. **Ovals: fuel only** for now (his, 12-13: tyres there go by green running
+  and more, a different strategy, his to design). Silent when fuel brings him in first (the fuel call's), under caution, or
+  without a drive-through and fill rate at this track and car.
+- **The Glen, Merc, 12-13 test drive:** lane 29 s, box 1.0 s, launch 1.4 s, fill 1.3 s + litres ÷ 2.6 L/s; his typical
+  lap 1:42.6, burn 3.4 L, tank 84.8 L (106 × 0.8 BoP). 90 min ≈ 54 laps ≈ 188 L: two stops, the first a full tank.
+  That stop is about 65 s fuel only, 86 s with tyres; at a 1:41.6 leader (his lap less his road gap): trail by under
+  about 33 s, or about 12 s with tyres.
+- **Signed off (his, 12-13):** the gap limit, the stop's cost, tyres after the fuel (sequential: one Glen stop measured,
+  21 s), the wording.
+
+## 9. Strategies and one stop fewer (`Briefing.cs` Stints / OneStopFewer, `BoxAhead.cs` Fill)
+
+His endurance sheet's strategies (his, 12-13; signed off the same night), picked in the briefing:
+
+- **Full tanks + a splash** (his "conservative with refuel"): start full, every stop fills, the last tops up.
+- **Aggressive** (minimum fuel per stint): the race's fuel in equal parts, start and every stop. Live: what's still
+  needed ÷ the stops still needed (each at most a tank). The Glen: 62.7 L each.
+- **One stop fewer**: full tanks, one stop fewer, on a saving burn = (stops × tank) ÷ the same laps (before green, race,
+  reserve). Its time budget: the dropped stop (lane, box, launch, fill fixed) + the litres no longer added ÷ the fill
+  rate, spread over the race's laps; target lap = his typical + that; target burn a minute = burn a lap ÷ target lap.
+  The Glen: 3.07 L a lap, 1.78 L/min at 1:43.3 or faster (pushing: 1.99), a 10 % cut, 40 s to spend.
+- **Confirmed** (a tick in the briefing, for that track and car, 24 h): the box call sets the stop's fuel and tyres in
+  iRacing (the SDK's pit command, as DRE does); live only, logged.
+
+
 ## Not modelled yet (strategy he might expect)
 
 - **Pit loss:** time lost to a stop (lane time − the same distance at racing speed + service time). Needed

@@ -8,6 +8,8 @@ internal enum CarEvent
     FirstLapStarted,
     /// <summary>Came off pit road onto the track this frame (where: its lap distance).</summary>
     LeftPitRoad,
+    /// <summary>Drove onto pit road from the track this frame (where: its lap distance; not a tow or reset).</summary>
+    EnteredPitRoad,
 }
 
 /// <summary>Something the session noticed this frame.</summary>

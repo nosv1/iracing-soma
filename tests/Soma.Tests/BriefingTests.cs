@@ -104,3 +104,97 @@ public class BriefingTests
         Assert.Null(Briefing.Plan(Inputs(typical: null, leaders: null), new RaceLength(null, 20), 1.1, StopCosts.Measured));
     }
 }
+
+/// <summary>One stop fewer (his, 12-13), the Glen in the Merc: 188 L for 54 laps at 3.4 L and 1:42.6, two stops on an
+/// 84.8 L tank; a stop 32.7 s without its fill, 2.6 L/s.</summary>
+public class OneStopFewerTests
+{
+    private static readonly RacePlan Glen = new(54, null, false, 54, 188.0, 2, 0, 54);
+
+    [Fact]
+    public void TheGlen()
+    {
+        SaveTarget t = Briefing.OneStopFewer(Glen, 84.8, 3.4, 102.6, 32.7, 2.6)!;
+        Assert.Equal(3.4 * 169.6 / 188, t.LitresPerLap, 6); // 3.07
+        Assert.Equal(32.7 + (18.4 / 2.6), t.GainS, 6); // 39.8 s
+        Assert.Equal(102.6 + (t.GainS / 54), t.LapS, 6); // 1:43.34
+        Assert.Equal(1.78, t.LitresPerMin, 2);
+        Assert.Equal(0.104, t.Cut, 3); // 1.99 to 1.78 L/min
+    }
+
+    [Fact]
+    public void NoStopIsNothingToDrop() =>
+        Assert.Null(Briefing.OneStopFewer(Glen with { Stops = 0 }, 84.8, 3.4, 102.6, 32.7, 2.6));
+}
+
+/// <summary>His strategies (12-13), the Glen: 188 L, two stops, an 84.8 L tank.</summary>
+public class StintPlanTests
+{
+    private static readonly RacePlan Glen = new(54, null, false, 54, 188.0, 2, 0, 54);
+
+    [Fact]
+    public void FullTanksAndASplash()
+    {
+        StintPlan p = Briefing.Stints(Glen, 84.8, Strategy.FullTanks)!;
+        Assert.Equal(84.8, p.StartL, 6);
+        Assert.Equal(2, p.AddsL.Count);
+        Assert.Equal(84.8, p.AddsL[0], 6);
+        Assert.Equal(18.4, p.AddsL[1], 6); // the splash
+    }
+
+    [Fact]
+    public void AggressiveIsEqualStints()
+    {
+        StintPlan p = Briefing.Stints(Glen, 84.8, Strategy.Aggressive)!;
+        Assert.Equal(188.0 / 3, p.StartL, 6);
+        Assert.Equal(2, p.AddsL.Count);
+        Assert.All(p.AddsL, a => Assert.Equal(188.0 / 3, a, 6));
+    }
+
+    [Fact]
+    public void OneStopFewerIsTwoFullTanks()
+    {
+        StintPlan p = Briefing.Stints(Glen, 84.8, Strategy.OneStopFewer)!;
+        Assert.Equal(84.8, p.StartL, 6);
+        Assert.Equal([84.8], p.AddsL.Select(a => Math.Round(a, 6)));
+    }
+
+    /// <summary>Live: 103 L still needed on an 84.8 L tank is two stops; aggressive takes half now.</summary>
+    [Theory]
+    [InlineData(Strategy.FullTanks, 103.0, 103.0)]
+    [InlineData(Strategy.Aggressive, 103.0, 51.5)]
+    [InlineData(Strategy.Aggressive, 40.0, 40.0)]
+    internal void LiveFill(Strategy strategy, double needed, double fill) =>
+        Assert.Equal(fill, BoxAheadWatch.Fill(needed, 84.8, strategy), 6);
+}
+
+public class TenthUpTests
+{
+    /// <summary>12-13: the Glen's tank, 106 × 0.8, read 84.9 L, more than it holds.</summary>
+    [Theory]
+    [InlineData(106 * 0.8, 84.8)]
+    [InlineData(62.66, 62.7)]
+    [InlineData(18.4, 18.4)]
+    internal void UpToATenth(double litres, double shown) => Assert.Equal(shown, Soma.App.BriefingRows.TenthUp(litres), 6);
+}
+
+/// <summary>The strategy charts' numbers (12-13), the Glen: full tanks beats aggressive by its extra tyre change and
+/// fill; one stop fewer ties full tanks at its break-even lap.</summary>
+public class StrategyCompareTests
+{
+    [Fact]
+    public void TheGlen()
+    {
+        var plan = new RacePlan(54, null, false, 54, 187.6, 2, 0, 54);
+        var stop = new StopModel(32.7, 2.6, 21, TyresHere: true, FullTankL: 106, TyresOverPercent: 50);
+        List<StrategyLine> lines = Briefing.Compare(plan, 84.8, 102.6, 3.394, stop);
+        StrategyLine full = lines.Single(l => l.Strategy == Strategy.FullTanks), agg = lines.Single(l => l.Strategy == Strategy.Aggressive),
+            fewer = lines.Single(l => l.Strategy == Strategy.OneStopFewer);
+        Assert.Equal(54, full.StintLaps.Sum());
+        Assert.Equal([true, false], full.Stops.Select(s => s.Tyres));
+        Assert.Equal([true, true], agg.Stops.Select(s => s.Tyres));
+        Assert.Single(fewer.Stops);
+        Assert.InRange(agg.TotalS - full.TotalS, 25, 35);
+        Assert.InRange(Math.Abs(fewer.TotalS - full.TotalS), 0, 2);
+    }
+}

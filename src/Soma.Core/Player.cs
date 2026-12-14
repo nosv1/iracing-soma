@@ -48,6 +48,10 @@ internal sealed class Player
     public PitBoxWatch PitBox { get; } = new();
     public FuelWatch Fuel { get; } = new();
     public PitLeaveWatch PitLeave { get; } = new();
+    /// <summary>Box ahead of the class leader (12-13).</summary>
+    public BoxAheadWatch BoxAhead { get; } = new();
+    /// <summary>"Box, box" before pit entry on the lap he's coming in (12-13).</summary>
+    public BoxReminder BoxReminder { get; } = new();
     public TyreStintWatch TyreStints { get; } = new();
 
     /// <summary>The lap he just finished had no caution in it (12-09: no caught calls from a
@@ -70,6 +74,21 @@ internal sealed class Player
     public BlueFact? NewBlue { get; private set; }
     /// <summary>Catching a car he's lapping, this frame; null most frames.</summary>
     public LappedAheadFact? NewLappedAhead { get; private set; }
+    public BoxAheadFact? NewBoxAhead { get; private set; }
+    public BoxReminderFact? NewBoxReminder { get; private set; }
+
+    /// <summary>A "box this lap" arms the reminder; "too late" takes it back.</summary>
+    private void ArmBoxReminder(BoxAheadFact? boxAhead)
+    {
+        if (boxAhead is { IsBoxThisLap: true })
+        {
+            BoxReminder.Arm();
+        }
+        else if (boxAhead is { Call: BoxAheadCall.Missed })
+        {
+            BoxReminder.Disarm();
+        }
+    }
     /// <summary>A lap race's gridding countdown mark, and the grid alarm, this frame; null most frames.</summary>
     public TimeLeftFact? NewGridMark { get; private set; }
     public GridAlarmFact? NewGridAlarm { get; private set; }
@@ -148,9 +167,14 @@ internal sealed class Player
         NewStrategy = null;
         if (NewFuel is { Caution: true } cautionFuel)
         {
-            NewStrategy = new StrategyFact(cautionFuel, TyreStints.Advice(session), Fuel.LitresPerLap);
+            // Ovals only (his, 12-13: "we cannot use oval caution code for road courses"); a road course's caution is
+            // his to design, once a recording shows how a league's safety car runs.
+            NewStrategy = session.Info?.Weekend.IsOval == true ? new StrategyFact(cautionFuel, TyreStints.Advice(session), Fuel.LitresPerLap) : null;
             NewFuel = null;
         }
+        NewBoxAhead = BoxAhead.Update(session, Fuel, PaceWindow);
+        ArmBoxReminder(NewBoxAhead);
+        NewBoxReminder = BoxReminder.Update(session);
         NewLeave = PitLeave.Update(session);
         NewPitService = PitService.Update(session);
         NewPitBox = PitBox.Update(session);

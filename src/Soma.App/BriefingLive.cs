@@ -8,6 +8,9 @@ internal sealed record LiveCombo(int TrackId, string Track, int CarId, string Ca
     /// <summary>Ovals under this length are short ovals (as <see cref="RaceStats.Kind"/>: Langley, South Boston, Lanier).</summary>
     public const double ShortOvalM = 1700;
 
+    /// <summary>The car's tank as built, before any balance-of-performance cap; 0 unknown.</summary>
+    public double FullTankL { get; init; }
+
     /// <summary>Null until a session with a track and his car is loaded.</summary>
     public static LiveCombo? From(SessionInfo? info)
     {
@@ -19,7 +22,10 @@ internal sealed record LiveCombo(int TrackId, string Track, int CarId, string Ca
         string kind = !w.IsOval ? "road" : w.TrackLengthM is > 0 and < ShortOvalM ? "short oval" : "oval";
         return new LiveCombo(w.TrackId, w.TrackName, me.CarId, me.CarName, info.FuelMaxL, kind,
             LengthOf(info.Sessions.LastOrDefault(s => s.SessionType == "Race")),
-            LengthOf(info.Sessions.LastOrDefault(s => s.SessionType.Contains("Qualify", StringComparison.Ordinal))));
+            LengthOf(info.Sessions.LastOrDefault(s => s.SessionType.Contains("Qualify", StringComparison.Ordinal))))
+        {
+            FullTankL = info.FullTankL,
+        };
     }
 
     public bool Is(int trackId, int carId) => TrackId == trackId && CarId == carId;

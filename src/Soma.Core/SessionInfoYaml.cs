@@ -52,7 +52,7 @@ internal static class SessionInfoYaml
         double fuelPct = Mapping(root, IrsdkVars.DriverInfo) is { } dq && OptionalText(dq, IrsdkVars.DriverCarMaxFuelPct) is { } pctText
             && double.TryParse(pctText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double share)
             && share is > 0 and <= 1 ? share : 1;
-        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx, WetCompounds(root), estLap, pitStall, fuelMax * fuelPct);
+        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx, WetCompounds(root), estLap, pitStall, fuelMax * fuelPct, fuelMax);
     }
 
     /// <summary>Incident lines (12-09): a number, or "unlimited" (null).</summary>

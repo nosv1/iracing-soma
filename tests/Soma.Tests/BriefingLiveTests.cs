@@ -40,7 +40,7 @@ public class BriefingLiveTests
         LiveCombo live = LiveCombo.From(SessionInfoYaml.Parse(yaml))!;
 
         Assert.Equal(new LiveCombo(324, "Tsukuba Circuit - 2000 Full", 178, "Super Formula Lights 324", 46.0, "road",
-            new RaceLength(null, 20.0), new RaceLength(null, null)), live);
+            new RaceLength(null, 20.0), new RaceLength(null, null)) { FullTankL = 46.0 }, live); // no BoP cap: the same tank
     }
 
     /// <summary>Langley, 640 m, an oval under 1700 m: a short oval. Race 35 laps, qualifying 2 laps.</summary>

@@ -34,6 +34,20 @@ internal sealed record SomaSettings
     public int PaceLaps { get; init; } = PaceWindow.DefaultLaps;
     /// <summary>"At this pace, the leader will lap you" only this many laps out (12-10).</summary>
     public int LappedWithinLaps { get; init; } = PaceWatch.DefaultLappedWithinLaps;
+    /// <summary>Box ahead of the leader (12-13, his): said this many laps before the window closes, with this much clear.</summary>
+    public int BoxAheadWithinLaps { get; init; } = BoxAheadWatch.DefaultWithinLaps;
+    public double BoxAheadMarginS { get; init; } = BoxAheadWatch.DefaultMarginS;
+    /// <summary>Tyres in the stop it counts (sequential service); 0 = fuel only.</summary>
+    public double BoxAheadTyresS { get; init; } = BoxAheadWatch.DefaultTyresS;
+    /// <summary>Tyres when the fill is over this share of the tank, percent (12-13, his: 50).</summary>
+    public double BoxAheadTyresOverPercent { get; init; } = BoxAheadWatch.DefaultTyresOverPercent;
+    /// <summary>"Box, box": the call window this many before pit entry (12-13, his: 1 or 2).</summary>
+    public int BoxReminderWindows { get; init; } = BoxReminder.DefaultWindowsBefore;
+    /// <summary>His race strategy (12-13, the briefing's choice).</summary>
+    public Strategy Strategy { get; init; } = Strategy.FullTanks;
+    /// <summary>He confirmed the strategy for a track and car (12-13): Soma then sets the stop's fuel and tyres when it
+    /// calls it. Null: not confirmed.</summary>
+    public StrategyConfirmation? StrategyConfirmed { get; init; }
     public int PaceTrim { get; init; } = PaceWindow.DefaultTrim;
     /// <summary>Car ahead went off (his, 12-10): cars this far ahead are watched; back up to speed at this pace.</summary>
     public double WentOffWindowS { get; init; } = OffWatch.DefaultWindowS;
@@ -134,6 +148,8 @@ internal sealed record SomaSettings
         [FactKind.QualifyingResult] = [Moment.OnChange],
         [FactKind.SpotIntro] = [Moment.OnChange],
         [FactKind.FastestBehind] = [Moment.Spot2],
+        [FactKind.BoxReminder] = [Moment.OnChange], // its own place: a call window before pit entry
+        [FactKind.BoxAhead] = [Moment.OnChange], // at the line, a lap before pit entry: strategy can cut in (12-13, his)
         [FactKind.FamiliarDrivers] = [Moment.Joining],
         [FactKind.PracticeProgress] = [Moment.OnChange],
         [FactKind.StrengthOfField] = [Moment.Joining, Moment.RaceStart],
@@ -208,6 +224,12 @@ internal sealed record SomaSettings
         MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),
         PaceLaps = Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps),
         LappedWithinLaps = Math.Clamp(LappedWithinLaps, 1, 100),
+        BoxAheadWithinLaps = Math.Clamp(BoxAheadWithinLaps, 1, 20),
+        BoxReminderWindows = Math.Clamp(BoxReminderWindows, 1, 5),
+        Strategy = Enum.IsDefined(Strategy) ? Strategy : Strategy.FullTanks,
+        BoxAheadTyresOverPercent = Math.Clamp(double.IsFinite(BoxAheadTyresOverPercent) ? BoxAheadTyresOverPercent : BoxAheadWatch.DefaultTyresOverPercent, 0, 100),
+        BoxAheadMarginS = Math.Clamp(double.IsFinite(BoxAheadMarginS) ? BoxAheadMarginS : BoxAheadWatch.DefaultMarginS, 0, 30),
+        BoxAheadTyresS = Math.Clamp(double.IsFinite(BoxAheadTyresS) ? BoxAheadTyresS : BoxAheadWatch.DefaultTyresS, 0, 120),
         PaceTrim = Math.Clamp(PaceTrim, 0, (Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps) - 1) / 2),
         PassVisibleS = Math.Clamp(double.IsFinite(PassVisibleS) ? PassVisibleS : PassWatch.DefaultVisibleS, 0, 20),
         PassClearS = Math.Clamp(double.IsFinite(PassClearS) ? PassClearS : PassWatch.DefaultClearOfPassedS, 0.1, 5),
@@ -345,4 +367,14 @@ internal sealed class SettingsStore
     /// <summary>The array's strings; anything else (a number, null) is skipped.</summary>
     private static IEnumerable<string> Strings(JsonArray array) =>
         array.Select(node => node is JsonValue v && v.TryGetValue(out string? text) ? text : null).OfType<string>();
+}
+
+/// <summary>A strategy he confirmed in the briefing for one track and car (12-13). It holds for
+/// <see cref="HoldsForHours"/>: a race day, not next week's race at the same track.</summary>
+internal sealed record StrategyConfirmation(int TrackId, int CarId, DateTime AtUtc)
+{
+    public const double HoldsForHours = 24;
+
+    public bool Holds(int trackId, int carId, DateTime nowUtc) =>
+        TrackId == trackId && CarId == carId && nowUtc >= AtUtc && (nowUtc - AtUtc).TotalHours <= HoldsForHours;
 }

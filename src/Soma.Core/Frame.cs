@@ -70,8 +70,13 @@ internal sealed record SessionInfo(
     IReadOnlyList<int>? WetCompounds = null,
     double EstLapTimeS = 0,
     double PitStallPct = -1,
-    double FuelMaxL = 0)
+    double FuelMaxL = 0,
+    double FuelTankL = 0)
 {
+    /// <summary>The car's tank as built, before a balance-of-performance cap (<see cref="FuelMaxL"/> is after it); 0
+    /// unknown. Tyre life goes by this one (his, 12-13: "a set lasts about a standard tank").</summary>
+    public double FullTankL => FuelTankL > 0 ? FuelTankL : FuelMaxL;
+
     /// <summary>The player's own driver entry (YAML DriverCarIdx).</summary>
     public DriverEntry? Me => Drivers.FirstOrDefault(d => d.CarIdx == DriverCarIdx);
 

@@ -112,29 +112,42 @@ internal sealed class Session
     public double? PitExitEstS => _pitExitEsts.Count < 3 ? null : _pitExitEsts.Order().ElementAt(_pitExitEsts.Count / 2);
 
     /// <summary>Pit exit as a fraction of the lap, once 3 cars have left pit road on this track.</summary>
-    public double? PitExitPct
+    public double? PitExitPct => MedianPct(_pitExits);
+
+    /// <summary>Where cars drove onto pit road (12-13, his: "too late to box" comes as he passes it), once 3 have.</summary>
+    private readonly Queue<double> _pitEntries = new();
+
+    /// <summary>Pit entry as a fraction of the lap, once 3 cars have driven onto pit road on this track.</summary>
+    public double? PitEntryPct => MedianPct(_pitEntries);
+
+    /// <summary>The median of lap fractions that may straddle the line; null under 3.</summary>
+    private static double? MedianPct(Queue<double> points)
     {
-        get
+        if (points.Count < 3)
         {
-            if (_pitExits.Count < 3)
-            {
-                return null;
-            }
-            double first = _pitExits.Peek();
-            double[] near = [.. _pitExits.Select(p => first + ((p - first + 1.5) % 1) - 0.5).Order()]; // across the line
-            return ((near[near.Length / 2] % 1) + 1) % 1;
+            return null;
         }
+        double first = points.Peek();
+        double[] near = [.. points.Select(p => first + ((p - first + 1.5) % 1) - 0.5).Order()]; // across the line
+        return ((near[near.Length / 2] % 1) + 1) % 1;
     }
 
-    private void LearnPitExit(double lapDist, double? estS)
+    /// <summary>A new track forgets pit exit and entry.</summary>
+    private void CheckPitTrack()
     {
         int track = Info?.Weekend.TrackId ?? 0;
         if (track != _pitExitTrack)
         {
             _pitExits.Clear();
             _pitExitEsts.Clear();
+            _pitEntries.Clear();
             _pitExitTrack = track;
         }
+    }
+
+    private void LearnPitExit(double lapDist, double? estS)
+    {
+        CheckPitTrack();
         if (_pitExits.Count >= MaxPitExits)
         {
             _pitExits.Dequeue();
@@ -148,6 +161,16 @@ internal sealed class Session
             }
             _pitExitEsts.Enqueue(estS.Value);
         }
+    }
+
+    private void LearnPitEntry(double lapDist)
+    {
+        CheckPitTrack();
+        if (_pitEntries.Count >= MaxPitExits)
+        {
+            _pitEntries.Dequeue();
+        }
+        _pitEntries.Enqueue(lapDist);
     }
 
     /// <summary>Between the pace car leaving pit road and coming back in, this session.</summary>
@@ -293,6 +316,10 @@ internal sealed class Session
                 if (car.Events.Contains(CarEvent.LeftPitRoad))
                 {
                     LearnPitExit(car.LapDist, car.EstTimeS);
+                }
+                if (car.Events.Contains(CarEvent.EnteredPitRoad))
+                {
+                    LearnPitEntry(car.LapDist);
                 }
             }
             else

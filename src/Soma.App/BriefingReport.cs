@@ -46,8 +46,12 @@ internal sealed record BriefingFacts(
 
     public double? FastestLeader => Here.Select(s => s.WinnerLapS).OfType<double>().Order().Cast<double?>().FirstOrDefault();
 
-    public double Gap => Briefing.Median([.. All.Where(s => s.MyLapS is > 0 && s.WinnerLapS is > 0)
-        .Select(s => (s.MyLapS!.Value / s.WinnerLapS!.Value) - 1)]) ?? DefaultGap;
+    public double Gap => Briefing.Median([.. GapRaces.Select(s => (s.MyLapS!.Value / s.WinnerLapS!.Value) - 1)]) ?? DefaultGap;
+
+    /// <summary>The races his usual gap to the winner comes from: ovals for an oval, road courses for a road course (his,
+    /// 12-13: "it felt weird comparing my oval times to road course fields").</summary>
+    public List<RaceStats> GapRaces =>
+        [.. All.Where(s => s.MyLapS is > 0 && s.WinnerLapS is > 0 && (s.Kind == "road") == (Kind == "road"))];
 
     public double? DriveThrough => Briefing.Median([.. DriveThroughs.Select(p => p.Value)]);
 
@@ -99,6 +103,17 @@ internal sealed record BriefingReport(
 
     /// <summary>Fuel for qualifying, shown first in the plan; null when it can't be worked out.</summary>
     public BriefingRow? QualiFuel { get; init; }
+
+    /// <summary>His strategy, and whether it's confirmed for this track and car (12-13).</summary>
+    public Strategy Strategy { get; init; }
+
+    public bool Confirmed { get; init; }
+
+    /// <summary>The strategies side by side, for the charts (12-13); empty without a stop or the stop's numbers.</summary>
+    public List<StrategyLine> Strategies { get; init; } = [];
+
+    /// <summary>His typical lap here: the race trace's zero (a lap with no stops).</summary>
+    public double? TypicalLapS { get; init; }
 
     public static BriefingReport Build(BriefingFacts facts, RaceLength length, RacePlan? plan, double reserveLaps)
     {

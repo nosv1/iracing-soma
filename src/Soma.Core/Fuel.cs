@@ -130,6 +130,13 @@ internal sealed class FuelWatch
         return PlanFor(session.FuelLevelL, session.Info?.FuelMaxL ?? 0, perLap, lapsLeft, ReserveLaps, caution);
     }
 
+    /// <summary>The plan as it stands (green burn), for other calls: null until the burn and laps left are known.</summary>
+    public FuelFact? Now(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return session.FuelLevelL < 0 ? null : Plan(session, caution: false);
+    }
+
     /// <summary>The plan's math, apart for tests: the reserve comes off both the tank in the car and a full one.</summary>
     public static FuelFact? PlanFor(double fuelL, double tankL, double litresPerLap, int lapsLeft, double reserveLaps, bool caution)
     {

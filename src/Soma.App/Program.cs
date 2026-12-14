@@ -83,7 +83,7 @@ internal static class Program
         ApplySound(audio, start);
         settings.Changed += (before, after) => OnSettingsChanged(voice, audio, before, after);
         var said = new CallLog();
-        Pipeline pipeline = Speak(voice, audio, engineer, settings, said);
+        Pipeline pipeline = Speak(voice, audio, engineer, settings, said, live: options.ReplayDir is null);
 
         LiveSource? live = null;
         using Recorder? recorder = options.Record && options.ReplayDir is null
@@ -407,7 +407,7 @@ internal static class Program
         thread.Start();
     }
 
-    private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said)
+    private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said, bool live)
     {
         Pipeline? pipeline = null; // the calls below run inside pipeline.Handle, after it's assigned
         byte[] alarm = AudioOut.AlarmClip();
@@ -448,6 +448,8 @@ internal static class Program
         RecordedBins)
         {
             GreenBurn = (track, car, wet) => new BriefingSource(RaceDbPath).LitresPerLap(track, car, wet), // the fuel call's start (12-12)
+            StopCost = (track, car) => new BriefingSource(RaceDbPath).Stop(track, car), // the box-ahead call (12-13)
+            SetPitService = live ? PitCommands.Set : null, // live only: never from a replay
         };
         return pipeline;
     }

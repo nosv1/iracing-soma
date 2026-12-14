@@ -90,6 +90,85 @@ internal static class BriefingRows
         return rows;
     }
 
+    /// <summary>Box ahead of the leader (his, 12-13, from his endurance sheet): the most he can trail P1 and still stop and
+    /// come out ahead of the leader on the road = the leaders' lap − the first stop − the margin. The first stop fills
+    /// what's left of the race's fuel, up to a tank. Null without a fuel stop.</summary>
+    public static BriefingRow? BoxAheadRow(BriefingFacts f, RacePlan? plan, (double S, double OverPercent, double FullTankL) tyres, double marginS)
+    {
+        ArgumentNullException.ThrowIfNull(f);
+        if (plan is not { Stops: > 0 })
+        {
+            return null;
+        }
+        const string what = "Box ahead of the leader";
+        if (f.DriveThrough is not { } lane || f.Fill is not { } fill || Briefing.LeadersLap(f.Inputs()) is not { } lead)
+        {
+            return new(what, "Missing", "Not yet", "Needs a stop here (pit test) and this car's fill rate", "The stop's cost isn't known");
+        }
+        double litres = Math.Min(plan.FuelL - f.TankL, f.TankL), box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
+        double tyresS = f.Kind == "road" && BoxAheadWatch.Tyres(litres, tyres.FullTankL > 0 ? tyres.FullTankL : f.TankL, tyres.OverPercent, tyres.S)
+            ? tyres.S : 0; // over half a tank, road courses only (his, 12-13)
+        double stop = BoxAheadWatch.StopSeconds(new StopPrior(lane + box + fill.FixedS, fill.LitresPerS), litres, tyresS);
+        double limit = lead - stop - marginS;
+        return new(what, f.LeadersLap is null || f.Box.Count == 0 ? "Thin" : "Known",
+            limit > 0 ? $"Trail P1 by under {Num.F(limit, 0)} s" : "Not possible: a stop is longer than a lap",
+            $"{Num.Lap(lead)} leaders' lap − {Num.F(stop, 0)} s stop ({Num.F(lane, 1)} lane + {Num.F(box, 1)} box + {Num.F(fill.FixedS + (litres / fill.LitresPerS), 1)} fill of {Num.F(litres, 0)} L + {Num.F(tyresS, 0)} tyres) − {Num.F(marginS, 0)} s clear",
+            "Trail by more and the stop puts you out behind the leader, in their traffic. Live, Soma counts it down from your real gap");
+    }
+
+    /// <summary>His strategy (12-13) in the plan: "Fuel to take" is its start, and a Stints row says what each stop adds
+    /// and whether it takes tyres (road courses, over half the car's tank as built).</summary>
+    public static void UseStrategy(List<BriefingRow> rows, BriefingFacts f, RacePlan? plan, Strategy strategy, (double OverPercent, double FullTankL) tyres)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(f);
+        if (plan is not { Stops: > 0 } || Briefing.Stints(plan, f.TankL, strategy) is not { } stints)
+        {
+            return;
+        }
+        double full = tyres.FullTankL > 0 ? tyres.FullTankL : f.TankL;
+        string Stop(double add, int i) => $"stop {i + 1}: add {Num.F(TenthUp(add), 1)} L"
+            + (f.Kind == "road" && BoxAheadWatch.Tyres(add, full, tyres.OverPercent, 1) ? ", 4 tyres" : ", fuel only");
+        int at = rows.FindIndex(r => r.What == "Fuel to take");
+        if (at >= 0)
+        {
+            rows[at] = rows[at] with { Value = $"{Num.F(TenthUp(stints.StartL), 1)} L" + (stints.StartL >= f.TankL - 0.05 ? " (fill it)" : "") };
+        }
+        string name = strategy switch
+        {
+            Strategy.Aggressive => "Aggressive: equal stints, the least fuel in each",
+            Strategy.OneStopFewer => "One stop fewer: full tanks on the saving burn",
+            _ => "Full tanks, a splash to finish",
+        };
+        rows.Insert(Math.Max(0, at + 1), new("Stints", "Thin", string.Join(" · ", stints.AddsL.Select(Stop)), name,
+            "Each stop arrives on the reserve; live, Soma works the fill out again from your real burn"));
+    }
+
+    /// <summary>Litres up to the next tenth, float noise aside (84.8000001 is 84.8, not 84.9: 12-13, more than the tank).</summary>
+    public static double TenthUp(double litres) => Math.Ceiling(Math.Round(litres * 10, 6)) / 10;
+
+    /// <summary>One stop fewer (his, 12-13: "the lap time I need and the burn for it, so I can see if it's possible").</summary>
+    public static BriefingRow? OneStopFewerRow(BriefingFacts f, RacePlan? plan)
+    {
+        ArgumentNullException.ThrowIfNull(f);
+        if (plan is not { Stops: > 0 } || f.PerLap is not { } perLap || f.Typical is not { } typical)
+        {
+            return null;
+        }
+        const string what = "One stop fewer";
+        double box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
+        if (f.DriveThrough is not { } lane || f.Fill is not { } fill
+            || Briefing.OneStopFewer(plan, f.TankL, perLap, typical, lane + box + fill.FixedS, fill.LitresPerS) is not { } t)
+        {
+            return new(what, "Missing", "Not yet", "Needs a stop here (pit test) and this car's fill rate", "The time a stop costs isn't known");
+        }
+        string stops = plan.Stops == 1 ? "no stop" : plan.Stops == 2 ? "one stop" : $"{plan.Stops - 1} stops";
+        return new(what, "Thin", $"{stops}: {Num.F(t.LitresPerLap, 2)} L a lap, {Num.F(t.LitresPerMin, 2)} L/min at {Num.Lap(t.LapS)} or faster",
+            $"{Num.F(plan.Stops * f.TankL, 1)} L for the race; the stop saves {Num.F(t.GainS, 0)} s, {Num.F(t.GainS / plan.Laps, 2)} s a lap over {plan.Laps}. "
+                + $"You push at {Num.F(perLap / typical * 60, 2)} L/min ({Num.F(perLap, 2)} L at {Num.Lap(typical)}): a {Num.F(t.Cut * 100, 0)} % cut",
+            "Pays if you can lap this fast on this burn; a fuel-saving test in practice tells you. Tyres count the same either way");
+    }
+
     /// <summary>Qualifying fuel (his, 12-11): out lap + timed laps + reserve, at his green burn.</summary>
     public static BriefingRow QualiRow(BriefingFacts f, RaceLength length, double reserveLaps)
     {
