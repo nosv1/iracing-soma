@@ -14,6 +14,7 @@ date and the reason. Ideas not built yet: [backlog](../backlog.md). Session hist
 | [Positions, laps, milestones](laps-and-milestones.md) | Order on track, laps left, milestones |
 | [People and iRating](people-and-irating.md) | Race history, drivers raced before, SoF, iRating line |
 | [Recordings and tests](recordings-and-tests.md) | Recorder, golden transcripts, fixtures, tools, CI |
+| [Human-in-the-loop tests](human-tests.md) | Checks only a drive can do (pit service, qualifying countdown): setup, expected calls, what to look at |
 
 **The rule over all of it** (his, 12-08): recorded data drives development. Every live run is
 recorded; each problem he reports becomes a test cut from the recording before the fix; golden

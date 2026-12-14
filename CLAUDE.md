@@ -50,3 +50,6 @@ no recursion, small methods.
   every push (`.github/workflows/check.yml`). Golden transcripts check against the full recordings only on
   this PC (they're gitignored); after an intended change in what's said, `SOMA_GOLDEN=update` and read the
   `git diff` of `tests/transcripts/` line by line.
+- **Human-in-the-loop tests** ([docs/wiki/human-tests.md](docs/wiki/human-tests.md), his, 12-14): checks only a drive
+  can do. When a change touches what a test lists, say which test to run before he relies on it; after his run,
+  replay the recording against its table and add a line under the test's Runs.
