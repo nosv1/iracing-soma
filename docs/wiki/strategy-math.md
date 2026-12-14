@@ -156,7 +156,8 @@ ahead of the leader on the road, so the stop doesn't drop him into the leader's 
   catches him: "The leader will catch you this lap. Box this lap" (his: in the pits as they come by; "Leader's by. Box
   this lap" if they get by sooner than the pace said). Each "box this lap" arms "Box, box" in the call window before pit
   entry (a setting, 1 or 2 back). Decided 30 m past pit entry, on track, his pit-road flag off; pit entry learned from
-  the cars that use it. Tyres when the fill is over 50 % of the tank (his, 12-13; a setting), else fuel only. Silent when fuel brings him in first (the fuel call's), under caution, or
+  the cars that use it. Tyres when the fill is over 50 % of the car's tank as built, not the BoP cap (his, 12-13: a set lasts about a standard tank; the Merc: over 53 L), else fuel only. **Ovals: fuel only** for now (his, 12-13: tyres there go by green running
+  and more, a different strategy, his to design). Silent when fuel brings him in first (the fuel call's), under caution, or
   without a drive-through and fill rate at this track and car.
 - **The Glen, Merc, 12-13 test drive:** lane 29 s, box 1.0 s, launch 1.4 s, fill 1.3 s + litres ÷ 2.6 L/s; his typical
   lap 1:42.6, burn 3.4 L, tank 84.8 L (106 × 0.8 BoP). 90 min ≈ 54 laps ≈ 188 L: two stops, the first a full tank.

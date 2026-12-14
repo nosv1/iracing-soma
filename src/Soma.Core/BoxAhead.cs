@@ -30,7 +30,8 @@ internal sealed class BoxAheadWatch
     /// <summary>Tyres take this long (sequential service); 0 = never tyres.</summary>
     public double TyresS { get; set; } = DefaultTyresS;
 
-    /// <summary>His rule (12-13): tyres when the fill is over this share of the tank, percent.</summary>
+    /// <summary>His rule (12-13): tyres when the fill is over this share of the car's tank as built (not the BoP-capped
+    /// one: a set lasts about a standard tank, and a stint and a half of one is a lot), percent.</summary>
     public const double DefaultTyresOverPercent = 50;
 
     public double TyresOverPercent { get; set; } = DefaultTyresOverPercent;
@@ -148,7 +149,8 @@ internal sealed class BoxAheadWatch
         double tankSpace = Math.Max(0, (session.Info?.FuelMaxL ?? 0) - atEntryL);
         double needed = (plan.LapsLeft - plan.LapsOfFuel) * perLap;
         double litres = Math.Ceiling(Math.Min(needed, tankSpace));
-        bool tyres = Tyres(litres, session.Info?.FuelMaxL ?? 0, TyresOverPercent, TyresS);
+        // Ovals: fuel only (his, 12-13: tyres there go by green running, another strategy, not designed yet).
+        bool tyres = session.Info?.Weekend.IsOval != true && Tyres(litres, session.Info?.FullTankL ?? 0, TyresOverPercent, TyresS);
         return (StopSeconds(prior, litres, tyres ? TyresS : 0), plan.LapsOfFuel, new PitPlan(tyres, litres));
     }
 

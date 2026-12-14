@@ -245,14 +245,15 @@ public class BoxAheadWatchTests
         Assert.Empty(Said(Frame(2, 0.950), Frame(3, 0.955), Frame(4, 0.957, myPit: true)));
 }
 
-/// <summary>His rule (12-13): tyres when the fill is over half the tank; the Glen's is 84.8 L.</summary>
+/// <summary>His rule (12-13): tyres when the fill is over half the car's tank as built: the Merc's 106 L, not the BoP's 84.8.</summary>
 public class TyresRuleTests
 {
     [Theory]
-    [InlineData(52, true)]
-    [InlineData(42.4, false)] // exactly half: fuel only
+    [InlineData(60, true)]
+    [InlineData(53, false)] // exactly half: fuel only
+    [InlineData(45, false)] // over half the BoP tank, under half the car's
     [InlineData(18, false)]
-    internal void OverHalfATank(double litres, bool tyres) => Assert.Equal(tyres, BoxAheadWatch.Tyres(litres, 84.8, 50, 21));
+    internal void OverHalfATank(double litres, bool tyres) => Assert.Equal(tyres, BoxAheadWatch.Tyres(litres, 106, 50, 21));
 
     [Fact]
     public void NoTyreTimeIsNeverTyres() => Assert.False(BoxAheadWatch.Tyres(80, 84.8, 50, 0));

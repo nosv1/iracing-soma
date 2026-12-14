@@ -93,7 +93,7 @@ internal static class BriefingRows
     /// <summary>Box ahead of the leader (his, 12-13, from his endurance sheet): the most he can trail P1 and still stop and
     /// come out ahead of the leader on the road = the leaders' lap − the first stop − the margin. The first stop fills
     /// what's left of the race's fuel, up to a tank. Null without a fuel stop.</summary>
-    public static BriefingRow? BoxAheadRow(BriefingFacts f, RacePlan? plan, (double S, double OverPercent) tyres, double marginS)
+    public static BriefingRow? BoxAheadRow(BriefingFacts f, RacePlan? plan, (double S, double OverPercent, double FullTankL) tyres, double marginS)
     {
         ArgumentNullException.ThrowIfNull(f);
         if (plan is not { Stops: > 0 })
@@ -106,7 +106,8 @@ internal static class BriefingRows
             return new(what, "Missing", "Not yet", "Needs a stop here (pit test) and this car's fill rate", "The stop's cost isn't known");
         }
         double litres = Math.Min(plan.FuelL - f.TankL, f.TankL), box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
-        double tyresS = BoxAheadWatch.Tyres(litres, f.TankL, tyres.OverPercent, tyres.S) ? tyres.S : 0; // over half a tank (his, 12-13)
+        double tyresS = f.Kind == "road" && BoxAheadWatch.Tyres(litres, tyres.FullTankL > 0 ? tyres.FullTankL : f.TankL, tyres.OverPercent, tyres.S)
+            ? tyres.S : 0; // over half a tank, road courses only (his, 12-13)
         double stop = BoxAheadWatch.StopSeconds(new StopPrior(lane + box + fill.FixedS, fill.LitresPerS), litres, tyresS);
         double limit = lead - stop - marginS;
         return new(what, f.LeadersLap is null || f.Box.Count == 0 ? "Thin" : "Known",

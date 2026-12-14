@@ -108,7 +108,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         {
             report.Plan.Add(fewer);
         }
-        if (BriefingRows.BoxAheadRow(facts, plan, (settings.BoxAheadTyresS, settings.BoxAheadTyresOverPercent), settings.BoxAheadMarginS) is { } boxAhead)
+        if (BriefingRows.BoxAheadRow(facts, plan, (settings.BoxAheadTyresS, settings.BoxAheadTyresOverPercent, now?.FullTankL ?? 0), settings.BoxAheadMarginS) is { } boxAhead)
         {
             report.Plan.Add(boxAhead);
         }
