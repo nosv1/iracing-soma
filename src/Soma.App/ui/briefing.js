@@ -107,7 +107,7 @@
     follow = keyOf(combos[i]) === session;
     liveButton();
     close();
-    if (changed) { qrun = null; void draw(false); } // draw shows its own failures in the note
+    if (changed) { qrun = null; qTouched = false; void draw(false); } // draw shows its own failures in the note
   }
 
   function keys(e) {
@@ -132,7 +132,27 @@
     return $(switchId).checked ? `&${minutesKey}=${n}` : `&${lapsKey}=${Math.round(n)}`;
   }
   // Qualifying's last-lap rule and his laps, sent with every ask (12-14).
-  const qualiQuery = () => `&qfinish=${$("bf-qflag").checked ? 0 : 1}${qrun ? `&qrun=${qrun}` : ""}`;
+  const qualiQuery = () => `&qfinish=${$("bf-qflag").checked ? 0 : 1}${qrun ? `&qrun=${qrun}` : ""}${clockS($("bf-qend").value) ? `&qend=${clockS($("bf-qend").value)}` : ""}`;
+  // The window's end as he types it: m:ss, or whole minutes; 0 when blank or not a time.
+  function clockS(text) {
+    const m = /^\s*(\d{1,3})(?::([0-5]\d))?\s*$/.exec(text || "");
+    return m ? (Number(m[1]) * 60) + Number(m[2] || 0) : 0;
+  }
+  // The leave-by time goes to Soma for the live countdown when he's set qualifying up here (12-14): only after he
+  // touches a qualifying input, so browsing another track keeps tomorrow's. savedExit = "track:car:time" last sent.
+  let savedExit = "", qTouched = false;
+  async function saveExit(b) {
+    const c = combos[pick], by = b.qualiLeaveByS ?? null, key = c ? `${c.trackId}:${c.carId}:${by}` : "";
+    if (!c || !qTouched || key === savedExit) return;
+    try {
+      const r = await fetch(`/api/qualiexit?track=${c.trackId}&car=${c.carId}`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ leaveByS: by }), signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      savedExit = key;
+    } catch (e) {
+      note(`Leave-by time not saved for the countdown: ${e.message}`);
+    }
+  }
   function showRun(b) {
     qpos = b.qualiPossible ?? 0;
     $("bf-runbox").hidden = !qpos;
@@ -144,6 +164,7 @@
   function stepRun(by) {
     const now = qrun ?? qpos;
     qrun = Math.max(1, Math.min(qpos, now + by));
+    qTouched = true;
     void draw(true); // draw shows its own failures in the note
   }
   const lengthQuery = () => part("bf-len", "bf-timed", "laps", "minutes") + part("bf-qlen", "bf-qtimed", "qlaps", "qminutes");
@@ -164,7 +185,8 @@
       // The cards are information, not answers (12-14, his): one quiet line.
       $("bf-cards").innerHTML = b.cards.map(k => `<span>${esc(k.label)} <b>${esc(k.big)}</b> ${esc(k.small)}</span>`).join("");
       const open = new Set([...document.querySelectorAll(".bf-ev[open]")].map(d => d.dataset.what));
-      $("bf-qout").innerHTML = rows([b.qualiFuel].filter(Boolean), open);
+      $("bf-qout").innerHTML = rows([b.qualiFuel, b.qualiExit].filter(Boolean), open);
+      void saveExit(b); // shows its own failure in the note
       $("bf-plan").innerHTML = rows(b.plan, open);
       for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.checked = el.value === b.strategy;
       $("bf-confirm").checked = !!b.confirmed;
@@ -347,8 +369,9 @@
   $("bf-trace").addEventListener("pointerleave", () => { hover = -1; $("bf-tip").hidden = true; drawTrace(); });
   const traceSize = new ResizeObserver(drawTrace);
   traceSize.observe($("bf-trace"));
-  for (const id of ["bf-len", "bf-qlen"]) $(id).addEventListener("input", () => { if (id === "bf-qlen") qrun = null; clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
-  for (const id of ["bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag"]) $(id).addEventListener("change", () => { qrun = null; void draw(true); });
+  $("bf-qend").addEventListener("input", () => { qTouched = true; clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
+  for (const id of ["bf-len", "bf-qlen"]) $(id).addEventListener("input", () => { if (id === "bf-qlen") { qrun = null; qTouched = true; } clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
+  for (const id of ["bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag"]) $(id).addEventListener("change", () => { qrun = null; qTouched = true; void draw(true); });
   $("bf-qdn").addEventListener("click", () => stepRun(-1));
   $("bf-qup").addEventListener("click", () => stepRun(1));
   document.querySelector('.tabs button[data-page="briefing"]').addEventListener("click", open);

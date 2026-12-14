@@ -189,6 +189,24 @@ internal static class BriefingRows
             known ? "Your fuel burn here, 5 or more green laps" : "Your fuel burn here is from under 5 green laps");
     }
 
+    /// <summary>When to leave the box (his sheet, 12-14): from the earliest (more laps than fuelled for, sooner) to the
+    /// latest (a lap lost, later), as the session clock shows them. Thin without the pit lane measured here.</summary>
+    public static BriefingRow? QualiExitRow(BriefingFacts f, QualiAsk ask, QualiExitPlan? exit, double bufferS)
+    {
+        ArgumentNullException.ThrowIfNull(f);
+        ArgumentNullException.ThrowIfNull(ask);
+        if (exit is null)
+        {
+            return null;
+        }
+        // Leave-by rounded up (a later second would be late); from rounded down.
+        string by = Num.Clock(Math.Ceiling(exit.ByS)), from = exit.FromS >= exit.StartS ? $"the start ({Num.Clock(exit.StartS)})" : Num.Clock(Math.Floor(exit.FromS));
+        string value = exit.ByS > exit.StartS ? $"at the start ({Num.Clock(exit.StartS)}): too tight for these laps, run one fewer" : $"from {from} to {by}";
+        return new("Leave the box", f.DriveThrough is null ? "Thin" : "Known", value,
+            $"Your window ends at {Num.Clock(ask.WindowEndS)}; then the laps before the flag at {Num.Lap(f.Typical)}, + {Num.F(f.DriveThrough ?? 0, 0)} s pit drive-through + {Num.F(bufferS, 0)} s buffer",
+            f.DriveThrough is null ? "No stops here: the pit drive-through is missing from the sum" : "Pit lane measured here; Soma counts it down in qualifying");
+    }
+
     /// <summary>What to get in practice: one line per Missing or Thin row that driving can fix.</summary>
     public static List<BriefingRow> Todo(List<BriefingRow> rows)
     {

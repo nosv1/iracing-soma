@@ -12,6 +12,9 @@ internal sealed record BriefingAsk(int TrackId, int CarId, int? Laps, double? Mi
 
     /// <summary>The qualifying laps he'll run, out lap included (his up/down, 12-14); null = all possible.</summary>
     public int? QualiRun { get; init; }
+
+    /// <summary>The session clock (seconds left) when his qualifying window ends (12-14: split sessions); 0 = the end.</summary>
+    public double QualiWindowEndS { get; init; }
 }
 
 /// <summary>One race, read once: the leaders' (P1–P3) and winner's typical laps, his, and the laps of fuel he used
@@ -120,8 +123,10 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         {
             report.Plan.Add(boxAhead);
         }
-        var qAsk = new QualiAsk(quali, ask.QualiLastLapFinishes, ask.QualiRun);
+        var qAsk = new QualiAsk(quali, ask.QualiLastLapFinishes, ask.QualiRun, ask.QualiWindowEndS);
         QualiPlan? qPlan = Briefing.QualiFuel(qAsk, facts.PerLap, facts.Typical);
+        QualiExitPlan? qExit = qPlan is null || facts.Typical is not { } qLap ? null
+            : Briefing.QualiExit(qAsk with { Run = qPlan.Laps }, qPlan, new QualiExitCosts(qLap, facts.DriveThrough ?? 0, settings.QualiExitBufferS));
         return report with
         {
             QualiLaps = quali.Laps,
@@ -129,6 +134,8 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             QualiFuel = BriefingRows.QualiRow(facts, qPlan, qAsk),
             QualiPossible = qPlan?.Possible,
             QualiRun = qPlan?.Laps,
+            QualiExit = BriefingRows.QualiExitRow(facts, qAsk, qExit, settings.QualiExitBufferS),
+            QualiLeaveByS = qExit is null || qExit.ByS > qExit.StartS ? null : Math.Ceiling(qExit.ByS),
             Strategy = settings.Strategy,
             Strategies = StrategiesFor(facts, plan, settings, now?.FullTankL ?? 0),
             TypicalLapS = facts.Typical,

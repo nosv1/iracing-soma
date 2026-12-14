@@ -453,6 +453,12 @@ internal sealed record LeaveFact(int SecondsLeft, bool First, int? SpareOptional
         : First ? $"Leave in {SecondsLeft} or lose a lap" : $"{SecondsLeft}";
 }
 
+/// <summary>Leave the pits in qualifying (Chris, 12-14), counting down to his leave-by time. Placeholder wording.</summary>
+internal sealed record QualiExitFact(int SecondsLeft, bool First) : EventFact
+{
+    public override string ToSpeech() => SecondsLeft <= 0 ? "Go now" : First ? $"Leave the pits in {SecondsLeft} seconds" : $"{SecondsLeft}";
+}
+
 /// <summary>Fuel to the end (Chris, 12-09). Placeholder wording.</summary>
 internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMakesIt, bool Caution) : EventFact
 {

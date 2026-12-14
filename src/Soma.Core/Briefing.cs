@@ -35,8 +35,16 @@ internal sealed record StopCosts(double BoxInS, double LaunchS, double FillFixed
 }
 
 /// <summary>Qualifying as he sets it (12-14): its length, whether a lap under way at the flag may finish (league) or
-/// the flag ends it (official), and the laps he'll run (null: all possible).</summary>
-internal sealed record QualiAsk(RaceLength Length, bool LastLapFinishes = true, int? Run = null);
+/// the flag ends it (official), the laps he'll run (null: all possible), and the clock (seconds left) when his window
+/// ends (12-14: a split session runs one class after another; 0 = the session's end).</summary>
+internal sealed record QualiAsk(RaceLength Length, bool LastLapFinishes = true, int? Run = null, double WindowEndS = 0);
+
+/// <summary>What leaving the box costs (his sheet, 12-14): his lap, the pit drive-through, his buffer.</summary>
+internal sealed record QualiExitCosts(double LapS, double PitDtS, double BufferS);
+
+/// <summary>When to leave the box, as session-clock times (seconds left): from <paramref name="FromS"/> (earlier is more
+/// laps than he fuelled for) to <paramref name="ByS"/> (later loses a lap); <paramref name="StartS"/> his window's start.</summary>
+internal sealed record QualiExitPlan(double FromS, double ByS, double StartS);
 
 /// <summary>Qualifying's bottom line (12-14, his sheet): laps possible (out lap included), laps run, fuel.</summary>
 internal sealed record QualiPlan(int Possible, int Laps, double FuelL);
@@ -165,6 +173,25 @@ internal static class Briefing
         }
         int laps = ask.Run is > 0 and { } run ? Math.Min(run, possible) : possible;
         return new QualiPlan(possible, laps, laps * perLap);
+    }
+
+    /// <summary>When to leave the box in timed qualifying (his sheet, 12-14), his laps run out lap included. Leave by:
+    /// the window's end + the laps before the last one starts (league) or the laps all run (official) + the pit
+    /// drive-through + his buffer. From: one lap earlier than that, before the buffer (sooner, a lap more fits than he
+    /// fuelled for). Null in lone qualifying (no clock) or without a lap.</summary>
+    public static QualiExitPlan? QualiExit(QualiAsk ask, QualiPlan plan, QualiExitCosts costs)
+    {
+        ArgumentNullException.ThrowIfNull(ask);
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(costs);
+        if (!ask.Length.IsTimed || ask.Length.Minutes is not { } minutes || costs.LapS <= 0 || plan.Laps <= 0)
+        {
+            return null;
+        }
+        int lapsBefore = ask.LastLapFinishes ? plan.Laps - 1 : plan.Laps;
+        double by = ask.WindowEndS + (lapsBefore * costs.LapS) + Math.Max(0, costs.PitDtS) + Math.Max(0, costs.BufferS);
+        double from = ask.WindowEndS + ((lapsBefore + 1) * costs.LapS) + Math.Max(0, costs.PitDtS);
+        return new QualiExitPlan(from, by, ask.WindowEndS + (minutes * 60));
     }
 
     /// <summary>The leaders' lap: theirs here, else his typical lap less his usual gap to the winner.</summary>

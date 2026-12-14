@@ -43,6 +43,8 @@ internal sealed class WebUi : IDisposable
             new RejoinFact([RejoinPhrases.Safe])), true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", Ex("then a countdown",
             new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
+        new("qualiExit", "Leave the pits (qualifying)", Ex("timed qualifying, in the garage or the box: counting down to the briefing's leave-by time for this track and car",
+            new QualiExitFact(60, First: true), new QualiExitFact(30, First: false), new QualiExitFact(0, First: false)), true, [Moment.OnChange]),
         new("pitLeave", "Leave or lose a lap", Ex("in the stall while repairing: the pace car (caution) or leader to pit exit, less your drive out",
             new LeaveFact(30, First: true), new LeaveFact(10, First: false), new LeaveFact(1, First: false), new LeaveFact(0, First: false)), true, [Moment.OnChange]),
         new("boxAhead", "Box ahead of the leader", Ex("at the line, races with a stop due: every lap once a stop would put you behind your class leader within a few laps; then once when it has",
@@ -270,6 +272,29 @@ internal sealed class WebUi : IDisposable
 
     private sealed record StrategyChoice(Strategy Strategy, bool Confirmed);
 
+    /// <summary>The briefing's leave-by time for qualifying at this track and car (12-14), for the live countdown; a
+    /// null time clears it.</summary>
+    private void SetQualiExit(HttpListenerContext context)
+    {
+        BriefingAsk ask = BriefingAskOf(context.Request);
+        QualiExitChoice choice = JsonSerializer.Deserialize<QualiExitChoice>(ReadBody(context), SettingsStore.Json)
+            ?? throw new ArgumentException("empty qualifying exit");
+        if (choice.LeaveByS is { } s && (!double.IsFinite(s) || s < 0 || s >= QualiExitSaved.MaxClockS))
+        {
+            throw new ArgumentException("leave-by out of range");
+        }
+        _settings.Update(_settings.Current with
+        {
+            // A cleared time only clears this track and car's.
+            QualiExit = choice.LeaveByS is { } by ? new QualiExitSaved(ask.TrackId, ask.CarId, by, DateTime.UtcNow)
+                : _settings.Current.QualiExit is { } saved && (saved.TrackId != ask.TrackId || saved.CarId != ask.CarId) ? saved : null,
+        });
+        Log.Info($"qualifying leave-by: {(choice.LeaveByS is { } t ? Num.Clock(t) : "none")}, track {ask.TrackId}, car {ask.CarId}");
+        Respond(context, 200, "application/json", "{}");
+    }
+
+    private sealed record QualiExitChoice(double? LeaveByS);
+
     /// <summary>The race briefing tab (Chris, 12-11): the tracks and cars in races.db, or one's briefing.</summary>
     private void RespondBriefing(HttpListenerContext context, string path)
     {
@@ -303,6 +328,7 @@ internal sealed class WebUi : IDisposable
             Quali = qLaps is null && qMinutes is null ? null : new RaceLength(qLaps, qLaps is null ? qMinutes : null),
             QualiLastLapFinishes = request.QueryString["qfinish"] != "0",
             QualiRun = Number(request.QueryString["qrun"]) is { } qr and < 1000 ? (int)qr : null,
+            QualiWindowEndS = Number(request.QueryString["qend"]) is { } qe and < QualiExitSaved.MaxClockS ? qe : 0,
         };
     }
 
@@ -317,13 +343,22 @@ internal sealed class WebUi : IDisposable
             case "/api/settings":
                 SomaSettings next = JsonSerializer.Deserialize<SomaSettings>(ReadBody(context), SettingsStore.Json)
                     ?? throw new ArgumentException("empty settings");
-                // The strategy is the briefing's (12-13): the settings page's older copy never undoes a confirmation.
-                _settings.Update(next with { Strategy = _settings.Current.Strategy, StrategyConfirmed = _settings.Current.StrategyConfirmed });
+                // The strategy and the qualifying leave-by are the briefing's (12-13, 12-14): the settings page's older copy
+                // never undoes them.
+                _settings.Update(next with
+                {
+                    Strategy = _settings.Current.Strategy,
+                    StrategyConfirmed = _settings.Current.StrategyConfirmed,
+                    QualiExit = _settings.Current.QualiExit,
+                });
                 Respond(context, 200, "application/json", State());
                 break;
             // Stop Soma cleanly (recording flushed), for restarts from scripts.
             case "/api/strategy":
                 SetStrategy(context);
+                break;
+            case "/api/qualiexit":
+                SetQualiExit(context);
                 break;
             case "/api/stop":
                 Respond(context, 200, "application/json", "{}");

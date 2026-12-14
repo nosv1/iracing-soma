@@ -354,6 +354,8 @@ internal sealed class Pipeline(
         Volatile.Write(ref _info, frame.Info);
         UpdatePriorBurn(frame);
         SomaSettings? current = settings?.Current;
+        player.QualiExit.LeaveByS = current?.QualiExit is { } exit && LiveCombo.From(frame.Info) is { } here
+            && exit.Holds(here.TrackId, here.CarId, DateTime.UtcNow) ? exit.LeaveByS : null;
         if (current is not null && !ReferenceEquals(current, _rulesSeen))
         {
             _rulesSeen = current;
@@ -396,6 +398,7 @@ internal sealed class Pipeline(
             player.Rejoin.GoingPace = current.RejoinGoingPace;
             player.BestLaps.GroupGapS = current.PassGroupS;
             player.PitLeave.MarksS = current.PitLeaveMarksS;
+            player.QualiExit.MarksS = current.QualiExitMarksS;
             player.PitLeave.LaunchS = current.PitLaunchS;
             player.ClassStart.MarginKph = current.ClassStartMarginKph;
             player.ClassStart.HoldS = current.ClassStartHoldS;

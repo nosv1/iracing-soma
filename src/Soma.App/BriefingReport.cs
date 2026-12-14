@@ -109,6 +109,12 @@ internal sealed record BriefingReport(
 
     public int? QualiRun { get; init; }
 
+    /// <summary>When to leave the box in timed qualifying (12-14), as a row; null in lone qualifying or unknown.</summary>
+    public BriefingRow? QualiExit { get; init; }
+
+    /// <summary>The leave-by time the page saves for the live countdown (session clock, seconds left); null: none.</summary>
+    public double? QualiLeaveByS { get; init; }
+
     /// <summary>His strategy, and whether it's confirmed for this track and car (12-13).</summary>
     public Strategy Strategy { get; init; }
 
@@ -146,6 +152,9 @@ internal sealed record BriefingReport(
 internal static class Num
 {
     public static string F(double v, int places) => v.ToString("F" + places.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+
+    /// <summary>A session-clock time, m:ss (whole seconds, as iRacing shows it).</summary>
+    public static string Clock(double s) => $"{(int)(s / 60)}:{((int)(s % 60)).ToString("00", CultureInfo.InvariantCulture)}";
 
     public static string Lap(double? s) => s is not { } v ? "?"
         : v >= 60 ? $"{(int)(v / 60)}:{(v % 60).ToString("00.00", CultureInfo.InvariantCulture)}" : F(v, 2);

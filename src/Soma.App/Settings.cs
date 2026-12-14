@@ -48,6 +48,13 @@ internal sealed record SomaSettings
     /// <summary>He confirmed the strategy for a track and car (12-13): Soma then sets the stop's fuel and tyres when it
     /// calls it. Null: not confirmed.</summary>
     public StrategyConfirmation? StrategyConfirmed { get; init; }
+    /// <summary>Leave the pits in qualifying (12-14): the briefing's leave-by time for a track and car; null: none.</summary>
+    public QualiExitSaved? QualiExit { get; init; }
+    /// <summary>His sheet's buffer on the leave-by time, and the countdown marks (seconds before it).</summary>
+    public double QualiExitBufferS { get; init; } = DefaultQualiExitBufferS;
+    public int[] QualiExitMarksS { get; init; } = [.. QualiExitWatch.DefaultMarksS];
+    /// <summary>His sheet's stint buffer (12-14).</summary>
+    public const double DefaultQualiExitBufferS = 10;
     public int PaceTrim { get; init; } = PaceWindow.DefaultTrim;
     /// <summary>Car ahead went off (his, 12-10): cars this far ahead are watched; back up to speed at this pace.</summary>
     public double WentOffWindowS { get; init; } = OffWatch.DefaultWindowS;
@@ -253,6 +260,9 @@ internal sealed record SomaSettings
         FuelEveryLaps = Math.Clamp(FuelEveryLaps, 1, 99),
         FuelReserveLaps = Math.Clamp(double.IsFinite(FuelReserveLaps) ? FuelReserveLaps : FuelWatch.DefaultReserveLaps, 0, 5),
         PitLeaveMarksS = CheckedMarks(PitLeaveMarksS, 1, 120),
+        QualiExitMarksS = CheckedMarks(QualiExitMarksS, 1, 300),
+        QualiExitBufferS = Math.Clamp(double.IsFinite(QualiExitBufferS) ? QualiExitBufferS : DefaultQualiExitBufferS, 0, 120),
+        QualiExit = QualiExit is { LeaveByS: >= 0 and < QualiExitSaved.MaxClockS } ? QualiExit : null,
         TyreSetsToUse = Math.Clamp(TyreSetsToUse, 0, 20),
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
         LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),
@@ -371,6 +381,17 @@ internal sealed class SettingsStore
 
 /// <summary>A strategy he confirmed in the briefing for one track and car (12-13). It holds for
 /// <see cref="HoldsForHours"/>: a race day, not next week's race at the same track.</summary>
+/// <summary>The briefing's leave-by time for qualifying at a track in a car (12-14), session clock seconds left; it
+/// holds a day, as a confirmed strategy.</summary>
+internal sealed record QualiExitSaved(int TrackId, int CarId, double LeaveByS, DateTime AtUtc)
+{
+    /// <summary>A day on the session clock: longer is not a qualifying time.</summary>
+    public const double MaxClockS = 86_400;
+
+    public bool Holds(int trackId, int carId, DateTime nowUtc) =>
+        TrackId == trackId && CarId == carId && nowUtc >= AtUtc && (nowUtc - AtUtc).TotalHours <= StrategyConfirmation.HoldsForHours;
+}
+
 internal sealed record StrategyConfirmation(int TrackId, int CarId, DateTime AtUtc)
 {
     public const double HoldsForHours = 24;

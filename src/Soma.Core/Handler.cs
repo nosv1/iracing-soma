@@ -93,6 +93,10 @@ internal static class Handler
             {
                 facts.Add(leave);
             }
+            if (player.NewQualiExit is { } qualiExit)
+            {
+                facts.Add(qualiExit);
+            }
             if (player.NewFuel is { } fuel)
             {
                 facts.Add(fuel);
