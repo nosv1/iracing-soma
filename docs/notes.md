@@ -1085,7 +1085,26 @@ BWRL Glen race 12-15 (Merc GT3, 90 min). The sheet's Apps Script is `scratch.gs`
   strategy call is off there (his rule), what to say is his to design. Not tested: the pit command in the sim, a race with
   the box call (no recording has a green stop with the leader closing).
 
+### 2026-12-14 (08:21 to 09:50): the settings panel (Claude builds, he designs)
+
+From his phone. His idea: "if I can't see it, it doesn't exist", so every setting on one screen, coloured to move the eye.
+
+- **Mock first** (https://claude.ai/artifact/GpiR1mgSnAyARMofY8zN7F), then built on his "switch to this style for the actual app".
+  Voices & sound, Spotter timing and When it's said became one **Panel** tab, 13 topic groups in five pinned columns (a
+  narrow window wraps whole columns). Dark cockpit: defaults grey, his changes blue (12 today), amber needs him (strategy
+  not confirmed for the session's track and car, with Confirm). Tap a value: a slider pop-up with the hint and default
+  (his: "a slider pop-up, maybe"); tap where a call is said: its places, only the ones it has (most calls have one).
+- `/api/state` sends the defaults. New test: every setting is on the panel. Checked by screenshots of the real app on his
+  settings, wide and phone width. Dropped: the spotter overlap timeline picture (offered back, in the pop-up).
+- **His worry, density:** more settings will outgrow one screen. My order when it does: hide default numbers behind their
+  call ("+3"), then filter by road/oval and race/practice, then let it scroll. Not built; trigger not yet in the backlog.
+- **Branch `claude/settings-panel` (74f9e0d), pushed, not merged, not published:** he merges when home. One full test run
+  had 1 failure I didn't capture (output trimmed); two re-runs passed 527/527. Likely the known flaky archive test, unproven.
+
 ## Next
+
+**Handoff, 12-14 09:50:** `claude/settings-panel` waits on his merge (then publish, Soma closed). His repo is on that
+branch, so Soma Dev shows the panel; the Stream Deck release build is still 12-13 20:38. Race Tuesday 12-15.
 
 **Handoff, 12-13 20:38:** `claude/lead-lap-box` merged to main (his OK, 4dfaffe, with the road-course caution change:
 the caution strategy call is ovals only) and published 20:38; his repo on main. The race is Tuesday 12-15. Then the 12-15 recording answers: the GT3 start, the safety car, the box call live, the
