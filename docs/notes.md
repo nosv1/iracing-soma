@@ -1081,14 +1081,14 @@ BWRL Glen race 12-15 (Merc GT3, 90 min). The sheet's Apps Script is `scratch.gs`
   more filled); one stop fewer: 3.07 L, 1.78 L/min at 1:43.3 (a 10 % cut from 1.99), ties full tanks.
 - **Signed off** (his): the gap limit, the stop's cost, tyres after the fuel, one stop fewer, aggressive; strategy-math
   §8 and §9. Wording his OK.
-- **Branch `claude/lead-lap-box` (c05d4d4), not merged, not published.** 524 tests pass, no golden moved. His repo is on
-  it; a Soma from it runs for him (`--no-record`, localhost:5317). Not tested: the pit command in the sim, a race with
+- **Merged and published 20:38** (his OK). 526 tests pass, no golden moved. Road-course cautions: the oval caution
+  strategy call is off there (his rule), what to say is his to design. Not tested: the pit command in the sim, a race with
   the box call (no recording has a green stop with the leader closing).
 
 ## Next
 
-**Handoff, 12-13 20:30:** tonight's work is on `claude/lead-lap-box`, his to OK: merge, then publish with Soma closed
-(the race is Tuesday 12-15). Then the 12-15 recording answers: the GT3 start, the safety car, the box call live, the
+**Handoff, 12-13 20:38:** `claude/lead-lap-box` merged to main (his OK, 4dfaffe, with the road-course caution change:
+the caution strategy call is ovals only) and published 20:38; his repo on main. The race is Tuesday 12-15. Then the 12-15 recording answers: the GT3 start, the safety car, the box call live, the
 auto-set. Backlog: the strategy dial, fuel weight and tyre falloff, where each call is said.
 
 **Handoff, 12-13 14:13:** main = split start merged (2d20edf). The invalid-lap fix waits on his OK to merge and publish
