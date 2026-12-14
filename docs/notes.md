@@ -1058,7 +1058,38 @@ From a project thread, run on his PC, in worktree `C:\Users\chris\soma-quali`.
 - **Not checked:** an incident that lands after the line (an off in the last tenth) is missed; practice best laps
   ("Personal best") don't look at incidents either.
 
+### 2026-12-13 (18:46 to 20:30): his endurance sheet in Soma, box ahead of the leader, strategies (Claude builds, he designs)
+
+From mobile. His ask: his old endurance strategy sheet's inputs ready in Soma, as the race planning platform; for the
+BWRL Glen race 12-15 (Merc GT3, 90 min). The sheet's Apps Script is `scratch.gs` in the repo root (untracked).
+
+- **Box ahead of the leader** (his sheet's "biggest gap to P1 to pit and come out before the leader", for blue flags):
+  limit = class leader's lap − stop − 3 s. Live, decided 30 m past pit entry (learned from cars driving in, like pit
+  exit), on track with his pit-road flag off: "Box within N laps to stay ahead of the leader" every lap from 3 out,
+  said at once; none left, "Too late… stay out till they're by"; then at the pit entry before the lap the leader
+  catches him, "The leader will catch you this lap. Box this lap". A box-this-lap says the service ("4 tyres, add 52
+  litres", fuel at pit entry after this lap's burn) and arms "Box, box" in the call window before pit entry.
+- **His rules:** tyres when the fill is over half the car's tank as built (Merc 106 L, not the 84.8 BoP), road only;
+  ovals fuel only for now; tyres after the fuel (sequential). Strategies from his sheet: full tanks + splash,
+  aggressive (equal stints, least fuel), plus one stop fewer (target burn and break-even lap). "Strategy confirmed" in
+  the briefing (track + car, 24 h) lets the box call set the pit fuel and tyres (SDK pit command, as DRE; live only).
+- **Briefing:** box-ahead row, one stop fewer row, strategy choice + Stints row, strategy charts (stint bars, race
+  trace; mock https://claude.ai/artifact/DeV2XQ4FU8k1cgmmBsqJNb). Drive-throughs leave out repair stops (the Glen read
+  35 s, now 29). The usual gap to the winner splits road and ovals (his flag).
+- **The Glen numbers** (12-13 test drive): 1:42.6, 3.39 L a lap, tank 84.8, lane 29 s, fill 1.3 s + L ÷ 2.6, tyres
+  21 s. 90 min = 54 laps, 188 L, two stops. Full tanks: trail P1 by under 12 s; aggressive +30 s (two tyre changes, 22 L
+  more filled); one stop fewer: 3.07 L, 1.78 L/min at 1:43.3 (a 10 % cut from 1.99), ties full tanks.
+- **Signed off** (his): the gap limit, the stop's cost, tyres after the fuel, one stop fewer, aggressive; strategy-math
+  §8 and §9. Wording his OK.
+- **Branch `claude/lead-lap-box` (c05d4d4), not merged, not published.** 524 tests pass, no golden moved. His repo is on
+  it; a Soma from it runs for him (`--no-record`, localhost:5317). Not tested: the pit command in the sim, a race with
+  the box call (no recording has a green stop with the leader closing).
+
 ## Next
+
+**Handoff, 12-13 20:30:** tonight's work is on `claude/lead-lap-box`, his to OK: merge, then publish with Soma closed
+(the race is Tuesday 12-15). Then the 12-15 recording answers: the GT3 start, the safety car, the box call live, the
+auto-set. Backlog: the strategy dial, fuel weight and tyre falloff, where each call is said.
 
 **Handoff, 12-13 14:13:** main = split start merged (2d20edf). The invalid-lap fix waits on his OK to merge and publish
 (branch above, worktree `soma-quali`). He's finding a multiclass race to record.

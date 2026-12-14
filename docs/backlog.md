@@ -26,6 +26,21 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Open design calls (his)
 
+- **Strategy dial** (12-13, his): the Moza KS's unused engine-map encoder (a click per turn, turns forever) picks the
+  strategy. Each click steps to the next (wrapping), and Soma says it ("Aggressive"); 3 s with no click (a setting) and
+  it's chosen and counts as confirmed, then Soma gives the plan ("Aggressive. Box in 4 laps, add 51 litres, 4 tyres").
+  VR: he can't see the dial, only hears it. Soma reads the wheel's buttons directly (two per encoder, one per
+  direction), learned by a turn on the settings page; unbound in iRacing so the car's map isn't touched. Also the
+  answer to "switch to plan B?": Soma suggests, he turns. Other inputs considered: the windscreen tear-off box as a
+  yes/no (his idea; `PitSvFlags` shows it, but it's real pit service and needs a macro); his voice-chat mute button
+  (press = change the plan; it would also toggle his mute).
+- **Tyres on ovals** (12-13): fuel only by default for now; tyres there go by green running and more, his to design.
+- **Safety cars in the strategy** (12-13): a stop under caution is cheap and caution laps save fuel; whether the BWRL
+  safety car is an iRacing caution is unknown until the 12-15 recording. Then: a shaded window on the race trace where
+  boxing wins.
+- **Tyre life by green laps** (12-13, his): a set lasts about a standard tank (green laps; caution laps barely wear).
+  The half-tank rule stands in. Reheating after a caution: measure from the stops table's wear columns, not theory.
+
 - **Qualifying with no valid lap** (12-13, his "backlog it"): when every timed lap had an incident, iRacing posts no time
   and Soma now says no "Qualified P…" at the end (12-08 19:47, three invalid laps). Say something there ("No time, you
   start from the back")? Also his to word: "Invalid lap, still P4" (my placeholder) on branch `claude/project-thread-v54ibx`.
@@ -83,6 +98,15 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   engineer off like a spotter call?
 
 ## Calls to build
+
+- **Fuel weight and tyre falloff from races.db** (12-13, his: backlog; he's not consistent enough for a test, so a
+  regression over many green laps: lap time against fuel load and tyre age, untangled by laps after stops and different
+  starting loads). Prices aggressive's lighter car (22 L less at the start, 8.5 s more filling) and curves the race
+  trace.
+- **Pit command check in the sim** (12-13): the confirmed-strategy auto-set (`PitCommands.cs`) is untested in iRacing;
+  a test drive with the tick on shows it in the black box.
+- **Where each call is said** (12-13, his: "when we make radio calls, think about where they should be called; if not,
+  make it happen"): go through every call's decision point against where it's said today.
 
 - **Tyre change time in the briefing** (12-13, his yes): a row like the fill rate, measured from his tyre stops in this
   car. First data: Glen test drive, 4 tyres + tearoff, stall 20.3 s and 20.2 s (service 19.6 s and 19.4 s); iRacing's
@@ -402,6 +426,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   say it once, log it, list it at shutdown; switchable.
 
 ## Debt
+
+- **Flaky test** (12-13): `RecordingArchiveTests.AnArchivedRecordingReadsBackAsRecorded` failed once in a full run and
+  passed alone; likely two tests sharing a temp path.
 
 - **Closing any copy of the page can end Soma** (12-09): the close beacon stops Soma unless a page
   polls within 5 s; a minimized window's timers are throttled, so a second page (a reload, a headless
