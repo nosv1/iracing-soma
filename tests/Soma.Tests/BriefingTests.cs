@@ -71,16 +71,16 @@ public class BriefingTests
         Assert.Equal(2.5, Briefing.Median([4, 1, 3, 2])!.Value, 9);
     }
 
-    /// <summary>Lone qualifying, 2 laps at 0.189 L: (1 out + 2 + 1.1) × 0.189 = 0.775 L. Open qualifying, 10 minutes
-    /// at 59 s: floor(600 ÷ 59) + 1 = 11 laps.</summary>
+    /// <summary>Lone qualifying, 2 laps at 0.189 L: (1 out + 2) × 0.189 = 0.567 L, no reserve (his, 12-14: not on
+    /// qualifying laps). Open qualifying, 10 minutes at 59 s: floor(600 ÷ 59) + 1 = 11 laps.</summary>
     [Fact]
     public void QualifyingFuel()
     {
-        (int laps, double fuel) = Briefing.QualiFuel(new RaceLength(2, null), 0.189, 17.6, 1.1)!.Value;
+        (int laps, double fuel) = Briefing.QualiFuel(new RaceLength(2, null), 0.189, 17.6)!.Value;
         Assert.Equal(2, laps);
-        Assert.Equal(4.1 * 0.189, fuel, 9);
-        Assert.Equal(11, Briefing.QualiFuel(new RaceLength(null, 10), 0.2, 59, 1.1)!.Value.Laps);
-        Assert.Null(Briefing.QualiFuel(new RaceLength(null, 10), 0.2, null, 1.1));
+        Assert.Equal(3 * 0.189, fuel, 9);
+        Assert.Equal(11, Briefing.QualiFuel(new RaceLength(null, 10), 0.2, 59)!.Value.Laps);
+        Assert.Null(Briefing.QualiFuel(new RaceLength(null, 10), 0.2, null));
     }
 
     /// <summary>His clean Pocono ARCA stops (12-11): 4.8 L in 4.0 s ... 18.1 L in 5.7 s, plus the 16.5 L stop where he

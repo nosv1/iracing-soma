@@ -180,10 +180,20 @@
   const NAMES = { fullTanks: "Full tanks + splash", aggressive: "Aggressive", oneStopFewer: "One stop fewer" };
   const COLOURS = { fullTanks: "var(--s1)", aggressive: "var(--s2)", oneStopFewer: "var(--s3)" };
   const lapText = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, "0")}`;
-  let trace = null, hover = -1;
+  // chosen: the strategy saved for this track and car, and whether it's confirmed; the rows' Race this buttons read it.
+  let trace = null, hover = -1, chosen = { strategy: "fullTanks", confirmed: false };
+  // Each strategy row picks (12-14, his: the picker beside the charts, doubling as confirmed): Race this = pick and
+  // confirm; the confirmed one's button takes the confirmation back; picked but not confirmed asks to confirm.
+  function raceButton(s) {
+    const mine = s === chosen.strategy, on = mine && chosen.confirmed;
+    const text = on ? "Racing this ✓" : mine ? "Confirm" : "Race this";
+    return `<button type="button" class="sg-race${on ? " on" : mine ? " warn" : ""}" data-race="${s}" aria-pressed="${on}">${text}</button>`;
+  }
   function strategies(b) {
     const lines = b.strategies ?? [];
+    chosen = { strategy: b.strategy || "fullTanks", confirmed: !!b.confirmed };
     $("bf-sg").hidden = !lines.length || !b.typicalLapS;
+    $("bf-pick").hidden = !$("bf-sg").hidden;
     if ($("bf-sg").hidden) { trace = null; return; }
     const laps = lines[0].stintLaps.reduce((a, n) => a + n, 0), best = Math.min(...lines.map(l => l.totalS));
     $("bf-stints").innerHTML = lines.map(l => {
@@ -194,7 +204,7 @@
       const marks = l.stops.map((s, i) => { at += l.stintLaps[i];
         return `<span style="left:${(at / laps) * 100}%">${s.tyres ? "4 tyres" : "fuel"} · ${s.seconds.toFixed(0)} s</span>`; }).join("");
       const d = l.totalS - best;
-      return `<div class="sg-row"><h3><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])} <em>${d < 0.5 ? "best" : `+${d.toFixed(0)} s`} · at ${lapText(l.lapS)}</em></h3>
+      return `<div class="sg-row${l.strategy === chosen.strategy ? " chosen" : ""}"><h3><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])} <em>${d < 0.5 ? "best" : `+${d.toFixed(0)} s`} · at ${lapText(l.lapS)}</em>${raceButton(l.strategy)}</h3>
         <div class="sg-bar">${segs}</div><div class="sg-stops">${marks}</div></div>`;
     }).join("");
     $("bf-sg-legend").innerHTML = lines.map(l => `<span><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])}</span>`).join("");
@@ -245,12 +255,11 @@
     tip.style.top = (ev.clientY + 14) + "px";
   }
 
-  // His strategy (12-13): picking another unconfirms it; ticking confirms it for this track and car, and then Soma sets
-  // the pit fuel and tyres when it calls the stop.
-  async function saveStrategy(confirmed) {
+  // His strategy (12-13): confirmed for this track and car, Soma sets the pit fuel and tyres when it calls the stop.
+  // Race this on a strategy row picks and confirms at once; the fallback picker (no charts) unconfirms on a new pick.
+  async function saveStrategy(strategy, confirmed) {
     const c = combos[pick];
-    if (!c) return;
-    const strategy = document.querySelector('input[name="bf-sg"]:checked')?.value ?? "fullTanks";
+    if (!c || !NAMES[strategy]) return;
     try {
       const r = await fetch(`/api/strategy?track=${c.trackId}&car=${c.carId}`, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ strategy, confirmed }), signal: AbortSignal.timeout(10000) });
@@ -292,8 +301,12 @@
     if (li) choose(Number(li.dataset.i));
   });
   for (const id of ["bf-rlaps", "bf-timed", "bf-qlaps", "bf-qtimed", "bf-dry", "bf-wet"]) $(id).addEventListener("change", () => draw(true));
-  for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.addEventListener("change", () => { $("bf-confirm").checked = false; saveStrategy(false); });
-  $("bf-confirm").addEventListener("change", () => saveStrategy($("bf-confirm").checked));
+  for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.addEventListener("change", () => { $("bf-confirm").checked = false; saveStrategy(el.value, false); });
+  $("bf-confirm").addEventListener("change", () => saveStrategy(document.querySelector('input[name="bf-sg"]:checked')?.value ?? "fullTanks", $("bf-confirm").checked));
+  $("bf-stints").addEventListener("click", e => {
+    const s = e.target.closest("[data-race]")?.dataset.race;
+    if (s) saveStrategy(s, !(s === chosen.strategy && chosen.confirmed));
+  });
   $("bf-trace").addEventListener("pointermove", traceHover);
   $("bf-trace").addEventListener("pointerleave", () => { hover = -1; $("bf-tip").hidden = true; drawTrace(); });
   const traceSize = new ResizeObserver(drawTrace);

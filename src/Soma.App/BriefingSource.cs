@@ -117,7 +117,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         {
             QualiLaps = quali.Laps,
             QualiMinutes = quali.Minutes,
-            QualiFuel = BriefingRows.QualiRow(facts, quali, settings.FuelReserveLaps),
+            QualiFuel = BriefingRows.QualiRow(facts, quali),
             Strategy = settings.Strategy,
             Strategies = StrategiesFor(facts, plan, settings, now?.FullTankL ?? 0),
             TypicalLapS = facts.Typical,

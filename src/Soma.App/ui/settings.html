@@ -19,7 +19,7 @@
           what needs him amber; columns flow to the window. Briefing, what was said and track spots are their own tabs */
 :root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888)}
 :root{--mine:light-dark(#1f63b8,#8cc4ff);--minebg:light-dark(#e3efff,#16324f);--amber:light-dark(#7a4f00,#ffd27a);--amberbg:light-dark(#fff4d6,#2e2410);--amberline:light-dark(#e0b450,#6b5216);--name:light-dark(#2b333b,#c3cad1)}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#111418,#eceef0);--soft:light-dark(#5b6b7a,#9aa7b3);--line:light-dark(#dfe3e7,#2a2f35);--panel:light-dark(#f5f6f7,#1a1d21);--red:#d90c1c;--redsoft:light-dark(#fde7e8,#3a1418);--ok:light-dark(#1d7a3a,#5fd08a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#111418,#eceef0);--soft:light-dark(#5b6b7a,#9aa7b3);--line:light-dark(#dfe3e7,#2a2f35);--panel:light-dark(#f5f6f7,#1a1d21);--red:#d90c1c;--accent:light-dark(#1f63b8,#8cc4ff);--redsoft:light-dark(#fde7e8,#3a1418);--ok:light-dark(#1d7a3a,#5fd08a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -38,17 +38,17 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-find{position:relative;flex:1 1 24em;max-width:40em}#bf-combo{width:100%;box-sizing:border-box}
 #bf-list{position:absolute;left:0;right:0;top:100%;z-index:9;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:min(60vh,420px);overflow:auto;box-shadow:0 8px 24px rgb(0 0 0/.25)}
 #bf-list li{padding:8px 10px;border-radius:6px;cursor:pointer}#bf-list li b{display:block}#bf-list li span{color:var(--soft);font-size:14px}
-#bf-list li[aria-selected=true],#bf-list li[data-i]:hover{background:var(--panel)}#bf-list li[aria-selected=true]{outline:2px solid var(--red);outline-offset:-2px}
+#bf-list li[aria-selected=true],#bf-list li[data-i]:hover{background:var(--panel)}#bf-list li[aria-selected=true]{outline:2px solid var(--accent);outline-offset:-2px}
 #bf-list li.none{cursor:default;color:var(--soft)}
-#bf-live{font:600 16px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--red);background:var(--bg);color:var(--ink);cursor:pointer}
-#bf-live:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#bf-live{font:600 16px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:var(--bg);color:var(--ink);cursor:pointer}
+#bf-live:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .bf-form{display:grid;grid-template-columns:max-content max-content 1fr;align-items:center;gap:10px 16px;margin:12px 0}
 .bf-form input[type=number]{font:inherit;width:7em;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .bf-seg{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--soft);border-radius:8px;overflow:hidden}
 .bf-seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .bf-seg label{min-width:6em;min-height:40px;display:flex;align-items:center;justify-content:center;padding:0 12px;cursor:pointer;background:var(--panel);color:var(--ink)}
 .bf-seg label:last-of-type{border-left:1px solid var(--soft)}
-.bf-seg input:checked+label{background:var(--red);color:#fff;font-weight:600}
+.bf-seg input:checked+label{background:var(--accent);color:var(--bg);font-weight:600}
 .bf-seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:-5px}.bf-ready{margin-left:auto;font-weight:600}.bf-next{color:var(--soft);font-variant-numeric:tabular-nums}
 .bf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
 .bf-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
@@ -56,12 +56,15 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-card b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .bf-card span{color:var(--soft);font-size:14px}
 .bf-h{margin-top:18px}
-.bf-strategy{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
+.bf-strategy{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}.bf-strategy[hidden]{display:none}
 .bf-seg.bf-seg3{grid-template-columns:repeat(3,auto)}
 .bf-confirm{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
 .bf-confirm input{width:20px;height:20px}
 .sg-rows{display:grid;gap:14px;margin-top:8px}
 .sg-row h3{margin:0 0 6px;font:600 16px/1.3 Barlow,sans-serif;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sg-row{border-left:3px solid transparent;padding-left:10px}.sg-row.chosen{border-left-color:var(--accent)}
+.sg-race{margin-left:auto;font:600 14px Barlow,sans-serif;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--soft);background:none;color:var(--ink)}
+.sg-race.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}.sg-race.warn{border-color:var(--amberline);color:var(--amber)}
 .sg-row h3 em{font-style:normal;color:var(--soft);font-weight:400;font-size:14px}
 .sg-sw{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}
 .sg-bar{display:flex;gap:2px;height:44px}
@@ -80,12 +83,12 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-rows .what{font-weight:600}.bf-rows .src{grid-column:2;color:var(--soft);font-size:14px}
 .bf-key{margin:6px 0 0;color:var(--soft);font-size:15px}.bf-key summary{cursor:pointer;color:var(--ink);font-weight:600}.bf-key p{margin:6px 0}
 .bf-rows .bf-st[data-why]{position:relative;align-self:start;justify-self:start;cursor:help;text-decoration:underline dotted;text-underline-offset:3px;border-radius:4px}
-.bf-rows .bf-st[data-why]:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.bf-rows .bf-st[data-why]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .bf-rows .bf-st[data-why]:hover::after,.bf-rows .bf-st[data-why]:focus-visible::after{content:attr(data-why);position:absolute;z-index:5;left:-6px;top:calc(100% + 8px);width:max-content;max-width:min(320px,70vw);padding:8px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font:500 14px/1.4 Barlow,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgb(0 0 0/.35);pointer-events:none}
 .bf-rows .bf-st[data-why]:hover::before,.bf-rows .bf-st[data-why]:focus-visible::before{content:"";position:absolute;z-index:5;left:10px;top:calc(100% + 2px);border:6px solid transparent;border-bottom-color:var(--ink);pointer-events:none}
 .bf-todo{margin:0;padding-left:22px}.bf-todo li{margin:4px 0}
 .bf-ev{grid-column:2;font-size:14px}.bf-ev summary{cursor:pointer;color:var(--soft);min-height:24px;width:max-content}
-.bf-ev summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.bf-ev summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .bf-rows .bf-ev ul{margin:6px 0 2px;padding-left:18px;font-variant-numeric:tabular-nums}
 .bf-rows .bf-ev li{display:list-item;padding:2px 0;border:0;overflow-wrap:anywhere}
 .chip.on{border-color:var(--ok);color:var(--ok)}
@@ -96,19 +99,19 @@ section[hidden]{display:none}
 .tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
 .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;font:500 15px Inter,sans-serif;padding:0 10px;color:var(--soft)}
 .tabs button:hover{background:var(--panel)}
-.tabs button[aria-selected=true]{border-bottom-color:var(--red);color:var(--ink)}
+.tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink)}
 .sub{color:var(--soft);margin:0 0 14px;font-size:15px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0}
 .row label{font-weight:600}
 .row small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .val{font:700 22px/1 "Barlow Condensed",sans-serif;min-width:4.2em;text-align:right;white-space:nowrap}
-input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--red);height:32px}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);height:32px}
 .voice{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 input[type=text]{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:9em}
 select{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;min-width:12em}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
 button:hover{background:var(--panel)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .scroll{overflow-x:clip} /* clip, not auto: a scroll box would stop the grid header sticking */
 .pagehead{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:20px;margin-top:-20px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -123,7 +126,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .grp h3{margin:0 0 4px;font:600 12px/1.4 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .it{padding:4px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
 .it .nm{font-weight:500;color:var(--name)}.it.off .nm{color:var(--soft);text-decoration:line-through}.it.later .nm{color:var(--soft)}
-.it.hit{outline:3px solid var(--red);outline-offset:2px;border-radius:4px}
+.it.hit{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
 .it .br{flex-basis:100%;height:0}
 .fd{display:inline-flex;align-items:baseline;gap:2px;color:var(--soft);font-size:14px}
 .v{font:inherit;min-height:24px;min-width:24px;padding:0 5px;border:1px solid transparent;border-radius:4px;background:none;color:var(--soft);font-variant-numeric:tabular-nums}
@@ -158,13 +161,13 @@ td:first-child b{display:block}
 td:first-child small{color:var(--soft)}
 tr.later td{color:var(--soft)}
 .rank{display:inline-flex;align-items:center;gap:4px;margin-right:8px;vertical-align:middle}
-.rank b{display:inline-block;min-width:1.4em;font:700 18px "Barlow Condensed",sans-serif;color:var(--red)}
+.rank b{display:inline-block;min-width:1.4em;font:700 18px "Barlow Condensed",sans-serif;color:var(--accent)}
 .rank button{min-height:32px;min-width:32px;padding:0;font-size:14px;line-height:1}
 .rank button:disabled{opacity:.3;cursor:default}
 tr.group td{text-align:left;font:700 15px "Barlow Condensed",sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;padding-top:18px}
 tr.slot td{border-bottom:0;padding-bottom:0}
 button.edit{min-height:32px;padding:0 8px 0 0;border:0;background:none;font:700 16px Barlow,sans-serif;color:var(--ink);text-decoration:underline dotted;text-underline-offset:3px}
-button.edit span{color:var(--red);text-decoration:none;display:inline-block}
+button.edit span{color:var(--accent);text-decoration:none;display:inline-block}
 tr.detail td{text-align:left;background:var(--panel);padding:4px 12px}
 tr.detail .row{grid-template-columns:minmax(0,1fr) 9em}
 input[type=number]{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:9em}
@@ -173,9 +176,9 @@ tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .calls li{display:grid;grid-template-columns:5.5em 11em 6em 1fr;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .calls .t{color:var(--soft);font-variant-numeric:tabular-nums}
 .calls .who{font-weight:600;color:var(--soft)}
-.calls .who.spotter{color:var(--red)}
+.calls .who.spotter{color:var(--accent)}
 .tag{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-left:6px;white-space:nowrap}
-input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
 .dash{color:var(--line)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .2s}
 .toast.show{opacity:1}
@@ -266,15 +269,10 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       <p><b class="bf-st Missing">Missing</b>: nothing yet. In practice today says how to get it.</p>
       <p>Hover a status, or Tab to it, for why that line has it.</p>
     </details>
-    <h2 class="bf-h">Race plan</h2>
-    <div class="bf-strategy">
-      <span class="bf-seg bf-seg3" role="radiogroup" aria-label="Strategy"><input type="radio" name="bf-sg" id="bf-sg-full" value="fullTanks" checked><label for="bf-sg-full">Full tanks + splash</label><input type="radio" name="bf-sg" id="bf-sg-agg" value="aggressive"><label for="bf-sg-agg">Aggressive</label><input type="radio" name="bf-sg" id="bf-sg-fewer" value="oneStopFewer"><label for="bf-sg-fewer">One stop fewer</label></span>
-      <label class="bf-confirm"><input type="checkbox" id="bf-confirm">Strategy confirmed: Soma sets your pit fuel and tyres when it calls the stop</label>
-    </div>
-    <ul class="bf-rows" id="bf-plan"></ul>
     <section id="bf-sg" hidden>
       <h2 class="bf-h">Strategies</h2>
-      <p class="note">Laps and fuel per stint; under each stop, what it takes and what it costs against driving by. No tyre wear, fuel weight or safety cars yet.</p>
+      <p class="note">Laps and fuel per stint; under each stop, what it takes and what it costs against driving by. No tyre wear, fuel weight or safety cars yet.
+        Race this picks a strategy and confirms it: Soma sets your pit fuel and tyres when it calls the stop. Tap Racing this again to take the confirmation back.</p>
       <div class="sg-rows" id="bf-stints"></div>
       <h2 class="bf-h">Race trace</h2>
       <p class="note">Seconds lost to your typical lap with no stops, lap by lap: each drop is a stop, one stop fewer's slope its saving. Lower is worse.</p>
@@ -282,6 +280,13 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       <svg id="bf-trace" role="img" aria-label="Race trace: time lost per strategy, lap by lap"></svg>
       <div id="bf-tip" role="status" hidden></div>
     </section>
+    <h2 class="bf-h">Race plan</h2>
+    <!-- The picker for a briefing with no strategy charts (no typical lap yet); with them, the rows above pick (12-14, his). -->
+    <div class="bf-strategy" id="bf-pick">
+      <span class="bf-seg bf-seg3" role="radiogroup" aria-label="Strategy"><input type="radio" name="bf-sg" id="bf-sg-full" value="fullTanks" checked><label for="bf-sg-full">Full tanks + splash</label><input type="radio" name="bf-sg" id="bf-sg-agg" value="aggressive"><label for="bf-sg-agg">Aggressive</label><input type="radio" name="bf-sg" id="bf-sg-fewer" value="oneStopFewer"><label for="bf-sg-fewer">One stop fewer</label></span>
+      <label class="bf-confirm"><input type="checkbox" id="bf-confirm">Strategy confirmed: Soma sets your pit fuel and tyres when it calls the stop</label>
+    </div>
+    <ul class="bf-rows" id="bf-plan"></ul>
     <h2 class="bf-h">What's known</h2>
     <ul class="bf-rows" id="bf-rows"></ul>
     <h2 class="bf-h">In practice today</h2>
@@ -449,7 +454,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     svg.innerHTML = straights.map(straightPath).join("") + `<polyline class="road" points="${map.points.map(p => p.join(",")).join(" ")} ${map.points[0].join(",")}"/>`
       + `<rect x="${line[0] - r / 2}" y="${line[1] - r / 2}" width="${r}" height="${r}" fill="var(--soft)"><title>The line</title></rect>`
       + `<text x="${line[0] + r}" y="${line[1] - r}" fill="var(--soft)" style="font-size:${r * 1.4}px">Line</text>`
-      + marker("spot2", "2", "#5b6b7a") + marker("spot1", "1", "var(--red)");
+      + marker("spot2", "2", "#5b6b7a") + marker("spot1", "1", "var(--accent)");
   }
   function svgPoint(svg, e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
   function nearestShare(p) {
@@ -494,64 +499,65 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   const LAP_DEFAULT = ["caughtCall", "fastestBehind"];
   const lapOrder = () => { const o = (state.settings.lapPriority || []).filter(k => LAP_DEFAULT.includes(k)); return [...o, ...LAP_DEFAULT.filter(k => !o.includes(k))]; };
 
-  // Every number on the panel (12-14, his): label = its full name (pop-up title, search), short = beside the value.
-  // unit after the number; pct = a 0..1 share shown as %; x = a speed; zero = the word for 0; list = numbers, comma-separated.
+  // Every number on the panel (12-14, his): label = its full name (pop-up title, search); short, the value, then after
+  // read as one phrase ("group cars within 1 s of each other"), so it's clear without the hint (12-14 evening, his).
+  // unit after the number; pct = a 0..1 share shown as %; x = a speed; zero = the whole phrase at 0; list = numbers, comma-separated.
   const SETTINGS = [
     { key: "volume", label: "Volume", short: "volume", hint: "Both voices. Past 100% is louder than the game mix allowed before; very loud gets rounded off, not crackly.", min: 0, max: 2, step: 0.05, pct: true },
     { key: "engineerVoice", label: "Engineer voice", short: "voice", hint: "Caught calls, gaps, flags. First use of a voice takes ~6 s to render its calls; cached after.", voice: true },
     { key: "spotterVoice", label: "Spotter voice", short: "voice", hint: "Car left, clear, still there. First use of a voice takes ~6 s to render its calls; cached after.", voice: true },
     { key: "engineerSpeed", label: "Engineer speed", short: "speed", hint: "How fast the engineer talks. Preview to hear it.", min: 0.7, max: 1.5, step: 0.05, x: true },
     { key: "spotterSpeed", label: "Spotter speed", short: "speed", hint: "How fast the spotter talks. A new speed renders its calls once (~6 s), cached after.", min: 0.7, max: 1.5, step: 0.05, x: true, saveOnRelease: true },
-    { key: "radioEffect", label: "Radio effect", short: "effect", hint: "Both voices. Thin band and a little grit. 0 = clean. Preview to hear it.", min: 0, max: 1, step: 0.05, pct: true, zero: "off" },
-    { key: "squelch", label: "Squelch", short: "squelch", hint: "Static burst at the start and end of each call, like a radio keying up. 0 = none.", min: 0, max: 1, step: 0.05, pct: true, zero: "off" },
-    { key: "clearHoldS", label: "Clear hold (s)", short: "hold", hint: "Side must stay clear this long before \"clear\". A car back sooner gets no new call.", min: 0, max: 1, step: 0.05, unit: "s" },
-    { key: "stillThereS", label: "\"Still there\" every (s)", short: "every", hint: "During one long overlap. 0 = never.", min: 0, max: 10, step: 0.5, unit: "s", zero: "never" },
-    { key: "countDropHoldS", label: "Fewer cars hold (s)", short: "hold", hint: "Two left becoming one must hold this long before \"car left\". Stops a car flickering at the edge of a three-wide from re-calling. More cars is always called at once. 0 = call every change.", min: 0, max: 1, step: 0.05, unit: "s", zero: "off" },
-    { key: "paceLaps", label: "Pace: laps looked at", short: "laps", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
-    { key: "paceTrim", label: "Pace: dropped at each end", short: "drop each end", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },
-    { key: "seeS", label: "Close enough to see (s), road", short: "see", hint: "Cars this close you can see or are battling: no caught, gap ahead or fastest behind call about them. Road courses.", min: 0, max: 5, step: 0.1, unit: "s" },
-    { key: "catchWithinS", label: "Within (s), road", short: "within", hint: "Says when you'll be this close with laps to go, e.g. within 1 second with 3 to go. 0 = when you'll catch them. Road courses. Car ahead and car behind.", min: 0, max: 10, step: 0.1, unit: "s" },
-    { key: "seeOvalS", label: "Close enough to see (s), ovals", short: "see", hint: "The same on ovals, where the field runs closer.", min: 0, max: 5, step: 0.05, unit: "s" },
-    { key: "catchWithinOvalS", label: "Within (s), ovals", short: "within", hint: "The same on ovals.", min: 0, max: 10, step: 0.05, unit: "s" },
-    { key: "quietAfterLaps", label: "Quiet after (laps)", short: "laps", hint: "Laps without catching anyone before the car-ahead calls fall silent (and with nobody behind gaining, the car-behind call); a catch brings them back.", min: 1, max: 99, step: 1 },
-    { key: "slowestAheadPercent", label: "Slowest car ahead: within (% of your lap)", short: "within", hint: v => `Said only when the slowest car ahead was quicker by at most this much: ${v} % is ${+(0.9 * v).toFixed(2)} s on a 90 s lap. Close to the pace: push a little.`, min: 0.1, max: 10, step: 0.1, unit: "%" },
-    { key: "wentOffWindowS", label: "Went off: watch window (s ahead)", short: "range", hint: "Cars ahead within this many seconds are watched; past the yellow call's 600 m.", min: 1, max: 60, step: 1, unit: "s" },
-    { key: "wentOffUpToSpeed", label: "Went off: back up to speed (pace)", short: "up to speed", hint: "Said once the car is back on track at this pace for a second: 1.0 = a normal lap, 0.9 = 90 %.", min: 0.5, max: 1, step: 0.05 },
-    { key: "wentOffSettleS", label: "Passing a wreck: wait (s)", short: "settle", hint: "Going past cars that went off: one call with your place once this long passes with no more.", min: 0, max: 30, step: 1, unit: "s" },
-    { key: "lappedAheadMarkS", label: "Lapped car ahead: said at (s ahead)", short: "said at", hint: "Once, as you close to this many seconds of a car a lap down on you. Cars within After a pass's group gap of each other are one call. A car first seen inside this (out of the pits) isn't said.", min: 1, max: 10, step: 1, unit: "s" },
-    { key: "behindRangeS", label: "Fastest behind: range (s)", short: "range", hint: "Only cars within this many seconds behind count.", min: 1, max: 60, step: 1, unit: "s" },
-    { key: "lappedWithinLaps", label: "Leader will lap you: within (laps)", short: "leader within", hint: "At the line, when the leader will lap you at this pace within this many laps (and before the flag); once, until it no longer will. Other cars lapping you: the countdown only.", min: 1, max: 100, step: 1, unit: "laps" },
-    { key: "lappingWindowS", label: "Car lapping you: watch window (s behind)", short: "watch", hint: "A car first seen inside this (a restart, off pit road) isn't counted in until it drops back out. Counted at 5, 3 and 1 s.", min: 6, max: 30, step: 1, unit: "s" },
-    { key: "hotLapMarksS", label: "Hot lap behind: count at (s behind)", short: "count at", hint: "Comma-separated, e.g. 5, 3, 1. On your out lap, a car on a hot lap (any lap after its out lap) closing from behind.", list: true, min: 1, max: 30, unit: "s" },
-    { key: "rejoinSafeGapS", label: "Rejoin: safe gap (s)", short: "safe gap", hint: "No car this close behind, at its pace: \"Safe to rejoin\". Otherwise \"Wait\", after which car the first gap this big opens and in how long (the biggest gap and its size when none is this big).", min: 1, max: 15, step: 0.5, unit: "s" },
-    { key: "rejoinWaitEveryS", label: "Rejoin: wait every (s)", short: "wait every", hint: "How often \"Wait\" repeats, with the seconds left.", min: 1, max: 10, step: 0.5, unit: "s" },
-    { key: "rejoinSlowPace", label: "Rejoin: starts below (of normal pace)", short: "starts below", hint: "After being up to speed under green, dropping below this much of a normal lap's pace starts the call; back to 0.9 for a second ends it.", min: 0.1, max: 0.8, step: 0.05 },
-    { key: "rejoinGoingPace", label: "Rejoin: quiet once going (of normal pace)", short: "going", hint: "Stopped, then moving forward faster than this: you're rejoining, so no more calls. Turning round in reverse doesn't count.", min: 0.01, max: 0.5, step: 0.01 },
-    { key: "passClearS", label: "After a pass: clear of the car passed (s)", short: "clear", hint: "Said once you're this far ahead of it; a pass undone before then isn't said.", min: 0.1, max: 5, step: 0.1, unit: "s" },
-    { key: "passVisibleS", label: "After a pass: gap visible within (s)", short: "gap from", hint: "A gap this close you can see, so it isn't said; the pace and the iRating still are.", min: 0, max: 20, step: 0.5, unit: "s" },
-    { key: "passGroupS", label: "Group gap (s)", short: "group", hint: "Cars ahead this close to each other are named as one group. 0 = never. Shared with Lapped car ahead, and with best laps (a chunk crossing the line).", min: 0, max: 5, step: 0.1, unit: "s" },
-    { key: "passSettleS", label: "After a pass: wait after the last pass (s)", short: "settle", hint: "Every pass restarts this; said once it runs out, so a run of passes is one call.", min: 0, max: 60, step: 1, unit: "s" },
-    { key: "boxAheadWithinLaps", label: "Box ahead: said from (laps out)", short: "from", hint: "While a stop is due: every lap once a stop would put you behind your class leader on the road within this many laps.", min: 1, max: 20, step: 1, unit: "laps" },
-    { key: "boxAheadMarginS", label: "Box ahead: clear of the leader (s)", short: "clear by", hint: "Out of the pits at least this far ahead of the leader.", min: 0, max: 30, step: 0.5, unit: "s" },
-    { key: "boxAheadTyresS", label: "Box ahead: tyres in the stop (s)", short: "tyres", hint: "Added to the stop (sequential service: tyres after the fuel). 0 = fuel only. The rest of the stop comes from your stops here: drive-through, box, fill.", min: 0, max: 120, step: 0.5, unit: "s" },
-    { key: "boxAheadTyresOverPercent", label: "Tyres when the fill is over (% of the tank)", short: "tyres over", hint: "A smaller fill is fuel only. The car's tank as built, not a balance-of-performance cap: a set of tyres lasts about a standard tank.", min: 0, max: 100, step: 5, unit: "%" },
-    { key: "boxReminderWindows", label: "Box, box: call windows before pit entry", short: "windows before entry", hint: "Said as you enter this call window, counting back from pit entry (1 = the last straight before it). No windows at a track yet: 10 s before pit entry.", min: 1, max: 5, step: 1 },
-    { key: "fuelEveryLaps", label: "Fuel: every (laps)", short: "every", hint: "Said again at the line this often; also when it flips between enough and short, and when a caution comes out.", min: 1, max: 99, step: 1, unit: "laps" },
-    { key: "fuelReserveLaps", label: "Fuel: reserve (laps)", short: "reserve", hint: "Fuel kept back: enough means enough with this many laps left over in the tank. Also in the litres to add at a stop.", min: 0, max: 5, step: 0.1, unit: "laps" },
-    { key: "tyreSetsToUse", label: "Tyre sets to use", short: "tyre sets", hint: "In a race with a set limit, the start included: 2 = one change. 0 = every set allowed.", min: 0, max: 20, step: 1, zero: "all" },
-    { key: "pitBoxMarksS", label: "Pit box: count at (s to the box)", short: "at", hint: "Comma-separated, e.g. 5, 3, 2, 1. Seconds at the pit speed limit.", list: true, min: 1, max: 30, unit: "s" },
-    { key: "pitLeaveMarksS", label: "Leave or lose a lap: count at (s left)", short: "at", hint: "Comma-separated, e.g. 30, 10, 5, 3, 2, 1; then Go now.", list: true, min: 1, max: 120, unit: "s" },
-    { key: "pitLaunchS", label: "Launch (s)", short: "launch", hint: "Getting going from the stall, on top of the drive to pit exit at the limit.", min: 0, max: 10, step: 0.1, unit: "s" },
-    { key: "classStartMarginKph", label: "Split start: over pace speed (km/h)", short: "split start +", hint: "Multiclass, not the fastest class: iRacing's green is for the whole field, and your class goes when its leader does. Green is said, and the start calls begin, once your class leader runs this much over the pace speed, or crosses the line.", min: 1, max: 60, step: 1, unit: "km/h" },
-    { key: "classStartHoldS", label: "Split start: held for (s)", short: "held", hint: "How long your class leader has to stay over the pace speed by the amount above.", min: 0.1, max: 3, step: 0.1, unit: "s" },
-    { key: "milestoneLaps", label: "Milestones: laps left", short: "laps", hint: "Comma-separated, e.g. 10, 5, 3, 1. From the next session.", list: true, min: 1, max: 999 },
-    { key: "milestonePercents", label: "Milestones: percent of the race left", short: "percent", hint: "e.g. 50, 25. Said as time left in a timed race, laps in a lap race.", list: true, min: 1, max: 99, unit: "%" },
-    { key: "gridAlarmS", label: "Grid alarm: from (s left)", short: "from", hint: "Out of the car with this many seconds of gridding left: three beeps every second until you're in.", min: 1, max: 60, step: 1, unit: "s" },
-    { key: "gridLengthS", label: "Lap race: gridding (s)", short: "lap race gridding", hint: "A lap race has no gridding clock, so it's taken as this long from the session start (120 in every recorded race). Also the countdown's clock in a lap race.", min: 10, max: 600, step: 5, unit: "s" },
-    { key: "straightFlatDegS", label: "Call windows: flat out under (°/s)", short: "flat out under", hint: "Calm enough for a call: off the brake and turning under 2 °/s, or flat out and turning under this. Drawn green on the Track spots map.", min: 10, max: 17, step: 1, unit: "°/s" },
-    { key: "racingRangeS", label: "Racing range (s)", short: "a car within", hint: "No call-window call while a car is this close ahead or behind, or alongside.", min: 0, max: 3, step: 0.1, unit: "s" },
-    { key: "callMaxAgePercent", label: "Stale after (% of your lap)", short: "stale after", hint: "A call waiting for a window is dropped after this; 30 s before you have a lap time.", min: 5, max: 100, step: 1, unit: "%" },
-    { key: "qualifyingDropSettleS", label: "Qualifying: places lost, wait (s)", short: "drop settles", hint: "Places lost while others run are said once nobody has beaten you for this long, so a run of them is one call. 0 = each at once.", min: 0, max: 60, step: 1, unit: "s" },
+    { key: "radioEffect", label: "Radio effect", short: "effect", hint: "Both voices. Thin band and a little grit. 0 = clean. Preview to hear it.", min: 0, max: 1, step: 0.05, pct: true, zero: "no effect" },
+    { key: "squelch", label: "Squelch", short: "squelch", hint: "Static burst at the start and end of each call, like a radio keying up. 0 = none.", min: 0, max: 1, step: 0.05, pct: true, zero: "no squelch" },
+    { key: "clearHoldS", label: "Clear hold (s)", short: "after", after: "with nobody there", hint: "Side must stay clear this long before \"clear\". A car back sooner gets no new call.", min: 0, max: 1, step: 0.05, unit: "s" },
+    { key: "stillThereS", label: "\"Still there\" every (s)", short: "every", after: "alongside", hint: "During one long overlap. 0 = never.", min: 0, max: 10, step: 0.5, unit: "s", zero: "never" },
+    { key: "countDropHoldS", label: "Fewer cars hold (s)", short: "after", after: "steady", hint: "Two left becoming one must hold this long before \"car left\". Stops a car flickering at the edge of a three-wide from re-calling. More cars is always called at once. 0 = call every change.", min: 0, max: 1, step: 0.05, unit: "s", zero: "at once" },
+    { key: "paceLaps", label: "Pace: laps looked at", short: "last", after: "green laps", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
+    { key: "paceTrim", label: "Pace: dropped at each end", short: "minus the", after: "fastest and slowest", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },
+    { key: "seeS", label: "Close enough to see (s), road", short: "no calls on cars within", hint: "Cars this close you can see or are battling: no caught, gap ahead or fastest behind call about them. Road courses.", min: 0, max: 5, step: 0.1, unit: "s" },
+    { key: "catchWithinS", label: "Within (s), road", short: "says when you're within", hint: "Says when you'll be this close with laps to go, e.g. within 1 second with 3 to go. 0 = when you'll catch them. Road courses. Car ahead and car behind.", min: 0, max: 10, step: 0.1, unit: "s", zero: "at the catch" },
+    { key: "seeOvalS", label: "Close enough to see (s), ovals", short: "no calls on cars within", hint: "The same on ovals, where the field runs closer.", min: 0, max: 5, step: 0.05, unit: "s" },
+    { key: "catchWithinOvalS", label: "Within (s), ovals", short: "says when you're within", hint: "The same on ovals.", min: 0, max: 10, step: 0.05, unit: "s", zero: "at the catch" },
+    { key: "quietAfterLaps", label: "Quiet after (laps)", short: "", after: "laps without a catch", hint: "Laps without catching anyone before the car-ahead calls fall silent (and with nobody behind gaining, the car-behind call); a catch brings them back.", min: 1, max: 99, step: 1 },
+    { key: "slowestAheadPercent", label: "Slowest car ahead: within (% of your lap)", short: "if within", after: "of your lap", hint: v => `Said only when the slowest car ahead was quicker by at most this much: ${v} % is ${+(0.9 * v).toFixed(2)} s on a 90 s lap. Close to the pace: push a little.`, min: 0.1, max: 10, step: 0.1, unit: "%" },
+    { key: "wentOffWindowS", label: "Went off: watch window (s ahead)", short: "watch cars", after: "ahead", hint: "Cars ahead within this many seconds are watched; past the yellow call's 600 m.", min: 1, max: 60, step: 1, unit: "s" },
+    { key: "wentOffUpToSpeed", label: "Went off: back up to speed (pace)", short: "back at", after: "pace", hint: "Said once the car is back on track at this pace for a second: 1.0 = a normal lap, 0.9 = 90 %.", min: 0.5, max: 1, step: 0.05, pct: true },
+    { key: "wentOffSettleS", label: "Passing a wreck: wait (s)", short: "past a wreck, wait", hint: "Going past cars that went off: one call with your place once this long passes with no more.", min: 0, max: 30, step: 1, unit: "s" },
+    { key: "lappedAheadMarkS", label: "Lapped car ahead: said at (s ahead)", short: "said at", after: "ahead", hint: "Once, as you close to this many seconds of a car a lap down on you. Cars within After a pass's group gap of each other are one call. A car first seen inside this (out of the pits) isn't said.", min: 1, max: 10, step: 1, unit: "s" },
+    { key: "behindRangeS", label: "Fastest behind: range (s)", short: "cars within", after: "behind", hint: "Only cars within this many seconds behind count.", min: 1, max: 60, step: 1, unit: "s" },
+    { key: "lappedWithinLaps", label: "Leader will lap you: within (laps)", short: "leader laps you within", hint: "At the line, when the leader will lap you at this pace within this many laps (and before the flag); once, until it no longer will. Other cars lapping you: the countdown only.", min: 1, max: 100, step: 1, unit: "laps" },
+    { key: "lappingWindowS", label: "Car lapping you: watch window (s behind)", short: "watch from", after: "behind", hint: "A car first seen inside this (a restart, off pit road) isn't counted in until it drops back out. Counted at 5, 3 and 1 s.", min: 6, max: 30, step: 1, unit: "s" },
+    { key: "hotLapMarksS", label: "Hot lap behind: count at (s behind)", short: "count at", after: "behind", hint: "Comma-separated, e.g. 5, 3, 1. On your out lap, a car on a hot lap (any lap after its out lap) closing from behind.", list: true, min: 1, max: 30, unit: "s" },
+    { key: "rejoinSafeGapS", label: "Rejoin: safe gap (s)", short: "safe with nobody within", hint: "No car this close behind, at its pace: \"Safe to rejoin\". Otherwise \"Wait\", after which car the first gap this big opens and in how long (the biggest gap and its size when none is this big).", min: 1, max: 15, step: 0.5, unit: "s" },
+    { key: "rejoinWaitEveryS", label: "Rejoin: wait every (s)", short: "\"Wait\" every", hint: "How often \"Wait\" repeats, with the seconds left.", min: 1, max: 10, step: 0.5, unit: "s" },
+    { key: "rejoinSlowPace", label: "Rejoin: starts below (of normal pace)", short: "starts below", after: "pace", hint: "After being up to speed under green, dropping below this much of a normal lap's pace starts the call; back to 0.9 for a second ends it.", min: 0.1, max: 0.8, step: 0.05, pct: true },
+    { key: "rejoinGoingPace", label: "Rejoin: quiet once going (of normal pace)", short: "quiet once over", after: "pace", hint: "Stopped, then moving forward faster than this: you're rejoining, so no more calls. Turning round in reverse doesn't count.", min: 0.01, max: 0.5, step: 0.01, pct: true },
+    { key: "passClearS", label: "After a pass: clear of the car passed (s)", short: "said once", after: "clear", hint: "Said once you're this far ahead of it; a pass undone before then isn't said.", min: 0.1, max: 5, step: 0.1, unit: "s" },
+    { key: "passVisibleS", label: "After a pass: gap visible within (s)", short: "gap said past", hint: "A gap this close you can see, so it isn't said; the pace and the iRating still are.", min: 0, max: 20, step: 0.5, unit: "s" },
+    { key: "passGroupS", label: "Group gap (s)", short: "group cars within", after: "of each other", hint: "Cars ahead are one group while each is within this of the next one, up to 8 cars: a chain, so the group itself can be longer (three cars 0.9 s apart = one group 1.8 s long). 0 = never. Shared with Lapped car ahead, and with best laps (a chunk crossing the line).", min: 0, max: 5, step: 0.1, unit: "s", zero: "no groups" },
+    { key: "passSettleS", label: "After a pass: wait after the last pass (s)", short: "wait", after: "after the last pass", hint: "Every pass restarts this; said once it runs out, so a run of passes is one call.", min: 0, max: 60, step: 1, unit: "s" },
+    { key: "boxAheadWithinLaps", label: "Box ahead: said from (laps out)", short: "said from", after: "out", hint: "While a stop is due: every lap once a stop would put you behind your class leader on the road within this many laps.", min: 1, max: 20, step: 1, unit: "laps" },
+    { key: "boxAheadMarginS", label: "Box ahead: clear of the leader (s)", short: "exit ahead of the leader by", hint: "Out of the pits at least this far ahead of the leader.", min: 0, max: 30, step: 0.5, unit: "s" },
+    { key: "boxAheadTyresS", label: "Box ahead: tyres in the stop (s)", short: "tyres add", hint: "Added to the stop (sequential service: tyres after the fuel). 0 = fuel only. The rest of the stop comes from your stops here: drive-through, box, fill.", min: 0, max: 120, step: 0.5, unit: "s", zero: "fuel only" },
+    { key: "boxAheadTyresOverPercent", label: "Tyres when the fill is over (% of the tank)", short: "tyres when the fill is over", after: "of the tank", hint: "A smaller fill is fuel only. The car's tank as built, not a balance-of-performance cap: a set of tyres lasts about a standard tank.", min: 0, max: 100, step: 5, unit: "%" },
+    { key: "boxReminderWindows", label: "Box, box: call windows before pit entry", short: "said", after: "call windows before entry", hint: "Said as you enter this call window, counting back from pit entry (1 = the last straight before it). No windows at a track yet: 10 s before pit entry.", min: 1, max: 5, step: 1 },
+    { key: "fuelEveryLaps", label: "Fuel: every (laps)", short: "said every", hint: "Said again at the line this often; also when it flips between enough and short, and when a caution comes out.", min: 1, max: 99, step: 1, unit: "laps" },
+    { key: "fuelReserveLaps", label: "Fuel: reserve (laps)", short: "keep", after: "spare", hint: "Fuel kept back: enough means enough with this many laps left over in the tank. Also in the litres to add at a stop.", min: 0, max: 5, step: 0.1, unit: "laps" },
+    { key: "tyreSetsToUse", label: "Tyre sets to use", short: "use", after: "sets", hint: "In a race with a set limit, the start included: 2 = one change. 0 = every set allowed.", min: 0, max: 20, step: 1, zero: "use all sets" },
+    { key: "pitBoxMarksS", label: "Pit box: count at (s to the box)", short: "count at", after: "to the box", hint: "Comma-separated, e.g. 5, 3, 2, 1. Seconds at the pit speed limit.", list: true, min: 1, max: 30, unit: "s" },
+    { key: "pitLeaveMarksS", label: "Leave or lose a lap: count at (s left)", short: "count at", after: "left", hint: "Comma-separated, e.g. 30, 10, 5, 3, 2, 1; then Go now.", list: true, min: 1, max: 120, unit: "s" },
+    { key: "pitLaunchS", label: "Launch (s)", short: "launch takes", hint: "Getting going from the stall, on top of the drive to pit exit at the limit.", min: 0, max: 10, step: 0.1, unit: "s" },
+    { key: "classStartMarginKph", label: "Split start: over pace speed (km/h)", short: "class goes at pace speed +", hint: "Multiclass, not the fastest class: iRacing's green is for the whole field, and your class goes when its leader does. Green is said, and the start calls begin, once your class leader runs this much over the pace speed, or crosses the line.", min: 1, max: 60, step: 1, unit: "km/h" },
+    { key: "classStartHoldS", label: "Split start: held for (s)", short: "held for", hint: "How long your class leader has to stay over the pace speed by the amount above.", min: 0.1, max: 3, step: 0.1, unit: "s" },
+    { key: "milestoneLaps", label: "Milestones: laps left", short: "at", after: "laps left", hint: "Comma-separated, e.g. 10, 5, 3, 1. From the next session.", list: true, min: 1, max: 999 },
+    { key: "milestonePercents", label: "Milestones: percent of the race left", short: "at", after: "left", hint: "e.g. 50, 25. Said as time left in a timed race, laps in a lap race.", list: true, min: 1, max: 99, unit: "%" },
+    { key: "gridAlarmS", label: "Grid alarm: from (s left)", short: "beeps from", after: "left", hint: "Out of the car with this many seconds of gridding left: three beeps every second until you're in.", min: 1, max: 60, step: 1, unit: "s" },
+    { key: "gridLengthS", label: "Lap race: gridding (s)", short: "lap race gridding lasts", hint: "A lap race has no gridding clock, so it's taken as this long from the session start (120 in every recorded race). Also the countdown's clock in a lap race.", min: 10, max: 600, step: 5, unit: "s" },
+    { key: "straightFlatDegS", label: "Call windows: flat out under (°/s)", short: "flat out and turning under", hint: "Calm enough for a call: off the brake and turning under 2 °/s, or flat out and turning under this. Drawn green on the Track spots map.", min: 10, max: 17, step: 1, unit: "°/s" },
+    { key: "racingRangeS", label: "Racing range (s)", short: "none with a car within", hint: "No call-window call while a car is this close ahead or behind, or alongside.", min: 0, max: 3, step: 0.1, unit: "s" },
+    { key: "callMaxAgePercent", label: "Stale after (% of your lap)", short: "dropped after", after: "of a lap", hint: "A call waiting for a window is dropped after this; 30 s before you have a lap time.", min: 5, max: 100, step: 1, unit: "%" },
+    { key: "qualifyingDropSettleS", label: "Qualifying: places lost, wait (s)", short: "places lost: wait", hint: "Places lost while others run are said once nobody has beaten you for this long, so a run of them is one call. 0 = each at once.", min: 0, max: 60, step: 1, unit: "s", zero: "each at once" },
   ];
 
   // The panel (12-14, his): every setting and call on one screen, by topic; the columns flow to the window's width.
@@ -595,8 +601,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   let saidOpen = null, popKey = null;
   function fieldHtml(k) {
     const f = fieldOf(k); if (!f) return "";
-    const text = shown(f, state.settings[k]);
-    return `<span class="fd">${esc(f.short)}<button type="button" class="v${mine(k) ? " mine" : ""}" data-val="${k}" aria-haspopup="dialog" aria-expanded="${popKey === k}" aria-label="${esc(f.label)}: ${esc(text)}">${esc(text)}</button></span>`;
+    const v = state.settings[k], text = shown(f, v), whole = v === 0 && !!f.zero;
+    return `<span class="fd" title="${esc(hintOf(f))}">${whole ? "" : esc(f.short)}<button type="button" class="v${mine(k) ? " mine" : ""}" data-val="${k}" aria-haspopup="dialog" aria-expanded="${popKey === k}" aria-label="${esc(f.label)}: ${esc(text)}">${esc(text)}</button>${whole || !f.after ? "" : esc(f.after)}</span>`;
   }
   const onOf = fact => (state.settings.facts[fact.key] || []).filter(m => fact.moments.includes(m));
   const callMine = fact => { const d = (defaults().facts || {})[fact.key] || []; return !same([...onOf(fact)].sort(), d.filter(m => fact.moments.includes(m)).sort()); };
@@ -692,7 +698,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   function setValue(k, v, now) {
     const f = fieldOf(k); state.settings[k] = v;
     const b = document.querySelector(`[data-val="${k}"]`);
-    if (b) { const t = shown(f, v); b.textContent = t; b.classList.toggle("mine", mine(k)); b.setAttribute("aria-label", `${f.label}: ${t}`); }
+    // Redrawn whole: the words around the value change at 0, and a hint can depend on the value.
+    if (b) b.closest(".fd").outerHTML = fieldHtml(k);
     if ($("pop-hint") && popKey === k) { $("pop-hint").textContent = hintOf(f); $("pop-reset").disabled = !mine(k); }
     if (k === "straightFlatDegS") { drawValues(); onSaved = async () => { await loadStraights(); drawSpots(); }; }
     drawCount();

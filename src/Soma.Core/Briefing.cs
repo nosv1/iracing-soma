@@ -132,13 +132,14 @@ internal static class Briefing
         return new FillRate(Math.Max(0, fixedS), 1 / perLitre, use.Count);
     }
 
-    /// <summary>Qualifying fuel (his, 12-11): his out lap, his timed laps, the reserve, at his green burn; no in-lap.
+    /// <summary>Qualifying fuel (his, 12-11): his out lap and his timed laps at his green burn; no in-lap, and no
+    /// reserve (his, 12-14: not on qualifying laps).
     /// A timed session: the laps he can start at his typical lap, the one under way at the flag included.
     /// Null without a burn, a length, or (timed) his lap.</summary>
-    public static (int Laps, double FuelL)? QualiFuel(RaceLength length, double? litresPerLap, double? typicalLapS, double reserveLaps)
+    public static (int Laps, double FuelL)? QualiFuel(RaceLength length, double? litresPerLap, double? typicalLapS)
     {
         ArgumentNullException.ThrowIfNull(length);
-        if (litresPerLap is not { } perLap || perLap <= 0 || reserveLaps < 0)
+        if (litresPerLap is not { } perLap || perLap <= 0)
         {
             return null;
         }
@@ -148,7 +149,7 @@ internal static class Briefing
             { IsTimed: true, Minutes: { } m } when typicalLapS is > 0 and { } lap => (int)Math.Floor(m * 60 / lap) + 1,
             _ => 0,
         };
-        return laps > 0 ? (laps, (1 + laps + reserveLaps) * perLap) : null;
+        return laps > 0 ? (laps, (1 + laps) * perLap) : null;
     }
 
     /// <summary>The leaders' lap: theirs here, else his typical lap less his usual gap to the winner.</summary>
