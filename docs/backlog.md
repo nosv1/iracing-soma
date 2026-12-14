@@ -35,6 +35,8 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   yes/no (his idea; `PitSvFlags` shows it, but it's real pit service and needs a macro); his voice-chat mute button
   (press = change the plan; it would also toggle his mute).
 - **Tyres on ovals** (12-13): fuel only by default for now; tyres there go by green running and more, his to design.
+- **Road-course cautions** (12-13, his: "we cannot use oval caution code for road courses"): the caution strategy
+  call is ovals only now (on `claude/lead-lap-box`); what Soma says under a road-course caution is his to design.
 - **Safety cars in the strategy** (12-13): a stop under caution is cheap and caution laps save fuel; whether the BWRL
   safety car is an iRacing caution is unknown until the 12-15 recording. Then: a shaded window on the race trace where
   boxing wins.
