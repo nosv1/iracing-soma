@@ -1085,7 +1085,7 @@ BWRL Glen race 12-15 (Merc GT3, 90 min). The sheet's Apps Script is `scratch.gs`
   strategy call is off there (his rule), what to say is his to design. Not tested: the pit command in the sim, a race with
   the box call (no recording has a green stop with the leader closing).
 
-### 2026-12-14 (08:21 to 09:50): the settings panel (Claude builds, he designs)
+### 2026-12-14 (08:21 to 09:31): the settings panel (Claude builds, he designs)
 
 From his phone. His idea: "if I can't see it, it doesn't exist", so every setting on one screen, coloured to move the eye.
 
@@ -1103,7 +1103,7 @@ From his phone. His idea: "if I can't see it, it doesn't exist", so every settin
 
 ## Next
 
-**Handoff, 12-14 09:50:** `claude/settings-panel` waits on his merge (then publish, Soma closed). His repo is on that
+**Handoff, 12-14 09:31:** `claude/settings-panel` waits on his merge (then publish, Soma closed). His repo is on that
 branch, so Soma Dev shows the panel; the Stream Deck release build is still 12-13 20:38. Race Tuesday 12-15.
 
 **Handoff, 12-13 20:38:** `claude/lead-lap-box` merged to main (his OK, 4dfaffe, with the road-course caution change:
