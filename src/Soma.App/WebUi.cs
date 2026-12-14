@@ -362,9 +362,13 @@ internal sealed class WebUi : IDisposable
         }, TaskScheduler.Default);
     }
 
+    /// <summary>Every setting at its default: the panel compares against these.</summary>
+    private static readonly SomaSettings Defaults = new();
+
     private string State() => JsonSerializer.Serialize(new
     {
         settings = _settings.Current,
+        defaults = Defaults, // the panel marks every value that isn't these (12-14, his: "if I can't see it, it doesn't exist")
         voices = VoiceBank.EnglishVoices(),
         facts = Catalog,
         status = _status(),

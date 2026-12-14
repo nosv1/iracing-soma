@@ -96,7 +96,7 @@ out in `Handler.HandlePlayerEvents`. Other one-off logic lives beside its data: 
 `Yellows.cs`, gaps in `Gaps.cs`, iRating maths in `IRating.cs`.
 
 **7. The scheduler decides when.** `CallScheduler.Due` (`Calls.cs`) gets this frame's facts and your
-settings. Each fact has a kind (`FactKind`, one per row on the "When it's said" page) and the kind's
+settings. Each fact has a kind (`FactKind`, one per call on the panel) and the kind's
 ticked moments decide when it's said:
 - **On change**: now.
 - **Joining**: once when you join an event (strength of field, iRating line, drivers raced before).
@@ -120,9 +120,9 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   the repo root, checked and clamped (`Checked()`), swapped whole when the page saves. Unknown entries
   from a newer Soma are dropped, not fatal.
 - **The settings page** (`WebUi.cs` + `ui/settings.html`): a small local web server on port 5317,
-  one HTML file with its own script. `/api/state` (settings + status, polled every 2 s),
+  one HTML file with its own script. `/api/state` (settings, their defaults + status, polled every 2 s),
   `/api/settings` (save), `/api/tracks/scan`, `/api/trackmap`. The `Catalog` in `WebUi.cs` is the
-  list of rows on "When it's said". Tap a row's name to edit its numbers.
+  list of calls; the page's `GROUPS` places each one, and its numbers (`SETTINGS`), on the panel.
 - **Track maps** (`TrackMaps.cs`): iRacing sends no positions, so a lap is traced from your heading
   and lap distance; cached per track. Built from recordings at start, or "Look for new tracks".
 - **Race history** (`RaceHistoryStore.cs`, `RaceHistory.cs`): every race and who was in it, for

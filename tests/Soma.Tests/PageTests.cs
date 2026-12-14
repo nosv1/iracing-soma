@@ -29,7 +29,7 @@ public partial class PageTests
     public void EveryExampleIsFilledIn() =>
         Assert.Empty(WebUi.Catalog.Where(r => string.IsNullOrWhiteSpace(r.Example)).Select(r => r.Key));
 
-    /// <summary>"When it's said" lists calls by topic (12-10): a new call needs a group, or it lands under Other.</summary>
+    /// <summary>The panel lists calls by topic (12-10, 12-14): a new call needs a group, or it isn't on the page.</summary>
     [Fact]
     public void EveryCallHasATopicGroup()
     {
@@ -50,5 +50,21 @@ public partial class PageTests
         List<string> fields = [.. FieldKey().Matches(page).Select(m => m.Groups[1].Value)];
         Assert.NotEmpty(fields);
         Assert.All(fields, f => Assert.Contains(f, settings));
+    }
+
+    /// <summary>The panel (12-14, his: "if I can't see it, it doesn't exist"): every setting has a value on it,
+    /// placed in a topic group. The calls' moments, the strategy and the lap call order have their own items; the
+    /// spots are on Track spots.</summary>
+    [Fact]
+    public void EverySettingIsOnThePanel()
+    {
+        string page = File.ReadAllText(Path.Combine(Recordings.RepoRoot, "src", "Soma.App", "ui", "settings.html"));
+        int start = page.IndexOf("const GROUPS = [", StringComparison.Ordinal);
+        string groups = page[start..page.IndexOf("];", start, StringComparison.Ordinal)];
+        HashSet<string> fields = [.. FieldKey().Matches(page).Select(m => m.Groups[1].Value)];
+        HashSet<string> ownItems = ["facts", "trackSpots", "strategy", "strategyConfirmed", "lapPriority"];
+        List<string> unseen = [.. typeof(SomaSettings).GetProperties().Select(p => Camel(p.Name))
+            .Where(k => !ownItems.Contains(k) && !(fields.Contains(k) && groups.Contains($"\"{k}\"", StringComparison.Ordinal)))];
+        Assert.True(unseen.Count == 0, $"not on the panel: {string.Join(", ", unseen)}");
     }
 }
