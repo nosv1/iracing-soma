@@ -134,7 +134,8 @@ internal static class BriefingData
             """, carId).Select(r => (StopLabel(r, 2), Dbl(r[0]) ?? 0, Dbl(r[1]) ?? 0))];
     }
 
-    /// <summary>Pit lane at the limit, no stop: every car's green stops at a track.</summary>
+    /// <summary>Pit lane at the limit, no stop: every car's green stops at a track. Not a stop with repairs (12-13: the Glen
+    /// test drive's two, 41 and 85 s against 29 s, a damaged car's slow lane).</summary>
     public static List<Point> DriveThroughs(RaceDb db, int trackId)
     {
         ArgumentNullException.ThrowIfNull(db);
@@ -143,6 +144,7 @@ internal static class BriefingData
             LEFT JOIN drivers d ON d.recording = s.recording AND d.subsession_id = s.subsession_id AND d.session_num = s.session_num
                 AND d.car_idx = s.car_idx
             WHERE e.track_id = $p0 AND s.caution = 0 AND s.from_track = 1 AND s.drive_through_s > 0
+              AND COALESCE(s.repair_s, 0) = 0 AND COALESCE(s.opt_repair_s, 0) = 0
             LIMIT 1000
             """, trackId).Select(r => new Point(StopLabel(r, 1) + (r[4] is string who && who.Length > 0 ? $", {who}" : ""), Int(r[3]) ?? 0, Dbl(r[0]) ?? 0))
             .Where(p => p.Value > 0)];

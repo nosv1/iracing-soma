@@ -48,6 +48,8 @@ internal sealed class Player
     public PitBoxWatch PitBox { get; } = new();
     public FuelWatch Fuel { get; } = new();
     public PitLeaveWatch PitLeave { get; } = new();
+    /// <summary>Box ahead of the class leader (12-13).</summary>
+    public BoxAheadWatch BoxAhead { get; } = new();
     public TyreStintWatch TyreStints { get; } = new();
 
     /// <summary>The lap he just finished had no caution in it (12-09: no caught calls from a
@@ -70,6 +72,7 @@ internal sealed class Player
     public BlueFact? NewBlue { get; private set; }
     /// <summary>Catching a car he's lapping, this frame; null most frames.</summary>
     public LappedAheadFact? NewLappedAhead { get; private set; }
+    public BoxAheadFact? NewBoxAhead { get; private set; }
     /// <summary>A lap race's gridding countdown mark, and the grid alarm, this frame; null most frames.</summary>
     public TimeLeftFact? NewGridMark { get; private set; }
     public GridAlarmFact? NewGridAlarm { get; private set; }
@@ -151,6 +154,7 @@ internal sealed class Player
             NewStrategy = new StrategyFact(cautionFuel, TyreStints.Advice(session), Fuel.LitresPerLap);
             NewFuel = null;
         }
+        NewBoxAhead = BoxAhead.Update(session, Fuel, PaceWindow);
         NewLeave = PitLeave.Update(session);
         NewPitService = PitService.Update(session);
         NewPitBox = PitBox.Update(session);

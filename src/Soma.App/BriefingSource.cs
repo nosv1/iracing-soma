@@ -103,7 +103,12 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             FillFixedS = facts.Fill?.FixedS ?? 0,
             LitresPerS = facts.Fill?.LitresPerS ?? 0,
         });
-        return BriefingReport.Build(facts, length, plan, settings.FuelReserveLaps) with
+        BriefingReport report = BriefingReport.Build(facts, length, plan, settings.FuelReserveLaps);
+        if (BriefingRows.BoxAheadRow(facts, plan, settings.BoxAheadTyresS, settings.BoxAheadMarginS) is { } boxAhead)
+        {
+            report.Plan.Add(boxAhead);
+        }
+        return report with
         {
             QualiLaps = quali.Laps,
             QualiMinutes = quali.Minutes,
@@ -149,6 +154,23 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
     {
         using var db = new RaceDb(dbPath);
         return Briefing.Median(Mine(BriefingData.MyLaps(db, trackId, carId), wet).Burns);
+    }
+
+    /// <summary>His stop at one track and car (the box-ahead call, 12-13): the briefing's drive-through (every car's, at the
+    /// track), box in and launch (his, in the car), and fill (his fuel-only stops in the car). Null without a drive-through
+    /// or a fill rate; box in and launch count 0 until measured.</summary>
+    public StopPrior? Stop(int trackId, int carId)
+    {
+        using var db = new RaceDb(dbPath);
+        double? lane = Briefing.Median([.. BriefingData.DriveThroughs(db, trackId).Select(p => p.Value)]);
+        FillRate? fill = Briefing.FitFill([.. BriefingData.FuelStops(db, carId).Select(s => (s.Litres, s.StoppedS))]);
+        if (lane is not { } d || fill is not { LitresPerS: > 0 } f)
+        {
+            return null;
+        }
+        List<(string When, double BoxInS, double LaunchS)> box = BriefingData.BoxTimes(db, carId);
+        double boxIn = Briefing.Median([.. box.Select(b => b.BoxInS)]) ?? 0, launch = Briefing.Median([.. box.Select(b => b.LaunchS)]) ?? 0;
+        return new StopPrior(d + boxIn + launch + f.FixedS, f.LitresPerS);
     }
 
     private static MyLaps Mine(List<DbLap> laps, bool wet)

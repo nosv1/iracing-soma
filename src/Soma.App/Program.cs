@@ -448,6 +448,7 @@ internal static class Program
         RecordedBins)
         {
             GreenBurn = (track, car, wet) => new BriefingSource(RaceDbPath).LitresPerLap(track, car, wet), // the fuel call's start (12-12)
+            StopCost = (track, car) => new BriefingSource(RaceDbPath).Stop(track, car), // the box-ahead call (12-13)
         };
         return pipeline;
     }

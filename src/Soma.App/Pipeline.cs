@@ -260,8 +260,11 @@ internal sealed class Pipeline(
     /// <summary>His green burn from races.db for (track, car, wet); null without one. Looked up off the frame thread.</summary>
     public Func<int, int, bool, double?>? GreenBurn { get; init; }
 
+    /// <summary>His stop at a track in a car from races.db (the box-ahead call, 12-13); null when not known.</summary>
+    public Func<int, int, StopPrior?>? StopCost { get; init; }
+
     /// <summary>A green burn looked up for a track, car and dry / wet, as "track:car:wet".</summary>
-    private sealed record PriorBurn(string Key, double? Litres);
+    private sealed record PriorBurn(string Key, double? Litres, StopPrior? Stop = null);
 
     private string _burnKey = "";
     private PriorBurn? _burnFound;
@@ -280,12 +283,15 @@ internal sealed class Pipeline(
         {
             _burnKey = key;
             player.Fuel.PriorLitresPerLap = null;
-            // Fire and forget: the lookup logs its own failure, and the fuel call waits for its own laps meanwhile.
-            _ = Task.Run(() => Volatile.Write(ref _burnFound, new PriorBurn(key, LookUp(lookup, combo.TrackId, combo.CarId, wet))));
+            player.BoxAhead.Prior = null;
+            // Fire and forget: the lookups log their own failures, and the calls wait (fuel for its own laps) meanwhile.
+            _ = Task.Run(() => Volatile.Write(ref _burnFound,
+                new PriorBurn(key, LookUp(lookup, combo.TrackId, combo.CarId, wet), LookUpStop(StopCost, combo.TrackId, combo.CarId))));
         }
         if (Volatile.Read(ref _burnFound) is { } found && found.Key == _burnKey)
         {
             player.Fuel.PriorLitresPerLap = found.Litres;
+            player.BoxAhead.Prior = found.Stop;
         }
     }
 
@@ -300,6 +306,26 @@ internal sealed class Pipeline(
         catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException or InvalidOperationException)
         {
             Log.Error("fuel: races.db burn not read", e);
+            return null;
+        }
+    }
+
+    private static StopPrior? LookUpStop(Func<int, int, StopPrior?>? lookup, int trackId, int carId)
+    {
+        if (lookup is null)
+        {
+            return null;
+        }
+        try
+        {
+            StopPrior? stop = lookup(trackId, carId);
+            Log.Info($"box ahead: stop for track {trackId}, car {carId}: "
+                + (stop is { } s ? $"{s.FixedS:F1} s + litres / {s.LitresPerS:F2} L/s (races.db)" : "not known (no drive-through or fill rate), silent"));
+            return stop;
+        }
+        catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException or InvalidOperationException)
+        {
+            Log.Error("box ahead: races.db stop not read", e);
             return null;
         }
     }
@@ -330,6 +356,9 @@ internal sealed class Pipeline(
             player.Passes.VisibleS = current.PassVisibleS;
             player.PaceWindow.Laps = current.PaceLaps;
             player.Pace.LappedWithinLaps = current.LappedWithinLaps;
+            player.BoxAhead.WithinLaps = current.BoxAheadWithinLaps;
+            player.BoxAhead.MarginS = current.BoxAheadMarginS;
+            player.BoxAhead.TyresS = current.BoxAheadTyresS;
             player.PaceWindow.Trim = current.PaceTrim;
             player.Pace.SlowestAheadPercent = current.SlowestAheadPercent;
             player.PitBox.MarksS = current.PitBoxMarksS;

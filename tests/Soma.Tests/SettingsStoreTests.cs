@@ -32,7 +32,7 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>12-09: his lap call order is kept; a kind from a newer Soma or a non-lap kind is
-    /// dropped, a missing lap kind goes last.</summary>
+    /// dropped, a missing lap kind goes in at its default place (12-13: the box-ahead call first).</summary>
     [Fact]
     public void LapPriorityKeepsHisOrderAndFillsTheRest()
     {
@@ -40,7 +40,17 @@ public sealed class SettingsStoreTests : IDisposable
             { "lapPriority": ["gapAhead", "someFutureFact", "flags", "caughtCall", "gapAhead"] }
             """);
         SomaSettings loaded = new SettingsStore(FilePath).Current;
-        Assert.Equal([FactKind.CaughtCall, FactKind.FastestBehind], loaded.LapPriority);
+        Assert.Equal([FactKind.BoxAhead, FactKind.CaughtCall, FactKind.FastestBehind], loaded.LapPriority);
+    }
+
+    /// <summary>12-13: his saved order (fastest behind first) is kept, and the new box-ahead call still tops it.</summary>
+    [Fact]
+    public void ANewLapCallGoesInAtItsDefaultPlace()
+    {
+        File.WriteAllText(FilePath, """
+            { "lapPriority": ["fastestBehind", "caughtCall"] }
+            """);
+        Assert.Equal([FactKind.BoxAhead, FactKind.FastestBehind, FactKind.CaughtCall], new SettingsStore(FilePath).Current.LapPriority);
     }
 
     /// <summary>12-09: milestones moved to the line; a file with them on a spot keeps them on.</summary>
@@ -52,7 +62,7 @@ public sealed class SettingsStoreTests : IDisposable
             """);
         SomaSettings loaded = new SettingsStore(FilePath).Current;
         Assert.Equal([Moment.OnChange], loaded.Facts[FactKind.RaceMilestone]);
-        Assert.Equal([FactKind.CaughtCall, FactKind.FastestBehind], loaded.LapPriority);
+        Assert.Equal([FactKind.BoxAhead, FactKind.CaughtCall, FactKind.FastestBehind], loaded.LapPriority);
     }
 
     /// <summary>12-09: his milestones, in range, each once, largest first.</summary>

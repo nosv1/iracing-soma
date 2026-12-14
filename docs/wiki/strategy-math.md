@@ -137,6 +137,31 @@ penalty".
 Distance counts only, no strategy: "Box in 5…1" from his distance to the stall, and on entering pit road
 the service he's set ("4 tyres, fuel and tearoff"). Under caution: fuel and tyres in one line.
 
+## 8. Box ahead of the leader (`BoxAhead.cs`, the briefing's plan)
+
+From his old endurance spreadsheet (his, 12-13): the biggest gap to class P1 that still lets him stop and come out
+ahead of the leader on the road, so the stop doesn't drop him into the leader's traffic and blue flags.
+
+- `limit = leader's lap − stop − margin` (briefing: "Trail P1 by under X s"). Live, the same in road terms:
+  `cushion = leader's time to reach him on the road − stop − margin`.
+- **Stop** = drive-through (every car's green stops at the track, none with repairs) + box in + launch (his, in the
+  car) + fill (fixed + litres ÷ rate, his fuel-only stops in the car) + **tyres** (a setting, 21 s from his one Glen
+  tyre stop; the league's service is sequential). Litres: what's still needed to the end with the reserve, up to the
+  tank's space.
+- **Margin:** 3 s, as the blue-flag mark (setting).
+- **Leader:** his class leader (places are in class since 12-13); gaining at typical against typical pace.
+- **Says** (spot 2, the last spot before pit entry, his): while a stop is due, every lap once the cushion runs out
+  within 3 laps (setting): "Box within 3 laps to stay ahead of the leader", "Box this lap…". Once it's gone: "Too
+  late to box ahead of the leader. Stay out till they're by", then once they pass: "Leader's by. Box this lap" (his:
+  go as long as possible until lapped). Silent when fuel brings him in first (the fuel call's), under caution, or
+  without a drive-through and fill rate at this track and car.
+- **The Glen, Merc, 12-13 test drive:** lane 29 s, box 1.0 s, launch 1.4 s, fill 1.3 s + litres ÷ 2.6 L/s; his typical
+  lap 1:42.6, burn 3.4 L, tank 84.8 L (106 × 0.8 BoP). 90 min ≈ 54 laps ≈ 188 L: two stops, the first a full tank.
+  That stop is about 65 s fuel only, 86 s with tyres; at a 1:41.6 leader (his lap less his road gap): trail by under
+  about 33 s, or about 12 s with tyres.
+- **?** for him: Missed and LeaderBy wording (Claude's); tyres on by default; whether tyres and fuel are really
+  sequential here (one stop measured).
+
 ## Not modelled yet (strategy he might expect)
 
 - **Pit loss:** time lost to a stop (lane time − the same distance at racing speed + service time). Needed

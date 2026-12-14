@@ -34,6 +34,11 @@ internal sealed record SomaSettings
     public int PaceLaps { get; init; } = PaceWindow.DefaultLaps;
     /// <summary>"At this pace, the leader will lap you" only this many laps out (12-10).</summary>
     public int LappedWithinLaps { get; init; } = PaceWatch.DefaultLappedWithinLaps;
+    /// <summary>Box ahead of the leader (12-13, his): said this many laps before the window closes, with this much clear.</summary>
+    public int BoxAheadWithinLaps { get; init; } = BoxAheadWatch.DefaultWithinLaps;
+    public double BoxAheadMarginS { get; init; } = BoxAheadWatch.DefaultMarginS;
+    /// <summary>Tyres in the stop it counts (sequential service); 0 = fuel only.</summary>
+    public double BoxAheadTyresS { get; init; } = BoxAheadWatch.DefaultTyresS;
     public int PaceTrim { get; init; } = PaceWindow.DefaultTrim;
     /// <summary>Car ahead went off (his, 12-10): cars this far ahead are watched; back up to speed at this pace.</summary>
     public double WentOffWindowS { get; init; } = OffWatch.DefaultWindowS;
@@ -134,6 +139,7 @@ internal sealed record SomaSettings
         [FactKind.QualifyingResult] = [Moment.OnChange],
         [FactKind.SpotIntro] = [Moment.OnChange],
         [FactKind.FastestBehind] = [Moment.Spot2],
+        [FactKind.BoxAhead] = [Moment.Spot2], // the spot before pit entry (12-13, his)
         [FactKind.FamiliarDrivers] = [Moment.Joining],
         [FactKind.PracticeProgress] = [Moment.OnChange],
         [FactKind.StrengthOfField] = [Moment.Joining, Moment.RaceStart],
@@ -166,11 +172,20 @@ internal sealed record SomaSettings
     }
 
     /// <summary>Rule 5: only lap slots (a car-ahead kind counts as its group's), each once, in the
-    /// saved order; any missing go last in the default order.</summary>
+    /// saved order; one missing goes in at its place in the default order (a new call, 12-13: the box-ahead call
+    /// tops spot 2).</summary>
     private static FactKind[] CheckedPriority(FactKind[]? saved)
     {
-        IEnumerable<FactKind> kept = (saved ?? []).Take(64).Where(CallScheduler.IsLapKind).Select(CallScheduler.SlotOf).Distinct();
-        return [.. kept.Concat(CallScheduler.DefaultLapPriority).Distinct()];
+        List<FactKind> kept = [.. (saved ?? []).Take(64).Where(CallScheduler.IsLapKind).Select(CallScheduler.SlotOf).Distinct()];
+        for (int i = 0; i < CallScheduler.DefaultLapPriority.Count; i++)
+        {
+            FactKind kind = CallScheduler.DefaultLapPriority[i];
+            if (!kept.Contains(kind))
+            {
+                kept.Insert(Math.Min(i, kept.Count), kind);
+            }
+        }
+        return [.. kept];
     }
 
     /// <summary>Rule 5: in range, each once, largest first, at most <see cref="MaxMilestones"/>.</summary>
@@ -208,6 +223,9 @@ internal sealed record SomaSettings
         MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),
         PaceLaps = Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps),
         LappedWithinLaps = Math.Clamp(LappedWithinLaps, 1, 100),
+        BoxAheadWithinLaps = Math.Clamp(BoxAheadWithinLaps, 1, 20),
+        BoxAheadMarginS = Math.Clamp(double.IsFinite(BoxAheadMarginS) ? BoxAheadMarginS : BoxAheadWatch.DefaultMarginS, 0, 30),
+        BoxAheadTyresS = Math.Clamp(double.IsFinite(BoxAheadTyresS) ? BoxAheadTyresS : BoxAheadWatch.DefaultTyresS, 0, 120),
         PaceTrim = Math.Clamp(PaceTrim, 0, (Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps) - 1) / 2),
         PassVisibleS = Math.Clamp(double.IsFinite(PassVisibleS) ? PassVisibleS : PassWatch.DefaultVisibleS, 0, 20),
         PassClearS = Math.Clamp(double.IsFinite(PassClearS) ? PassClearS : PassWatch.DefaultClearOfPassedS, 0.1, 5),

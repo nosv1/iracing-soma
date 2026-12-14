@@ -603,6 +603,30 @@ internal sealed record LappedFact(int Position, int CarIdx, int Laps) : EventFac
         : $"At this pace, the leader will lap you in {Laps} laps";
 }
 
+/// <summary>What the box-ahead call says (<see cref="BoxAheadWatch"/>).</summary>
+internal enum BoxAheadCall
+{
+    /// <summary>The window is closing: box within <see cref="BoxAheadFact.Laps"/> laps.</summary>
+    Within,
+    /// <summary>The window has closed: stay out until the leader is by.</summary>
+    Missed,
+    /// <summary>The leader is by: box.</summary>
+    LeaderBy,
+}
+
+/// <summary>Box ahead of the class leader (12-13, his: "box within 3 laps works", every lap; missed it, go as long as
+/// possible until the leader is by). Wording his for Within; Missed and LeaderBy are Claude's, awaiting his OK.</summary>
+internal sealed record BoxAheadFact(BoxAheadCall Call, int Laps = 0) : EventFact
+{
+    public override string ToSpeech() => Call switch
+    {
+        BoxAheadCall.Within when Laps <= 1 => "Box this lap to stay ahead of the leader",
+        BoxAheadCall.Within => $"Box within {Laps} laps to stay ahead of the leader",
+        BoxAheadCall.Missed => "Too late to box ahead of the leader. Stay out till they're by",
+        _ => "Leader's by. Box this lap",
+    };
+}
+
 /// <summary>The car that was catching him has stopped gaining (12-10, his: "hey, good job").</summary>
 internal sealed record PullingAwayFact(int Position, int CarIdx) : EventFact
 {

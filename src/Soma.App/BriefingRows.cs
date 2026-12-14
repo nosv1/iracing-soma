@@ -90,6 +90,30 @@ internal static class BriefingRows
         return rows;
     }
 
+    /// <summary>Box ahead of the leader (his, 12-13, from his endurance sheet): the most he can trail P1 and still stop and
+    /// come out ahead of the leader on the road = the leaders' lap − the first stop − the margin. The first stop fills
+    /// what's left of the race's fuel, up to a tank. Null without a fuel stop.</summary>
+    public static BriefingRow? BoxAheadRow(BriefingFacts f, RacePlan? plan, double tyresS, double marginS)
+    {
+        ArgumentNullException.ThrowIfNull(f);
+        if (plan is not { Stops: > 0 })
+        {
+            return null;
+        }
+        const string what = "Box ahead of the leader";
+        if (f.DriveThrough is not { } lane || f.Fill is not { } fill || Briefing.LeadersLap(f.Inputs()) is not { } lead)
+        {
+            return new(what, "Missing", "Not yet", "Needs a stop here (pit test) and this car's fill rate", "The stop's cost isn't known");
+        }
+        double litres = Math.Min(plan.FuelL - f.TankL, f.TankL), box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
+        double stop = BoxAheadWatch.StopSeconds(new StopPrior(lane + box + fill.FixedS, fill.LitresPerS), litres, tyresS);
+        double limit = lead - stop - marginS;
+        return new(what, f.LeadersLap is null || f.Box.Count == 0 ? "Thin" : "Known",
+            limit > 0 ? $"Trail P1 by under {Num.F(limit, 0)} s" : "Not possible: a stop is longer than a lap",
+            $"{Num.Lap(lead)} leaders' lap − {Num.F(stop, 0)} s stop ({Num.F(lane, 1)} lane + {Num.F(box, 1)} box + {Num.F(fill.FixedS + (litres / fill.LitresPerS), 1)} fill of {Num.F(litres, 0)} L + {Num.F(tyresS, 0)} tyres) − {Num.F(marginS, 0)} s clear",
+            "Trail by more and the stop puts you out behind the leader, in their traffic. Live, Soma counts it down from your real gap");
+    }
+
     /// <summary>Qualifying fuel (his, 12-11): out lap + timed laps + reserve, at his green burn.</summary>
     public static BriefingRow QualiRow(BriefingFacts f, RaceLength length, double reserveLaps)
     {

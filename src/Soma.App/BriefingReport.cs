@@ -46,8 +46,12 @@ internal sealed record BriefingFacts(
 
     public double? FastestLeader => Here.Select(s => s.WinnerLapS).OfType<double>().Order().Cast<double?>().FirstOrDefault();
 
-    public double Gap => Briefing.Median([.. All.Where(s => s.MyLapS is > 0 && s.WinnerLapS is > 0)
-        .Select(s => (s.MyLapS!.Value / s.WinnerLapS!.Value) - 1)]) ?? DefaultGap;
+    public double Gap => Briefing.Median([.. GapRaces.Select(s => (s.MyLapS!.Value / s.WinnerLapS!.Value) - 1)]) ?? DefaultGap;
+
+    /// <summary>The races his usual gap to the winner comes from: ovals for an oval, road courses for a road course (his,
+    /// 12-13: "it felt weird comparing my oval times to road course fields").</summary>
+    public List<RaceStats> GapRaces =>
+        [.. All.Where(s => s.MyLapS is > 0 && s.WinnerLapS is > 0 && (s.Kind == "road") == (Kind == "road"))];
 
     public double? DriveThrough => Briefing.Median([.. DriveThroughs.Select(p => p.Value)]);
 

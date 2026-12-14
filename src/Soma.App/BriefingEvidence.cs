@@ -166,14 +166,14 @@ internal static class BriefingEvidence
     /// <summary>Gap: no races here, so the leaders' pace is his typical lap less his usual gap to the winner.</summary>
     private static List<string> Gap(BriefingFacts f)
     {
-        List<RaceStats> races = [.. f.All.Where(s => s.MyLapS is > 0 && s.WinnerLapS is > 0)];
+        List<RaceStats> races = f.GapRaces;
         var lines = new List<string>
         {
             "No races here: the leaders' pace is your typical lap less your usual gap to the winner.",
             f.Typical is { } t ? $"{Num.Lap(t)} ÷ (1 + {Num.F(f.Gap * 100, 2)} %) = {Num.Lap(t / (1 + f.Gap))}." : "Needs your typical lap here.",
             races.Count == 0
-                ? $"No race has both laps: the default gap, {Num.F(BriefingFacts.DefaultGap * 100, 1)} % (12-11)."
-                : $"Your gap: the median over {BriefingFacts.Count(races.Count, "race")} of your typical ÷ the winner's − 1:",
+                ? $"No {(f.Kind == "road" ? "road" : "oval")} race has both laps: the default gap, {Num.F(BriefingFacts.DefaultGap * 100, 1)} % (12-11)."
+                : $"Your gap: the median over {BriefingFacts.Count(races.Count, f.Kind == "road" ? "road race" : "oval race")} of your typical ÷ the winner's − 1:",
         };
         lines.AddRange(races.Select(s => $"{s.Race.When} {s.Race.Track}: you {Num.Lap(s.MyLapS)}, the winner {Num.Lap(s.WinnerLapS)}: {Num.F(((s.MyLapS!.Value / s.WinnerLapS!.Value) - 1) * 100, 2)} %"));
         return Cap(lines);

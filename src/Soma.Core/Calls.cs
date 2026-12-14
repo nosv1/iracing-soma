@@ -37,6 +37,7 @@ internal enum FactKind
     Connected,
     WentOff,
     Rejoin,
+    BoxAhead,
 }
 
 /// <summary>When a fact is said (Chris, 12-08). Spot1/Spot2: points on the lap, set per track
@@ -85,9 +86,9 @@ internal sealed class CallScheduler
 
     /// <summary>Lap call slots, most important first. Race milestones aren't lap calls: always said at
     /// the line, whatever the spots (Chris, 12-09).</summary>
-    public static readonly IReadOnlyList<FactKind> DefaultLapPriority = [FactKind.CaughtCall, FactKind.FastestBehind];
+    public static readonly IReadOnlyList<FactKind> DefaultLapPriority = [FactKind.BoxAhead, FactKind.CaughtCall, FactKind.FastestBehind];
 
-    public static bool IsLapKind(FactKind kind) => kind is FactKind.FastestBehind || CarAheadGroup.Contains(kind);
+    public static bool IsLapKind(FactKind kind) => kind is FactKind.FastestBehind or FactKind.BoxAhead || CarAheadGroup.Contains(kind);
 
     /// <summary>The priority slot a lap kind sits in: the car-ahead calls share CaughtCall's.</summary>
     public static FactKind SlotOf(FactKind kind) => CarAheadGroup.Contains(kind) ? FactKind.CaughtCall : kind;
@@ -137,13 +138,14 @@ internal sealed class CallScheduler
         IRatingLineFact => FactKind.IRatingLine,
         WentOffFact or OffGainFact or TowedFact => FactKind.WentOff,
         RejoinFact => FactKind.Rejoin,
+        BoxAheadFact => FactKind.BoxAhead,
         _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
     };
 
     /// <summary>Said once per event, on joining.</summary>
     public static bool IsJoinFact(EventFact fact) => fact is FamiliarDriversFact or StrengthOfFieldFact or IRatingLineFact;
 
-    public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact or BehindFact or PullingAwayFact;
+    public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact or BehindFact or PullingAwayFact or BoxAheadFact;
 
     /// <summary>One frame: this frame's new facts in, the facts to say now out.
     /// <paramref name="playerLapDist"/> null = no player car (garage, replay gap): spots wait.</summary>

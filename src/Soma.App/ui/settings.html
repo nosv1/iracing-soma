@@ -530,8 +530,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 
   // Lap call slots first, in his priority order (settings.lapPriority); the rest after, as listed.
   // The car-ahead calls share one slot (keyed caughtCall): one a lap, the first that applies.
-  const LAP_DEFAULT = ["caughtCall", "fastestBehind"], CAR_AHEAD = ["caughtCall", "slowestAhead", "gapAhead"];
-  const lapOrder = () => { const o = (state.settings.lapPriority || []).filter(k => LAP_DEFAULT.includes(k)); return [...o, ...LAP_DEFAULT.filter(k => !o.includes(k))]; };
+  const LAP_DEFAULT = ["boxAhead", "caughtCall", "fastestBehind"], CAR_AHEAD = ["caughtCall", "slowestAhead", "gapAhead"];
+  const lapOrder = () => { const o = (state.settings.lapPriority || []).filter(k => LAP_DEFAULT.includes(k)); LAP_DEFAULT.forEach((k, i) => { if (!o.includes(k)) o.splice(Math.min(i, o.length), 0, k); }); return o; };
 
   // "When it's said" (12-10, his): calls in fixed topic groups, so changing when one is said never moves it; tap one
   // for its card (only the moments it can use, and its numbers). The spot order is its own small card on top.
@@ -540,7 +540,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     ["Cars behind", ["fastestBehind", "lappedComing", "hotLapBehind", "rejoin"]],
     ["Passes", ["positionGained"]],
     ["Race & flags", ["flags", "raceMilestone", "paceCar", "sessionTiming", "gridAlarm", "sessionBest", "personalBest", "sessionChanged"]],
-    ["Pits & fuel", ["fuel", "cautionStrategy", "pitService", "pitBox", "pitLeave", "pitStop"]],
+    ["Pits & fuel", ["boxAhead", "fuel", "cautionStrategy", "pitService", "pitBox", "pitLeave", "pitStop"]],
     ["Start & field", ["strengthOfField", "iRatingLine", "familiarDrivers", "qualifyingResult", "spotIntro"]],
     ["Practice", ["practiceProgress"]],
     ["You", ["incidents", "tyres"]],
@@ -656,6 +656,10 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     pitLeave: [
       { key: "pitLeaveMarksS", label: "Count at (s left)", hint: "Comma-separated, e.g. 30, 10, 5, 3, 2, 1; then Go now.", list: true, min: 1, max: 120 },
       { key: "pitLaunchS", label: "Launch (s)", hint: "Getting going from the stall, on top of the drive to pit exit at the limit.", min: 0, max: 10, step: 0.5 }],
+    boxAhead: [
+      { key: "boxAheadWithinLaps", label: "Said from (laps out)", hint: "While a stop is due: every lap once a stop would put you behind your class leader on the road within this many laps.", min: 1, max: 20, step: 1 },
+      { key: "boxAheadMarginS", label: "Clear of the leader (s)", hint: "Out of the pits at least this far ahead of the leader.", min: 0, max: 30, step: 0.5 },
+      { key: "boxAheadTyresS", label: "Tyres in the stop (s)", hint: "Added to the stop (sequential service: tyres after the fuel). 0 = fuel only. The rest of the stop comes from your stops here: drive-through, box, fill.", min: 0, max: 120, step: 0.5 }],
     fuel: [
       { key: "fuelEveryLaps", label: "Every (laps)", hint: "Said again at the line this often; also when it flips between enough and short, and when a caution comes out.", min: 1, max: 99, step: 1 },
       { key: "fuelReserveLaps", label: "Reserve (laps)", hint: "Fuel kept back: enough means enough with this many laps left over in the tank. Also in the litres to add at a stop.", min: 0, max: 5, step: 0.1 }],

@@ -61,6 +61,10 @@ internal static class Handler
             {
                 facts.Add(blue);
             }
+            if (player.NewBoxAhead is { } boxAhead)
+            {
+                facts.Add(boxAhead);
+            }
             if (player.NewLappedAhead is { } lappedAhead)
             {
                 facts.Add(lappedAhead);
