@@ -93,7 +93,7 @@ internal static class BriefingRows
     /// <summary>Box ahead of the leader (his, 12-13, from his endurance sheet): the most he can trail P1 and still stop and
     /// come out ahead of the leader on the road = the leaders' lap − the first stop − the margin. The first stop fills
     /// what's left of the race's fuel, up to a tank. Null without a fuel stop.</summary>
-    public static BriefingRow? BoxAheadRow(BriefingFacts f, RacePlan? plan, double tyresS, double marginS)
+    public static BriefingRow? BoxAheadRow(BriefingFacts f, RacePlan? plan, (double S, double OverPercent) tyres, double marginS)
     {
         ArgumentNullException.ThrowIfNull(f);
         if (plan is not { Stops: > 0 })
@@ -106,13 +106,35 @@ internal static class BriefingRows
             return new(what, "Missing", "Not yet", "Needs a stop here (pit test) and this car's fill rate", "The stop's cost isn't known");
         }
         double litres = Math.Min(plan.FuelL - f.TankL, f.TankL), box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
-        double tyres = plan.Stops > 1 ? tyresS : 0; // the last stop is fuel only (his, 12-13)
-        double stop = BoxAheadWatch.StopSeconds(new StopPrior(lane + box + fill.FixedS, fill.LitresPerS), litres, tyres);
+        double tyresS = BoxAheadWatch.Tyres(litres, f.TankL, tyres.OverPercent, tyres.S) ? tyres.S : 0; // over half a tank (his, 12-13)
+        double stop = BoxAheadWatch.StopSeconds(new StopPrior(lane + box + fill.FixedS, fill.LitresPerS), litres, tyresS);
         double limit = lead - stop - marginS;
         return new(what, f.LeadersLap is null || f.Box.Count == 0 ? "Thin" : "Known",
             limit > 0 ? $"Trail P1 by under {Num.F(limit, 0)} s" : "Not possible: a stop is longer than a lap",
-            $"{Num.Lap(lead)} leaders' lap − {Num.F(stop, 0)} s stop ({Num.F(lane, 1)} lane + {Num.F(box, 1)} box + {Num.F(fill.FixedS + (litres / fill.LitresPerS), 1)} fill of {Num.F(litres, 0)} L + {Num.F(tyres, 0)} tyres) − {Num.F(marginS, 0)} s clear",
+            $"{Num.Lap(lead)} leaders' lap − {Num.F(stop, 0)} s stop ({Num.F(lane, 1)} lane + {Num.F(box, 1)} box + {Num.F(fill.FixedS + (litres / fill.LitresPerS), 1)} fill of {Num.F(litres, 0)} L + {Num.F(tyresS, 0)} tyres) − {Num.F(marginS, 0)} s clear",
             "Trail by more and the stop puts you out behind the leader, in their traffic. Live, Soma counts it down from your real gap");
+    }
+
+    /// <summary>One stop fewer (his, 12-13: "the lap time I need and the burn for it, so I can see if it's possible").</summary>
+    public static BriefingRow? OneStopFewerRow(BriefingFacts f, RacePlan? plan)
+    {
+        ArgumentNullException.ThrowIfNull(f);
+        if (plan is not { Stops: > 0 } || f.PerLap is not { } perLap || f.Typical is not { } typical)
+        {
+            return null;
+        }
+        const string what = "One stop fewer";
+        double box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
+        if (f.DriveThrough is not { } lane || f.Fill is not { } fill
+            || Briefing.OneStopFewer(plan, f.TankL, perLap, typical, lane + box + fill.FixedS, fill.LitresPerS) is not { } t)
+        {
+            return new(what, "Missing", "Not yet", "Needs a stop here (pit test) and this car's fill rate", "The time a stop costs isn't known");
+        }
+        string stops = plan.Stops == 1 ? "no stop" : plan.Stops == 2 ? "one stop" : $"{plan.Stops - 1} stops";
+        return new(what, "Thin", $"{stops}: {Num.F(t.LitresPerLap, 2)} L a lap, {Num.F(t.LitresPerMin, 2)} L/min at {Num.Lap(t.LapS)} or faster",
+            $"{Num.F(plan.Stops * f.TankL, 1)} L for the race; the stop saves {Num.F(t.GainS, 0)} s, {Num.F(t.GainS / plan.Laps, 2)} s a lap over {plan.Laps}. "
+                + $"You push at {Num.F(perLap / typical * 60, 2)} L/min ({Num.F(perLap, 2)} L at {Num.Lap(typical)}): a {Num.F(t.Cut * 100, 0)} % cut",
+            "Pays if you can lap this fast on this burn; a fuel-saving test in practice tells you. Tyres count the same either way");
     }
 
     /// <summary>Qualifying fuel (his, 12-11): out lap + timed laps + reserve, at his green burn.</summary>

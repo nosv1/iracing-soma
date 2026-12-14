@@ -104,7 +104,11 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             LitresPerS = facts.Fill?.LitresPerS ?? 0,
         });
         BriefingReport report = BriefingReport.Build(facts, length, plan, settings.FuelReserveLaps);
-        if (BriefingRows.BoxAheadRow(facts, plan, settings.BoxAheadTyresS, settings.BoxAheadMarginS) is { } boxAhead)
+        if (BriefingRows.OneStopFewerRow(facts, plan) is { } fewer)
+        {
+            report.Plan.Add(fewer);
+        }
+        if (BriefingRows.BoxAheadRow(facts, plan, (settings.BoxAheadTyresS, settings.BoxAheadTyresOverPercent), settings.BoxAheadMarginS) is { } boxAhead)
         {
             report.Plan.Add(boxAhead);
         }

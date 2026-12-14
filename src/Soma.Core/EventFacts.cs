@@ -620,7 +620,15 @@ internal enum BoxAheadCall
 /// possible until the leader is by). Wording his for Within; Missed and LeaderBy are Claude's, awaiting his OK.</summary>
 internal sealed record BoxAheadFact(BoxAheadCall Call, int Laps = 0) : EventFact
 {
-    public override string ToSpeech() => Call switch
+    /// <summary>What to set for the stop, on a "box this lap" (his, 12-13).</summary>
+    public PitPlan? Service { get; init; }
+
+    /// <summary>He comes in at the next pit entry.</summary>
+    public bool IsBoxThisLap => Call is BoxAheadCall.LeaderBy or BoxAheadCall.Catching || (Call == BoxAheadCall.Within && Laps <= 1);
+
+    public override string ToSpeech() => Line() + (Service is { } s ? $"\n{s.Say()}" : "");
+
+    private string Line() => Call switch
     {
         BoxAheadCall.Within when Laps <= 1 => "Box this lap to stay ahead of the leader",
         BoxAheadCall.Within => $"Box within {Laps} laps to stay ahead of the leader",
@@ -628,6 +636,12 @@ internal sealed record BoxAheadFact(BoxAheadCall Call, int Laps = 0) : EventFact
         BoxAheadCall.Catching => "The leader will catch you this lap. Box this lap",
         _ => "Leader's by. Box this lap",
     };
+}
+
+/// <summary>The stop's service: tyres or not, litres to add.</summary>
+internal sealed record PitPlan(bool Tyres, double Litres)
+{
+    public string Say() => (Tyres ? "4 tyres, add " : "Fuel only, add ") + $"{Litres:0} litres";
 }
 
 /// <summary>The reminder on the lap he's coming in, before pit entry (<see cref="BoxReminder"/>; his wording, 12-13).</summary>

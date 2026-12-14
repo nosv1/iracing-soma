@@ -34,6 +34,10 @@ internal sealed record StopCosts(double BoxInS, double LaunchS, double FillFixed
     public static readonly StopCosts Measured = new(0, 0, 0, 0);
 }
 
+/// <summary>One stop fewer: litres a lap, the seconds a stop fewer gains, the slowest lap that still pays, the burn a
+/// minute at that lap, and the cut from his push burn a minute.</summary>
+internal sealed record SaveTarget(double LitresPerLap, double GainS, double LapS, double LitresPerMin, double Cut);
+
 /// <summary>A car's fill, fitted from its fuel-only stops: <c>stopped = FixedS + litres ÷ LitresPerS</c>.</summary>
 internal sealed record FillRate(double FixedS, double LitresPerS, int Stops);
 
@@ -148,6 +152,23 @@ internal static class Briefing
         int laps = (int)Math.Floor(seconds / leaderLapS) + 1;
         double extraAt = seconds / laps;
         return (laps, extraAt, fastest is { } f && f <= extraAt);
+    }
+
+    /// <summary>One stop fewer (his, 12-13): the burn that makes the tanks he'll have cover the race, and the lap time he
+    /// can give up for it, the stop's gain spread over the laps. <paramref name="stopFixedS"/>: a stop without its fill;
+    /// the fill gained is the litres no longer added. Null with no stop to drop or nothing known.</summary>
+    public static SaveTarget? OneStopFewer(RacePlan plan, double tankL, double litresPerLap, double typicalLapS, double stopFixedS, double litresPerS)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        if (plan.Stops < 1 || tankL <= 0 || litresPerLap <= 0 || typicalLapS <= 0 || litresPerS <= 0 || plan.Laps <= 0 || plan.FuelL <= 0)
+        {
+            return null;
+        }
+        double fuelL = plan.Stops * tankL; // a full start and one fill fewer
+        double perLap = litresPerLap * fuelL / plan.FuelL; // the same laps (before green, race, reserve) on less
+        double gainS = stopFixedS + ((plan.FuelL - fuelL) / litresPerS);
+        double lapS = typicalLapS + (gainS / plan.Laps);
+        return new SaveTarget(perLap, gainS, lapS, perLap / lapS * 60, 1 - (perLap / lapS / (litresPerLap / typicalLapS)));
     }
 
     /// <summary>His rule (12-10): the last <paramref name="last"/> values, the <paramref name="trim"/> highest and lowest

@@ -27,8 +27,17 @@ internal sealed class BoxAheadWatch
     public int WithinLaps { get; set; } = DefaultWithinLaps;
     public double MarginS { get; set; } = DefaultMarginS;
 
-    /// <summary>Tyres in a stop that isn't the last (his, 12-13: the last is fuel only); 0 = fuel only.</summary>
+    /// <summary>Tyres take this long (sequential service); 0 = never tyres.</summary>
     public double TyresS { get; set; } = DefaultTyresS;
+
+    /// <summary>His rule (12-13): tyres when the fill is over this share of the tank, percent.</summary>
+    public const double DefaultTyresOverPercent = 50;
+
+    public double TyresOverPercent { get; set; } = DefaultTyresOverPercent;
+
+    /// <summary>Tyres with this fill: over <paramref name="overPercent"/> of the tank, and tyres take time at all.</summary>
+    public static bool Tyres(double litres, double tankL, double overPercent, double tyresS) =>
+        tyresS > 0 && tankL > 0 && litres > tankL * overPercent / 100;
 
     /// <summary>The stop here from races.db; null = not known, silent.</summary>
     public StopPrior? Prior { get; set; }
@@ -58,22 +67,26 @@ internal sealed class BoxAheadWatch
         // He stayed out: on the track, his own pit-road flag off too, not on the pit-entry road (his, 12-13: "better check
         // I'm actually not in pit road" before "too late").
         bool decide = PassedDecision(session, me) && me is { OnPitRoad: false, TrackSurface: TrackSurface.OnTrack };
-        if (_done || (!decide && !_missed) || Due(session, fuel) is not { } due || ClassLeader(session, me) is not { } leader)
+        if (_done || (!decide && !_missed) || Due(session, me, fuel) is not { } due || ClassLeader(session, me) is not { } leader)
         {
             return null;
         }
         bool by = leader.RaceDistance - me.RaceDistance >= 1;
         if (by || !decide)
         {
-            return by ? Step(true, null, due.LapsOfFuel) : null; // the leader by: at once, wherever he is
+            return by ? WithService(Step(true, null, due.LapsOfFuel), due.Service) : null; // the leader by: at once, wherever he is
         }
         if (BehindOnRoadS(session, me, leader) is not { } behind)
         {
             return null;
         }
         double? gain = window.TypicalVersus(me, leader, session.SessionNum);
-        return Step(false, BoxesLeft(behind, due.StopS, MarginS, gain), due.LapsOfFuel, CatchesThisLap(behind, gain));
+        return WithService(Step(false, BoxesLeft(behind, due.StopS, MarginS, gain), due.LapsOfFuel, CatchesThisLap(behind, gain)), due.Service);
     }
+
+    /// <summary>A "box this lap" says the service to set (his, 12-13: "4 tyres, and the fuel to add").</summary>
+    private static BoxAheadFact? WithService(BoxAheadFact? fact, PitPlan service) =>
+        fact is { IsBoxThisLap: true } ? fact with { Service = service } : fact;
 
     /// <summary>Just past pit entry: the leader reaches him before the next one at this rate.</summary>
     public static bool CatchesThisLap(double behindOnRoadS, double? leaderGainS) =>
@@ -121,18 +134,22 @@ internal sealed class BoxAheadWatch
     }
 
     /// <summary>The stop he'll make (seconds) and the laps his fuel lasts; null when no stop is due or it isn't known.</summary>
-    private (double StopS, double LapsOfFuel)? Due(Session session, FuelWatch fuel)
+    /// <summary>The service: the litres to the end with the reserve, up to the tank's space at pit entry (this lap's
+    /// burn to it off the fuel now), whole litres up; tyres over half a tank (his, 12-13).</summary>
+    private (double StopS, double LapsOfFuel, PitPlan Service)? Due(Session session, Car me, FuelWatch fuel)
     {
         if (Prior is not { LitresPerS: > 0 } prior || fuel.LitresPerLap is not { } perLap
             || fuel.Now(session) is not { } plan || plan.LapsOfFuel >= plan.LapsLeft)
         {
             return null;
         }
-        double tankSpace = Math.Max(0, (session.Info?.FuelMaxL ?? 0) - session.FuelLevelL);
+        double toEntry = session.PitEntryPct is { } entry ? (((entry - me.LapDist) % 1) + 1) % 1 : 1 - Math.Max(0, me.LapDist);
+        double atEntryL = Math.Max(0, session.FuelLevelL - (toEntry * perLap));
+        double tankSpace = Math.Max(0, (session.Info?.FuelMaxL ?? 0) - atEntryL);
         double needed = (plan.LapsLeft - plan.LapsOfFuel) * perLap;
-        // No tyres on the last stop (his, 12-13): the one whose fill reaches the end.
-        double tyres = needed <= tankSpace ? 0 : TyresS;
-        return (StopSeconds(prior, Math.Min(needed, tankSpace), tyres), plan.LapsOfFuel);
+        double litres = Math.Ceiling(Math.Min(needed, tankSpace));
+        bool tyres = Tyres(litres, session.Info?.FuelMaxL ?? 0, TyresOverPercent, TyresS);
+        return (StopSeconds(prior, litres, tyres ? TyresS : 0), plan.LapsOfFuel, new PitPlan(tyres, litres));
     }
 
     /// <summary>A stop's cost: the fixed part, the fill, the tyres.</summary>

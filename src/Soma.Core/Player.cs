@@ -80,7 +80,7 @@ internal sealed class Player
     /// <summary>A "box this lap" arms the reminder; "too late" takes it back.</summary>
     private void ArmBoxReminder(BoxAheadFact? boxAhead)
     {
-        if (boxAhead is { Call: BoxAheadCall.LeaderBy or BoxAheadCall.Catching } or { Call: BoxAheadCall.Within, Laps: <= 1 })
+        if (boxAhead is { IsBoxThisLap: true })
         {
             BoxReminder.Arm();
         }

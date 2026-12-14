@@ -104,3 +104,25 @@ public class BriefingTests
         Assert.Null(Briefing.Plan(Inputs(typical: null, leaders: null), new RaceLength(null, 20), 1.1, StopCosts.Measured));
     }
 }
+
+/// <summary>One stop fewer (his, 12-13), the Glen in the Merc: 188 L for 54 laps at 3.4 L and 1:42.6, two stops on an
+/// 84.8 L tank; a stop 32.7 s without its fill, 2.6 L/s.</summary>
+public class OneStopFewerTests
+{
+    private static readonly RacePlan Glen = new(54, null, false, 54, 188.0, 2, 0, 54);
+
+    [Fact]
+    public void TheGlen()
+    {
+        SaveTarget t = Briefing.OneStopFewer(Glen, 84.8, 3.4, 102.6, 32.7, 2.6)!;
+        Assert.Equal(3.4 * 169.6 / 188, t.LitresPerLap, 6); // 3.07
+        Assert.Equal(32.7 + (18.4 / 2.6), t.GainS, 6); // 39.8 s
+        Assert.Equal(102.6 + (t.GainS / 54), t.LapS, 6); // 1:43.34
+        Assert.Equal(1.78, t.LitresPerMin, 2);
+        Assert.Equal(0.104, t.Cut, 3); // 1.99 to 1.78 L/min
+    }
+
+    [Fact]
+    public void NoStopIsNothingToDrop() =>
+        Assert.Null(Briefing.OneStopFewer(Glen with { Stops = 0 }, 84.8, 3.4, 102.6, 32.7, 2.6));
+}

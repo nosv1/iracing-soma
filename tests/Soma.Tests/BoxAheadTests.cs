@@ -11,6 +11,16 @@ public class BoxAheadTests
     [InlineData(BoxAheadCall.Catching, 0, "The leader will catch you this lap. Box this lap")]
     internal void Says(BoxAheadCall call, int laps, string said) => Assert.Equal(said, new BoxAheadFact(call, laps).ToSpeech());
 
+    /// <summary>His, 12-13: on the lap he's coming in, the service to set.</summary>
+    [Fact]
+    public void BoxThisLapSaysTheService()
+    {
+        Assert.Equal("Box this lap to stay ahead of the leader\n4 tyres, add 52 litres",
+            new BoxAheadFact(BoxAheadCall.Within, 1) { Service = new PitPlan(true, 52) }.ToSpeech());
+        Assert.Equal("The leader will catch you this lap. Box this lap\nFuel only, add 18 litres",
+            new BoxAheadFact(BoxAheadCall.Catching) { Service = new PitPlan(false, 18) }.ToSpeech());
+    }
+
     /// <summary>Just past pit entry, the leader 60 s back on the road, a 40 s stop, 3 s clear: 17 s of cushion. At 6 s a lap
     /// it's 11 at the next entry, 5 at the one after, gone at the third: 2 entries left.</summary>
     [Theory]
@@ -233,4 +243,17 @@ public class BoxAheadWatchTests
     [Fact]
     public void HisOwnPitRoadFlagIsQuiet() =>
         Assert.Empty(Said(Frame(2, 0.950), Frame(3, 0.955), Frame(4, 0.957, myPit: true)));
+}
+
+/// <summary>His rule (12-13): tyres when the fill is over half the tank; the Glen's is 84.8 L.</summary>
+public class TyresRuleTests
+{
+    [Theory]
+    [InlineData(52, true)]
+    [InlineData(42.4, false)] // exactly half: fuel only
+    [InlineData(18, false)]
+    internal void OverHalfATank(double litres, bool tyres) => Assert.Equal(tyres, BoxAheadWatch.Tyres(litres, 84.8, 50, 21));
+
+    [Fact]
+    public void NoTyreTimeIsNeverTyres() => Assert.False(BoxAheadWatch.Tyres(80, 84.8, 50, 0));
 }

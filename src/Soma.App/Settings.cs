@@ -39,6 +39,8 @@ internal sealed record SomaSettings
     public double BoxAheadMarginS { get; init; } = BoxAheadWatch.DefaultMarginS;
     /// <summary>Tyres in the stop it counts (sequential service); 0 = fuel only.</summary>
     public double BoxAheadTyresS { get; init; } = BoxAheadWatch.DefaultTyresS;
+    /// <summary>Tyres when the fill is over this share of the tank, percent (12-13, his: 50).</summary>
+    public double BoxAheadTyresOverPercent { get; init; } = BoxAheadWatch.DefaultTyresOverPercent;
     /// <summary>"Box, box": the call window this many before pit entry (12-13, his: 1 or 2).</summary>
     public int BoxReminderWindows { get; init; } = BoxReminder.DefaultWindowsBefore;
     public int PaceTrim { get; init; } = PaceWindow.DefaultTrim;
@@ -219,6 +221,7 @@ internal sealed record SomaSettings
         LappedWithinLaps = Math.Clamp(LappedWithinLaps, 1, 100),
         BoxAheadWithinLaps = Math.Clamp(BoxAheadWithinLaps, 1, 20),
         BoxReminderWindows = Math.Clamp(BoxReminderWindows, 1, 5),
+        BoxAheadTyresOverPercent = Math.Clamp(double.IsFinite(BoxAheadTyresOverPercent) ? BoxAheadTyresOverPercent : BoxAheadWatch.DefaultTyresOverPercent, 0, 100),
         BoxAheadMarginS = Math.Clamp(double.IsFinite(BoxAheadMarginS) ? BoxAheadMarginS : BoxAheadWatch.DefaultMarginS, 0, 30),
         BoxAheadTyresS = Math.Clamp(double.IsFinite(BoxAheadTyresS) ? BoxAheadTyresS : BoxAheadWatch.DefaultTyresS, 0, 120),
         PaceTrim = Math.Clamp(PaceTrim, 0, (Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps) - 1) / 2),
