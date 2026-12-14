@@ -47,7 +47,7 @@ internal sealed class WebUi : IDisposable
             new LeaveFact(30, First: true), new LeaveFact(10, First: false), new LeaveFact(1, First: false), new LeaveFact(0, First: false)), true, [Moment.OnChange]),
         new("boxAhead", "Box ahead of the leader", Ex("at the line, races with a stop due: every lap once a stop would put you behind your class leader within a few laps; then once when it has",
             new BoxAheadFact(BoxAheadCall.Within, 3), new BoxAheadFact(BoxAheadCall.Within, 1), new BoxAheadFact(BoxAheadCall.Missed),
-            new BoxAheadFact(BoxAheadCall.LeaderBy)), true, [Moment.OnChange, Moment.Straight]),
+            new BoxAheadFact(BoxAheadCall.Catching)), true, [Moment.OnChange, Moment.Straight]),
         new("boxReminder", "Box, box", Ex("on the lap you're coming in, after the box call: as you enter the call window before pit entry, racing or not",
             new BoxReminderFact()), true, [Moment.OnChange]),
         new("fuel", "Fuel to the end", Ex("at the line once it can tell, and when it changes; races",

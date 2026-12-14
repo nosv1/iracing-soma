@@ -152,8 +152,11 @@ ahead of the leader on the road, so the stop doesn't drop him into the leader's 
 - **Leader:** his class leader (places are in class since 12-13); gaining at typical against typical pace.
 - **Says** (at the line, at once: strategy can cut in any time before the pit, his 12-13; a call window is a setting): while a stop is due, every lap once the cushion runs out
   within 3 laps (setting): "Box within 3 laps to stay ahead of the leader", "Box this lap…". Once it's gone: "Too
-  late to box ahead of the leader. Stay out till they're by", then once they pass: "Leader's by. Box this lap" (his:
-  go as long as possible until lapped). Silent when fuel brings him in first (the fuel call's), under caution, or
+  late to box ahead of the leader. Stay out till they're by", then, at the pit entry before the lap the leader
+  catches him: "The leader will catch you this lap. Box this lap" (his: in the pits as they come by; "Leader's by. Box
+  this lap" if they get by sooner than the pace said). Each "box this lap" arms "Box, box" in the call window before pit
+  entry (a setting, 1 or 2 back). Decided 30 m past pit entry, on track, his pit-road flag off; pit entry learned from
+  the cars that use it. Tyres in every stop but the last. Silent when fuel brings him in first (the fuel call's), under caution, or
   without a drive-through and fill rate at this track and car.
 - **The Glen, Merc, 12-13 test drive:** lane 29 s, box 1.0 s, launch 1.4 s, fill 1.3 s + litres ÷ 2.6 L/s; his typical
   lap 1:42.6, burn 3.4 L, tank 84.8 L (106 × 0.8 BoP). 90 min ≈ 54 laps ≈ 188 L: two stops, the first a full tank.

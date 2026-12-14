@@ -11,7 +11,8 @@ internal sealed record StopPrior(double FixedS, double LitresPerS);
 /// out, with a stop due, the pit entries left before that cushion, less the stop and <see cref="MarginS"/>, is gone at the
 /// leader's gain on typical pace. Within <see cref="WithinLaps"/>: "Box within N laps", every lap, at once (his: "if it's
 /// an emergency for strategy's sake, the engineer can step in at any time"). None left: "Too late", right there; then,
-/// the moment the leader is by, "Box this lap" (his: go as long as possible until lapped). Pit entry is learned from the
+/// at the pit entry before the lap the leader catches him, "The leader will catch you this lap. Box this lap" (his: go as
+/// long as possible, and be in the pits as they come by); by sooner than the pace said: "Leader's by. Box this lap". Pit entry is learned from the
 /// cars that use it; until 3 have, the line stands in. Silent without the stop's numbers (no stops here), a burn, or a
 /// stop due; fuel short before the window closes is the fuel call's.</summary>
 internal sealed class BoxAheadWatch
@@ -26,7 +27,7 @@ internal sealed class BoxAheadWatch
     public int WithinLaps { get; set; } = DefaultWithinLaps;
     public double MarginS { get; set; } = DefaultMarginS;
 
-    /// <summary>Tyres in the stop; 0 = fuel only.</summary>
+    /// <summary>Tyres in a stop that isn't the last (his, 12-13: the last is fuel only); 0 = fuel only.</summary>
     public double TyresS { get; set; } = DefaultTyresS;
 
     /// <summary>The stop here from races.db; null = not known, silent.</summary>
@@ -54,7 +55,9 @@ internal sealed class BoxAheadWatch
         {
             return null;
         }
-        bool decide = PassedDecision(session, me);
+        // He stayed out: on the track, his own pit-road flag off too, not on the pit-entry road (his, 12-13: "better check
+        // I'm actually not in pit road" before "too late").
+        bool decide = PassedDecision(session, me) && me is { OnPitRoad: false, TrackSurface: TrackSurface.OnTrack };
         if (_done || (!decide && !_missed) || Due(session, fuel) is not { } due || ClassLeader(session, me) is not { } leader)
         {
             return null;
@@ -64,10 +67,17 @@ internal sealed class BoxAheadWatch
         {
             return by ? Step(true, null, due.LapsOfFuel) : null; // the leader by: at once, wherever he is
         }
-        return BehindOnRoadS(session, me, leader) is { } behind
-            ? Step(false, BoxesLeft(behind, due.StopS, MarginS, window.TypicalVersus(me, leader, session.SessionNum)), due.LapsOfFuel)
-            : null;
+        if (BehindOnRoadS(session, me, leader) is not { } behind)
+        {
+            return null;
+        }
+        double? gain = window.TypicalVersus(me, leader, session.SessionNum);
+        return Step(false, BoxesLeft(behind, due.StopS, MarginS, gain), due.LapsOfFuel, CatchesThisLap(behind, gain));
     }
+
+    /// <summary>Just past pit entry: the leader reaches him before the next one at this rate.</summary>
+    public static bool CatchesThisLap(double behindOnRoadS, double? leaderGainS) =>
+        leaderGainS is > 0 and { } gain && behindOnRoadS <= gain;
 
     /// <summary>He just went past the decision point, on track: pit entry (learned) and <see cref="PastEntryM"/>, else the line.</summary>
     private bool PassedDecision(Session session, Car me)
@@ -82,15 +92,22 @@ internal sealed class BoxAheadWatch
     }
 
     /// <summary>With a stop due: the leader by (a lap up on him), else, just past pit entry, the pit entries he has left
-    /// to come out ahead of the leader (0 = none, null = not closing), and the laps his fuel lasts.</summary>
-    public BoxAheadFact? Step(bool leaderBy, int? laps, double lapsOfFuel)
+    /// to come out ahead of the leader (0 = none, null = not closing), the laps his fuel lasts, and whether the leader
+    /// catches him before the next pit entry.</summary>
+    public BoxAheadFact? Step(bool leaderBy, int? laps, double lapsOfFuel, bool catchesThisLap = false)
     {
         if (leaderBy)
         {
-            bool say = _missed; // once, after a "too late"; then quiet until he's stopped
+            bool say = _missed; // by sooner than the pace said: once, after a "too late"; then quiet until he's stopped
             _done = say;
             _missed = false;
             return say ? new BoxAheadFact(BoxAheadCall.LeaderBy) : null;
+        }
+        if (laps is 0 && catchesThisLap)
+        {
+            _done = true; // box as the leader comes by (his, 12-13), not after: in the pits, not in their way
+            _missed = false;
+            return new BoxAheadFact(BoxAheadCall.Catching);
         }
         if (laps is 0)
         {
@@ -112,8 +129,10 @@ internal sealed class BoxAheadWatch
             return null;
         }
         double tankSpace = Math.Max(0, (session.Info?.FuelMaxL ?? 0) - session.FuelLevelL);
-        double litres = Math.Min((plan.LapsLeft - plan.LapsOfFuel) * perLap, tankSpace);
-        return (StopSeconds(prior, litres, TyresS), plan.LapsOfFuel);
+        double needed = (plan.LapsLeft - plan.LapsOfFuel) * perLap;
+        // No tyres on the last stop (his, 12-13): the one whose fill reaches the end.
+        double tyres = needed <= tankSpace ? 0 : TyresS;
+        return (StopSeconds(prior, Math.Min(needed, tankSpace), tyres), plan.LapsOfFuel);
     }
 
     /// <summary>A stop's cost: the fixed part, the fill, the tyres.</summary>

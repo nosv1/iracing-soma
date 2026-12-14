@@ -8,6 +8,7 @@ public class BoxAheadTests
     [InlineData(BoxAheadCall.Within, 1, "Box this lap to stay ahead of the leader")]
     [InlineData(BoxAheadCall.Missed, 0, "Too late to box ahead of the leader. Stay out till they're by")]
     [InlineData(BoxAheadCall.LeaderBy, 0, "Leader's by. Box this lap")]
+    [InlineData(BoxAheadCall.Catching, 0, "The leader will catch you this lap. Box this lap")]
     internal void Says(BoxAheadCall call, int laps, string said) => Assert.Equal(said, new BoxAheadFact(call, laps).ToSpeech());
 
     /// <summary>Just past pit entry, the leader 60 s back on the road, a 40 s stop, 3 s clear: 17 s of cushion. At 6 s a lap
@@ -59,6 +60,26 @@ public class BoxAheadStepTests
         Assert.Equal(["Box this lap to stay ahead of the leader", "Too late to box ahead of the leader. Stay out till they're by",
             "Leader's by. Box this lap"],
             Said(new BoxAheadWatch(), (false, 1), (false, 0), (false, 0), (false, 0), (true, null), (true, null)));
+
+    /// <summary>His call (12-13): box on the lap the leader catches him, so he's in the pits as they come by.</summary>
+    [Fact]
+    public void MissedItBoxesTheLapTheLeaderCatchesHim()
+    {
+        var watch = new BoxAheadWatch();
+        Assert.Equal("Too late to box ahead of the leader. Stay out till they're by", watch.Step(false, 0, 10)?.ToSpeech());
+        Assert.Null(watch.Step(false, 0, 10));
+        Assert.Equal("The leader will catch you this lap. Box this lap", watch.Step(false, 0, 10, catchesThisLap: true)?.ToSpeech());
+        Assert.Null(watch.Step(true, null, 10)); // then by: already said
+    }
+
+    [Theory]
+    [InlineData(5, 6.0, true)]
+    [InlineData(6, 6.0, true)]
+    [InlineData(7, 6.0, false)]
+    [InlineData(5, null, false)]
+    [InlineData(5, -1.0, false)]
+    internal void CatchesBeforeTheNextPitEntry(double behindS, double? gainS, bool catches) =>
+        Assert.Equal(catches, BoxAheadWatch.CatchesThisLap(behindS, gainS));
 
     [Fact]
     public void TheLeaderAlreadyByWithNoMissIsQuiet() =>
@@ -143,4 +164,73 @@ public class BoxReminderTests
     [InlineData(-1, 0.81, 0.80, false)] // no last frame
     internal void Crossing(double last, double now, double point, bool crossed) =>
         Assert.Equal(crossed, BoxReminder.Crossed(last, now, point));
+}
+
+/// <summary>The whole watch, frame by frame (his, 12-13: "better check I'm actually not in pit road" before "too late").
+/// A 5.4 km lap of 100 s, pit entry at 0.95 (three cars drive in), the decision 30 m past it at 0.9556. He's P2 on 20 L
+/// with 30 laps left at 3.4 L: a stop is due, 64.8 L and tyres, about 76 s; the leader is 40 s back on the road, so
+/// it's too late.</summary>
+public class BoxAheadWatchTests
+{
+    private static Session Frame(double time, double myDist, TrackSurface mySurface = TrackSurface.OnTrack, bool myPit = false)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        session.SessionTime = time;
+        session.DurationType = DurationType.Laps;
+        session.SessionLapsRemain = 30;
+        session.FuelLevelL = 20;
+        session.TrackLengthM = 5400;
+        session.Info = new SessionInfo(new WeekendInfo(1, 2, TrackId: 9, TrackLengthM: 5400), [], [], 0, EstLapTimeS: 100, FuelMaxL: 84.8);
+        session.Cars[0] = new Car(0, 2, 0, time, mySurface, myDist, 10) { OnPitRoad = myPit, EstTimeS = myDist * 100 };
+        session.Cars[1] = new Car(1, 1, 0, time, TrackSurface.OnTrack, 0.55, 10) { EstTimeS = 55 }; // 40 s back on the road
+        bool entered = time >= 1;
+        for (int idx = 3; idx <= 5; idx++)
+        {
+            session.Cars[idx] = new Car(idx, idx, 0, time, TrackSurface.OnTrack, entered ? 0.95 : 0.949, 9) { OnPitRoad = entered };
+        }
+        return session;
+    }
+
+    private static Session Race()
+    {
+        Session session = Frame(-1, 0.94);
+        foreach ((int idx, double lapS) in new[] { (0, 102.0), (1, 100.0) })
+        {
+            session.Cars[idx].Laps[0] = Enumerable.Range(4, 6).ToDictionary(n => n, n => new Lap(idx, 0, n, lapS, n * lapS, 0));
+        }
+        session.HandleFrame(Frame(0, 0.94));
+        session.HandleFrame(Frame(1, 0.945)); // the three cars drive in: pit entry 0.95
+        return session;
+    }
+
+    private static List<string> Said(params Session[] frames)
+    {
+        Session session = Race();
+        var watch = new BoxAheadWatch { Prior = new StopPrior(30, 2.6) };
+        var fuel = new FuelWatch { PriorLitresPerLap = 3.4 };
+        var said = new List<string>();
+        foreach (Session frame in frames)
+        {
+            session.HandleFrame(frame);
+            if (watch.Update(session, fuel, new PaceWindow())?.ToSpeech() is { } line)
+            {
+                said.Add(line);
+            }
+        }
+        return said;
+    }
+
+    [Fact]
+    public void PastPitEntryOnTheTrackIsTooLate() =>
+        Assert.Equal(["Too late to box ahead of the leader. Stay out till they're by"],
+            Said(Frame(2, 0.950), Frame(3, 0.955), Frame(4, 0.957), Frame(5, 0.960)));
+
+    [Fact]
+    public void OnThePitEntryRoadIsQuiet() =>
+        Assert.Empty(Said(Frame(2, 0.950, TrackSurface.ApproachingPits), Frame(3, 0.955, TrackSurface.ApproachingPits),
+            Frame(4, 0.957, TrackSurface.ApproachingPits), Frame(5, 0.960, TrackSurface.InPitStall, myPit: true)));
+
+    [Fact]
+    public void HisOwnPitRoadFlagIsQuiet() =>
+        Assert.Empty(Said(Frame(2, 0.950), Frame(3, 0.955), Frame(4, 0.957, myPit: true)));
 }

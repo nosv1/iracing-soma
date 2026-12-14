@@ -610,8 +610,10 @@ internal enum BoxAheadCall
     Within,
     /// <summary>The window has closed: stay out until the leader is by.</summary>
     Missed,
-    /// <summary>The leader is by: box.</summary>
+    /// <summary>The leader is by (sooner than the pace said): box.</summary>
     LeaderBy,
+    /// <summary>The leader catches him before the next pit entry: box this lap (his, 12-13).</summary>
+    Catching,
 }
 
 /// <summary>Box ahead of the class leader (12-13, his: "box within 3 laps works", every lap; missed it, go as long as
@@ -623,6 +625,7 @@ internal sealed record BoxAheadFact(BoxAheadCall Call, int Laps = 0) : EventFact
         BoxAheadCall.Within when Laps <= 1 => "Box this lap to stay ahead of the leader",
         BoxAheadCall.Within => $"Box within {Laps} laps to stay ahead of the leader",
         BoxAheadCall.Missed => "Too late to box ahead of the leader. Stay out till they're by",
+        BoxAheadCall.Catching => "The leader will catch you this lap. Box this lap",
         _ => "Leader's by. Box this lap",
     };
 }
