@@ -1,8 +1,8 @@
 namespace Soma.Tests;
 
 /// <summary>When to leave the box in timed qualifying (his sheet, 12-14). The BWRL Glen on 12-15: a 20 minute session
-/// split by class, GT3 first, so his window ends with 10:00 on the clock; 6 laps at 1:42.6, pit drive-through 29 s,
-/// 10 s buffer.</summary>
+/// (Minutes is the session's, his reading) split by class, GT3 first, so his window ends with 10:00 on the clock; 6
+/// laps at 1:42.6, pit drive-through 29 s, 10 s buffer.</summary>
 public class QualiExitTests
 {
     private static readonly QualiExitCosts Glen = new(102.6, 29, 10);
@@ -12,7 +12,7 @@ public class QualiExitTests
     [Fact]
     public void LeagueLeavesByTheLastLapsStart()
     {
-        var ask = new QualiAsk(new RaceLength(null, 10), LastLapFinishes: true, WindowEndS: 600);
+        var ask = new QualiAsk(new RaceLength(null, 20), LastLapFinishes: true, WindowEndS: 600);
         QualiExitPlan p = Briefing.QualiExit(ask, new QualiPlan(6, 6, 0), Glen)!;
         Assert.Equal(600 + (5 * 102.6) + 29 + 10, p.ByS, 6);
         Assert.Equal(600 + (6 * 102.6) + 29, p.FromS, 6);
@@ -23,7 +23,7 @@ public class QualiExitTests
     [Fact]
     public void OfficialLeavesByTheLastLapsFinish()
     {
-        var ask = new QualiAsk(new RaceLength(null, 10), LastLapFinishes: false, WindowEndS: 600);
+        var ask = new QualiAsk(new RaceLength(null, 20), LastLapFinishes: false, WindowEndS: 600);
         QualiExitPlan p = Briefing.QualiExit(ask, new QualiPlan(5, 5, 0), Glen)!;
         Assert.Equal(600 + (5 * 102.6) + 29 + 10, p.ByS, 6);
         Assert.Equal(600 + (6 * 102.6) + 29, p.FromS, 6);

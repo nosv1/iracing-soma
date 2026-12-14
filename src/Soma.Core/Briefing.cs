@@ -45,7 +45,7 @@ internal sealed record QualiAsk(RaceLength Length, bool LastLapFinishes = true, 
 internal sealed record QualiExitCosts(double LapS, double PitDtS, double BufferS);
 
 /// <summary>When to leave the box, as session-clock times (seconds left): from <paramref name="FromS"/> (earlier is more
-/// laps than he fuelled for) to <paramref name="ByS"/> (later loses a lap); <paramref name="StartS"/> his window's start.</summary>
+/// laps than he fuelled for) to <paramref name="ByS"/> (later loses a lap); <paramref name="StartS"/> the session's start.</summary>
 internal sealed record QualiExitPlan(double FromS, double ByS, double StartS);
 
 /// <summary>Qualifying's bottom line (12-14, his sheet): laps possible (out lap included), laps run, fuel.</summary>
@@ -173,8 +173,9 @@ internal static class Briefing
         int possible = ask.Length switch
         {
             { Laps: > 0 and { } n } => n + 1,
-            { IsTimed: true, Minutes: { } m } when typicalLapS is > 0 and { } lap =>
-                (int)Math.Floor(m * 60 / lap) + (ask.LastLapFinishes ? 1 : 0),
+            // The time he has: the session less where his window ends (12-14, split qualifying); none, no laps.
+            { IsTimed: true, Minutes: { } m } when typicalLapS is > 0 and { } lap && (m * 60) - ask.WindowEndS > 0 =>
+                (int)Math.Floor(((m * 60) - ask.WindowEndS) / lap) + (ask.LastLapFinishes ? 1 : 0),
             _ => 0,
         };
         if (possible <= 0)
@@ -201,7 +202,7 @@ internal static class Briefing
         int lapsBefore = ask.LastLapFinishes ? plan.Laps - 1 : plan.Laps;
         double by = ask.WindowEndS + (lapsBefore * costs.LapS) + Math.Max(0, costs.PitDtS) + Math.Max(0, costs.BufferS);
         double from = ask.WindowEndS + ((lapsBefore + 1) * costs.LapS) + Math.Max(0, costs.PitDtS);
-        return new QualiExitPlan(from, by, ask.WindowEndS + (minutes * 60));
+        return new QualiExitPlan(from, by, minutes * 60); // the session's start: Minutes is the session's length (his)
     }
 
     /// <summary>The leaders' lap: theirs here, else his typical lap less his usual gap to the winner.</summary>

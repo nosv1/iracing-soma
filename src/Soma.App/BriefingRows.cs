@@ -189,8 +189,11 @@ internal static class BriefingRows
         {
             return new("Qualifying fuel", "Missing", "Not yet", f.PerLap is null ? "Needs your fuel burn here" : "Needs qualifying's length", "Can't be worked out yet");
         }
+        string window = ask.WindowEndS > 0
+            ? $"{Num.F(ask.Length.Minutes ?? 0, 0)} min ending at {Num.Clock(ask.WindowEndS)}: {Num.Clock(((ask.Length.Minutes ?? 0) * 60) - ask.WindowEndS)}"
+            : $"{Num.F(ask.Length.Minutes ?? 0, 0)} min";
         string possible = ask.Length.Laps is null
-            ? $"{Num.F(ask.Length.Minutes ?? 0, 0)} min at your {Num.Lap(f.Typical)}, {(ask.LastLapFinishes ? "a lap started before the flag finishes" : "the flag ends it")}: {plan.Possible} laps possible. "
+            ? $"{window} at your {Num.Lap(f.Typical)}, {(ask.LastLapFinishes ? "a lap started before the flag finishes" : "the flag ends it")}: {plan.Possible} laps possible. "
             : $"{plan.Possible} laps possible. ";
         bool known = f.Mine.Burns.Count >= BriefingFacts.KnownLaps;
         return new("Qualifying fuel", known ? "Known" : "Thin", $"{Num.F(Math.Ceiling(plan.FuelL * 10) / 10, 1)} L",

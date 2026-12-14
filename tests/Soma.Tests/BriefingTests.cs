@@ -99,6 +99,16 @@ public class BriefingTests
         Assert.Null(Briefing.QualiFuel(new QualiAsk(glen), 3.394, null));
     }
 
+    /// <summary>His window ends before the session does (12-14, split qualifying): the time he has is the session less
+    /// the end. 15 minutes ending at 5:00 is 10 minutes at 1:42.6: 6 laps (league), not 9.</summary>
+    [Fact]
+    public void AnEarlyEndShortensTheWindow()
+    {
+        var ask = new QualiAsk(new RaceLength(null, 15), LastLapFinishes: true, WindowEndS: 300);
+        Assert.Equal(6, Briefing.QualiFuel(ask, 3.394, 102.6)!.Possible);
+        Assert.Null(Briefing.QualiFuel(ask with { WindowEndS = 900 }, 3.394, 102.6)); // ends at the start: no time
+    }
+
     /// <summary>His up/down (12-14): the laps he'll run, at most the laps possible; fuel is those laps.</summary>
     [Theory]
     [InlineData(4, 4)]

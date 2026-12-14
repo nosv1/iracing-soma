@@ -377,6 +377,16 @@
     } catch (e) { note(`Briefing not read: ${e.message}`); }
   }
 
+  // Smart boxes (12-14, his: "I wanted to type 5"): on leaving one, it shows what it was read as (5 → 5:00, 93 →
+  // 1:33.00); one it can't read turns amber and is left out.
+  function tidy(id, read, show) {
+    const el = $(id), v = el.value.trim(), s = read(v);
+    el.classList.toggle("bad", !!v && !s);
+    if (s) el.value = show(s);
+  }
+  $("bf-qend").addEventListener("change", () => tidy("bf-qend", clockS, clockText));
+  $("bf-lead").addEventListener("change", () => tidy("bf-lead", lapS, lapText));
+  $("bf-tank").addEventListener("change", () => tidy("bf-tank", t => { const n = Number(t); return Number.isFinite(n) && n >= 1 ? n : 0; }, n => String(n)));
   $("bf-save").addEventListener("click", () => void savePlan()); // savePlan shows its own failures in the note
   // Any input after a save: the plan on screen isn't the saved one.
   for (const id of ["bf-len", "bf-qlen", "bf-qend", "bf-lead", "bf-tank", "bf-rlaps", "bf-timed", "bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag", "bf-dry", "bf-wet", "bf-qdn", "bf-qup"]) {
