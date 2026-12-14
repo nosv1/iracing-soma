@@ -369,10 +369,15 @@
 
   function note(text) { $("bf-note").textContent = text; $("bf-note").hidden = !text; }
 
+  // The first open fills the boxes (a saved plan, else this track's); coming back to the tab keeps what he typed
+  // (12-14, his: switching to the panel and back reset it).
+  let opened = false;
   async function open() {
     try {
       if (!loaded) await loadCombos();
       await loadPlans();
+      if (opened) { await draw(true); return; }
+      opened = true;
       await draw(applyPlan(planFor(combos[pick])));
     } catch (e) { note(`Briefing not read: ${e.message}`); }
   }

@@ -7,6 +7,15 @@ namespace Soma.Tests;
 /// an unreadable file is kept, never overwritten.</summary>
 public sealed class SettingsStoreTests : IDisposable
 {
+    /// <summary>12-14: the qualifying countdown came up Off, missing from the defaults, so an older settings file never
+    /// got it. Every call has a default.</summary>
+    [Fact]
+    public void EveryCallHasADefault()
+    {
+        Dictionary<FactKind, Moment[]> defaults = SomaSettings.DefaultFacts();
+        Assert.All(Enum.GetValues<FactKind>(), k => Assert.True(defaults.ContainsKey(k), $"{k} has no default"));
+    }
+
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "soma-settings-" + Guid.NewGuid().ToString("N"));
     private string FilePath => Path.Combine(_dir, "settings.json");
 

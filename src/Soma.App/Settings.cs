@@ -152,6 +152,7 @@ internal sealed record SomaSettings
         [FactKind.LappedComing] = [Moment.OnChange],
         [FactKind.LappedAhead] = [Moment.OnChange],
         [FactKind.GridAlarm] = [Moment.OnChange],
+        [FactKind.QualiExit] = [Moment.OnChange],
         [FactKind.HotLapBehind] = [Moment.OnChange],
         [FactKind.Rejoin] = [Moment.OnChange],
         [FactKind.SessionBest] = [Moment.Straight], // a call window, not a spot (his, 12-12)
