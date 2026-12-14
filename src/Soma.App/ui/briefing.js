@@ -143,9 +143,11 @@
       note("");
       $("bf-ready").textContent = b.ready;
       if (!useTyped) showLength(b);
-      $("bf-cards").innerHTML = b.cards.map(k => `<div class="bf-card"><small>${esc(k.label)}</small><b>${esc(k.big)}</b><span>${esc(k.small)}</span></div>`).join("");
+      // The cards are information, not answers (12-14, his): one quiet line.
+      $("bf-cards").innerHTML = b.cards.map(k => `<span>${esc(k.label)} <b>${esc(k.big)}</b> ${esc(k.small)}</span>`).join("");
       const open = new Set([...document.querySelectorAll(".bf-ev[open]")].map(d => d.dataset.what));
-      $("bf-plan").innerHTML = rows([b.qualiFuel, ...b.plan].filter(Boolean), open);
+      $("bf-qout").innerHTML = rows([b.qualiFuel].filter(Boolean), open);
+      $("bf-plan").innerHTML = rows(b.plan, open);
       for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.checked = el.value === b.strategy;
       $("bf-confirm").checked = !!b.confirmed;
       strategies(b);
@@ -194,6 +196,7 @@
     chosen = { strategy: b.strategy || "fullTanks", confirmed: !!b.confirmed };
     $("bf-sg").hidden = !lines.length || !b.typicalLapS;
     $("bf-pick").hidden = !$("bf-sg").hidden;
+    $("bf-sg-none").hidden = !$("bf-sg").hidden;
     if ($("bf-sg").hidden) { trace = null; return; }
     const laps = lines[0].stintLaps.reduce((a, n) => a + n, 0), best = Math.min(...lines.map(l => l.totalS));
     $("bf-stints").innerHTML = lines.map(l => {
@@ -230,9 +233,24 @@
     for (let k = 0; k <= 6; k++) { const lap = Math.max(1, Math.round((n * k) / 6)); h += `<text x="${x(lap)}" y="${H - 8}" text-anchor="middle">${lap}</text>`; }
     for (const t of trace.lines) h += `<polyline fill="none" stroke="${t.colour}" stroke-width="2" stroke-linejoin="round" points="${t.lost.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>`;
     if (R > 100) {
-      const ends = trace.lines.map(t => ({ t, y: y(t.lost[n]) })).sort((a, b) => a.y - b.y);
-      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 34) ends[i].y = ends[i - 1].y + 34;
-      for (const e of ends) h += `<text class="lab" x="${W - R + 8}" y="${e.y - 2}">${esc(e.t.name)}</text><text x="${W - R + 8}" y="${e.y + 14}">${e.t.lost[n].toFixed(0)} s lost</text>`;
+      // One label per finishing time (strategies that end level share it), spaced apart, kept inside the chart.
+      const ends = [];
+      for (const t of [...trace.lines].sort((a, b) => a.lost[n] - b.lost[n])) {
+        const last = ends[ends.length - 1];
+        if (last && Math.abs(last.lost - t.lost[n]) < 0.5) last.names.push(t.name);
+        else ends.push({ names: [t.name], lost: t.lost[n], y: y(t.lost[n]) });
+      }
+      // A label is its names, one a line, then "s lost": 16 px a line plus a gap.
+      const tall = e => (e.names.length * 16) + 18;
+      for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + tall(ends[i - 1]));
+      for (let i = ends.length - 1, limit = H - tall(ends[ends.length - 1]); i >= 0; i--) {
+        ends[i].y = Math.min(ends[i].y, limit);
+        if (i > 0) limit = ends[i].y - tall(ends[i - 1]);
+      }
+      for (const e of ends) {
+        e.names.forEach((name, k) => { h += `<text class="lab" x="${W - R + 8}" y="${e.y - 2 + (k * 16)}">${esc(name)}</text>`; });
+        h += `<text x="${W - R + 8}" y="${e.y + 14 + ((e.names.length - 1) * 16)}">${e.lost.toFixed(0)} s lost</text>`;
+      }
     }
     if (hover >= 0) {
       h += `<line x1="${x(hover)}" x2="${x(hover)}" y1="${T}" y2="${H - B}" stroke="var(--soft)" stroke-dasharray="3 3"/>`;
