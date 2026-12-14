@@ -107,3 +107,28 @@ public class FuelTests
             new StrategyFact(new FuelFact(10.5, 8, true, true), new TyreStintFact(1, 9, 12.4), 2.4).ToSpeech());
     }
 }
+
+/// <summary>His rule (12-13): "we cannot use oval caution code for road courses". The caution strategy call is ovals only.</summary>
+public class CautionStrategyTrackTests
+{
+    private static StrategyFact? AtCaution(bool oval)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        session.DurationType = DurationType.Laps;
+        session.SessionLapsRemain = 38;
+        session.FuelLevelL = 40;
+        session.UnderCaution = true;
+        session.Info = new SessionInfo(new WeekendInfo(1, 2, TrackId: 9, IsOval: oval), [], [], 0);
+        session.Cars[0] = new Car(0, 2, 0, 232, TrackSurface.OnTrack, 0.3, 1);
+        var player = new Player(new PlayerConstants([]));
+        player.Fuel.PriorLitresPerLap = 0.9;
+        player.HandleFrame(session);
+        return player.NewStrategy;
+    }
+
+    [Fact]
+    public void AnOvalGetsIt() => Assert.Equal("Stay out. Fuel to the end, 5 laps spare", AtCaution(oval: true)?.ToSpeech());
+
+    [Fact]
+    public void ARoadCourseDoesnt() => Assert.Null(AtCaution(oval: false));
+}
