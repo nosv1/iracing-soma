@@ -272,28 +272,30 @@ internal sealed class WebUi : IDisposable
 
     private sealed record StrategyChoice(Strategy Strategy, bool Confirmed);
 
-    /// <summary>The briefing's leave-by time for qualifying at this track and car (12-14), for the live countdown; a
-    /// null time clears it.</summary>
-    private void SetQualiExit(HttpListenerContext context)
+    /// <summary>Save race plan (12-14, his): the briefing's inputs for this track and car (asked as the briefing is), its
+    /// strategy confirmed, and its qualifying leave-by time for the live countdown, all at once.</summary>
+    private void SaveRacePlan(HttpListenerContext context)
     {
         BriefingAsk ask = BriefingAskOf(context.Request);
-        QualiExitChoice choice = JsonSerializer.Deserialize<QualiExitChoice>(ReadBody(context), SettingsStore.Json)
-            ?? throw new ArgumentException("empty qualifying exit");
-        if (choice.LeaveByS is { } s && (!double.IsFinite(s) || s < 0 || s >= QualiExitSaved.MaxClockS))
+        StrategyChoice choice = JsonSerializer.Deserialize<StrategyChoice>(ReadBody(context), SettingsStore.Json)
+            ?? throw new ArgumentException("empty race plan");
+        if (!Enum.IsDefined(choice.Strategy))
         {
-            throw new ArgumentException("leave-by out of range");
+            throw new ArgumentException("unknown strategy");
         }
-        _settings.Update(_settings.Current with
+        SomaSettings current = _settings.Current;
+        double? leaveBy = _briefing.Report(ask, current).QualiLeaveByS;
+        DateTime now = DateTime.UtcNow;
+        _settings.Update(current with
         {
-            // A cleared time only clears this track and car's.
-            QualiExit = choice.LeaveByS is { } by ? new QualiExitSaved(ask.TrackId, ask.CarId, by, DateTime.UtcNow)
-                : _settings.Current.QualiExit is { } saved && (saved.TrackId != ask.TrackId || saved.CarId != ask.CarId) ? saved : null,
+            Strategy = choice.Strategy,
+            StrategyConfirmed = new StrategyConfirmation(ask.TrackId, ask.CarId, now),
+            QualiExit = leaveBy is { } by ? new QualiExitSaved(ask.TrackId, ask.CarId, by, now) : current.QualiExit,
+            RacePlans = [.. current.RacePlans.Where(p => p.TrackId != ask.TrackId || p.CarId != ask.CarId).TakeLast(SavedRacePlan.Max - 1), SavedRacePlan.From(ask, now)],
         });
-        Log.Info($"qualifying leave-by: {(choice.LeaveByS is { } t ? Num.Clock(t) : "none")}, track {ask.TrackId}, car {ask.CarId}");
+        Log.Info($"race plan saved: track {ask.TrackId}, car {ask.CarId}, {choice.Strategy} confirmed, leave-by {(leaveBy is { } t ? Num.Clock(t) : "none")}");
         Respond(context, 200, "application/json", "{}");
     }
-
-    private sealed record QualiExitChoice(double? LeaveByS);
 
     /// <summary>The race briefing tab (Chris, 12-11): the tracks and cars in races.db, or one's briefing.</summary>
     private void RespondBriefing(HttpListenerContext context, string path)
@@ -330,6 +332,7 @@ internal sealed class WebUi : IDisposable
             QualiRun = Number(request.QueryString["qrun"]) is { } qr and < 1000 ? (int)qr : null,
             QualiWindowEndS = Number(request.QueryString["qend"]) is { } qe and < QualiExitSaved.MaxClockS ? qe : 0,
             OverallLeaderLapS = Number(request.QueryString["lead"]) is { } ld and >= 10 and < 1000 ? ld : null,
+            TankL = Number(request.QueryString["tank"]) is { } tk and >= 1 and < 1000 ? tk : null,
         };
     }
 
@@ -351,6 +354,7 @@ internal sealed class WebUi : IDisposable
                     Strategy = _settings.Current.Strategy,
                     StrategyConfirmed = _settings.Current.StrategyConfirmed,
                     QualiExit = _settings.Current.QualiExit,
+                    RacePlans = _settings.Current.RacePlans,
                 });
                 Respond(context, 200, "application/json", State());
                 break;
@@ -358,8 +362,8 @@ internal sealed class WebUi : IDisposable
             case "/api/strategy":
                 SetStrategy(context);
                 break;
-            case "/api/qualiexit":
-                SetQualiExit(context);
+            case "/api/raceplan":
+                SaveRacePlan(context);
                 break;
             case "/api/stop":
                 Respond(context, 200, "application/json", "{}");

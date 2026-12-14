@@ -18,6 +18,9 @@ internal sealed record BriefingAsk(int TrackId, int CarId, int? Laps, double? Mi
 
     /// <summary>The fastest class's lap (12-14, multiclass: the overall leader ends a timed race); null: his class.</summary>
     public double? OverallLeaderLapS { get; init; }
+
+    /// <summary>The tank this event allows, as he typed it (12-14); null: the session's or races.db's.</summary>
+    public double? TankL { get; init; }
 }
 
 /// <summary>One race, read once: the leaders' (P1–P3) and winner's typical laps, his, and the laps of fuel he used
@@ -98,7 +101,10 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         object?[]? combo = BriefingData.Combos(db).FirstOrDefault(r => BriefingData.Int(r[0]) == ask.TrackId && BriefingData.Int(r[3]) == ask.CarId);
         LiveCombo? now = LiveFor(ask);
         List<Point> driveThroughs = BriefingData.DriveThroughs(db, ask.TrackId);
-        var facts = new BriefingFacts(mine, here, all, driveThroughs, now is { TankL: > 0 } ? now.TankL : BriefingData.Dbl(combo?[7]) ?? 0,
+        // The tank this event allows: his when he typed it (12-14, his: "a setting to edit the tank size"), else the session's,
+        // else the last one races.db has here.
+        double eventTank = ask.TankL ?? (now is { TankL: > 0 } ? now.TankL : BriefingData.Dbl(combo?[7]) ?? 0);
+        var facts = new BriefingFacts(mine, here, all, driveThroughs, eventTank,
             now?.Kind ?? KindOf(combo), settings.TrackSpots.ContainsKey(ask.TrackId))
         {
             Wet = ask.Wet,
@@ -121,12 +127,12 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             LitresPerS = facts.Fill?.LitresPerS ?? 0,
         });
         BriefingReport report = BriefingReport.Build(facts, length, plan, settings.FuelReserveLaps);
-        BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, (settings.BoxAheadTyresOverPercent, fullTank));
+        BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, (settings.TyreLifePercent, fullTank));
         if (BriefingRows.OneStopFewerRow(facts, plan) is { } fewer)
         {
             report.Plan.Add(fewer);
         }
-        if (BriefingRows.BoxAheadRow(facts, plan, (settings.BoxAheadTyresS, settings.BoxAheadTyresOverPercent, fullTank), settings.BoxAheadMarginS) is { } boxAhead)
+        if (BriefingRows.BoxAheadRow(facts, plan, (settings.BoxAheadTyresS, settings.TyreLifePercent, fullTank), settings.BoxAheadMarginS) is { } boxAhead)
         {
             report.Plan.Add(boxAhead);
         }
@@ -136,6 +142,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             : Briefing.QualiExit(qAsk with { Run = qPlan.Laps }, qPlan, new QualiExitCosts(qLap, facts.DriveThrough ?? 0, settings.QualiExitBufferS));
         return report with
         {
+            TankL = facts.TankL,
             QualiLaps = quali.Laps,
             QualiMinutes = quali.Minutes,
             QualiFuel = BriefingRows.QualiRow(facts, qPlan, qAsk),
@@ -160,7 +167,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         }
         double box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
         var stop = new StopModel(lane + box + fill.FixedS, fill.LitresPerS, settings.BoxAheadTyresS, f.Kind == "road",
-            fullTankL > 0 ? fullTankL : f.TankL, settings.BoxAheadTyresOverPercent);
+            fullTankL > 0 ? fullTankL : f.TankL, settings.TyreLifePercent);
         return Briefing.Compare(plan, f.TankL, typical, perLap, stop);
     }
 

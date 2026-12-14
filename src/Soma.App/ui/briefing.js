@@ -107,7 +107,7 @@
     follow = keyOf(combos[i]) === session;
     liveButton();
     close();
-    if (changed) { qrun = null; qTouched = false; void draw(false); } // draw shows its own failures in the note
+    if (changed) void draw(applyPlan(planFor(combos[i]))); // a saved plan's inputs, else this track's; draw shows its own failures
   }
 
   function keys(e) {
@@ -138,25 +138,58 @@
     const m = /^\s*(?:(\d{1,2}):)?(\d{1,3}(?:\.\d+)?)\s*$/.exec(text || "");
     return m ? (Number(m[1] || 0) * 60) + Number(m[2]) : 0;
   }
-  const raceQuery = () => lapS($("bf-lead").value) ? `&lead=${lapS($("bf-lead").value)}` : "";
+  const tankL = () => { const v = Number($("bf-tank").value); return Number.isFinite(v) && v >= 1 ? v : 0; };
+  const raceQuery = () => (lapS($("bf-lead").value) ? `&lead=${lapS($("bf-lead").value)}` : "") + (tankL() ? `&tank=${tankL()}` : "");
   // The window's end as he types it: m:ss, or whole minutes; 0 when blank or not a time.
   function clockS(text) {
     const m = /^\s*(\d{1,3})(?::([0-5]\d))?\s*$/.exec(text || "");
     return m ? (Number(m[1]) * 60) + Number(m[2] || 0) : 0;
   }
-  // The leave-by time goes to Soma for the live countdown when he's set qualifying up here (12-14): only after he
-  // touches a qualifying input, so browsing another track keeps tomorrow's. savedExit = "track:car:time" last sent.
-  let savedExit = "", qTouched = false;
-  async function saveExit(b) {
-    const c = combos[pick], by = b.qualiLeaveByS ?? null, key = c ? `${c.trackId}:${c.carId}:${by}` : "";
-    if (!c || !qTouched || key === savedExit) return;
+  // Save race plan (12-14, his): the inputs, the strategy confirmed and the qualifying leave-by time for this track
+  // and car, in one go. plans: the saved ones (Soma's settings); dirty: inputs changed since this one was saved.
+  let plans = [], dirty = false;
+  const planFor = c => c ? plans.find(p => p.trackId === c.trackId && p.carId === c.carId) : undefined;
+  async function loadPlans() {
+    const r = await fetch("/api/state", { cache: "no-store", signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    plans = (await r.json()).settings?.racePlans ?? [];
+  }
+  function showSaved() {
+    const p = planFor(combos[pick]);
+    $("bf-saved").textContent = !p ? "Not saved" : dirty ? "Changed since saved" : `Saved ${new Date(p.savedUtc).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    $("bf-saved").classList.toggle("warn", !p || dirty);
+  }
+  const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  // A saved plan's inputs back in the boxes; none: the boxes this track's own (lengths come from the session or races.db).
+  function applyPlan(p) {
+    const timed = p?.laps == null && p?.minutes != null, qTimed = p?.qualiLaps == null && p?.qualiMinutes != null;
+    $("bf-timed").checked = timed; $("bf-rlaps").checked = !timed;
+    $("bf-qtimed").checked = qTimed; $("bf-qlaps").checked = !qTimed;
+    $("bf-len").value = p ? (p.laps ?? p.minutes ?? "") : "";
+    $("bf-qlen").value = p ? (p.qualiLaps ?? p.qualiMinutes ?? "") : "";
+    $("bf-qfin").checked = p?.qualiLastLapFinishes ?? true; $("bf-qflag").checked = !$("bf-qfin").checked;
+    $("bf-qend").value = p?.qualiWindowEndS ? clockText(p.qualiWindowEndS) : "";
+    $("bf-lead").value = p?.overallLeaderLapS ? lapText(p.overallLeaderLapS) : "";
+    $("bf-tank").value = p?.tankL ?? "";
+    $("bf-wet").checked = !!p?.wet; $("bf-dry").checked = !p?.wet;
+    qrun = p?.qualiRun ?? null;
+    dirty = false;
+    return !!p;
+  }
+  async function savePlan() {
+    const c = combos[pick];
+    if (!c) return;
+    const wet = $("bf-wet").checked ? "&wet=1" : "";
     try {
-      const r = await fetch(`/api/qualiexit?track=${c.trackId}&car=${c.carId}`, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ leaveByS: by }), signal: AbortSignal.timeout(10000) });
+      const r = await fetch(`/api/raceplan?track=${c.trackId}&car=${c.carId}${wet}${lengthQuery()}${qualiQuery()}${raceQuery()}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ strategy: chosen.strategy, confirmed: true }),
+        signal: AbortSignal.timeout(10000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      savedExit = key;
+      await loadPlans();
+      dirty = false;
+      await draw(true);
     } catch (e) {
-      note(`Leave-by time not saved for the countdown: ${e.message}`);
+      note(`Race plan not saved: ${e.message}`);
     }
   }
   function showRun(b) {
@@ -170,7 +203,6 @@
   function stepRun(by) {
     const now = qrun ?? qpos;
     qrun = Math.max(1, Math.min(qpos, now + by));
-    qTouched = true;
     void draw(true); // draw shows its own failures in the note
   }
   const lengthQuery = () => part("bf-len", "bf-timed", "laps", "minutes") + part("bf-qlen", "bf-qtimed", "qlaps", "qminutes");
@@ -188,11 +220,12 @@
       $("bf-ready").textContent = b.ready;
       if (!useTyped) showLength(b);
       showRun(b);
+      $("bf-tank").placeholder = b.tankL ? String(+b.tankL.toFixed(1)) : "";
       // The cards are information, not answers (12-14, his): one quiet line.
       $("bf-cards").innerHTML = b.cards.map(k => `<span>${esc(k.label)} <b>${esc(k.big)}</b> ${esc(k.small)}</span>`).join("");
       const open = new Set([...document.querySelectorAll(".bf-ev[open]")].map(d => d.dataset.what));
       $("bf-qout").innerHTML = rows([b.qualiFuel, b.qualiExit].filter(Boolean), open);
-      void saveExit(b); // shows its own failure in the note
+      showSaved();
       $("bf-plan").innerHTML = rows(b.plan, open);
       for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.checked = el.value === b.strategy;
       $("bf-confirm").checked = !!b.confirmed;
@@ -339,10 +372,16 @@
   async function open() {
     try {
       if (!loaded) await loadCombos();
-      await draw(false);
+      await loadPlans();
+      await draw(applyPlan(planFor(combos[pick])));
     } catch (e) { note(`Briefing not read: ${e.message}`); }
   }
 
+  $("bf-save").addEventListener("click", () => void savePlan()); // savePlan shows its own failures in the note
+  // Any input after a save: the plan on screen isn't the saved one.
+  for (const id of ["bf-len", "bf-qlen", "bf-qend", "bf-lead", "bf-tank", "bf-rlaps", "bf-timed", "bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag", "bf-dry", "bf-wet", "bf-qdn", "bf-qup"]) {
+    $(id).addEventListener(id.startsWith("bf-qdn") || id.startsWith("bf-qup") ? "click" : "input", () => { dirty = true; showSaved(); });
+  }
   $("bf-live").addEventListener("click", () => { follow = true; if (liveIndex() >= 0) choose(liveIndex()); });
   setInterval(() => void watch(), 5000); // watch shows its own failures in the note
   setInterval(showNextRead, 1000);
@@ -375,10 +414,11 @@
   $("bf-trace").addEventListener("pointerleave", () => { hover = -1; $("bf-tip").hidden = true; drawTrace(); });
   const traceSize = new ResizeObserver(drawTrace);
   traceSize.observe($("bf-trace"));
+  $("bf-tank").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
   $("bf-lead").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
-  $("bf-qend").addEventListener("input", () => { qTouched = true; clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
-  for (const id of ["bf-len", "bf-qlen"]) $(id).addEventListener("input", () => { if (id === "bf-qlen") { qrun = null; qTouched = true; } clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
-  for (const id of ["bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag"]) $(id).addEventListener("change", () => { qrun = null; qTouched = true; void draw(true); });
+  $("bf-qend").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
+  for (const id of ["bf-len", "bf-qlen"]) $(id).addEventListener("input", () => { if (id === "bf-qlen") qrun = null; clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
+  for (const id of ["bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag"]) $(id).addEventListener("change", () => { qrun = null; void draw(true); });
   $("bf-qdn").addEventListener("click", () => stepRun(-1));
   $("bf-qup").addEventListener("click", () => stepRun(1));
   document.querySelector('.tabs button[data-page="briefing"]').addEventListener("click", open);

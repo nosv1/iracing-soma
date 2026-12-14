@@ -228,23 +228,26 @@ public class TenthUpTests
     internal void UpToATenth(double litres, double shown) => Assert.Equal(shown, Soma.App.BriefingRows.TenthUp(litres), 6);
 }
 
-/// <summary>The strategy charts' numbers (12-13), the Glen: full tanks beats aggressive by its extra tyre change and
-/// fill; one stop fewer ties full tanks at its break-even lap.</summary>
+/// <summary>The strategy charts' numbers (12-13), the Glen. A set lasts 1.5 tanks as built, 159 L (his, 12-14): full
+/// tanks changes at stop 1 (84.8 + 84.8 L), not at the splash; even stints (62.5 L each) and full-then-even (84.8, then
+/// 51.4 L) only at stop 2 (125 and 136 L run, then a stint more passes 159). Even stints is 8.6 s behind full tanks, its
+/// bigger fills: (125 − 102.7) ÷ 2.6. One stop fewer ties full tanks at its break-even lap.</summary>
 public class StrategyCompareTests
 {
     [Fact]
     public void TheGlen()
     {
         var plan = new RacePlan(54, null, false, 54, 187.6, 2, 0, 54);
-        var stop = new StopModel(32.7, 2.6, 21, TyresHere: true, FullTankL: 106, TyresOverPercent: 50);
+        var stop = new StopModel(32.7, 2.6, 21, TyresHere: true, FullTankL: 106, TyreLifePercent: 150);
         List<StrategyLine> lines = Briefing.Compare(plan, 84.8, 102.6, 3.394, stop);
         StrategyLine full = lines.Single(l => l.Strategy == Strategy.FullTanks), agg = lines.Single(l => l.Strategy == Strategy.Aggressive),
             fewer = lines.Single(l => l.Strategy == Strategy.OneStopFewer);
         Assert.Equal(54, full.StintLaps.Sum());
         Assert.Equal([true, false], full.Stops.Select(s => s.Tyres));
-        Assert.Equal([true, true], agg.Stops.Select(s => s.Tyres));
+        Assert.Equal([false, true], agg.Stops.Select(s => s.Tyres));
+        Assert.Equal([false, true], lines.Single(l => l.Strategy == Strategy.AggressiveTwo).Stops.Select(s => s.Tyres));
         Assert.Single(fewer.Stops);
-        Assert.InRange(agg.TotalS - full.TotalS, 25, 35);
+        Assert.InRange(agg.TotalS - full.TotalS, 8, 9.5);
         Assert.InRange(Math.Abs(fewer.TotalS - full.TotalS), 0, 2);
     }
 }

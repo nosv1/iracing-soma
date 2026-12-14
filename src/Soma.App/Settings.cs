@@ -40,7 +40,8 @@ internal sealed record SomaSettings
     /// <summary>Tyres in the stop it counts (sequential service); 0 = fuel only.</summary>
     public double BoxAheadTyresS { get; init; } = BoxAheadWatch.DefaultTyresS;
     /// <summary>Tyres when the fill is over this share of the tank, percent (12-13, his: 50).</summary>
-    public double BoxAheadTyresOverPercent { get; init; } = BoxAheadWatch.DefaultTyresOverPercent;
+    /// <summary>A set lasts this share of the car's tank as built (his, 12-14: 150 %, the Merc's 159 L).</summary>
+    public double TyreLifePercent { get; init; } = BoxAheadWatch.DefaultTyreLifePercent;
     /// <summary>"Box, box": the call window this many before pit entry (12-13, his: 1 or 2).</summary>
     public int BoxReminderWindows { get; init; } = BoxReminder.DefaultWindowsBefore;
     /// <summary>His race strategy (12-13, the briefing's choice).</summary>
@@ -50,6 +51,9 @@ internal sealed record SomaSettings
     public StrategyConfirmation? StrategyConfirmed { get; init; }
     /// <summary>Leave the pits in qualifying (12-14): the briefing's leave-by time for a track and car; null: none.</summary>
     public QualiExitSaved? QualiExit { get; init; }
+    /// <summary>His saved race plans (12-14, "a save race plan button"): the briefing's inputs per track and car, newest
+    /// last, at most <see cref="SavedRacePlan.Max"/>.</summary>
+    public SavedRacePlan[] RacePlans { get; init; } = [];
     /// <summary>His sheet's buffer on the leave-by time, and the countdown marks (seconds before it).</summary>
     public double QualiExitBufferS { get; init; } = DefaultQualiExitBufferS;
     public int[] QualiExitMarksS { get; init; } = [.. QualiExitWatch.DefaultMarksS];
@@ -234,7 +238,7 @@ internal sealed record SomaSettings
         BoxAheadWithinLaps = Math.Clamp(BoxAheadWithinLaps, 1, 20),
         BoxReminderWindows = Math.Clamp(BoxReminderWindows, 1, 5),
         Strategy = Enum.IsDefined(Strategy) ? Strategy : Strategy.FullTanks,
-        BoxAheadTyresOverPercent = Math.Clamp(double.IsFinite(BoxAheadTyresOverPercent) ? BoxAheadTyresOverPercent : BoxAheadWatch.DefaultTyresOverPercent, 0, 100),
+        TyreLifePercent = Math.Clamp(double.IsFinite(TyreLifePercent) ? TyreLifePercent : BoxAheadWatch.DefaultTyreLifePercent, 50, 500),
         BoxAheadMarginS = Math.Clamp(double.IsFinite(BoxAheadMarginS) ? BoxAheadMarginS : BoxAheadWatch.DefaultMarginS, 0, 30),
         BoxAheadTyresS = Math.Clamp(double.IsFinite(BoxAheadTyresS) ? BoxAheadTyresS : BoxAheadWatch.DefaultTyresS, 0, 120),
         PaceTrim = Math.Clamp(PaceTrim, 0, (Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps) - 1) / 2),
@@ -263,6 +267,7 @@ internal sealed record SomaSettings
         QualiExitMarksS = CheckedMarks(QualiExitMarksS, 1, 300),
         QualiExitBufferS = Math.Clamp(double.IsFinite(QualiExitBufferS) ? QualiExitBufferS : DefaultQualiExitBufferS, 0, 120),
         QualiExit = QualiExit is { LeaveByS: >= 0 and < QualiExitSaved.MaxClockS } ? QualiExit : null,
+        RacePlans = [.. (RacePlans ?? []).Where(p => p is { TrackId: > 0, CarId: > 0 }).TakeLast(SavedRacePlan.Max)],
         TyreSetsToUse = Math.Clamp(TyreSetsToUse, 0, 20),
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
         LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),
@@ -381,6 +386,42 @@ internal sealed class SettingsStore
 
 /// <summary>A strategy he confirmed in the briefing for one track and car (12-13). It holds for
 /// <see cref="HoldsForHours"/>: a race day, not next week's race at the same track.</summary>
+/// <summary>A saved race plan (12-14): the briefing's inputs for a track and car, as the briefing asks with them.</summary>
+internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
+{
+    /// <summary>Rule 3: plans kept, the oldest dropped first.</summary>
+    public const int Max = 50;
+
+    public int? Laps { get; init; }
+    public double? Minutes { get; init; }
+    public int? QualiLaps { get; init; }
+    public double? QualiMinutes { get; init; }
+    public bool QualiLastLapFinishes { get; init; } = true;
+    public int? QualiRun { get; init; }
+    public double QualiWindowEndS { get; init; }
+    public double? OverallLeaderLapS { get; init; }
+    public double? TankL { get; init; }
+    public bool Wet { get; init; }
+
+    public static SavedRacePlan From(BriefingAsk ask, DateTime nowUtc)
+    {
+        ArgumentNullException.ThrowIfNull(ask);
+        return new SavedRacePlan(ask.TrackId, ask.CarId, nowUtc)
+        {
+            Laps = ask.Laps,
+            Minutes = ask.Minutes,
+            QualiLaps = ask.Quali?.Laps,
+            QualiMinutes = ask.Quali?.Minutes,
+            QualiLastLapFinishes = ask.QualiLastLapFinishes,
+            QualiRun = ask.QualiRun,
+            QualiWindowEndS = ask.QualiWindowEndS,
+            OverallLeaderLapS = ask.OverallLeaderLapS,
+            TankL = ask.TankL,
+            Wet = ask.Wet,
+        };
+    }
+}
+
 /// <summary>The briefing's leave-by time for qualifying at a track in a car (12-14), session clock seconds left; it
 /// holds a day, as a confirmed strategy.</summary>
 internal sealed record QualiExitSaved(int TrackId, int CarId, double LeaveByS, DateTime AtUtc)

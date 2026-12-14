@@ -30,15 +30,41 @@ internal sealed class BoxAheadWatch
     /// <summary>Tyres take this long (sequential service); 0 = never tyres.</summary>
     public double TyresS { get; set; } = DefaultTyresS;
 
-    /// <summary>His rule (12-13): tyres when the fill is over this share of the car's tank as built (not the BoP-capped
-    /// one: a set lasts about a standard tank, and a stint and a half of one is a lot), percent.</summary>
-    public const double DefaultTyresOverPercent = 50;
+    /// <summary>His rule (12-14, replacing 12-13's "over half a tank"): a set lasts this share of the car's tank as built
+    /// (not the capped one), percent: 1.5 tanks, the Merc's 159 L.</summary>
+    public const double DefaultTyreLifePercent = 150;
 
-    public double TyresOverPercent { get; set; } = DefaultTyresOverPercent;
+    public double TyreLifePercent { get; set; } = DefaultTyreLifePercent;
 
-    /// <summary>Tyres with this fill: over <paramref name="overPercent"/> of the tank, and tyres take time at all.</summary>
-    public static bool Tyres(double litres, double tankL, double overPercent, double tyresS) =>
-        tyresS > 0 && tankL > 0 && litres > tankL * overPercent / 100;
+    /// <summary>Tyres at a stop: the set, having run <paramref name="ageL"/> of fuel, would pass its life in the next
+    /// stint's <paramref name="nextL"/>; and tyres take time at all. Taken at the last stop before the set runs out.</summary>
+    public static bool Tyres(double ageL, double nextL, double tankL, double lifePercent, double tyresS) =>
+        tyresS > 0 && tankL > 0 && ageL + nextL > tankL * lifePercent / 100;
+
+    /// <summary>Fuel burnt on the set he's on (12-14): reset when iRacing counts a new set (the start counts as one).</summary>
+    public double SetAgeL { get; private set; }
+
+    private int _setsUsed = -1;
+    private double _lastFuelL = -1;
+
+    /// <summary>Adds this frame's burn to the set's age; a new set or session starts it again. A rise (a fill) adds
+    /// nothing; a drop over 1 L a frame (a reset, a new car) isn't a burn.</summary>
+    private void TrackSetAge(Session session)
+    {
+        if (session.TireSetsUsed != _setsUsed || session.Events.OfType<SessionChanged>().Any())
+        {
+            SetAgeL = 0;
+            _setsUsed = session.TireSetsUsed;
+            _lastFuelL = session.FuelLevelL; // a new set starts at nothing, this frame included
+            return;
+        }
+        double burn = _lastFuelL - session.FuelLevelL;
+        if (_lastFuelL >= 0 && burn is > 0 and < 1)
+        {
+            SetAgeL += burn;
+        }
+        _lastFuelL = session.FuelLevelL;
+    }
 
     /// <summary>His strategy (the briefing's): aggressive splits what's left evenly over the stops left.</summary>
     public Strategy Strategy { get; set; } = Strategy.FullTanks;
@@ -58,6 +84,7 @@ internal sealed class BoxAheadWatch
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(fuel);
         ArgumentNullException.ThrowIfNull(window);
+        TrackSetAge(session);
         if (!session.IsRace || session.PlayerOnPitRoad || session.Events.OfType<SessionChanged>().Any())
         {
             _missed = _done = false; // a stop (or a new session) starts it over
@@ -139,7 +166,8 @@ internal sealed class BoxAheadWatch
 
     /// <summary>The stop he'll make (seconds) and the laps his fuel lasts; null when no stop is due or it isn't known.</summary>
     /// <summary>The service: the litres to the end with the reserve, up to the tank's space at pit entry (this lap's
-    /// burn to it off the fuel now), whole litres up; tyres over half a tank (his, 12-13).</summary>
+    /// burn to it off the fuel now), whole litres up; tyres when the set would pass 1.5 tanks before the next stop (his,
+    /// 12-14): its age at pit entry + the next stint, all the fuel in the car after the stop.</summary>
     private (double StopS, double LapsOfFuel, PitPlan Service)? Due(Session session, Car me, FuelWatch fuel)
     {
         if (Prior is not { LitresPerS: > 0 } prior || fuel.LitresPerLap is not { } perLap
@@ -153,7 +181,9 @@ internal sealed class BoxAheadWatch
         double needed = (plan.LapsLeft - plan.LapsOfFuel) * perLap;
         double litres = Math.Ceiling(Math.Min(Fill(needed, session.Info?.FuelMaxL ?? 0, Strategy), tankSpace));
         // Ovals: fuel only (his, 12-13: tyres there go by green running, another strategy, not designed yet).
-        bool tyres = session.Info?.Weekend.IsOval != true && Tyres(litres, session.Info?.FullTankL ?? 0, TyresOverPercent, TyresS);
+        double ageAtEntryL = SetAgeL + (session.FuelLevelL - atEntryL);
+        bool tyres = session.Info?.Weekend.IsOval != true
+            && Tyres(ageAtEntryL, atEntryL + litres, session.Info?.FullTankL ?? 0, TyreLifePercent, TyresS);
         return (StopSeconds(prior, litres, tyres ? TyresS : 0), plan.LapsOfFuel, new PitPlan(tyres, litres));
     }
 

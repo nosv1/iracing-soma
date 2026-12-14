@@ -96,7 +96,7 @@ internal static class BriefingRows
     /// <summary>Box ahead of the leader (his, 12-13, from his endurance sheet): the most he can trail P1 and still stop and
     /// come out ahead of the leader on the road = the leaders' lap − the first stop − the margin. The first stop fills
     /// what's left of the race's fuel, up to a tank. Null without a fuel stop.</summary>
-    public static BriefingRow? BoxAheadRow(BriefingFacts f, RacePlan? plan, (double S, double OverPercent, double FullTankL) tyres, double marginS)
+    public static BriefingRow? BoxAheadRow(BriefingFacts f, RacePlan? plan, (double S, double LifePercent, double FullTankL) tyres, double marginS)
     {
         ArgumentNullException.ThrowIfNull(f);
         if (plan is not { Stops: > 0 })
@@ -109,8 +109,9 @@ internal static class BriefingRows
             return new(what, "Missing", "Not yet", "Needs a stop here (pit test) and this car's fill rate", "The stop's cost isn't known");
         }
         double litres = Math.Min(plan.FuelL - f.TankL, f.TankL), box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
-        double tyresS = f.Kind == "road" && BoxAheadWatch.Tyres(litres, tyres.FullTankL > 0 ? tyres.FullTankL : f.TankL, tyres.OverPercent, tyres.S)
-            ? tyres.S : 0; // over half a tank, road courses only (his, 12-13)
+        // The first stop, on a set that ran the start's tank; a set lasts 1.5 tanks, road courses only (his, 12-13, 12-14).
+        double tyresS = f.Kind == "road" && BoxAheadWatch.Tyres(f.TankL, litres, tyres.FullTankL > 0 ? tyres.FullTankL : f.TankL, tyres.LifePercent, tyres.S)
+            ? tyres.S : 0;
         double stop = BoxAheadWatch.StopSeconds(new StopPrior(lane + box + fill.FixedS, fill.LitresPerS), litres, tyresS);
         double limit = lead - stop - marginS;
         return new(what, f.LeadersLap is null || f.Box.Count == 0 ? "Thin" : "Known",
@@ -120,8 +121,8 @@ internal static class BriefingRows
     }
 
     /// <summary>His strategy (12-13) in the plan: "Fuel to take" is its start, and a Stints row says what each stop adds
-    /// and whether it takes tyres (road courses, over half the car's tank as built).</summary>
-    public static void UseStrategy(List<BriefingRow> rows, BriefingFacts f, RacePlan? plan, Strategy strategy, (double OverPercent, double FullTankL) tyres)
+    /// and whether it takes tyres (road courses; a set lasts 1.5 of the car's tank as built, his 12-14).</summary>
+    public static void UseStrategy(List<BriefingRow> rows, BriefingFacts f, RacePlan? plan, Strategy strategy, (double LifePercent, double FullTankL) tyres)
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(f);
@@ -130,8 +131,13 @@ internal static class BriefingRows
             return;
         }
         double full = tyres.FullTankL > 0 ? tyres.FullTankL : f.TankL;
-        string Stop(double add, int i) => $"stop {i + 1}: add {Num.F(TenthUp(add), 1)} L"
-            + (f.Kind == "road" && BoxAheadWatch.Tyres(add, full, tyres.OverPercent, 1) ? ", 4 tyres" : ", fuel only");
+        double age = stints.StartL;
+        string Stop(double add, int i)
+        {
+            bool change = f.Kind == "road" && BoxAheadWatch.Tyres(age, add, full, tyres.LifePercent, 1);
+            age = change ? add : age + add;
+            return $"stop {i + 1}: add {Num.F(TenthUp(add), 1)} L" + (change ? ", 4 tyres" : ", fuel only");
+        }
         int at = rows.FindIndex(r => r.What == "Fuel to take");
         if (at >= 0)
         {

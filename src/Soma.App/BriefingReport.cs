@@ -109,6 +109,9 @@ internal sealed record BriefingReport(
 {
     public int? QualiLaps { get; init; }
 
+    /// <summary>The tank the plan uses (L): his typed one, else the event's; shown in the Race card's tank box.</summary>
+    public double TankL { get; init; }
+
     public double? QualiMinutes { get; init; }
 
     /// <summary>Fuel for qualifying, shown first in the plan; null when it can't be worked out.</summary>
