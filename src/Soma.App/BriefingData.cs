@@ -46,6 +46,14 @@ internal static class BriefingData
             """);
     }
 
+    /// <summary>The car's tank as built (12-14): the biggest tank it has had in any event, since a league or series cap
+    /// (balance of performance, BWRL's 80 %) only shrinks it. Null when the car isn't in races.db.</summary>
+    public static double? CarTankL(RaceDb db, int carId)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        return db.Rows("SELECT MAX(fuel_max_l) FROM events WHERE car_id = $p0", carId) is [[{ } max]] && Dbl(max) is > 0 and { } l ? l : null;
+    }
+
     /// <summary>His laps at a track and car, every session, oldest first.</summary>
     public static List<DbLap> MyLaps(RaceDb db, int trackId, int carId)
     {

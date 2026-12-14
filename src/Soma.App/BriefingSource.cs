@@ -107,6 +107,9 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             Fill = Briefing.FitFill([.. fuelStops.Select(s => (s.Litres, s.StoppedS))]),
             Box = BriefingData.BoxTimes(db, ask.CarId),
         };
+        // The tank as built for the tyre rule (his, 12-13: tyres over half of it): the session's, else the car's biggest
+        // tank in races.db (12-14: the Glen's 84.8 L BWRL cap took tyres on a 51 L fill; the Merc is 106 L).
+        double fullTank = now is { FullTankL: > 0 } live ? live.FullTankL : BriefingData.CarTankL(db, ask.CarId) ?? 0;
         RaceLength length = LengthFor(ask, here, now?.Race);
         RaceLength quali = ask.Quali ?? Given(now?.Quali) ?? (BriefingData.LastQualifying(db, ask.TrackId, ask.CarId) is var (ql, qs) && (ql is not null || qs is not null)
             ? new RaceLength(ql, ql is null ? qs / 60 : null) : new RaceLength(null, null));
@@ -118,12 +121,12 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             LitresPerS = facts.Fill?.LitresPerS ?? 0,
         });
         BriefingReport report = BriefingReport.Build(facts, length, plan, settings.FuelReserveLaps);
-        BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, (settings.BoxAheadTyresOverPercent, now?.FullTankL ?? 0));
+        BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, (settings.BoxAheadTyresOverPercent, fullTank));
         if (BriefingRows.OneStopFewerRow(facts, plan) is { } fewer)
         {
             report.Plan.Add(fewer);
         }
-        if (BriefingRows.BoxAheadRow(facts, plan, (settings.BoxAheadTyresS, settings.BoxAheadTyresOverPercent, now?.FullTankL ?? 0), settings.BoxAheadMarginS) is { } boxAhead)
+        if (BriefingRows.BoxAheadRow(facts, plan, (settings.BoxAheadTyresS, settings.BoxAheadTyresOverPercent, fullTank), settings.BoxAheadMarginS) is { } boxAhead)
         {
             report.Plan.Add(boxAhead);
         }
@@ -141,7 +144,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             QualiExit = BriefingRows.QualiExitRow(facts, qAsk, qExit, settings.QualiExitBufferS),
             QualiLeaveByS = qExit is null || qExit.ByS > qExit.StartS ? null : Math.Ceiling(qExit.ByS),
             Strategy = settings.Strategy,
-            Strategies = StrategiesFor(facts, plan, settings, now?.FullTankL ?? 0),
+            Strategies = StrategiesFor(facts, plan, settings, fullTank),
             TypicalLapS = facts.Typical,
             Confirmed = settings.StrategyConfirmed?.Holds(ask.TrackId, ask.CarId, DateTime.UtcNow) == true,
         };
