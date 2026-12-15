@@ -1101,7 +1101,38 @@ From his phone. His idea: "if I can't see it, it doesn't exist", so every settin
 - **Branch `claude/settings-panel` (74f9e0d), pushed, not merged, not published:** he merges when home. One full test run
   had 1 failure I didn't capture (output trimmed); two re-runs passed 527/527. Likely the known flaky archive test, unproven.
 
+### 2026-12-14 (16:24 to 19:26): his sheet in the briefing, the race plan, a pit test (Claude builds, he designs)
+
+At home, PC. Merged twice (his OK) and published 19:24: main 946d4bc is the release.
+
+- **Panel:** every value reads as a phrase ("group cars within 1 s of each other"), hint on hover; accent blue, red only
+  for errors. Group gap is a chain (each car within 1 s of the next), not a size.
+- **Briefing on one screen** (his: "lotta scrolling"; input beside its answer): qualifying, race, strategies + trace,
+  practice + what's known. Race this on each strategy row (pick + confirm). Strategies renamed: Full tanks, Even
+  stints, Full then even (new, his: one stint full, the rest even), Save a stop.
+- **His sheet** (`Strats` tab, read via xlsx export with formulas): qualifying laps = floor((Minutes − Ends at) ÷ lap)
+  + 1 (league: a lap started finishes) or no +1 (official); Run up/down; fuel = laps run × burn, no reserve. Leave the
+  box by = window end + laps before the flag + pit DT + 10 s buffer, and a live countdown (60, 30, 10, Go now).
+  Multiclass: Fastest class lap sets a timed race's end; he runs the laps he can by then (GTP 1:33.0 at the Glen 90 min:
+  leader 59, him 54). A Tank box. Save race plan: inputs, strategy confirmed, leave-by, per track and car.
+- **Tyres, his rule:** a set lasts 1.5 tanks as built (the Merc 159 L), changed at the last stop before it runs out;
+  live age = fuel burnt since a new set. Tank as built off-session = the car's biggest tank in races.db.
+- **Human-in-the-loop tests** (his: "might be a repeating thing"): docs/wiki/human-tests.md, in CLAUDE.md.
+- **AI runs at the Glen:** qualifying countdown passed. Pit stop failed twice, both fixed: no box call (box-ahead only
+  speaks when the leader is about to lap him; now "Box this lap" for fuel, under 2 laps just past pit entry); service
+  not set (one confirmation slot, overwritten by the Nordschleife; now per saved plan); no "Box, box" (he pitted
+  first, pit entry unlearned; now races.db's). A false "Wait" at 155 kph (stale 60 Hz frames; pace over 0.2 s, fixture
+  `glen_stale_estimate`). New: the plan on the grid, the fuel state leaving the box.
+- **My misses tonight:** wrote the pit test expecting "Box this lap" without checking its trigger; a new call came up
+  Off (missing default; now a test); a build error hidden by a piped test run (now gated on the build).
+
 ## Next
+
+**Handoff, 12-14 19:26:** main 946d4bc = the release (published 19:24); his repo on `claude/settings-panel` (same code).
+Race tomorrow 12-15, BWRL Glen: Save race plan on race day (qualifying Minutes 20, Ends at 10:00, Last lap finishes,
+Run 6 → leave by 19:12; race Minutes 90; the GTP lap if known). **Pit stop human test to run again** (AI race, 12 L,
+a set lasts 30 %, autofuel off): the service set and "Box, box" are fixed but undriven. Backlog top: theoretical best,
+presets, qualifying pack + "clear by" + time left to his window, tyre time per car, replays without races.db.
 
 **Handoff, 12-14 09:31:** `claude/settings-panel` waits on his merge (then publish, Soma closed). His repo is on that
 branch, so Soma Dev shows the panel; the Stream Deck release build is still 12-13 20:38. Race Tuesday 12-15.
