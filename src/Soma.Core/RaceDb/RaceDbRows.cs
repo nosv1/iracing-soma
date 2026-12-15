@@ -76,6 +76,9 @@ internal sealed record StopRow(
     public double? LossS { get; init; }
     public double? DriveThroughS => LossS - StoppedS;
     public double? FuelAddedL { get; init; }
+    /// <summary>iRacing's estimated-time clock (seconds from the line) where the car left pit road (12-14): the prior for
+    /// Leave or lose a lap's time to pit exit, which follows the corners.</summary>
+    public double? OutEstS { get; init; }
     public int? TyresChanged { get; init; }
     public double? RepairS { get; init; }
     public double? OptRepairS { get; init; }

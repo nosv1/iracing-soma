@@ -4,7 +4,7 @@ namespace Soma;
 
 /// <summary>One car in one frame, as the race database reads it.</summary>
 internal readonly record struct CarTick(
-    int LapCompleted, double Pct, int Position, bool OnPitRoad, int Surface, double LastLapS, uint Flags);
+    int LapCompleted, double Pct, int Position, bool OnPitRoad, int Surface, double LastLapS, uint Flags, double EstS = -1);
 
 /// <summary>What's the same for every car in a frame.</summary>
 internal readonly record struct TickContext(double T, bool Caution, double TrackLengthM, double PitLimitMps = 0);
@@ -186,6 +186,8 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
         {
             BoxInS = BoxIn(open, ctx),
             LaunchS = Launch(open, ctx, car.Pct),
+            // iRacing's estimated-time clock at the exit (12-14), as live learning reads it; not across the line.
+            OutEstS = car.EstS > 0 && car.Pct is > 0.01 and < 0.99 ? car.EstS : null,
         };
         if (_stops.Count < MaxStops)
         {
@@ -288,6 +290,7 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
         }
         return new CarTick(laps, pct, RawJson.IntAt(root, IrsdkVars.CarIdxPosition, idx) ?? 0,
             RawJson.BoolAt(root, IrsdkVars.CarIdxOnPitRoad, idx), RawJson.IntAt(root, IrsdkVars.CarIdxTrackSurface, idx) ?? -1,
-            RawJson.DoubleAt(root, "CarIdxLastLapTime", idx) ?? -1, unchecked((uint)(RawJson.LongAt(root, "CarIdxSessionFlags", idx) ?? 0)));
+            RawJson.DoubleAt(root, "CarIdxLastLapTime", idx) ?? -1, unchecked((uint)(RawJson.LongAt(root, "CarIdxSessionFlags", idx) ?? 0)),
+            RawJson.DoubleAt(root, IrsdkVars.CarIdxEstTime, idx) ?? -1);
     }
 }

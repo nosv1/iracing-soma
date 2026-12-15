@@ -49,6 +49,17 @@ public class RacePlanTests
         Assert.Equal(0.9534, Session.MedianPct([0.0376, 0.9532, 0.9534, 0.9534, 0.9535])!.Value, 6);
     }
 
+    /// <summary>12-14: pit exit's clock (Leave or lose a lap, through the corners) from the exits on record until 3 cars
+    /// leave live.</summary>
+    [Fact]
+    public void PitExitClockFallsBackToRacesDb()
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        Assert.Null(session.PitExitEstS);
+        session.PriorPitExitEstS = 4.2;
+        Assert.Equal(4.2, session.PitExitEstS);
+    }
+
     /// <summary>Said a day after saving, not after.</summary>
     [Fact]
     public void APlanHoldsADay()

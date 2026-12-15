@@ -288,10 +288,10 @@ internal sealed class Pipeline(
     public Func<int, int, StopPrior?>? StopCost { get; init; }
 
     /// <summary>Pit entry and exit at a track from races.db (12-14), until cars teach them live; null in a replay.</summary>
-    public Func<int, (double? Entry, double? Exit)>? PitPositions { get; init; }
+    public Func<int, PitPrior>? PitPositions { get; init; }
 
     /// <summary>A green burn looked up for a track, car and dry / wet, as "track:car:wet".</summary>
-    private sealed record PriorBurn(string Key, double? Litres, StopPrior? Stop = null, (double? Entry, double? Exit) Pits = default);
+    private sealed record PriorBurn(string Key, double? Litres, StopPrior? Stop = null, PitPrior? Pits = null);
 
     private string _burnKey = "";
     private PriorBurn? _burnFound;
@@ -338,22 +338,23 @@ internal sealed class Pipeline(
         }
     }
 
-    private static (double? Entry, double? Exit) LookUpPits(Func<int, (double? Entry, double? Exit)>? lookup, int trackId)
+    private static PitPrior? LookUpPits(Func<int, PitPrior>? lookup, int trackId)
     {
         if (lookup is null)
         {
-            return default;
+            return null;
         }
         try
         {
-            (double? entry, double? exit) = lookup(trackId);
-            Log.Info($"pit road for track {trackId}: entry {(entry is { } e ? $"{e:F3}" : "not known")}, exit {(exit is { } x ? $"{x:F3}" : "not known")} (races.db, until cars pit)");
-            return (entry, exit);
+            PitPrior pits = lookup(trackId);
+            Log.Info($"pit road for track {trackId}: entry {(pits.EntryPct is { } e ? $"{e:F3}" : "not known")}, exit "
+                + $"{(pits.ExitPct is { } x ? $"{x:F3}" : "not known")}, exit clock {(pits.ExitEstS is { } c ? $"{c:F1} s" : "not known")} (races.db, until cars pit)");
+            return pits;
         }
         catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException or InvalidOperationException)
         {
             Log.Error("pit road: races.db not read", e);
-            return default;
+            return null;
         }
     }
 
@@ -465,7 +466,8 @@ internal sealed class Pipeline(
             _session = packet.Session;
             if (Volatile.Read(ref _burnFound) is { } priors && priors.Key == _burnKey)
             {
-                (_session.PriorPitEntryPct, _session.PriorPitExitPct) = priors.Pits; // for the next frame's calls
+                (_session.PriorPitEntryPct, _session.PriorPitExitPct, _session.PriorPitExitEstS) =
+                    (priors.Pits?.EntryPct, priors.Pits?.ExitPct, priors.Pits?.ExitEstS); // for the next frame's calls
             }
             Volatile.Write(ref _clock, RaceClock.Of(_session));
             Volatile.Write(ref _sessionType, (int)_session.SessionType);

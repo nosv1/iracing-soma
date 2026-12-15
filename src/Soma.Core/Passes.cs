@@ -119,9 +119,7 @@ internal sealed class PassWatch
             front--;
         }
         window ??= new PaceWindow();
-        double? delta = window.TypicalS(nearest, session.SessionNum) is { } theirs && window.TypicalS(me, session.SessionNum) is { } mine
-            ? theirs - mine
-            : null;
+        double? delta = window.TypicalVersus(nearest, me, session.SessionNum); // like with like (12-14)
         return new PassFact(nearest.Position, front, gap, delta);
     }
 

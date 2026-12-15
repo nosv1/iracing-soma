@@ -39,6 +39,10 @@ internal sealed class RaceDb : IDisposable
             Run(RaceDbSchema.AddBoxIn);
             Run(RaceDbSchema.AddLaunch);
         }
+        if (!HasColumn("stops", "out_est_s"))
+        {
+            Run(RaceDbSchema.AddOutEst);
+        }
     }
 
     /// <summary>Whether a table already has a column (a database made by an older Soma may not).</summary>

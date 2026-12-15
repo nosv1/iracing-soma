@@ -41,7 +41,8 @@ S1    233.52  spotter   Still there
 S1    234.82  spotter   Clear
 S1    244.42  engineer  P2 to P5 group ahead
 S1    323.92  engineer  10 laps to go
-S1    323.92  engineer  Faster than P3 by 0.4 seconds / Gap to P3 ahead is 1.9 seconds / You'll catch them in 3 laps
+S1    323.92  engineer  Slowest ahead is P5, 0.1 quicker
+S1    369.42  engineer  P8 is faster than you by 0.3 seconds a lap / They'll catch you in 4 laps
 S1    423.02  engineer  Fastest lap, P1, 1:43.45
 S1    426.12  engineer  Stopping for 4 tyres, 106 litres of fuel and tearoff
 S1    443.13  engineer  Box in 5
