@@ -54,6 +54,19 @@ internal static class BriefingData
         return db.Rows("SELECT MAX(fuel_max_l) FROM events WHERE car_id = $p0", carId) is [[{ } max]] && Dbl(max) is > 0 and { } l ? l : null;
     }
 
+    /// <summary>Where cars drove onto and off pit road here, every stop from the track (12-14: the prior for "Box, box"
+    /// before anyone has pitted live); lap fractions.</summary>
+    public static (List<double> Entries, List<double> Exits) PitPositions(RaceDb db, int trackId)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        List<object?[]> rows = db.Rows($"""
+            SELECT s.in_pct, s.out_pct FROM stops s {StopJoin}
+            WHERE e.track_id = $p0 AND s.from_track = 1 AND s.in_pct IS NOT NULL AND s.out_pct IS NOT NULL
+            LIMIT 1000
+            """, trackId);
+        return ([.. rows.Select(r => Dbl(r[0]) ?? -1).Where(p => p is >= 0 and < 1)], [.. rows.Select(r => Dbl(r[1]) ?? -1).Where(p => p is >= 0 and < 1)]);
+    }
+
     /// <summary>His laps at a track and car, every session, oldest first.</summary>
     public static List<DbLap> MyLaps(RaceDb db, int trackId, int carId)
     {

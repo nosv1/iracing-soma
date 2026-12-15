@@ -412,6 +412,18 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
     public int[] StopLaps { get; init; } = [];
     public bool[] StopTyres { get; init; } = [];
 
+    /// <summary>Saved within a day: the plan confirms its strategy for its track and car (12-14, his test: confirming
+    /// another track's strategy in the briefing undid the Glen's, so Soma never set the service).</summary>
+    public bool Holds(int trackId, int carId, DateTime nowUtc) =>
+        TrackId == trackId && CarId == carId && nowUtc >= SavedUtc && (nowUtc - SavedUtc).TotalHours <= StrategyConfirmation.HoldsForHours;
+
+    /// <summary>The saved plan holding for this track and car, the newest; null when none does.</summary>
+    public static SavedRacePlan? For(IEnumerable<SavedRacePlan> plans, int trackId, int carId, DateTime nowUtc)
+    {
+        ArgumentNullException.ThrowIfNull(plans);
+        return plans.LastOrDefault(p => p.Holds(trackId, carId, nowUtc));
+    }
+
     /// <summary>The plan on the grid for this saved plan, while it holds (a day, as a confirmed strategy); null with no
     /// stops known.</summary>
     public RacePlanFact? GridCall(DateTime nowUtc) =>

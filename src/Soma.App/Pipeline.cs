@@ -267,10 +267,17 @@ internal sealed class Pipeline(
     /// (12-13, his: "then I can let Soma set the fuel and tyres too; I can always change them after").</summary>
     private void SetService(EventFact fact, SessionInfo info, SomaSettings? current)
     {
-        if (fact is not BoxAheadFact { Service: { } service } || SetPitService is not { } set
-            || current?.StrategyConfirmed is not { } confirmed || LiveCombo.From(info) is not { } combo
-            || !confirmed.Holds(combo.TrackId, combo.CarId, DateTime.UtcNow))
+        if (fact is not BoxAheadFact { Service: { } service } || SetPitService is not { } set || current is null
+            || LiveCombo.From(info) is not { } combo)
         {
+            return;
+        }
+        // Confirmed for this track and car: a saved race plan (per track and car, 12-14), or the briefing's confirmation.
+        DateTime now = DateTime.UtcNow;
+        if (SavedRacePlan.For(current.RacePlans, combo.TrackId, combo.CarId, now) is null
+            && current.StrategyConfirmed?.Holds(combo.TrackId, combo.CarId, now) != true)
+        {
+            Log.Info($"pit service not set: no race plan saved for track {combo.TrackId}, car {combo.CarId} (said: {service.Say()})");
             return;
         }
         bool sent = set(service);
@@ -280,8 +287,11 @@ internal sealed class Pipeline(
     /// <summary>His stop at a track in a car from races.db (the box-ahead call, 12-13); null when not known.</summary>
     public Func<int, int, StopPrior?>? StopCost { get; init; }
 
+    /// <summary>Pit entry and exit at a track from races.db (12-14), until cars teach them live; null in a replay.</summary>
+    public Func<int, (double? Entry, double? Exit)>? PitPositions { get; init; }
+
     /// <summary>A green burn looked up for a track, car and dry / wet, as "track:car:wet".</summary>
-    private sealed record PriorBurn(string Key, double? Litres, StopPrior? Stop = null);
+    private sealed record PriorBurn(string Key, double? Litres, StopPrior? Stop = null, (double? Entry, double? Exit) Pits = default);
 
     private string _burnKey = "";
     private PriorBurn? _burnFound;
@@ -303,7 +313,8 @@ internal sealed class Pipeline(
             player.BoxAhead.Prior = null;
             // Fire and forget: the lookups log their own failures, and the calls wait (fuel for its own laps) meanwhile.
             _ = Task.Run(() => Volatile.Write(ref _burnFound,
-                new PriorBurn(key, LookUp(lookup, combo.TrackId, combo.CarId, wet), LookUpStop(StopCost, combo.TrackId, combo.CarId))));
+                new PriorBurn(key, LookUp(lookup, combo.TrackId, combo.CarId, wet), LookUpStop(StopCost, combo.TrackId, combo.CarId),
+                    LookUpPits(PitPositions, combo.TrackId))));
         }
         if (Volatile.Read(ref _burnFound) is { } found && found.Key == _burnKey)
         {
@@ -324,6 +335,25 @@ internal sealed class Pipeline(
         {
             Log.Error("fuel: races.db burn not read", e);
             return null;
+        }
+    }
+
+    private static (double? Entry, double? Exit) LookUpPits(Func<int, (double? Entry, double? Exit)>? lookup, int trackId)
+    {
+        if (lookup is null)
+        {
+            return default;
+        }
+        try
+        {
+            (double? entry, double? exit) = lookup(trackId);
+            Log.Info($"pit road for track {trackId}: entry {(entry is { } e ? $"{e:F3}" : "not known")}, exit {(exit is { } x ? $"{x:F3}" : "not known")} (races.db, until cars pit)");
+            return (entry, exit);
+        }
+        catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException or InvalidOperationException)
+        {
+            Log.Error("pit road: races.db not read", e);
+            return default;
         }
     }
 
@@ -357,8 +387,13 @@ internal sealed class Pipeline(
         LiveCombo? here = LiveCombo.From(frame.Info);
         player.QualiExit.LeaveByS = current?.QualiExit is { } exit && here is not null
             && exit.Holds(here.TrackId, here.CarId, DateTime.UtcNow) ? exit.LeaveByS : null;
-        player.RacePlan = here is null ? null
-            : current?.RacePlans.LastOrDefault(p => p.TrackId == here.TrackId && p.CarId == here.CarId)?.GridCall(DateTime.UtcNow);
+        SavedRacePlan? saved = here is null || current is null ? null : SavedRacePlan.For(current.RacePlans, here.TrackId, here.CarId, DateTime.UtcNow);
+        player.RacePlan = saved?.GridCall(DateTime.UtcNow);
+        // The live fill follows this track and car's saved strategy (12-14), else the briefing's last choice.
+        if (current is not null)
+        {
+            player.BoxAhead.Strategy = saved?.Strategy ?? current.Strategy;
+        }
         if (current is not null && !ReferenceEquals(current, _rulesSeen))
         {
             _rulesSeen = current;
@@ -383,7 +418,6 @@ internal sealed class Pipeline(
             player.BoxAhead.TyresS = current.BoxAheadTyresS;
             player.BoxAhead.TyreLifePercent = current.TyreLifePercent;
             player.BoxReminder.WindowsBefore = current.BoxReminderWindows;
-            player.BoxAhead.Strategy = current.Strategy;
             player.PaceWindow.Trim = current.PaceTrim;
             player.Pace.SlowestAheadPercent = current.SlowestAheadPercent;
             player.PitBox.MarksS = current.PitBoxMarksS;
@@ -429,6 +463,10 @@ internal sealed class Pipeline(
         {
             FrameResult packet = Handler.OnFrame(_session, frame, player);
             _session = packet.Session;
+            if (Volatile.Read(ref _burnFound) is { } priors && priors.Key == _burnKey)
+            {
+                (_session.PriorPitEntryPct, _session.PriorPitExitPct) = priors.Pits; // for the next frame's calls
+            }
             Volatile.Write(ref _clock, RaceClock.Of(_session));
             Volatile.Write(ref _sessionType, (int)_session.SessionType);
             Volatile.Write(ref _sessionState, (int)_session.State);

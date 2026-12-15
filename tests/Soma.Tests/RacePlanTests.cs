@@ -25,6 +25,30 @@ public class RacePlanTests
         Assert.Equal([false, true], tyres);
     }
 
+    /// <summary>12-14, his AI test: confirming another track's strategy (the Nordschleife, still in the briefing) undid
+    /// the Glen's, so Soma never set the service. A saved plan confirms its own track and car.</summary>
+    [Fact]
+    public void APlanConfirmsItsOwnTrackAndCar()
+    {
+        DateTime at = new(2026, 12, 14, 18, 59, 0, DateTimeKind.Utc);
+        SavedRacePlan[] plans = [new(435, 156, at), new(252, 208, at.AddMinutes(1))];
+        Assert.Equal(435, SavedRacePlan.For(plans, 435, 156, at.AddMinutes(10))?.TrackId);
+        Assert.Null(SavedRacePlan.For(plans, 435, 999, at.AddMinutes(10)));
+        Assert.Null(SavedRacePlan.For(plans, 435, 156, at.AddHours(25)));
+    }
+
+    /// <summary>12-14: he pitted first, so no car had taught pit entry and "Box, box" never came. races.db's is the prior
+    /// until 3 cars pit live.</summary>
+    [Fact]
+    public void PitEntryFallsBackToRacesDb()
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        Assert.Null(session.PitEntryPct);
+        session.PriorPitEntryPct = 0.9534;
+        Assert.Equal(0.9534, session.PitEntryPct);
+        Assert.Equal(0.9534, Session.MedianPct([0.0376, 0.9532, 0.9534, 0.9534, 0.9535])!.Value, 6);
+    }
+
     /// <summary>Said a day after saving, not after.</summary>
     [Fact]
     public void APlanHoldsADay()
