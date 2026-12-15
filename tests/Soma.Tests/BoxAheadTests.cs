@@ -21,6 +21,22 @@ public class BoxAheadTests
             new BoxAheadFact(BoxAheadCall.Catching) { Service = new PitPlan(false, 18) }.ToSpeech());
     }
 
+    /// <summary>His, 12-14 (the Glen AI race: nothing called his stop and he nearly ran dry): box for fuel, with the
+    /// service, whatever the leader is doing.</summary>
+    [Fact]
+    public void BoxThisLapForFuel() =>
+        Assert.Equal("Box this lap\n4 tyres, add 31 litres", new BoxAheadFact(BoxAheadCall.Fuel) { Service = new PitPlan(true, 31) }.ToSpeech());
+
+    /// <summary>Just past pit entry: under 2 laps of fuel (reserve kept) won't reach the entry after next; a stop must be
+    /// due (fuel short of the laps left).</summary>
+    [Theory]
+    [InlineData(1.6, 10, true)]
+    [InlineData(2.0, 10, false)] // reaches the entry after next: next lap's call
+    [InlineData(5.0, 10, false)]
+    [InlineData(1.6, 1, false)] // fuel to the end
+    internal void MustBoxForFuel(double lapsOfFuel, int lapsLeft, bool box) =>
+        Assert.Equal(box, BoxAheadWatch.MustBoxForFuel(lapsOfFuel, lapsLeft));
+
     /// <summary>Just past pit entry, the leader 60 s back on the road, a 40 s stop, 3 s clear: 17 s of cushion. At 6 s a lap
     /// it's 11 at the next entry, 5 at the one after, gone at the third: 2 entries left.</summary>
     [Theory]

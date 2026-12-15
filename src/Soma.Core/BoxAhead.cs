@@ -98,10 +98,38 @@ internal sealed class BoxAheadWatch
         // He stayed out: on the track, his own pit-road flag off too, not on the pit-entry road (his, 12-13: "better check
         // I'm actually not in pit road" before "too late").
         bool decide = PassedDecision(session, me) && me is { OnPitRoad: false, TrackSurface: TrackSurface.OnTrack };
-        if (_done || (!decide && !_missed) || Due(session, me, fuel) is not { } due || ClassLeader(session, me) is not { } leader)
+        if (_done || (!decide && !_missed))
         {
             return null;
         }
+        // The leader first (an earlier stop to stay ahead); else, just past pit entry, the fuel (his, 12-14).
+        BoxAheadFact? ahead = Due(session, me, fuel) is { } due && ClassLeader(session, me) is { } leader
+            ? AheadOfLeader(session, me, window, (due.StopS, due.LapsOfFuel, due.Service, leader, decide))
+            : null;
+        return ahead ?? (decide ? ForFuel(session, me, fuel) : null);
+    }
+
+    /// <summary>His fuel (reserve kept) is under this many laps just past pit entry: it won't reach the entry after
+    /// next, so box at the next one.</summary>
+    public const double FuelBoxLaps = 2;
+
+    /// <summary>Box this lap for fuel (his, 12-14, after the Glen AI race: nothing told him and he nearly ran dry), with
+    /// the service; every lap until he stops. Needs no stop cost, and he can be leading.</summary>
+    private BoxAheadFact? ForFuel(Session session, Car me, FuelWatch fuel) =>
+        fuel.Now(session) is { } plan && MustBoxForFuel(plan.LapsOfFuel, plan.LapsLeft) && ServiceFor(session, me, fuel) is { } service
+            ? new BoxAheadFact(BoxAheadCall.Fuel) { Service = service }
+            : null;
+
+    /// <summary>A stop is due and the fuel won't reach the pit entry after next.</summary>
+    public static bool MustBoxForFuel(double lapsOfFuel, int lapsLeft) => lapsOfFuel < lapsLeft && lapsOfFuel < FuelBoxLaps;
+
+    /// <summary>The stop due (its cost, his laps of fuel, its service), his class leader, and whether he's just past the
+    /// decision point.</summary>
+    private BoxAheadFact? AheadOfLeader(Session session, Car me, PaceWindow window,
+        (double StopS, double LapsOfFuel, PitPlan Service, Car Leader, bool Decide) at)
+    {
+        (double stopS, double lapsOfFuel, PitPlan service, Car leader, bool decide) = at;
+        var due = (StopS: stopS, LapsOfFuel: lapsOfFuel, Service: service);
         bool by = leader.RaceDistance - me.RaceDistance >= 1;
         if (by || !decide)
         {
@@ -170,8 +198,18 @@ internal sealed class BoxAheadWatch
     /// 12-14): its age at pit entry + the next stint, all the fuel in the car after the stop.</summary>
     private (double StopS, double LapsOfFuel, PitPlan Service)? Due(Session session, Car me, FuelWatch fuel)
     {
-        if (Prior is not { LitresPerS: > 0 } prior || fuel.LitresPerLap is not { } perLap
-            || fuel.Now(session) is not { } plan || plan.LapsOfFuel >= plan.LapsLeft)
+        if (Prior is not { LitresPerS: > 0 } prior || fuel.Now(session) is not { } plan || plan.LapsOfFuel >= plan.LapsLeft
+            || ServiceFor(session, me, fuel) is not { } service)
+        {
+            return null;
+        }
+        return (StopSeconds(prior, service.Litres, service.Tyres ? TyresS : 0), plan.LapsOfFuel, service);
+    }
+
+    /// <summary>The stop's service, without its cost (12-14: the fuel call needs no stop measured). Null with no stop due.</summary>
+    private PitPlan? ServiceFor(Session session, Car me, FuelWatch fuel)
+    {
+        if (fuel.LitresPerLap is not { } perLap || fuel.Now(session) is not { } plan || plan.LapsOfFuel >= plan.LapsLeft)
         {
             return null;
         }
@@ -184,7 +222,7 @@ internal sealed class BoxAheadWatch
         double ageAtEntryL = SetAgeL + (session.FuelLevelL - atEntryL);
         bool tyres = session.Info?.Weekend.IsOval != true
             && Tyres(ageAtEntryL, atEntryL + litres, session.Info?.FullTankL ?? 0, TyreLifePercent, TyresS);
-        return (StopSeconds(prior, litres, tyres ? TyresS : 0), plan.LapsOfFuel, new PitPlan(tyres, litres));
+        return new PitPlan(tyres, litres);
     }
 
     /// <summary>This stop's fill: what's needed to the end, or under the aggressive strategies an equal share of it over

@@ -5,6 +5,17 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Briefing as his sheet (12-14 evening, his; sheet "Strats" tab, column R)
 
+- **Replays start without races.db** (12-14): live, the fuel call starts from his races.db burn; a replay of a short run
+  (the Glen AI race, 3 laps) never has a burn, so no fuel or box call, and its golden can't test them. Give the replay
+  the same lookup.
+- **Tyre change time per car** (his, 12-14): measured from his tyre stops in races.db (stopped − the fill at that car's
+  rate); the 21 s setting only as the fallback, the panel saying which.
+- **Qualifying, his flags from the Glen AI run (12-14):** time-left calls count to his window's end, not the session's;
+  "clear by 30 seconds" (spare time to start his last lap) each lap of the run; leaving ahead of the first car beats the
+  leave-by time (old league: no overtaking in qualifying, so the biggest gap and always on a hot lap); quali fuel can be
+  capped by the setup (17 L failed tech, the splitter too low); the out lap ran about 20 s quicker than lap + drive-through.
+- **"No stop needed"** in Strategies when the race fits in one tank (now: "Needs the race's length and your lap").
+
 - **Theoretical best** in "Lap pace" (his ask): the sum of his best sectors on valid green laps. Needs sectors in
   races.db: iRacing's split points (`SplitTimeInfo`, my lean) or his per track (his call, open), crossing times
   interpolated between 10 Hz frames; a rebuild of races.db. Same data as the practice calls' best sector (below).
