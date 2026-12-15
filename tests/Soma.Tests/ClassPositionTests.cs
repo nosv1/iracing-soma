@@ -166,19 +166,27 @@ public class ClassPositionTests
         Assert.Equal(["A GTP is lapping you, 5 seconds back"], said);
     }
 
-    /// <summary>A car of another class ahead on the road (on his lap), closing past the 3 s mark: "Next car is a GTP".
-    /// His laps 90 s, so 0.04 lap is 3.6 s, 0.03 lap 2.7 s.</summary>
+    /// <summary>A car of another class ahead, closing past the 3 s mark, is said only when he's really catching it (12-15,
+    /// his): its laps are slower than his 90 s. 20261215-164751, 17:23:33: a GTP that had just lapped him was held up
+    /// passing the GT3 ahead, the gap fell back inside 3 s, and it was "Next car is a GTP". 0.04 lap is 3.6 s.</summary>
+    [Theory]
+    [InlineData(78.0, false)] // a healthy GTP
+    [InlineData(95.0, true)]  // a damaged one
+    [InlineData(null, false)] // no lap yet, and no class times to go by
+    public void AnotherClassIsSaidOnlyWhenSlower(double? itsLapS, bool said) =>
+        Assert.Equal(said ? ["Next car is a GTP"] : [], AheadSaid(itsLapS, (0, 0.05), (1, 0.04), (2, 0.03), (3, 0.02)));
+
     [Fact]
-    public void ClosingOnAnotherClassSaysWhatItIs() =>
-        Assert.Equal(["Next car is a GTP"], AheadSaid((0, 0.05), (1, 0.04), (2, 0.03), (3, 0.02)));
+    public void AGtpThatJustWentByIsNotSaid() =>
+        Assert.Empty(AheadSaid(78, (0, 0.01), (5, 0.03), (10, 0.041), (13, 0.034), (14, 0.031), (90, 0.05), (91, 0.03)));
 
     /// <summary>Pulling away from him (a GTP after it passed): nothing said.</summary>
     [Fact]
     public void AnotherClassPullingAwayIsNotSaid() =>
-        Assert.Empty(AheadSaid((0, 0.02), (1, 0.03), (2, 0.04), (3, 0.05)));
+        Assert.Empty(AheadSaid(95, (0, 0.02), (1, 0.03), (2, 0.04), (3, 0.05)));
 
     /// <summary>A GTP ahead on the road, frames of (time, lap ahead of him); him car 0, a GT3, on lap 5.</summary>
-    private static List<string> AheadSaid(params (double Time, double Ahead)[] steps)
+    private static List<string> AheadSaid(double? itsLapS, params (double Time, double Ahead)[] steps)
     {
         var watch = new LappedAheadWatch();
         return [.. steps.Select(s =>
@@ -191,6 +199,10 @@ public class ClassPositionTests
             me.Laps[0] = new Dictionary<int, Lap> { [5] = new Lap(0, 0, 5, 90.0, 0, 0) };
             session.Cars[0] = me;
             session.Cars[10] = new Car(10, 1, 0, s.Time, TrackSurface.OnTrack, 0.5 + s.Ahead, 5) { ClassId = Gtp };
+            if (itsLapS is { } its)
+            {
+                session.Cars[10].Laps[0] = new Dictionary<int, Lap> { [5] = new Lap(10, 0, 5, its, 0, 0) };
+            }
             return watch.Update(session)?.ToSpeech();
         }).OfType<string>()];
     }
@@ -211,8 +223,8 @@ public class ClassPositionTests
 
     /// <summary>Laps left in a timed race come from the overall leader (12-13, his): the GTP leader on 60 s laps, 10 laps
     /// done, at the line; the GT3 leader on 66 s laps; him a GT3 half a lap behind it. 600 s left: the GTP leader runs
-    /// 600 / 60 + 1 = 11 more laps, and he's 0.5 laps down on the road, no whole lap: 11. (The GT3 leader would give
-    /// 600 / 66 + 1 = 10.)</summary>
+    /// 600 / 60 + 1 = 11 more laps, 660 s, in which he does 10 from half way round this one, and finishes the 11th. (Laps
+    /// he's down don't come off, 12-15: he drives until the leader's done.)</summary>
     [Fact]
     public void LapsLeftComeFromTheOverallLeader()
     {
@@ -239,5 +251,38 @@ public class ClassPositionTests
         Assert.Equal(1, session.Positions.Keys.Min()); // P1 of his class is the GT3 leader
         Assert.Equal(1, session.Positions[1]);
         Assert.Equal(11, session.EstimateLapsLeft());
+    }
+
+    /// <summary>12-15 at the Glen (20261215-164751), lap 3, 2431 s left: the GTP leader on 90.3 s laps, 3 laps done but for
+    /// a few seconds, him on 103.0 s at his line. The leader ends it 27 laps on, about 2440 s; he does 24 in that. Soma
+    /// said "Short 16 laps on fuel, more than one stop" from 28 laps left: the laps he'd still lose weren't counted.</summary>
+    [Theory]
+    [InlineData(2431, 90.3, 103.0, 0, 24)]
+    [InlineData(2431, 103.0, 103.0, 0, 24)] // the same pace: the leader's laps
+    [InlineData(5400, 90.3, 103.0, 0, 53)]  // 90 minutes: 60 for the leader
+    [InlineData(1824, 90.3, 103.0, 6, 19)]  // the same race out of the pits, laps down: they don't shorten his race
+    [InlineData(2431, 103.0, 103.0, 6, 24)]
+    [InlineData(2431, 103.0, 102.9, 0, 24)] // a hair quicker than the leader: never more laps than it
+    public void LapsLeftAreHisUntilTheLeaderIsDone(double clockS, double leaderLapS, double hisLapS, int down, int lapsLeft)
+    {
+        static Car WithLaps(Car car, double lapS)
+        {
+            car.Laps[0] = Enumerable.Range(1, 5).ToDictionary(n => n, n => new Lap(car.Idx, 0, n, lapS, n * lapS, n * lapS) { Green = true });
+            return car;
+        }
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        Session now = SessionFlagTests.SessionWith(SessionFlags.None);
+        foreach ((int idx, Car car) in Ranked(new Dictionary<int, Car>
+        {
+            [10] = WithLaps(CarAt(10, Gtp, 0.0, laps: 2 + down), leaderLapS),
+            [0] = WithLaps(CarAt(0, Gt3, 0.0, laps: 2), hisLapS),
+        }))
+        {
+            session.Cars[idx] = car;
+            now.Cars[idx] = car;
+        }
+        session.HandleFrame(now);
+        session.SessionTimeRemain = clockS;
+        Assert.Equal(lapsLeft, session.EstimateLapsLeft());
     }
 }

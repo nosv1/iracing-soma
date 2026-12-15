@@ -29,11 +29,13 @@ time only matters where it moves him against the iRating line (2).
   2.105–2.170 L over lap times of 48.6–51.3 s; Pocono (not flat out) 0.85 s faster *and* 0.1 L (5 %) less in the
   draft, because the tow lets him lift. Small samples (4 drafted laps at Daytona, 3 alone at Pocono).
 - **Lap time used:** the median of the same 5 laps.
-- **Laps left** (his, 12-11): the leader's laps left, less the whole laps he's down. A timed race uses section 4's
+- **Laps left** (his, 12-11): those he drives until the leader finishes (section 4). A timed race uses section 4's
   estimate; a lap race uses iRacing's `SessionLapsRemainEx` (the leader's, so not yet less laps down: errs safe).
 - **Laps of fuel:** `fuel ÷ L/lap − reserve`, where `L/lap = L/min × median lap ÷ 60`.
 - **Reserve** (his, 12-11): **1.1 laps**, a setting. Enough when laps of fuel ≥ laps left, i.e. with 1.1 laps left
   over. The litres to add at a stop already carry it (the old "+ 1 lap" there is gone).
+- **One stop or more** (12-15, the Glen: "more than one stop" when one did): `whole laps of fuel in the car + a full
+  tank's laps ≥ laps left`, the reserve off both. It used to ask a full tank alone to cover the whole race left.
 - **Under caution:** whether a full tank (`FuelMaxL`, less the reserve) would reach the end, i.e. whether a stop
   now would be the last one. Green burn throughout (his, 12-11: for safety, assume a green run to the end).
 
@@ -62,7 +64,8 @@ Parked (his, 12-11, until the proper strategy math):
 
 - **Optional repair given up** (his, 12-11): once, on stopping, when the repairs won't all fit: "To not get lapped,
   spare N of M seconds of optional repair", `N = ceil(required + optional − margin)`, at most the optional; M = all
-  the optional (N = M: none of it gets done). How iRacing spends repair seconds on damaged parts is unknown. Assumes the
+  the optional (N = M: none of it gets done). Over 2 minutes of optional it's in minutes (his, 12-15): "spare 3 minutes
+  40 of 5 minutes 20 optional repair". How iRacing spends repair seconds on damaged parts is unknown. Assumes the
   repairs run one after the other with nothing after them (unchecked).
 
 **Measured 12-11** (his stops in the recordings, read-only; 8 clean stops, 7 at Pocono, 1 at Bugatti): **launch out of
@@ -101,7 +104,13 @@ backed up from (2.9 m at 743 s, 5.4 m at 3462 s, the 4-tyre stop), one rolled ba
 His design (12-10): the leader ends the race.
 - **Leader's laps left:** `floor((clock left + leader's progress this lap × pace) ÷ pace) + 1`, where pace is the
   leader's **typical lap** (middle 3 of its last 5 green laps; its best lap before it has one).
-- **His laps left:** the leader's, **minus the whole laps he's down**.
+- **His laps left** (12-15, his fix): the laps he drives until the leader is done, at his own pace:
+  `ceil(his progress this lap + leader's time to finish ÷ his pace)`, never past the leader's lap count. Behind 90.3 s
+  GTPs on 103 s laps with 40 minutes left that's 24; it said 28. The briefing already counted this way (12-14).
+- **Laps he's down don't come off** (it did until 12-15): they're behind him, and he still drives until the leader is
+  done. Out of the Glen pits with 30 minutes left and laps down, taking them off said "Fuel to the end" on 15 laps of fuel
+  with 19 to go.
+- Before he has a lap time: the leader's pace (more laps, the safe side).
 - Not yet counted: pit stops still to come, the leader's or anyone's (later, his call).
 - **The "+ 1" finish rule, measured 12-11:** in all 6 timed races whose recording covers the clock reaching zero
   (Tsukuba, Spa, Bugatti ×3, 12-08 night), the leader crossed the line once after zero and that crossing ended the

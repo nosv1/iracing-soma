@@ -445,12 +445,32 @@ internal sealed record StrategyFact(FuelFact Fuel, TyreStintFact? Tyres, double?
 }
 
 /// <summary>Leave the pits or lose a lap (Chris, 12-09). On stopping, the optional repair he'll have to
-/// leave behind, of all the optional, so he hears whether he gets any (12-11). Placeholder wording.</summary>
+/// leave behind, of all the optional, so he hears whether he gets any (12-11); in minutes when the optional is over
+/// <see cref="MinutesOverS"/> (12-15). Placeholder wording.</summary>
 internal sealed record LeaveFact(int SecondsLeft, bool First, int? SpareOptionalS = null, int OptionalS = 0) : EventFact
 {
-    public override string ToSpeech() => SpareOptionalS is { } spare ? $"To not get lapped, spare {spare} of {Math.Max(spare, OptionalS)} seconds of optional repair"
+    private const int MinutesOverS = 120;
+
+    public override string ToSpeech() => SpareOptionalS is { } spare ? $"To not get lapped, spare {SpareOf(spare, Math.Max(spare, OptionalS))}"
         : SecondsLeft <= 0 ? "Go now"
         : First ? $"Leave in {SecondsLeft} or lose a lap" : $"{SecondsLeft}";
+
+    private static string SpareOf(int spare, int optional) => optional > MinutesOverS
+        ? $"{PitFact.Span(spare)} of {PitFact.Span(optional)} optional repair"
+        : $"{spare} of {optional} seconds of optional repair";
+}
+
+/// <summary>The engineer's countdown lines, said to the second, so rendered ahead (12-15, his: they came a second or two
+/// late). A line not here is rendered when it's said.</summary>
+internal static class CountdownPhrases
+{
+    public static IReadOnlyList<string> All() =>
+    [
+        .. Enumerable.Range(1, 10).Select(n => new LeaveFact(n, First: false).ToSpeech()),
+        new LeaveFact(0, First: false).ToSpeech(),
+        .. PitLeaveWatch.DefaultMarksS.Where(m => m >= 10).Select(m => new LeaveFact(m, First: true).ToSpeech()),
+        new PitBoxFact(5, First: true).ToSpeech(),
+    ];
 }
 
 /// <summary>Leave the pits in qualifying (Chris, 12-14), counting down to his leave-by time. Placeholder wording.</summary>
@@ -485,8 +505,9 @@ internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLa
     }
 }
 
-/// <summary>Fuel to the end (Chris, 12-09). Placeholder wording.</summary>
-internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMakesIt, bool Caution) : EventFact
+/// <summary>Fuel to the end (Chris, 12-09). <paramref name="FullTankMakesIt"/>: a fill now reaches the end (caution);
+/// <paramref name="OneStopMakesIt"/>: running what's in the car, then a fill, does (12-15). Placeholder wording.</summary>
+internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMakesIt, bool Caution, bool OneStopMakesIt = false) : EventFact
 {
     public override string ToSpeech()
     {
@@ -499,7 +520,7 @@ internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMa
         }
         int shortLaps = (int)Math.Ceiling(-spare);
         string by = shortLaps == 1 ? "1 lap" : $"{shortLaps} laps";
-        return (Caution, FullTankMakesIt) switch
+        return (Caution, FullTankMakesIt || (!Caution && OneStopMakesIt)) switch
         {
             (true, true) => $"Caution. Short {by} on fuel, a fill now gets you to the end",
             (true, false) => $"Caution. Short {by} on fuel, a fill won't reach the end",

@@ -93,6 +93,16 @@ public class FuelTests
         Assert.Null(watch.Update(At(inStall: false, fuelL: 46)));
     }
 
+    /// <summary>One stop is the laps in the car and then a full tank, not a full tank alone (12-15, the Glen: 45.9 L at
+    /// 3.39 L a lap, a 53 L tank: 12 whole laps, then 14.5). Under caution it's still a fill now.</summary>
+    [Theory]
+    [InlineData(24, false, "Short 12 laps on fuel, one stop does it")]
+    [InlineData(26, false, "Short 14 laps on fuel, one stop does it")]
+    [InlineData(27, false, "Short 15 laps on fuel, more than one stop")]
+    [InlineData(24, true, "Caution. Short 12 laps on fuel, a fill won't reach the end")]
+    public void OneStopCountsTheFuelInTheCar(int lapsLeft, bool caution, string said) =>
+        Assert.Equal(said, FuelWatch.PlanFor(45.89, 53, 3.394, lapsLeft, 1.1, caution)!.ToSpeech());
+
     [Fact]
     public void ShortByTheReserveIsSaidShort() =>
         Assert.Equal("Short 1 lap on fuel, one stop does it", FuelWatch.PlanFor(30, 60, 2, 14, 1.1, false)!.ToSpeech());

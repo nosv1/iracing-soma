@@ -219,8 +219,8 @@ internal sealed class Session
 
     /// <summary>Timed race: his laps left (12-10, his). The leader ends the race: the leader's laps left at its
     /// typical lap (<see cref="PaceWindow"/>, the middle 3 of its last 5 green laps; its best lap before it has
-    /// one), from where it is now, then minus the whole laps he's down. The "+ 1" is the finish rule, not yet
-    /// measured. Pit stops still to come aren't counted yet (backlog). Null without P1 or a lap time.</summary>
+    /// one), from where it is now; his are those he drives in that time (12-15: a GT3 was given the GTPs' laps, and
+    /// laps down were taken off though they don't shorten his race). The "+ 1" is the finish rule. Pit stops still to come aren't counted yet (backlog). Null without P1 or a lap time.</summary>
     public int? EstimateLapsLeft()
     {
         // The overall leader ends the race, whatever its class (12-13, his: "need to use the overall leader").
@@ -230,15 +230,31 @@ internal sealed class Session
         {
             return null;
         }
-        double? pace = PaceWindow.TypicalS(leader, SessionNum) ?? leader.BestLap(SessionNum)?.LapTimeS;
-        if (pace is not { } lap || lap <= 0)
+        if (PaceS(leader) is not { } lap || lap <= 0)
         {
             return null;
         }
         double doneThisLap = leader.LapDist * lap;
         int leaderLaps = SessionTimeRemain < lap - doneThisLap ? 1 : (int)((SessionTimeRemain + doneThisLap) / lap) + 1;
-        int down = PlayerCar is { } me && me.Idx != leader.Idx ? (int)Math.Floor(Math.Max(0, leader.RaceDistance - me.RaceDistance)) : 0;
-        return Math.Max(leaderLaps - down, 1);
+        return HisLaps(leader, lap, leaderLaps);
+    }
+
+    private double? PaceS(Car car) => PaceWindow.TypicalS(car, SessionNum) ?? car.BestLap(SessionNum)?.LapTimeS;
+
+    /// <summary>The laps he drives until the leader is done, the one he's on included: where he'll be on track when it
+    /// finishes, at his pace (the leader's until he has a lap time: more laps, the safe side for fuel), then to the end of
+    /// that lap. Never past the leader's lap count.</summary>
+    private int HisLaps(Car leader, double leaderLapS, int leaderLaps)
+    {
+        if (PlayerCar is not { } me || me.Idx == leader.Idx)
+        {
+            return Math.Max(leaderLaps, 1);
+        }
+        double endS = (leaderLaps - leader.LapDist) * leaderLapS;
+        double mine = PaceS(me) is { } pace && pace > 0 ? pace : leaderLapS;
+        int laps = (int)Math.Ceiling(Math.Max(me.LapDist, 0) + (endS / mine) - 1e-9);
+        int most = leaderLaps + Math.Max(0, leader.EventLapsCompleted - me.EventLapsCompleted);
+        return Math.Clamp(laps, 1, Math.Max(most, 1));
     }
 
     public static Session FromFrame(Frame frame)

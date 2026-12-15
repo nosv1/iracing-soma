@@ -128,8 +128,8 @@ internal sealed class FuelWatch
         return plan;
     }
 
-    /// <summary>Laps of fuel against laps left (Chris, 12-11). Laps left: the leader's laps left, less the
-    /// whole laps he's down (<see cref="Session.LapsRemaining"/>). Laps of fuel: the tank at his green burn
+    /// <summary>Laps of fuel against laps left (Chris, 12-11). Laps left: those he drives until the
+    /// leader finishes (<see cref="Session.LapsRemaining"/>). Laps of fuel: the tank at his green burn
     /// (L/min at his median green lap), less <see cref="ReserveLaps"/>. Green burn under caution too: the
     /// rest of the race is assumed green, for safety. Null until the burn is known.</summary>
     private FuelFact? Plan(Session session, bool caution)
@@ -156,7 +156,10 @@ internal sealed class FuelWatch
             return null;
         }
         double tankLaps = (tankL / litresPerLap) - reserveLaps;
-        return new FuelFact((fuelL / litresPerLap) - reserveLaps, lapsLeft, FullTankMakesIt: tankLaps >= lapsLeft, caution);
+        double lapsOfFuel = (fuelL / litresPerLap) - reserveLaps;
+        // He stops at the end of a lap, the reserve still in; a fill is then a full tank.
+        bool oneStop = Math.Floor(Math.Max(0, lapsOfFuel)) + tankLaps >= lapsLeft;
+        return new FuelFact(lapsOfFuel, lapsLeft, FullTankMakesIt: tankLaps >= lapsLeft, caution, oneStop);
     }
 
     private static double Median(IEnumerable<double> values)
