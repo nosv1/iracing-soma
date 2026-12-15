@@ -76,7 +76,7 @@ Dampers: low-speed compression, high-speed compression, low-speed rebound, high-
 when driven gently. 1.0 means it answers normally; 2.0 means twice the wheel for the same turning.
 
 **Data:** two test drives on 12-13 (`20261213-141941`, `20261213-144308`), the medium setup, 11 full laps without a pit
-stop (102.3 to 103.6 s, 85 to 40 L). The ± is the spread from lap to lap. Six of the 11 have an incident; the five
+stop (102.3 to 103.6 s, 82 to 36 L). The ± is the spread from lap to lap. Six of the 11 have an incident; the five
 without one give the same picture (T10 2.11, T6 2.16, T5 1.83).
 
 | Corner | Speed, middle | Entry | **Middle** | Exit |
@@ -95,7 +95,7 @@ Turns are numbered in driving order. The slowest is about 105 km/h, so this says
 
 - **The extra wheel does nothing in T5:** it goes from 31° to 61° while the car's path stays about as tight (112 m
   radius, then 118 m). The front is already at its limit.
-- **More downforce at the back makes the fast corners worse.** Four laps on `high_downforce_sprint` (12-14, 4 to 20 L)
+- **More downforce at the back makes the fast corners worse.** Four laps on `high_downforce_sprint` (12-14, 17 to 4 L)
   against four on the medium setup with similar fuel: T11 2.14 against 1.69, T10 2.44 against 2.17, T5 2.10 against
   1.79; T6 and T9 the same. That fits the manual. Only T11 is clear of the lap spread, the medium laps were in AI traffic,
   and the setups also differ in bars, diff and rear camber.
