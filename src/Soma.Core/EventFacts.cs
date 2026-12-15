@@ -459,6 +459,32 @@ internal sealed record QualiExitFact(int SecondsLeft, bool First) : EventFact
     public override string ToSpeech() => SecondsLeft <= 0 ? "Go now" : First ? $"Leave the pits in {SecondsLeft} seconds" : $"{SecondsLeft}";
 }
 
+/// <summary>The race plan on the grid (his, 12-14: "on the grid it'd be nice if it told me the current plan of when to
+/// stop"): the strategy he saved, the laps it stops on and its tyres. Placeholder wording.</summary>
+internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLaps, IReadOnlyList<bool> StopTyres) : EventFact
+{
+    public override string ToSpeech()
+    {
+        string name = Strategy switch
+        {
+            Strategy.Aggressive => "Even stints",
+            Strategy.AggressiveTwo => "Full, then even",
+            Strategy.OneStopFewer => "Save a stop",
+            _ => "Full tanks",
+        };
+        int n = StopLaps.Count;
+        if (n == 0)
+        {
+            return $"Plan: {name}, no stop, fuel to the end";
+        }
+        string laps = n == 1 ? $"lap {StopLaps[0]}" : $"laps {string.Join(", ", StopLaps.Take(n - 1))} and {StopLaps[n - 1]}";
+        int withTyres = StopTyres.Count(t => t);
+        string tyres = withTyres == 0 ? "fuel only" : n == 1 ? "4 tyres"
+            : withTyres == n ? "tyres at each" : $"tyres at {string.Join(" and ", StopLaps.Where((_, i) => i < StopTyres.Count && StopTyres[i]))}";
+        return $"Plan: {name}, {(n == 1 ? "one stop" : $"{n} stops")}, {laps}, {tyres}";
+    }
+}
+
 /// <summary>Fuel to the end (Chris, 12-09). Placeholder wording.</summary>
 internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMakesIt, bool Caution) : EventFact
 {

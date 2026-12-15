@@ -43,6 +43,8 @@ internal sealed class WebUi : IDisposable
             new RejoinFact([RejoinPhrases.Safe])), true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", Ex("then a countdown",
             new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
+        new("racePlan", "Race plan on the grid", Ex("as gridding opens: the plan you saved in the briefing for this track and car (a day)",
+            new RacePlanFact(Strategy.FullTanks, [24], [true]), new RacePlanFact(Strategy.Aggressive, [18, 36], [false, true])), true, [Moment.OnChange]),
         new("qualiExit", "Leave the pits (qualifying)", Ex("timed qualifying, in the garage or the box: counting down to the briefing's leave-by time for this track and car",
             new QualiExitFact(60, First: true), new QualiExitFact(30, First: false), new QualiExitFact(0, First: false)), true, [Moment.OnChange]),
         new("pitLeave", "Leave or lose a lap", Ex("in the stall while repairing: the pace car (caution) or leader to pit exit, less your drive out",
@@ -284,14 +286,19 @@ internal sealed class WebUi : IDisposable
             throw new ArgumentException("unknown strategy");
         }
         SomaSettings current = _settings.Current;
-        double? leaveBy = _briefing.Report(ask, current).QualiLeaveByS;
+        BriefingReport report = _briefing.Report(ask, current);
+        double? leaveBy = report.QualiLeaveByS;
+        (int[] stopLaps, bool[] stopTyres) = report.Strategies.FirstOrDefault(l => l.Strategy == choice.Strategy) is { } line
+            ? SavedRacePlan.StopsOf(line)
+            : ([], []);
         DateTime now = DateTime.UtcNow;
         _settings.Update(current with
         {
             Strategy = choice.Strategy,
             StrategyConfirmed = new StrategyConfirmation(ask.TrackId, ask.CarId, now),
             QualiExit = leaveBy is { } by ? new QualiExitSaved(ask.TrackId, ask.CarId, by, now) : current.QualiExit,
-            RacePlans = [.. current.RacePlans.Where(p => p.TrackId != ask.TrackId || p.CarId != ask.CarId).TakeLast(SavedRacePlan.Max - 1), SavedRacePlan.From(ask, now)],
+            RacePlans = [.. current.RacePlans.Where(p => p.TrackId != ask.TrackId || p.CarId != ask.CarId).TakeLast(SavedRacePlan.Max - 1),
+                SavedRacePlan.From(ask, now) with { Strategy = choice.Strategy, StopLaps = stopLaps, StopTyres = stopTyres }],
         });
         Log.Info($"race plan saved: track {ask.TrackId}, car {ask.CarId}, {choice.Strategy} confirmed, leave-by {(leaveBy is { } t ? Num.Clock(t) : "none")}");
         Respond(context, 200, "application/json", "{}");

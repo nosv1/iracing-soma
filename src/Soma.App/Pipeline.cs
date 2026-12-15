@@ -354,8 +354,11 @@ internal sealed class Pipeline(
         Volatile.Write(ref _info, frame.Info);
         UpdatePriorBurn(frame);
         SomaSettings? current = settings?.Current;
-        player.QualiExit.LeaveByS = current?.QualiExit is { } exit && LiveCombo.From(frame.Info) is { } here
+        LiveCombo? here = LiveCombo.From(frame.Info);
+        player.QualiExit.LeaveByS = current?.QualiExit is { } exit && here is not null
             && exit.Holds(here.TrackId, here.CarId, DateTime.UtcNow) ? exit.LeaveByS : null;
+        player.RacePlan = here is null ? null
+            : current?.RacePlans.LastOrDefault(p => p.TrackId == here.TrackId && p.CarId == here.CarId)?.GridCall(DateTime.UtcNow);
         if (current is not null && !ReferenceEquals(current, _rulesSeen))
         {
             _rulesSeen = current;

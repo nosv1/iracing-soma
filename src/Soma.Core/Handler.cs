@@ -97,6 +97,10 @@ internal static class Handler
             {
                 facts.Add(qualiExit);
             }
+            if (player.NewRacePlan is { } racePlan)
+            {
+                facts.Add(racePlan);
+            }
             if (player.NewFuel is { } fuel)
             {
                 facts.Add(fuel);

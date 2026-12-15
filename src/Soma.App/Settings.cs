@@ -153,6 +153,7 @@ internal sealed record SomaSettings
         [FactKind.LappedAhead] = [Moment.OnChange],
         [FactKind.GridAlarm] = [Moment.OnChange],
         [FactKind.QualiExit] = [Moment.OnChange],
+        [FactKind.RacePlan] = [Moment.OnChange],
         [FactKind.HotLapBehind] = [Moment.OnChange],
         [FactKind.Rejoin] = [Moment.OnChange],
         [FactKind.SessionBest] = [Moment.Straight], // a call window, not a spot (his, 12-12)
@@ -268,7 +269,8 @@ internal sealed record SomaSettings
         QualiExitMarksS = CheckedMarks(QualiExitMarksS, 1, 300),
         QualiExitBufferS = Math.Clamp(double.IsFinite(QualiExitBufferS) ? QualiExitBufferS : DefaultQualiExitBufferS, 0, 120),
         QualiExit = QualiExit is { LeaveByS: >= 0 and < QualiExitSaved.MaxClockS } ? QualiExit : null,
-        RacePlans = [.. (RacePlans ?? []).Where(p => p is { TrackId: > 0, CarId: > 0 }).TakeLast(SavedRacePlan.Max)],
+        RacePlans = [.. (RacePlans ?? []).Where(p => p is { TrackId: > 0, CarId: > 0 }).TakeLast(SavedRacePlan.Max)
+            .Select(p => p with { StopLaps = [.. (p.StopLaps ?? []).Take(Briefing.MaxStints)], StopTyres = [.. (p.StopTyres ?? []).Take(Briefing.MaxStints)] })],
         TyreSetsToUse = Math.Clamp(TyreSetsToUse, 0, 20),
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
         LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),
@@ -403,6 +405,33 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
     public double? OverallLeaderLapS { get; init; }
     public double? TankL { get; init; }
     public bool Wet { get; init; }
+
+    /// <summary>The strategy saved and its stops (12-14, for the plan on the grid): the laps it stops on and whether each
+    /// takes tyres; empty when the briefing had no stop (or not enough to know).</summary>
+    public Strategy Strategy { get; init; }
+    public int[] StopLaps { get; init; } = [];
+    public bool[] StopTyres { get; init; } = [];
+
+    /// <summary>The plan on the grid for this saved plan, while it holds (a day, as a confirmed strategy); null with no
+    /// stops known.</summary>
+    public RacePlanFact? GridCall(DateTime nowUtc) =>
+        StopLaps.Length > 0 && nowUtc >= SavedUtc && (nowUtc - SavedUtc).TotalHours <= StrategyConfirmation.HoldsForHours
+            ? new RacePlanFact(Strategy, StopLaps, StopTyres)
+            : null;
+
+    /// <summary>The stops of a strategy line: the lap each stint ends on, all but the last, and its tyres.</summary>
+    public static (int[] Laps, bool[] Tyres) StopsOf(StrategyLine line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        var laps = new List<int>(line.Stops.Count);
+        int lap = 0;
+        foreach (int n in line.StintLaps.Take(line.Stops.Count))
+        {
+            lap += n;
+            laps.Add(lap);
+        }
+        return ([.. laps], [.. line.Stops.Select(s => s.Tyres)]);
+    }
 
     public static SavedRacePlan From(BriefingAsk ask, DateTime nowUtc)
     {

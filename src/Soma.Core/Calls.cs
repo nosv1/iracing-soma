@@ -40,6 +40,7 @@ internal enum FactKind
     BoxAhead,
     BoxReminder,
     QualiExit,
+    RacePlan,
 }
 
 /// <summary>When a fact is said (Chris, 12-08). Spot1/Spot2: points on the lap, set per track
@@ -126,6 +127,7 @@ internal sealed class CallScheduler
         FuelFact => FactKind.Fuel,
         LeaveFact => FactKind.PitLeave,
         QualiExitFact => FactKind.QualiExit,
+        RacePlanFact => FactKind.RacePlan,
         BlueFact or LappedFact => FactKind.LappedComing,
         LappedAheadFact => FactKind.LappedAhead,
         GridAlarmFact => FactKind.GridAlarm,

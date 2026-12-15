@@ -31,19 +31,23 @@ The box calls are race-only, so this is a short **race against AI**, not a test 
 
 | When | Soma says | Check |
 | --- | --- | --- |
+| Gridding opens | "Plan: Full tanks, one stop, lap N, …" (the saved plan's stops) | said; laps as the briefing showed |
 | At the line, short of fuel | the fuel call (short by N laps) | said |
-| About 3 laps before the stop | "Box within N laps to stay ahead of the leader" | said |
-| The lap to stop | "Box this lap, 4 tyres, add N litres" | **iRacing's pit menu (F4): fuel to add N, all four tyres ticked** |
+| Just past pit entry, under 2 laps of fuel | "Box this lap, 4 tyres, add N litres" (fuel), or the leader's box calls when he's about to lap you | **iRacing's pit menu (F4): fuel to add N, all four tyres ticked** |
 | The call window before pit entry | "Box, box" | said |
 | On pit road | the pit box countdown, 5, 3, 2, 1 | in time with the box |
 | In the box | pit service, then the stop | matches what iRacing did |
+| Pulling away from the box | the fuel state ("Fuel to the end, N laps spare") | said once |
 
 If the pit menu didn't change, note the lap and leave it until after the stop: the recording shows what Soma sent,
 and the log says `pit service set: …` or `NOT set (Windows refused)`.
 
 **Runs**
 
-- (none yet)
+- **12-14, `20261214-180009`** (Glen, Merc, AI, 20 min): the fuel call and the pit box countdown worked. **Failed:** no
+  box call, so Soma never set the service (iRacing's default 106 L + tyres stood): box ahead of the leader only speaks
+  when the leader is about to lap him. Fixed: "Box this lap" for fuel (`ff6171b`). Also a false "Wait, After P10" at
+  155 kph (stale 60 Hz frames; fixed `de06571`, fixture `glen_stale_estimate`). Run again.
 
 ## Leave the pits in qualifying
 
@@ -62,4 +66,7 @@ it's the session's end), the last-lap rule, Run; **Save race plan**. It shows "L
 
 **Runs**
 
-- (none yet)
+- **12-14, `20261214-180009`** (AI qualifying, 15 min ending at 5:00, run 5, leave by 12:30): passed. 60, 30, 10, Go now
+  on time; out lap + 4, the last started with about 5:30 left (30 s spare against 10 planned: the out lap is quicker
+  than lap + drive-through). His asks: time-left calls to his window's end, a "clear by" margin each lap, beat the
+  pack out (backlog).
