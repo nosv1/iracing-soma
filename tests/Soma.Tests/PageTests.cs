@@ -67,4 +67,18 @@ public partial class PageTests
             .Where(k => !ownItems.Contains(k) && !(fields.Contains(k) && groups.Contains($"\"{k}\"", StringComparison.Ordinal)))];
         Assert.True(unseen.Count == 0, $"not on the panel: {string.Join(", ", unseen)}");
     }
+
+    [GeneratedRegex("""animation(?:-fill-mode)?:[^;}]*\b(?:both|forwards)\b""")]
+    private static partial Regex KeptAnimation();
+
+    /// <summary>His 12-15 screenshot: the race trace's tooltip squeezed to a word a line, far from the pointer. An
+    /// entrance that stays applied after it ends (fill both or forwards) keeps its box's transform, and a
+    /// position:fixed tooltip inside is then placed in that box, not the window.</summary>
+    [Fact]
+    public void NoEntranceStaysAppliedAfterItEnds()
+    {
+        string page = File.ReadAllText(Path.Combine(Recordings.RepoRoot, "src", "Soma.App", "ui", "settings.html"));
+        Assert.Contains("@keyframes rise", page, StringComparison.Ordinal);
+        Assert.Empty(KeptAnimation().Matches(page).Select(m => m.Value));
+    }
 }
