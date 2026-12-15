@@ -18,6 +18,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Replays start without races.db** (12-14): live, the fuel call starts from his races.db burn; a replay of a short run
   (the Glen AI race, 3 laps) never has a burn, so no fuel or box call, and its golden can't test them. Give the replay
   the same lookup.
+- **Pit rules per race** (his, 12-15, before an official IMSA race at the Glen): IMSA does fuel and tyres at the same
+  time; Soma assumes one after the other (the league's rule), so a tyre stop is priced too long there. It needs to be
+  possible to change: at the same time = the longer of the two, not the sum. Touches the strategies' stop cost, when
+  tyres are worth it, box ahead (`BoxAheadTyresS`), and the tyre time measured below. Saved with the race plan.
 - **Tyre change time per car** (his, 12-14): measured from his tyre stops in races.db (stopped − the fill at that car's
   rate); the 21 s setting only as the fallback, the panel saying which.
 - **Qualifying, his flags from the Glen AI run (12-14):** time-left calls count to his window's end, not the session's;
