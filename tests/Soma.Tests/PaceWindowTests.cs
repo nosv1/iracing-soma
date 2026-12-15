@@ -16,6 +16,33 @@ public class PaceWindowTests
         return car;
     }
 
+    /// <summary>His, 12-14: the race starts knowing nobody's pace; their laps in this event's qualifying (session 1)
+    /// stand until they have race laps (session 2).</summary>
+    [Fact]
+    public void QualifyingPaceStandsUntilRaceLaps()
+    {
+        Car leader = WithLaps(1, 93.0, 92.8, 93.2);
+        leader.Laps[1] = leader.Laps[2];
+        leader.Laps.Remove(2);
+        var window = new PaceWindow();
+        Assert.Equal(93.0, window.TypicalS(leader, 2)!.Value, 9); // the race, no laps yet: qualifying's
+        leader.Laps[2] = WithLaps(1, 95.0, 95.0, 95.0).Laps[2];
+        Assert.Equal(95.0, window.TypicalS(leader, 2)!.Value, 9); // race laps take over
+    }
+
+    /// <summary>Like with like: his race laps against their qualifying would be a second a lap of nothing. Compared in
+    /// the latest session both have.</summary>
+    [Fact]
+    public void ComparedInASessionBothHave()
+    {
+        Car me = WithLaps(0, 103.0, 103.0, 103.0), them = WithLaps(1, 102.0, 102.0, 102.0);
+        me.Laps[1] = me.Laps[2];
+        them.Laps[1] = them.Laps[2];
+        me.Laps[2] = WithLaps(0, 104.0, 104.0, 104.0).Laps[2]; // he has race laps, they don't yet
+        them.Laps.Remove(2);
+        Assert.Equal(1.0, new PaceWindow().TypicalVersus(me, them, 2)!.Value, 9); // qualifying against qualifying
+    }
+
     /// <summary>His example (12-10): 59.8, 60.1, 59.6, 61.4 (traffic), 59.9: the middle 3 are 59.8, 59.9, 60.1.</summary>
     [Fact]
     public void TheMiddleThreeOfTheLastFive()

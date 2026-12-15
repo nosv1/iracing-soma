@@ -38,10 +38,22 @@ internal sealed class PaceWindow
         set => _trim = Math.Clamp(value, 0, (MaxLaps - 1) / 2);
     }
 
-    /// <summary>The car's typical lap this session; null with fewer than <see cref="MinLaps"/> green laps.</summary>
+    /// <summary>The car's typical lap this session, else its latest earlier session of this event's (his, 12-14: the
+    /// race starts knowing everyone's pace from practice and qualifying); null when none has <see cref="MinLaps"/> green
+    /// laps.</summary>
     public double? TypicalS(Car car, int sessionNum)
     {
         ArgumentNullException.ThrowIfNull(car);
+        return SessionsBack(car, sessionNum).Select(s => TypicalIn(car, s)).FirstOrDefault(t => t is not null);
+    }
+
+    /// <summary>This session, then the earlier ones the car has laps in, latest first (rule 2: a handful).</summary>
+    private static IEnumerable<int> SessionsBack(Car car, int sessionNum) =>
+        [sessionNum, .. car.Laps.Keys.Where(k => k < sessionNum).OrderDescending()];
+
+    /// <summary>The car's typical lap in one session; null with fewer than <see cref="MinLaps"/> green laps.</summary>
+    private double? TypicalIn(Car car, int sessionNum)
+    {
         if (!car.Laps.TryGetValue(sessionNum, out Dictionary<int, Lap>? laps))
         {
             return null;
@@ -72,7 +84,15 @@ internal sealed class PaceWindow
     {
         ArgumentNullException.ThrowIfNull(me);
         ArgumentNullException.ThrowIfNull(other);
-        return TypicalS(me, sessionNum) is { } mine && TypicalS(other, sessionNum) is { } theirs ? mine - theirs : null;
+        // Like with like (12-14): the latest session both have a typical lap in, this one first.
+        foreach (int s in SessionsBack(me, sessionNum))
+        {
+            if (TypicalIn(me, s) is { } mine && TypicalIn(other, s) is { } theirs)
+            {
+                return mine - theirs;
+            }
+        }
+        return null;
     }
 
     /// <summary>Him against <paramref name="other"/>, seconds a lap, + = he's slower. <c>Line</c>: his last lap

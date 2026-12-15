@@ -13,6 +13,9 @@ internal static class RaceDbSchema
     public const string AddBoxIn = "ALTER TABLE stops ADD COLUMN box_in_s REAL";
     public const string AddLaunch = "ALTER TABLE stops ADD COLUMN launch_s REAL";
 
+    /// <summary>12-14: the clock at pit exit. Older databases get the column; their stops keep it empty (no rebuild).</summary>
+    public const string AddOutEst = "ALTER TABLE stops ADD COLUMN out_est_s REAL";
+
     public const string AddOffline =
         "ALTER TABLE events ADD COLUMN offline INTEGER GENERATED ALWAYS AS (subsession_id = 0) VIRTUAL";
 
@@ -47,7 +50,7 @@ internal static class RaceDbSchema
             car_idx INTEGER NOT NULL, lap INTEGER, in_at_s REAL, out_at_s REAL, lane_s REAL, stopped_s REAL,
             caution INTEGER, from_track INTEGER, in_pct REAL, out_pct REAL, loss_s REAL, drive_through_s REAL,
             fuel_added_l REAL, tyres_changed INTEGER, repair_s REAL, opt_repair_s REAL,
-            wear_lf REAL, wear_rf REAL, wear_lr REAL, wear_rr REAL, box_in_s REAL, launch_s REAL);
+            wear_lf REAL, wear_rf REAL, wear_lr REAL, wear_rr REAL, box_in_s REAL, launch_s REAL, out_est_s REAL);
         CREATE TABLE IF NOT EXISTS incidents (
             recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
             at_s REAL, lap INTEGER, lap_pct REAL, added INTEGER, total INTEGER);

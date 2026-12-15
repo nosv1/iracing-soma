@@ -2,6 +2,9 @@ namespace Soma;
 
 /// <summary>The session as of the latest frame. One instance lives for the run; each
 /// frame builds a throwaway one with <see cref="FromFrame"/> and merges it in.</summary>
+/// <summary>Pit road at a track from races.db (12-14): entry and exit as lap fractions, and the clock at the exit.</summary>
+internal sealed record PitPrior(double? EntryPct, double? ExitPct, double? ExitEstS);
+
 internal sealed class Session
 {
     public required int SubSessionId { get; set; }
@@ -109,7 +112,10 @@ internal sealed class Session
 
     /// <summary>Pit exit in iRacing's estimated seconds from the line (CarIdxEstTime, the relative's
     /// clock), once 3 cars have left with one: time to it follows the corners, not just distance.</summary>
-    public double? PitExitEstS => _pitExitEsts.Count < 3 ? null : _pitExitEsts.Order().ElementAt(_pitExitEsts.Count / 2);
+    public double? PitExitEstS => _pitExitEsts.Count < 3 ? PriorPitExitEstS : _pitExitEsts.Order().ElementAt(_pitExitEsts.Count / 2);
+
+    /// <summary>The clock at pit exit from his races here (races.db, 12-14), until 3 cars leave live; set by the app.</summary>
+    public double? PriorPitExitEstS { get; set; }
 
     /// <summary>Pit exit as a fraction of the lap, once 3 cars have left pit road on this track.</summary>
     public double? PitExitPct => MedianPct(_pitExits) ?? PriorPitExitPct;

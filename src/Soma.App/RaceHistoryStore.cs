@@ -51,6 +51,10 @@ internal sealed class RaceHistoryStore
     public void Upsert(RaceRecord race)
     {
         ArgumentNullException.ThrowIfNull(race);
+        if (race.SubSessionId <= 0)
+        {
+            return; // offline (a race against AI, 12-14): not people he's raced
+        }
         lock (_lock)
         {
             if (_races.TryGetValue(race.SubSessionId, out RaceRecord? old))

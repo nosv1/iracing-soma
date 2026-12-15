@@ -56,27 +56,33 @@ internal static class BriefingData
 
     /// <summary>Where cars drove onto and off pit road here, every stop from the track (12-14: the prior for "Box, box"
     /// before anyone has pitted live); lap fractions.</summary>
-    public static (List<double> Entries, List<double> Exits) PitPositions(RaceDb db, int trackId)
+    public static (List<double> Entries, List<double> Exits, List<double> ExitEsts) PitPositions(RaceDb db, int trackId)
     {
         ArgumentNullException.ThrowIfNull(db);
         List<object?[]> rows = db.Rows($"""
-            SELECT s.in_pct, s.out_pct FROM stops s {StopJoin}
+            SELECT s.in_pct, s.out_pct, s.out_est_s FROM stops s {StopJoin}
             WHERE e.track_id = $p0 AND s.from_track = 1 AND s.in_pct IS NOT NULL AND s.out_pct IS NOT NULL
             LIMIT 1000
             """, trackId);
-        return ([.. rows.Select(r => Dbl(r[0]) ?? -1).Where(p => p is >= 0 and < 1)], [.. rows.Select(r => Dbl(r[1]) ?? -1).Where(p => p is >= 0 and < 1)]);
+        return ([.. rows.Select(r => Dbl(r[0]) ?? -1).Where(p => p is >= 0 and < 1)], [.. rows.Select(r => Dbl(r[1]) ?? -1).Where(p => p is >= 0 and < 1)],
+            [.. rows.Select(r => Dbl(r[2]) ?? -1).Where(e => e > 0)]);
     }
 
-    /// <summary>His laps at a track and car, every session, oldest first.</summary>
+    /// <summary>Not a race against AI (12-14, his: "these test races aren't being used as pace numbers"): offline with
+    /// other cars in it. A solo test drive (offline, his car alone) is real practice and stays. For pace, burn, races
+    /// and qualifying only; pit stops, pit road and call windows keep AI sessions (the same whoever he drives against).</summary>
+    private const string NotAi = "NOT (e.offline = 1 AND (SELECT COUNT(DISTINCT d.car_idx) FROM drivers d WHERE d.recording = e.recording) > 1)";
+
+    /// <summary>His laps at a track and car, every session, oldest first; not against AI.</summary>
     public static List<DbLap> MyLaps(RaceDb db, int trackId, int carId)
     {
         ArgumentNullException.ThrowIfNull(db);
-        return [.. db.Rows("""
+        return [.. db.Rows($"""
             SELECT l.recording, l.session_num, l.car_idx, l.lap, l.lap_time_s, l.fuel_l, l.caution, l.pit_road, l.position, l.wetness,
                    s.type
             FROM laps l JOIN events e ON e.recording = l.recording AND e.subsession_id = l.subsession_id
             LEFT JOIN sessions s ON s.recording = l.recording AND s.subsession_id = l.subsession_id AND s.session_num = l.session_num
-            WHERE e.track_id = $p0 AND e.car_id = $p1 AND l.car_idx = e.my_car_idx
+            WHERE e.track_id = $p0 AND e.car_id = $p1 AND l.car_idx = e.my_car_idx AND {NotAi}
             ORDER BY e.started_utc, l.recording, l.session_num, l.lap
             """, trackId, carId).Select(r => ToLap(r) with { Session = r[10] as string ?? "" })];
     }
@@ -110,11 +116,11 @@ internal static class BriefingData
     public static List<DbRace> Races(RaceDb db, int trackId, int carId)
     {
         ArgumentNullException.ThrowIfNull(db);
-        return [.. db.Rows("""
+        return [.. db.Rows($"""
             SELECT s.recording, s.session_num, e.my_car_idx, s.fuel_start_l, s.laps_total, s.time_total_s,
                    s.finish_position, s.field_size, s.irating_change_est, e.category, e.track_length_m, e.track
             FROM sessions s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
-            WHERE s.type = 'Race' AND ($p0 = 0 OR (e.track_id = $p0 AND e.car_id = $p1))
+            WHERE s.type = 'Race' AND ($p0 = 0 OR (e.track_id = $p0 AND e.car_id = $p1)) AND {NotAi}
             ORDER BY e.started_utc LIMIT 500
             """, trackId, carId).Select(r => ToRace(r) with { Track = r[11] as string ?? "" })];
     }
@@ -123,9 +129,9 @@ internal static class BriefingData
     public static (int? Laps, double? Seconds) LastQualifying(RaceDb db, int trackId, int carId)
     {
         ArgumentNullException.ThrowIfNull(db);
-        object?[]? row = db.Rows("""
+        object?[]? row = db.Rows($"""
             SELECT s.laps_total, s.time_total_s FROM sessions s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
-            WHERE s.type LIKE '%Qualify%' AND e.track_id = $p0 AND e.car_id = $p1 ORDER BY e.started_utc DESC LIMIT 1
+            WHERE s.type LIKE '%Qualify%' AND e.track_id = $p0 AND e.car_id = $p1 AND {NotAi} ORDER BY e.started_utc DESC LIMIT 1
             """, trackId, carId).FirstOrDefault();
         return (Int(row?[0]) is > 0 and { } l ? l : null, Dbl(row?[1]) is > 0 and { } t ? t : null);
     }
