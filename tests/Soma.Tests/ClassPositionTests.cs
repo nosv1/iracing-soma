@@ -211,8 +211,8 @@ public class ClassPositionTests
 
     /// <summary>Laps left in a timed race come from the overall leader (12-13, his): the GTP leader on 60 s laps, 10 laps
     /// done, at the line; the GT3 leader on 66 s laps; him a GT3 half a lap behind it. 600 s left: the GTP leader runs
-    /// 600 / 60 + 1 = 11 more laps, and he's 0.5 laps down on the road, no whole lap: 11. (The GT3 leader would give
-    /// 600 / 66 + 1 = 10.)</summary>
+    /// 600 / 60 + 1 = 11 more laps, 660 s, in which he does 10: the lap he loses by then comes off (12-15), so 10. (The
+    /// GT3 leader would end it at 10 × 66 = 660 s too.)</summary>
     [Fact]
     public void LapsLeftComeFromTheOverallLeader()
     {
@@ -238,6 +238,36 @@ public class ClassPositionTests
         session.SessionTimeRemain = 600;
         Assert.Equal(1, session.Positions.Keys.Min()); // P1 of his class is the GT3 leader
         Assert.Equal(1, session.Positions[1]);
-        Assert.Equal(11, session.EstimateLapsLeft());
+        Assert.Equal(10, session.EstimateLapsLeft());
+    }
+
+    /// <summary>12-15 at the Glen (20261215-164751), lap 3, 2431 s left: the GTP leader on 90.3 s laps, 3 laps done but for
+    /// a few seconds, him on 103.0 s at his line. The leader ends it 27 laps on, about 2440 s; he does 24 in that. Soma
+    /// said "Short 16 laps on fuel, more than one stop" from 28 laps left: the laps he'd still lose weren't counted.</summary>
+    [Theory]
+    [InlineData(2431, 90.3, 103.0, 24)]
+    [InlineData(2431, 103.0, 103.0, 24)] // the same pace: the leader's laps
+    [InlineData(5400, 90.3, 103.0, 53)]  // 90 minutes: 60 for the leader
+    public void LapsStillToLoseComeOff(double clockS, double leaderLapS, double hisLapS, int lapsLeft)
+    {
+        static Car WithLaps(Car car, double lapS)
+        {
+            car.Laps[0] = Enumerable.Range(1, 5).ToDictionary(n => n, n => new Lap(car.Idx, 0, n, lapS, n * lapS, n * lapS) { Green = true });
+            return car;
+        }
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        Session now = SessionFlagTests.SessionWith(SessionFlags.None);
+        foreach ((int idx, Car car) in Ranked(new Dictionary<int, Car>
+        {
+            [10] = WithLaps(CarAt(10, Gtp, 0.0, laps: 2), leaderLapS),
+            [0] = WithLaps(CarAt(0, Gt3, 0.0, laps: 2), hisLapS),
+        }))
+        {
+            session.Cars[idx] = car;
+            now.Cars[idx] = car;
+        }
+        session.HandleFrame(now);
+        session.SessionTimeRemain = clockS;
+        Assert.Equal(lapsLeft, session.EstimateLapsLeft());
     }
 }

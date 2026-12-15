@@ -219,8 +219,9 @@ internal sealed class Session
 
     /// <summary>Timed race: his laps left (12-10, his). The leader ends the race: the leader's laps left at its
     /// typical lap (<see cref="PaceWindow"/>, the middle 3 of its last 5 green laps; its best lap before it has
-    /// one), from where it is now, then minus the whole laps he's down. The "+ 1" is the finish rule, not yet
-    /// measured. Pit stops still to come aren't counted yet (backlog). Null without P1 or a lap time.</summary>
+    /// one), from where it is now, then minus the whole laps he'll be down at the flag: those he's down now and those
+    /// he still loses to a faster leader at his own pace (12-15: a GT3 was given the GTPs' laps). The "+ 1" is the finish
+    /// rule. Pit stops still to come aren't counted yet (backlog). Null without P1 or a lap time.</summary>
     public int? EstimateLapsLeft()
     {
         // The overall leader ends the race, whatever its class (12-13, his: "need to use the overall leader").
@@ -230,15 +231,27 @@ internal sealed class Session
         {
             return null;
         }
-        double? pace = PaceWindow.TypicalS(leader, SessionNum) ?? leader.BestLap(SessionNum)?.LapTimeS;
-        if (pace is not { } lap || lap <= 0)
+        if (PaceS(leader) is not { } lap || lap <= 0)
         {
             return null;
         }
         double doneThisLap = leader.LapDist * lap;
         int leaderLaps = SessionTimeRemain < lap - doneThisLap ? 1 : (int)((SessionTimeRemain + doneThisLap) / lap) + 1;
-        int down = PlayerCar is { } me && me.Idx != leader.Idx ? (int)Math.Floor(Math.Max(0, leader.RaceDistance - me.RaceDistance)) : 0;
-        return Math.Max(leaderLaps - down, 1);
+        return Math.Max(leaderLaps - LapsDownAtTheFlag(leader, lap, leaderLaps - leader.LapDist), 1);
+    }
+
+    private double? PaceS(Car car) => PaceWindow.TypicalS(car, SessionNum) ?? car.BestLap(SessionNum)?.LapTimeS;
+
+    /// <summary>Whole laps he's behind the leader when it finishes: the gap now, plus what he loses over the leader's
+    /// <paramref name="lapsToRun"/>. Until he has a lap time, the gap now (more laps left, the safe side for fuel).</summary>
+    private int LapsDownAtTheFlag(Car leader, double leaderLapS, double lapsToRun)
+    {
+        if (PlayerCar is not { } me || me.Idx == leader.Idx)
+        {
+            return 0;
+        }
+        double lost = PaceS(me) is { } mine && mine > leaderLapS ? lapsToRun * (1 - (leaderLapS / mine)) : 0;
+        return (int)Math.Floor(Math.Max(0, leader.RaceDistance - me.RaceDistance + lost));
     }
 
     public static Session FromFrame(Frame frame)

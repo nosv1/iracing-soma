@@ -492,8 +492,9 @@ internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLa
     }
 }
 
-/// <summary>Fuel to the end (Chris, 12-09). Placeholder wording.</summary>
-internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMakesIt, bool Caution) : EventFact
+/// <summary>Fuel to the end (Chris, 12-09). <paramref name="FullTankMakesIt"/>: a fill now reaches the end (caution);
+/// <paramref name="OneStopMakesIt"/>: running what's in the car, then a fill, does (12-15). Placeholder wording.</summary>
+internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMakesIt, bool Caution, bool OneStopMakesIt = false) : EventFact
 {
     public override string ToSpeech()
     {
@@ -506,7 +507,7 @@ internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMa
         }
         int shortLaps = (int)Math.Ceiling(-spare);
         string by = shortLaps == 1 ? "1 lap" : $"{shortLaps} laps";
-        return (Caution, FullTankMakesIt) switch
+        return (Caution, FullTankMakesIt || (!Caution && OneStopMakesIt)) switch
         {
             (true, true) => $"Caution. Short {by} on fuel, a fill now gets you to the end",
             (true, false) => $"Caution. Short {by} on fuel, a fill won't reach the end",
