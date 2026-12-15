@@ -214,6 +214,14 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
     /// <summary>His stop at one track and car (the box-ahead call, 12-13): the briefing's drive-through (every car's, at the
     /// track), box in and launch (his, in the car), and fill (his fuel-only stops in the car). Null without a drive-through
     /// or a fill rate; box in and launch count 0 until measured.</summary>
+    /// <summary>Pit entry and exit here from races.db (12-14), the median of every stop; null each with under 3.</summary>
+    public (double? Entry, double? Exit) PitPositions(int trackId)
+    {
+        using var db = new RaceDb(dbPath);
+        (List<double> entries, List<double> exits) = BriefingData.PitPositions(db, trackId);
+        return (Session.MedianPct(entries), Session.MedianPct(exits));
+    }
+
     public StopPrior? Stop(int trackId, int carId)
     {
         using var db = new RaceDb(dbPath);

@@ -112,22 +112,28 @@ internal sealed class Session
     public double? PitExitEstS => _pitExitEsts.Count < 3 ? null : _pitExitEsts.Order().ElementAt(_pitExitEsts.Count / 2);
 
     /// <summary>Pit exit as a fraction of the lap, once 3 cars have left pit road on this track.</summary>
-    public double? PitExitPct => MedianPct(_pitExits);
+    public double? PitExitPct => MedianPct(_pitExits) ?? PriorPitExitPct;
+
+    /// <summary>Pit entry and exit from his races here (races.db, 12-14: in the Glen AI test he pitted first, so nothing
+    /// had taught them and "Box, box" never came); live learning takes over once 3 cars have pitted. Set by the app.</summary>
+    public double? PriorPitEntryPct { get; set; }
+    public double? PriorPitExitPct { get; set; }
 
     /// <summary>Where cars drove onto pit road (12-13, his: "too late to box" comes as he passes it), once 3 have.</summary>
     private readonly Queue<double> _pitEntries = new();
 
     /// <summary>Pit entry as a fraction of the lap, once 3 cars have driven onto pit road on this track.</summary>
-    public double? PitEntryPct => MedianPct(_pitEntries);
+    public double? PitEntryPct => MedianPct(_pitEntries) ?? PriorPitEntryPct;
 
     /// <summary>The median of lap fractions that may straddle the line; null under 3.</summary>
-    private static double? MedianPct(Queue<double> points)
+    public static double? MedianPct(IReadOnlyCollection<double> points)
     {
+        ArgumentNullException.ThrowIfNull(points);
         if (points.Count < 3)
         {
             return null;
         }
-        double first = points.Peek();
+        double first = points.First();
         double[] near = [.. points.Select(p => first + ((p - first + 1.5) % 1) - 0.5).Order()]; // across the line
         return ((near[near.Length / 2] % 1) + 1) % 1;
     }
