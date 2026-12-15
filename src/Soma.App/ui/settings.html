@@ -201,20 +201,21 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
 /* Motion (12-15, his: a page or the strategy charts popping into existence was harsh on the eyes). What appears eases
    in once: a page when its tab opens, a box when it's shown, a popup. Under .enter (a page that just opened, the charts
    that just appeared; off after a second) the groups follow column by column, the stint bars grow and the race trace
-   draws in. A redraw after an edit doesn't move. All off with the system's reduce-motion setting (WCAG 2.3.3). */
+   draws in. A redraw after an edit doesn't move. All off with the system's reduce-motion setting (WCAG 2.3.3).
+   Fill backwards, never both: a kept transform traps the fixed tooltip in its box. */
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 @keyframes drop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes draw{from{stroke-dashoffset:1}}
-section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{animation:rise .24s ease-out both}
-#pop,#found,#bf-list{animation:drop .14s ease-out both;transform-origin:top}
-.enter .grp{animation:rise .3s ease-out both}
+section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{animation:rise .24s ease-out backwards}
+#pop,#found,#bf-list{animation:drop .14s ease-out backwards;transform-origin:top}
+.enter .grp{animation:rise .3s ease-out backwards}
 .enter :is(#board,.bf-board)>:nth-child(2) .grp{animation-delay:.05s}
 .enter :is(#board,.bf-board)>:nth-child(3) .grp{animation-delay:.1s}
 .enter :is(#board,.bf-board)>:nth-child(n+4) .grp{animation-delay:.15s}
-.enter .sg-seg{animation:grow .5s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}
+.enter .sg-seg{animation:grow .5s cubic-bezier(.2,.7,.2,1) backwards;transform-origin:left}
 .enter .sg-row:nth-child(2) .sg-seg{animation-delay:.06s}.enter .sg-row:nth-child(3) .sg-seg{animation-delay:.12s}.enter .sg-row:nth-child(n+4) .sg-seg{animation-delay:.18s}
-.enter #bf-trace polyline{stroke-dasharray:1;animation:draw .8s ease-out .15s both}
+.enter #bf-trace polyline{stroke-dasharray:1;animation:draw .8s ease-out .15s backwards}
 .tabs button{transition:color .2s,border-color .2s,background-color .2s}
 .toast{transition:opacity .2s,transform .2s;transform:translate(-50%,8px)}.toast.show{transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
