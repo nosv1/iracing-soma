@@ -34,6 +34,7 @@ internal sealed class FuelWatch
     private double? _fuelAtLine;
     private bool _lapClean;
     private bool _wasCaution;
+    private bool _wasInStall;
     private bool? _lastEnough;
     private int _lapsSinceSaid;
 
@@ -46,6 +47,16 @@ internal sealed class FuelWatch
             _fuelAtLine = null;
             _wasCaution = session.UnderCaution;
             return null;
+        }
+        // Leaving the pit box (his, 12-14: "tell me the current state of strategy when I'm leaving the pit box"): where
+        // the fuel stands after the fill, once.
+        bool leftStall = _wasInStall && !session.InPitStall;
+        _wasInStall = session.InPitStall;
+        if (leftStall && Plan(session, caution: false) is { } afterStop)
+        {
+            _lastEnough = afterStop.LapsOfFuel >= afterStop.LapsLeft;
+            _lapsSinceSaid = 0;
+            return afterStop;
         }
         // Two triggers (12-09): iRacing's caution bits (never seen in his recordings) and the pace
         // car leaving pit road (seen). Before the burn is known (the start) Plan says nothing.

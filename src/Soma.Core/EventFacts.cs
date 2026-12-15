@@ -453,6 +453,38 @@ internal sealed record LeaveFact(int SecondsLeft, bool First, int? SpareOptional
         : First ? $"Leave in {SecondsLeft} or lose a lap" : $"{SecondsLeft}";
 }
 
+/// <summary>Leave the pits in qualifying (Chris, 12-14), counting down to his leave-by time. Placeholder wording.</summary>
+internal sealed record QualiExitFact(int SecondsLeft, bool First) : EventFact
+{
+    public override string ToSpeech() => SecondsLeft <= 0 ? "Go now" : First ? $"Leave the pits in {SecondsLeft} seconds" : $"{SecondsLeft}";
+}
+
+/// <summary>The race plan on the grid (his, 12-14: "on the grid it'd be nice if it told me the current plan of when to
+/// stop"): the strategy he saved, the laps it stops on and its tyres. Placeholder wording.</summary>
+internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLaps, IReadOnlyList<bool> StopTyres) : EventFact
+{
+    public override string ToSpeech()
+    {
+        string name = Strategy switch
+        {
+            Strategy.Aggressive => "Even stints",
+            Strategy.AggressiveTwo => "Full, then even",
+            Strategy.OneStopFewer => "Save a stop",
+            _ => "Full tanks",
+        };
+        int n = StopLaps.Count;
+        if (n == 0)
+        {
+            return $"Plan: {name}, no stop, fuel to the end";
+        }
+        string laps = n == 1 ? $"lap {StopLaps[0]}" : $"laps {string.Join(", ", StopLaps.Take(n - 1))} and {StopLaps[n - 1]}";
+        int withTyres = StopTyres.Count(t => t);
+        string tyres = withTyres == 0 ? "fuel only" : n == 1 ? "4 tyres"
+            : withTyres == n ? "tyres at each" : $"tyres at {string.Join(" and ", StopLaps.Where((_, i) => i < StopTyres.Count && StopTyres[i]))}";
+        return $"Plan: {name}, {(n == 1 ? "one stop" : $"{n} stops")}, {laps}, {tyres}";
+    }
+}
+
 /// <summary>Fuel to the end (Chris, 12-09). Placeholder wording.</summary>
 internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMakesIt, bool Caution) : EventFact
 {
@@ -606,6 +638,9 @@ internal sealed record LappedFact(int Position, int CarIdx, int Laps) : EventFac
 /// <summary>What the box-ahead call says (<see cref="BoxAheadWatch"/>).</summary>
 internal enum BoxAheadCall
 {
+    /// <summary>His fuel won't reach the pit entry after next: box this lap (his, 12-14: "pit to not run out of fuel"),
+    /// whatever the leader is doing.</summary>
+    Fuel,
     /// <summary>The window is closing: box within <see cref="BoxAheadFact.Laps"/> laps.</summary>
     Within,
     /// <summary>The window has closed: stay out until the leader is by.</summary>
@@ -624,7 +659,7 @@ internal sealed record BoxAheadFact(BoxAheadCall Call, int Laps = 0) : EventFact
     public PitPlan? Service { get; init; }
 
     /// <summary>He comes in at the next pit entry.</summary>
-    public bool IsBoxThisLap => Call is BoxAheadCall.LeaderBy or BoxAheadCall.Catching || (Call == BoxAheadCall.Within && Laps <= 1);
+    public bool IsBoxThisLap => Call is BoxAheadCall.Fuel or BoxAheadCall.LeaderBy or BoxAheadCall.Catching || (Call == BoxAheadCall.Within && Laps <= 1);
 
     public override string ToSpeech() => Line() + (Service is { } s ? $"\n{s.Say()}" : "");
 
@@ -634,6 +669,7 @@ internal sealed record BoxAheadFact(BoxAheadCall Call, int Laps = 0) : EventFact
         BoxAheadCall.Within => $"Box within {Laps} laps to stay ahead of the leader",
         BoxAheadCall.Missed => "Too late to box ahead of the leader. Stay out till they're by",
         BoxAheadCall.Catching => "The leader will catch you this lap. Box this lap",
+        BoxAheadCall.Fuel => "Box this lap",
         _ => "Leader's by. Box this lap",
     };
 }

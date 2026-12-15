@@ -8,10 +8,12 @@ namespace Soma;
 /// <param name="GapToWinner">How much slower than the winner he usually is, all races (12-11: 0.012).</param>
 /// <param name="LapsBeforeGreen">Laps of fuel used before the green: this track's, else its kind's.</param>
 /// <param name="DriveThroughS">Pit lane at the limit, no stop, from every car's stops here.</param>
+/// <param name="OverallLeaderLapS">Multiclass (12-14): the fastest class's lap, when he gave it; the overall leader ends
+/// the race, and he runs the laps he can start before it finishes.</param>
 internal sealed record BriefingInputs(
     double? TypicalLapS, double? BestLapS, double? LitresPerLap, double TankL,
     double? LeadersLapS, double? FastestLeaderLapS, double GapToWinner,
-    double LapsBeforeGreen, double? DriveThroughS);
+    double LapsBeforeGreen, double? DriveThroughS, double? OverallLeaderLapS = null);
 
 /// <summary>The race's length: laps, or minutes for a timed race.</summary>
 internal sealed record RaceLength(int? Laps, double? Minutes)
@@ -34,12 +36,29 @@ internal sealed record StopCosts(double BoxInS, double LaunchS, double FillFixed
     public static readonly StopCosts Measured = new(0, 0, 0, 0);
 }
 
+/// <summary>Qualifying as he sets it (12-14): its length, whether a lap under way at the flag may finish (league) or
+/// the flag ends it (official), the laps he'll run (null: all possible), and the clock (seconds left) when his window
+/// ends (12-14: a split session runs one class after another; 0 = the session's end).</summary>
+internal sealed record QualiAsk(RaceLength Length, bool LastLapFinishes = true, int? Run = null, double WindowEndS = 0);
+
+/// <summary>What leaving the box costs (his sheet, 12-14): his lap, the pit drive-through, his buffer.</summary>
+internal sealed record QualiExitCosts(double LapS, double PitDtS, double BufferS);
+
+/// <summary>When to leave the box, as session-clock times (seconds left): from <paramref name="FromS"/> (earlier is more
+/// laps than he fuelled for) to <paramref name="ByS"/> (later loses a lap); <paramref name="StartS"/> the session's start.</summary>
+internal sealed record QualiExitPlan(double FromS, double ByS, double StartS);
+
+/// <summary>Qualifying's bottom line (12-14, his sheet): laps possible (out lap included), laps run, fuel.</summary>
+internal sealed record QualiPlan(int Possible, int Laps, double FuelL);
+
 /// <summary>His race strategies (12-13, from his endurance sheet): conservative (full tanks, a splash to finish),
-/// aggressive (the fewest stops, equal stints, the least fuel in each), and one stop fewer (full tanks on a saving burn).</summary>
+/// aggressive (the fewest stops, equal stints, the least fuel in each), and one stop fewer (full tanks on a saving burn);
+/// aggressive two (12-14): one stint on a full tank, the start, and the rest equal.</summary>
 internal enum Strategy
 {
     FullTanks,
     Aggressive,
+    AggressiveTwo,
     OneStopFewer,
 }
 
@@ -53,7 +72,7 @@ internal sealed record StrategyLine(Strategy Strategy, double LapS, IReadOnlyLis
 
 /// <summary>What a stop costs here: lane, box, launch and the fill's fixed part; the fill rate; tyres (seconds, and
 /// whether this track takes them, over this share of the car's tank as built).</summary>
-internal sealed record StopModel(double FixedS, double LitresPerS, double TyresS, bool TyresHere, double FullTankL, double TyresOverPercent);
+internal sealed record StopModel(double FixedS, double LitresPerS, double TyresS, bool TyresHere, double FullTankL, double TyreLifePercent);
 
 /// <summary>The fuel at the start and what each stop adds, litres.</summary>
 internal sealed record StintPlan(double StartL, IReadOnlyList<double> AddsL);
@@ -93,6 +112,14 @@ internal static class Briefing
             return null;
         }
         int fuelLaps = possible ? laps + 1 : laps;
+        // Multiclass (12-14, his): the overall leader's laps end the race at laps × its lap; he has done the whole laps
+        // he can by then and finishes the one he's on.
+        if (length.IsTimed && inputs.OverallLeaderLapS is > 0 and { } overall && inputs.TypicalLapS is > 0 and { } mine)
+        {
+            int Mine(int leaderLaps) => (int)Math.Floor(leaderLaps * overall / mine) + 1;
+            fuelLaps = Mine(fuelLaps);
+            laps = Mine(laps);
+        }
         double fuel = (inputs.LapsBeforeGreen + fuelLaps + reserveLaps) * perLap;
         int stops = inputs.TankL > 0 ? Math.Max(0, (int)Math.Ceiling(fuel / inputs.TankL) - 1) : 0;
         double stopS = stops == 0 ? 0 : StopSeconds(inputs, costs, stops, fuel);
@@ -132,23 +159,50 @@ internal static class Briefing
         return new FillRate(Math.Max(0, fixedS), 1 / perLitre, use.Count);
     }
 
-    /// <summary>Qualifying fuel (his, 12-11): his out lap, his timed laps, the reserve, at his green burn; no in-lap.
-    /// A timed session: the laps he can start at his typical lap, the one under way at the flag included.
-    /// Null without a burn, a length, or (timed) his lap.</summary>
-    public static (int Laps, double FuelL)? QualiFuel(RaceLength length, double? litresPerLap, double? typicalLapS, double reserveLaps)
+    /// <summary>Qualifying fuel (his, 12-11; counted as his sheet, 12-14): the out lap is inside the session. A lap
+    /// count: the out lap and those laps. Timed, at his typical lap: the laps started before the flag when a lap under way
+    /// may finish (league), the laps finished before it when the flag ends it (official). He runs at most that many; fuel
+    /// is the laps run at his green burn, no reserve. Null without a burn, a length, or (timed) his lap.</summary>
+    public static QualiPlan? QualiFuel(QualiAsk ask, double? litresPerLap, double? typicalLapS)
     {
-        ArgumentNullException.ThrowIfNull(length);
-        if (litresPerLap is not { } perLap || perLap <= 0 || reserveLaps < 0)
+        ArgumentNullException.ThrowIfNull(ask);
+        if (litresPerLap is not { } perLap || perLap <= 0)
         {
             return null;
         }
-        int laps = length switch
+        int possible = ask.Length switch
         {
-            { Laps: > 0 and { } n } => n,
-            { IsTimed: true, Minutes: { } m } when typicalLapS is > 0 and { } lap => (int)Math.Floor(m * 60 / lap) + 1,
+            { Laps: > 0 and { } n } => n + 1,
+            // The time he has: the session less where his window ends (12-14, split qualifying); none, no laps.
+            { IsTimed: true, Minutes: { } m } when typicalLapS is > 0 and { } lap && (m * 60) - ask.WindowEndS > 0 =>
+                (int)Math.Floor(((m * 60) - ask.WindowEndS) / lap) + (ask.LastLapFinishes ? 1 : 0),
             _ => 0,
         };
-        return laps > 0 ? (laps, (1 + laps + reserveLaps) * perLap) : null;
+        if (possible <= 0)
+        {
+            return null;
+        }
+        int laps = ask.Run is > 0 and { } run ? Math.Min(run, possible) : possible;
+        return new QualiPlan(possible, laps, laps * perLap);
+    }
+
+    /// <summary>When to leave the box in timed qualifying (his sheet, 12-14), his laps run out lap included. Leave by:
+    /// the window's end + the laps before the last one starts (league) or the laps all run (official) + the pit
+    /// drive-through + his buffer. From: one lap earlier than that, before the buffer (sooner, a lap more fits than he
+    /// fuelled for). Null in lone qualifying (no clock) or without a lap.</summary>
+    public static QualiExitPlan? QualiExit(QualiAsk ask, QualiPlan plan, QualiExitCosts costs)
+    {
+        ArgumentNullException.ThrowIfNull(ask);
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(costs);
+        if (!ask.Length.IsTimed || ask.Length.Minutes is not { } minutes || costs.LapS <= 0 || plan.Laps <= 0)
+        {
+            return null;
+        }
+        int lapsBefore = ask.LastLapFinishes ? plan.Laps - 1 : plan.Laps;
+        double by = ask.WindowEndS + (lapsBefore * costs.LapS) + Math.Max(0, costs.PitDtS) + Math.Max(0, costs.BufferS);
+        double from = ask.WindowEndS + ((lapsBefore + 1) * costs.LapS) + Math.Max(0, costs.PitDtS);
+        return new QualiExitPlan(from, by, minutes * 60); // the session's start: Minutes is the session's length (his)
     }
 
     /// <summary>The leaders' lap: theirs here, else his typical lap less his usual gap to the winner.</summary>
@@ -197,7 +251,8 @@ internal static class Briefing
 
     /// <summary>The fuel for each stint under a strategy (his, 12-13). Full tanks: fill to the end, each stop fills, the
     /// last tops up. Aggressive: the race's fuel in equal parts, start and every stop. One stop fewer: full tanks, one stop
-    /// fewer (the saving burn makes them reach). Stops arrive empty but for the reserve, so a fill is the fuel burnt.
+    /// fewer (the saving burn makes them reach). Aggressive two: start full, then the rest in equal parts. Stops arrive
+    /// empty but for the reserve, so a fill is the fuel burnt.
     /// Null with no plan; rule 2: at most <see cref="MaxStints"/> stops.</summary>
     public static StintPlan? Stints(RacePlan plan, double tankL, Strategy strategy)
     {
@@ -216,6 +271,11 @@ internal static class Briefing
             double each = plan.FuelL / (stops + 1);
             return new StintPlan(each, [.. Enumerable.Repeat(each, stops)]);
         }
+        if (strategy == Strategy.AggressiveTwo)
+        {
+            double full = Math.Min(plan.FuelL, tankL), rest = stops > 0 ? (plan.FuelL - full) / stops : 0;
+            return new StintPlan(full, [.. Enumerable.Repeat(rest, rest > 0 ? stops : 0)]);
+        }
         double fuel = strategy == Strategy.OneStopFewer ? (stops + 1) * tankL : plan.FuelL;
         double start = Math.Min(fuel, tankL), left = fuel - start;
         var adds = new List<double>(stops);
@@ -228,13 +288,13 @@ internal static class Briefing
         return new StintPlan(start, adds);
     }
 
-    /// <summary>The three strategies side by side (12-13, his: "graphs for each strategy"). Stints split the race's laps
+    /// <summary>The strategies side by side (12-13, his: "graphs for each strategy"). Stints split the race's laps
     /// by their share of the fuel; one stop fewer runs at its break-even lap. No tyre wear or fuel weight yet.</summary>
     public static List<StrategyLine> Compare(RacePlan plan, double tankL, double typicalS, double litresPerLap, StopModel stop)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(stop);
-        var lines = new List<StrategyLine>(3);
+        var lines = new List<StrategyLine>(4);
         if (typicalS <= 0 || stop.LitresPerS <= 0 || plan.Laps <= 0)
         {
             return lines;
@@ -265,11 +325,15 @@ internal static class Briefing
             stintLaps.Add(end - lapsSoFar);
             lapsSoFar = end;
         }
-        List<StopCost> stops = [.. stints.AddsL.Select(l =>
+        // Each stint burns its fuel; a set lasts 1.5 tanks (his, 12-14), changed at the last stop before it runs out.
+        var stops = new List<StopCost>(stints.AddsL.Count);
+        double age = stints.StartL;
+        foreach (double l in stints.AddsL)
         {
-            bool tyres = stop.TyresHere && BoxAheadWatch.Tyres(l, stop.FullTankL, stop.TyresOverPercent, stop.TyresS);
-            return new StopCost(l, tyres, stop.FixedS + (l / stop.LitresPerS) + (tyres ? stop.TyresS : 0));
-        })];
+            bool tyres = stop.TyresHere && BoxAheadWatch.Tyres(age, l, stop.FullTankL, stop.TyreLifePercent, stop.TyresS);
+            age = tyres ? l : age + l;
+            stops.Add(new StopCost(l, tyres, stop.FixedS + (l / stop.LitresPerS) + (tyres ? stop.TyresS : 0)));
+        }
         return new StrategyLine(strategy, lapS, stintLaps, fuel, stops, (laps * lapS) + stops.Sum(s => s.Seconds));
     }
 

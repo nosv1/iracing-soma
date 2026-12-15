@@ -40,7 +40,8 @@ internal sealed record SomaSettings
     /// <summary>Tyres in the stop it counts (sequential service); 0 = fuel only.</summary>
     public double BoxAheadTyresS { get; init; } = BoxAheadWatch.DefaultTyresS;
     /// <summary>Tyres when the fill is over this share of the tank, percent (12-13, his: 50).</summary>
-    public double BoxAheadTyresOverPercent { get; init; } = BoxAheadWatch.DefaultTyresOverPercent;
+    /// <summary>A set lasts this share of the car's tank as built (his, 12-14: 150 %, the Merc's 159 L).</summary>
+    public double TyreLifePercent { get; init; } = BoxAheadWatch.DefaultTyreLifePercent;
     /// <summary>"Box, box": the call window this many before pit entry (12-13, his: 1 or 2).</summary>
     public int BoxReminderWindows { get; init; } = BoxReminder.DefaultWindowsBefore;
     /// <summary>His race strategy (12-13, the briefing's choice).</summary>
@@ -48,6 +49,16 @@ internal sealed record SomaSettings
     /// <summary>He confirmed the strategy for a track and car (12-13): Soma then sets the stop's fuel and tyres when it
     /// calls it. Null: not confirmed.</summary>
     public StrategyConfirmation? StrategyConfirmed { get; init; }
+    /// <summary>Leave the pits in qualifying (12-14): the briefing's leave-by time for a track and car; null: none.</summary>
+    public QualiExitSaved? QualiExit { get; init; }
+    /// <summary>His saved race plans (12-14, "a save race plan button"): the briefing's inputs per track and car, newest
+    /// last, at most <see cref="SavedRacePlan.Max"/>.</summary>
+    public SavedRacePlan[] RacePlans { get; init; } = [];
+    /// <summary>His sheet's buffer on the leave-by time, and the countdown marks (seconds before it).</summary>
+    public double QualiExitBufferS { get; init; } = DefaultQualiExitBufferS;
+    public int[] QualiExitMarksS { get; init; } = [.. QualiExitWatch.DefaultMarksS];
+    /// <summary>His sheet's stint buffer (12-14).</summary>
+    public const double DefaultQualiExitBufferS = 10;
     public int PaceTrim { get; init; } = PaceWindow.DefaultTrim;
     /// <summary>Car ahead went off (his, 12-10): cars this far ahead are watched; back up to speed at this pace.</summary>
     public double WentOffWindowS { get; init; } = OffWatch.DefaultWindowS;
@@ -141,6 +152,8 @@ internal sealed record SomaSettings
         [FactKind.LappedComing] = [Moment.OnChange],
         [FactKind.LappedAhead] = [Moment.OnChange],
         [FactKind.GridAlarm] = [Moment.OnChange],
+        [FactKind.QualiExit] = [Moment.OnChange],
+        [FactKind.RacePlan] = [Moment.OnChange],
         [FactKind.HotLapBehind] = [Moment.OnChange],
         [FactKind.Rejoin] = [Moment.OnChange],
         [FactKind.SessionBest] = [Moment.Straight], // a call window, not a spot (his, 12-12)
@@ -227,7 +240,7 @@ internal sealed record SomaSettings
         BoxAheadWithinLaps = Math.Clamp(BoxAheadWithinLaps, 1, 20),
         BoxReminderWindows = Math.Clamp(BoxReminderWindows, 1, 5),
         Strategy = Enum.IsDefined(Strategy) ? Strategy : Strategy.FullTanks,
-        BoxAheadTyresOverPercent = Math.Clamp(double.IsFinite(BoxAheadTyresOverPercent) ? BoxAheadTyresOverPercent : BoxAheadWatch.DefaultTyresOverPercent, 0, 100),
+        TyreLifePercent = Math.Clamp(double.IsFinite(TyreLifePercent) ? TyreLifePercent : BoxAheadWatch.DefaultTyreLifePercent, 10, 500),
         BoxAheadMarginS = Math.Clamp(double.IsFinite(BoxAheadMarginS) ? BoxAheadMarginS : BoxAheadWatch.DefaultMarginS, 0, 30),
         BoxAheadTyresS = Math.Clamp(double.IsFinite(BoxAheadTyresS) ? BoxAheadTyresS : BoxAheadWatch.DefaultTyresS, 0, 120),
         PaceTrim = Math.Clamp(PaceTrim, 0, (Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps) - 1) / 2),
@@ -253,6 +266,11 @@ internal sealed record SomaSettings
         FuelEveryLaps = Math.Clamp(FuelEveryLaps, 1, 99),
         FuelReserveLaps = Math.Clamp(double.IsFinite(FuelReserveLaps) ? FuelReserveLaps : FuelWatch.DefaultReserveLaps, 0, 5),
         PitLeaveMarksS = CheckedMarks(PitLeaveMarksS, 1, 120),
+        QualiExitMarksS = CheckedMarks(QualiExitMarksS, 1, 300),
+        QualiExitBufferS = Math.Clamp(double.IsFinite(QualiExitBufferS) ? QualiExitBufferS : DefaultQualiExitBufferS, 0, 120),
+        QualiExit = QualiExit is { LeaveByS: >= 0 and < QualiExitSaved.MaxClockS } ? QualiExit : null,
+        RacePlans = [.. (RacePlans ?? []).Where(p => p is { TrackId: > 0, CarId: > 0 }).TakeLast(SavedRacePlan.Max)
+            .Select(p => p with { StopLaps = [.. (p.StopLaps ?? []).Take(Briefing.MaxStints)], StopTyres = [.. (p.StopTyres ?? []).Take(Briefing.MaxStints)] })],
         TyreSetsToUse = Math.Clamp(TyreSetsToUse, 0, 20),
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
         LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),
@@ -371,6 +389,80 @@ internal sealed class SettingsStore
 
 /// <summary>A strategy he confirmed in the briefing for one track and car (12-13). It holds for
 /// <see cref="HoldsForHours"/>: a race day, not next week's race at the same track.</summary>
+/// <summary>A saved race plan (12-14): the briefing's inputs for a track and car, as the briefing asks with them.</summary>
+internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
+{
+    /// <summary>Rule 3: plans kept, the oldest dropped first.</summary>
+    public const int Max = 50;
+
+    public int? Laps { get; init; }
+    public double? Minutes { get; init; }
+    public int? QualiLaps { get; init; }
+    public double? QualiMinutes { get; init; }
+    public bool QualiLastLapFinishes { get; init; } = true;
+    public int? QualiRun { get; init; }
+    public double QualiWindowEndS { get; init; }
+    public double? OverallLeaderLapS { get; init; }
+    public double? TankL { get; init; }
+    public bool Wet { get; init; }
+
+    /// <summary>The strategy saved and its stops (12-14, for the plan on the grid): the laps it stops on and whether each
+    /// takes tyres; empty when the briefing had no stop (or not enough to know).</summary>
+    public Strategy Strategy { get; init; }
+    public int[] StopLaps { get; init; } = [];
+    public bool[] StopTyres { get; init; } = [];
+
+    /// <summary>The plan on the grid for this saved plan, while it holds (a day, as a confirmed strategy); null with no
+    /// stops known.</summary>
+    public RacePlanFact? GridCall(DateTime nowUtc) =>
+        StopLaps.Length > 0 && nowUtc >= SavedUtc && (nowUtc - SavedUtc).TotalHours <= StrategyConfirmation.HoldsForHours
+            ? new RacePlanFact(Strategy, StopLaps, StopTyres)
+            : null;
+
+    /// <summary>The stops of a strategy line: the lap each stint ends on, all but the last, and its tyres.</summary>
+    public static (int[] Laps, bool[] Tyres) StopsOf(StrategyLine line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        var laps = new List<int>(line.Stops.Count);
+        int lap = 0;
+        foreach (int n in line.StintLaps.Take(line.Stops.Count))
+        {
+            lap += n;
+            laps.Add(lap);
+        }
+        return ([.. laps], [.. line.Stops.Select(s => s.Tyres)]);
+    }
+
+    public static SavedRacePlan From(BriefingAsk ask, DateTime nowUtc)
+    {
+        ArgumentNullException.ThrowIfNull(ask);
+        return new SavedRacePlan(ask.TrackId, ask.CarId, nowUtc)
+        {
+            Laps = ask.Laps,
+            Minutes = ask.Minutes,
+            QualiLaps = ask.Quali?.Laps,
+            QualiMinutes = ask.Quali?.Minutes,
+            QualiLastLapFinishes = ask.QualiLastLapFinishes,
+            QualiRun = ask.QualiRun,
+            QualiWindowEndS = ask.QualiWindowEndS,
+            OverallLeaderLapS = ask.OverallLeaderLapS,
+            TankL = ask.TankL,
+            Wet = ask.Wet,
+        };
+    }
+}
+
+/// <summary>The briefing's leave-by time for qualifying at a track in a car (12-14), session clock seconds left; it
+/// holds a day, as a confirmed strategy.</summary>
+internal sealed record QualiExitSaved(int TrackId, int CarId, double LeaveByS, DateTime AtUtc)
+{
+    /// <summary>A day on the session clock: longer is not a qualifying time.</summary>
+    public const double MaxClockS = 86_400;
+
+    public bool Holds(int trackId, int carId, DateTime nowUtc) =>
+        TrackId == trackId && CarId == carId && nowUtc >= AtUtc && (nowUtc - AtUtc).TotalHours <= StrategyConfirmation.HoldsForHours;
+}
+
 internal sealed record StrategyConfirmation(int TrackId, int CarId, DateTime AtUtc)
 {
     public const double HoldsForHours = 24;

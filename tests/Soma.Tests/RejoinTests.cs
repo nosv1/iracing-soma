@@ -16,8 +16,8 @@ public class RejoinTests
         List<string> said = [.. Said("snmp_spin").Select(s => $"{s.Time:F1} {s.Fact.ToSpeech()}")];
 
         Assert.Equal([
-            "443.8 Wait, After P6, 3 seconds",
-            "445.9 Wait, 1 second",
+            "443.9 Wait, After P6, 3 seconds", // 12-14: pace over 0.2 s, one frame later
+            "446.0 Wait, 1 second",
             "447.0 Safe to rejoin",
             "448.0 Wait, After P10, 15 seconds",
             "450.1 Wait, 15 seconds",
@@ -29,6 +29,26 @@ public class RejoinTests
             "461.6 Wait, 1 second",
             "462.1 Safe to rejoin",
         ], said);
+    }
+
+    /// <summary>glen_stale_estimate: 12-14, an AI race at the Glen, 380-415 s, racing through the Inner Loop at 100-155
+    /// kph. Live, Soma reads iRacing at 60 Hz; at 410.07 s his estimated lap time hadn't moved for a frame or two, so read
+    /// frame to frame his pace was 0, "stopped", and the spotter said "Wait, After P10, 5 seconds" at speed (his flag).
+    /// The recording is 10 Hz, so the two stale frames are put back: nothing to say.</summary>
+    [Fact]
+    public void AStaleEstimateAtSpeedIsNotAStop()
+    {
+        var frames = new List<Frame>();
+        foreach (Frame frame in Recordings.Loader("glen_stale_estimate").Frames())
+        {
+            frames.Add(frame);
+            if (frame.SessionTime is > 409.95 and < 410.05)
+            {
+                frames.Add(frame with { SessionTime = frame.SessionTime + 0.033, SessionTick = frame.SessionTick + 2 });
+                frames.Add(frame with { SessionTime = frame.SessionTime + 0.067, SessionTick = frame.SessionTick + 4 });
+            }
+        }
+        Assert.Empty(SaidIn(frames));
     }
 
     [Fact]
@@ -43,12 +63,14 @@ public class RejoinTests
         Assert.Equal("Wait, After P5, 14 seconds", new RejoinFact([RejoinPhrases.Wait, RejoinPhrases.After(5), RejoinPhrases.Seconds(14)]).ToSpeech());
     }
 
-    private static List<(double Time, EventFact Fact)> Said(string fixture)
+    private static List<(double Time, EventFact Fact)> Said(string fixture) => SaidIn(Recordings.Loader(fixture).Frames());
+
+    private static List<(double Time, EventFact Fact)> SaidIn(IEnumerable<Frame> frames)
     {
         Session? session = null;
         var player = new Player(new PlayerConstants([]));
         var said = new List<(double, EventFact)>();
-        foreach (Frame frame in Recordings.Loader(fixture).Frames())
+        foreach (Frame frame in frames)
         {
             FrameResult packet = Handler.OnFrame(session, frame, player);
             session = packet.Session;

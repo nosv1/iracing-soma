@@ -21,6 +21,22 @@ public class BoxAheadTests
             new BoxAheadFact(BoxAheadCall.Catching) { Service = new PitPlan(false, 18) }.ToSpeech());
     }
 
+    /// <summary>His, 12-14 (the Glen AI race: nothing called his stop and he nearly ran dry): box for fuel, with the
+    /// service, whatever the leader is doing.</summary>
+    [Fact]
+    public void BoxThisLapForFuel() =>
+        Assert.Equal("Box this lap\n4 tyres, add 31 litres", new BoxAheadFact(BoxAheadCall.Fuel) { Service = new PitPlan(true, 31) }.ToSpeech());
+
+    /// <summary>Just past pit entry: under 2 laps of fuel (reserve kept) won't reach the entry after next; a stop must be
+    /// due (fuel short of the laps left).</summary>
+    [Theory]
+    [InlineData(1.6, 10, true)]
+    [InlineData(2.0, 10, false)] // reaches the entry after next: next lap's call
+    [InlineData(5.0, 10, false)]
+    [InlineData(1.6, 1, false)] // fuel to the end
+    internal void MustBoxForFuel(double lapsOfFuel, int lapsLeft, bool box) =>
+        Assert.Equal(box, BoxAheadWatch.MustBoxForFuel(lapsOfFuel, lapsLeft));
+
     /// <summary>Just past pit entry, the leader 60 s back on the road, a 40 s stop, 3 s clear: 17 s of cushion. At 6 s a lap
     /// it's 11 at the next entry, 5 at the one after, gone at the third: 2 entries left.</summary>
     [Theory]
@@ -245,16 +261,46 @@ public class BoxAheadWatchTests
         Assert.Empty(Said(Frame(2, 0.950), Frame(3, 0.955), Frame(4, 0.957, myPit: true)));
 }
 
-/// <summary>His rule (12-13): tyres when the fill is over half the car's tank as built: the Merc's 106 L, not the BoP's 84.8.</summary>
+/// <summary>His rule (12-14): a set lasts 1.5 of the car's tank as built, the Merc's 106 L: 159 L. Tyres at a stop when
+/// the set's fuel so far plus the next stint passes it.</summary>
 public class TyresRuleTests
 {
     [Theory]
-    [InlineData(60, true)]
-    [InlineData(53, false)] // exactly half: fuel only
-    [InlineData(45, false)] // over half the BoP tank, under half the car's
-    [InlineData(18, false)]
-    internal void OverHalfATank(double litres, bool tyres) => Assert.Equal(tyres, BoxAheadWatch.Tyres(litres, 106, 50, 21));
+    [InlineData(84.8, 84.8, true)] // full tanks, stop 1: 169.6 L
+    [InlineData(84.8, 17.9, false)] // then the splash on the new set
+    [InlineData(84.8, 51.4, false)] // full, then even, stop 1: 136.2 L
+    [InlineData(136.2, 51.4, true)] // and stop 2: 187.6 L
+    [InlineData(106, 53, false)] // exactly 159: fuel only
+    internal void ASetLastsATankAndAHalf(double ageL, double nextL, bool tyres) =>
+        Assert.Equal(tyres, BoxAheadWatch.Tyres(ageL, nextL, 106, 150, 21));
 
     [Fact]
-    public void NoTyreTimeIsNeverTyres() => Assert.False(BoxAheadWatch.Tyres(80, 84.8, 50, 0));
+    public void NoTyreTimeIsNeverTyres() => Assert.False(BoxAheadWatch.Tyres(150, 80, 84.8, 150, 0));
+}
+
+/// <summary>The set's age live (12-14): fuel burnt since iRacing counted a new set; a fill adds nothing.</summary>
+public class SetAgeTests
+{
+    private static Session At(double fuelL, int sets)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        session.FuelLevelL = fuelL;
+        session.TireSetsUsed = sets;
+        return session;
+    }
+
+    [Fact]
+    public void BurnAddsUpAFillDoesNotANewSetResets()
+    {
+        var watch = new BoxAheadWatch();
+        var fuel = new FuelWatch();
+        var window = new PaceWindow();
+        foreach (Session s in new[] { At(84.8, 1), At(84.3, 1), At(83.8, 1), At(84.0, 1), At(83.5, 1) })
+        {
+            watch.Update(s, fuel, window);
+        }
+        Assert.Equal(1.5, watch.SetAgeL, 6); // 0.5 + 0.5 + 0.5, the 0.2 L rise not counted
+        watch.Update(At(83.0, 2), fuel, window);
+        Assert.Equal(0, watch.SetAgeL, 6);
+    }
 }

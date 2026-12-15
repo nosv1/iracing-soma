@@ -39,13 +39,13 @@ S2    168.18  engineer  Debris
 S2    196.18  engineer  Debris
 S2    216.68  engineer  10 laps to go
 S2    216.68  engineer  Even with P2, the slowest ahead
-S2    253.48  spotter   Wait, After P8, 5 seconds
+S2    253.58  spotter   Wait, After P8, 5 seconds
 S2    255.28  engineer  Off track, you're at 1x
-S2    255.48  spotter   Wait, 4 seconds
-S2    257.58  spotter   Wait, 3 seconds
-S2    259.68  spotter   Wait, 2 seconds
+S2    255.58  spotter   Wait, 4 seconds
+S2    257.68  spotter   Wait, 3 seconds
+S2    259.78  spotter   Wait, 2 seconds
 S2    260.78  engineer  Meatball
-S2    261.78  spotter   Wait, 1 second
+S2    261.88  spotter   Wait, 1 second
 S2    262.38  spotter   Safe to rejoin
 S2    276.08  engineer  Fastest lap, P1, 1:00.28
 S2    278.58  engineer  Fastest lap, P2, 1:00.09

@@ -3,6 +3,34 @@
 Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built things move to the
 [wiki](wiki/README.md) (how they work, decisions); this file is only what's open. Cleaned 12-08.
 
+## Briefing as his sheet (12-14 evening, his; sheet "Strats" tab, column R)
+
+- **Replays start without races.db** (12-14): live, the fuel call starts from his races.db burn; a replay of a short run
+  (the Glen AI race, 3 laps) never has a burn, so no fuel or box call, and its golden can't test them. Give the replay
+  the same lookup.
+- **Tyre change time per car** (his, 12-14): measured from his tyre stops in races.db (stopped − the fill at that car's
+  rate); the 21 s setting only as the fallback, the panel saying which.
+- **Qualifying, his flags from the Glen AI run (12-14):** time-left calls count to his window's end, not the session's;
+  "clear by 30 seconds" (spare time to start his last lap) each lap of the run; leaving ahead of the first car beats the
+  leave-by time (old league: no overtaking in qualifying, so the biggest gap and always on a hot lap); quali fuel can be
+  capped by the setup (17 L failed tech, the splitter too low); the out lap ran about 20 s quicker than lap + drive-through.
+- **"No stop needed"** in Strategies when the race fits in one tank (now: "Needs the race's length and your lap").
+
+- **Theoretical best** in "Lap pace" (his ask): the sum of his best sectors on valid green laps. Needs sectors in
+  races.db: iRacing's split points (`SplitTimeInfo`, my lean) or his per track (his call, open), crossing times
+  interpolated between 10 Hz frames; a rebuild of races.db. Same data as the practice calls' best sector (below).
+- **Event presets** (his: "whole format"): a named event (BWRL Glen) holding race length, stint timer, qualifying
+  length, qualifying's last-lap rule (league: a lap started finishes; official: the flag ends it), tyre sets, fuel cap
+  %. Picking one fills the briefing's inputs; track and car stay their own pick.
+- **Open, his:** the stint timer (my question: cap each stint at floor(timer ÷ lap) laps, one more stop when a
+  strategy's stint runs past it?); the fuel cap (% of the tank as built, for the strategies' tank).
+- **Qualifying pack** (his sheet's rows, his cell notes): pack length = drivers × 3 s. "Exit no earlier than" =
+  the session's start − the pack's length: red means leave after it, or run fewer laps. Pack interference +0 = when
+  the leader starts the lap he exits on; −1 = the leader's next lap after he exits; red risks catching the pack but
+  avoids being passed by its leader, green is after the pack. Optimal box exit: the pack's time when the pack would be
+  going through at the last possible moment (come out ahead of them), else exit-before; + pit DT + buffer. Field
+  size from the session live.
+
 ## Bugs (his flags)
 
 - **Voice speed sliders don't seem to work** (12-11, live at Langley): changing a voice's speed on the page made no

@@ -8,8 +8,11 @@
   Closing the window ends the watch and the terminal too.
 - **One Soma at a time.** A second start finds the settings port taken and opens the running
   Soma's window instead.
-- **Settings page**: http://localhost:5317 (the window). Tabs: Voices & sound, Spotter timing,
-  Track spots, When it's said. Changes apply live and save to `settings.json` (repo root,
+- **Settings page**: http://localhost:5317 (the window). Tabs: Panel, Race briefing, What Soma said,
+  Track spots. The panel (12-14, his) has every setting and call on one wide screen, by topic: grey
+  values are defaults, blue ones his, amber needs him (an unconfirmed strategy). Tap a value for a
+  slider pop-up with what it does and its default; tap where a call is said to add or take away
+  places (only the places that call has). Changes apply live and save to `settings.json` (repo root,
   gitignored). Install it from Edge as an app for its own icon.
 - **Logs**: `logs/<start>.log`, and a copy in each recording as `soma.log`.
 

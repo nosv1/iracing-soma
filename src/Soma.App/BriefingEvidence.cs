@@ -145,7 +145,7 @@ internal static class BriefingEvidence
         ArgumentNullException.ThrowIfNull(f);
         ArgumentNullException.ThrowIfNull(length);
         ArgumentNullException.ThrowIfNull(plan);
-        if (length.Minutes is not { } minutes || Briefing.LeadersLap(f.Inputs()) is not { } lead || lead <= 0)
+        if (length.Minutes is not { } minutes || Briefing.LeadersLap(f.RaceInputs()) is not { } lead || lead <= 0)
         {
             return [];
         }
@@ -157,7 +157,7 @@ internal static class BriefingEvidence
         ];
         if (plan.ExtraLapAtS is { } at)
         {
-            lines.Add($"One more lap if the leader averages {Num.F(seconds, 0)} ÷ {plan.Laps + 1} = {Num.Lap(at)} or faster; the fastest a winner held is {Num.Lap(Briefing.FastestLeader(f.Inputs()))}.");
+            lines.Add($"One more lap if the leader averages {Num.F(seconds, 0)} ÷ {plan.Laps + 1} = {Num.Lap(at)} or faster; the fastest a winner held is {Num.Lap(Briefing.FastestLeader(f.RaceInputs()))}.");
         }
         lines.AddRange(Leaders(f));
         return Cap(lines);

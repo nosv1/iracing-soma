@@ -68,12 +68,15 @@ internal static class BriefingRows
         var rows = new List<BriefingRow> { RaceRow(f, length, plan) };
         if (plan.ExtraLapAtS is { } at)
         {
-            bool held = f.FastestLeader is not null;
-            string fastest = Num.Lap(Briefing.FastestLeader(f.Inputs()));
-            rows.Add(new("One more lap", held ? "Known" : "Thin",
-                $"{plan.Laps + 1} if the leader averages {Num.Lap(at)} or faster: " + (plan.ExtraLapPossible ? $"possible, fuel for {plan.Laps + 1}" : "not likely"),
-                held ? $"The fastest winner here held {fastest}" : $"No races here: a winner's pace estimated at {fastest}",
-                held ? "Decided by the fastest pace a winner has held here" : "No races here: the winner's pace is your best less your usual gap"));
+            bool typed = f.OverallLeaderLapS is not null, held = typed || f.FastestLeader is not null;
+            string fastest = Num.Lap(Briefing.FastestLeader(f.RaceInputs()));
+            // Multiclass: the one more lap is the overall leader's; his fuel laps follow from it (Briefing.Plan).
+            string more = typed && length.Minutes is { } min && f.OverallLeaderLapS is { } overall
+                ? $"the leader runs {Briefing.TimedLaps(min * 60, overall, null).Laps + 1} if it averages {Num.Lap(at)} or faster: " + (plan.ExtraLapPossible ? $"possible, fuel for {plan.FuelLaps}" : "not likely")
+                : $"{plan.Laps + 1} if the leader averages {Num.Lap(at)} or faster: " + (plan.ExtraLapPossible ? $"possible, fuel for {plan.Laps + 1}" : "not likely");
+            rows.Add(new("One more lap", held ? "Known" : "Thin", more,
+                typed ? $"The fastest class's lap you gave, {fastest}" : held ? $"The fastest winner here held {fastest}" : $"No races here: a winner's pace estimated at {fastest}",
+                typed ? "The overall leader ends the race: the fastest class's lap" : held ? "Decided by the fastest pace a winner has held here" : "No races here: the winner's pace is your best less your usual gap"));
         }
         string burn = f.Mine.Burns.Count >= BriefingFacts.KnownLaps ? "Known" : "Thin";
         rows.Add(new("Fuel to take", burn, plan.Stops == 0 ? $"{Num.F(Math.Ceiling(plan.FuelL * 10) / 10, 1)} L" : $"Fill it ({Num.F(f.TankL, 1)} L)",
@@ -93,7 +96,7 @@ internal static class BriefingRows
     /// <summary>Box ahead of the leader (his, 12-13, from his endurance sheet): the most he can trail P1 and still stop and
     /// come out ahead of the leader on the road = the leaders' lap − the first stop − the margin. The first stop fills
     /// what's left of the race's fuel, up to a tank. Null without a fuel stop.</summary>
-    public static BriefingRow? BoxAheadRow(BriefingFacts f, RacePlan? plan, (double S, double OverPercent, double FullTankL) tyres, double marginS)
+    public static BriefingRow? BoxAheadRow(BriefingFacts f, RacePlan? plan, (double S, double LifePercent, double FullTankL) tyres, double marginS)
     {
         ArgumentNullException.ThrowIfNull(f);
         if (plan is not { Stops: > 0 })
@@ -106,8 +109,9 @@ internal static class BriefingRows
             return new(what, "Missing", "Not yet", "Needs a stop here (pit test) and this car's fill rate", "The stop's cost isn't known");
         }
         double litres = Math.Min(plan.FuelL - f.TankL, f.TankL), box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
-        double tyresS = f.Kind == "road" && BoxAheadWatch.Tyres(litres, tyres.FullTankL > 0 ? tyres.FullTankL : f.TankL, tyres.OverPercent, tyres.S)
-            ? tyres.S : 0; // over half a tank, road courses only (his, 12-13)
+        // The first stop, on a set that ran the start's tank; a set lasts 1.5 tanks, road courses only (his, 12-13, 12-14).
+        double tyresS = f.Kind == "road" && BoxAheadWatch.Tyres(f.TankL, litres, tyres.FullTankL > 0 ? tyres.FullTankL : f.TankL, tyres.LifePercent, tyres.S)
+            ? tyres.S : 0;
         double stop = BoxAheadWatch.StopSeconds(new StopPrior(lane + box + fill.FixedS, fill.LitresPerS), litres, tyresS);
         double limit = lead - stop - marginS;
         return new(what, f.LeadersLap is null || f.Box.Count == 0 ? "Thin" : "Known",
@@ -117,8 +121,8 @@ internal static class BriefingRows
     }
 
     /// <summary>His strategy (12-13) in the plan: "Fuel to take" is its start, and a Stints row says what each stop adds
-    /// and whether it takes tyres (road courses, over half the car's tank as built).</summary>
-    public static void UseStrategy(List<BriefingRow> rows, BriefingFacts f, RacePlan? plan, Strategy strategy, (double OverPercent, double FullTankL) tyres)
+    /// and whether it takes tyres (road courses; a set lasts 1.5 of the car's tank as built, his 12-14).</summary>
+    public static void UseStrategy(List<BriefingRow> rows, BriefingFacts f, RacePlan? plan, Strategy strategy, (double LifePercent, double FullTankL) tyres)
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(f);
@@ -127,8 +131,13 @@ internal static class BriefingRows
             return;
         }
         double full = tyres.FullTankL > 0 ? tyres.FullTankL : f.TankL;
-        string Stop(double add, int i) => $"stop {i + 1}: add {Num.F(TenthUp(add), 1)} L"
-            + (f.Kind == "road" && BoxAheadWatch.Tyres(add, full, tyres.OverPercent, 1) ? ", 4 tyres" : ", fuel only");
+        double age = stints.StartL;
+        string Stop(double add, int i)
+        {
+            bool change = f.Kind == "road" && BoxAheadWatch.Tyres(age, add, full, tyres.LifePercent, 1);
+            age = change ? add : age + add;
+            return $"stop {i + 1}: add {Num.F(TenthUp(add), 1)} L" + (change ? ", 4 tyres" : ", fuel only");
+        }
         int at = rows.FindIndex(r => r.What == "Fuel to take");
         if (at >= 0)
         {
@@ -136,9 +145,10 @@ internal static class BriefingRows
         }
         string name = strategy switch
         {
-            Strategy.Aggressive => "Aggressive: equal stints, the least fuel in each",
-            Strategy.OneStopFewer => "One stop fewer: full tanks on the saving burn",
-            _ => "Full tanks, a splash to finish",
+            Strategy.Aggressive => "Even stints: the least fuel in each",
+            Strategy.OneStopFewer => "Save a stop: full tanks on a saving burn",
+            Strategy.AggressiveTwo => "Full, then even: start full, the other stints equal",
+            _ => "Full tanks: a splash to finish",
         };
         rows.Insert(Math.Max(0, at + 1), new("Stints", "Thin", string.Join(" · ", stints.AddsL.Select(Stop)), name,
             "Each stop arrives on the reserve; live, Soma works the fill out again from your real burn"));
@@ -155,7 +165,7 @@ internal static class BriefingRows
         {
             return null;
         }
-        const string what = "One stop fewer";
+        const string what = "Save a stop";
         double box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
         if (f.DriveThrough is not { } lane || f.Fill is not { } fill
             || Briefing.OneStopFewer(plan, f.TankL, perLap, typical, lane + box + fill.FixedS, fill.LitresPerS) is not { } t)
@@ -169,20 +179,44 @@ internal static class BriefingRows
             "Pays if you can lap this fast on this burn; a fuel-saving test in practice tells you. Tyres count the same either way");
     }
 
-    /// <summary>Qualifying fuel (his, 12-11): out lap + timed laps + reserve, at his green burn.</summary>
-    public static BriefingRow QualiRow(BriefingFacts f, RaceLength length, double reserveLaps)
+    /// <summary>Qualifying fuel (his, 12-11; his sheet's count, 12-14): the laps he runs, out lap included, at his green
+    /// burn, no reserve.</summary>
+    public static BriefingRow QualiRow(BriefingFacts f, QualiPlan? plan, QualiAsk ask)
     {
         ArgumentNullException.ThrowIfNull(f);
-        ArgumentNullException.ThrowIfNull(length);
-        if (Briefing.QualiFuel(length, f.PerLap, f.Typical, reserveLaps) is not var (laps, fuel))
+        ArgumentNullException.ThrowIfNull(ask);
+        if (plan is null)
         {
             return new("Qualifying fuel", "Missing", "Not yet", f.PerLap is null ? "Needs your fuel burn here" : "Needs qualifying's length", "Can't be worked out yet");
         }
-        string timed = length.Laps is null ? $"{Num.F(length.Minutes ?? 0, 0)} min at your {Num.Lap(f.Typical)}: " : "";
+        string window = ask.WindowEndS > 0
+            ? $"{Num.F(ask.Length.Minutes ?? 0, 0)} min ending at {Num.Clock(ask.WindowEndS)}: {Num.Clock(((ask.Length.Minutes ?? 0) * 60) - ask.WindowEndS)}"
+            : $"{Num.F(ask.Length.Minutes ?? 0, 0)} min";
+        string possible = ask.Length.Laps is null
+            ? $"{window} at your {Num.Lap(f.Typical)}, {(ask.LastLapFinishes ? "a lap started before the flag finishes" : "the flag ends it")}: {plan.Possible} laps possible. "
+            : $"{plan.Possible} laps possible. ";
         bool known = f.Mine.Burns.Count >= BriefingFacts.KnownLaps;
-        return new("Qualifying fuel", known ? "Known" : "Thin", $"{Num.F(Math.Ceiling(fuel * 10) / 10, 1)} L",
-            $"{timed}(1 out lap + {laps} laps + {Num.F(reserveLaps, 1)} reserve) × {Num.F(f.PerLap ?? 0, 3)} L = {Num.F(fuel, 2)} L",
+        return new("Qualifying fuel", known ? "Known" : "Thin", $"{Num.F(Math.Ceiling(plan.FuelL * 10) / 10, 1)} L",
+            $"{possible}{plan.Laps} laps, out lap included, × {Num.F(f.PerLap ?? 0, 3)} L = {Num.F(plan.FuelL, 2)} L",
             known ? "Your fuel burn here, 5 or more green laps" : "Your fuel burn here is from under 5 green laps");
+    }
+
+    /// <summary>When to leave the box (his sheet, 12-14): from the earliest (more laps than fuelled for, sooner) to the
+    /// latest (a lap lost, later), as the session clock shows them. Thin without the pit lane measured here.</summary>
+    public static BriefingRow? QualiExitRow(BriefingFacts f, QualiAsk ask, QualiExitPlan? exit, double bufferS)
+    {
+        ArgumentNullException.ThrowIfNull(f);
+        ArgumentNullException.ThrowIfNull(ask);
+        if (exit is null)
+        {
+            return null;
+        }
+        // Leave-by rounded up (a later second would be late); from rounded down.
+        string by = Num.Clock(Math.Ceiling(exit.ByS)), from = exit.FromS >= exit.StartS ? $"the start ({Num.Clock(exit.StartS)})" : Num.Clock(Math.Floor(exit.FromS));
+        string value = exit.ByS > exit.StartS ? $"at the start ({Num.Clock(exit.StartS)}): too tight for these laps, run one fewer" : $"from {from} to {by}";
+        return new("Leave the box", f.DriveThrough is null ? "Thin" : "Known", value,
+            $"Your window ends at {Num.Clock(ask.WindowEndS)}; then the laps before the flag at {Num.Lap(f.Typical)}, + {Num.F(f.DriveThrough ?? 0, 0)} s pit drive-through + {Num.F(bufferS, 0)} s buffer",
+            f.DriveThrough is null ? "No stops here: the pit drive-through is missing from the sum" : "Pit lane measured here; Soma counts it down in qualifying");
     }
 
     /// <summary>What to get in practice: one line per Missing or Thin row that driving can fix.</summary>
@@ -232,6 +266,13 @@ internal static class BriefingRows
         if (length.Laps is { } laps)
         {
             return new("Race", "Known", $"{laps} laps", "From the session", "A lap race: its length is fixed");
+        }
+        if (f.OverallLeaderLapS is { } overall && length.Minutes is { } min)
+        {
+            int leaderLaps = Briefing.TimedLaps(min * 60, overall, null).Laps;
+            return new BriefingRow("Race", "Known", $"{Num.F(min, 0)} min: {plan.Laps} laps",
+                $"The overall leader runs {leaderLaps} laps at {Num.Lap(overall)}, done at {Num.Clock(leaderLaps * overall)}; you, at {Num.Lap(f.Typical)}, finish the lap you're on then",
+                "Multiclass: the fastest class's lap you gave ends the race");
         }
         string pace = f.LeadersLap is { } lead ? $"leaders' {Num.Lap(lead)} (P1–P3 here)" : $"leaders' about {Num.Lap(Briefing.LeadersLap(f.Inputs()))} (your pace less {Num.F(f.Gap * 100, 1)} %)";
         return new BriefingRow("Race", f.LeadersLap is null ? "Thin" : "Known", $"{Num.F(length.Minutes ?? 0, 0)} min: {plan.Laps} laps", $"At the {pace}, the leader's lap after the clock included",

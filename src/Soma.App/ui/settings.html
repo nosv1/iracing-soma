@@ -8,65 +8,81 @@
 <link rel="icon" href="/icon-192.png">
 <meta name="claude:search" content="Settings screen for a sim-racing voice engineer and spotter. Pick the spotter and engineer voices, tune when the spotter says clear and still there on an overlap timeline, and tick which facts are said at which moment in a grid. Pit-wall style, red and white, like a timing screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday tool, used between races
    IDEA a pit-wall timing screen: tight rows, red for what the driver hears
    PICTURE the overlap timeline: one car alongside, where each spotter call lands
    COLOUR white / near-black, ink, radio red #d90c1c, steel #5b6b7a
    TYPE Barlow Condensed 700 + Barlow
-   LAYOUT one column to 760px: status, then tabs: voices & sound, spotter timing (timeline first), the grid */
-:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888)}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#111418,#eceef0);--soft:light-dark(#5b6b7a,#9aa7b3);--line:light-dark(#dfe3e7,#2a2f35);--panel:light-dark(#f5f6f7,#1a1d21);--red:#d90c1c;--redsoft:light-dark(#fde7e8,#3a1418);--ok:light-dark(#1d7a3a,#5fd08a)}
+   LAYOUT the panel (12-14, his): every setting on one wide screen, dark-cockpit: defaults dim, his changes blue,
+          what needs him amber; columns flow to the window. Briefing, what was said and track spots are their own tabs */
+:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#7c4dff,#8f6bf0)}
+:root{--mine:light-dark(#1f63b8,#8cc4ff);--minebg:light-dark(#e3efff,#16324f);--amber:light-dark(#7a4f00,#ffd27a);--amberbg:light-dark(#fff4d6,#2e2410);--amberline:light-dark(#e0b450,#6b5216);--name:light-dark(#2b333b,#c3cad1)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#111418,#eceef0);--soft:light-dark(#5b6b7a,#9aa7b3);--line:light-dark(#dfe3e7,#2a2f35);--panel:light-dark(#f5f6f7,#1a1d21);--red:#d90c1c;--accent:light-dark(#1f63b8,#8cc4ff);--redsoft:light-dark(#fde7e8,#3a1418);--ok:light-dark(#1d7a3a,#5fd08a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1040px;margin:0 auto;padding:20px max(16px,4vw) 64px}
-h1{font:700 clamp(34px,6vw,46px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1720px;margin:0 auto;padding:12px max(16px,1.5vw) 48px}
+section[data-page]:not([data-page=panel]):not([data-page=briefing]){max-width:1040px;margin:0 auto}
+h1{font:700 22px/1.2 Inter,sans-serif;letter-spacing:.01em;margin:0}
 h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
-.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 16px;padding-bottom:14px;border-bottom:3px solid var(--red)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;border-bottom:1px solid var(--line)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
 .chip b{font-weight:600}
 .bf-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}
 .bf-pick select,.bf-pick input[type=number]{font:inherit;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .bf-pick input[type=number]{width:7em}
-.bf-find{position:relative;flex:1 1 24em;max-width:40em}#bf-combo{width:100%;box-sizing:border-box}
+.bf-find{position:relative;flex:1 0 30em;max-width:40em}#bf-combo{width:100%;box-sizing:border-box}
 #bf-list{position:absolute;left:0;right:0;top:100%;z-index:9;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:min(60vh,420px);overflow:auto;box-shadow:0 8px 24px rgb(0 0 0/.25)}
 #bf-list li{padding:8px 10px;border-radius:6px;cursor:pointer}#bf-list li b{display:block}#bf-list li span{color:var(--soft);font-size:14px}
-#bf-list li[aria-selected=true],#bf-list li[data-i]:hover{background:var(--panel)}#bf-list li[aria-selected=true]{outline:2px solid var(--red);outline-offset:-2px}
+#bf-list li[aria-selected=true],#bf-list li[data-i]:hover{background:var(--panel)}#bf-list li[aria-selected=true]{outline:2px solid var(--accent);outline-offset:-2px}
 #bf-list li.none{cursor:default;color:var(--soft)}
-#bf-live{font:600 16px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--red);background:var(--bg);color:var(--ink);cursor:pointer}
-#bf-live:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.bf-form{display:grid;grid-template-columns:max-content max-content 1fr;align-items:center;gap:10px 16px;margin:12px 0}
-.bf-form input[type=number]{font:inherit;width:7em;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+#bf-live{font:600 16px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:var(--bg);color:var(--ink);cursor:pointer}
+#bf-live:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bf-in{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px 0 8px}.bf-in[hidden]{display:none}
+.bf-in input[type=number]{font:inherit;width:7em;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .bf-seg{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--soft);border-radius:8px;overflow:hidden}
 .bf-seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .bf-seg label{min-width:6em;min-height:40px;display:flex;align-items:center;justify-content:center;padding:0 12px;cursor:pointer;background:var(--panel);color:var(--ink)}
-.bf-seg label:last-of-type{border-left:1px solid var(--soft)}
-.bf-seg input:checked+label{background:var(--red);color:#fff;font-weight:600}
+.bf-seg label:not(:first-of-type){border-left:1px solid var(--soft)}
+.bf-seg input:checked+label{background:var(--accent);color:var(--bg)}
 .bf-seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:-5px}.bf-ready{margin-left:auto;font-weight:600}.bf-next{color:var(--soft);font-variant-numeric:tabular-nums}
-.bf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
-.bf-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
-.bf-card small{display:block;color:var(--soft);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-.bf-card b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.bf-card span{color:var(--soft);font-size:14px}
-.bf-h{margin-top:18px}
-.bf-strategy{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
-.bf-seg.bf-seg3{grid-template-columns:repeat(3,auto)}
+/* The briefing on one screen (12-14 evening, his): three columns, each input beside its answer; stacked when narrow. */
+
+.bf-facts{display:flex;flex-wrap:wrap;gap:8px;margin:0;color:var(--soft);font-size:14px}.bf-facts>span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px}.bf-facts b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.bf-board{display:grid;grid-template-columns:minmax(300px,1fr) minmax(440px,1.7fr) minmax(280px,1fr);gap:0 14px;align-items:start}
+@media(max-width:1100px){.bf-board{grid-template-columns:1fr}}
+.bf-board .note{margin:0 0 6px;font-size:14px}.bf-hint{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}.bf-sub{margin-top:12px!important}
+.bf-board .bf-rows{border:0;border-radius:0}.bf-board .bf-rows li{grid-template-columns:64px 1fr;padding:6px 0;font-size:15px}
+.bf-board .bf-rows .src,.bf-board .bf-ev{font-size:13px}.bf-board .bf-st{font-size:13px}
+/* Source and its Data on one line; open Data takes the row's width. */
+.bf-board .bf-rows li{grid-template-columns:64px 1fr auto;gap:2px 10px}.bf-board .bf-rows li>span:not(.src):not(.bf-st){grid-column:2/-1}
+.bf-board .bf-rows .src{grid-column:2}.bf-board .bf-ev{grid-column:3;grid-row:2}.bf-board .bf-ev[open]{grid-column:2/-1;grid-row:auto}
+.bf-board .bf-seg label{min-width:0;padding:0 10px;white-space:nowrap}
+.bf-pick .bf-seg label{min-width:4.5em}
+#bf-save{font:600 16px Barlow,sans-serif;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}.bf-saved{font-size:14px;color:var(--soft)}.bf-saved.warn{color:var(--amber)}
+.bf-end{display:flex;align-items:center;gap:8px}.bf-end input.bad{border-color:var(--amberline);color:var(--amber)}.bf-end input{font:inherit;width:4.5em;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.bf-step{display:flex;align-items:center;gap:8px}.bf-step button{min-width:40px;min-height:40px;font:600 20px Barlow,sans-serif;border-radius:8px}.bf-step output{min-width:2ch;text-align:center;font:700 24px "Barlow Condensed",sans-serif;color:var(--ink)}
+.bf-strategy{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px 0 8px}.bf-strategy[hidden]{display:none}
+.bf-seg.bf-seg3{grid-template-columns:repeat(4,auto)}
 .bf-confirm{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
 .bf-confirm input{width:20px;height:20px}
-.sg-rows{display:grid;gap:14px;margin-top:8px}
-.sg-row h3{margin:0 0 6px;font:600 16px/1.3 Barlow,sans-serif;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sg-rows{display:grid;gap:6px;margin-top:4px}
+.sg-row h3{margin:0 0 4px;font:600 16px/1.3 Barlow,sans-serif;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sg-row{border-left:3px solid transparent;padding-left:10px}.sg-row.chosen{border-left-color:var(--accent)}
+.sg-race{margin-left:auto;font:600 14px Barlow,sans-serif;min-height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--soft);background:none;color:var(--ink)}
+.sg-race.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}.sg-race.warn{border-color:var(--amberline);color:var(--amber)}
 .sg-row h3 em{font-style:normal;color:var(--soft);font-weight:400;font-size:14px}
 .sg-sw{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}
-.sg-bar{display:flex;gap:2px;height:44px}
-.sg-seg{border-radius:4px;color:#fff;font-size:13px;line-height:1.2;padding:4px 6px;overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;justify-content:center}
+.sg-bar{display:flex;gap:3px;height:44px}
+.sg-seg{border-radius:5px;color:#fff;font-size:13px;line-height:1.3;padding:5px 10px;overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;justify-content:center}
 .sg-stops{position:relative;height:22px;font-size:13px;color:var(--soft)}
 .sg-stops span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .sg-stops span::before{content:"";display:block;width:2px;height:6px;background:var(--ink);margin:0 auto 1px}
-#bf-trace{width:100%;height:320px;display:block;touch-action:pan-y}
+#bf-trace{width:100%;height:200px;display:block;touch-action:pan-y}
 #bf-trace text{font:13px Barlow,sans-serif;fill:var(--soft)}#bf-trace .lab{font-weight:600;fill:var(--ink)}
 .sg-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0}.sg-legend span{display:flex;gap:6px;align-items:center}
 #bf-tip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;box-shadow:0 6px 18px rgb(0 0 0/.2);z-index:9}
@@ -75,14 +91,13 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-rows li:last-child{border-bottom:0}
 .bf-st{font-weight:600;font-size:14px}.bf-st.Known{color:var(--ok)}.bf-st.Thin{color:light-dark(#9a6200,#e8b04a)}.bf-st.Missing{color:var(--red)}
 .bf-rows .what{font-weight:600}.bf-rows .src{grid-column:2;color:var(--soft);font-size:14px}
-.bf-key{margin:6px 0 0;color:var(--soft);font-size:15px}.bf-key summary{cursor:pointer;color:var(--ink);font-weight:600}.bf-key p{margin:6px 0}
-.bf-rows .bf-st[data-why]{position:relative;align-self:start;justify-self:start;cursor:help;text-decoration:underline dotted;text-underline-offset:3px;border-radius:4px}
-.bf-rows .bf-st[data-why]:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.bf-rows .bf-st[data-why]{position:relative;align-self:start;justify-self:start;cursor:help;border-bottom:2px dotted currentColor;padding-bottom:1px}
+.bf-rows .bf-st[data-why]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .bf-rows .bf-st[data-why]:hover::after,.bf-rows .bf-st[data-why]:focus-visible::after{content:attr(data-why);position:absolute;z-index:5;left:-6px;top:calc(100% + 8px);width:max-content;max-width:min(320px,70vw);padding:8px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font:500 14px/1.4 Barlow,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgb(0 0 0/.35);pointer-events:none}
 .bf-rows .bf-st[data-why]:hover::before,.bf-rows .bf-st[data-why]:focus-visible::before{content:"";position:absolute;z-index:5;left:10px;top:calc(100% + 2px);border:6px solid transparent;border-bottom-color:var(--ink);pointer-events:none}
 .bf-todo{margin:0;padding-left:22px}.bf-todo li{margin:4px 0}
 .bf-ev{grid-column:2;font-size:14px}.bf-ev summary{cursor:pointer;color:var(--soft);min-height:24px;width:max-content}
-.bf-ev summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.bf-ev summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .bf-rows .bf-ev ul{margin:6px 0 2px;padding-left:18px;font-variant-numeric:tabular-nums}
 .bf-rows .bf-ev li{display:list-item;padding:2px 0;border:0;overflow-wrap:anywhere}
 .chip.on{border-color:var(--ok);color:var(--ok)}
@@ -90,52 +105,63 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .banner[hidden]{display:none}
 section{padding:22px 0}
 section[hidden]{display:none}
-.tabs{display:flex;gap:2px;margin-top:10px;border-bottom:1px solid var(--line);overflow-x:auto}
-.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font:700 21px "Barlow Condensed",sans-serif;padding:0 14px;color:var(--soft)}
+.tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;font:500 15px Inter,sans-serif;padding:0 10px;color:var(--soft)}
 .tabs button:hover{background:var(--panel)}
-.tabs button[aria-selected=true]{border-bottom-color:var(--red);color:var(--ink)}
+.tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink)}
 .sub{color:var(--soft);margin:0 0 14px;font-size:15px}
-.tl{position:relative;height:118px;margin:8px 0 18px;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
-.lane{position:absolute;left:12px;right:12px;top:66px;height:14px;border-radius:7px;background:var(--line)}
-.car{position:absolute;top:0;height:100%;border-radius:7px;background:var(--ink)}
-.hold{position:absolute;top:0;height:100%;background:repeating-linear-gradient(135deg,var(--red) 0 3px,transparent 3px 7px);opacity:.55}
-.mark{position:absolute;top:-10px;width:2px;height:34px;background:var(--red);transform:translateX(-1px)}
-.lab{position:absolute;font-size:14px;font-weight:600;white-space:nowrap;transform:translateX(-50%);color:var(--red)}
-.axis{position:absolute;left:12px;right:12px;top:92px;display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0}
 .row label{font-weight:600}
 .row small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .val{font:700 22px/1 "Barlow Condensed",sans-serif;min-width:4.2em;text-align:right;white-space:nowrap}
-input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--red);height:32px}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);height:32px}
 .voice{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 input[type=text]{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:9em}
 select{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;min-width:12em}
-button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
 button:hover{background:var(--panel)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .scroll{overflow-x:clip} /* clip, not auto: a scroll box would stop the grid header sticking */
 .pagehead{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:20px;margin-top:-20px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.search{position:relative;margin:10px 0 4px}
+.search{position:relative;flex:0 1 260px}
 .search input{width:100%;box-sizing:border-box;font:16px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 #found{position:absolute;left:0;right:0;top:100%;z-index:9;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:60vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #found button{display:block;width:100%;text-align:left;border:0;border-radius:6px;min-height:44px;padding:6px 10px;font-weight:600}
 #found small{display:block;font-weight:400;color:var(--soft)}
-.callgroup h3{margin:22px 0 6px;font:700 15px "Barlow Condensed",sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
-.call{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--bg)}
-.call.later{opacity:.55}
-.call>button{display:flex;width:100%;gap:12px;align-items:flex-start;justify-content:space-between;text-align:left;border:0;border-radius:10px;padding:10px 12px;min-height:44px;font-weight:600}
-.call>button small{display:block;font-weight:400;color:var(--soft);margin-top:2px}
-.call .when{flex:0 0 auto;font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap}
-.call .when.on{color:var(--ok)}
-.call .body{padding:4px 12px 12px;border-top:1px solid var(--line)}
-.moments{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}
-.moments label{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
-.call.hit{outline:3px solid var(--red);outline-offset:2px}
-.order{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
-.order ol{margin:6px 0 0;padding:0;list-style:none}
-.order li{display:flex;align-items:center;gap:8px;padding:4px 0}
-.order small{color:var(--soft)}
+/* The panel */
+#board{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 14px}.col{flex:1 1 280px;min-width:0}
+.grp{break-inside:avoid;margin:0 0 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px 8px}
+.grp>h3,.bf-sub{margin:0 0 4px;font:600 12px/1.4 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.it{padding:4px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.it .nm{font-weight:500;color:var(--name)}.it.off .nm{color:var(--soft);text-decoration:line-through}.it.later .nm{color:var(--soft)}
+.it.hit{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.it .br{flex-basis:100%;height:0}
+.fd{display:inline-flex;align-items:baseline;gap:2px;color:var(--soft);font-size:14px}
+.v{font:inherit;min-height:24px;min-width:24px;padding:0 5px;border:1px solid transparent;border-radius:4px;background:none;color:var(--soft);font-variant-numeric:tabular-nums}
+.v:hover{border-color:var(--line);background:none}
+.v.mine,.rk.mine{color:var(--mine);font-weight:700}.v.mine::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mine);margin-right:5px;vertical-align:2px}
+.v.warn{color:var(--amber);font-weight:700}.rk{margin-left:4px;color:var(--soft)}
+.v[aria-expanded=true]{border-color:var(--mine);background:var(--minebg)}
+.mo{font:12px/1.3 Inter,sans-serif;min-height:24px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--soft)}
+.mo:hover{background:none;border-color:var(--soft)}.mo.mine{background:var(--minebg);color:var(--mine);border-color:var(--minebg);font-weight:600}.mo.offc{border-style:dashed}
+.mo[aria-expanded=true]{border-color:var(--mine)}
+.said{flex-basis:100%;margin:4px 0 2px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--soft)}
+.said .o{font:13px Inter,sans-serif;min-height:32px;padding:0 12px;border-radius:16px;border:1px dashed var(--soft);background:none;color:var(--soft)}
+.said .o[aria-pressed=true]{border:1px solid var(--mine);background:var(--minebg);color:var(--ink);font-weight:600}
+.said p{flex-basis:100%;margin:2px 0 0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:0 0 12px;font-size:13px;color:var(--soft)}
+.needs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--amberbg);border:1px solid var(--amberline);color:var(--amber);border-radius:6px;padding:5px 10px}
+.needs[hidden]{display:none}.needs button{min-height:32px;font-size:13px;padding:0 10px;border-color:var(--amberline);background:none;color:var(--amber)}
+.needs button:first-of-type{background:var(--amber);color:var(--amberbg)}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-left:auto}.key .k-mine{color:var(--mine);font-weight:700}.key .k-off{text-decoration:line-through}.key .k-warn{color:var(--amber)}
+.key button{min-height:32px;font-size:13px;padding:0 10px;border-color:var(--line)}
+#pop{position:absolute;z-index:20;width:min(360px,92vw);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgb(0 0 0/.35)}
+#pop h4{margin:0;font:600 15px Inter,sans-serif}#pop p{margin:4px 0 10px;color:var(--soft);font-size:13px}
+#pop .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#pop input[type=range]{flex:1 1 160px;grid-column:auto}
+#pop input[type=number]{width:6.5em}#pop input[type=text]{flex:1;width:auto}#pop select{flex:1}
+#pop .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--soft)}
+#pop .ft span:last-child{display:flex;gap:6px}#pop .ft button{min-height:32px;font-size:14px;padding:0 12px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
 th:first-child,td:first-child{text-align:left}
@@ -144,13 +170,13 @@ td:first-child b{display:block}
 td:first-child small{color:var(--soft)}
 tr.later td{color:var(--soft)}
 .rank{display:inline-flex;align-items:center;gap:4px;margin-right:8px;vertical-align:middle}
-.rank b{display:inline-block;min-width:1.4em;font:700 18px "Barlow Condensed",sans-serif;color:var(--red)}
+.rank b{display:inline-block;min-width:1.4em;font:700 18px "Barlow Condensed",sans-serif;color:var(--accent)}
 .rank button{min-height:32px;min-width:32px;padding:0;font-size:14px;line-height:1}
 .rank button:disabled{opacity:.3;cursor:default}
 tr.group td{text-align:left;font:700 15px "Barlow Condensed",sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;padding-top:18px}
 tr.slot td{border-bottom:0;padding-bottom:0}
 button.edit{min-height:32px;padding:0 8px 0 0;border:0;background:none;font:700 16px Barlow,sans-serif;color:var(--ink);text-decoration:underline dotted;text-underline-offset:3px}
-button.edit span{color:var(--red);text-decoration:none;display:inline-block}
+button.edit span{color:var(--accent);text-decoration:none;display:inline-block}
 tr.detail td{text-align:left;background:var(--panel);padding:4px 12px}
 tr.detail .row{grid-template-columns:minmax(0,1fr) 9em}
 input[type=number]{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:9em}
@@ -159,9 +185,9 @@ tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .calls li{display:grid;grid-template-columns:5.5em 11em 6em 1fr;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .calls .t{color:var(--soft);font-variant-numeric:tabular-nums}
 .calls .who{font-weight:600;color:var(--soft)}
-.calls .who.spotter{color:var(--red)}
+.calls .who.spotter{color:var(--accent)}
 .tag{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-left:6px;white-space:nowrap}
-input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
 .dash{color:var(--line)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .2s}
 .toast.show{opacity:1}
@@ -180,78 +206,26 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 <main>
   <header class="pagehead" id="pagehead">
   <div class="top">
-    <h1>Soma settings</h1>
+    <h1>Soma</h1>
     <div class="chips"><span class="chip" id="st-ir">iRacing: <b>waiting</b></span><span class="chip" id="st-rec">Recording: <b>off</b></span><span class="chip" id="st-built">Build: <b>?</b></span></div>
+    <nav class="tabs" role="tablist" aria-label="Settings pages">
+      <button type="button" role="tab" data-page="panel">Panel</button>
+      <button type="button" role="tab" data-page="briefing">Race briefing</button>
+      <button type="button" role="tab" data-page="said">What Soma said</button>
+      <button type="button" role="tab" data-page="spots">Track spots</button>
+    </nav>
+    <div class="search"><label for="find" class="vh">Search settings</label><input type="search" id="find" placeholder="Search settings and calls" autocomplete="off"><ul id="found" hidden></ul></div>
   </div>
   <p class="banner" id="banner" hidden></p>
-  <div class="search"><label for="find" class="vh">Search settings</label><input type="search" id="find" placeholder="Search every setting and call: oval, iRating, gap, fuel..." autocomplete="off"><ul id="found" hidden></ul></div>
-  <nav class="tabs" role="tablist" aria-label="Settings pages">
-    <button type="button" role="tab" data-page="sound">Voices &amp; sound</button>
-    <button type="button" role="tab" data-page="spotter">Spotter timing</button>
-    <button type="button" role="tab" data-page="spots">Track spots</button>
-    <button type="button" role="tab" data-page="facts">When it's said</button>
-    <button type="button" role="tab" data-page="said">What Soma said</button>
-    <button type="button" role="tab" data-page="briefing">Race briefing</button>
-  </nav>
   </header>
 
-  <section data-page="sound" role="tabpanel">
-    <p class="sub">Who speaks and how they sound. The spotter always cuts the engineer off.</p>
-    <div class="row">
-      <label for="volume">Volume<small>Both voices. Past 100% is louder than the game mix allowed before; very loud gets rounded off, not crackly.</small></label>
-      <span class="val" id="volume-v"></span>
-      <input type="range" id="volume" min="0" max="2" step="0.05">
+  <section data-page="panel" role="tabpanel">
+    <div class="bar">
+      <div class="needs" id="needs" role="status" hidden><span><b>Needs you:</b> <span id="needs-text"></span></span><button type="button" id="needs-confirm">Confirm</button><button type="button" data-go="briefing">Race briefing</button></div>
+      <div class="key"><span>Key:</span><span>grey = default</span><span class="k-mine">blue = yours <span id="mine-n"></span></span><span class="k-off">Off</span><span class="k-warn">amber = needs you</span><button type="button" id="reset-all">Reset all to default</button></div>
     </div>
-    <div class="row">
-      <label for="sv">Spotter voice<small>Car left, clear, still there. First use of a voice takes ~6 s to render its calls; cached after.</small></label>
-      <span></span>
-      <div class="voice" style="grid-column:1/-1"><select id="sv"></select><button type="button" data-prev="sv">Preview</button></div>
-    </div>
-    <div class="row">
-      <label for="ev">Engineer voice<small>Caught calls, gaps, flags.</small></label>
-      <span></span>
-      <div class="voice" style="grid-column:1/-1"><select id="ev"></select><button type="button" data-prev="ev">Preview</button></div>
-    </div>
-    <div class="row">
-      <label for="sspeed">Spotter speed<small>How fast the spotter talks. A new speed renders its calls once (~6 s), cached after.</small></label>
-      <span class="val" id="sspeed-v"></span>
-      <input type="range" id="sspeed" min="0.7" max="1.5" step="0.05">
-    </div>
-    <div class="row">
-      <label for="espeed">Engineer speed<small>How fast the engineer talks. Preview to hear it.</small></label>
-      <span class="val" id="espeed-v"></span>
-      <input type="range" id="espeed" min="0.7" max="1.5" step="0.05">
-    </div>
-    <div class="row">
-      <label for="radio">Radio effect<small>Both voices. Thin band and a little grit. All the way left = clean. Preview to hear it.</small></label>
-      <span class="val" id="radio-v"></span>
-      <input type="range" id="radio" min="0" max="1" step="0.05">
-    </div>
-    <div class="row">
-      <label for="squelch">Squelch<small>Static burst at the start and end of each call, like a radio keying up. All the way left = none.</small></label>
-      <span class="val" id="squelch-v"></span>
-      <input type="range" id="squelch" min="0" max="1" step="0.05">
-    </div>
-  </section>
-
-  <section data-page="spotter" role="tabpanel">
-    <p class="sub">One car alongside on your left for 6 seconds. Red marks are what you'll hear.</p>
-    <div class="tl" id="tl" aria-label="Overlap timeline"></div>
-    <div class="row">
-      <label for="hold">Clear hold<small>Side must stay clear this long before "clear". A car back sooner gets no new call.</small></label>
-      <span class="val" id="hold-v"></span>
-      <input type="range" id="hold" min="0" max="1" step="0.05">
-    </div>
-    <div class="row">
-      <label for="drop">Fewer cars hold<small>Two left becoming one must hold this long before "car left". Stops a car flickering at the edge of a three-wide from re-calling. More cars is always called at once. All the way left = call every change.</small></label>
-      <span class="val" id="drop-v"></span>
-      <input type="range" id="drop" min="0" max="1" step="0.05">
-    </div>
-    <div class="row">
-      <label for="still">"Still there" every<small>During one long overlap. All the way left = never.</small></label>
-      <span class="val" id="still-v"></span>
-      <input type="range" id="still" min="0" max="10" step="0.5">
-    </div>
+    <div id="board"></div>
+    <p class="note">Tap a value to change it, or where a call is said to add or take away places. Changes apply at once.</p>
   </section>
 
   <section data-page="spots" role="tabpanel">
@@ -277,60 +251,77 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     </div>
   </section>
 
-  <section data-page="facts" role="tabpanel">
-    <p class="sub">Every call, by what it's about. Tap one to choose when it's said and set its numbers. Nothing ticked = never.</p>
-    <div id="grid"></div>
-    <p class="note">Grey calls are not built yet. Race start: on the grid. Call window: the next calm stretch that fits, when you aren't racing anyone.</p>
-  </section>
-
   <section data-page="briefing" role="tabpanel">
-    <p class="sub">What Soma knows for a track and car, the race plan from it, and what to get in practice. From races.db (your recordings).</p>
+    <!-- One screen (12-14 evening, his: "lotta scrolling"): each input beside what it gives, the facts as one line. -->
     <div class="bf-pick">
       <label for="bf-combo"><b>Track and car</b></label>
       <span class="bf-find"><input type="text" id="bf-combo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bf-list" placeholder="Type a track or car: tsukuba, lights, langley..." autocomplete="off"><ul id="bf-list" role="listbox" aria-label="Tracks and cars" hidden></ul></span>
       <button type="button" id="bf-live" hidden>Current session</button>
-      <span class="bf-ready" id="bf-ready"></span>
+      <span class="bf-seg" role="radiogroup" aria-label="Track" title="Wet: track wetness 3 (very lightly wet) and up."><input type="radio" name="bf-tr" id="bf-dry" checked><label for="bf-dry">Dry</label><input type="radio" name="bf-tr" id="bf-wet"><label for="bf-wet">Wet</label></span>
+      <button type="button" id="bf-save" title="Saves this track and car's inputs (they come back when you open it), confirms the strategy, and gives Soma the qualifying leave-by time for its countdown">Save race plan</button>
+      <span class="bf-saved" id="bf-saved" role="status"></span>
+      <span class="bf-facts" id="bf-cards"></span>
       <span class="bf-next" id="bf-next" role="status" hidden></span>
     </div>
-    <div class="bf-form">
-      <b>Race</b>
-      <span class="bf-seg" role="radiogroup" aria-label="Race length in"><input type="radio" name="bf-rl" id="bf-rlaps" checked><label for="bf-rlaps">Laps</label><input type="radio" name="bf-rl" id="bf-timed"><label for="bf-timed">Minutes</label></span>
-      <span><label for="bf-len" class="vh">Race length</label><input type="number" id="bf-len" min="1" max="9999" step="1"></span>
-      <b>Qualifying</b>
-      <span class="bf-seg" role="radiogroup" aria-label="Qualifying length in"><input type="radio" name="bf-ql" id="bf-qlaps" checked><label for="bf-qlaps">Laps</label><input type="radio" name="bf-ql" id="bf-qtimed"><label for="bf-qtimed">Minutes</label></span>
-      <span><label for="bf-qlen" class="vh">Qualifying length</label><input type="number" id="bf-qlen" min="1" max="999" step="1"></span>
-      <b>Track</b>
-      <span class="bf-seg" role="radiogroup" aria-label="Track"><input type="radio" name="bf-tr" id="bf-dry" checked><label for="bf-dry">Dry</label><input type="radio" name="bf-tr" id="bf-wet"><label for="bf-wet">Wet</label></span>
-      <span class="note" style="margin:0">Wet: track wetness 3 (very lightly wet) and up.</span>
-    </div>
-    <div class="bf-cards" id="bf-cards"></div>
-    <details class="bf-key"><summary>What Known, Thin and Missing mean</summary>
-      <p><b class="bf-st Known">Known</b>: enough data to trust. Your laps: 5 or more green laps here. Pit lane: 3 or more stops here. Leaders: the field's laps in your races here.</p>
-      <p><b class="bf-st Thin">Thin</b>: there's a number, but from little data (1 to 4 laps, 1 or 2 stops) or borrowed (another car, another track, a default, or worked out from your pace).</p>
-      <p><b class="bf-st Missing">Missing</b>: nothing yet. In practice today says how to get it.</p>
-      <p>Hover a status, or Tab to it, for why that line has it.</p>
-    </details>
-    <h2 class="bf-h">Race plan</h2>
-    <div class="bf-strategy">
-      <span class="bf-seg bf-seg3" role="radiogroup" aria-label="Strategy"><input type="radio" name="bf-sg" id="bf-sg-full" value="fullTanks" checked><label for="bf-sg-full">Full tanks + splash</label><input type="radio" name="bf-sg" id="bf-sg-agg" value="aggressive"><label for="bf-sg-agg">Aggressive</label><input type="radio" name="bf-sg" id="bf-sg-fewer" value="oneStopFewer"><label for="bf-sg-fewer">One stop fewer</label></span>
-      <label class="bf-confirm"><input type="checkbox" id="bf-confirm">Strategy confirmed: Soma sets your pit fuel and tyres when it calls the stop</label>
-    </div>
-    <ul class="bf-rows" id="bf-plan"></ul>
-    <section id="bf-sg" hidden>
-      <h2 class="bf-h">Strategies</h2>
-      <p class="note">Laps and fuel per stint; under each stop, what it takes and what it costs against driving by. No tyre wear, fuel weight or safety cars yet.</p>
-      <div class="sg-rows" id="bf-stints"></div>
-      <h2 class="bf-h">Race trace</h2>
-      <p class="note">Seconds lost to your typical lap with no stops, lap by lap: each drop is a stop, one stop fewer's slope its saving. Lower is worse.</p>
-      <div class="sg-legend" id="bf-sg-legend"></div>
-      <svg id="bf-trace" role="img" aria-label="Race trace: time lost per strategy, lap by lap"></svg>
-      <div id="bf-tip" role="status" hidden></div>
-    </section>
-    <h2 class="bf-h">What's known</h2>
-    <ul class="bf-rows" id="bf-rows"></ul>
-    <h2 class="bf-h">In practice today</h2>
-    <ol class="bf-todo" id="bf-todo"></ol>
     <p class="note" id="bf-note" hidden></p>
+    <div class="bf-board">
+      <div class="bf-col">
+        <section class="grp" aria-label="Qualifying">
+          <h3>Qualifying</h3>
+          <div class="bf-in">
+            <span class="bf-seg" role="radiogroup" aria-label="Qualifying length in"><input type="radio" name="bf-ql" id="bf-qlaps" checked><label for="bf-qlaps">Laps</label><input type="radio" name="bf-ql" id="bf-qtimed"><label for="bf-qtimed">Minutes</label></span>
+            <span><label for="bf-qlen" class="vh">Qualifying length</label><input type="number" id="bf-qlen" min="1" max="999" step="1"></span>
+          </div>
+          <div class="bf-in">
+            <label class="bf-end" title="A split session runs one class after another (BWRL: GT3 the first 10 minutes of 20, so 10:00). Blank = the session's end.">Ends at <input type="text" id="bf-qend" inputmode="numeric" placeholder="0:00" autocomplete="off"></label>
+            <span class="bf-seg" role="radiogroup" aria-label="Qualifying's last lap" title="League rules: a lap started before the flag may be finished. Official: the flag ends the session."><input type="radio" name="bf-qend" id="bf-qfin" checked><label for="bf-qfin">Last lap finishes</label><input type="radio" name="bf-qend" id="bf-qflag"><label for="bf-qflag">Flag ends it</label></span>
+          </div>
+          <!-- His sheet (12-14): laps possible, then how many he'll run, out lap included. -->
+          <div class="bf-in" id="bf-runbox" hidden>
+            <span class="bf-step">Run <button type="button" id="bf-qdn" aria-label="One lap fewer">&minus;</button><output id="bf-qrun" aria-live="polite"></output><button type="button" id="bf-qup" aria-label="One lap more">+</button> of <b id="bf-qpos"></b> laps possible, out lap included</span>
+          </div>
+          <ul class="bf-rows" id="bf-qout"></ul>
+        </section>
+        <section class="grp" aria-label="Race">
+          <h3>Race</h3>
+          <div class="bf-in">
+            <span class="bf-seg" role="radiogroup" aria-label="Race length in"><input type="radio" name="bf-rl" id="bf-rlaps" checked><label for="bf-rlaps">Laps</label><input type="radio" name="bf-rl" id="bf-timed"><label for="bf-timed">Minutes</label></span>
+            <span><label for="bf-len" class="vh">Race length</label><input type="number" id="bf-len" min="1" max="9999" step="1"></span>
+            <label class="bf-end" title="The tank this event allows (a league's cap: BWRL 80 %). Blank = the session's, or the last one recorded here.">Tank <input type="text" id="bf-tank" inputmode="decimal" autocomplete="off"> L</label>
+            <label class="bf-end" title="Multiclass: the overall leader ends a timed race, so its class's pace sets your laps. Blank = your class's leaders.">Fastest class lap <input type="text" id="bf-lead" inputmode="decimal" placeholder="1:33.0" autocomplete="off"></label>
+          </div>
+          <!-- The picker for a briefing with no strategy charts (no typical lap yet); with them, Race this on each strategy picks (12-14, his). -->
+          <div class="bf-strategy" id="bf-pick">
+            <span class="bf-seg bf-seg3" role="radiogroup" aria-label="Strategy"><input type="radio" name="bf-sg" id="bf-sg-full" value="fullTanks" checked><label for="bf-sg-full">Full tanks</label><input type="radio" name="bf-sg" id="bf-sg-agg" value="aggressive"><label for="bf-sg-agg">Even stints</label><input type="radio" name="bf-sg" id="bf-sg-agg2" value="aggressiveTwo"><label for="bf-sg-agg2">Full, then even</label><input type="radio" name="bf-sg" id="bf-sg-fewer" value="oneStopFewer"><label for="bf-sg-fewer">Save a stop</label></span>
+            <label class="bf-confirm"><input type="checkbox" id="bf-confirm">Confirmed: Soma sets your pit fuel and tyres when it calls the stop</label>
+          </div>
+          <ul class="bf-rows" id="bf-plan"></ul>
+        </section>
+      </div>
+      <div class="bf-col bf-wide">
+        <section class="grp" aria-label="Strategies">
+          <h3 title="Laps and fuel per stint; under each stop, what it takes and what it costs against driving by. No tyre wear, fuel weight or safety cars yet.">Strategies <span class="bf-hint">Race this picks and confirms: Soma sets your pit fuel and tyres at the stop</span></h3>
+          <div id="bf-sg" hidden>
+            <div class="sg-rows" id="bf-stints"></div>
+            <h3 class="bf-sub">Race trace <span class="bf-hint">seconds lost to your typical lap; each drop is a stop, lower is worse</span></h3>
+            <div class="sg-legend" id="bf-sg-legend"></div>
+            <svg id="bf-trace" role="img" aria-label="Race trace: time lost per strategy, lap by lap"></svg>
+            <div id="bf-tip" role="status" hidden></div>
+          </div>
+          <p class="note" id="bf-sg-none">Needs the race's length and your lap here.</p>
+        </section>
+      </div>
+      <div class="bf-col">
+        <section class="grp" aria-label="In practice today">
+          <h3>In practice today</h3>
+          <ol class="bf-todo" id="bf-todo"></ol>
+        </section>
+        <section class="grp" aria-label="What's known">
+          <h3 title="Known: enough data to trust (your laps: 5 or more green laps here; pit lane: 3 or more stops here; leaders: the field's laps in your races here). Thin: a number from little data (1 to 4 laps, 1 or 2 stops) or borrowed (another car, another track, a default, or worked out from your pace). Missing: nothing yet; In practice today says how to get it.">What's known <span class="bf-hint" id="bf-ready"></span> <span class="bf-hint">hover a status for why</span></h3>
+          <ul class="bf-rows" id="bf-rows"></ul>
+        </section>
+      </div>
+    </div>
   </section>
 
   <section data-page="said" role="tabpanel">
@@ -339,6 +330,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     <p class="note" id="calls-empty">Nothing said yet.</p>
   </section>
 </main>
+<div id="pop" role="dialog" aria-labelledby="pop-h" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
@@ -376,39 +368,11 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   const toast = text => { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1600); };
   const banner = text => { const b = $("banner"); b.textContent = text || ""; b.hidden = !text; };
 
-  function drawTimeline() {
-    const s = state.settings, span = 12, start = 1, end = 7;
-    const pct = t => `calc(12px + (100% - 24px) * ${Math.min(t, span) / span})`;
-    const calls = [[start, "Car left"]];
-    if (s.stillThereS > 0) for (let t = start + s.stillThereS; t < end - 1e-9; t += s.stillThereS) calls.push([t, "Still there"]);
-    calls.push([end + s.clearHoldS, "Clear"]);
-    const marks = calls.map(([t, text], i) =>
-      `<div class="mark" style="left:${pct(t)};top:56px"></div><div class="lab" style="left:${pct(t)};top:${i % 2 ? 30 : 10}px">${esc(text)}</div>`).join("");
-    $("tl").innerHTML =
-      `<div class="lane"><div class="car" style="left:${start / span * 100}%;width:${(end - start) / span * 100}%"></div>` +
-      `<div class="hold" style="left:${end / span * 100}%;width:${s.clearHoldS / span * 100}%"></div></div>` + marks +
-      `<div class="axis">${[0, 2, 4, 6, 8, 10, 12].map(n => `<span>${n} s</span>`).join("")}</div>`;
-  }
-
+  // The Track spots page's own sliders; everything else is on the panel.
   function drawValues() {
     const s = state.settings;
-    $("drop").value = s.countDropHoldS; $("drop-v").textContent = s.countDropHoldS > 0 ? `${s.countDropHoldS.toFixed(2)} s` : "off";
-    $("hold").value = s.clearHoldS; $("hold-v").textContent = `${s.clearHoldS.toFixed(2)} s`;
-    $("radio").value = s.radioEffect; $("radio-v").textContent = s.radioEffect > 0 ? `${Math.round(s.radioEffect * 100)}%` : "off";
-    $("volume").value = s.volume; $("volume-v").textContent = `${Math.round(s.volume * 100)}%`;
     $("calm").value = s.straightFlatDegS ?? 14; $("calm-v").textContent = `${s.straightFlatDegS ?? 14} °/s`;
-    $("sspeed").value = s.spotterSpeed ?? 1; $("sspeed-v").textContent = `${(s.spotterSpeed ?? 1).toFixed(2)}x`;
-    $("espeed").value = s.engineerSpeed ?? 1; $("espeed-v").textContent = `${(s.engineerSpeed ?? 1).toFixed(2)}x`;
     drawSpots();
-    $("squelch").value = s.squelch; $("squelch-v").textContent = s.squelch > 0 ? `${Math.round(s.squelch * 100)}%` : "off";
-    $("still").value = s.stillThereS; $("still-v").textContent = s.stillThereS > 0 ? `${s.stillThereS.toFixed(1)} s` : "never";
-    for (const id of ["sv", "ev"]) {
-      const cur = id === "sv" ? s.spotterVoice : s.engineerVoice;
-      $(id).innerHTML = voiceGroups(state.voices).map(([group, list]) =>
-        `<optgroup label="${esc(group)}">` + list.map(v =>
-          `<option value="${esc(v.id)}"${v.id === cur ? " selected" : ""}>${esc(v.name)}</option>`).join("") + "</optgroup>").join("");
-    }
-    drawTimeline();
   }
 
   // The picked track's two spots (settings.trackSpots by iRacing TrackID; default line + halfway).
@@ -520,7 +484,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     svg.innerHTML = straights.map(straightPath).join("") + `<polyline class="road" points="${map.points.map(p => p.join(",")).join(" ")} ${map.points[0].join(",")}"/>`
       + `<rect x="${line[0] - r / 2}" y="${line[1] - r / 2}" width="${r}" height="${r}" fill="var(--soft)"><title>The line</title></rect>`
       + `<text x="${line[0] + r}" y="${line[1] - r}" fill="var(--soft)" style="font-size:${r * 1.4}px">Line</text>`
-      + marker("spot2", "2", "#5b6b7a") + marker("spot1", "1", "var(--red)");
+      + marker("spot2", "2", "#5b6b7a") + marker("spot1", "1", "var(--accent)");
   }
   function svgPoint(svg, e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
   function nearestShare(p) {
@@ -562,71 +526,263 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
 
   // Lap call slots first, in his priority order (settings.lapPriority); the rest after, as listed.
   // The car-ahead calls share one slot (keyed caughtCall): one a lap, the first that applies.
-  const LAP_DEFAULT = ["caughtCall", "fastestBehind"], CAR_AHEAD = ["caughtCall", "slowestAhead", "gapAhead"];
+  const LAP_DEFAULT = ["caughtCall", "fastestBehind"];
   const lapOrder = () => { const o = (state.settings.lapPriority || []).filter(k => LAP_DEFAULT.includes(k)); return [...o, ...LAP_DEFAULT.filter(k => !o.includes(k))]; };
 
-  // "When it's said" (12-10, his): calls in fixed topic groups, so changing when one is said never moves it; tap one
-  // for its card (only the moments it can use, and its numbers). The spot order is its own small card on top.
-  const GROUPS = [
-    ["Cars ahead", ["caughtCall", "slowestAhead", "gapAhead", "wentOff", "lappedAhead"]],
-    ["Cars behind", ["fastestBehind", "lappedComing", "hotLapBehind", "rejoin"]],
-    ["Passes", ["positionGained"]],
-    ["Race & flags", ["flags", "raceMilestone", "paceCar", "sessionTiming", "gridAlarm", "sessionBest", "personalBest", "sessionChanged"]],
-    ["Pits & fuel", ["boxAhead", "boxReminder", "fuel", "cautionStrategy", "pitService", "pitBox", "pitLeave", "pitStop"]],
-    ["Start & field", ["strengthOfField", "iRatingLine", "familiarDrivers", "qualifyingResult", "spotIntro"]],
-    ["Practice", ["practiceProgress"]],
-    ["You", ["incidents", "tyres"]],
-    ["Soma", ["somaReady", "connected"]],
+  // Every number on the panel (12-14, his): label = its full name (pop-up title, search); short, the value, then after
+  // read as one phrase ("group cars within 1 s of each other"), so it's clear without the hint (12-14 evening, his).
+  // unit after the number; pct = a 0..1 share shown as %; x = a speed; zero = the whole phrase at 0; list = numbers, comma-separated.
+  const SETTINGS = [
+    { key: "volume", label: "Volume", short: "volume", hint: "Both voices. Past 100% is louder than the game mix allowed before; very loud gets rounded off, not crackly.", min: 0, max: 2, step: 0.05, pct: true },
+    { key: "engineerVoice", label: "Engineer voice", short: "voice", hint: "Caught calls, gaps, flags. First use of a voice takes ~6 s to render its calls; cached after.", voice: true },
+    { key: "spotterVoice", label: "Spotter voice", short: "voice", hint: "Car left, clear, still there. First use of a voice takes ~6 s to render its calls; cached after.", voice: true },
+    { key: "engineerSpeed", label: "Engineer speed", short: "speed", hint: "How fast the engineer talks. Preview to hear it.", min: 0.7, max: 1.5, step: 0.05, x: true },
+    { key: "spotterSpeed", label: "Spotter speed", short: "speed", hint: "How fast the spotter talks. A new speed renders its calls once (~6 s), cached after.", min: 0.7, max: 1.5, step: 0.05, x: true, saveOnRelease: true },
+    { key: "radioEffect", label: "Radio effect", short: "effect", hint: "Both voices. Thin band and a little grit. 0 = clean. Preview to hear it.", min: 0, max: 1, step: 0.05, pct: true, zero: "no effect" },
+    { key: "squelch", label: "Squelch", short: "squelch", hint: "Static burst at the start and end of each call, like a radio keying up. 0 = none.", min: 0, max: 1, step: 0.05, pct: true, zero: "no squelch" },
+    { key: "clearHoldS", label: "Clear hold (s)", short: "after", after: "with nobody there", hint: "Side must stay clear this long before \"clear\". A car back sooner gets no new call.", min: 0, max: 1, step: 0.05, unit: "s" },
+    { key: "stillThereS", label: "\"Still there\" every (s)", short: "every", after: "alongside", hint: "During one long overlap. 0 = never.", min: 0, max: 10, step: 0.5, unit: "s", zero: "never" },
+    { key: "countDropHoldS", label: "Fewer cars hold (s)", short: "after", after: "steady", hint: "Two left becoming one must hold this long before \"car left\". Stops a car flickering at the edge of a three-wide from re-calling. More cars is always called at once. 0 = call every change.", min: 0, max: 1, step: 0.05, unit: "s", zero: "at once" },
+    { key: "paceLaps", label: "Pace: laps looked at", short: "last", after: "green laps", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
+    { key: "paceTrim", label: "Pace: dropped at each end", short: "minus the", after: "fastest and slowest", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },
+    { key: "seeS", label: "Close enough to see (s), road", short: "no calls on cars within", hint: "Cars this close you can see or are battling: no caught, gap ahead or fastest behind call about them. Road courses.", min: 0, max: 5, step: 0.1, unit: "s" },
+    { key: "catchWithinS", label: "Within (s), road", short: "says when you're within", hint: "Says when you'll be this close with laps to go, e.g. within 1 second with 3 to go. 0 = when you'll catch them. Road courses. Car ahead and car behind.", min: 0, max: 10, step: 0.1, unit: "s", zero: "at the catch" },
+    { key: "seeOvalS", label: "Close enough to see (s), ovals", short: "no calls on cars within", hint: "The same on ovals, where the field runs closer.", min: 0, max: 5, step: 0.05, unit: "s" },
+    { key: "catchWithinOvalS", label: "Within (s), ovals", short: "says when you're within", hint: "The same on ovals.", min: 0, max: 10, step: 0.05, unit: "s", zero: "at the catch" },
+    { key: "quietAfterLaps", label: "Quiet after (laps)", short: "", after: "laps without a catch", hint: "Laps without catching anyone before the car-ahead calls fall silent (and with nobody behind gaining, the car-behind call); a catch brings them back.", min: 1, max: 99, step: 1 },
+    { key: "slowestAheadPercent", label: "Slowest car ahead: within (% of your lap)", short: "if within", after: "of your lap", hint: v => `Said only when the slowest car ahead was quicker by at most this much: ${v} % is ${+(0.9 * v).toFixed(2)} s on a 90 s lap. Close to the pace: push a little.`, min: 0.1, max: 10, step: 0.1, unit: "%" },
+    { key: "wentOffWindowS", label: "Went off: watch window (s ahead)", short: "watch cars", after: "ahead", hint: "Cars ahead within this many seconds are watched; past the yellow call's 600 m.", min: 1, max: 60, step: 1, unit: "s" },
+    { key: "wentOffUpToSpeed", label: "Went off: back up to speed (pace)", short: "back at", after: "pace", hint: "Said once the car is back on track at this pace for a second: 1.0 = a normal lap, 0.9 = 90 %.", min: 0.5, max: 1, step: 0.05, pct: true },
+    { key: "wentOffSettleS", label: "Passing a wreck: wait (s)", short: "past a wreck, wait", hint: "Going past cars that went off: one call with your place once this long passes with no more.", min: 0, max: 30, step: 1, unit: "s" },
+    { key: "lappedAheadMarkS", label: "Lapped car ahead: said at (s ahead)", short: "said at", after: "ahead", hint: "Once, as you close to this many seconds of a car a lap down on you. Cars within After a pass's group gap of each other are one call. A car first seen inside this (out of the pits) isn't said.", min: 1, max: 10, step: 1, unit: "s" },
+    { key: "behindRangeS", label: "Fastest behind: range (s)", short: "cars within", after: "behind", hint: "Only cars within this many seconds behind count.", min: 1, max: 60, step: 1, unit: "s" },
+    { key: "lappedWithinLaps", label: "Leader will lap you: within (laps)", short: "leader laps you within", hint: "At the line, when the leader will lap you at this pace within this many laps (and before the flag); once, until it no longer will. Other cars lapping you: the countdown only.", min: 1, max: 100, step: 1, unit: "laps" },
+    { key: "lappingWindowS", label: "Car lapping you: watch window (s behind)", short: "watch from", after: "behind", hint: "A car first seen inside this (a restart, off pit road) isn't counted in until it drops back out. Counted at 5, 3 and 1 s.", min: 6, max: 30, step: 1, unit: "s" },
+    { key: "hotLapMarksS", label: "Hot lap behind: count at (s behind)", short: "count at", after: "behind", hint: "Comma-separated, e.g. 5, 3, 1. On your out lap, a car on a hot lap (any lap after its out lap) closing from behind.", list: true, min: 1, max: 30, unit: "s" },
+    { key: "rejoinSafeGapS", label: "Rejoin: safe gap (s)", short: "safe with nobody within", hint: "No car this close behind, at its pace: \"Safe to rejoin\". Otherwise \"Wait\", after which car the first gap this big opens and in how long (the biggest gap and its size when none is this big).", min: 1, max: 15, step: 0.5, unit: "s" },
+    { key: "rejoinWaitEveryS", label: "Rejoin: wait every (s)", short: "\"Wait\" every", hint: "How often \"Wait\" repeats, with the seconds left.", min: 1, max: 10, step: 0.5, unit: "s" },
+    { key: "rejoinSlowPace", label: "Rejoin: starts below (of normal pace)", short: "starts below", after: "pace", hint: "After being up to speed under green, dropping below this much of a normal lap's pace starts the call; back to 0.9 for a second ends it.", min: 0.1, max: 0.8, step: 0.05, pct: true },
+    { key: "rejoinGoingPace", label: "Rejoin: quiet once going (of normal pace)", short: "quiet once over", after: "pace", hint: "Stopped, then moving forward faster than this: you're rejoining, so no more calls. Turning round in reverse doesn't count.", min: 0.01, max: 0.5, step: 0.01, pct: true },
+    { key: "passClearS", label: "After a pass: clear of the car passed (s)", short: "said once", after: "clear", hint: "Said once you're this far ahead of it; a pass undone before then isn't said.", min: 0.1, max: 5, step: 0.1, unit: "s" },
+    { key: "passVisibleS", label: "After a pass: gap visible within (s)", short: "gap said past", hint: "A gap this close you can see, so it isn't said; the pace and the iRating still are.", min: 0, max: 20, step: 0.5, unit: "s" },
+    { key: "passGroupS", label: "Group gap (s)", short: "group cars within", after: "of each other", hint: "Cars ahead are one group while each is within this of the next one, up to 8 cars: a chain, so the group itself can be longer (three cars 0.9 s apart = one group 1.8 s long). 0 = never. Shared with Lapped car ahead, and with best laps (a chunk crossing the line).", min: 0, max: 5, step: 0.1, unit: "s", zero: "no groups" },
+    { key: "passSettleS", label: "After a pass: wait after the last pass (s)", short: "wait", after: "after the last pass", hint: "Every pass restarts this; said once it runs out, so a run of passes is one call.", min: 0, max: 60, step: 1, unit: "s" },
+    { key: "boxAheadWithinLaps", label: "Box ahead: said from (laps out)", short: "said from", after: "out", hint: "While a stop is due: every lap once a stop would put you behind your class leader on the road within this many laps.", min: 1, max: 20, step: 1, unit: "laps" },
+    { key: "boxAheadMarginS", label: "Box ahead: clear of the leader (s)", short: "exit ahead of the leader by", hint: "Out of the pits at least this far ahead of the leader.", min: 0, max: 30, step: 0.5, unit: "s" },
+    { key: "boxAheadTyresS", label: "Tyres: a change takes (s)", short: "a change takes", hint: "Added to the stop (sequential service: tyres after the fuel). 0 = fuel only. The rest of the stop comes from your stops here: drive-through, box, fill.", min: 0, max: 120, step: 0.5, unit: "s", zero: "fuel only" },
+    { key: "tyreLifePercent", label: "Tyres: a set lasts (% of the tank as built)", short: "a set lasts", after: "of a tank", hint: v => `Tyres at the last stop before a set would run past this much fuel: ${v} % of the car's tank as built, not a balance-of-performance cap (the Merc's 106 L: ${Math.round(1.06 * v)} L). Live, the set's fuel so far is counted from your new set.`, min: 10, max: 500, step: 10, unit: "%" },
+    { key: "boxReminderWindows", label: "Box, box: call windows before pit entry", short: "said", after: "call windows before entry", hint: "Said as you enter this call window, counting back from pit entry (1 = the last straight before it). No windows at a track yet: 10 s before pit entry.", min: 1, max: 5, step: 1 },
+    { key: "fuelEveryLaps", label: "Fuel: every (laps)", short: "said every", hint: "Said again at the line this often; also when it flips between enough and short, and when a caution comes out.", min: 1, max: 99, step: 1, unit: "laps" },
+    { key: "fuelReserveLaps", label: "Fuel: reserve (laps)", short: "keep", after: "spare", hint: "Fuel kept back: enough means enough with this many laps left over in the tank. Also in the litres to add at a stop.", min: 0, max: 5, step: 0.1, unit: "laps" },
+    { key: "tyreSetsToUse", label: "Tyre sets to use", short: "use", after: "sets", hint: "In a race with a set limit, the start included: 2 = one change. 0 = every set allowed.", min: 0, max: 20, step: 1, zero: "use all sets" },
+    { key: "pitBoxMarksS", label: "Pit box: count at (s to the box)", short: "count at", after: "to the box", hint: "Comma-separated, e.g. 5, 3, 2, 1. Seconds at the pit speed limit.", list: true, min: 1, max: 30, unit: "s" },
+    { key: "pitLeaveMarksS", label: "Leave or lose a lap: count at (s left)", short: "count at", after: "left", hint: "Comma-separated, e.g. 30, 10, 5, 3, 2, 1; then Go now.", list: true, min: 1, max: 120, unit: "s" },
+    { key: "pitLaunchS", label: "Launch (s)", short: "launch takes", hint: "Getting going from the stall, on top of the drive to pit exit at the limit.", min: 0, max: 10, step: 0.1, unit: "s" },
+    { key: "classStartMarginKph", label: "Split start: over pace speed (km/h)", short: "class goes at pace speed +", hint: "Multiclass, not the fastest class: iRacing's green is for the whole field, and your class goes when its leader does. Green is said, and the start calls begin, once your class leader runs this much over the pace speed, or crosses the line.", min: 1, max: 60, step: 1, unit: "km/h" },
+    { key: "classStartHoldS", label: "Split start: held for (s)", short: "held for", hint: "How long your class leader has to stay over the pace speed by the amount above.", min: 0.1, max: 3, step: 0.1, unit: "s" },
+    { key: "milestoneLaps", label: "Milestones: laps left", short: "at", after: "laps left", hint: "Comma-separated, e.g. 10, 5, 3, 1. From the next session.", list: true, min: 1, max: 999 },
+    { key: "milestonePercents", label: "Milestones: percent of the race left", short: "at", after: "left", hint: "e.g. 50, 25. Said as time left in a timed race, laps in a lap race.", list: true, min: 1, max: 99, unit: "%" },
+    { key: "gridAlarmS", label: "Grid alarm: from (s left)", short: "beeps from", after: "left", hint: "Out of the car with this many seconds of gridding left: three beeps every second until you're in.", min: 1, max: 60, step: 1, unit: "s" },
+    { key: "gridLengthS", label: "Lap race: gridding (s)", short: "lap race gridding lasts", hint: "A lap race has no gridding clock, so it's taken as this long from the session start (120 in every recorded race). Also the countdown's clock in a lap race.", min: 10, max: 600, step: 5, unit: "s" },
+    { key: "straightFlatDegS", label: "Call windows: flat out under (°/s)", short: "flat out and turning under", hint: "Calm enough for a call: off the brake and turning under 2 °/s, or flat out and turning under this. Drawn green on the Track spots map.", min: 10, max: 17, step: 1, unit: "°/s" },
+    { key: "racingRangeS", label: "Racing range (s)", short: "none with a car within", hint: "No call-window call while a car is this close ahead or behind, or alongside.", min: 0, max: 3, step: 0.1, unit: "s" },
+    { key: "callMaxAgePercent", label: "Stale after (% of your lap)", short: "dropped after", after: "of a lap", hint: "A call waiting for a window is dropped after this; 30 s before you have a lap time.", min: 5, max: 100, step: 1, unit: "%" },
+    { key: "qualiExitBufferS", label: "Leave the pits: buffer (s)", short: "leave", after: "early", hint: "Your sheet's stint buffer: added to the leave-by time the briefing works out (your window's end, the laps before the flag, the pit drive-through).", min: 0, max: 120, step: 1, unit: "s" },
+    { key: "qualiExitMarksS", label: "Leave the pits: count at (s before)", short: "count at", after: "before", hint: "Comma-separated, e.g. 60, 30, 10; then Go now. In timed qualifying, in the garage or the box.", list: true, min: 1, max: 300, unit: "s" },
+    { key: "qualifyingDropSettleS", label: "Qualifying: places lost, wait (s)", short: "places lost: wait", hint: "Places lost while others run are said once nobody has beaten you for this long, so a run of them is one call. 0 = each at once.", min: 0, max: 60, step: 1, unit: "s", zero: "each at once" },
   ];
+
+  // The panel (12-14, his): every setting and call on one screen, by topic; the columns flow to the window's width.
+  // An item is a call (its key: where it's said, then its own numbers) or a row of settings by name.
+  const GROUPS = [
+    ["Voices & sound", [{ name: "Engineer", fields: ["engineerVoice", "engineerSpeed"] }, { name: "Spotter", fields: ["spotterVoice", "spotterSpeed"] }, { name: "Radio", fields: ["radioEffect", "squelch", "volume"] }]],
+    ["Spotter timing", [{ name: "Clear", fields: ["clearHoldS"] }, { name: "Still there", fields: ["stillThereS"] }, { name: "Fewer cars", fields: ["countDropHoldS"] }]],
+    ["Pace, shared", [{ name: "Typical lap", fields: ["paceLaps", "paceTrim"] }, { name: "Road", fields: ["seeS", "catchWithinS"] }, { name: "Ovals", fields: ["seeOvalS", "catchWithinOvalS"] }, { name: "Quiet after", fields: ["quietAfterLaps"] }]],
+    ["Cars ahead", [{ call: "caughtCall" }, { call: "slowestAhead", fields: ["slowestAheadPercent"] }, { call: "gapAhead" }, { call: "wentOff", fields: ["wentOffWindowS", "wentOffUpToSpeed", "wentOffSettleS"] }, { call: "lappedAhead", fields: ["lappedAheadMarkS"] }]],
+    ["Cars behind", [{ call: "fastestBehind", fields: ["behindRangeS"] }, { call: "lappedComing", fields: ["lappedWithinLaps", "lappingWindowS"] }, { call: "hotLapBehind", fields: ["hotLapMarksS"] }, { call: "rejoin", fields: ["rejoinSafeGapS", "rejoinWaitEveryS", "rejoinSlowPace", "rejoinGoingPace"] }]],
+    ["Passes", [{ call: "positionGained", fields: ["passClearS", "passVisibleS", "passGroupS", "passSettleS"] }]],
+    ["Pits & fuel", [{ name: "Strategy", strategy: true }, { call: "racePlan" }, { name: "Tyres", fields: ["tyreLifePercent", "boxAheadTyresS"] }, { call: "boxAhead", fields: ["boxAheadWithinLaps", "boxAheadMarginS"] }, { call: "boxReminder", fields: ["boxReminderWindows"] }, { call: "fuel", fields: ["fuelEveryLaps", "fuelReserveLaps"] }, { call: "cautionStrategy", fields: ["tyreSetsToUse"] }, { call: "pitService" }, { call: "pitBox", fields: ["pitBoxMarksS"] }, { call: "pitLeave", fields: ["pitLeaveMarksS", "pitLaunchS"] }, { call: "pitStop" }]],
+    ["Race & flags", [{ call: "flags", fields: ["classStartMarginKph", "classStartHoldS"] }, { call: "raceMilestone", fields: ["milestoneLaps", "milestonePercents"] }, { call: "paceCar" }, { call: "sessionTiming" }, { call: "gridAlarm", fields: ["gridAlarmS", "gridLengthS"] }, { call: "sessionBest" }, { call: "personalBest" }, { call: "sessionChanged" }]],
+    ["Call windows", [{ name: "Straight", fields: ["straightFlatDegS"] }, { name: "Racing", fields: ["racingRangeS", "callMaxAgePercent"] }, { name: "Lap calls at the spots", order: true }]],
+    ["Start & field", [{ call: "strengthOfField" }, { call: "iRatingLine" }, { call: "familiarDrivers" }, { call: "qualifyingResult", fields: ["qualifyingDropSettleS"] }, { call: "qualiExit", fields: ["qualiExitBufferS", "qualiExitMarksS"] }, { call: "spotIntro" }]],
+    ["Practice", [{ call: "practiceProgress" }]],
+    ["You", [{ call: "incidents" }, { call: "tyres" }]],
+    ["Soma", [{ call: "somaReady" }, { call: "connected" }]],
+  ];
+  // Groups per column, in GROUPS order: each stays put when a row opens; a narrow window wraps whole columns.
+  const COLUMNS = [3, 3, 1, 2, 4];
+  const STRATEGIES = { fullTanks: "Full tanks", aggressive: "Even stints", aggressiveTwo: "Full, then even", oneStopFewer: "Save a stop" };
   const momentLabel = m => (MOMENTS.find(([k]) => k === m) || [m, m])[1];
-  function whenSaid(f) {
-    if (!f.built) return "Not built";
-    const on = (state.settings.facts[f.key] || []).filter(m => f.moments.includes(m));
-    return on.length ? on.map(momentLabel).join(" · ") : "Off";
-  }
-  function callCard(f) {
-    const open = editing === f.key, when = whenSaid(f);
-    const head = `<button type="button" data-edit="${esc(f.key)}" aria-expanded="${open}"><span>${esc(f.label)}<small>${esc(f.example)}</small></span><span class="when${when === "Off" || !f.built ? "" : " on"}">${esc(when)} <span aria-hidden="true">${open ? "&#9662;" : "&#9656;"}</span></span></button>`;
-    if (!open) return `<div class="call${f.built ? "" : " later"}" id="call-${esc(f.key)}">${head}</div>`;
-    const on = state.settings.facts[f.key] || [];
-    const boxes = f.moments.map(m => `<label><input type="checkbox" data-fact="${esc(f.key)}" data-moment="${m}"${f.built && on.includes(m) ? " checked" : ""}${f.built ? "" : " disabled"}> ${esc(momentLabel(m))}</label>`).join("");
-    const fields = FIELDS[f.key] ? fieldsPanel(f.key) : "";
-    return `<div class="call${f.built ? "" : " later"}" id="call-${esc(f.key)}">${head}<div class="body"><div class="moments" role="group" aria-label="When ${esc(f.label)} is said">${boxes}</div>${fields}</div></div>`;
-  }
-  function drawGrid() {
-    const order = lapOrder();
-    const name = k => k === "caughtCall" ? "Car ahead (Faster than, Slowest ahead, Gap ahead: the first that applies)" : ((state.facts.find(f => f.key === k) || {}).label || k);
-    const rows = order.map((k, i) => `<li><span class="rank"><b>${i + 1}</b><button type="button" data-move="${esc(k)}" data-by="-1" aria-label="Say ${esc(name(k))} before the one above"${i === 0 ? " disabled" : ""}>&#9650;</button><button type="button" data-move="${esc(k)}" data-by="1" aria-label="Say ${esc(name(k))} after the one below"${i === order.length - 1 ? " disabled" : ""}>&#9660;</button></span>${esc(name(k))}</li>`).join("");
-    const orderCard = `<div class="order"><b>Lap calls at the spots</b><small> One call per spot: the first takes spot 1, the next spot 2, the rest wait for next lap.</small><ol>${rows}</ol></div>`;
-    const placed = new Set(GROUPS.flatMap(([, keys]) => keys));
-    const groups = [...GROUPS, ["Other", state.facts.map(f => f.key).filter(k => !placed.has(k))]]
-      .map(([label, keys]) => [label, keys.map(k => state.facts.find(f => f.key === k)).filter(Boolean)])
-      .filter(([, facts]) => facts.length);
-    $("grid").innerHTML = orderCard + groups.map(([label, facts]) => `<div class="callgroup"><h3>${esc(label)}</h3>${facts.map(callCard).join("")}</div>`).join("");
-  }
-  function openCall(key) {
-    showPage("facts"); editing = key; drawGrid();
-    const card = $(`call-${key}`); if (!card) return;
-    card.scrollIntoView({ block: "center" }); card.classList.add("hit"); setTimeout(() => card.classList.remove("hit"), 1600);
-    const b = card.querySelector("button"); if (b) b.focus();
+  const fieldOf = k => SETTINGS.find(f => f.key === k);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const defaults = () => state.defaults || state.settings;
+  const mine = k => !same(state.settings[k], defaults()[k]);
+  // A hint is text, or a function of the field's value (slowest ahead: what the % is on a 90 s lap).
+  const hintOf = f => typeof f.hint === "function" ? f.hint(state.settings[f.key]) : f.hint;
+  const voiceName = id => { const m = /^([a-z])([fm])_(\w+)$/.exec(id || ""); return m ? m[3][0].toUpperCase() + m[3].slice(1) : String(id); };
+  function shown(f, v) {
+    if (v === undefined || v === null) return "?";
+    if (f.voice) return voiceName(v);
+    if (f.list) return v.length ? `${v.join(", ")}${f.unit ? ` ${f.unit}` : ""}` : "none";
+    if (v === 0 && f.zero) return f.zero;
+    if (f.pct) return `${Math.round(v * 100)}%`;
+    if (f.x) return `${v.toFixed(2)}x`;
+    return `${+v.toFixed(3)}${f.unit ? ` ${f.unit}` : ""}`;
   }
 
-  // Search for the whole app (12-10, his): every call (name, example, its numbers) and every setting on the
-  // other pages; a result opens the call's card or goes to the setting's page.
-  function searchIndex() {
-    const out = [];
-    for (const f of state.facts || []) {
-      const fields = (FIELDS[f.key] || []).map(x => `${x.label} ${hintOf(x)}`).join(" ");
-      out.push({ text: `${f.label} ${f.example} ${fields}`.toLowerCase(), title: f.label, where: "When it's said", go: () => openCall(f.key) });
+  let saidOpen = null, popKey = null;
+  function fieldHtml(k) {
+    const f = fieldOf(k); if (!f) return "";
+    const v = state.settings[k], text = shown(f, v), whole = v === 0 && !!f.zero;
+    return `<span class="fd" title="${esc(hintOf(f))}">${whole ? "" : esc(f.short)}<button type="button" class="v${mine(k) ? " mine" : ""}" data-val="${k}" aria-haspopup="dialog" aria-expanded="${popKey === k}" aria-label="${esc(f.label)}: ${esc(text)}">${esc(text)}</button>${whole || !f.after ? "" : esc(f.after)}</span>`;
+  }
+  const onOf = fact => (state.settings.facts[fact.key] || []).filter(m => fact.moments.includes(m));
+  const callMine = fact => { const d = (defaults().facts || {})[fact.key] || []; return !same([...onOf(fact)].sort(), d.filter(m => fact.moments.includes(m)).sort()); };
+  function callHtml(item) {
+    const fact = (state.facts || []).find(x => x.key === item.call); if (!fact) return "";
+    if (!fact.built) return `<div class="it later" data-item="${esc(fact.key)}"><span class="nm">${esc(fact.label)}</span><span class="mo">Not built</span></div>`;
+    const on = onOf(fact), open = saidOpen === fact.key, changed = callMine(fact);
+    const chip = (text, cls) => `<button type="button" class="mo${cls}" data-said="${esc(fact.key)}" aria-expanded="${open}" aria-label="${esc(fact.label)}: ${esc(text)}. Change where it's said">${esc(text)}</button>`;
+    const chips = on.length ? on.map(m => chip(momentLabel(m), changed ? " mine" : "")).join("") : chip("Off", " offc");
+    const fields = item.fields ? `<span class="br"></span>${item.fields.map(fieldHtml).join("")}` : "";
+    return `<div class="it${on.length ? "" : " off"}" data-item="${esc(fact.key)}"><span class="nm" title="${esc(fact.example)}">${esc(fact.label)}</span>${chips}${fields}${open ? saidHtml(fact, on) : ""}</div>`;
+  }
+  function saidHtml(fact, on) {
+    const d = ((defaults().facts || {})[fact.key] || []).filter(m => fact.moments.includes(m)).map(momentLabel).join(", ") || "off";
+    const opts = fact.moments.map(m => `<button type="button" class="o" data-flip="${esc(fact.key)}" data-moment="${m}" aria-pressed="${on.includes(m)}">${on.includes(m) ? "" : "+ "}${esc(momentLabel(m))}</button>`).join("");
+    const how = fact.moments.length === 1 ? (on.length ? "Its only place: tap it to turn the call off." : "Off: tap it to turn the call back on.") : "Tap to add or take away. None = off.";
+    return `<div class="said" role="group" aria-label="Where ${esc(fact.label)} is said"><span>Said at</span>${opts}<p>${esc(how)} Default: ${esc(d)}.</p><p>${esc(fact.example)}</p></div>`;
+  }
+  // The strategy is the briefing's; here it's shown, and its confirmation (track + car, 24 h) for the session now.
+  function confirmedNow() {
+    const c = state.settings.strategyConfirmed, s = (state.status || {}).session;
+    return !!(c && s && c.trackId === s.trackId && c.carId === s.carId && Date.now() - Date.parse(c.atUtc) <= 24 * 3600e3);
+  }
+  function strategyHtml() {
+    const s = state.settings.strategy || "fullTanks", ok = confirmedNow();
+    return `<div class="it" data-item="strategy"><span class="nm">Strategy</span><span class="fd">plan<button type="button" class="v${s !== (defaults().strategy || "fullTanks") ? " mine" : ""}" data-go="briefing">${esc(STRATEGIES[s] || s)}</button></span>`
+      + `<span class="fd">confirmed<button type="button" class="v${ok ? "" : " warn"}" data-go="briefing">${ok ? "yes" : "no"}</button></span></div>`;
+  }
+  function orderHtml() {
+    const order = lapOrder(), name = k => k === "caughtCall" ? "Car ahead" : ((state.facts.find(f => f.key === k) || {}).label || k);
+    const changed = !same(order, LAP_DEFAULT);
+    const rows = order.map((k, i) => `<span class="fd">${i + 1}<span class="${changed ? "rk mine" : "rk"}">${esc(name(k))}</span>${i ? `<button type="button" class="v" data-move="${esc(k)}" data-by="-1" aria-label="Say ${esc(name(k))} first">&#9650;</button>` : ""}</span>`).join("");
+    return `<div class="it" data-item="order" title="One call per spot: the first takes spot 1, the next spot 2. Car ahead = faster than, slowest ahead or gap ahead, the first that applies."><span class="nm">Lap calls at the spots</span>${rows}</div>`;
+  }
+  const itemHtml = it => it.call ? callHtml(it) : it.strategy ? strategyHtml() : it.order ? orderHtml()
+    : `<div class="it" data-item="${esc(it.name)}"><span class="nm">${esc(it.name)}</span>${it.fields.map(fieldHtml).join("")}</div>`;
+  function drawPanel() {
+    const group = ([title, items]) => `<section class="grp" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${items.map(itemHtml).join("")}</section>`;
+    let from = 0;
+    $("board").innerHTML = COLUMNS.map(n => { const col = GROUPS.slice(from, from + n); from += n; return `<div class="col">${col.map(group).join("")}</div>`; }).join("")
+      + (from < GROUPS.length ? `<div class="col">${GROUPS.slice(from).map(group).join("")}</div>` : "");
+    drawCount();
+  }
+  function drawCount() {
+    const n = SETTINGS.filter(f => mine(f.key)).length + (state.facts || []).filter(f => f.built && callMine(f)).length
+      + (same(lapOrder(), LAP_DEFAULT) ? 0 : 1) + ((state.settings.strategy || "fullTanks") !== (defaults().strategy || "fullTanks") ? 1 : 0);
+    $("mine-n").textContent = `(${n})`;
+  }
+  function drawNeeds() {
+    const s = (state.status || {}).session, show = !!(live && s && !confirmedNow());
+    $("needs").hidden = !show;
+    if (show) $("needs-text").textContent = `Strategy ${STRATEGIES[state.settings.strategy] || "Full tanks"} isn't confirmed for this track and car, so the box call won't set your pit fuel and tyres.`;
+  }
+  async function confirmStrategy() {
+    const s = (state.status || {}).session; if (!s || !live) return;
+    try {
+      const r = await fetch(`/api/strategy?track=${s.trackId}&car=${s.carId}`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ strategy: state.settings.strategy || "fullTanks", confirmed: true }), signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const st = await fetch("/api/state", { cache: "no-store" }); if (st.ok) state = await st.json();
+      drawPanel(); drawNeeds(); toast("Strategy confirmed");
+    } catch (e) { banner(`Strategy not confirmed: ${e.message}. Is Soma running?`); }
+  }
+  async function resetAll() {
+    if (!state.defaults || !confirm("Put every setting back to its default? Your track spots and strategy stay.")) return;
+    const s = state.settings;
+    state.settings = Object.assign(structuredClone(state.defaults), { trackSpots: s.trackSpots, strategy: s.strategy, strategyConfirmed: s.strategyConfirmed });
+    closePop(); saidOpen = null; drawPanel(); drawValues(); save(true);
+  }
+
+  // Tap a value: a pop-up with its slider (or list, or voice), what it does, and its default (12-14, his).
+  function openPop(btn) {
+    const k = btn.dataset.val, f = fieldOf(k); if (!f) return;
+    closePop(); popKey = k; btn.setAttribute("aria-expanded", "true");
+    const v = state.settings[k], d = defaults()[k], pop = $("pop");
+    const range = `min="${f.min}" max="${f.max}" step="${f.step}"`;
+    const ctl = f.voice ? `<select id="pop-in" aria-label="${esc(f.label)}">${voiceGroups(state.voices).map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(x => `<option value="${esc(x.id)}"${x.id === v ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select><button type="button" data-prev="pop-in">Preview</button>`
+      : f.list ? `<input type="text" id="pop-in" inputmode="numeric" aria-label="${esc(f.label)}" value="${esc((v || []).join(", "))}" autocomplete="off">`
+      : `<input type="range" id="pop-range" aria-label="${esc(f.label)}" ${range} value="${v}"><input type="number" id="pop-in" aria-label="${esc(f.label)}" ${range} value="${v}">`;
+    pop.innerHTML = `<h4 id="pop-h">${esc(f.label)}</h4><p id="pop-hint">${esc(hintOf(f))}</p><div class="ctl">${ctl}</div>`
+      + `<div class="ft"><span>Default ${esc(shown(f, d))}</span><span><button type="button" id="pop-reset"${same(v, d) ? " disabled" : ""}>Default</button><button type="button" id="pop-close">Done</button></span></div>`;
+    pop.hidden = false;
+    const r = btn.getBoundingClientRect();
+    pop.style.left = `${Math.max(scrollX + 8, Math.min(r.left + scrollX, scrollX + innerWidth - pop.offsetWidth - 8))}px`;
+    pop.style.top = `${r.bottom + scrollY + 6}px`;
+    (f.list || f.voice ? $("pop-in") : $("pop-range")).focus();
+  }
+  function closePop(refocus) {
+    if (!popKey) return;
+    const k = popKey; popKey = null; $("pop").hidden = true;
+    const b = document.querySelector(`[data-val="${k}"]`); if (b) { b.setAttribute("aria-expanded", "false"); if (refocus) b.focus(); }
+  }
+  function setValue(k, v, now) {
+    const f = fieldOf(k); state.settings[k] = v;
+    const b = document.querySelector(`[data-val="${k}"]`);
+    // Redrawn whole: the words around the value change at 0, and a hint can depend on the value.
+    if (b) b.closest(".fd").outerHTML = fieldHtml(k);
+    if ($("pop-hint") && popKey === k) { $("pop-hint").textContent = hintOf(f); $("pop-reset").disabled = !mine(k); }
+    if (k === "straightFlatDegS") { drawValues(); onSaved = async () => { await loadStraights(); drawSpots(); }; }
+    drawCount();
+    if (now !== null) save(now);
+  }
+  const clampTo = (f, n) => Math.min(f.max, Math.max(f.min, n));
+  function popInput(e) {
+    const k = popKey, f = fieldOf(k); if (!f) return;
+    if (e.target.id === "pop-range") {
+      const n = +e.target.value; $("pop-in").value = n;
+      setValue(k, n, f.saveOnRelease ? (e.type === "change" ? true : null) : e.type === "change");
+    } else if (e.target.id === "pop-in" && e.type === "change") {
+      if (f.voice) { setValue(k, e.target.value, true); return; }
+      if (f.list) { const list = numbers(e.target.value).filter(n => n >= f.min && n <= f.max); e.target.value = list.join(", "); setValue(k, list, true); return; }
+      const n = Number(e.target.value);
+      if (!Number.isFinite(n) || e.target.value === "") { e.target.value = state.settings[k]; return; }
+      const v = clampTo(f, n); e.target.value = v; $("pop-range").value = v; setValue(k, v, true);
     }
-    for (const sec of document.querySelectorAll("section[data-page]")) {
-      if (sec.dataset.page === "facts" || sec.dataset.page === "said") continue;
-      const page = document.querySelector(`.tabs button[data-page="${sec.dataset.page}"]`).textContent;
-      for (const row of sec.querySelectorAll(".row")) {
-        const label = row.querySelector("label"); if (!label) continue;
-        out.push({ text: row.textContent.toLowerCase(), title: (label.firstChild ? label.firstChild.textContent : label.textContent).trim(), where: page,
-          go: () => { showPage(sec.dataset.page); row.scrollIntoView({ block: "center" }); const input = row.querySelector("input,select"); if (input) input.focus(); } });
-      }
+  }
+  function popReset() {
+    const k = popKey, f = fieldOf(k), d = structuredClone(defaults()[k]);
+    if (f.list || f.voice) $("pop-in").value = f.list ? d.join(", ") : d; else { $("pop-in").value = d; $("pop-range").value = d; }
+    setValue(k, d, true);
+  }
+  function flipMoment(key, m) {
+    const list = new Set(state.settings.facts[key] || []);
+    if (list.has(m)) list.delete(m); else list.add(m);
+    state.settings.facts[key] = [...list]; drawPanel(); save(true);
+    const again = document.querySelector(`button[data-flip="${key}"][data-moment="${m}"]`); if (again) again.focus();
+  }
+  function openItem(key) {
+    showPage("panel");
+    const el = document.querySelector(`#board [data-item="${CSS.escape(key)}"]`); if (!el) return;
+    el.scrollIntoView({ block: "center" }); el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 1600);
+    const b = el.querySelector("button"); if (b) b.focus();
+  }
+
+  // Search for the whole app (12-10, his): every call (name, example, its numbers), every setting on the panel,
+  // and the Track spots rows; a result goes to it.
+  function searchIndex() {
+    const out = [], about = keys => (keys || []).map(fieldOf).filter(Boolean).map(f => `${f.label} ${hintOf(f)}`).join(" ");
+    for (const [group, items] of GROUPS) for (const it of items) {
+      const fact = it.call && (state.facts || []).find(f => f.key === it.call);
+      const title = fact ? fact.label : it.name, key = fact ? fact.key : it.strategy ? "strategy" : it.order ? "order" : it.name;
+      out.push({ text: `${title} ${fact ? fact.example : ""} ${group} ${about(it.fields)}`.toLowerCase(), title, where: group, go: () => openItem(key) });
+    }
+    const sec = document.querySelector('section[data-page="spots"]');
+    for (const row of sec.querySelectorAll(".row")) {
+      const label = row.querySelector("label"); if (!label) continue;
+      out.push({ text: row.textContent.toLowerCase(), title: (label.firstChild ? label.firstChild.textContent : label.textContent).trim(), where: "Track spots",
+        go: () => { showPage("spots"); row.scrollIntoView({ block: "center" }); const input = row.querySelector("input,select"); if (input) input.focus(); } });
     }
     return out;
   }
@@ -640,115 +796,13 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     list.hidden = false;
     list.onclick = e => { const b = e.target.closest("button[data-hit]"); if (!b) return; hits[+b.dataset.hit].go(); list.hidden = true; $("find").value = ""; };
   }
-
-  // Tap a call to edit its own numbers (Chris, 12-09): fields per call, in a panel under its row.
-  const FIELDS = {
-    raceMilestone: [
-      { key: "milestoneLaps", label: "Laps left", hint: "Comma-separated, e.g. 10, 5, 3, 1. From the next session.", list: true, min: 1, max: 999 },
-      { key: "milestonePercents", label: "Percent of the race left", hint: "e.g. 50, 25. Said as time left in a timed race, laps in a lap race.", list: true, min: 1, max: 99 }],
-    caughtCall: [
-      { key: "paceLaps", label: "Pace: laps looked at", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
-      { key: "paceTrim", label: "Pace: dropped at each end", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },
-      { key: "seeS", label: "Close enough to see (s), road", hint: "Cars this close you can see or are battling: no caught, gap ahead or fastest behind call about them. Road courses. Shared.", min: 0, max: 5, step: 0.1 },
-      { key: "catchWithinS", label: "Within (s), road", hint: "Says when you'll be this close with laps to go, e.g. within 1 second with 3 to go. 0 = when you'll catch them. Road courses. Shared with Fastest car behind.", min: 0, max: 10, step: 0.1 },
-      { key: "seeOvalS", label: "Close enough to see (s), ovals", hint: "The same on ovals, where the field runs closer. Shared.", min: 0, max: 5, step: 0.05 },
-      { key: "catchWithinOvalS", label: "Within (s), ovals", hint: "The same on ovals. Shared with Fastest car behind.", min: 0, max: 10, step: 0.05 }],
-    slowestAhead: [
-      { key: "slowestAheadPercent", label: "Within (% of your lap)", hint: v => `Said only when the slowest car ahead was quicker by at most this much: ${v} % is ${+(0.9 * v).toFixed(2)} s on a 90 s lap. Close to the pace: push a little.`, min: 0.1, max: 10, step: 0.1 },
-      { key: "quietAfterLaps", label: "Quiet after (laps)", hint: "Laps without catching anyone before the car-ahead calls fall silent; a catch brings them back. Also used for Fastest car behind.", min: 1, max: 99, step: 1 }],
-    fastestBehind: [
-      { key: "paceLaps", label: "Pace: laps looked at", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
-      { key: "paceTrim", label: "Pace: dropped at each end", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },
-      { key: "seeS", label: "Close enough to see (s), road", hint: "Cars this close you can see or are battling: not said. Road courses. Shared with Caught call.", min: 0, max: 5, step: 0.1 },
-      { key: "catchWithinS", label: "Within (s), road", hint: "Says when they'll be this close with laps to go. 0 = when they'll catch you. Road courses. Shared with Caught call.", min: 0, max: 10, step: 0.1 },
-      { key: "seeOvalS", label: "Close enough to see (s), ovals", hint: "The same on ovals. Shared with Caught call.", min: 0, max: 5, step: 0.05 },
-      { key: "catchWithinOvalS", label: "Within (s), ovals", hint: "The same on ovals. Shared with Caught call.", min: 0, max: 10, step: 0.05 },
-      { key: "behindRangeS", label: "Range behind (s)", hint: "Only cars within this many seconds behind count.", min: 1, max: 60, step: 1 },
-      { key: "quietAfterLaps", label: "Quiet after (laps)", hint: "Laps with nobody behind gaining before this falls silent; a car gaining brings it back. Shared with Slowest car ahead.", min: 1, max: 99, step: 1 }],
-    lappedComing: [
-      { key: "lappedWithinLaps", label: "Leader will lap you: within (laps)", hint: "At the line, when the leader will lap you at this pace within this many laps (and before the flag); once, until it no longer will. Other cars lapping you: the countdown only.", min: 1, max: 100, step: 1 },
-      { key: "lappingWindowS", label: "Watch window (s behind)", hint: "A car first seen inside this (a restart, off pit road) isn't counted in until it drops back out. Counted at 5, 3 and 1 s.", min: 6, max: 30, step: 1 }],
-    hotLapBehind: [
-      { key: "hotLapMarksS", label: "Count at (s behind)", hint: "Comma-separated, e.g. 5, 3, 1. On your out lap, a car on a hot lap (any lap after its out lap) closing from behind.", list: true, min: 1, max: 30 }],
-    rejoin: [
-      { key: "rejoinSafeGapS", label: "Safe gap (s)", hint: "No car this close behind, at its pace: \"Safe to rejoin\". Otherwise \"Wait\", after which car the first gap this big opens and in how long (the biggest gap and its size when none is this big).", min: 1, max: 15, step: 0.5 },
-      { key: "rejoinWaitEveryS", label: "Wait every (s)", hint: "How often \"Wait\" repeats, with the seconds left.", min: 1, max: 10, step: 0.5 },
-      { key: "rejoinSlowPace", label: "Starts below (of normal pace)", hint: "After being up to speed under green, dropping below this much of a normal lap's pace starts the call; back to 0.9 for a second ends it.", min: 0.1, max: 0.8, step: 0.05 },
-      { key: "rejoinGoingPace", label: "Quiet once going (of normal pace)", hint: "Stopped, then moving forward faster than this: you're rejoining, so no more calls. Turning round in reverse doesn't count.", min: 0.01, max: 0.5, step: 0.01 }],
-    gridAlarm: [
-      { key: "gridAlarmS", label: "Alarm from (s left)", hint: "Out of the car with this many seconds of gridding left: three beeps every second until you're in.", min: 1, max: 60, step: 1 },
-      { key: "gridLengthS", label: "Lap race: gridding (s)", hint: "A lap race has no gridding clock, so it's taken as this long from the session start (120 in every recorded race; a session can set it shorter). Also the countdown's clock in a lap race.", min: 10, max: 600, step: 5 }],
-    flags: [
-      { key: "classStartMarginKph", label: "Split start: over pace speed (km/h)", hint: "Multiclass, not the fastest class: iRacing's green is for the whole field, and your class goes when its leader does. Green is said, and the start calls begin, once your class leader is this much over the pace speed (after iRacing's green), or crosses the line. Same at every restart.", min: 1, max: 60, step: 1 },
-      { key: "classStartHoldS", label: "Split start: held for (s)", hint: "How long your class leader has to stay over the pace speed by the amount above.", min: 0.1, max: 3, step: 0.1 }],
-    lappedAhead: [
-      { key: "lappedAheadMarkS", label: "Said at (s ahead)", hint: "Once, as you close to this many seconds of a car a lap down on you. Cars within After a pass's group gap of each other are one call. A car first seen inside this (out of the pits) isn't said.", min: 1, max: 10, step: 1 }],
-    cautionStrategy: [
-      { key: "tyreSetsToUse", label: "Tyre sets to use", hint: "In a race with a set limit, the start included: 2 = one change. 0 = every set allowed.", min: 0, max: 20, step: 1 }],
-    pitLeave: [
-      { key: "pitLeaveMarksS", label: "Count at (s left)", hint: "Comma-separated, e.g. 30, 10, 5, 3, 2, 1; then Go now.", list: true, min: 1, max: 120 },
-      { key: "pitLaunchS", label: "Launch (s)", hint: "Getting going from the stall, on top of the drive to pit exit at the limit.", min: 0, max: 10, step: 0.5 }],
-    boxAhead: [
-      { key: "boxAheadWithinLaps", label: "Said from (laps out)", hint: "While a stop is due: every lap once a stop would put you behind your class leader on the road within this many laps.", min: 1, max: 20, step: 1 },
-      { key: "boxAheadMarginS", label: "Clear of the leader (s)", hint: "Out of the pits at least this far ahead of the leader.", min: 0, max: 30, step: 0.5 },
-      { key: "boxAheadTyresS", label: "Tyres in the stop (s)", hint: "Added to the stop (sequential service: tyres after the fuel). 0 = fuel only. The rest of the stop comes from your stops here: drive-through, box, fill.", min: 0, max: 120, step: 0.5 },
-      { key: "boxAheadTyresOverPercent", label: "Tyres when the fill is over (% of the tank)", hint: "A smaller fill is fuel only. The car's tank as built, not a balance-of-performance cap: a set of tyres lasts about a standard tank.", min: 0, max: 100, step: 5 }],
-    boxReminder: [
-      { key: "boxReminderWindows", label: "Call windows before pit entry", hint: "Said as you enter this call window, counting back from pit entry (1 = the last straight before it). No windows at a track yet: 10 s before pit entry.", min: 1, max: 5, step: 1 }],
-    fuel: [
-      { key: "fuelEveryLaps", label: "Every (laps)", hint: "Said again at the line this often; also when it flips between enough and short, and when a caution comes out.", min: 1, max: 99, step: 1 },
-      { key: "fuelReserveLaps", label: "Reserve (laps)", hint: "Fuel kept back: enough means enough with this many laps left over in the tank. Also in the litres to add at a stop.", min: 0, max: 5, step: 0.1 }],
-    pitBox: [
-      { key: "pitBoxMarksS", label: "Count at (s to the box)", hint: "Comma-separated, e.g. 5, 3, 2, 1. Seconds at the pit speed limit.", list: true, min: 1, max: 30 }],
-    wentOff: [
-      { key: "wentOffWindowS", label: "Watch window (s ahead)", hint: "Cars ahead within this many seconds are watched; past the yellow call's 600 m.", min: 1, max: 60, step: 1 },
-      { key: "wentOffUpToSpeed", label: "Back up to speed (pace)", hint: "Said once the car is back on track at this pace for a second: 1.0 = a normal lap, 0.9 = 90 %.", min: 0.5, max: 1, step: 0.05 },
-      { key: "wentOffSettleS", label: "Passing a wreck: wait (s)", hint: "Going past cars that went off: one call with your place once this long passes with no more.", min: 0, max: 30, step: 1 },
-      { key: "callMaxAgePercent", label: "Stale after (% of your lap)", hint: "A call waiting for a window is dropped after this; 30 s before you have a lap time. Shared by every call-window call.", min: 5, max: 100, step: 1 },
-      { key: "racingRangeS", label: "Racing range (s)", hint: "No call-window call while a car is this close ahead or behind, or alongside. Shared.", min: 0, max: 3, step: 0.1 }],
-    qualifyingResult: [
-      { key: "qualifyingDropSettleS", label: "Places lost: wait (s)", hint: "Places lost while others run are said once nobody has beaten you for this long, so a run of them is one call. 0 = each at once.", min: 0, max: 60, step: 1 }],
-    positionGained: [
-      { key: "paceLaps", label: "Pace: laps looked at", hint: "A car's typical lap: its last this-many green laps. Shared by every pace comparison.", min: 3, max: 20, step: 1 },
-      { key: "paceTrim", label: "Pace: dropped at each end", hint: "The fastest and slowest this-many of them are left out; 1 of 5 = the middle 3. Shared.", min: 0, max: 9, step: 1 },
-      { key: "passVisibleS", label: "Gap visible within (s)", hint: "A gap this close you can see, so it isn't said; the pace and the iRating still are.", min: 0, max: 20, step: 0.5 },
-      { key: "passSettleS", label: "Wait after the last pass (s)", hint: "Every pass restarts this; said once it runs out, so a run of passes is one call.", min: 0, max: 60, step: 1 },
-      { key: "passClearS", label: "Clear of the car passed (s)", hint: "Said once you're this far ahead of it; a pass undone before then isn't said.", min: 0.1, max: 5, step: 0.1 },
-      { key: "passGroupS", label: "Group gap (s)", hint: "Cars ahead this close to each other are named as one group. 0 = never. Shared with Lapped car ahead, and with best laps (a chunk crossing the line).", min: 0, max: 5, step: 0.1 }],
-  };
-  let editing = null;
-  // A hint is text, or a function of the field's value (slowest ahead: what the % is on a 90 s lap).
-  const hintOf = f => typeof f.hint === "function" ? f.hint(state.settings[f.key]) : f.hint;
-  function fieldsPanel(key) {
-    const inputs = FIELDS[key].map(f => {
-      const v = state.settings[f.key];
-      const value = f.list ? (v || []).join(", ") : (v ?? "");
-      const attrs = f.list ? 'type="text" inputmode="numeric"' : `type="number" min="${f.min}" max="${f.max}" step="${f.step}"`;
-      return `<div class="row"><label for="fd-${f.key}">${esc(f.label)}<small>${esc(hintOf(f))}</small></label><input ${attrs} id="fd-${f.key}" data-field="${f.key}" value="${esc(value)}" autocomplete="off"></div>`;
-    }).join("");
-    return `<div class="fields">${inputs}</div>`;
-  }
-  function setField(input) {
-    const f = Object.values(FIELDS).flat().find(x => x.key === input.dataset.field); if (!f) return;
-    if (f.list) {
-      state.settings[f.key] = numbers(input.value).filter(n => n >= f.min && n <= f.max);
-      input.value = state.settings[f.key].join(", ");
-    } else {
-      const n = Number(input.value);
-      if (!Number.isFinite(n)) { input.value = state.settings[f.key]; return; }
-      state.settings[f.key] = Math.min(f.max, Math.max(f.min, n));
-      input.value = state.settings[f.key];
-      const small = input.parentElement.querySelector("small"); if (small) small.textContent = hintOf(f);
-    }
-    save(true);
-  }
   const numbers = text => [...new Set(text.split(/[\s,]+/).map(Number).filter(n => Number.isInteger(n) && n > 0))].sort((a, b) => b - a);
 
   function moveLapCall(key, by) {
     const order = lapOrder(), i = order.indexOf(key), j = i + by;
     if (i < 0 || j < 0 || j >= order.length) return;
     [order[i], order[j]] = [order[j], order[i]];
-    state.settings.lapPriority = order; drawGrid(); save(true);
+    state.settings.lapPriority = order; drawPanel(); save(true);
     const again = document.querySelector(`button[data-move="${key}"][data-by="${by}"]`);
     if (again && !again.disabled) again.focus();
   }
@@ -765,6 +819,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
     const rec = $("st-rec"); rec.classList.toggle("on", !!st.recording);
     $("st-built").innerHTML = `Build: <b>${esc(st.built || "?")}</b>`;
     rec.innerHTML = `Recording: <b>${st.recording ? esc(String(st.recording).split(/[\\/]/).pop()) : "off"}</b>`;
+    drawNeeds();
   }
 
   let onSaved = null;
@@ -783,35 +838,26 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
   }
 
   function bind() {
-    $("hold").addEventListener("input", e => { state.settings.clearHoldS = +e.target.value; drawValues(); save(false); });
-    $("radio").addEventListener("input", e => { state.settings.radioEffect = +e.target.value; drawValues(); save(false); });
-    $("volume").addEventListener("input", e => { state.settings.volume = +e.target.value; drawValues(); save(false); });
-    $("sspeed").addEventListener("change", e => { state.settings.spotterSpeed = +e.target.value; drawValues(); save(true); });
-    $("espeed").addEventListener("input", e => { state.settings.engineerSpeed = +e.target.value; drawValues(); save(false); });
     for (const k of ["spot1", "spot2"]) $(k).addEventListener("input", e => setSpot(k, +e.target.value));
-    $("calm").addEventListener("input", e => { state.settings.straightFlatDegS = +e.target.value; drawValues(); });
+    $("calm").addEventListener("input", e => { state.settings.straightFlatDegS = +e.target.value; drawValues(); drawPanel(); });
     $("calm").addEventListener("change", () => { onSaved = async () => { await loadStraights(); drawSpots(); }; save(true); });
-    $("squelch").addEventListener("input", e => { state.settings.squelch = +e.target.value; drawValues(); save(false); });
-    $("drop").addEventListener("input", e => { state.settings.countDropHoldS = +e.target.value; drawValues(); save(false); });
-    $("still").addEventListener("input", e => { state.settings.stillThereS = +e.target.value; drawValues(); save(false); });
-    $("sv").addEventListener("change", e => { state.settings.spotterVoice = e.target.value; save(true); });
-    $("ev").addEventListener("change", e => { state.settings.engineerVoice = e.target.value; save(true); });
     $("find").addEventListener("input", e => find(e.target.value));
     $("find").addEventListener("keydown", e => { if (e.key === "Escape") { e.target.value = ""; find(""); } if (e.key === "Enter") { const b = document.querySelector("#found button"); if (b) b.click(); } });
-    $("grid").addEventListener("click", e => {
-      const b = e.target.closest("button[data-move]"); if (b) moveLapCall(b.dataset.move, +b.dataset.by);
-      const ed = e.target.closest("button[data-edit]");
-      if (ed) { editing = editing === ed.dataset.edit ? null : ed.dataset.edit; drawGrid(); const again = document.querySelector(`button[data-edit="${ed.dataset.edit}"]`); if (again) again.focus(); }
+    $("board").addEventListener("click", e => {
+      const v = e.target.closest("button[data-val]"); if (v) { if (popKey === v.dataset.val) closePop(true); else openPop(v); return; }
+      const said = e.target.closest("button[data-said]");
+      if (said) { const k = said.dataset.said; saidOpen = saidOpen === k ? null : k; drawPanel(); const again = document.querySelector(`button[data-said="${k}"]`); if (again) again.focus(); return; }
+      const flip = e.target.closest("button[data-flip]"); if (flip) { flipMoment(flip.dataset.flip, flip.dataset.moment); return; }
+      const mv = e.target.closest("button[data-move]"); if (mv) moveLapCall(mv.dataset.move, +mv.dataset.by);
     });
-    $("grid").addEventListener("change", e => {
-      const field = e.target.closest("input[data-field]"); if (field) { setField(field); return; }
-      const box = e.target.closest("input[data-fact]"); if (!box) return;
-      const key = box.dataset.fact, m = box.dataset.moment, list = new Set(state.settings.facts[key] || []);
-      if (box.checked) list.add(m); else list.delete(m);
-      state.settings.facts[key] = [...list]; save(true);
-      const when = document.querySelector(`#call-${key} .when`); if (when) { const f = state.facts.find(x => x.key === key); const w = whenSaid(f); when.firstChild.textContent = `${w} `; when.classList.toggle("on", w !== "Off"); }
-    });
+    $("pop").addEventListener("input", popInput); $("pop").addEventListener("change", popInput);
+    $("pop").addEventListener("click", e => { if (e.target.id === "pop-reset") popReset(); if (e.target.id === "pop-close") closePop(true); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && popKey) closePop(true); });
+    document.addEventListener("pointerdown", e => { if (popKey && !e.target.closest("#pop") && !e.target.closest("button[data-val]")) closePop(false); });
+    $("needs-confirm").addEventListener("click", confirmStrategy);
+    $("reset-all").addEventListener("click", resetAll);
     document.addEventListener("click", async e => {
+      const go = e.target.closest("button[data-go]"); if (go) { showPage(go.dataset.go); return; }
       const b = e.target.closest("button[data-prev]"); if (!b) return;
       if (!live) { toast("Preview plays through Soma when it's running"); return; }
       try { await fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voice: $(b.dataset.prev).value }) }); toast("Playing"); }
@@ -832,7 +878,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       banner(fromSoma ? "Soma is restarting or closed. Reconnecting..." : "Preview: Soma isn't running here, so these are sample settings and changes aren't saved.");
       live = false;
     }
-    drawValues(); drawGrid(); drawStatus(); drawCalls();
+    drawValues(); drawPanel(); drawStatus(); drawCalls();
   }
 
   async function poll() {
@@ -844,7 +890,11 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);margin:0}
       if (fromSample) { location.reload(); return; } // first real answer: load the real settings
       // A new Soma process (e.g. dotnet watch after a rebuild) may serve a newer page: load it.
       if (bootStarted && next.status.started !== bootStarted) { location.reload(); return; }
-      if (!live) { state = next; live = true; banner(""); drawValues(); drawGrid(); }
+      if (!live) { state = next; live = true; banner(""); drawValues(); drawPanel(); }
+      // The strategy is set in the briefing: follow it here (the panel's item and the amber line).
+      if (!same([next.settings.strategy, next.settings.strategyConfirmed], [state.settings.strategy, state.settings.strategyConfirmed])) {
+        state.settings.strategy = next.settings.strategy; state.settings.strategyConfirmed = next.settings.strategyConfirmed; drawPanel();
+      }
       state.status = next.status; drawStatus(); drawCalls(); loadTracks();
       if (scanning && !next.scanningTracks) { scanning = false; drawScan(); pickTrack(picked); toast("Track maps updated"); }
     } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); }

@@ -354,6 +354,11 @@ internal sealed class Pipeline(
         Volatile.Write(ref _info, frame.Info);
         UpdatePriorBurn(frame);
         SomaSettings? current = settings?.Current;
+        LiveCombo? here = LiveCombo.From(frame.Info);
+        player.QualiExit.LeaveByS = current?.QualiExit is { } exit && here is not null
+            && exit.Holds(here.TrackId, here.CarId, DateTime.UtcNow) ? exit.LeaveByS : null;
+        player.RacePlan = here is null ? null
+            : current?.RacePlans.LastOrDefault(p => p.TrackId == here.TrackId && p.CarId == here.CarId)?.GridCall(DateTime.UtcNow);
         if (current is not null && !ReferenceEquals(current, _rulesSeen))
         {
             _rulesSeen = current;
@@ -376,7 +381,7 @@ internal sealed class Pipeline(
             player.BoxAhead.WithinLaps = current.BoxAheadWithinLaps;
             player.BoxAhead.MarginS = current.BoxAheadMarginS;
             player.BoxAhead.TyresS = current.BoxAheadTyresS;
-            player.BoxAhead.TyresOverPercent = current.BoxAheadTyresOverPercent;
+            player.BoxAhead.TyreLifePercent = current.TyreLifePercent;
             player.BoxReminder.WindowsBefore = current.BoxReminderWindows;
             player.BoxAhead.Strategy = current.Strategy;
             player.PaceWindow.Trim = current.PaceTrim;
@@ -396,6 +401,7 @@ internal sealed class Pipeline(
             player.Rejoin.GoingPace = current.RejoinGoingPace;
             player.BestLaps.GroupGapS = current.PassGroupS;
             player.PitLeave.MarksS = current.PitLeaveMarksS;
+            player.QualiExit.MarksS = current.QualiExitMarksS;
             player.PitLeave.LaunchS = current.PitLaunchS;
             player.ClassStart.MarginKph = current.ClassStartMarginKph;
             player.ClassStart.HoldS = current.ClassStartHoldS;

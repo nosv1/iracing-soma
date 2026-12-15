@@ -79,6 +79,16 @@ internal sealed record BriefingFacts(
     public BriefingInputs Inputs() =>
         new(Typical, Best, PerLap, TankL, LeadersLap, FastestLeader, Gap, BeforeGreen.Laps, DriveThrough);
 
+    /// <summary>The fastest class's lap as he typed it (12-14, his: multiclass, the overall leader ends the race); null:
+    /// his class's leaders.</summary>
+    public double? OverallLeaderLapS { get; init; }
+
+    /// <summary>For the race's length: the overall leader's lap when he gave it, else the leaders here. Only the length
+    /// (laps, one more lap); the box-ahead call stays with his class leader.</summary>
+    public BriefingInputs RaceInputs() => OverallLeaderLapS is { } overall
+        ? Inputs() with { LeadersLapS = overall, FastestLeaderLapS = overall, OverallLeaderLapS = overall }
+        : Inputs();
+
     public static string Count(int n, string what) => n == 1 ? $"1 {what}" : $"{n} {what}s";
 }
 
@@ -99,10 +109,24 @@ internal sealed record BriefingReport(
 {
     public int? QualiLaps { get; init; }
 
+    /// <summary>The tank the plan uses (L): his typed one, else the event's; shown in the Race card's tank box.</summary>
+    public double TankL { get; init; }
+
     public double? QualiMinutes { get; init; }
 
     /// <summary>Fuel for qualifying, shown first in the plan; null when it can't be worked out.</summary>
     public BriefingRow? QualiFuel { get; init; }
+
+    /// <summary>Qualifying's laps possible (out lap included) and the laps run (12-14, his up/down); null unknown.</summary>
+    public int? QualiPossible { get; init; }
+
+    public int? QualiRun { get; init; }
+
+    /// <summary>When to leave the box in timed qualifying (12-14), as a row; null in lone qualifying or unknown.</summary>
+    public BriefingRow? QualiExit { get; init; }
+
+    /// <summary>The leave-by time the page saves for the live countdown (session clock, seconds left); null: none.</summary>
+    public double? QualiLeaveByS { get; init; }
 
     /// <summary>His strategy, and whether it's confirmed for this track and car (12-13).</summary>
     public Strategy Strategy { get; init; }
@@ -141,6 +165,9 @@ internal sealed record BriefingReport(
 internal static class Num
 {
     public static string F(double v, int places) => v.ToString("F" + places.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+
+    /// <summary>A session-clock time, m:ss (whole seconds, as iRacing shows it).</summary>
+    public static string Clock(double s) => $"{(int)(s / 60)}:{((int)(s % 60)).ToString("00", CultureInfo.InvariantCulture)}";
 
     public static string Lap(double? s) => s is not { } v ? "?"
         : v >= 60 ? $"{(int)(v / 60)}:{(v % 60).ToString("00.00", CultureInfo.InvariantCulture)}" : F(v, 2);

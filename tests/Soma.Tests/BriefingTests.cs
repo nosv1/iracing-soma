@@ -41,6 +41,18 @@ public class BriefingTests
         Assert.Equal(58.0 / 1.012, Briefing.FastestLeader(Inputs())!.Value, 9);
     }
 
+    /// <summary>Multiclass (his, 12-14): the BWRL Glen, 90 min, a GTP leading at 1:33.0. It runs floor(5400 ÷ 93) + 1 = 59
+    /// laps, done at 59 × 93 = 5487 s; he, at 1:42.6, has done floor(5487 ÷ 102.6) = 53 by then and finishes the one
+    /// he's on: 54 laps, and his fuel is for 54, not 59.</summary>
+    [Fact]
+    public void MulticlassRunsHisLapsInTheLeadersTime()
+    {
+        BriefingInputs inputs = Inputs(typical: 102.6, perLap: 3.394, tank: 84.8, leaders: 93, fastest: 93, beforeGreen: 0.2) with { OverallLeaderLapS = 93 };
+        RacePlan plan = Briefing.Plan(inputs, new RaceLength(null, 90), 1.1, StopCosts.Measured)!;
+        Assert.Equal(54, plan.Laps);
+        Assert.Equal((0.2 + 54 + 1.1) * 3.394, plan.FuelL, 9);
+    }
+
     /// <summary>An hour at 50 s, 2 L a lap, 35 L tank: 73 laps, (0.9 + 73 + 1.1) × 2 = 150 L, 4 stops. Nothing
     /// measured for the car: pit lane only, 4 × 28 = 112 s off the clock, 70 laps. With box in 1.8, launch 2.1 and a fill
     /// of 3.4 s + L ÷ 7.8: 4 × 35.3 + 115 ÷ 7.8 = 155.9 s, 69 laps.</summary>
@@ -71,16 +83,43 @@ public class BriefingTests
         Assert.Equal(2.5, Briefing.Median([4, 1, 3, 2])!.Value, 9);
     }
 
-    /// <summary>Lone qualifying, 2 laps at 0.189 L: (1 out + 2 + 1.1) × 0.189 = 0.775 L. Open qualifying, 10 minutes
-    /// at 59 s: floor(600 ÷ 59) + 1 = 11 laps.</summary>
+    /// <summary>His sheet's count (12-14): the out lap is inside the session. Lone qualifying, 2 laps: the out lap and
+    /// 2, 3 × 0.189 L, no reserve. The Glen tomorrow, 10 minutes at 1:42.6: 600 ÷ 102.6 = 5.85, so 6 laps start before
+    /// the flag (league: a lap under way may finish) and 5 finish (official: the flag ends it).</summary>
     [Fact]
-    public void QualifyingFuel()
+    public void QualifyingLapsAreHisSheets()
     {
-        (int laps, double fuel) = Briefing.QualiFuel(new RaceLength(2, null), 0.189, 17.6, 1.1)!.Value;
-        Assert.Equal(2, laps);
-        Assert.Equal(4.1 * 0.189, fuel, 9);
-        Assert.Equal(11, Briefing.QualiFuel(new RaceLength(null, 10), 0.2, 59, 1.1)!.Value.Laps);
-        Assert.Null(Briefing.QualiFuel(new RaceLength(null, 10), 0.2, null, 1.1));
+        QualiPlan lone = Briefing.QualiFuel(new QualiAsk(new RaceLength(2, null)), 0.189, 17.6)!;
+        Assert.Equal(3, lone.Possible);
+        Assert.Equal(3, lone.Laps);
+        Assert.Equal(3 * 0.189, lone.FuelL, 9);
+        var glen = new RaceLength(null, 10);
+        Assert.Equal(6, Briefing.QualiFuel(new QualiAsk(glen, LastLapFinishes: true), 3.394, 102.6)!.Possible);
+        Assert.Equal(5, Briefing.QualiFuel(new QualiAsk(glen, LastLapFinishes: false), 3.394, 102.6)!.Possible);
+        Assert.Null(Briefing.QualiFuel(new QualiAsk(glen), 3.394, null));
+    }
+
+    /// <summary>His window ends before the session does (12-14, split qualifying): the time he has is the session less
+    /// the end. 15 minutes ending at 5:00 is 10 minutes at 1:42.6: 6 laps (league), not 9.</summary>
+    [Fact]
+    public void AnEarlyEndShortensTheWindow()
+    {
+        var ask = new QualiAsk(new RaceLength(null, 15), LastLapFinishes: true, WindowEndS: 300);
+        Assert.Equal(6, Briefing.QualiFuel(ask, 3.394, 102.6)!.Possible);
+        Assert.Null(Briefing.QualiFuel(ask with { WindowEndS = 900 }, 3.394, 102.6)); // ends at the start: no time
+    }
+
+    /// <summary>His up/down (12-14): the laps he'll run, at most the laps possible; fuel is those laps.</summary>
+    [Theory]
+    [InlineData(4, 4)]
+    [InlineData(9, 6)]
+    [InlineData(null, 6)]
+    public void QualifyingRunsTheLapsHePicks(int? run, int laps)
+    {
+        QualiPlan p = Briefing.QualiFuel(new QualiAsk(new RaceLength(null, 10), Run: run), 3.394, 102.6)!;
+        Assert.Equal(6, p.Possible);
+        Assert.Equal(laps, p.Laps);
+        Assert.Equal(laps * 3.394, p.FuelL, 9);
     }
 
     /// <summary>His clean Pocono ARCA stops (12-11): 4.8 L in 4.0 s ... 18.1 L in 5.7 s, plus the 16.5 L stop where he
@@ -151,6 +190,26 @@ public class StintPlanTests
         Assert.All(p.AddsL, a => Assert.Equal(188.0 / 3, a, 6));
     }
 
+    /// <summary>His, 12-14: one stint on a full tank (the start), the rest equal: 188 − 84.8 = 103.2 L in two stops.</summary>
+    [Fact]
+    public void AggressiveTwoStartsFullThenEqualStints()
+    {
+        StintPlan p = Briefing.Stints(Glen, 84.8, Strategy.AggressiveTwo)!;
+        Assert.Equal(84.8, p.StartL, 6);
+        Assert.Equal(2, p.AddsL.Count);
+        Assert.All(p.AddsL, a => Assert.Equal(51.6, a, 6));
+    }
+
+    /// <summary>One stop: start full, the rest at the stop, as full tanks.</summary>
+    [Fact]
+    public void AggressiveTwoWithOneStopIsFullTanks()
+    {
+        var oneStop = new RacePlan(30, null, false, 30, 120.0, 1, 0, 30);
+        StintPlan p = Briefing.Stints(oneStop, 84.8, Strategy.AggressiveTwo)!;
+        Assert.Equal(84.8, p.StartL, 6);
+        Assert.Equal([35.2], p.AddsL.Select(a => Math.Round(a, 6)));
+    }
+
     [Fact]
     public void OneStopFewerIsTwoFullTanks()
     {
@@ -164,6 +223,7 @@ public class StintPlanTests
     [InlineData(Strategy.FullTanks, 103.0, 103.0)]
     [InlineData(Strategy.Aggressive, 103.0, 51.5)]
     [InlineData(Strategy.Aggressive, 40.0, 40.0)]
+    [InlineData(Strategy.AggressiveTwo, 103.0, 51.5)]
     internal void LiveFill(Strategy strategy, double needed, double fill) =>
         Assert.Equal(fill, BoxAheadWatch.Fill(needed, 84.8, strategy), 6);
 }
@@ -178,23 +238,26 @@ public class TenthUpTests
     internal void UpToATenth(double litres, double shown) => Assert.Equal(shown, Soma.App.BriefingRows.TenthUp(litres), 6);
 }
 
-/// <summary>The strategy charts' numbers (12-13), the Glen: full tanks beats aggressive by its extra tyre change and
-/// fill; one stop fewer ties full tanks at its break-even lap.</summary>
+/// <summary>The strategy charts' numbers (12-13), the Glen. A set lasts 1.5 tanks as built, 159 L (his, 12-14): full
+/// tanks changes at stop 1 (84.8 + 84.8 L), not at the splash; even stints (62.5 L each) and full-then-even (84.8, then
+/// 51.4 L) only at stop 2 (125 and 136 L run, then a stint more passes 159). Even stints is 8.6 s behind full tanks, its
+/// bigger fills: (125 − 102.7) ÷ 2.6. One stop fewer ties full tanks at its break-even lap.</summary>
 public class StrategyCompareTests
 {
     [Fact]
     public void TheGlen()
     {
         var plan = new RacePlan(54, null, false, 54, 187.6, 2, 0, 54);
-        var stop = new StopModel(32.7, 2.6, 21, TyresHere: true, FullTankL: 106, TyresOverPercent: 50);
+        var stop = new StopModel(32.7, 2.6, 21, TyresHere: true, FullTankL: 106, TyreLifePercent: 150);
         List<StrategyLine> lines = Briefing.Compare(plan, 84.8, 102.6, 3.394, stop);
         StrategyLine full = lines.Single(l => l.Strategy == Strategy.FullTanks), agg = lines.Single(l => l.Strategy == Strategy.Aggressive),
             fewer = lines.Single(l => l.Strategy == Strategy.OneStopFewer);
         Assert.Equal(54, full.StintLaps.Sum());
         Assert.Equal([true, false], full.Stops.Select(s => s.Tyres));
-        Assert.Equal([true, true], agg.Stops.Select(s => s.Tyres));
+        Assert.Equal([false, true], agg.Stops.Select(s => s.Tyres));
+        Assert.Equal([false, true], lines.Single(l => l.Strategy == Strategy.AggressiveTwo).Stops.Select(s => s.Tyres));
         Assert.Single(fewer.Stops);
-        Assert.InRange(agg.TotalS - full.TotalS, 25, 35);
+        Assert.InRange(agg.TotalS - full.TotalS, 8, 9.5);
         Assert.InRange(Math.Abs(fewer.TotalS - full.TotalS), 0, 2);
     }
 }

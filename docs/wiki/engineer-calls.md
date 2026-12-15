@@ -1,7 +1,7 @@
 # Engineer calls
 
-Facts are worked out when their data is ready; a scheduler says them at the moments ticked in the
-**When it's said** grid (fact rows × moments). Code: `Soma.Core/Handler.cs`, `Calls.cs`,
+Facts are worked out when their data is ready; a scheduler says them at the moments set on the
+**panel** (each call's "Said at" places). Code: `Soma.Core/Handler.cs`, `Calls.cs`,
 `EventFacts.cs`; settings rows in `Soma.App/WebUi.cs`.
 
 | Fact | Moment(s) | Notes |

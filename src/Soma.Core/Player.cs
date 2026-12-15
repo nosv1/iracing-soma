@@ -62,6 +62,9 @@ internal sealed class Player
     public BlueFlagWatch BlueFlags { get; } = new();
     public LappedAheadWatch LappedAhead { get; } = new();
     public GridWatch Grid { get; } = new();
+
+    /// <summary>Leave the pits in qualifying (12-14).</summary>
+    public QualiExitWatch QualiExit { get; } = new();
     public HotLapWatch HotLap { get; } = new();
     public RejoinWatch Rejoin { get; } = new();
     public BestLapWatch BestLaps { get; } = new();
@@ -92,6 +95,13 @@ internal sealed class Player
     /// <summary>A lap race's gridding countdown mark, and the grid alarm, this frame; null most frames.</summary>
     public TimeLeftFact? NewGridMark { get; private set; }
     public GridAlarmFact? NewGridAlarm { get; private set; }
+
+    public QualiExitFact? NewQualiExit { get; private set; }
+
+    /// <summary>His saved race plan for this track and car (12-14), set by the app; said once when gridding opens.</summary>
+    public RacePlanFact? RacePlan { get; set; }
+
+    public RacePlanFact? NewRacePlan { get; private set; }
     /// <summary>A hot lap closing on his out lap, this frame; null most frames.</summary>
     public HotLapFact? NewHotLap { get; private set; }
     /// <summary>Wait or safe to rejoin while he's stopped or slow, this frame; null most frames.</summary>
@@ -182,6 +192,8 @@ internal sealed class Player
         NewBlue = BlueFlags.Update(session);
         NewLappedAhead = LappedAhead.Update(session);
         (NewGridMark, NewGridAlarm) = Grid.Update(session);
+        NewQualiExit = QualiExit.Update(session);
+        NewRacePlan = session.Events.OfType<GriddingOpened>().Any() ? RacePlan : null;
         NewHotLap = HotLap.Update(session);
         NewRejoin = Rejoin.Update(session);
         NewBestLap = BestLaps.Update(session);
