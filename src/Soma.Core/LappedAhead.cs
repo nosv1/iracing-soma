@@ -40,11 +40,6 @@ internal sealed class LappedAheadWatch
         double before = _carIdx == lapped.Car.Idx ? _gapS : 0; // first seen this frame: no crossing
         _carIdx = lapped.Car.Idx;
         _gapS = gapS;
-        if (gapS <= MarkS && before <= MarkS && !lapped.Car.SameClass(me))
-        {
-            Remember(lapped.Car.Idx, session.SessionTime); // it just went by him: no news when it's held up ahead (12-15, his)
-            return null;
-        }
         if (before <= MarkS || gapS > MarkS
             || (_saidAt.TryGetValue(lapped.Car.Idx, out double at) && session.SessionTime - at < QuietS))
         {
@@ -82,14 +77,35 @@ internal sealed class LappedAheadWatch
         _saidAt[carIdx] = time;
     }
 
-    /// <summary>The nearest car ahead on the road he's lapping, or of another class (12-13), and how far ahead (laps).</summary>
+    /// <summary>A car of another class he's really catching (12-15, his): its last green lap is slower than his typical
+    /// one (a pit lap isn't green). The gap alone isn't catching: a GTP that had just lapped him was held up by the GT3
+    /// ahead and called. Before it has a lap, its class's estimated lap against his class's; unknown, not slower.</summary>
+    private static bool Slower(Session session, Car me, Car car)
+    {
+        double? typical = session.PaceWindow.TypicalS(me, session.SessionNum) ?? BlueFlagWatch.Pace(session, me);
+        if (LastGreenLapS(session, car) is { } its && typical is { } mine)
+        {
+            return its > mine;
+        }
+        return ClassLapS(session, car) is { } theirs && ClassLapS(session, me) is { } ours && theirs > ours;
+    }
+
+    private static double? LastGreenLapS(Session session, Car car) =>
+        car.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps)
+            ? laps.Values.Where(l => l.Green && l.LapTimeS is > 0).MaxBy(l => l.LapNumber)?.LapTimeS : null;
+
+    private static double? ClassLapS(Session session, Car car) =>
+        session.Info?.Drivers.FirstOrDefault(d => d.CarIdx == car.Idx)?.CarClassEstLapS is > 0 and { } lap ? lap : null;
+
+    /// <summary>The nearest car ahead on the road he's lapping, or of another class and slower (12-13, 12-15), and how far
+    /// ahead (laps).</summary>
     private static (Car Car, double Laps)? Nearest(Session session, Car me)
     {
         (Car, double)? nearest = null;
         foreach (Car car in session.Cars.Values)
         {
             double ahead = AheadLaps(me, car);
-            if (car.Idx != me.Idx && OnTrack(session, car) && ahead is > 0 and < 0.5 && (IsLapped(me, car) || !car.SameClass(me))
+            if (car.Idx != me.Idx && OnTrack(session, car) && ahead is > 0 and < 0.5 && (car.SameClass(me) ? IsLapped(me, car) : Slower(session, me, car))
                 && (nearest is null || ahead < nearest.Value.Item2))
             {
                 nearest = (car, ahead);

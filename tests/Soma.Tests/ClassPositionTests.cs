@@ -166,28 +166,27 @@ public class ClassPositionTests
         Assert.Equal(["A GTP is lapping you, 5 seconds back"], said);
     }
 
-    /// <summary>12-15 at the Glen (20261215-164751, 17:23:33, his flag): a GTP laps him, pulls out past 3 s, is held up
-    /// passing the GT3 ahead and drops back inside: he's just seen it go by, so nothing. A minute on, it's said.</summary>
-    [Fact]
-    public void AClassCarThatJustWentByIsNotSaid()
-    {
-        Assert.Empty(AheadSaid((0, 0.01), (5, 0.03), (10, 0.041), (13, 0.034), (14, 0.031)));
-        Assert.Equal(["Next car is a GTP"], AheadSaid((0, 0.01), (5, 0.03), (10, 0.05), (70, 0.04), (71, 0.03)));
-    }
+    /// <summary>A car of another class ahead, closing past the 3 s mark, is said only when he's really catching it (12-15,
+    /// his): its laps are slower than his 90 s. 20261215-164751, 17:23:33: a GTP that had just lapped him was held up
+    /// passing the GT3 ahead, the gap fell back inside 3 s, and it was "Next car is a GTP". 0.04 lap is 3.6 s.</summary>
+    [Theory]
+    [InlineData(78.0, false)] // a healthy GTP
+    [InlineData(95.0, true)]  // a damaged one
+    [InlineData(null, false)] // no lap yet, and no class times to go by
+    public void AnotherClassIsSaidOnlyWhenSlower(double? itsLapS, bool said) =>
+        Assert.Equal(said ? ["Next car is a GTP"] : [], AheadSaid(itsLapS, (0, 0.05), (1, 0.04), (2, 0.03), (3, 0.02)));
 
-    /// <summary>A car of another class ahead on the road (on his lap), closing past the 3 s mark: "Next car is a GTP".
-    /// His laps 90 s, so 0.04 lap is 3.6 s, 0.03 lap 2.7 s.</summary>
     [Fact]
-    public void ClosingOnAnotherClassSaysWhatItIs() =>
-        Assert.Equal(["Next car is a GTP"], AheadSaid((0, 0.05), (1, 0.04), (2, 0.03), (3, 0.02)));
+    public void AGtpThatJustWentByIsNotSaid() =>
+        Assert.Empty(AheadSaid(78, (0, 0.01), (5, 0.03), (10, 0.041), (13, 0.034), (14, 0.031), (90, 0.05), (91, 0.03)));
 
     /// <summary>Pulling away from him (a GTP after it passed): nothing said.</summary>
     [Fact]
     public void AnotherClassPullingAwayIsNotSaid() =>
-        Assert.Empty(AheadSaid((0, 0.02), (1, 0.03), (2, 0.04), (3, 0.05)));
+        Assert.Empty(AheadSaid(95, (0, 0.02), (1, 0.03), (2, 0.04), (3, 0.05)));
 
     /// <summary>A GTP ahead on the road, frames of (time, lap ahead of him); him car 0, a GT3, on lap 5.</summary>
-    private static List<string> AheadSaid(params (double Time, double Ahead)[] steps)
+    private static List<string> AheadSaid(double? itsLapS, params (double Time, double Ahead)[] steps)
     {
         var watch = new LappedAheadWatch();
         return [.. steps.Select(s =>
@@ -200,6 +199,10 @@ public class ClassPositionTests
             me.Laps[0] = new Dictionary<int, Lap> { [5] = new Lap(0, 0, 5, 90.0, 0, 0) };
             session.Cars[0] = me;
             session.Cars[10] = new Car(10, 1, 0, s.Time, TrackSurface.OnTrack, 0.5 + s.Ahead, 5) { ClassId = Gtp };
+            if (itsLapS is { } its)
+            {
+                session.Cars[10].Laps[0] = new Dictionary<int, Lap> { [5] = new Lap(10, 0, 5, its, 0, 0) };
+            }
             return watch.Update(session)?.ToSpeech();
         }).OfType<string>()];
     }
