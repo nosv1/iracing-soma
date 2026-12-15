@@ -165,6 +165,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Mechanic** (12-13, his): help with car setups. First case: Merc GT3 at the Glen doesn't rotate, needs high-speed
   rotation. Measure understeer from telemetry (steering angle against yaw rate and speed, by corner, low against high
   speed) before advising; then the change and why.
+  **Claude as the setup expert** (12-15, his: "at some time, that'd be handy"). Start with a setup brief (the hub's
+  "Becoming the expert"): sources for what each change does, per car, dated. The numbers are already recorded: session
+  YAML `CarSetup` has the whole setup and `DriverSetupName` its name, so a change can be set against his laps. First
+  baseline: the Glen Classic Boot, 12-14 18:19, `medium_downforce_sprint.sto` modified.
 - **Spot 2 on road courses, automatic** (12-13, his, "probably"): the longest straight nearest the 50 % mark of the
   lap. Glen Classic Boot (the league layout) has no Inner Loop chicane, so the back straight is one long run.
 - **GT3 restart line at the Glen** (12-13): he stopped level with the pit-entry barrels on his out lap, lap distance
