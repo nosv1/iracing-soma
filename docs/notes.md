@@ -1137,6 +1137,21 @@ Known: hovering the trace within its first second restarts the draw.
 
 ## Next
 
+**Handoff, 12-15 17:40:** main a2fd481 = the release (published 17:38, his OK), before tonight's BWRL race. From his 45 min
+official race at the Glen (`20261215-164751`; hit on lap 4, crashed out on lap 8):
+- **Laps left** = the laps he drives until the leader is done, at his pace. It gave a GT3 the GTPs' laps (28, not 24), and
+  took off laps he was down, which don't shorten his race. The box call and the pit fuel use it.
+- **One stop** = the fuel in the car and then a full tank (it asked a full tank alone to cover the race).
+- Optional repair over 2 minutes is said in minutes. Countdown lines are rendered ahead (each came 0.75 s late).
+- "Next car is a GTP" only when its last green lap is slower than his typical one (replaces any other class closing).
+- **Not yet driven:** all of it; replayed on that race only. Listen for the countdown's timing at a real stop.
+- **Flaky once:** `AFileHeldOpenKeepsTheWholeRawCopyUntilTheNextTry` failed in one full run of three, 8 of 8 alone; cause
+  not found (message not kept). The archiver deletes raw copies: look if it happens again.
+- An official split start says "Green" twice a second apart (iRacing's for his split, then his class leader going).
+- **Setup brief** on `claude/setup-brief`, not merged (his call). After it was written: the lap 8 spin at T6 was on entry, off
+  throttle, 6 km/h or more faster in; the slide grew as the brake came off, so not a rear lockup. His changes for
+  rotation would make that worse. A second source agrees on the cures (preload, rear rebound): learnsetup.gitbook.io.
+
 **Handoff, 12-15 16:40:** main 7d98f31 = the release (published 16:39): plus the race trace tooltip fix (his
 screenshot: the entrances' fill `both` trapped the fixed tooltip in its box; now `backwards`, and a page test). Not yet
 seen on his real chart. Soma Dev was open, so it was merged and published from a worktree: **his repo folder is behind
