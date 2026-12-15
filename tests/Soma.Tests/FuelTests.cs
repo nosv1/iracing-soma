@@ -72,6 +72,27 @@ public class FuelTests
             new FuelWatch { PriorLitresPerLap = 0.9 }.Update(CautionOnLapOne())?.ToSpeech());
     }
 
+    /// <summary>His, 12-14: leaving the pit box, where the fuel stands (the fill done): once, as he pulls away.</summary>
+    [Fact]
+    public void LeavingTheBoxSaysTheFuel()
+    {
+        static Session At(bool inStall, double fuelL)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+            session.DurationType = DurationType.Laps;
+            session.SessionLapsRemain = 20;
+            session.FuelLevelL = fuelL;
+            session.InPitStall = inStall;
+            session.Cars[0] = new Car(0, 2, 0, 232, TrackSurface.InPitStall, 0.3, 1);
+            return session;
+        }
+        var watch = new FuelWatch { PriorLitresPerLap = 2 };
+        Assert.Null(watch.Update(At(inStall: true, fuelL: 30)));
+        Assert.Null(watch.Update(At(inStall: true, fuelL: 46))); // filling
+        Assert.Equal("Fuel to the end, 1 lap spare", watch.Update(At(inStall: false, fuelL: 46))?.ToSpeech());
+        Assert.Null(watch.Update(At(inStall: false, fuelL: 46)));
+    }
+
     [Fact]
     public void ShortByTheReserveIsSaidShort() =>
         Assert.Equal("Short 1 lap on fuel, one stop does it", FuelWatch.PlanFor(30, 60, 2, 14, 1.1, false)!.ToSpeech());
