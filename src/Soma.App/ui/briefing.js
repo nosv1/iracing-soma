@@ -276,6 +276,9 @@
     $("bf-sg").hidden = !lines.length || !b.typicalLapS;
     $("bf-pick").hidden = !$("bf-sg").hidden;
     $("bf-sg-none").hidden = !$("bf-sg").hidden;
+    // With the length and his lap known, no lines means no stop (12-14, his: a 20 minute race said "needs the length").
+    $("bf-sg-none").textContent = (b.laps || b.minutes) && b.typicalLapS
+      ? "No stop needed: the race fits in one tank." : "Needs the race's length and your lap here.";
     if ($("bf-sg").hidden) { trace = null; return; }
     const laps = lines[0].stintLaps.reduce((a, n) => a + n, 0), best = Math.min(...lines.map(l => l.totalS));
     $("bf-stints").innerHTML = lines.map(l => {
