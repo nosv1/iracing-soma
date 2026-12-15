@@ -128,8 +128,8 @@ internal sealed class FuelWatch
         return plan;
     }
 
-    /// <summary>Laps of fuel against laps left (Chris, 12-11). Laps left: the leader's laps left, less the
-    /// whole laps he'll be down at the flag (<see cref="Session.LapsRemaining"/>). Laps of fuel: the tank at his green burn
+    /// <summary>Laps of fuel against laps left (Chris, 12-11). Laps left: those he drives until the
+    /// leader finishes (<see cref="Session.LapsRemaining"/>). Laps of fuel: the tank at his green burn
     /// (L/min at his median green lap), less <see cref="ReserveLaps"/>. Green burn under caution too: the
     /// rest of the race is assumed green, for safety. Null until the burn is known.</summary>
     private FuelFact? Plan(Session session, bool caution)

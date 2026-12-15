@@ -29,7 +29,7 @@ time only matters where it moves him against the iRating line (2).
   2.105–2.170 L over lap times of 48.6–51.3 s; Pocono (not flat out) 0.85 s faster *and* 0.1 L (5 %) less in the
   draft, because the tow lets him lift. Small samples (4 drafted laps at Daytona, 3 alone at Pocono).
 - **Lap time used:** the median of the same 5 laps.
-- **Laps left** (his, 12-11): the leader's laps left, less the whole laps he'll be down at the flag (section 4). A timed race uses section 4's
+- **Laps left** (his, 12-11): those he drives until the leader finishes (section 4). A timed race uses section 4's
   estimate; a lap race uses iRacing's `SessionLapsRemainEx` (the leader's, so not yet less laps down: errs safe).
 - **Laps of fuel:** `fuel ÷ L/lap − reserve`, where `L/lap = L/min × median lap ÷ 60`.
 - **Reserve** (his, 12-11): **1.1 laps**, a setting. Enough when laps of fuel ≥ laps left, i.e. with 1.1 laps left
@@ -104,10 +104,13 @@ backed up from (2.9 m at 743 s, 5.4 m at 3462 s, the 4-tyre stop), one rolled ba
 His design (12-10): the leader ends the race.
 - **Leader's laps left:** `floor((clock left + leader's progress this lap × pace) ÷ pace) + 1`, where pace is the
   leader's **typical lap** (middle 3 of its last 5 green laps; its best lap before it has one).
-- **His laps left:** the leader's, **minus the whole laps he'll be down at the flag**:
-  `floor(laps down now + leader's laps to run × (1 − leader's pace ÷ his pace))`, his pace as the leader's. The second
-  part is from 12-15 (his fix): behind 90.3 s GTPs on 103 s laps with 40 minutes left, he was given 28 laps, not 24.
-  The briefing already counted this way (12-14). Before he has a lap time: only the laps he's down now.
+- **His laps left** (12-15, his fix): the laps he drives until the leader is done, at his own pace:
+  `ceil(his progress this lap + leader's time to finish ÷ his pace)`, never past the leader's lap count. Behind 90.3 s
+  GTPs on 103 s laps with 40 minutes left that's 24; it said 28. The briefing already counted this way (12-14).
+- **Laps he's down don't come off** (it did until 12-15): they're behind him, and he still drives until the leader is
+  done. Out of the Glen pits with 30 minutes left and laps down, taking them off said "Fuel to the end" on 15 laps of fuel
+  with 19 to go.
+- Before he has a lap time: the leader's pace (more laps, the safe side).
 - Not yet counted: pit stops still to come, the leader's or anyone's (later, his call).
 - **The "+ 1" finish rule, measured 12-11:** in all 6 timed races whose recording covers the clock reaching zero
   (Tsukuba, Spa, Bugatti ×3, 12-08 night), the leader crossed the line once after zero and that crossing ended the
