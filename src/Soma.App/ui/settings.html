@@ -198,7 +198,26 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
 .map .calm{fill:none;stroke:#1a9e4a;stroke-width:17;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .map .spot{cursor:pointer}
 .map text{font:700 15px "Barlow Condensed",sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+/* Motion (12-15, his: a page or the strategy charts popping into existence was harsh on the eyes). What appears eases
+   in once: a page when its tab opens, a box when it's shown, a popup. Under .enter (a page that just opened, the charts
+   that just appeared; off after a second) the groups follow column by column, the stint bars grow and the race trace
+   draws in. A redraw after an edit doesn't move. All off with the system's reduce-motion setting (WCAG 2.3.3). */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{animation:rise .24s ease-out both}
+#pop,#found,#bf-list{animation:drop .14s ease-out both;transform-origin:top}
+.enter .grp{animation:rise .3s ease-out both}
+.enter :is(#board,.bf-board)>:nth-child(2) .grp{animation-delay:.05s}
+.enter :is(#board,.bf-board)>:nth-child(3) .grp{animation-delay:.1s}
+.enter :is(#board,.bf-board)>:nth-child(n+4) .grp{animation-delay:.15s}
+.enter .sg-seg{animation:grow .5s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}
+.enter .sg-row:nth-child(2) .sg-seg{animation-delay:.06s}.enter .sg-row:nth-child(3) .sg-seg{animation-delay:.12s}.enter .sg-row:nth-child(n+4) .sg-seg{animation-delay:.18s}
+.enter #bf-trace polyline{stroke-dasharray:1;animation:draw .8s ease-out .15s both}
+.tabs button{transition:color .2s,border-color .2s,background-color .2s}
+.toast{transition:opacity .2s,transform .2s;transform:translate(-50%,8px)}.toast.show{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){th,td{padding:8px 3px}thead th{font-size:12px}td:first-child small{display:none}tr.slot td:first-child small{display:block}tr.detail td small{display:block}}
 </style>
 </head>
@@ -900,12 +919,24 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
     } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); }
   }
 
+  // Motion: "enter" plays a page's entrance (CSS), then comes off so a redraw after an edit doesn't move.
+  const entering = new Map(); // page section -> the timer taking its "enter" off; holds at most the four pages
+  function enter(el) {
+    if (!el) return;
+    clearTimeout(entering.get(el));
+    el.classList.add("enter");
+    entering.set(el, setTimeout(() => el.classList.remove("enter"), 1200));
+  }
+  const shownPage = () => document.querySelector("section[data-page]:not([hidden])");
+
   // Pages: one section at a time; the page is kept in the address (#engineer) so a reload stays put.
   function showPage(name) {
     const tabs = [...document.querySelectorAll(".tabs button")];
     if (!tabs.some(t => t.dataset.page === name)) name = tabs[0].dataset.page;
+    const was = shownPage();
     for (const t of tabs) t.setAttribute("aria-selected", String(t.dataset.page === name));
     for (const s of document.querySelectorAll("section[data-page]")) s.hidden = s.dataset.page !== name;
+    if (shownPage() !== was) enter(shownPage()); // the tab he's on again doesn't replay
     history.replaceState(null, "", `#${name}`);
     remember("page", name);
   }
@@ -917,7 +948,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
   new ResizeObserver(() => document.documentElement.style.setProperty("--head", `${$("pagehead").offsetHeight}px`)).observe($("pagehead"));
   // The X closes Soma (Chris, 12-08): tell it. A reload sends this too; Soma waits 5 s for a page.
   addEventListener("pagehide", () => { if (location.port === "5317") navigator.sendBeacon("/api/closing", new Blob(["{}"], { type: "application/json" })); });
-  load().then(() => { loadTracks(); setInterval(poll, 2000); });
+  load().then(() => { enter(shownPage()); loadTracks(); setInterval(poll, 2000); }); // the first page plays in with its data
 }
 </script>
 <script src="/briefing.js"></script>
