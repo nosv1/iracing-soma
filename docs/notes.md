@@ -1126,7 +1126,19 @@ At home, PC. Merged twice (his OK) and published 19:24: main 946d4bc is the rele
 - **My misses tonight:** wrote the pit test expecting "Box this lap" without checking its trigger; a new call came up
   Off (missing default; now a test); a build error hidden by a piped test run (now gated on the build).
 
+### 2026-12-15 (08:10 to 08:27): motion on the page (Claude builds, he designs)
+
+His idea from bed: pages and the strategy charts popping into existence were harsh on the eyes. Built CSS entrances
+(`claude/ui-motion`, merged with his OK, 4e91c4c, published 08:26): a page eases in on its tab, its groups column by
+column; shown boxes and popups fade in; strategy bars grow and the race trace draws in when the charts appear. Only
+on appearing (an "enter" class, off after 1.2 s), so a redraw after an edit doesn't move; off under reduce-motion.
+Checked: build, 563 tests, headless end-state screenshots (preview server, not 5317). **Unseen in motion by him.**
+Known: hovering the trace within its first second restarts the draw.
+
 ## Next
+
+**Handoff, 12-15 08:27:** main 4e91c4c = the release (published 08:26): 12-14 night's plus the motion. Race tonight,
+BWRL Glen: the 12-14 19:26 handoff's race-day steps stand. He looks at the motion next time Soma opens.
 
 **Handoff, 12-14 night:** main 1c158ca = the release (published after 19:26, his OK): plus pace carried through the
 event (practice/qualifying pace until race laps, like with like), pit exit's clock stored per stop (new stops; the
