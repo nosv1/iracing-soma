@@ -1137,6 +1137,12 @@ Known: hovering the trace within its first second restarts the draw.
 
 ## Next
 
+**Handoff, 12-15 16:40:** main 7d98f31 = the release (published 16:39): plus the race trace tooltip fix (his
+screenshot: the entrances' fill `both` trapped the fixed tooltip in its box; now `backwards`, and a page test). Not yet
+seen on his real chart. Soma Dev was open, so it was merged and published from a worktree: **his repo folder is behind
+origin/main, pull it** once Soma Dev is closed. His Glen Classic Boot setup (12-14 18:19 recording): iRacing's
+`medium_downforce_sprint.sto`, modified, 12 L in it from the pit test. Session YAML `CarSetup` holds the whole setup.
+
 **Handoff, 12-15 08:27:** main 4e91c4c = the release (published 08:26): 12-14 night's plus the motion. Race tonight,
 BWRL Glen: the 12-14 19:26 handoff's race-day steps stand. He looks at the motion next time Soma opens.
 
