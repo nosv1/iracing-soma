@@ -154,6 +154,18 @@ public class PitBoxTests
         Assert.Equal(spare, PitLeaveWatch.SpareOptionalS(session, marginS));
     }
 
+    /// <summary>The countdowns are rendered ahead (12-15, his: "a second or two late when saying leave pits"; each number
+    /// took 0.75 s to make after its moment).</summary>
+    [Fact]
+    public void CountdownsAreRenderedAhead()
+    {
+        IReadOnlyList<string> ready = CountdownPhrases.All();
+        Assert.All(PitLeaveWatch.DefaultMarksS, m => Assert.Contains(new LeaveFact(m, First: m >= 10).ToSpeech(), ready));
+        Assert.All([5, 3, 2, 1], m => Assert.Contains(new PitBoxFact(m, First: m == 5).ToSpeech(), ready));
+        Assert.Contains(new LeaveFact(0, First: false).ToSpeech(), ready);
+        Assert.Equal(ready.Count, ready.Distinct().Count());
+    }
+
     /// <summary>Minutes once the repair is over two (his, 12-15: "hearing 200 some seconds out of 300 some seconds is
     /// tough to work out").</summary>
     [Theory]

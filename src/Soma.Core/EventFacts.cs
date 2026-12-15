@@ -460,6 +460,19 @@ internal sealed record LeaveFact(int SecondsLeft, bool First, int? SpareOptional
         : $"{spare} of {optional} seconds of optional repair";
 }
 
+/// <summary>The engineer's countdown lines, said to the second, so rendered ahead (12-15, his: they came a second or two
+/// late). A line not here is rendered when it's said.</summary>
+internal static class CountdownPhrases
+{
+    public static IReadOnlyList<string> All() =>
+    [
+        .. Enumerable.Range(1, 10).Select(n => new LeaveFact(n, First: false).ToSpeech()),
+        new LeaveFact(0, First: false).ToSpeech(),
+        .. PitLeaveWatch.DefaultMarksS.Where(m => m >= 10).Select(m => new LeaveFact(m, First: true).ToSpeech()),
+        new PitBoxFact(5, First: true).ToSpeech(),
+    ];
+}
+
 /// <summary>Leave the pits in qualifying (Chris, 12-14), counting down to his leave-by time. Placeholder wording.</summary>
 internal sealed record QualiExitFact(int SecondsLeft, bool First) : EventFact
 {

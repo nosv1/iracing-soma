@@ -40,6 +40,11 @@ internal sealed class LappedAheadWatch
         double before = _carIdx == lapped.Car.Idx ? _gapS : 0; // first seen this frame: no crossing
         _carIdx = lapped.Car.Idx;
         _gapS = gapS;
+        if (gapS <= MarkS && before <= MarkS && !lapped.Car.SameClass(me))
+        {
+            Remember(lapped.Car.Idx, session.SessionTime); // it just went by him: no news when it's held up ahead (12-15, his)
+            return null;
+        }
         if (before <= MarkS || gapS > MarkS
             || (_saidAt.TryGetValue(lapped.Car.Idx, out double at) && session.SessionTime - at < QuietS))
         {
@@ -48,11 +53,7 @@ internal sealed class LappedAheadWatch
         if (!lapped.Car.SameClass(me))
         {
             // Another class: awareness only, no place or gap (12-13, his: "next car is a X").
-            if (_saidAt.Count >= MaxRemembered)
-            {
-                _saidAt.Clear();
-            }
-            _saidAt[lapped.Car.Idx] = session.SessionTime;
+            Remember(lapped.Car.Idx, session.SessionTime);
             return new LappedAheadFact(1, MarkS, [], lapped.Car.Idx) { OtherClass = session.ClassNameOf(lapped.Car.Idx) };
         }
         List<Car> clump = Clump(session, me, lapped.Car, paceS);
@@ -70,6 +71,15 @@ internal sealed class LappedAheadWatch
         }
         int[] racing = [.. clump.Where(c => !IsLapped(me, c) && c.SameClass(me)).Select(c => c.Position).Order()];
         return new LappedAheadFact(lappedCars.Count, MarkS, racing, lapped.Car.Idx);
+    }
+
+    private void Remember(int carIdx, double time)
+    {
+        if (_saidAt.Count >= MaxRemembered)
+        {
+            _saidAt.Clear();
+        }
+        _saidAt[carIdx] = time;
     }
 
     /// <summary>The nearest car ahead on the road he's lapping, or of another class (12-13), and how far ahead (laps).</summary>

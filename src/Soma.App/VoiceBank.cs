@@ -25,6 +25,9 @@ internal sealed class VoiceBank : IDisposable
     /// <summary>The spotter voice and speed, for a phrase not rendered yet (boxed for Volatile).</summary>
     private object _spotter;
 
+    /// <summary>The engineer's countdown lines, rendered ahead like the spotter's phrases (12-15); one voice and speed.</summary>
+    private ConcurrentDictionary<string, byte[]> _countdownClips = new();
+
     /// <summary>Silence between the phrases of one call.</summary>
     private const int PhraseGapMs = 120;
 
@@ -51,7 +54,7 @@ internal sealed class VoiceBank : IDisposable
         _spotter = (Voice(spotterVoice), spotterSpeed);
         RenderPhrasesInBackground();
         _engineerVoice = Voice(engineerVoice);
-        SetEngineerSpeed(engineerSpeed);
+        SetEngineerSpeed(engineerSpeed); // renders the countdowns
     }
 
     /// <summary>English voices, for the settings page.</summary>
@@ -68,11 +71,43 @@ internal sealed class VoiceBank : IDisposable
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
         double pace = Math.Clamp(speed * (double)Volatile.Read(ref _engineerSpeed), 0.5, 2.0);
-        return Render(text, Volatile.Read(ref _engineerVoice), pace);
+        bool normal = Math.Abs(speed - 1.0) < 0.001; // the clips are at the voice's own pace
+        return normal && Volatile.Read(ref _countdownClips).TryGetValue(text, out byte[]? clip) ? clip
+            : Render(text, Volatile.Read(ref _engineerVoice), pace);
     }
 
-    public void SetEngineerSpeed(double speed) =>
+    public void SetEngineerSpeed(double speed)
+    {
         Volatile.Write(ref _engineerSpeed, Math.Clamp(double.IsFinite(speed) ? speed : 1.0, MinSpeed, MaxSpeed));
+        RenderCountdownsInBackground();
+    }
+
+    private void RenderCountdownsInBackground()
+    {
+        var clips = new ConcurrentDictionary<string, byte[]>();
+        Volatile.Write(ref _countdownClips, clips); // the old voice's clips go at once
+        (KokoroVoice voice, double speed) = (Volatile.Read(ref _engineerVoice), (double)Volatile.Read(ref _engineerSpeed));
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                foreach (string phrase in CountdownPhrases.All())
+                {
+                    if (!ReferenceEquals(clips, Volatile.Read(ref _countdownClips)))
+                    {
+                        return; // the voice or speed changed: a new render has started
+                    }
+                    clips[phrase] = Clip(phrase, voice, speed);
+                }
+                Log.Info($"countdown clips ready: {clips.Count}");
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                Log.Error("countdown clips not rendered; rendered when said", e);
+            }
+        }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "countdown clips" };
+        thread.Start();
+    }
 
     /// <summary>A line in any voice (the settings page's preview).</summary>
     public byte[] Preview(string text, string voiceName) => Render(text, Voice(voiceName));
@@ -112,6 +147,12 @@ internal sealed class VoiceBank : IDisposable
     private byte[] RenderPhrase(string phrase)
     {
         (KokoroVoice voice, double speed) = ((KokoroVoice, double))Volatile.Read(ref _spotter);
+        return Clip(phrase, voice, speed);
+    }
+
+    /// <summary>A phrase's clip from disk, rendered the first time.</summary>
+    private byte[] Clip(string phrase, KokoroVoice voice, double speed)
+    {
         string file = Path.Combine(ClipDir(voice, speed), phrase.Replace(' ', '_') + ".wav");
         if (!File.Exists(file))
         {
@@ -145,7 +186,11 @@ internal sealed class VoiceBank : IDisposable
         thread.Start();
     }
 
-    public void SetEngineerVoice(string voiceName) => Volatile.Write(ref _engineerVoice, Voice(voiceName));
+    public void SetEngineerVoice(string voiceName)
+    {
+        Volatile.Write(ref _engineerVoice, Voice(voiceName));
+        RenderCountdownsInBackground();
+    }
 
     public void Dispose() => _synth.Dispose();
 

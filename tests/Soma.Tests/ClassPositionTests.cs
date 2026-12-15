@@ -166,6 +166,15 @@ public class ClassPositionTests
         Assert.Equal(["A GTP is lapping you, 5 seconds back"], said);
     }
 
+    /// <summary>12-15 at the Glen (20261215-164751, 17:23:33, his flag): a GTP laps him, pulls out past 3 s, is held up
+    /// passing the GT3 ahead and drops back inside: he's just seen it go by, so nothing. A minute on, it's said.</summary>
+    [Fact]
+    public void AClassCarThatJustWentByIsNotSaid()
+    {
+        Assert.Empty(AheadSaid((0, 0.01), (5, 0.03), (10, 0.041), (13, 0.034), (14, 0.031)));
+        Assert.Equal(["Next car is a GTP"], AheadSaid((0, 0.01), (5, 0.03), (10, 0.05), (70, 0.04), (71, 0.03)));
+    }
+
     /// <summary>A car of another class ahead on the road (on his lap), closing past the 3 s mark: "Next car is a GTP".
     /// His laps 90 s, so 0.04 lap is 3.6 s, 0.03 lap 2.7 s.</summary>
     [Fact]
