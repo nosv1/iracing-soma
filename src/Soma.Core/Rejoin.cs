@@ -68,7 +68,17 @@ internal sealed class RejoinWatch
     /// <summary>Rule 3: cars looked at (the field, at most).</summary>
     public const int MaxCars = 64;
 
-    private double? _lastEst, _lastT, _fastSince, _saidAt;
+    private double? _fastSince, _saidAt;
+
+    /// <summary>Pace is measured across this much time, not frame to frame (12-14, the Glen: live at 60 Hz his estimated
+    /// lap time stood still for a frame or two at 155 kph, read as stopped, and "Wait" was said at speed).</summary>
+    public const double PaceSpanS = 0.2;
+
+    /// <summary>Rule 3: samples kept, over a second at 60 Hz.</summary>
+    private const int MaxSamples = 128;
+
+    /// <summary>His recent (session time, estimated lap time), oldest first, back to <see cref="PaceSpanS"/>.</summary>
+    private readonly Queue<(double T, double Est)> _samples = new();
     private bool _armed, _watching, _saidSafe, _stopped, _going;
     private int? _targetIdx;
 
@@ -112,16 +122,22 @@ internal sealed class RejoinWatch
         (_targetIdx, _saidAt, _fastSince) = (null, null, null);
     }
 
-    /// <summary>How fast his estimated lap time ran since the last frame (1.0 = a normal lap); null across the line.</summary>
+    /// <summary>How fast his estimated lap time ran over the last <see cref="PaceSpanS"/> (1.0 = a normal lap); null
+    /// across the line, after a jump back in time, or until there's that much to measure.</summary>
     private double? PaceNow(Car me, double now)
     {
-        (double? prevEst, double? prevT) = (_lastEst, _lastT);
-        (_lastEst, _lastT) = (me.EstTimeS, now);
-        if (me.EstTimeS is not { } est || prevEst is not { } before || prevT is not { } then || now <= then || est < before - 1)
+        if (me.EstTimeS is not { } est || (_samples.Count > 0 && (now <= _samples.Last().T || est < _samples.Last().Est - 1)))
         {
+            _samples.Clear(); // the line, a reset or a replay jump: start measuring again
             return null;
         }
-        return (est - before) / (now - then);
+        _samples.Enqueue((now, est));
+        while (_samples.Count > MaxSamples || (_samples.Count > 2 && now - _samples.ElementAt(1).T >= PaceSpanS))
+        {
+            _samples.Dequeue();
+        }
+        (double t0, double est0) = _samples.Peek();
+        return now - t0 >= PaceSpanS ? (est - est0) / (now - t0) : null;
     }
 
     private bool UpToSpeed(Car me, double pace, double now)
