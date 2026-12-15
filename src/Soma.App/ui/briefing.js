@@ -273,7 +273,9 @@
   function strategies(b) {
     const lines = b.strategies ?? [];
     chosen = { strategy: b.strategy || "fullTanks", confirmed: !!b.confirmed };
+    const appearing = $("bf-sg").hidden && lines.length > 0 && !!b.typicalLapS;
     $("bf-sg").hidden = !lines.length || !b.typicalLapS;
+    if (appearing) chartsEnter();
     $("bf-pick").hidden = !$("bf-sg").hidden;
     $("bf-sg-none").hidden = !$("bf-sg").hidden;
     // With the length and his lap known, no lines means no stop (12-14, his: a 20 minute race said "needs the length").
@@ -304,6 +306,13 @@
     }) };
     drawTrace();
   }
+  // Motion (12-15, his): charts that just appeared grow and draw in (CSS, under "enter"); a redraw after an edit doesn't.
+  let entering = 0;
+  function chartsEnter() {
+    clearTimeout(entering);
+    $("bf-sg").classList.add("enter");
+    entering = setTimeout(() => $("bf-sg").classList.remove("enter"), 1200);
+  }
   function drawTrace() {
     const svg = $("bf-trace");
     if (!trace || !svg.clientWidth) return;
@@ -313,7 +322,7 @@
     let h = "";
     for (let v = 0; v <= max; v += 25) h += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v} s</text>`;
     for (let k = 0; k <= 6; k++) { const lap = Math.max(1, Math.round((n * k) / 6)); h += `<text x="${x(lap)}" y="${H - 8}" text-anchor="middle">${lap}</text>`; }
-    for (const t of trace.lines) h += `<polyline fill="none" stroke="${t.colour}" stroke-width="2" stroke-linejoin="round" points="${t.lost.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>`;
+    for (const t of trace.lines) h += `<polyline pathLength="1" fill="none" stroke="${t.colour}" stroke-width="2" stroke-linejoin="round" points="${t.lost.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>`;
     if (R > 100) {
       // One label per finishing time (strategies that end level share it), spaced apart, kept inside the chart.
       const ends = [];
