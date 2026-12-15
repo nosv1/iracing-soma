@@ -1128,6 +1128,11 @@ At home, PC. Merged twice (his OK) and published 19:24: main 946d4bc is the rele
 
 ## Next
 
+**Handoff, 12-14 night:** main 1c158ca = the release (published after 19:26, his OK): plus pace carried through the
+event (practice/qualifying pace until race laps, like with like), pit exit's clock stored per stop (new stops; the
+Glen's past exits need a races.db rebuild, his OK), races against AI out of pace/races/qualifying/history (test drives
+stay; the Glen Merc: 32 -> 22 laps, races here 2 -> 0). Untested live.
+
 **Handoff, 12-14 19:26:** main 946d4bc = the release (published 19:24); his repo on `claude/settings-panel` (same code).
 Race tomorrow 12-15, BWRL Glen: Save race plan on race day (qualifying Minutes 20, Ends at 10:00, Last lap finishes,
 Run 6 → leave by 19:12; race Minutes 90; the GTP lap if known). **Pit stop human test to run again** (AI race, 12 L,
