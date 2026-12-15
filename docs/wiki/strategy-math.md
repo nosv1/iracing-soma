@@ -62,7 +62,8 @@ Parked (his, 12-11, until the proper strategy math):
 
 - **Optional repair given up** (his, 12-11): once, on stopping, when the repairs won't all fit: "To not get lapped,
   spare N of M seconds of optional repair", `N = ceil(required + optional − margin)`, at most the optional; M = all
-  the optional (N = M: none of it gets done). How iRacing spends repair seconds on damaged parts is unknown. Assumes the
+  the optional (N = M: none of it gets done). Over 2 minutes of optional it's in minutes (his, 12-15): "spare 3 minutes
+  40 of 5 minutes 20 optional repair". How iRacing spends repair seconds on damaged parts is unknown. Assumes the
   repairs run one after the other with nothing after them (unchecked).
 
 **Measured 12-11** (his stops in the recordings, read-only; 8 clean stops, 7 at Pocono, 1 at Bugatti): **launch out of

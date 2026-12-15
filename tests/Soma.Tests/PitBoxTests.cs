@@ -154,7 +154,14 @@ public class PitBoxTests
         Assert.Equal(spare, PitLeaveWatch.SpareOptionalS(session, marginS));
     }
 
-    [Fact]
-    public void SpareOptionalIsSaid() =>
-        Assert.Equal("To not get lapped, spare 30 of 60 seconds of optional repair", new LeaveFact(50, First: false, 30, 60).ToSpeech());
+    /// <summary>Minutes once the repair is over two (his, 12-15: "hearing 200 some seconds out of 300 some seconds is
+    /// tough to work out").</summary>
+    [Theory]
+    [InlineData(30, 60, "spare 30 of 60 seconds of optional repair")]
+    [InlineData(51, 120, "spare 51 of 120 seconds of optional repair")]
+    [InlineData(51, 133, "spare 51 seconds of 2 minutes 13 optional repair")]
+    [InlineData(220, 320, "spare 3 minutes 40 of 5 minutes 20 optional repair")]
+    [InlineData(320, 320, "spare 5 minutes 20 of 5 minutes 20 optional repair")]
+    public void SpareOptionalIsSaid(int spare, int optional, string said) =>
+        Assert.Equal($"To not get lapped, {said}", new LeaveFact(50, First: false, spare, optional).ToSpeech());
 }
