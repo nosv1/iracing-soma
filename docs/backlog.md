@@ -3,6 +3,16 @@
 Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built things move to the
 [wiki](wiki/README.md) (how they work, decisions); this file is only what's open. Cleaned 12-08.
 
+## Seed from what's known, not just this session (12-14 night, his)
+
+- **Pace carried across the event** (first): each car's typical lap from this event's practice and qualifying (same
+  server, same drivers) until it has race laps; then races.db's for drivers raced before. Gives the leader's pace (laps
+  left in a timed race: the fuel call from lap one; tonight it waited for lap 3) and the field's (catch, gap, fastest
+  behind, box ahead) from the green. He doesn't know the GTPs' pace ahead: Soma takes it from their qualifying.
+- **Pit exit timing from the exits on record**: store iRacing's estimated-time clock at each exit in races.db's stops
+  (his and every car's), rebuild races.db (his OK), seed `PitExitEstS` for Leave or lose a lap. Pit exit's position is
+  already seeded (12-14); the clock adds the corners.
+
 ## Briefing as his sheet (12-14 evening, his; sheet "Strats" tab, column R)
 
 - **Replays start without races.db** (12-14): live, the fuel call starts from his races.db burn; a replay of a short run
@@ -13,7 +23,8 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Qualifying, his flags from the Glen AI run (12-14):** time-left calls count to his window's end, not the session's;
   "clear by 30 seconds" (spare time to start his last lap) each lap of the run; leaving ahead of the first car beats the
   leave-by time (old league: no overtaking in qualifying, so the biggest gap and always on a hot lap); quali fuel can be
-  capped by the setup (17 L failed tech, the splitter too low); the out lap ran about 20 s quicker than lap + drive-through.
+  capped by the setup (17 L failed tech, the splitter too low). The out lap's 20 s was his start at the end of pit lane
+  (AI qualifying), not the model: keep it.
 - **"No stop needed"** in Strategies when the race fits in one tank (now: "Needs the race's length and your lap").
 
 - **Theoretical best** in "Lap pace" (his ask): the sum of his best sectors on valid green laps. Needs sectors in
