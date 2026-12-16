@@ -1137,10 +1137,26 @@ Known: hovering the trace within its first second restarts the draw.
 
 ## Next
 
-**Handoff, 12-15 evening, before the league race:** the release = main with `claude/pit-lane-own` (his OK): the Glen's pit
-lane is 29 s again (his own stops once he has 3; damaged cars in his official race had made it 49, and every strategy stop
-20 s dearer), and the stop ticks line up. Tests 583 pass; not driven. **Next after the race:** pit rules (backlog: iRacing's
-four kinds, `AltAssetTag` in the session YAML), then the race's own recording.
+**Handoff, 12-15 evening, before the league race (read this one first):**
+- **State:** the release = Soma Dev = main's code at e163eb5 (published 18:28); only notes and backlog since. 583 tests
+  pass. His folder is on `main`, behind by those docs commits: pull when he's off track. He was in practice for the BWRL
+  Glen race when this was written (`recordings/20261215-183357`); his GT3 qualifying was listed as 8:40 EST.
+- **Built today, replayed or tested but not driven:** page motion and the trace tooltip; laps left at his own pace until
+  the leader is done; one stop or more; optional repair in minutes; countdowns rendered ahead; "Next car is a GTP" only
+  when its laps are slower; pit lane from his own stops once he has 3 (29 s at the Glen, not 49); stop ticks aligned.
+- **First next session, his race:** what sounded wrong. Check in the recording: laps left and the fuel calls with GTPs
+  ahead; the litres set at the stop; the countdown's timing; the second "Green" (his margin is 35 km/h, up from 15) against
+  when the GT3 leader went; the safety car (the 12-13 open questions in [league-brief](league-brief.md)).
+- **Then, his asks:** (1) **pit rules** (backlog: iRacing's four kinds, `AltAssetTag` in the session YAML), (2) **a faster
+  car coming in practice** (backlog; the rule and wording need his OK).
+- **Waiting on his call:** merge `claude/setup-brief` (a document only). Add to it first: the T6 spin was on entry, off
+  throttle, so its changes for rotation (softer front bar, rear up) make that worse; preload and rear rebound are the
+  cures, from the manual and learnsetup.gitbook.io. The Mechanic's first check needs no driving: how fast he builds brake
+  pressure in each big stop (backlog).
+- **Ways of working, from today:** Soma Dev must refresh with every change (pull his folder after a merge); hold back
+  only while Soma is recording, or for untested code that touches his files. Low on tokens this week: keep it small.
+- **Watch:** replay a fix on the race it came from before merging. Today's first laps-left fix passed its tests and was
+  wrong once he was laps down; the replay showed it.
 
 **Handoff, 12-15 17:40:** main a2fd481 = the release (published 17:38, his OK), before tonight's BWRL race. From his 45 min
 official race at the Glen (`20261215-164751`; hit on lap 4, crashed out on lap 8):

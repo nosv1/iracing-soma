@@ -18,6 +18,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Replays start without races.db** (12-14): live, the fuel call starts from his races.db burn; a replay of a short run
   (the Glen AI race, 3 laps) never has a burn, so no fuel or box call, and its golden can't test them. Give the replay
   the same lookup.
+- **A faster car coming, in practice** (his, 12-15: "need to know in practice if a faster car is approaching"). Now only
+  "Hot lap behind" on his out lap (`HotLap.cs`); "A GTP is lapping you" is races only (`BlueFlags.cs`). Suggested, not yet
+  agreed: practice, any lap, a faster class or a quicker car of his class that's really closing (by lap pace, as "Next car
+  is a GTP" since 12-15): "A GTP behind, 5 seconds", 3, 1.
 - **Pit rules per race** (his, 12-15, before an official IMSA race at the Glen): IMSA does fuel and tyres at the same
   time; Soma assumes one after the other (the league's rule), so a tyre stop is priced too long there. It needs to be
   possible to change: at the same time = the longer of the two, not the sum. Touches the strategies' stop cost, when
