@@ -1137,15 +1137,22 @@ Known: hovering the trace within its first second restarts the draw.
 
 ## Next
 
-**Handoff, 12-15 evening, before the league race (read this one first):**
+**Handoff, 12-15 21:50, after the league race (read this one first):**
 - **State:** the release = Soma Dev = main's code at e163eb5 (published 18:28); only notes and backlog since. 583 tests
-  pass. His folder is on `main`, behind by those docs commits: pull when he's off track. He was in practice for the BWRL
-  Glen race when this was written (`recordings/20261215-183357`); his GT3 qualifying was listed as 8:40 EST.
-- **Built today, replayed or tested but not driven:** page motion and the trace tooltip; laps left at his own pace until
+  pass. His folder is on `main`, up to date. **The BWRL Glen race was run on the release and recorded** to the checkered
+  flag (21:41): `recordings/20261215-193922` (raw until that Soma closes, then the archive), log
+  `logs/20261215-193920.log`; practice is `20261215-183357`. Nobody has gone through it yet, and he hasn't said how it went.
+- **From the race's log, read only, not looked into:** plan "2 stops, laps 24 and 48"; 20:14 "Short 6 laps on fuel, one
+  stop does it"; 20:30 "Box this lap to stay ahead of the leader, fuel only, add 37 litres", "Box, box" 20:31, no stop
+  logged; 20:52 "4 tyres, add 80 litres", stopped 20:54; 20:55 "Short 2 laps on fuel"; 21:02 "The leader will catch you
+  this lap. Box this lap, 4 tyres, add 13 litres", stopped 21:04 for 13 L **without tyres**, 10 minutes after the last stop;
+  then "Fuel to the end, 1 lap spare". "Box in 5" took 0 ms (rendered ahead, works); **"Box, box" still took 1.05 s**: it
+  isn't in `CountdownPhrases`.
+- **Built today, tested before the race:** page motion and the trace tooltip; laps left at his own pace until
   the leader is done; one stop or more; optional repair in minutes; countdowns rendered ahead; "Next car is a GTP" only
   when its laps are slower; pit lane from his own stops once he has 3 (29 s at the Glen, not 49); stop ticks aligned.
-- **First next session, his race:** what sounded wrong. Check in the recording: laps left and the fuel calls with GTPs
-  ahead; the litres set at the stop; the countdown's timing; the second "Green" (his margin is 35 km/h, up from 15) against
+- **First next session:** ask how it went and what sounded wrong. Then in the recording: the lines above; laps left and the
+  fuel calls with GTPs ahead; the litres set at the stop; the countdown's timing; the second "Green" (his margin is 35 km/h, up from 15) against
   when the GT3 leader went; the safety car (the 12-13 open questions in [league-brief](league-brief.md)).
 - **Then, his asks:** (1) **pit rules** (backlog: iRacing's four kinds, `AltAssetTag` in the session YAML), (2) **a faster
   car coming in practice** (backlog; the rule and wording need his OK).
