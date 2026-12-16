@@ -1137,7 +1137,18 @@ Known: hovering the trace within its first second restarts the draw.
 
 ## Next
 
-**Handoff, 12-15 21:50, after the league race (read this one first):**
+**Handoff, 12-15 22:15, the Glen race gone through (read this one first):**
+- **He finished P21 of 37 GT3s.** Race page: https://claude.ai/artifact/Qsx1x3hi4AJW8N8waAMqDc (private; trace, losses, tyres, what-if).
+  Strategy deep dive is for another time, his words. Its questions: one stop on 3% saving, the splash, tyres against their cost.
+- **Merged (his OK), none of it heard live:** "Safe to rejoin" needs 6 s and stands to 4 s; "Wait" stops once he's driving on;
+  no places for other classes there; "P26 behind is faster"; a GTP is "a prototype"; repeated lines rendered ahead, "Box, box"
+  too; tyre age resets on tyres done in the box (iRacing's set count stayed at 1).
+- **Watch:** with 6 s, short ovals may rarely hear "Safe" (Southern National's 5.6 s opening isn't called now).
+- **Next bug:** last-lap passes that aren't (backlog, top of Bugs). Also in the backlog: reading who took tyres.
+- **OBS, his first stream:** the encoder skipped 96.9% of frames (NVENC 40 ms a frame, 16.7 allowed; drawing fine). OBS wasn't
+  run as admin, so it got no GPU priority. To try: run as admin, preset P3, multipass off. Not Soma's recording (0.2 MB/s).
+
+**Handoff, 12-15 21:50, after the league race:**
 - **State:** the release = Soma Dev = main's code at e163eb5 (published 18:28); only notes and backlog since. 583 tests
   pass. His folder is on `main`, up to date. **The BWRL Glen race was run on the release and recorded** to the checkered
   flag (21:41): `recordings/20261215-193922` (raw until that Soma closes, then the archive), log
