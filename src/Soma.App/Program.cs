@@ -319,7 +319,27 @@ internal static class Program
         Console.WriteLine($"race database: {RaceDbPath}");
         Console.WriteLine($"read {read} recording(s); now holds {db.Count("recordings")} recordings, {db.Count("sessions")} sessions, "
             + $"{db.Count("laps")} laps, {db.Count("stops")} stops, {db.Count("incidents")} incidents");
+        if (RecordingFiles.DefaultArchive() is { } archive)
+        {
+            WriteManifest(archive);
+        }
         return 0;
+    }
+
+    /// <summary>The archive's manifest.json, from what's in it now and the race database (12-16). Logged, not thrown: a
+    /// file OneDrive holds open is written on the next run.</summary>
+    private static void WriteManifest(string archive)
+    {
+        try
+        {
+            using var db = new RaceDb(RaceDbPath);
+            int listed = ArchiveManifest.Write(archive, db);
+            Log.Info(listed < 0 ? "archive manifest: nothing new" : $"archive manifest: {listed} recording(s) listed");
+        }
+        catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or UnauthorizedAccessException)
+        {
+            Log.Error("archive manifest: not written", e);
+        }
     }
 
     /// <summary>A track's recorded calm counts from the race database; none (reason logged) when it can't be read.</summary>
@@ -398,6 +418,7 @@ internal static class Program
             {
                 int done = RecordingArchiver.ArchiveFinished(ResolveFromRepo("recordings"), archive);
                 Log.Info($"archive: {done} recording(s) compressed into {archive}");
+                WriteManifest(archive);
             }
             finally
             {
