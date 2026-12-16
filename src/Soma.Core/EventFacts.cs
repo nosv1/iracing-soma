@@ -461,15 +461,26 @@ internal sealed record LeaveFact(int SecondsLeft, bool First, int? SpareOptional
 }
 
 /// <summary>The engineer's countdown lines, said to the second, so rendered ahead (12-15, his: they came a second or two
-/// late). A line not here is rendered when it's said.</summary>
+/// late), and the short lines said over and over (12-15, his: "phrases that are said repeatedly could be cached"; at the
+/// Glen 223 of 376 lines were repeats, 1-2 s each). A line not here is rendered when it's said.</summary>
 internal static class CountdownPhrases
 {
+    /// <summary>Seconds back a lapping car is counted in from, rendered ahead.</summary>
+    private const int LappingSeconds = 5;
+
     public static IReadOnlyList<string> All() =>
     [
         .. Enumerable.Range(1, 10).Select(n => new LeaveFact(n, First: false).ToSpeech()),
         new LeaveFact(0, First: false).ToSpeech(),
         .. PitLeaveWatch.DefaultMarksS.Where(m => m >= 10).Select(m => new LeaveFact(m, First: true).ToSpeech()),
         new PitBoxFact(5, First: true).ToSpeech(),
+        new BoxReminderFact().ToSpeech(),
+        .. new[] { SessionFlags.Blue, SessionFlags.Yellow, SessionFlags.Green, SessionFlags.Debris }.Select(FlagsChangedFact.Phrase),
+        new YellowClearedFact().ToSpeech(),
+        new PaceCarFact(Rolling: false).ToSpeech(),
+        new LappedAheadFact(1, LappedAheadWatch.DefaultMarkS, []).ToSpeech(),
+        .. Enumerable.Range(1, LappingSeconds).Select(s => new BlueFact(0, s, First: false).ToSpeech()),
+        .. Enumerable.Range(1, LappingSeconds).Select(s => new BlueFact(0, s, First: true) { OtherClass = Session.Prototype }.ToSpeech()),
     ];
 }
 
@@ -639,11 +650,12 @@ internal sealed record GapFact(int Position, double GapSAsPositive, int CarIdx =
 /// <summary>The fastest car behind (Chris, 12-09): "P5 gained 0.4, 1.8 behind", or when nobody
 /// gained, "Fastest behind is P5, 0.2 slower". Placeholder wording.</summary>
 /// <see cref="RateS"/>: what it gains a lap on typical pace, for the projection (12-10); null = <see cref="GainedS"/>.
-/// 12-10, his wording: "P10 is faster than you by 0.7 seconds a lap. They'll catch you in 4 laps."
+/// 12-10, his wording: "P10 is faster than you by 0.7 seconds a lap. They'll catch you in 4 laps."; "behind" added 12-15
+/// (his, the Glen: with no ahead or behind he had to work out where P26 was).
 internal sealed record BehindFact(int Position, double GainedS, double GapS, int CarIdx = -1, CatchProjection? Projection = null, double? RateS = null) : EventFact
 {
     public override string ToSpeech() => (GainedS >= PaceWatch.GainedS
-        ? $"P{Position} is faster than you by {OneDecimal(GainedS)} seconds a lap"
+        ? $"P{Position} behind is faster than you by {OneDecimal(GainedS)} seconds a lap"
         : $"Fastest behind is P{Position}, {OneDecimal(Math.Abs(GainedS))} slower")
         + (Projection is { } p ? $"\n{p.Say(ahead: false)}" : "");
 }

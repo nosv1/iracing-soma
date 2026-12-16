@@ -49,7 +49,7 @@ S2    186.87  spotter   Clear
 S2    191.67  spotter   Wait, After P20, 15 seconds
 S2    192.17  spotter   Car left
 S2    192.67  spotter   Clear
-S2    193.67  spotter   Wait, 15 seconds
+S2    193.87  spotter   Wait, 15 seconds
 S2    195.77  engineer  Contact, you're at 4x
 S2    196.27  spotter   Car right
 S2    197.47  spotter   Clear
@@ -110,8 +110,8 @@ S2    860.68  spotter   Clear
 S2    861.08  engineer  Blue flag
 S2    879.28  engineer  P1 lapping you, 5 seconds back
 S2    882.88  engineer  3 seconds
-S2    887.18  spotter   Wait, After P2, 7 seconds
-S2    889.28  spotter   Wait, 6 seconds
+S2    887.18  spotter   Wait, After P3, 13 seconds
+S2    889.28  spotter   Wait, After P2, 6 seconds
 S2    890.08  engineer  1 second
 S2    890.68  engineer  Loss of control, you're at 6x
 S2    891.38  spotter   Wait, 5 seconds
@@ -126,11 +126,10 @@ S2    917.98  engineer  1 second
 S2    918.38  engineer  Off track, you're at 8x
 S2    920.18  engineer  Blue flag
 S2    940.68  engineer  P14 lapping you, 1 second back
-S2    949.48  spotter   Wait, After P14, 2 seconds
+S2    949.48  spotter   Wait, After P4, 9 seconds
 S2    951.38  engineer  Blue flag
-S2    951.58  spotter   Wait, 1 second
+S2    951.58  spotter   Wait, 8 seconds
 S2    951.98  engineer  Loss of control, you're at 10x
-S2    953.18  spotter   Safe to rejoin
-S2    953.78  spotter   Wait, After P4, 7 seconds
-S2    955.88  spotter   Wait, 5 seconds
+S2    953.68  spotter   Wait, 7 seconds
+S2    955.78  spotter   Wait, 5 seconds
 frame errors: 0

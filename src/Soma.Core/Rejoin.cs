@@ -44,18 +44,26 @@ internal static class RejoinPhrases
 /// His rules (12-13). Armed once he's been up to speed (<see cref="OffWatch.DefaultUpToSpeed"/> of a normal lap for
 /// <see cref="OffWatch.SteadyS"/>) under green in a race, off pit road. Dropping below <see cref="SlowPace"/> starts
 /// the watch; getting back up to speed, a caution or pit road ends it, and once he's stopped and pulls away
-/// (<see cref="GoingPace"/>) it falls silent. While it runs, the cars behind on track and when
-/// each reaches his spot: none inside <see cref="SafeGapS"/> = "Safe to rejoin", once; otherwise "Wait",
-/// with the first gap of <see cref="SafeGapS"/> or more coming (after which car, in how long), or the biggest one
+/// (<see cref="GoingPace"/>) it falls silent; if he never stopped, it's silent while he's that much over his slowest
+/// (12-15, the Glen: ran wide at 84 kph, and "Wait" came 6 times up to 195 kph). While it runs, the cars behind on track and when
+/// each reaches his spot: none inside <see cref="ClearGapS"/> = "Safe to rejoin", once, and it stands until one is
+/// inside <see cref="SafeGapS"/>; otherwise "Wait", with the first gap of <see cref="ClearGapS"/> or more coming (after which car, in how long), or the biggest one
 /// when none is that big ("2 second gap"), and again every <see cref="WaitEveryS"/> with the time left.
 /// 12-13 at 448 s: "Wait, After P5, 14 seconds" (P5 passed at 462.1 s; P1 next at about 467.7 s).
 /// </summary>
 internal sealed class RejoinWatch
 {
     /// <summary>His defaults (12-13: "nerf the safe gap down to 4 seconds"); set on the page.</summary>
-    public const double DefaultSafeGapS = 4, DefaultWaitEveryS = 2, DefaultSlowPace = 0.5, DefaultGoingPace = 0.05;
+    public const double DefaultSafeGapS = 4, DefaultClearGapS = 6, DefaultWaitEveryS = 2, DefaultSlowPace = 0.5, DefaultGoingPace = 0.05;
 
     public double SafeGapS { get; set; } = DefaultSafeGapS;
+
+    /// <summary>"Safe to rejoin" needs this much (his OK, 12-15, the Glen: said with P10 5.4 s back, then "Wait" 1.6 s
+    /// later as P10 came inside 4 s). Never less than <see cref="SafeGapS"/>.</summary>
+    public double ClearGapS { get; set; } = DefaultClearGapS;
+
+    private double ToClearS => Math.Max(ClearGapS, SafeGapS);
+
     public double WaitEveryS { get; set; } = DefaultWaitEveryS;
 
     /// <summary>Below this much of a normal lap's pace he's off the race: the watch starts.</summary>
@@ -80,6 +88,7 @@ internal sealed class RejoinWatch
     /// <summary>His recent (session time, estimated lap time), oldest first, back to <see cref="PaceSpanS"/>.</summary>
     private readonly Queue<(double T, double Est)> _samples = new();
     private bool _armed, _watching, _saidSafe, _stopped, _going;
+    private double _slowest = double.MaxValue;
     private int? _targetIdx;
 
     public RejoinFact? Update(Session session)
@@ -113,13 +122,17 @@ internal sealed class RejoinWatch
         }
         _stopped |= p < GoingPace;
         _going |= _stopped && p >= GoingPace;
-        return _going ? null : Call(session, me, now);
+        _slowest = Math.Min(_slowest, p);
+        // Not latched: a car that slows again (the slide becomes a spin) hears "Wait" again.
+        bool drivingOn = !_stopped && p >= _slowest + GoingPace;
+        return _going || drivingOn ? null : Call(session, me, now);
     }
 
     private void Reset()
     {
         (_armed, _watching, _saidSafe, _stopped, _going) = (false, false, false, false, false);
         (_targetIdx, _saidAt, _fastSince) = (null, null, null);
+        _slowest = double.MaxValue;
     }
 
     /// <summary>How fast his estimated lap time ran over the last <see cref="PaceSpanS"/> (1.0 = a normal lap); null
@@ -154,7 +167,7 @@ internal sealed class RejoinWatch
     private RejoinFact? Call(Session session, Car me, double now)
     {
         List<(Car Car, double AtS)> coming = Coming(session, me);
-        if (coming.Count == 0 || coming[0].AtS >= SafeGapS)
+        if (coming.Count == 0 || coming[0].AtS >= (_saidSafe ? SafeGapS : ToClearS))
         {
             if (_saidSafe)
             {
@@ -177,13 +190,13 @@ internal sealed class RejoinWatch
             return new RejoinFact([RejoinPhrases.Wait]);
         }
         List<string> parts = [RejoinPhrases.Wait];
-        if (newTarget)
+        if (newTarget && after.SameClass(me)) // another class's place means nothing to him (12-15: a GTP was "P1")
         {
             parts.Add(RejoinPhrases.After(after.Position));
         }
         parts.Add(RejoinPhrases.Seconds(seconds));
         int gap = (int)Math.Floor(gapS);
-        if (newTarget && gapS < SafeGapS && gap >= 1)
+        if (newTarget && gapS < ToClearS && gap >= 1)
         {
             parts.Add(RejoinPhrases.GapOf(gap));
         }
@@ -200,7 +213,7 @@ internal sealed class RejoinWatch
             double next = i + 1 < coming.Count ? coming[i + 1].AtS
                 : coming[0].AtS + (LapS(session, coming[0].Car) ?? double.MaxValue / 2);
             double gap = next - coming[i].AtS;
-            if (gap >= SafeGapS)
+            if (gap >= ToClearS)
             {
                 return (coming[i].Car, coming[i].AtS, gap);
             }

@@ -53,7 +53,6 @@ S2    440.33  engineer  Personal best, 58.99
 S2    457.53  spotter   Car right
 S2    460.03  spotter   Wait, After P7, 2 seconds
 S2    460.23  spotter   Clear
-S2    462.13  spotter   Wait, 1 second
 S2    462.33  engineer  Contact, you're at 8x
 S2    494.13  engineer  Halfway home, 6 minutes left
 S2    494.13  engineer  Fastest lap, P1, 58.10

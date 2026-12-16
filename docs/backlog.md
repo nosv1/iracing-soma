@@ -58,6 +58,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Bugs (his flags)
 
+- **Passes that aren't, on the last lap** (12-15, his: "what was the influx of calls at the end of the race?"): from 5775 to
+  5837 s, "Gap to P19 / P18 / P13 / P12 ahead" while iRacing had him P21 to the line. Cars that had taken the flag left the
+  session, dropped out of `Session.PositionsOf`, and each looked like a place gained. Also wrong then: any position or iRating said.
+  Fix: a car that has finished keeps its place, and no pass calls once the class leader has the flag. Test first: the
+  recording 20261215-193922, 5735-5850 s.
+
 - **Voice speed sliders don't seem to work** (12-11, live at Langley): changing a voice's speed on the page made no
   audible difference. Unchecked: whether the setting reaches the synthesizer, and when (new calls only, or after a
   restart).
@@ -158,6 +164,18 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   regression over many green laps: lap time against fuel load and tyre age, untangled by laps after stops and different
   starting loads). Prices aggressive's lighter car (22 L less at the start, 8.5 s more filling) and curves the race
   trace.
+- **Did they take tyres** (12-15, his: "save that logic for Soma too, that'll be useful later"): iRacing doesn't report other
+  cars' tyre changes, so read it from how long they stood in the box. Worked out on the 12-15 Glen GT3 race:
+  1. Stopped = `CarIdxTrackSurface` in the stall and `CarIdxLapDistPct` not moving; time it. Ignore under 2 s.
+  2. Compare stops in the same pit window (fuel to the end, so similar litres). They fell in three groups: **31-34 s no
+     tyres** (12 cars), **44-45 s unclear** (5: his read is damage repairs; Claude's was two tyres, as all five are within 1 s), **51-55 s four** (8, his own 52.5 s with 80 L among them). So four tyres
+     cost about 20 s on top of the fuel there; service is sequential. Groups, not a fixed time: fuel, car and rules move them.
+  3. Not decided (say nothing): between groups (one at 47.9 s), or far over (71 s and 213 s: repairs). A short fill with
+     tyres can look like a long fill without: allow for laps since the last stop when stops are out of step.
+  - **Falloff, same race:** each car's lap pace after the stop less its own before it, green laps within 1.8 s of its median,
+    medians by group. Laps 2-8 after the stop: none +0.26 s, four +0.16. Laps 15-24: none +0.63 (10 cars), unclear +0.35 (4),
+    four -0.13 (6). So old tyres cost about 0.1 s a lap at first, about 0.7 by the end of the stint: roughly 10-12 s over
+    25 laps against 20 s in the box. 8 of the first 10 took none, the winner included. One race, tyres inferred.
 - **Pit command check in the sim** (12-13): the confirmed-strategy auto-set (`PitCommands.cs`) is untested in iRacing;
   a test drive with the tick on shows it in the black box.
 - **Where each call is said** (12-13, his: "when we make radio calls, think about where they should be called; if not,

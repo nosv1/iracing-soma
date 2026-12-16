@@ -163,6 +163,8 @@ public class PitBoxTests
         Assert.All(PitLeaveWatch.DefaultMarksS, m => Assert.Contains(new LeaveFact(m, First: m >= 10).ToSpeech(), ready));
         Assert.All([5, 3, 2, 1], m => Assert.Contains(new PitBoxFact(m, First: m == 5).ToSpeech(), ready));
         Assert.Contains(new LeaveFact(0, First: false).ToSpeech(), ready);
+        Assert.All(["Box, box", "Blue flag", "Yellow cleared", "1 second", "3 seconds", "Blue flag car ahead, 3 seconds", "A prototype is lapping you, 5 seconds back"],
+            line => Assert.Contains(line, ready)); // 12-15: the Glen's most repeated
         Assert.Equal(ready.Count, ready.Distinct().Count());
     }
 

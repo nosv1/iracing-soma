@@ -32,7 +32,7 @@ public class PaceTests
     }
 
     [Theory]
-    [InlineData(0.4, 1.8, "P5 is faster than you by 0.4 seconds a lap")]
+    [InlineData(0.4, 1.8, "P5 behind is faster than you by 0.4 seconds a lap")]
     [InlineData(-0.2, 3.0, "Fastest behind is P5, 0.2 slower")]
     [InlineData(0.01, 3.0, "Fastest behind is P5, 0.0 slower")]
     public void BehindWording(double gained, double gap, string said) =>
@@ -85,9 +85,9 @@ public class PaceTests
     [Fact]
     public void BehindSaysWhenTheyGetThere()
     {
-        Assert.Equal("P8 is faster than you by 0.4 seconds a lap\nThey'll catch you in 5 laps",
+        Assert.Equal("P8 behind is faster than you by 0.4 seconds a lap\nThey'll catch you in 5 laps",
             new BehindFact(8, 0.4, 1.8, Projection: new CatchProjection(5, 0)).ToSpeech());
-        Assert.Equal("P8 is faster than you by 0.4 seconds a lap\nThey'll catch you next lap",
+        Assert.Equal("P8 behind is faster than you by 0.4 seconds a lap\nThey'll catch you next lap",
             new BehindFact(8, 0.4, 1.8, Projection: new CatchProjection(1, 0.5)).ToSpeech());
     }
 }

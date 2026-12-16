@@ -431,6 +431,7 @@ internal sealed class Pipeline(
             player.Grid.AlarmS = current.GridAlarmS;
             player.HotLap.MarksS = current.HotLapMarksS;
             player.Rejoin.SafeGapS = current.RejoinSafeGapS;
+            player.Rejoin.ClearGapS = current.RejoinClearGapS;
             player.Rejoin.WaitEveryS = current.RejoinWaitEveryS;
             player.Rejoin.SlowPace = current.RejoinSlowPace;
             player.Rejoin.GoingPace = current.RejoinGoingPace;
