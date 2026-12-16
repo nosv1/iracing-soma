@@ -60,6 +60,21 @@ public class RejoinTests
         Assert.DoesNotContain(said, s => s.Contains(RejoinPhrases.Safe, StringComparison.Ordinal));
     }
 
+    /// <summary>The GTP leader was "After P1" at 4819.2 s: only his own class's cars are named by place.</summary>
+    [Fact]
+    public void AnotherClassHasNoPlace() =>
+        Assert.DoesNotContain(Said("glen_spin"), s => s.Fact.ToSpeech().Contains("After P1,", StringComparison.Ordinal));
+
+    /// <summary>glen_run_wide: the 12-15 league race, off at 3121 s, slowest 84 kph at 3123.2 s, never stopped. Live "Wait"
+    /// came 6 times, to 3131.3 s and 195 kph. Quiet once he's driving on.</summary>
+    [Fact]
+    public void DrivingOnWithoutStoppingIsQuiet()
+    {
+        List<(double Time, EventFact Fact)> said = Said("glen_run_wide");
+        Assert.NotEmpty(said);
+        Assert.All(said, s => Assert.True(s.Time < 3124.5, $"{s.Time:F1} {s.Fact.ToSpeech()}"));
+    }
+
     [Fact]
     public void EveryPhraseHasAClip()
     {

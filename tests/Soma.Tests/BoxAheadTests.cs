@@ -281,6 +281,28 @@ public class TyresRuleTests
 /// <summary>The set's age live (12-14): fuel burnt since iRacing counted a new set; a fill adds nothing.</summary>
 public class SetAgeTests
 {
+    /// <summary>12-15 at the Glen: the count stayed at 1, the four ticks cleared one by one in the box.</summary>
+    [Fact]
+    public void TyresDoneInTheBoxAreANewSet()
+    {
+        var watch = new BoxAheadWatch();
+        var fuel = new FuelWatch();
+        var window = new PaceWindow();
+        Session Box(PitService service, bool inStall, double fuelL)
+        {
+            Session session = At(fuelL, 1);
+            (session.PitService, session.InPitStall) = (service, inStall);
+            return session;
+        }
+        foreach (Session s in new[] { Box(PitService.Tyres, false, 6), Box(PitService.None, false, 5.5), Box(PitService.Tyres, false, 5.1), Box(PitService.Tyres, true, 5.1), Box(PitService.LeftRear, true, 84.8) })
+        {
+            watch.Update(s, fuel, window);
+        }
+        Assert.Equal(0.9, watch.SetAgeL, 6); // unticked on track, or one tyre still to do: the same set
+        watch.Update(Box(PitService.None, true, 84.8), fuel, window);
+        Assert.Equal(0, watch.SetAgeL, 6);
+    }
+
     private static Session At(double fuelL, int sets)
     {
         Session session = SessionFlagTests.SessionWith(SessionFlags.None);

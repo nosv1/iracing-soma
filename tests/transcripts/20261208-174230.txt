@@ -40,22 +40,14 @@ S2    140.38  spotter   Two left
 S2    141.08  spotter   Wait, After P15, 8 seconds
 S2    141.98  engineer  Off track, you're at 1x
 S2    142.78  spotter   Car left
-S2    143.08  spotter   Wait, 7 seconds
 S2    143.28  spotter   Clear
-S2    145.08  spotter   Wait, 7 seconds
-S2    147.08  spotter   Wait, 7 seconds
 S2    156.68  engineer  Debris
 S2    156.98  spotter   Wait, After P15, 5 seconds
 S2    157.18  spotter   Car left
 S2    158.48  spotter   Clear
-S2    158.98  spotter   Wait, 4 seconds
 S2    160.18  engineer  Off track, you're at 2x
-S2    160.98  spotter   Wait, 4 seconds
 S2    161.28  spotter   Car left
-S2    162.98  spotter   Wait, 4 seconds
 S2    163.78  spotter   Clear
-S2    164.98  spotter   Wait, 6 seconds
-S2    166.98  spotter   Wait, 7 seconds
 S2    167.68  engineer  P6 ahead, plus 35 iRating available
 S2    178.68  engineer  Gap to the P1 to P5 group ahead is 7.3 seconds, plus 49 iRating available
 S2    207.88  engineer  Debris

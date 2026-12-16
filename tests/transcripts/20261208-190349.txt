@@ -49,14 +49,7 @@ S2    449.78  spotter   Still there
 S2    451.08  spotter   Clear
 S2    476.98  spotter   Wait, After P30, 5 seconds
 S2    478.88  engineer  Contact, you're at 4x
-S2    479.08  spotter   Wait, 4 seconds
-S2    481.18  spotter   Wait, 4 seconds
-S2    483.28  spotter   Wait, 4 seconds
-S2    483.48  spotter   Wait, After P30, 4 seconds
 S2    483.58  engineer  P18 to P20 group ahead, still minus 30 iRating there
-S2    485.58  spotter   Wait, 5 seconds
-S2    487.68  spotter   Wait, 7 seconds
-S2    489.78  spotter   Wait, 7 seconds
 S2    491.18  spotter   Car right
 S2    495.18  spotter   Still there
 S2    495.78  spotter   Clear

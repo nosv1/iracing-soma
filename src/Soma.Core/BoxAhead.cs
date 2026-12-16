@@ -46,12 +46,18 @@ internal sealed class BoxAheadWatch
 
     private int _setsUsed = -1;
     private double _lastFuelL = -1;
+    private bool _tyresTicked;
 
     /// <summary>Adds this frame's burn to the set's age; a new set or session starts it again. A rise (a fill) adds
-    /// nothing; a drop over 1 L a frame (a reset, a new car) isn't a burn.</summary>
+    /// nothing; a drop over 1 L a frame (a reset, a new car) isn't a burn. A new set is iRacing's count going up, or the
+    /// last ticked tyre clearing in the box (12-15, the Glen: the count stayed at 1 through a 4-tyre stop, each tyre's
+    /// tick cleared as it was done, and 17 L later Soma asked for 4 more).</summary>
     private void TrackSetAge(Session session)
     {
-        if (session.TireSetsUsed != _setsUsed || session.Events.OfType<SessionChanged>().Any())
+        bool ticked = (session.PitService & PitService.Tyres) != 0;
+        bool changed = session.InPitStall && _tyresTicked && !ticked;
+        _tyresTicked = ticked;
+        if (changed || session.TireSetsUsed != _setsUsed || session.Events.OfType<SessionChanged>().Any())
         {
             SetAgeL = 0;
             _setsUsed = session.TireSetsUsed;

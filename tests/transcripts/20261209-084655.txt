@@ -49,7 +49,7 @@ S2    186.87  spotter   Clear
 S2    191.67  spotter   Wait, After P20, 15 seconds
 S2    192.17  spotter   Car left
 S2    192.67  spotter   Clear
-S2    193.67  spotter   Wait, 15 seconds
+S2    193.87  spotter   Wait, 15 seconds
 S2    195.77  engineer  Contact, you're at 4x
 S2    196.27  spotter   Car right
 S2    197.47  spotter   Clear

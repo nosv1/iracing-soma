@@ -44,7 +44,8 @@ internal static class RejoinPhrases
 /// His rules (12-13). Armed once he's been up to speed (<see cref="OffWatch.DefaultUpToSpeed"/> of a normal lap for
 /// <see cref="OffWatch.SteadyS"/>) under green in a race, off pit road. Dropping below <see cref="SlowPace"/> starts
 /// the watch; getting back up to speed, a caution or pit road ends it, and once he's stopped and pulls away
-/// (<see cref="GoingPace"/>) it falls silent. While it runs, the cars behind on track and when
+/// (<see cref="GoingPace"/>) it falls silent; if he never stopped, it's silent while he's that much over his slowest
+/// (12-15, the Glen: ran wide at 84 kph, and "Wait" came 6 times up to 195 kph). While it runs, the cars behind on track and when
 /// each reaches his spot: none inside <see cref="ClearGapS"/> = "Safe to rejoin", once, and it stands until one is
 /// inside <see cref="SafeGapS"/>; otherwise "Wait", with the first gap of <see cref="ClearGapS"/> or more coming (after which car, in how long), or the biggest one
 /// when none is that big ("2 second gap"), and again every <see cref="WaitEveryS"/> with the time left.
@@ -87,6 +88,7 @@ internal sealed class RejoinWatch
     /// <summary>His recent (session time, estimated lap time), oldest first, back to <see cref="PaceSpanS"/>.</summary>
     private readonly Queue<(double T, double Est)> _samples = new();
     private bool _armed, _watching, _saidSafe, _stopped, _going;
+    private double _slowest = double.MaxValue;
     private int? _targetIdx;
 
     public RejoinFact? Update(Session session)
@@ -120,13 +122,17 @@ internal sealed class RejoinWatch
         }
         _stopped |= p < GoingPace;
         _going |= _stopped && p >= GoingPace;
-        return _going ? null : Call(session, me, now);
+        _slowest = Math.Min(_slowest, p);
+        // Not latched: a car that slows again (the slide becomes a spin) hears "Wait" again.
+        bool drivingOn = !_stopped && p >= _slowest + GoingPace;
+        return _going || drivingOn ? null : Call(session, me, now);
     }
 
     private void Reset()
     {
         (_armed, _watching, _saidSafe, _stopped, _going) = (false, false, false, false, false);
         (_targetIdx, _saidAt, _fastSince) = (null, null, null);
+        _slowest = double.MaxValue;
     }
 
     /// <summary>How fast his estimated lap time ran over the last <see cref="PaceSpanS"/> (1.0 = a normal lap); null
@@ -184,7 +190,7 @@ internal sealed class RejoinWatch
             return new RejoinFact([RejoinPhrases.Wait]);
         }
         List<string> parts = [RejoinPhrases.Wait];
-        if (newTarget)
+        if (newTarget && after.SameClass(me)) // another class's place means nothing to him (12-15: a GTP was "P1")
         {
             parts.Add(RejoinPhrases.After(after.Position));
         }

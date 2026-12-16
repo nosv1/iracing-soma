@@ -51,10 +51,7 @@ S2    553.23  engineer  Slowest ahead is P5, 0.2 quicker
 S2    565.43  spotter   Wait, After P17, 14 seconds
 S2    566.83  engineer  Off track, you're at 1x
 S2    567.53  spotter   Wait, 13 seconds
-S2    569.63  spotter   Wait, 12 seconds
 S2    570.73  spotter   Car right
-S2    571.73  spotter   Wait, 12 seconds
-S2    573.83  spotter   Wait, 11 seconds
 S2    574.63  spotter   Clear
 S2    616.63  spotter   Car right
 S2    618.73  spotter   Clear
@@ -62,8 +59,6 @@ S2    640.53  engineer  5 laps to go
 S2    662.93  engineer  Debris
 S2    682.43  spotter   Wait, After P17, 18 seconds
 S2    683.73  engineer  Off track, you're at 2x
-S2    684.53  spotter   Wait, 17 seconds
-S2    686.63  spotter   Wait, 17 seconds
 S2    809.33  engineer  3 laps to go
 S2    948.23  engineer  Off track, you're at 3x
 S2    976.73  engineer  Last lap
