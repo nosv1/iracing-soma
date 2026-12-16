@@ -153,7 +153,8 @@ ahead of the leader on the road, so the stop doesn't drop him into the leader's 
 
 - `limit = leader's lap − stop − margin` (briefing: "Trail P1 by under X s"). Live, the same in road terms:
   `cushion = leader's time to reach him on the road − stop − margin`.
-- **Stop** = drive-through (every car's green stops at the track, none with repairs) + box in + launch (his, in the
+- **Stop** = drive-through (his green stops at the track, none with repairs; every car's until he has 3, as their
+  repairs aren't known: 12-15, damaged cars took the Glen's 29 s to 49) + box in + launch (his, in the
   car) + fill (fixed + litres ÷ rate, his fuel-only stops in the car) + **tyres** (a setting, 21 s from his one Glen
   tyre stop; the league's service is sequential). Litres: what's still needed to the end with the reserve, up to the
   tank's space.

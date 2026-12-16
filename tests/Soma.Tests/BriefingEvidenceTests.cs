@@ -101,6 +101,19 @@ public class BriefingEvidenceTests
         }
     }
 
+    /// <summary>The Glen on 12-15 (his screenshot: every stop 20 s dearer than two hours before): his four and five of
+    /// others' from a race with damaged cars, whose repairs aren't recorded. With under 3 of his, every car's.</summary>
+    [Fact]
+    public void TheLaneIsHisOnceHeHasThreeStops()
+    {
+        static (Point, bool) Stop(double s, bool mine) => (new Point(mine ? "you" : "other", 1, s), mine);
+        (Point, bool)[] his = [Stop(28.0, true), Stop(29.0, true), Stop(65.9, true), Stop(28.9, true)];
+        (Point, bool)[] theirs = [Stop(51.0, false), Stop(49.4, false), Stop(21.3, false), Stop(158.1, false), Stop(462.6, false)];
+
+        Assert.Equal(28.95, Briefing.Median([.. BriefingData.OwnFirst([.. his, .. theirs]).Select(p => p.Value)])!.Value, 2);
+        Assert.Equal(7, BriefingData.OwnFirst([.. his.Take(2), .. theirs]).Count);
+    }
+
     private static BriefingFacts Facts(List<RaceStats> here, List<Point>? lane = null) =>
         new(new MyLaps([], []), here, here, lane ?? [], 0, "road", SpotsSet: false);
 }

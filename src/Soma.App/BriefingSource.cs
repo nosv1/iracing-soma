@@ -211,7 +211,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         return Briefing.Median(Mine(BriefingData.MyLaps(db, trackId, carId), wet).Burns);
     }
 
-    /// <summary>His stop at one track and car (the box-ahead call, 12-13): the briefing's drive-through (every car's, at the
+    /// <summary>His stop at one track and car (the box-ahead call, 12-13): the briefing's drive-through (his, at the
     /// track), box in and launch (his, in the car), and fill (his fuel-only stops in the car). Null without a drive-through
     /// or a fill rate; box in and launch count 0 until measured.</summary>
     /// <summary>Pit entry and exit here from races.db (12-14), the median of every stop, and the clock at the exit

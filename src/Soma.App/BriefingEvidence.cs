@@ -93,11 +93,11 @@ internal static class BriefingEvidence
         return Cap(lines);
     }
 
-    /// <summary>Drive-throughs are the track's: every car's green stops count (pit lane at the limit).</summary>
+    /// <summary>Drive-throughs are the track's: his green stops, every car's until he has 3 (pit lane at the limit).</summary>
     public static List<string> PitLane(BriefingFacts f)
     {
         ArgumentNullException.ThrowIfNull(f);
-        var lines = new List<string> { "Drive-through: pit lane at the limit with no stop, from every car's green stops here (the lane is the track's, not the car's)." };
+        var lines = new List<string> { "Drive-through: pit lane at the limit with no stop, from your green stops here; every car's until you have 3 (their repairs aren't known)." };
         lines.AddRange(f.DriveThroughs.Select(p => $"{p.When}: {Num.F(p.Value, 1)} s"));
         if (f.DriveThrough is { } d)
         {

@@ -78,7 +78,7 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .sg-row h3 em{font-style:normal;color:var(--soft);font-weight:400;font-size:14px}
 .sg-sw{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}
 .sg-bar{display:flex;gap:3px;height:44px}
-.sg-seg{border-radius:5px;color:#fff;font-size:13px;line-height:1.3;padding:5px 10px;overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;justify-content:center}
+.sg-seg{border-radius:5px;color:#fff;font-size:13px;line-height:1.3;padding:5px 0;text-indent:10px;/* no side padding: it widens short stints, and the stop ticks below miss the gaps */overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;justify-content:center}
 .sg-stops{position:relative;height:22px;font-size:13px;color:var(--soft)}
 .sg-stops span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .sg-stops span::before{content:"";display:block;width:2px;height:6px;background:var(--ink);margin:0 auto 1px}
