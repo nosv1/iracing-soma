@@ -80,6 +80,10 @@ recordings, checked 12-11). Fuel in kg = litres × that.
   Pocono, pit drive-through per track (23–55 s), box in 1.8 s, launch 2.1 s, ARCA fill rate (see strategy math).
 - **His endurance strategy** (12-11): usually max fuel and tyres at each stop, then a splash and dash for the last
   stint, the same as the Nordschleife paper's best plan.
+- **GT3 tyres in the league, as its drivers see it** (12-16, his screenshot of the league's Discord; opinion, not
+  measured): with sequential stops most tracks are no tyres, because fresh ones don't win back the time in the pits.
+  When they do take some it depends on the track; the Glen is hard on the lefts, so left sides there. The 12-15 Glen
+  race agrees on no tyres (numbers in the [backlog](backlog.md), "Did they take tyres"), and his own lefts wore most.
 - **Next event:** VIR 4 h team race, 12-18/19 (stints, driver swaps, refuelling).
 
 ## Open questions

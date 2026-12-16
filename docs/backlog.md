@@ -182,6 +182,17 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
     medians by group. Laps 2-8 after the stop: none +0.26 s, four +0.16. Laps 15-24: none +0.63 (10 cars), unclear +0.35 (4),
     four -0.13 (6). So old tyres cost about 0.1 s a lap at first, about 0.7 by the end of the stint: roughly 10-12 s over
     25 laps against 20 s in the box. 8 of the first 10 took none, the winner included. One race, tyres inferred.
+  - **Checked against the drivers** (12-16, his screenshot of the league's Discord): car 38 says he took none (33.0 s
+    stopped), car 9 says all four (52.9 s). Both groups confirmed by one car each. **44-45 s is probably two tyres:** car
+    38 says left sides only looked the best option, halfway between 33 and 53 is 43, and that group's late falloff
+    (+0.35) also sits between none and four. Nobody in that group has said so yet.
+  - Left sides don't look best on these numbers: about 11 s more in the box, about 0.3 s a lap back late in the stint. The
+    two-tyre cars finished 12, 20, 22 and 23 in the overall order. Four cars, so weak.
+- **Tyres or not, decided in the box** (12-16, from the same chat, a league driver's tip): where service is sequential the
+  fuel goes in first, so there's time to read the tyre percentages once stopped and untick them. Car 9 expected 50s or
+  60s, saw 77, 83, 85, 85, and was already in the air. His own were the same: LF 77, RF 83, LR 86, RR 89 after 24 laps.
+  Suggested, not agreed: Soma reads the wear when he stops and says it while the fuel goes in ("Tyres are good, 77 at
+  worst. Skip them?"). His to design: the threshold, the wording, and whether Soma unticks them. Not for IMSA rules.
 - **Pit command check in the sim** (12-13): the confirmed-strategy auto-set (`PitCommands.cs`) is untested in iRacing;
   a test drive with the tick on shows it in the black box.
 - **Where each call is said** (12-13, his: "when we make radio calls, think about where they should be called; if not,
