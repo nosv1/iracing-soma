@@ -193,6 +193,8 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   60s, saw 77, 83, 85, 85, and was already in the air. His own were the same: LF 77, RF 83, LR 86, RR 89 after 24 laps.
   Suggested, not agreed: Soma reads the wear when he stops and says it while the fuel goes in ("Tyres are good, 77 at
   worst. Skip them?"). His to design: the threshold, the wording, and whether Soma unticks them. Not for IMSA rules.
+  **Parked, his (12-16):** nobody knows the limit yet, so research first, with practice at Paul Ricard this week: pace
+  against tyre % over a long run, and one side only (left or right) as an option, which he had not considered.
 - **Pit command check in the sim** (12-13): the confirmed-strategy auto-set (`PitCommands.cs`) is untested in iRacing;
   a test drive with the tick on shows it in the black box.
 - **Where each call is said** (12-13, his: "when we make radio calls, think about where they should be called; if not,
