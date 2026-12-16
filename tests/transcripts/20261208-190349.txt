@@ -56,9 +56,8 @@ S2    483.48  spotter   Wait, After P30, 4 seconds
 S2    483.58  engineer  P18 to P20 group ahead, still minus 30 iRating there
 S2    485.58  spotter   Wait, 5 seconds
 S2    487.68  spotter   Wait, 7 seconds
-S2    489.18  spotter   Wait, After P29, 3 seconds
+S2    489.78  spotter   Wait, 7 seconds
 S2    491.18  spotter   Car right
-S2    491.28  spotter   Wait, 3 seconds
 S2    495.18  spotter   Still there
 S2    495.78  spotter   Clear
 S2    499.68  engineer  P19 to P20 group ahead, still minus 30 iRating there
@@ -75,7 +74,7 @@ S2    651.18  engineer  Debris
 S2    658.48  engineer  Fastest lap, P8, 2:18.25
 S2    667.88  engineer  Fuel to the end, 2 laps spare
 S2    667.88  engineer  Personal best, 2:19.07
-S2    737.98  engineer  P21 is faster than you by 0.8 seconds a lap / They'll catch you in 4 laps
+S2    737.98  engineer  P21 behind is faster than you by 0.8 seconds a lap / They'll catch you in 4 laps
 S2    798.68  engineer  P13 to P16 group ahead, still minus 4 iRating there
 S2    800.48  engineer  Fastest lap, P12, 2:17.56
 S2    806.88  engineer  5 laps to go

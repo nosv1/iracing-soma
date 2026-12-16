@@ -83,7 +83,7 @@ S2    422.27  spotter   Still there
 S2    426.27  spotter   Still there
 S2    430.27  spotter   Still there
 S2    432.47  spotter   Clear
-S2    438.67  engineer  P28 is faster than you by 0.4 seconds a lap / They'll catch you in 10 laps
+S2    438.67  engineer  P28 behind is faster than you by 0.4 seconds a lap / They'll catch you in 10 laps
 S2    438.87  spotter   Car left
 S2    439.87  spotter   Clear
 S2    456.77  spotter   Car right
@@ -142,7 +142,7 @@ S2   1030.88  spotter   Car right
 S2   1034.88  spotter   Still there
 S2   1038.88  spotter   Still there
 S2   1042.58  spotter   Clear
-S2   1051.48  engineer  P25 is faster than you by 0.6 seconds a lap / They'll catch you in 3 laps
+S2   1051.48  engineer  P25 behind is faster than you by 0.6 seconds a lap / They'll catch you in 3 laps
 S2   1060.58  spotter   Car left
 S2   1064.58  spotter   Still there
 S2   1066.78  spotter   Clear
@@ -180,7 +180,7 @@ S2   1564.18  spotter   Two left
 S2   1568.28  spotter   Car left
 S2   1572.28  spotter   Still there
 S2   1574.18  spotter   Clear
-S2   1616.28  engineer  P14 is faster than you by 0.5 seconds a lap / They'll catch you in 5 laps
+S2   1616.28  engineer  P14 behind is faster than you by 0.5 seconds a lap / They'll catch you in 5 laps
 S2   1645.28  engineer  Pace car is rolling, 10 seconds ahead
 S2   1645.28  engineer  Box. Fill it, another stop to come, keep the tyres, 9 of 14 green laps
 S2   1742.48  engineer  Stopping for 35 litres of fuel and tearoff
@@ -207,7 +207,7 @@ S2   2032.98  spotter   Car left
 S2   2036.98  spotter   Still there
 S2   2040.98  spotter   Still there
 S2   2045.18  spotter   Clear
-S2   2067.78  engineer  P21 is faster than you by 1.2 seconds a lap / They'll catch you in 2 laps
+S2   2067.78  engineer  P21 behind is faster than you by 1.2 seconds a lap / They'll catch you in 2 laps
 S2   2076.08  spotter   Car left
 S2   2080.08  spotter   Still there
 S2   2084.08  spotter   Still there
@@ -289,7 +289,7 @@ S2   2946.28  spotter   Car left
 S2   2947.18  engineer  Contact, you're at 4x
 S2   2950.28  spotter   Still there
 S2   2951.18  spotter   Clear
-S2   2979.28  engineer  P20 is faster than you by 0.7 seconds a lap / They'll catch you in 4 laps
+S2   2979.28  engineer  P20 behind is faster than you by 0.7 seconds a lap / They'll catch you in 4 laps
 S2   3007.58  engineer  Pace car is rolling, 14 seconds ahead
 S2   3012.08  engineer  Box. Fill it, another stop to come, 4 tyres
 S2   3105.48  engineer  Stopping for 35 litres of fuel and tearoff
@@ -569,7 +569,7 @@ S2   7218.10  spotter   Car right
 S2   7222.10  spotter   Still there
 S2   7226.10  spotter   Still there
 S2   7230.10  spotter   Still there
-S2   7231.10  engineer  P13 is faster than you by 1.3 seconds a lap / They'll catch you next lap
+S2   7231.10  engineer  P13 behind is faster than you by 1.3 seconds a lap / They'll catch you next lap
 S2   7234.10  spotter   Still there
 S2   7235.60  spotter   Clear
 S2   7240.50  engineer  Loss of control, you're at 29x

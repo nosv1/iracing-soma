@@ -76,8 +76,12 @@ internal sealed class Session
     /// <summary>Not racing yet: before iRacing's green, or before his class has gone (a split start, 12-13).</summary>
     public bool BeforeStart => State < SessionState.Racing || !ClassStarted;
 
+    /// <summary>A GTP as said, so its lines can be rendered ahead.</summary>
+    public const string Prototype = "a prototype";
+
     /// <summary>Another class's car as said (12-13, his: "a GTP is lapping you"): iRacing's short class name without a
-    /// trailing "Class" ("GT3 Class" is "GT3"), with "a" or "an"; "a car from another class" when iRacing gives none.</summary>
+    /// trailing "Class" ("GT3 Class" is "GT3"), with "a" or "an"; "a car from another class" when iRacing gives none.
+    /// A GTP is "a prototype" (12-15, his: "hard to hear difference between GT3 and GTP"; Claude's word).</summary>
     public string ClassNameOf(int carIdx)
     {
         string name = Info?.Drivers.FirstOrDefault(d => d.CarIdx == carIdx)?.CarClassName.Trim() ?? "";
@@ -88,6 +92,10 @@ internal sealed class Session
         if (name.Length == 0)
         {
             return "a car from another class";
+        }
+        if (name.Equals("GTP", StringComparison.OrdinalIgnoreCase))
+        {
+            return Prototype;
         }
         // "an" before a vowel, or before a letter said with one when it starts an abbreviation ("an LMP2", "an SF Lights").
         bool abbreviation = name.Length > 1 && char.IsUpper(name[0]) && (char.IsUpper(name[1]) || char.IsDigit(name[1]));

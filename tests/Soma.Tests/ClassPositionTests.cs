@@ -136,7 +136,7 @@ public class ClassPositionTests
     ], DriverCarIdx: 0);
 
     [Theory]
-    [InlineData(10, "a GTP")]
+    [InlineData(10, "a prototype")] // 12-15: "GTP" sounds like "GT3"
     [InlineData(1, "a GT3")] // "GT3 Class" without "Class"
     [InlineData(11, "an LMP2")]
     [InlineData(12, "a car from another class")]
@@ -163,7 +163,7 @@ public class ClassPositionTests
             session.Cars[10] = gtp;
             return watch.Update(session)?.ToSpeech();
         }).OfType<string>()];
-        Assert.Equal(["A GTP is lapping you, 5 seconds back"], said);
+        Assert.Equal(["A prototype is lapping you, 5 seconds back"], said);
     }
 
     /// <summary>A car of another class ahead, closing past the 3 s mark, is said only when he's really catching it (12-15,
@@ -174,7 +174,7 @@ public class ClassPositionTests
     [InlineData(95.0, true)]  // a damaged one
     [InlineData(null, false)] // no lap yet, and no class times to go by
     public void AnotherClassIsSaidOnlyWhenSlower(double? itsLapS, bool said) =>
-        Assert.Equal(said ? ["Next car is a GTP"] : [], AheadSaid(itsLapS, (0, 0.05), (1, 0.04), (2, 0.03), (3, 0.02)));
+        Assert.Equal(said ? ["Next car is a prototype"] : [], AheadSaid(itsLapS, (0, 0.05), (1, 0.04), (2, 0.03), (3, 0.02)));
 
     [Fact]
     public void AGtpThatJustWentByIsNotSaid() =>
@@ -218,7 +218,7 @@ public class ClassPositionTests
         session.Cars[10] = new Car(10, 1, 0, 100, TrackSurface.OffTrack, 0.52, 6) { ClassId = Gtp };
         YellowCause? cause = Yellows.Find(session);
         Assert.NotNull(cause);
-        Assert.Equal("Yellow. A GTP caused it", new FlagsChangedFact(SessionFlags.Yellow, cause).ToSpeech());
+        Assert.Equal("Yellow. A prototype caused it", new FlagsChangedFact(SessionFlags.Yellow, cause).ToSpeech());
     }
 
     /// <summary>Laps left in a timed race come from the overall leader (12-13, his): the GTP leader on 60 s laps, 10 laps

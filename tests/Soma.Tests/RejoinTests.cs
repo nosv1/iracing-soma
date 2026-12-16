@@ -9,25 +9,23 @@ public class RejoinTests
     /// up to speed about 469 s. Gaps on iRacing's reference lap (15.74 s). At 448 s the first gap of 4 s or more was
     /// after car 11, stopped just up the road (a lap away, so its time held at 15 s), until it got going; from 451 s none
     /// was, so the biggest (2 s, after the car then P5) counted down to the 5 s that opened at 462.1 s. He went at
-    /// 463.5 s: quiet from there (before this rule: "Wait" at 463.7 s as he pulled away).</summary>
+    /// 463.5 s: quiet from there (before this rule: "Wait" at 463.7 s as he pulled away). 12-15: "Safe" needs 6 s, so the 5.6 s opening he took isn't called.</summary>
     [Fact]
     public void TheSpinAtSouthernNational()
     {
         List<string> said = [.. Said("snmp_spin").Select(s => $"{s.Time:F1} {s.Fact.ToSpeech()}")];
 
         Assert.Equal([
-            "443.9 Wait, After P6, 3 seconds", // 12-14: pace over 0.2 s, one frame later
+            "443.9 Wait, After P6, 3 seconds, 4 second gap",
             "446.0 Wait, 1 second",
-            "447.0 Safe to rejoin",
-            "448.0 Wait, After P10, 15 seconds",
-            "450.1 Wait, 15 seconds",
+            "447.7 Wait, After P10, 15 seconds, 4 second gap",
+            "449.8 Wait, 15 seconds",
             "451.1 Wait, After P5, 12 seconds, 2 second gap",
             "453.2 Wait, 9 seconds",
             "455.3 Wait, 7 seconds",
             "457.4 Wait, 5 seconds",
             "459.5 Wait, 3 seconds",
             "461.6 Wait, 1 second",
-            "462.1 Safe to rejoin",
         ], said);
     }
 
@@ -49,6 +47,17 @@ public class RejoinTests
             }
         }
         Assert.Empty(SaidIn(frames));
+    }
+
+    /// <summary>glen_spin: the 12-15 league race, spun at 4810 s and turning round until 4819 s. Live it said "Safe to
+    /// rejoin" at 4811.7 s with P10 5.4 s back and took it back at 4813.3 s; again at 4818.2 and 4819.2 s (P12, 4.9 s).
+    /// No gap of 6 s came before he went, so it's never "Safe".</summary>
+    [Fact]
+    public void SafeIsNotTakenBackASecondLater()
+    {
+        List<string> said = [.. Said("glen_spin").Select(s => $"{s.Time:F1} {s.Fact.ToSpeech()}")];
+        Assert.NotEmpty(said);
+        Assert.DoesNotContain(said, s => s.Contains(RejoinPhrases.Safe, StringComparison.Ordinal));
     }
 
     [Fact]

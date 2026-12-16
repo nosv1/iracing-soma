@@ -107,6 +107,7 @@ internal sealed record SomaSettings
     public int[] HotLapMarksS { get; init; } = [.. HotLapWatch.DefaultMarksS];
     /// <summary>Wait / safe to rejoin (12-13): the safe gap, how often "Wait" repeats, and the pace below which he's off the race.</summary>
     public double RejoinSafeGapS { get; init; } = RejoinWatch.DefaultSafeGapS;
+    public double RejoinClearGapS { get; init; } = RejoinWatch.DefaultClearGapS;
     public double RejoinWaitEveryS { get; init; } = RejoinWatch.DefaultWaitEveryS;
     public double RejoinSlowPace { get; init; } = RejoinWatch.DefaultSlowPace;
     public double RejoinGoingPace { get; init; } = RejoinWatch.DefaultGoingPace;
@@ -281,6 +282,7 @@ internal sealed record SomaSettings
         GridAlarmS = Math.Clamp(GridAlarmS, 1, 60),
         HotLapMarksS = CheckedMarks(HotLapMarksS, 1, 30),
         RejoinSafeGapS = Math.Clamp(double.IsFinite(RejoinSafeGapS) ? RejoinSafeGapS : RejoinWatch.DefaultSafeGapS, 1, 15),
+        RejoinClearGapS = Math.Clamp(double.IsFinite(RejoinClearGapS) ? RejoinClearGapS : RejoinWatch.DefaultClearGapS, 1, 15),
         RejoinWaitEveryS = Math.Clamp(double.IsFinite(RejoinWaitEveryS) ? RejoinWaitEveryS : RejoinWatch.DefaultWaitEveryS, 1, 10),
         RejoinSlowPace = Math.Clamp(double.IsFinite(RejoinSlowPace) ? RejoinSlowPace : RejoinWatch.DefaultSlowPace, 0.1, 0.8),
         RejoinGoingPace = Math.Clamp(double.IsFinite(RejoinGoingPace) ? RejoinGoingPace : RejoinWatch.DefaultGoingPace, 0.01, 0.5),

@@ -60,10 +60,10 @@ S2    616.63  spotter   Car right
 S2    618.73  spotter   Clear
 S2    640.53  engineer  5 laps to go
 S2    662.93  engineer  Debris
-S2    682.43  spotter   Wait, After P22, 1 second
+S2    682.43  spotter   Wait, After P17, 18 seconds
 S2    683.73  engineer  Off track, you're at 2x
-S2    684.53  spotter   Wait, 1 second
-S2    686.63  spotter   Wait, 1 second
+S2    684.53  spotter   Wait, 17 seconds
+S2    686.63  spotter   Wait, 17 seconds
 S2    809.33  engineer  3 laps to go
 S2    948.23  engineer  Off track, you're at 3x
 S2    976.73  engineer  Last lap
