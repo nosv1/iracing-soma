@@ -173,6 +173,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   "Becoming the expert"): sources for what each change does, per car, dated. The numbers are already recorded: session
   YAML `CarSetup` has the whole setup and `DriverSetupName` its name, so a change can be set against his laps. First
   baseline: the Glen Classic Boot, 12-14 18:19, `medium_downforce_sprint.sto` modified.
+  From a video he shared (12-15, "Pro iRacing Teams Have Engineers, I Have Python", YouTube; a 911 GT3 R at Daytona):
+  16 setups didn't beat the baseline and the driver found 0.4 s himself, so it must be able to say **"change nothing"**
+  (no change worth less than his lap spread); go back to the baseline between changes; ask what the tyres are being
+  asked to do, not which setup is fastest. **First check, no driving needed:** how fast he builds brake pressure in each
+  big stop (T6 on the 12-15 crash lap: about 0.7 s to the peak, ABS from 60 to 67 % pedal).
 - **Spot 2 on road courses, automatic** (12-13, his, "probably"): the longest straight nearest the 50 % mark of the
   lap. Glen Classic Boot (the league layout) has no Inner Loop chicane, so the back straight is one long run.
 - **GT3 restart line at the Glen** (12-13): he stopped level with the pit-entry barrels on his out lap, lap distance
