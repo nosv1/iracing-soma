@@ -49,6 +49,11 @@ internal static class RecordingArchiver
         return done;
     }
 
+    /// <summary>Whether a finished raw recording is still waiting (the last run couldn't move it).</summary>
+    public static bool AnyFinished(string localDir) =>
+        Directory.Exists(localDir)
+        && Directory.GetDirectories(localDir).Take(RecordingFiles.MaxRecordings).Any(d => RecordingFiles.IsRecording(d) && IsFinished(d));
+
     /// <summary>A raw recording nobody is writing: marked finished, or its frames untouched for a while (a crash).</summary>
     public static bool IsFinished(string dir)
     {
@@ -80,9 +85,31 @@ internal static class RecordingArchiver
         }
         Verify(rawDir, final, index); // also when a run before was cut off between the rename and the delete
         string deleting = rawDir + RecordingFiles.DeletingSuffix;
-        Directory.Move(rawDir, deleting); // fails, nothing deleted, while any file in it is open (12-13: a scan had one)
+        MoveWhenFree(rawDir, deleting); // fails, nothing deleted, while any file in it is open (12-13: a scan had one)
         Directory.Delete(deleting, recursive: true);
         return final;
+    }
+
+    private const int MoveTries = 5;
+    private static readonly TimeSpan MoveWait = TimeSpan.FromMilliseconds(300);
+
+    /// <summary>Windows refuses the move for a moment after the files were written (a scan of them, seen in the tests 12-13
+    /// and 12-16), so a few tries; the last one throws.</summary>
+    private static void MoveWhenFree(string from, string to)
+    {
+        for (int i = 1; i < MoveTries; i++)
+        {
+            try
+            {
+                Directory.Move(from, to);
+                return;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(MoveWait);
+            }
+        }
+        Directory.Move(from, to);
     }
 
     /// <summary>Raw copies a run before renamed for deleting (archived and checked) but didn't finish deleting.</summary>

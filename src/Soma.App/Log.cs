@@ -33,7 +33,7 @@ internal static class Log
     }
 
     /// <summary>From now on also write to <paramref name="path"/>, which starts with a copy of the
-    /// log so far (the recording's own copy of its run). One mirror per run.</summary>
+    /// log so far (the recording's own copy of its run), until <see cref="EndMirror"/>. One mirror at a time.</summary>
     public static void Mirror(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -49,6 +49,16 @@ internal static class Log
                 source.CopyTo(target);
             }
             _mirror = new StreamWriter(new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
+        }
+    }
+
+    /// <summary>Closes the recording's copy: an open file keeps its folder from being archived (12-16).</summary>
+    public static void EndMirror()
+    {
+        lock (Gate)
+        {
+            _mirror?.Dispose();
+            _mirror = null;
         }
     }
 
