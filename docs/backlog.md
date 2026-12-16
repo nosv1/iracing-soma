@@ -187,7 +187,7 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
     38 says left sides only looked the best option, halfway between 33 and 53 is 43, and that group's late falloff
     (+0.35) also sits between none and four. Nobody in that group has said so yet.
   - Left sides don't look best on these numbers: about 11 s more in the box, about 0.3 s a lap back late in the stint. The
-    two-tyre cars finished 12, 20, 22 and 23 in the overall order. Four cars, so weak.
+    probable two-tyre cars finished P3, P11, P13 and P14 in GT3 (car 38 P5, car 9 P6). Four cars, so weak.
 - **Tyres or not, decided in the box** (12-16, from the same chat, a league driver's tip): where service is sequential the
   fuel goes in first, so there's time to read the tyre percentages once stopped and untick them. Car 9 expected 50s or
   60s, saw 77, 83, 85, 85, and was already in the air. His own were the same: LF 77, RF 83, LR 86, RR 89 after 24 laps.
