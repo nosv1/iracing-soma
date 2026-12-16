@@ -528,9 +528,6 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Debt
 
-- **Flaky test** (12-13): `RecordingArchiveTests.AnArchivedRecordingReadsBackAsRecorded` failed once in a full run and
-  passed alone; likely two tests sharing a temp path.
-
 - **Closing any copy of the page can end Soma** (12-09): the close beacon stops Soma unless a page
   polls within 5 s; a minimized window's timers are throttled, so a second page (a reload, a headless
   screenshot) closing ended it at 08:26. Count open pages, or have only the app window send it.

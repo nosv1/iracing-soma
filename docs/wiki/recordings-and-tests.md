@@ -7,6 +7,12 @@ Every live run records to `recordings/<start>/` (gitignored): `frames.txt` (ever
 - **One folder per event** (12-08): a new folder when the session tick restarts. Race 2 put two
   events in one folder; their YAML shared one tick index and replays flipped between tracks (25
   "session changed"). `tests/recordings/split_events.py` splits such a recording.
+- **manifest.json** at the archive's root (12-16, his): every archived recording, newest first, with its path, start, sizes,
+  track, car and each session's result. Written from the folders and races.db after each archive run (`ArchiveManifest.cs`),
+  or by hand with `--build-db`. A field that changes meaning or goes away raises `version`.
+- **Ends when iRacing disconnects** (12-16, his), not when Soma closes: marked finished, read into races.db, compressed into
+  the OneDrive archive, manifest rewritten. Coming back to the same race starts a second folder. Closing Soma with iRacing
+  still running, or before the compressing is done, leaves the raw copy for the next start.
 - No folder until iRacing sends data (no empty folders); blip frames (session id 0) skipped.
 
 ## Tests (`dotnet test Soma.slnx -c Release`; Release so the dev build isn't touched)

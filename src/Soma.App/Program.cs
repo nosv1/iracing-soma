@@ -319,7 +319,27 @@ internal static class Program
         Console.WriteLine($"race database: {RaceDbPath}");
         Console.WriteLine($"read {read} recording(s); now holds {db.Count("recordings")} recordings, {db.Count("sessions")} sessions, "
             + $"{db.Count("laps")} laps, {db.Count("stops")} stops, {db.Count("incidents")} incidents");
+        if (RecordingFiles.DefaultArchive() is { } archive)
+        {
+            WriteManifest(archive);
+        }
         return 0;
+    }
+
+    /// <summary>The archive's manifest.json, from what's in it now and the race database (12-16). Logged, not thrown: a
+    /// file OneDrive holds open is written on the next run.</summary>
+    private static void WriteManifest(string archive)
+    {
+        try
+        {
+            using var db = new RaceDb(RaceDbPath);
+            int listed = ArchiveManifest.Write(archive, db);
+            Log.Info(listed < 0 ? "archive manifest: nothing new" : $"archive manifest: {listed} recording(s) listed");
+        }
+        catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or UnauthorizedAccessException)
+        {
+            Log.Error("archive manifest: not written", e);
+        }
     }
 
     /// <summary>A track's recorded calm counts from the race database; none (reason logged) when it can't be read.</summary>
@@ -379,32 +399,43 @@ internal static class Program
     /// <summary>Raw recordings in recordings/ and archived ones in OneDrive's "Soma shares" (12-13).</summary>
     private static List<string> AllRecordings() => RecordingFiles.Find(ResolveFromRepo("recordings"), RecordingFiles.DefaultArchive());
 
-    /// <summary>1 while finished recordings are being archived (one run at a time; shared by the startup task and
-    /// the recorder's finished callback).</summary>
-    private static int _archiving;
+    /// <summary>One archive run at a time; a recording finished during one waits its turn here, not for the next start.</summary>
+    private static readonly Lock Archiving = new();
+
+    /// <summary>Tries at an archive run while something still reads a finished recording, and the wait between them.</summary>
+    private const int ArchiveTries = 3;
+    private static readonly TimeSpan ArchiveRetry = TimeSpan.FromSeconds(30);
 
     /// <summary>New recordings into races.db first (it reads them raw), then finished ones into the archive, on a
     /// low-priority thread: compressing a long race takes a while and must not take the CPU from iRacing (12-13).</summary>
     private static void UpdateAndArchive(string? recording)
     {
         UpdateRaceDb(recording);
-        if (RecordingFiles.DefaultArchive() is not { } archive || Interlocked.CompareExchange(ref _archiving, 1, 0) != 0)
+        if (RecordingFiles.DefaultArchive() is not { } archive)
         {
             return;
         }
-        var thread = new Thread(() =>
-        {
-            try
-            {
-                int done = RecordingArchiver.ArchiveFinished(ResolveFromRepo("recordings"), archive);
-                Log.Info($"archive: {done} recording(s) compressed into {archive}");
-            }
-            finally
-            {
-                Volatile.Write(ref _archiving, 0);
-            }
-        }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "archiver" };
+        var thread = new Thread(() => ArchiveAll(archive)) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "archiver" };
         thread.Start();
+    }
+
+    private static void ArchiveAll(string archive)
+    {
+        string recordings = ResolveFromRepo("recordings");
+        lock (Archiving)
+        {
+            for (int i = 0; i < ArchiveTries; i++)
+            {
+                int done = RecordingArchiver.ArchiveFinished(recordings, archive);
+                Log.Info($"archive: {done} recording(s) compressed into {archive}");
+                WriteManifest(archive);
+                if (!RecordingArchiver.AnyFinished(recordings))
+                {
+                    return;
+                }
+                Thread.Sleep(ArchiveRetry);
+            }
+        }
     }
 
     private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said, bool live)

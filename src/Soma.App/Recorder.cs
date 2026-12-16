@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -15,48 +14,39 @@ namespace Soma.App;
 /// never reaches iRacing leaves nothing behind; the run's log is mirrored into it (soma.log).
 /// One folder per event (12-08): when the session tick restarts (a new event or server), a new
 /// folder starts, so two events' YAML never share one tick index (race 2 of 12-08 did, and its
-/// replay flipped between the two tracks).
+/// replay flipped between the two tracks). The recording ends as soon as iRacing disconnects (12-16, his: the league race
+/// stayed open for 25 minutes after it, until Soma closed, and never reached OneDrive).
 /// </summary>
 internal sealed class Recorder : IDisposable
 {
     private const int TickStep = 6; // 60 Hz / 10 Hz
 
-    /// <summary>Rule 3: frames waiting for the disk (60 s). A full queue drops frames, counted.</summary>
-    private const int MaxQueued = 600;
-
-    /// <summary>Lines between flushes: a hard kill loses at most this many frames.</summary>
-    private const int FlushEvery = 10;
-
     // iRacing's session YAML is cp1252; keep the bytes as the Python recorder did.
     private static readonly Encoding Cp1252 = CreateCp1252();
 
-    /// <summary>Written into a recording once its last frame is on disk (12-11): races.db reads a finished recording at
-    /// once, instead of waiting out <see cref="RaceDb.StillWriting"/> (his race wasn't read after a quick restart).</summary>
-    public const string FinishedFile = "finished";
+    public const string FinishedFile = FrameWriter.FinishedFile;
 
-    /// <summary>Frame lines for the writer thread; a Switch item hands it the next folder's file (and its folder).</summary>
-    private readonly BlockingCollection<(string? Line, StreamWriter? Switch, string? Folder)> _lines = new(MaxQueued);
-    private readonly Action<string>? _finished;
+    /// <summary>Frames come on the SDK's telemetry thread, a disconnect on another: one at a time.</summary>
+    private readonly Lock _gate = new();
+    private readonly FrameWriter _frames;
+    private bool _connected; // under _gate: a frame still on its way at the disconnect must not open a new recording
     private readonly Dictionary<string, string> _yamlIndex = [];
     private readonly string _parentDir;
-    private readonly Thread _writer;
     private string? _yamlDir;
     private int _prevTick = int.MinValue;
     private int _prevSessionInfoUpdate = -1;
     private int _dropped;
 
-    /// <summary><paramref name="finished"/>: called (writer thread) with a recording's folder once a new event has
-    /// replaced it and it's marked finished; not on closing, when Soma is on its way out.</summary>
+    /// <summary><paramref name="finished"/>: called (writer thread) with a recording's folder once it has ended (a
+    /// new event, or <see cref="End"/>) and it's marked finished; not on closing, when Soma is on its way out.</summary>
     public Recorder(string parentDir, Action<string>? finished = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(parentDir);
         _parentDir = parentDir;
-        _finished = finished;
-        _writer = new Thread(WriteLoop) { IsBackground = false, Name = "recorder" };
-        _writer.Start();
+        _frames = new FrameWriter(finished);
     }
 
-    /// <summary>Null until the first frame arrives.</summary>
+    /// <summary>The recording being written; null before the first frame and after <see cref="End"/>.</summary>
     public string? Folder => Volatile.Read(ref _folder);
 
     private string? _folder;
@@ -70,15 +60,44 @@ internal sealed class Recorder : IDisposable
         {
             throw new IOException($"recording folder already exists: {folder}");
         }
+        Log.EndMirror(); // the last recording's soma.log: an open file keeps its folder from being archived
         _yamlDir = Path.Combine(folder, "yaml_history");
         Directory.CreateDirectory(_yamlDir);
-        var frames = new StreamWriter(Path.Combine(folder, "frames.txt"), append: false, new UTF8Encoding(false));
-        _lines.Add((null, frames, folder)); // blocks if full: a new folder must not be dropped
+        _frames.Start(folder);
         _yamlIndex.Clear();
         _prevSessionInfoUpdate = -1; // the new folder needs its own YAML
         Volatile.Write(ref _folder, folder);
         Log.Mirror(Path.Combine(folder, "soma.log"));
         Log.Info($"recording to {folder}");
+    }
+
+    /// <summary>iRacing is there: frames are recorded from now on, until <see cref="End"/>.</summary>
+    public void Connected()
+    {
+        lock (_gate)
+        {
+            _connected = true;
+        }
+    }
+
+    /// <summary>iRacing is gone: the recording is over, and goes on to races.db and the archive. The next frame, if iRacing
+    /// comes back, starts a new one. Nothing happens when none is being written.</summary>
+    public void End()
+    {
+        lock (_gate)
+        {
+            _connected = false;
+            if (Folder is not { } folder)
+            {
+                return;
+            }
+            Log.Info($"recording ended: {folder}" + Dropped());
+            Log.EndMirror();
+            _frames.End();
+            Volatile.Write(ref _folder, null);
+            _prevTick = int.MinValue;
+            _dropped = 0;
+        }
     }
 
     /// <summary>Called on every telemetry update (iRacing SDK thread).</summary>
@@ -93,6 +112,17 @@ internal sealed class Recorder : IDisposable
         {
             return; // a blip frame (no session: id 0, tick 0) seen mid-race, 12-08
         }
+        lock (_gate)
+        {
+            if (_connected)
+            {
+                Record(data);
+            }
+        }
+    }
+
+    private void Record(IRacingSdkData data)
+    {
         int tick = data.GetInt(IrsdkVars.SessionTick);
         bool restarted = tick < _prevTick;
         if (restarted)
@@ -108,7 +138,7 @@ internal sealed class Recorder : IDisposable
         {
             StartFolder();
         }
-        if (!_lines.TryAdd((FrameJson(data), null, null)))
+        if (!_frames.TryWrite(FrameJson(data)))
         {
             _dropped++;
             return;
@@ -118,17 +148,14 @@ internal sealed class Recorder : IDisposable
 
     public void Dispose()
     {
-        _lines.CompleteAdding();
-        if (!_writer.Join(TimeSpan.FromSeconds(10)))
-        {
-            Log.Info("recorder writer did not finish in 10 s");
-        }
-        _lines.Dispose();
+        _frames.Dispose();
         if (Folder is not null)
         {
-            Log.Info($"recording saved: {Folder}" + (_dropped > 0 ? $" ({_dropped} frames dropped, disk too slow)" : ""));
+            Log.Info($"recording saved: {Folder}" + Dropped());
         }
     }
+
+    private string Dropped() => _dropped > 0 ? $" ({_dropped} frames dropped, disk too slow)" : "";
 
     private void SaveYamlIfChanged(IRacingSdkData data, int tick)
     {
@@ -187,57 +214,6 @@ internal sealed class Recorder : IDisposable
             case IRacingSdkEnum.VarType.Double: json.WriteNumberValue(data.GetDouble(datum, index)); break;
             case IRacingSdkEnum.VarType.Char: json.WriteStringValue(data.GetValue(datum.Name, index)?.ToString() ?? ""); break;
             default: json.WriteNullValue(); break;
-        }
-    }
-
-    private void WriteLoop()
-    {
-        int sinceFlush = 0;
-        StreamWriter? frames = null;
-        string? folder = null;
-        foreach ((string? line, StreamWriter? next, string? nextFolder) in _lines.GetConsumingEnumerable())
-        {
-            if (next is not null)
-            {
-                frames?.Dispose(); // flushes the last event's file
-                if (folder is not null && MarkFinished(folder))
-                {
-                    _finished?.Invoke(folder);
-                }
-                (frames, folder) = (next, nextFolder);
-                sinceFlush = 0;
-                continue;
-            }
-            if (frames is null)
-            {
-                throw new InvalidOperationException("frame before the folder");
-            }
-            frames.WriteLine(line);
-            if (++sinceFlush >= FlushEvery)
-            {
-                frames.Flush();
-                sinceFlush = 0;
-            }
-        }
-        frames?.Dispose();
-        if (folder is not null)
-        {
-            _ = MarkFinished(folder); // logged when it fails; the next start falls back to the file's age
-        }
-    }
-
-    /// <summary>The finished mark; false (logged) when it can't be written.</summary>
-    private static bool MarkFinished(string folder)
-    {
-        try
-        {
-            File.WriteAllText(Path.Combine(folder, FinishedFile), DateTime.Now.ToString("O", CultureInfo.InvariantCulture));
-            return true;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            Log.Error($"recording not marked finished: {folder}", e);
-            return false;
         }
     }
 

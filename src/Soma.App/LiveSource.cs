@@ -11,6 +11,7 @@ internal sealed class LiveSource : IDisposable
     private readonly Action<string> _say;
     private readonly Recorder? _recorder;
     private int _recorderErrors;
+    private volatile bool _stopping;
     private SessionInfo? _info; // written on session-info updates, read every frame: Volatile.Read/Write
 
     public LiveSource(Action<Frame> onFrame, Action<string> say, Recorder? recorder)
@@ -19,8 +20,8 @@ internal sealed class LiveSource : IDisposable
         _onFrame = onFrame ?? throw new ArgumentNullException(nameof(onFrame));
         _say = say ?? throw new ArgumentNullException(nameof(say));
         _sdk.UpdateInterval = 1; // every frame: the spotter can't wait
-        _sdk.OnConnected += () => { Log.Info("connected to iRacing"); _say("Connected"); };
-        _sdk.OnDisconnected += () => { Log.Info("iRacing disconnected"); Volatile.Write(ref _info, null); };
+        _sdk.OnConnected += () => { Log.Info("connected to iRacing"); _recorder?.Connected(); _say("Connected"); };
+        _sdk.OnDisconnected += OnDisconnected;
         _sdk.OnException += e => Log.Error("iRacing SDK", e);
         _sdk.OnSessionInfo += OnSessionInfo;
         _sdk.OnTelemetryData += OnTelemetryData;
@@ -30,7 +31,23 @@ internal sealed class LiveSource : IDisposable
 
     public void Start() => _sdk.Start();
 
-    public void Dispose() => _sdk.Stop();
+    public void Dispose()
+    {
+        _stopping = true;
+        _sdk.Stop();
+    }
+
+    /// <summary>Out of the session: the recording ends now, not when Soma closes (12-16, his). Not while stopping: the
+    /// recorder finishes its own file then.</summary>
+    private void OnDisconnected()
+    {
+        Log.Info("iRacing disconnected");
+        Volatile.Write(ref _info, null);
+        if (!_stopping)
+        {
+            _recorder?.End();
+        }
+    }
 
     private void OnSessionInfo()
     {
