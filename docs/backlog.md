@@ -58,6 +58,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Bugs (his flags)
 
+- **A wreck ahead** (12-15, the Glen's lap 1: two GT3s stopped in the esses, he had to stop to miss one, P28 to P35).
+  (1) "Wait, After P37" was said while he braked for it: the rejoin watch took slowing for a wreck as an off of his own. Only
+  watch when he's the one in trouble, not when cars just ahead are stopped or slow. (2) Nothing said the track was blocked:
+  iRacing's caution waving flag came at 403.8 s as he was slowing, and "Pace car is rolling, 46 seconds behind you" 40 s
+  later. A short spotter call, "cars stopped ahead"; wording and distance are his. Test: 20261215-193922, 395-450 s.
+
 - **Passes that aren't, on the last lap** (12-15, his: "what was the influx of calls at the end of the race?"): from 5775 to
   5837 s, "Gap to P19 / P18 / P13 / P12 ahead" while iRacing had him P21 to the line. Cars that had taken the flag left the
   session, dropped out of `Session.PositionsOf`, and each looked like a place gained. Also wrong then: any position or iRating said.
