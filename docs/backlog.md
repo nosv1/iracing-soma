@@ -58,6 +58,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Bugs (his flags)
 
+- **Passes that aren't, on the last lap** (12-15, his: "what was the influx of calls at the end of the race?"): from 5775 to
+  5837 s, "Gap to P19 / P18 / P13 / P12 ahead" while iRacing had him P21 to the line. Cars that had taken the flag left the
+  session, dropped out of `Session.PositionsOf`, and each looked like a place gained. Also wrong then: any position or iRating said.
+  Fix: a car that has finished keeps its place, and no pass calls once the class leader has the flag. Test first: the
+  recording 20261215-193922, 5735-5850 s.
+
 - **Voice speed sliders don't seem to work** (12-11, live at Langley): changing a voice's speed on the page made no
   audible difference. Unchecked: whether the setting reaches the synthesizer, and when (new calls only, or after a
   restart).
