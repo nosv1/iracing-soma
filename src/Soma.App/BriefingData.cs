@@ -161,20 +161,33 @@ internal static class BriefingData
             """, carId).Select(r => (StopLabel(r, 2), Dbl(r[0]) ?? 0, Dbl(r[1]) ?? 0))];
     }
 
-    /// <summary>Pit lane at the limit, no stop: every car's green stops at a track. Not a stop with repairs (12-13: the Glen
-    /// test drive's two, 41 and 85 s against 29 s, a damaged car's slow lane).</summary>
+    /// <summary>Own stops enough to leave the other cars' out.</summary>
+    public const int EnoughOwnStops = 3;
+
+    /// <summary>His own stops once there are <see cref="EnoughOwnStops"/>, else every car's. The lane is the track's, but
+    /// only his repairs are recorded: at the Glen on 12-15 damaged cars limping in (up to 462 s) took the median from his 29
+    /// to 49 s, and every strategy's stops with it.</summary>
+    public static List<Point> OwnFirst(IReadOnlyList<(Point Stop, bool Mine)> stops)
+    {
+        ArgumentNullException.ThrowIfNull(stops);
+        bool own = stops.Count(s => s.Mine) >= EnoughOwnStops;
+        return [.. stops.Where(s => s.Mine || !own).Select(s => s.Stop)];
+    }
+
+    /// <summary>Pit lane at the limit, no stop: green stops at a track (<see cref="OwnFirst"/>). Not a stop with repairs
+    /// (12-13: the Glen test drive's two, 41 and 85 s against 29 s, a damaged car's slow lane).</summary>
     public static List<Point> DriveThroughs(RaceDb db, int trackId)
     {
         ArgumentNullException.ThrowIfNull(db);
-        return [.. db.Rows($"""
-            SELECT s.drive_through_s, {StopWhen}, CASE WHEN s.car_idx = e.my_car_idx THEN 'you' ELSE d.name END FROM stops s {StopJoin}
+        return OwnFirst([.. db.Rows($"""
+            SELECT s.drive_through_s, {StopWhen}, CASE WHEN s.car_idx = e.my_car_idx THEN 'you' ELSE d.name END, s.car_idx = e.my_car_idx FROM stops s {StopJoin}
             LEFT JOIN drivers d ON d.recording = s.recording AND d.subsession_id = s.subsession_id AND d.session_num = s.session_num
                 AND d.car_idx = s.car_idx
             WHERE e.track_id = $p0 AND s.caution = 0 AND s.from_track = 1 AND s.drive_through_s > 0
               AND COALESCE(s.repair_s, 0) = 0 AND COALESCE(s.opt_repair_s, 0) = 0
             LIMIT 1000
-            """, trackId).Select(r => new Point(StopLabel(r, 1) + (r[4] is string who && who.Length > 0 ? $", {who}" : ""), Int(r[3]) ?? 0, Dbl(r[0]) ?? 0))
-            .Where(p => p.Value > 0)];
+            """, trackId).Select(r => (Stop: new Point(StopLabel(r, 1) + (r[4] is string who && who.Length > 0 ? $", {who}" : ""), Int(r[3]) ?? 0, Dbl(r[0]) ?? 0), Mine: Int(r[5]) == 1))
+            .Where(p => p.Stop.Value > 0)]);
     }
 
     /// <summary>"12-08 17:42 Race" from a recording's name (its local start, yyyyMMdd-HHmmss) and a session type.</summary>

@@ -22,6 +22,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   time; Soma assumes one after the other (the league's rule), so a tyre stop is priced too long there. It needs to be
   possible to change: at the same time = the longer of the two, not the sum. Touches the strategies' stop cost, when
   tyres are worth it, box ahead (`BoxAheadTyresS`), and the tyre time measured below. Saved with the race plan.
+  **Next up (his, 12-15: "need a pit rules option").** iRacing's [list](https://support.iracing.com/support/solutions/articles/31000179080-series-specific-sporting-regulations-branding)
+  (read 12-15) has four kinds of stop: **Default** (fuel, then tyres; also ROOKIE, PMNA, NOTC, NOABS), **IMSA** (at the
+  same time), **NEC** (same time, the Nürburgring's slow fuel rate), **DTM** (same time, much faster tyres). The session
+  YAML names it: `WeekendInfo: AltAssetTag` was `IMSA` in the 12-15 official race, blank in the 12-14 AI race (not yet
+  seen for NEC or DTM). So: read it live, a choice in the briefing for planning ahead. NEC's fill and DTM's tyre time need
+  measuring. Fill rates and tyre times from races.db must not mix rules.
 - **Tyre change time per car** (his, 12-14): measured from his tyre stops in races.db (stopped − the fill at that car's
   rate); the 21 s setting only as the fallback, the panel saying which.
 - **Qualifying, his flags from the Glen AI run (12-14):** time-left calls count to his window's end, not the session's;

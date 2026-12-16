@@ -50,8 +50,8 @@ internal static class BriefingRows
         }
         double lane = f.DriveThrough ?? 0;
         string stop = f.Box.Count > 0 ? $"a stop {Num.F(lane + (f.BoxInS ?? 0) + (f.LaunchS ?? 0), 1)} s + the fill" : "box in and out not measured for this car";
-        return new("Pit lane", n >= 3 ? "Known" : "Thin", $"Drive-through {Num.F(lane, 1)} s · {stop}", BriefingFacts.Count(n, "stop") + ", every car",
-            n >= 3 ? "3 or more green stops here, any car" : "Only 1 or 2 stops here: one odd stop moves it");
+        return new("Pit lane", n >= 3 ? "Known" : "Thin", $"Drive-through {Num.F(lane, 1)} s · {stop}", BriefingFacts.Count(n, "stop") + " (yours; every car's until you have 3)",
+            n >= 3 ? "3 or more green stops here" : "Only 1 or 2 stops here: one odd stop moves it");
     }
 
     /// <summary>The race plan (his rules, 12-11), or what's missing for it.</summary>
