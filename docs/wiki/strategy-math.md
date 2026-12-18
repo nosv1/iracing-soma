@@ -190,6 +190,20 @@ His endurance sheet's strategies (his, 12-13; signed off the same night), picked
 - **Confirmed** (a tick in the briefing, for that track and car, 24 h): the box call sets the stop's fuel and tyres in
   iRacing (the SDK's pit command, as DRE does); live only, logged.
 
+## 10. Tyre cost per lap, in the Debrief (`Debrief.cs` Runs) **? awaiting his sign-off**
+
+His ask (12-18): a fuel placeholder so the tyres' cost can be tested. Per run (his laps between visits to pit road):
+
+- **Clean lap:** timed, off pit road, green, not the run's first lap, no incident on it.
+- **Lap time = base + fuel kg × fuel cost + run lap × tyre cost.** Fuel kg = the lap's average tank (start and end at
+  the line) × 0.75 kg/L (iRacing's GT3 density; not yet kept per car). Fuel cost is the panel's placeholder, 0.035 s a
+  lap per kg (his, from Gemini: 0.03–0.04, unverified). Tyre cost = the least-squares slope of (lap time − fuel kg ×
+  fuel cost) on the run's lap number, over 4 clean laps or more.
+- **The Glen practice, 12-15:** run 1 (laps 1–14, 8 clean) +0.034 s a lap; run 2 (laps 16–19, 4 clean) −0.185 s a lap,
+  getting quicker on a cooling track: 4 laps are too few to trust. With the fuel cost at 0, run 1 is the raw trend.
+- **?** Whether a straight line is the shape (tyres often fall off late, not evenly); the 4-lap minimum; whether laps
+  with any incident should stay out.
+
 
 ## Not modelled yet (strategy he might expect)
 

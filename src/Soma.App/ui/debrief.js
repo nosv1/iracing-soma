@@ -1,0 +1,104 @@
+// Debrief tab (Chris, 12-18): any session he drove, test drives too, filled in from races.db. The sums are Soma's
+// (DebriefSource, Debrief); this only asks and draws. No words written about the session, just its data.
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const lapTime = s => s == null ? "–" : s >= 60 ? `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, "0")}` : s.toFixed(3);
+  const n = (v, d = 1) => v == null ? "–" : v.toFixed(d);
+  const signed = (v, d = 2) => v == null ? "–" : `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(d)}`;
+  let sessions = [], loaded = false;
+
+  async function getJson(url) {
+    const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  }
+
+  const keyOf = s => `${s.recording}|${s.subsessionId}|${s.sessionNum}`;
+  const when = s => new Date(s.startedUtc).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const optionText = s => `${when(s)} · ${s.type}${s.testDrive ? " (test drive)" : ""} · ${s.track} · ${s.car} · ${s.laps} laps`;
+
+  async function loadSessions() {
+    const was = $("db-session").value;
+    try { sessions = await getJson("/api/debrief/sessions"); } catch (e) { $("db-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
+    $("db-session").innerHTML = sessions.map(s => `<option value="${esc(keyOf(s))}">${esc(optionText(s))}</option>`).join("");
+    if (sessions.some(s => keyOf(s) === was)) $("db-session").value = was;
+    loaded = true;
+    show();
+  }
+
+  async function show() {
+    const s = sessions.find(x => keyOf(x) === $("db-session").value);
+    if (!s) { $("db-body").innerHTML = `<p class="note">No sessions in races.db yet.</p>`; return; }
+    try {
+      const d = await getJson(`/api/debrief?rec=${encodeURIComponent(s.recording)}&sub=${s.subsessionId}&num=${s.sessionNum}`);
+      $("db-body").innerHTML = facts(d) + `<div class="db-board"><div class="db-col">${lapsTable(d)}</div><div class="db-col">${runsTable(d)}${stopsTable(d)}${paceStrip(d)}${incidentsTable(d)}</div></div>`;
+    } catch (e) { $("db-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; }
+  }
+
+  function facts(d) {
+    const p = d.pace, burns = d.runs.map(r => r.fuelPerLapL).filter(v => v != null);
+    const inc = d.incidents.length ? d.incidents[d.incidents.length - 1].total : 0;
+    const items = [
+      ["Laps", d.laps.length],
+      ["Typical", lapTime(p.myTypicalS), p.typicalPlace ? `${p.typicalPlace} of ${p.typicalOf} · middle ${lapTime(p.classMiddleS)}` : ""],
+      ["Best", lapTime(p.myBestS), p.bestPlace ? `${p.bestPlace} of ${p.bestOf} · class best ${lapTime(p.classBestS)}` : ""],
+      ["Fuel a lap", burns.length ? `${(burns.reduce((a, b) => a + b, 0) / burns.length).toFixed(2)} L` : "–", d.tankL ? `tank ${n(d.tankL)} L` : ""],
+      ["Incidents", `${inc}x`, `${d.incidents.length} times`],
+    ];
+    return `<div class="db-facts">${items.map(([k, v, s]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b><small>${esc(s ?? "")}</small></div>`).join("")}</div>`;
+  }
+
+  function lapsTable(d) {
+    const timed = d.laps.filter(l => l.timeS > 0 && !l.pitRoad).map(l => l.timeS);
+    const best = timed.length ? Math.min(...timed) : 0, span = best * 0.04;
+    let prev = null;
+    const rows = d.laps.map(l => {
+      const burn = prev && prev.fuelL != null && l.fuelL != null && !l.pitRoad && !prev.pitRoad ? prev.fuelL - l.fuelL : null;
+      const up = prev && l.incidents > prev.incidents ? `+${l.incidents - prev.incidents}` : "";
+      const w = l.timeS > 0 && !l.pitRoad ? Math.max(2, Math.min(100, (l.timeS - best) / span * 100)) : 0;
+      prev = l;
+      return `<tr class="${l.pitRoad ? "pit" : ""}${l.timeS === best ? " best" : ""}"><td>${l.lap}</td><td>${l.pitRoad ? "pit" : lapTime(l.timeS)}</td>`
+        + `<td class="db-bar"><i style="width:${w}%"></i></td><td>${n(l.fuelL)}</td><td>${n(burn, 2)}</td><td class="db-inc">${up}</td></tr>`;
+    }).join("");
+    return `<section class="grp"><h3>Laps</h3><table class="db-t"><thead><tr><th>Lap</th><th>Time</th><th>to best + 4 %</th><th>Fuel L</th><th>Used</th><th>Inc</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+  }
+
+  function runsTable(d) {
+    if (!d.runs.length) return "";
+    const rows = d.runs.map(r => `<tr><td>${r.firstLap}–${r.lastLap}</td><td>${r.cleanLaps}</td><td>${lapTime(r.medianS)}</td><td>${n(r.fuelPerLapL, 2)}</td><td>${signed(r.tyreCostS, 3)}</td></tr>`).join("");
+    return `<section class="grp"><h3>Runs</h3><table class="db-t"><thead><tr><th>Laps</th><th>Clean</th><th>Median</th><th>L a lap</th><th title="Seconds a lap the tyres cost, fuel weight taken out at the panel's ${d.fuelCostSPerKg} s per kg (a placeholder)">Tyres s/lap</th></tr></thead><tbody>${rows}</tbody></table>`
+      + `<p class="note">Clean: timed, green, not the run's first lap, no incident. Tyres: fuel weight out at ${d.fuelCostSPerKg} s a lap per kg (placeholder, on the panel).</p></section>`;
+  }
+
+  function stopsTable(d) {
+    if (!d.stops.length) return "";
+    const tread = t => t.map(v => v == null ? "–" : Math.round(v)).join(" · ");
+    const rows = d.stops.map(s => `<tr><td>${s.lap}</td><td>${n(s.laneS)}</td><td>${n(s.stoppedS)}</td><td>${n(s.fuelAddedL)}</td><td>${s.tyresChanged}</td><td>${tread(s.treadLeft)}</td><td>${s.repairS > 0 ? n(s.repairS) : ""}</td></tr>`).join("");
+    return `<section class="grp"><h3>Stops</h3><table class="db-t"><thead><tr><th>Lap</th><th>Lane s</th><th>Stopped s</th><th>Fuel L</th><th>Tyres</th><th>Tread % LF · RF · LR · RR</th><th>Repair s</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+  }
+
+  function paceStrip(d) {
+    const p = d.pace, t = p.classTypicals;
+    if (t.length < 2 || p.myTypicalS == null) return "";
+    const lo = Math.min(t[0], p.myTypicalS), hi = Math.max(t[t.length - 1], p.myTypicalS), x = v => ((v - lo) / (hi - lo || 1) * 100).toFixed(2);
+    return `<section class="grp"><h3>Class typical laps</h3><div class="db-strip">${t.map(v => `<i style="left:${x(v)}%"></i>`).join("")}`
+      + `<i class="mid" style="left:${x(p.classMiddleS)}%"></i><i class="me" style="left:${x(p.myTypicalS)}%"></i></div>`
+      + `<div class="db-ax"><span>${lapTime(lo)}</span><span>you ${lapTime(p.myTypicalS)} (${signed(p.myTypicalS - p.classMiddleS)} to the middle)</span><span>${lapTime(hi)}</span></div></section>`;
+  }
+
+  function incidentsTable(d) {
+    if (!d.incidents.length) return "";
+    const m = pct => d.trackLengthM ? `${Math.round(pct * d.trackLengthM / 10) * 10} m` : `${Math.round(pct * 100)} %`;
+    const rows = d.incidents.map(i => `<tr><td>${i.lap}</td><td>${m(i.lapPct)}</td><td>+${i.added}</td><td>${i.total}x</td></tr>`).join("");
+    return `<section class="grp"><h3>Incidents</h3><div class="db-lap">${d.incidents.map(i => `<i style="left:${(i.lapPct * 100).toFixed(1)}%" title="lap ${i.lap}, ${m(i.lapPct)}"></i>`).join("")}</div>`
+      + `<table class="db-t"><thead><tr><th>Lap</th><th>From the line</th><th>Added</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+  }
+
+  $("db-session").addEventListener("change", show);
+  $("db-refresh").addEventListener("click", loadSessions);
+  const tab = document.querySelector('.tabs button[data-page="debrief"]');
+  tab.addEventListener("click", () => { if (!loaded) loadSessions(); });
+  if (!document.querySelector('section[data-page="debrief"]').hidden) loadSessions();
+})();

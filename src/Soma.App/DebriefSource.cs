@@ -1,0 +1,115 @@
+namespace Soma.App;
+
+/// <summary>A session he drove, for the Debrief tab's picker (12-18, his): races, qualifying, practice and test drives.</summary>
+internal sealed record DebriefSession(string Recording, long SubsessionId, int SessionNum, string Type, string Track, string Car,
+    string StartedUtc, bool TestDrive, int Laps);
+
+internal sealed record DebriefStop(int Lap, double? LaneS, double? StoppedS, double? FuelAddedL, int TyresChanged,
+    double?[] TreadLeft, double? RepairS);
+
+internal sealed record DebriefIncident(int Lap, double LapPct, int Added, int Total);
+
+/// <summary>His pace against his class: typical (the median of timed green laps off pit road) and best, with places.</summary>
+internal sealed record DebriefPace(double? MyTypicalS, int? TypicalPlace, int TypicalOf, double? ClassMiddleS, double? ClassTopS,
+    double? MyBestS, int? BestPlace, int BestOf, double? ClassBestS, List<double> ClassTypicals);
+
+internal sealed record DebriefReport(DebriefSession Session, double? TrackLengthM, double? TankL, List<DebriefLap> Laps,
+    List<DebriefRun> Runs, List<DebriefStop> Stops, List<DebriefIncident> Incidents, DebriefPace Pace, double FuelCostSPerKg);
+
+/// <summary>The Debrief tab's data from races.db (12-18, his: "a page that fills in from session data").</summary>
+internal sealed class DebriefSource(string dbPath)
+{
+    /// <summary>Rule 3: sessions the picker lists, newest first.</summary>
+    public const int MaxSessions = 500;
+
+    private const string SessionsSql = """
+        SELECT s.recording, s.subsession_id, s.session_num, s.type, e.track, e.track_config, e.car, e.started_utc,
+               (SELECT COUNT(*) FROM laps l WHERE l.recording = s.recording AND l.subsession_id = s.subsession_id
+                  AND l.session_num = s.session_num AND l.car_idx = e.my_car_idx) AS my_laps
+        FROM sessions s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
+        """;
+
+    public List<DebriefSession> Sessions()
+    {
+        using var db = new RaceDb(dbPath);
+        return [.. db.Rows(SessionsSql + " ORDER BY e.started_utc DESC, s.session_num DESC").Select(SessionOf).Where(s => s.Laps > 0).Take(MaxSessions)];
+    }
+
+    private static DebriefSession SessionOf(object?[] r) => new(
+        (string)r[0]!, Convert.ToInt64(r[1], System.Globalization.CultureInfo.InvariantCulture), BriefingData.Int(r[2]) ?? 0,
+        r[3] as string ?? "", r[5] is string config && config.Length > 0 ? $"{r[4]} · {config}" : r[4] as string ?? "",
+        r[6] as string ?? "", r[7] as string ?? "",
+        Convert.ToInt64(r[1], System.Globalization.CultureInfo.InvariantCulture) == 0, BriefingData.Int(r[8]) ?? 0);
+
+    /// <summary>One session's debrief; null when races.db doesn't have it.</summary>
+    public DebriefReport? Report(string recording, long subsessionId, int sessionNum, double fuelCostSPerKg)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(recording);
+        ArgumentOutOfRangeException.ThrowIfNegative(sessionNum);
+        using var db = new RaceDb(dbPath);
+        object[] key = [recording, subsessionId, sessionNum];
+        if (db.Rows(SessionsSql + " WHERE s.recording = $p0 AND s.subsession_id = $p1 AND s.session_num = $p2", key).FirstOrDefault() is not { } row
+            || db.Rows("SELECT my_car_idx, track_length_m, fuel_max_l FROM events WHERE recording = $p0 AND subsession_id = $p1",
+                recording, subsessionId).FirstOrDefault() is not { } ev)
+        {
+            return null;
+        }
+        int me = BriefingData.Int(ev[0]) ?? -1;
+        List<DebriefLap> laps = Laps(db, key, me);
+        return new DebriefReport(SessionOf(row), BriefingData.Dbl(ev[1]), BriefingData.Dbl(ev[2]), laps, Debrief.Runs(laps, fuelCostSPerKg),
+            Stops(db, key, me), Incidents(db, key), Pace(db, key, me, laps), fuelCostSPerKg);
+    }
+
+    private static List<DebriefLap> Laps(RaceDb db, object[] key, int me) =>
+        [.. db.Rows("""
+            SELECT lap, lap_time_s, pit_road, caution, stint_lap, fuel_l, incidents FROM laps
+            WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3 ORDER BY lap
+            """, [.. key, me]).Take(Debrief.MaxLaps).Select(r => new DebriefLap(BriefingData.Int(r[0]) ?? 0, BriefingData.Dbl(r[1]),
+            BriefingData.Int(r[2]) == 1, BriefingData.Int(r[3]) == 1, BriefingData.Int(r[4]) ?? 0, BriefingData.Dbl(r[5]),
+            BriefingData.Int(r[6]) ?? 0))];
+
+    private static List<DebriefStop> Stops(RaceDb db, object[] key, int me) =>
+        [.. db.Rows("""
+            SELECT lap, lane_s, stopped_s, fuel_added_l, tyres_changed, wear_lf, wear_rf, wear_lr, wear_rr, repair_s FROM stops
+            WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3 ORDER BY in_at_s
+            """, [.. key, me]).Take(Debrief.MaxLaps).Select(r => new DebriefStop(BriefingData.Int(r[0]) ?? 0, BriefingData.Dbl(r[1]),
+            BriefingData.Dbl(r[2]), BriefingData.Dbl(r[3]), BriefingData.Int(r[4]) ?? 0,
+            [BriefingData.Dbl(r[5]), BriefingData.Dbl(r[6]), BriefingData.Dbl(r[7]), BriefingData.Dbl(r[8])], BriefingData.Dbl(r[9])))];
+
+    private static List<DebriefIncident> Incidents(RaceDb db, object[] key) =>
+        [.. db.Rows("""
+            SELECT lap, lap_pct, added, total FROM incidents
+            WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 ORDER BY at_s
+            """, key).Take(Debrief.MaxLaps).Select(r => new DebriefIncident(BriefingData.Int(r[0]) ?? 0, BriefingData.Dbl(r[1]) ?? 0,
+            BriefingData.Int(r[2]) ?? 0, BriefingData.Int(r[3]) ?? 0))];
+
+    /// <summary>His class only (12-13, his: other classes are awareness, never a place).</summary>
+    private static DebriefPace Pace(RaceDb db, object[] key, int me, List<DebriefLap> laps)
+    {
+        const string Class = """
+            (SELECT car_class_id FROM drivers WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3)
+            """;
+        List<(int Car, double Time)> times = [.. db.Rows($"""
+            SELECT l.car_idx, l.lap_time_s FROM laps l JOIN drivers d ON d.recording = l.recording AND d.subsession_id = l.subsession_id
+              AND d.session_num = l.session_num AND d.car_idx = l.car_idx
+            WHERE l.recording = $p0 AND l.subsession_id = $p1 AND l.session_num = $p2 AND l.pit_road = 0 AND l.caution = 0
+              AND l.lap_time_s > 0 AND d.car_class_id IS {Class}
+            """, [.. key, me]).Select(r => (BriefingData.Int(r[0]) ?? -1, BriefingData.Dbl(r[1]) ?? 0))];
+        Dictionary<int, double?> typical = times.GroupBy(t => t.Car)
+            .ToDictionary(g => g.Key, g => Debrief.TypicalS([.. g.Select(t => t.Time)]));
+        List<double> typicals = [.. typical.Values.OfType<double>().Order()];
+        List<(int Car, double Best)> bests = [.. db.Rows($"""
+            SELECT car_idx, best_lap_s FROM drivers WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2
+              AND best_lap_s > 0 AND car_class_id IS {Class} ORDER BY best_lap_s
+            """, [.. key, me]).Select(r => (BriefingData.Int(r[0]) ?? -1, BriefingData.Dbl(r[1]) ?? 0))];
+        // A test drive may list nobody in drivers: his own laps, the same rule.
+        double? mine = typical.GetValueOrDefault(me)
+            ?? Debrief.TypicalS([.. laps.Where(l => l is { TimeS: > 0, PitRoad: false, Caution: false }).Select(l => l.TimeS!.Value)]);
+        double? myBest = bests.FirstOrDefault(b => b.Car == me) is { Best: > 0 } b0 ? b0.Best
+            : laps.Where(l => l is { TimeS: > 0, PitRoad: false }).Select(l => l.TimeS).Min();
+        return new DebriefPace(mine, mine is { } m ? typicals.Count(t => t < m) + 1 : null, typicals.Count,
+            Briefing.Median(typicals), typicals.Count > 0 ? typicals[0] : null,
+            myBest, myBest is { } mb ? bests.Count(b => b.Best < mb) + 1 : null, bests.Count,
+            bests.Count > 0 ? bests[0].Best : null, typicals);
+    }
+}

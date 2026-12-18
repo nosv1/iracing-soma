@@ -120,11 +120,12 @@ internal sealed class WebUi : IDisposable
         Volatile.Read(ref _lastPageMs) is var last and > 0 ? Environment.TickCount64 - last : null;
     private readonly string _pagePath;
     private readonly BriefingSource _briefing;
+    private readonly DebriefSource _debrief;
     private readonly Task _loop;
     private readonly CancellationTokenSource _stop = new();
 
     public WebUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
-        Func<int, List<StraightWindow>> straights, Action importRecordings, BriefingSource briefing)
+        Func<int, List<StraightWindow>> straights, Action importRecordings, BriefingSource briefing, DebriefSource debrief)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _status = status ?? throw new ArgumentNullException(nameof(status));
@@ -134,6 +135,7 @@ internal sealed class WebUi : IDisposable
         _straights = straights ?? throw new ArgumentNullException(nameof(straights));
         _importRecordings = importRecordings ?? throw new ArgumentNullException(nameof(importRecordings));
         _briefing = briefing ?? throw new ArgumentNullException(nameof(briefing));
+        _debrief = debrief ?? throw new ArgumentNullException(nameof(debrief));
         _pagePath = Path.Combine(AppContext.BaseDirectory, "ui", "settings.html");
         _listener.Prefixes.Add(Url);
         _listener.Start();
@@ -221,9 +223,16 @@ internal sealed class WebUi : IDisposable
             case "/briefing.js":
                 RespondFile(context, "text/javascript; charset=utf-8", "briefing.js");
                 break;
+            case "/debrief.js":
+                RespondFile(context, "text/javascript; charset=utf-8", "debrief.js");
+                break;
             case "/api/briefing/options":
             case "/api/briefing":
                 RespondBriefing(context, path);
+                break;
+            case "/api/debrief/sessions":
+            case "/api/debrief":
+                RespondDebrief(context, path);
                 break;
             case "/api/tracks":
                 Respond(context, 200, "application/json", JsonSerializer.Serialize(
@@ -315,6 +324,35 @@ internal sealed class WebUi : IDisposable
         catch (Microsoft.Data.Sqlite.SqliteException e)
         {
             Log.Error("race briefing: races.db not read", e);
+            Respond(context, 503, "text/plain", "races.db can't be read: " + e.Message);
+        }
+    }
+
+    /// <summary>The Debrief tab (12-18, his): the sessions he drove, or one session's data; fuel cost from his settings.</summary>
+    private void RespondDebrief(HttpListenerContext context, string path)
+    {
+        try
+        {
+            if (path == "/api/debrief/sessions")
+            {
+                Respond(context, 200, "application/json", JsonSerializer.Serialize(_debrief.Sessions(), SettingsStore.Json));
+                return;
+            }
+            System.Collections.Specialized.NameValueCollection q = context.Request.QueryString;
+            string recording = q["rec"] is { Length: > 0 and < 64 } r && r.All(c => char.IsAsciiDigit(c) || c == '-') ? r
+                : throw new ArgumentException("rec is a recording's name");
+            long sub = long.TryParse(q["sub"], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out long s) ? s : -1;
+            int num = int.TryParse(q["num"], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int n) ? n : -1;
+            if (sub < 0 || num < 0)
+            {
+                throw new ArgumentException("sub and num are needed");
+            }
+            DebriefReport? report = _debrief.Report(recording, sub, num, _settings.Current.FuelCostSPerKg);
+            Respond(context, report is null ? 404 : 200, "application/json", JsonSerializer.Serialize(report, SettingsStore.Json));
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException e)
+        {
+            Log.Error("debrief: races.db not read", e);
             Respond(context, 503, "text/plain", "races.db can't be read: " + e.Message);
         }
     }
