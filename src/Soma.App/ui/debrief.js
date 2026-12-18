@@ -102,9 +102,9 @@
     const path = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("") + "Z";
     const r = Math.max(w, h) / 90, s0 = pts[0];
     const dots = d.incidents.map(i => { const p = at(i.lapPct); return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(r * (1 + 0.4 * (i.added - 1))).toFixed(1)}"><title>lap ${i.lap}, +${i.added}</title></circle>`; }).join("");
-    const labels = v.turns.map((t, k) => { const p = at(t); return `<g class="db-turn" data-turn="${k}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(r * 2.2).toFixed(1)}"/><text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" font-size="${(r * 2.4).toFixed(1)}">${k + 1}</text></g>`; }).join("");
+    const labels = v.turns.map((t, k) => { const [x, y] = window.turnLabelAt(pts, t, r * 3); return `<text class="db-turn" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${(r * 2.6).toFixed(1)}">${k + 1}</text>`; }).join("");
     return `<h3>Track</h3><p class="note">${v.turns.length} turns, ${v.mine ? "yours" : "Soma's picks"} (edit them on the Track tab).</p><svg class="db-map" id="db-map" viewBox="${(x0 - pad).toFixed(1)} ${(y0 - pad).toFixed(1)} ${(w + 2 * pad).toFixed(1)} ${(h + 2 * pad).toFixed(1)}" role="img" aria-label="Track map with ${d.incidents.length} incidents">`
-      + `<path d="${path}" class="db-road" style="stroke-width:${(r * 1.2).toFixed(1)}"/><rect x="${(s0[0] - r).toFixed(1)}" y="${(s0[1] - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" class="db-sf"><title>Start/finish</title></rect><g class="db-incs">${dots}</g><g>${labels}</g></svg>`;
+      + `<path d="${path}" class="db-road" style="stroke-width:${(r * 1.2).toFixed(1)}"/><rect x="${(s0[0] - r).toFixed(1)}" y="${(s0[1] - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" class="db-sf"><title>Start/finish</title></rect><g>${labels}</g><g class="db-incs">${dots}</g></svg>`;
   }
 
   function incidentsTable(d) {

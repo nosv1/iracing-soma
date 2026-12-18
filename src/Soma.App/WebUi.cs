@@ -223,6 +223,9 @@ internal sealed class WebUi : IDisposable
             case "/briefing.js":
                 RespondFile(context, "text/javascript; charset=utf-8", "briefing.js");
                 break;
+            case "/trackmap.js":
+                RespondFile(context, "text/javascript; charset=utf-8", "trackmap.js");
+                break;
             case "/debrief.js":
                 RespondFile(context, "text/javascript; charset=utf-8", "debrief.js");
                 break;
