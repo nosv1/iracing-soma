@@ -140,7 +140,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .db-t tr.pit td{color:var(--soft)}.db-t tr.best td{color:var(--accent);font-weight:600}.db-inc{color:var(--red);font-weight:700}
 .db-bar{width:40%}.db-bar i{display:block;height:10px;background:var(--soft);border-radius:2px}.db-t tr.best .db-bar i{background:var(--accent)}
 .db-strip{position:relative;height:44px;border-bottom:2px solid var(--ink);margin:6px 0}.db-strip i{position:absolute;bottom:0;width:3px;height:16px;background:var(--soft);transform:translateX(-50%)}.db-strip i.mid{background:var(--ink);height:26px;width:2px}.db-strip i.me{background:var(--accent);height:40px;width:5px}
-.db-map{width:100%;height:auto;max-height:520px;display:block}.db-road{fill:none;stroke:var(--soft);stroke-linejoin:round}.db-sf{fill:var(--ink)}.turn circle{fill:transparent;stroke:none}.turn text{fill:#000;stroke:#fff;stroke-width:.2em;paint-order:stroke;font-weight:800;pointer-events:none}.map.editing{cursor:crosshair}.map.editing .turn{cursor:pointer}.map.editing .turn text{stroke:var(--accent)}
+.db-map{width:100%;height:auto;max-height:520px;display:block}.db-road{fill:none;stroke:var(--soft);stroke-linejoin:round}.db-sf{fill:var(--ink)}.turn circle{fill:transparent;stroke:none}.map .turn text{fill:#000;stroke:#fff;stroke-width:.2em;paint-order:stroke;font-weight:800;pointer-events:none}.map.editing{cursor:crosshair}.map.editing .turn{cursor:pointer}.map.editing .turn text{stroke:var(--accent)}
 .turnbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 0}.turnbar button{font:600 14px Barlow,sans-serif;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--accent);background:var(--bg);color:var(--ink);cursor:pointer}.turnbar button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.turnbar .note{margin:0}
 .db-turn circle{fill:transparent;stroke:none}.db-turn text{fill:#000;stroke:#fff;stroke-width:.2em;paint-order:stroke;font-weight:800;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}.db-incs circle{fill:var(--red);fill-opacity:.75;stroke:var(--bg);stroke-width:.5}
 .db-ax{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--soft)}
@@ -210,7 +210,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
 .note{font-size:14px;color:var(--soft);margin:12px 0 0}
 .trackpick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}
 .map{user-select:none;-webkit-user-select:none;display:block;width:100%;height:clamp(240px,48vh,440px);background:var(--panel);border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:grab}
-.map .road{fill:none;stroke:var(--ink);stroke-width:7;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.map .road{fill:none;stroke:var(--soft);stroke-width:7;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .map .calm{fill:none;stroke:#1a9e4a;stroke-width:17;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .map .spot{cursor:pointer}
 .map text{font:700 15px "Barlow Condensed",sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
@@ -530,7 +530,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     svg.innerHTML = straights.map(straightPath).join("") + `<polyline class="road" points="${map.points.map(p => p.join(",")).join(" ")} ${map.points[0].join(",")}"/>`
       + `<rect x="${line[0] - r / 2}" y="${line[1] - r / 2}" width="${r}" height="${r}" fill="var(--soft)"><title>The line</title></rect>`
       + `<text x="${line[0] + r}" y="${line[1] - r}" fill="var(--soft)" style="font-size:${r * 1.4}px">Line</text>`
-      + turns.map((t, k) => { const [x, y] = at(t); return `<g class="turn" data-turn="${k}"><circle cx="${x}" cy="${y}" r="${r * 0.7}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" style="font-size:${r * 0.85}px">${k + 1}</text></g>`; }).join("")
+      + turns.map((t, k) => { const [x, y] = at(t); return `<g class="turn" data-turn="${k}"><circle cx="${x}" cy="${y}" r="${r * 1.1}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" style="font-size:${r * 1.5}px">${k + 1}</text></g>`; }).join("")
       + marker("spot2", "2", "#5b6b7a") + marker("spot1", "1", "var(--accent)");
   }
   async function loadTurns() {
