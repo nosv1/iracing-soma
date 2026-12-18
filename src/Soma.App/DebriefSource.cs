@@ -2,7 +2,7 @@ namespace Soma.App;
 
 /// <summary>A session he drove, for the Debrief tab's picker (12-18, his): races, qualifying, practice and test drives.</summary>
 internal sealed record DebriefSession(string Recording, long SubsessionId, int SessionNum, string Type, string Track, string Car,
-    string StartedUtc, bool TestDrive, int Laps);
+    string StartedUtc, bool TestDrive, int Laps, int TrackId);
 
 internal sealed record DebriefStop(int Lap, double? LaneS, double? StoppedS, double? FuelAddedL, int TyresChanged,
     double?[] TreadLeft, double? RepairS);
@@ -28,7 +28,7 @@ internal sealed class DebriefSource(string dbPath)
     private const string SessionsSql = """
         SELECT s.recording, s.subsession_id, s.session_num, s.type, e.track, e.track_config, e.car, e.started_utc,
                (SELECT COUNT(*) FROM laps l WHERE l.recording = s.recording AND l.subsession_id = s.subsession_id
-                  AND l.session_num = s.session_num AND l.car_idx = e.my_car_idx) AS my_laps
+                  AND l.session_num = s.session_num AND l.car_idx = e.my_car_idx) AS my_laps, e.track_id
         FROM sessions s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
         """;
 
@@ -42,7 +42,8 @@ internal sealed class DebriefSource(string dbPath)
         (string)r[0]!, Convert.ToInt64(r[1], System.Globalization.CultureInfo.InvariantCulture), BriefingData.Int(r[2]) ?? 0,
         r[3] as string ?? "", r[5] is string config && config.Length > 0 ? $"{r[4]} · {config}" : r[4] as string ?? "",
         r[6] as string ?? "", r[7] as string ?? "",
-        Convert.ToInt64(r[1], System.Globalization.CultureInfo.InvariantCulture) == 0, BriefingData.Int(r[8]) ?? 0);
+        Convert.ToInt64(r[1], System.Globalization.CultureInfo.InvariantCulture) == 0, BriefingData.Int(r[8]) ?? 0,
+        BriefingData.Int(r[9]) ?? 0);
 
     /// <summary>One session's debrief; null when races.db doesn't have it.</summary>
     public DebriefReport? Report(string recording, long subsessionId, int sessionNum, double fuelCostSPerKg,

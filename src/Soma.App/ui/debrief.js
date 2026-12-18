@@ -33,7 +33,8 @@
     if (!s) { $("db-body").innerHTML = `<p class="note">No sessions in races.db yet.</p>`; return; }
     try {
       const d = await getJson(`/api/debrief?rec=${encodeURIComponent(s.recording)}&sub=${s.subsessionId}&num=${s.sessionNum}`);
-      $("db-body").innerHTML = facts(d) + `<div class="db-board"><div class="db-col">${lapsTable(d)}</div><div class="db-col">${runsTable(d)}${stopsTable(d)}${paceStrip(d)}</div><div class="db-col">${incidentsTable(d)}</div></div>`;
+      const map = s.trackId > 0 ? await getJson(`/api/trackmap?id=${s.trackId}`).catch(() => null) : null;
+      $("db-body").innerHTML = facts(d) + `<div class="db-board"><div class="db-col">${lapsTable(d)}</div><div class="db-col">${runsTable(d)}${stopsTable(d)}${paceStrip(d)}</div><div class="db-col">${trackMap(d, map)}${incidentsTable(d)}</div></div>`;
     } catch (e) { $("db-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; }
   }
 
@@ -86,6 +87,19 @@
     return `<section class="grp"><h3>Class typical laps</h3><div class="db-strip">${t.map(v => `<i style="left:${x(v)}%"></i>`).join("")}`
       + `<i class="mid" style="left:${x(p.classMiddleS)}%"></i><i class="me" style="left:${x(p.myTypicalS)}%"></i></div>`
       + `<div class="db-ax"><span>${lapTime(lo)}</span><span>you ${lapTime(p.myTypicalS)} (${signed(p.myTypicalS - p.classMiddleS)} to the middle)</span><span>${lapTime(hi)}</span></div></section>`;
+  }
+
+  // The track (12-18, his): Soma's traced outline, the line marked, every incident a red dot where it happened.
+  function trackMap(d, map) {
+    if (!map || !map.points || map.points.length < 10) return `<section class="grp"><h3>Track</h3><p class="note">No map of this track yet: Soma traces one from a clean lap.</p></section>`;
+    const pts = map.points, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 || 1, h = Math.max(...ys) - y0 || 1, pad = Math.max(w, h) * 0.06;
+    const at = pct => pts[Math.min(pts.length - 1, Math.max(0, Math.round(((pct % 1) + 1) % 1 * pts.length)))];
+    const path = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("") + "Z";
+    const r = Math.max(w, h) / 90, s0 = pts[0];
+    const dots = d.incidents.map(i => { const p = at(i.lapPct); return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(r * (1 + 0.4 * (i.added - 1))).toFixed(1)}"><title>lap ${i.lap}, +${i.added}</title></circle>`; }).join("");
+    return `<section class="grp"><h3>Track</h3><svg class="db-map" viewBox="${(x0 - pad).toFixed(1)} ${(y0 - pad).toFixed(1)} ${(w + 2 * pad).toFixed(1)} ${(h + 2 * pad).toFixed(1)}" role="img" aria-label="Track map with ${d.incidents.length} incidents">`
+      + `<path d="${path}" class="db-road" style="stroke-width:${(r * 1.2).toFixed(1)}"/><rect x="${(s0[0] - r).toFixed(1)}" y="${(s0[1] - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" class="db-sf"><title>Start/finish</title></rect><g class="db-incs">${dots}</g></svg></section>`;
   }
 
   function incidentsTable(d) {
