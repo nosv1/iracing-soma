@@ -140,9 +140,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .db-t tr.pit td{color:var(--soft)}.db-t tr.best td{color:var(--accent);font-weight:600}.db-inc{color:var(--red);font-weight:700}
 .db-bar{width:40%}.db-bar i{display:block;height:10px;background:var(--soft);border-radius:2px}.db-t tr.best .db-bar i{background:var(--accent)}
 .db-strip{position:relative;height:44px;border-bottom:2px solid var(--ink);margin:6px 0}.db-strip i{position:absolute;bottom:0;width:3px;height:16px;background:var(--soft);transform:translateX(-50%)}.db-strip i.mid{background:var(--ink);height:26px;width:2px}.db-strip i.me{background:var(--accent);height:40px;width:5px}
-.db-map{width:100%;height:auto;max-height:520px;display:block}.db-road{fill:none;stroke:var(--soft);stroke-linejoin:round}.db-sf{fill:var(--ink)}.db-turn circle{fill:var(--ink)}.db-turn text{fill:var(--bg);font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}.db-map.editing{cursor:crosshair}.db-map.editing .db-turn{cursor:pointer}.db-map.editing .db-turn circle{fill:var(--accent)}
-.db-turnbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 6px}.db-turnbar button{font:600 14px Barlow,sans-serif;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--accent);background:var(--bg);color:var(--ink);cursor:pointer}.db-turnbar button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.db-turnbar .note{margin:0}
-.db-incs circle{fill:var(--red);fill-opacity:.75;stroke:var(--bg);stroke-width:.5}
+.db-map{width:100%;height:auto;max-height:520px;display:block}.db-road{fill:none;stroke:var(--soft);stroke-linejoin:round}.db-sf{fill:var(--ink)}.turn circle{fill:var(--ink);stroke:var(--panel)}.turn text{fill:var(--bg);font-weight:700;pointer-events:none}.map.editing{cursor:crosshair}.map.editing .turn{cursor:pointer}.map.editing .turn circle{fill:var(--accent)}
+.turnbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 0}.turnbar button{font:600 14px Barlow,sans-serif;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--accent);background:var(--bg);color:var(--ink);cursor:pointer}.turnbar button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.turnbar .note{margin:0}
+.db-turn circle{fill:var(--ink)}.db-turn text{fill:var(--bg);font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}.db-incs circle{fill:var(--red);fill-opacity:.75;stroke:var(--bg);stroke-width:.5}
 .db-ax{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--soft)}
 .db-lap{position:relative;height:22px;border:2px solid var(--line);border-radius:11px;margin:6px 0 10px}.db-lap i{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--red);transform:translate(-50%,-50%)}
 /* The panel */
@@ -249,7 +249,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
       <button type="button" role="tab" data-page="briefing">Race briefing</button>
       <button type="button" role="tab" data-page="debrief">Debrief</button>
       <button type="button" role="tab" data-page="said">What Soma said</button>
-      <button type="button" role="tab" data-page="spots">Track spots</button>
+      <button type="button" role="tab" data-page="spots">Track</button>
     </nav>
     <div class="search"><label for="find" class="vh">Search settings</label><input type="search" id="find" placeholder="Search settings and calls" autocomplete="off"><ul id="found" hidden></ul></div>
   </div>
@@ -266,11 +266,12 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
   </section>
 
   <section data-page="spots" role="tabpanel">
-    <p class="sub">Two places on each track where lap facts can be said (ticked per fact on When it's said).</p>
+    <p class="sub">Each track's turns, the two places where lap facts can be said (ticked per fact on When it's said), and its call windows.</p>
     <div class="trackpick"><label for="track"><b>Track</b></label><select id="track"></select><span class="note" id="spots-track" style="margin:0"></span><button type="button" id="scan">Look for new tracks</button></div>
     <p class="note" id="scan-note" style="margin-top:6px">New track? Drive one clean lap (line to line, off pit road), then press Look for new tracks.</p>
     <svg class="map" id="map" role="img" aria-label="Track map with the two spots"></svg>
-    <p class="note" style="margin-top:6px">Drag a numbered spot along the track, or use the sliders. Scroll or pinch to zoom, drag to move, double-click to reset.</p>
+    <div class="turnbar"><button type="button" id="turns-edit" aria-pressed="false">Edit turns</button><span class="note" id="turns-note"></span><button type="button" id="turns-reset" hidden>Soma's picks</button></div>
+    <p class="note" style="margin-top:6px">Drag spot 1 or 2 along the track, or use the sliders. Turns are the small dark numbers: Edit turns, then click one to remove it or the track to add one. Scroll or pinch to zoom, drag to move, double-click to reset.</p>
     <div class="row">
       <label for="spot1">Spot 1<small>Where on the lap. 0% = the line.</small></label>
       <span class="val" id="spot1-v"></span>
@@ -410,7 +411,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
   const toast = text => { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1600); };
   const banner = text => { const b = $("banner"); b.textContent = text || ""; b.hidden = !text; };
 
-  // The Track spots page's own sliders; everything else is on the panel.
+  // The Track page's own sliders; everything else is on the panel.
   function drawValues() {
     const s = state.settings;
     $("calm").value = s.straightFlatDegS ?? 14; $("calm-v").textContent = `${s.straightFlatDegS ?? 14} °/s`;
@@ -419,6 +420,8 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
 
   // The picked track's two spots (settings.trackSpots by iRacing TrackID; default line + halfway).
   let tracks = [], picked = null, map = null, view = null, fromSample = false;
+  // Turns (12-18, his: Soma picks them, he clicks to remove or add; moved here from the Debrief): the list shown, his or Soma's.
+  let turns = [], turnsMine = false, editingTurns = false;
   // The session's track last followed: a new one is picked, as the briefing follows (12-12, his: dragged Charlotte's
   // spots at Michigan, the page still on the track it opened with). A track picked by hand holds until the session's changes.
   let followed = null;
@@ -486,13 +489,14 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
   }
 
   async function pickTrack(id) {
-    picked = id; map = null; view = null; straights = [];
+    picked = id; map = null; view = null; straights = []; turns = []; turnsMine = false;
     if (id) remember("track", id);
     if (id) {
       try { const r = await fetch(`/api/trackmap?id=${encodeURIComponent(id)}`, { cache: "no-store" }); if (r.ok) map = await r.json(); } catch (e) { /* no map */ }
       await loadStraights();
+      await loadTurns();
     }
-    drawSpots();
+    drawSpots(); drawTurnBar();
   }
 
   // Call windows (12-10): shares of the lap from the race database, at the saved calm setting.
@@ -526,7 +530,25 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     svg.innerHTML = straights.map(straightPath).join("") + `<polyline class="road" points="${map.points.map(p => p.join(",")).join(" ")} ${map.points[0].join(",")}"/>`
       + `<rect x="${line[0] - r / 2}" y="${line[1] - r / 2}" width="${r}" height="${r}" fill="var(--soft)"><title>The line</title></rect>`
       + `<text x="${line[0] + r}" y="${line[1] - r}" fill="var(--soft)" style="font-size:${r * 1.4}px">Line</text>`
+      + turns.map((t, k) => { const [x, y] = at(t); return `<g class="turn" data-turn="${k}"><circle cx="${x}" cy="${y}" r="${r * 0.7}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" style="font-size:${r * 0.85}px">${k + 1}</text></g>`; }).join("")
       + marker("spot2", "2", "#5b6b7a") + marker("spot1", "1", "var(--accent)");
+  }
+  async function loadTurns() {
+    try { const t = await (await fetch(`/api/turns?id=${encodeURIComponent(picked)}`, { cache: "no-store" })).json(); turns = t.saved ?? t.auto; turnsMine = t.saved != null; }
+    catch (e) { turns = []; turnsMine = false; }
+  }
+  async function saveTurns(pcts) {
+    try {
+      await fetch("/api/turns", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trackId: +picked, pcts }) });
+      await loadTurns();
+    } catch (e) { banner("Couldn't save the turns: is Soma running?"); }
+    drawMap(); drawTurnBar();
+  }
+  function drawTurnBar() {
+    $("turns-edit").textContent = editingTurns ? "Done" : "Edit turns"; $("turns-edit").setAttribute("aria-pressed", String(editingTurns));
+    $("turns-note").textContent = !map ? "" : editingTurns ? "Click a turn to remove it, the track to add one." : `${turns.length} turns, ${turnsMine ? "yours" : "Soma's picks"}`;
+    $("turns-reset").hidden = !turnsMine;
+    $("map").classList.toggle("editing", editingTurns);
   }
   function svgPoint(svg, e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
   function nearestShare(p) {
@@ -543,7 +565,13 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     let drag = null, pinch = 0;
     svg.addEventListener("pointerdown", e => {
       if (!map) return;
-      e.preventDefault(); svg.setPointerCapture(e.pointerId); pointers.set(e.pointerId, e);
+      e.preventDefault();
+      if (editingTurns && pointers.size === 0 && !e.target.closest(".spot")) {
+        const turn = e.target.closest(".turn"), p = svgPoint(svg, e), share = nearestShare(p), q = at(share);
+        if (turn) { saveTurns(turns.filter((_, k) => k !== Number(turn.dataset.turn))); return; }
+        if ((q[0] - p.x) ** 2 + (q[1] - p.y) ** 2 < (view[2] / 30) ** 2) { saveTurns([...turns, share].sort((a, b) => a - b)); return; }
+      }
+      svg.setPointerCapture(e.pointerId); pointers.set(e.pointerId, e);
       const spot = e.target.closest(".spot");
       drag = pointers.size === 1 ? (spot ? { spot: spot.dataset.spot } : { pan: svgPoint(svg, e) }) : null;
     });
@@ -564,6 +592,8 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     svg.addEventListener("dblclick", () => { if (map) { view = fullView(); drawMap(); } });
     $("track").addEventListener("change", e => pickTrack(e.target.value));
     $("scan").addEventListener("click", scanTracks);
+    $("turns-edit").addEventListener("click", () => { editingTurns = !editingTurns; drawTurnBar(); });
+    $("turns-reset").addEventListener("click", () => saveTurns(null));
   }
 
   // Lap call slots first, in his priority order (settings.lapPriority); the rest after, as listed.
@@ -629,7 +659,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     { key: "milestonePercents", label: "Milestones: percent of the race left", short: "at", after: "left", hint: "e.g. 50, 25. Said as time left in a timed race, laps in a lap race.", list: true, min: 1, max: 99, unit: "%" },
     { key: "gridAlarmS", label: "Grid alarm: from (s left)", short: "beeps from", after: "left", hint: "Out of the car with this many seconds of gridding left: three beeps every second until you're in.", min: 1, max: 60, step: 1, unit: "s" },
     { key: "gridLengthS", label: "Lap race: gridding (s)", short: "lap race gridding lasts", hint: "A lap race has no gridding clock, so it's taken as this long from the session start (120 in every recorded race). Also the countdown's clock in a lap race.", min: 10, max: 600, step: 5, unit: "s" },
-    { key: "straightFlatDegS", label: "Call windows: flat out under (°/s)", short: "flat out and turning under", hint: "Calm enough for a call: off the brake and turning under 2 °/s, or flat out and turning under this. Drawn green on the Track spots map.", min: 10, max: 17, step: 1, unit: "°/s" },
+    { key: "straightFlatDegS", label: "Call windows: flat out under (°/s)", short: "flat out and turning under", hint: "Calm enough for a call: off the brake and turning under 2 °/s, or flat out and turning under this. Drawn green on the Track map.", min: 10, max: 17, step: 1, unit: "°/s" },
     { key: "racingRangeS", label: "Racing range (s)", short: "none with a car within", hint: "No call-window call while a car is this close ahead or behind, or alongside.", min: 0, max: 3, step: 0.1, unit: "s" },
     { key: "callMaxAgePercent", label: "Stale after (% of your lap)", short: "dropped after", after: "of a lap", hint: "A call waiting for a window is dropped after this; 30 s before you have a lap time.", min: 5, max: 100, step: 1, unit: "%" },
     { key: "qualiExitBufferS", label: "Leave the pits: buffer (s)", short: "leave", after: "early", hint: "Your sheet's stint buffer: added to the leave-by time the briefing works out (your window's end, the laps before the flag, the pit drive-through).", min: 0, max: 120, step: 1, unit: "s" },
@@ -815,7 +845,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
   }
 
   // Search for the whole app (12-10, his): every call (name, example, its numbers), every setting on the panel,
-  // and the Track spots rows; a result goes to it.
+  // and the Track page's rows; a result goes to it.
   function searchIndex() {
     const out = [], about = keys => (keys || []).map(fieldOf).filter(Boolean).map(f => `${f.label} ${hintOf(f)}`).join(" ");
     for (const [group, items] of GROUPS) for (const it of items) {
@@ -826,7 +856,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     const sec = document.querySelector('section[data-page="spots"]');
     for (const row of sec.querySelectorAll(".row")) {
       const label = row.querySelector("label"); if (!label) continue;
-      out.push({ text: row.textContent.toLowerCase(), title: (label.firstChild ? label.firstChild.textContent : label.textContent).trim(), where: "Track spots",
+      out.push({ text: row.textContent.toLowerCase(), title: (label.firstChild ? label.firstChild.textContent : label.textContent).trim(), where: "Track",
         go: () => { showPage("spots"); row.scrollIntoView({ block: "center" }); const input = row.querySelector("input,select"); if (input) input.focus(); } });
     }
     return out;

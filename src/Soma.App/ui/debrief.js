@@ -7,8 +7,8 @@
   const lapTime = s => s == null ? "–" : s >= 60 ? `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, "0")}` : s.toFixed(3);
   const n = (v, d = 1) => v == null ? "–" : v.toFixed(d);
   const signed = (v, d = 2) => v == null ? "–" : `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(d)}`;
-  // view: what the map needs to redraw after a turn edit (12-18): the session, its map, the turns shown, his or Soma's.
-  let sessions = [], loaded = false, view = null, editing = false;
+  // view: the session's data, its map and turns (his or Soma's; edited on the Track tab).
+  let sessions = [], loaded = false, view = null;
 
   async function getJson(url) {
     const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
@@ -103,10 +103,7 @@
     const r = Math.max(w, h) / 90, s0 = pts[0];
     const dots = d.incidents.map(i => { const p = at(i.lapPct); return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(r * (1 + 0.4 * (i.added - 1))).toFixed(1)}"><title>lap ${i.lap}, +${i.added}</title></circle>`; }).join("");
     const labels = v.turns.map((t, k) => { const p = at(t); return `<g class="db-turn" data-turn="${k}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(r * 2.2).toFixed(1)}"/><text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" font-size="${(r * 2.4).toFixed(1)}">${k + 1}</text></g>`; }).join("");
-    const bar = `<div class="db-turnbar"><button type="button" id="db-edit" aria-pressed="${editing}">${editing ? "Done" : "Edit turns"}</button>`
-      + `<span class="note">${editing ? "Click a number to remove it, the track to add one." : `${v.turns.length} turns, ${v.mine ? "yours" : "Soma's picks"}`}</span>`
-      + (v.mine ? `<button type="button" id="db-turns-reset">Soma's picks</button>` : "") + `</div>`;
-    return `<h3>Track</h3>${bar}<svg class="db-map${editing ? " editing" : ""}" id="db-map" viewBox="${(x0 - pad).toFixed(1)} ${(y0 - pad).toFixed(1)} ${(w + 2 * pad).toFixed(1)} ${(h + 2 * pad).toFixed(1)}" role="img" aria-label="Track map with ${d.incidents.length} incidents">`
+    return `<h3>Track</h3><p class="note">${v.turns.length} turns, ${v.mine ? "yours" : "Soma's picks"} (edit them on the Track tab).</p><svg class="db-map" id="db-map" viewBox="${(x0 - pad).toFixed(1)} ${(y0 - pad).toFixed(1)} ${(w + 2 * pad).toFixed(1)} ${(h + 2 * pad).toFixed(1)}" role="img" aria-label="Track map with ${d.incidents.length} incidents">`
       + `<path d="${path}" class="db-road" style="stroke-width:${(r * 1.2).toFixed(1)}"/><rect x="${(s0[0] - r).toFixed(1)}" y="${(s0[1] - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" class="db-sf"><title>Start/finish</title></rect><g class="db-incs">${dots}</g><g>${labels}</g></svg>`;
   }
 
@@ -125,31 +122,6 @@
     return `<section class="grp"><h3>Incidents</h3><div class="db-lap">${d.incidents.map(i => `<i style="left:${(i.lapPct * 100).toFixed(1)}%" title="lap ${i.lap}, ${m(i.lapPct)}"></i>`).join("")}</div>`
       + `<table class="db-t"><thead><tr><th>From the line</th><th>Times</th><th>Added</th><th>Laps</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }
-
-  // Turn edits (12-18, his: "click to remove, to add"): saved per track at once; the numbers follow lap order.
-  async function saveTurns(pcts) {
-    view.turns = pcts ?? []; view.mine = pcts != null;
-    try {
-      await fetch("/api/turns", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trackId: view.trackId, pcts }) });
-      if (pcts == null) view.turns = (await getJson(`/api/turns?id=${view.trackId}`)).auto;
-    } catch (e) { /* the redraw shows what's held; a failed save shows on the next load */ }
-    $("db-mapbox").innerHTML = trackMap(view);
-  }
-
-  $("db-body").addEventListener("click", e => {
-    if (!view) return;
-    if (e.target.closest("#db-edit")) { editing = !editing; $("db-mapbox").innerHTML = trackMap(view); return; }
-    if (e.target.closest("#db-turns-reset")) { saveTurns(null); return; }
-    const svg = e.target.closest("#db-map");
-    if (!editing || !svg) return;
-    const turn = e.target.closest(".db-turn");
-    if (turn) { saveTurns(view.turns.filter((_, k) => k !== Number(turn.dataset.turn))); return; }
-    const m = svg.getScreenCTM(); if (!m) return;
-    const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), pts = view.map.points;
-    let best = 0, bestD = Infinity;
-    for (let k = 0; k < pts.length; k++) { const dd = (pts[k][0] - q.x) ** 2 + (pts[k][1] - q.y) ** 2; if (dd < bestD) { bestD = dd; best = k; } }
-    saveTurns([...view.turns, best / pts.length].sort((a, b) => a - b));
-  });
 
   $("db-session").addEventListener("change", show);
   $("db-refresh").addEventListener("click", loadSessions);
