@@ -214,9 +214,16 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   which were clean, pace, fuel per lap, tyre sets and wear, stops), to see in one place. Content and layout his to design.
   **12-18, his, after a one-off page for the Glen practice** (https://claude.ai/artifact/9pLxCANEA5L2isRWwJ3egs): not a
   written-up page, a **Debrief tab that fills in from races.db, with a session picker** (any session, practice first).
-- **Tyre options in the race strategies** (12-18, his): no tyres and 2-tyre stops, as a switch per strategy or a list of
-  every combination. Needs a 2-tyre stop time (the Glen: about 44 s against 33 none and 53 four, Tyres or not above) and a
-  cost per lap for older tyres, or keeping tyres always wins.
+  **Test drives included** (his: league races give the session details, but practising for them is a test drive).
+- **Tyre options in the race strategies** (12-18, his): no tyres and 2-tyre stops, a switch per strategy (Claude: set per
+  stop, 4 / 2 / none; every combination is 27 rows at 3 stops). **The 2-tyre stop time is a gap filled from his own data**
+  (Missing until he does one; the Glen's other cars said about 44 s against 33 none and 53 four, Tyres or not above).
+  **Tyre wear cost** per lap, measured from his stints once fuel weight is taken out: lap = base + fuel kg × fuel cost +
+  tyre laps × tyre cost. **Fuel cost is a placeholder setting for now** (his, from Gemini: 0.03–0.04 s per kg per lap,
+  unverified; brief.md has 0.027 s/kg for F1 at Monza). Density per car from iRacing (`DriverCarFuelKgPerLtr`, 0.750).
+  Worked check, the Glen practice 12-15: the second run was 0.35 s quicker with about 35 kg less fuel; at 0.035 s/kg
+  fuel alone is 1.2 s, so tyres (and a cooler track) would be about 0.9 s over about 17 laps. Formula to strategy-math
+  for his sign-off before it's built.
 - **"Soma learned it" confirmations** (12-13, his): when a briefing number that was missing or thin gets new data, say
   so. "That stop was 20.3 s in the box. Pit loss is now 41 s." Fill rate, tyre change, box in and launch, pit loss,
   burn. Only on new information.
