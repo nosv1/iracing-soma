@@ -16,8 +16,8 @@ public class TyreTests
             session = packet.Session;
             said.AddRange(packet.EventFacts.OfType<TyreFact>().Select(f => f.ToSpeech()));
         }
-        // In the garage at 95.5 s (out of the car): what he's set to. He switched to wets after it.
-        Assert.Equal(["Set to dry tyres, track is moderately wet"], said);
+        // In the garage at 95.5 s (out of the car), on drys: set wets (his words, 12-18). He switched to wets after it.
+        Assert.Equal(["Consider setting to wet tyres, track is moderately wet"], said);
     }
 
     private static Session With(int wetness, int compound)
@@ -36,6 +36,19 @@ public class TyreTests
     [InlineData(2, 1, true)] // wets, mostly dry
     public void MismatchIsFound(int wetness, int compound, bool onWets) =>
         Assert.Equal(new TyreFact(wetness, onWets, InCar: false), TyreWatch.Mismatch(With(wetness, compound)));
+
+    /// <summary>Every fact says the fix (his rule, 10-11; 12-18: his Tsukuba "Set to dry tyres" sounded like an order
+    /// to fit drys). On track: box. In the pits or out of the car: set them.</summary>
+    [Theory]
+    [InlineData(true, false, false, "Track is lightly wet, box for wet tyres")]
+    [InlineData(true, true, false, "Consider setting to wet tyres, track is lightly wet")]
+    [InlineData(false, false, false, "Consider setting to wet tyres, track is lightly wet")]
+    public void SlicksInTheWetSayTheFix(bool inCar, bool inPits, bool onWets, string line) =>
+        Assert.Equal(line, new TyreFact(4, onWets, inCar, inPits).ToSpeech());
+
+    [Fact]
+    public void WetsInTheDrySayBoxForDrys() =>
+        Assert.Equal("Track is mostly dry, box for dry tyres", new TyreFact(2, OnWets: true).ToSpeech());
 
     [Theory]
     [InlineData(3, 1)] // very lightly wet on wets

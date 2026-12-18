@@ -575,17 +575,18 @@ internal sealed record PitFact(PitMoment Moment, double RequiredS, double Option
     }
 }
 
-/// <summary>Tyres against the track (Chris, 12-09). Placeholder wording.</summary>
-internal sealed record TyreFact(int Wetness, bool OnWets, bool InCar = true) : EventFact
+/// <summary>Tyres against the track (Chris, 12-09), said only on a mismatch, with the fix (his rule, 12-18): on track,
+/// box for the other tyres; in the pits or out of the car, set them (his words). <paramref name="OnWets"/> is what's on
+/// the car, so the fix is the other kind.</summary>
+internal sealed record TyreFact(int Wetness, bool OnWets, bool InCar = true, bool InPits = false) : EventFact
 {
-    /// <summary>Out of the car it's what he's set to (12-09: both his warnings came in the garage).</summary>
-    public override string ToSpeech() => (InCar, OnWets) switch
+    public override string ToSpeech()
     {
-        (true, true) => $"Track is {Wet(Wetness)} and you're on wets",
-        (true, false) => $"Track is {Wet(Wetness)} and you're on dry tyres",
-        (false, true) => $"Set to wets, track is {Wet(Wetness)}",
-        (false, false) => $"Set to dry tyres, track is {Wet(Wetness)}",
-    };
+        string fix = OnWets ? "dry tyres" : "wet tyres";
+        return InCar && !InPits
+            ? $"Track is {Wet(Wetness)}, box for {fix}"
+            : $"Consider setting to {fix}, track is {Wet(Wetness)}";
+    }
 
     /// <summary>irsdk_TrackWetness in words.</summary>
     public static string Wet(int wetness) => wetness switch

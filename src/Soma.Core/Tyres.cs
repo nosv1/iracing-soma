@@ -24,6 +24,9 @@ internal sealed class TyreWatch
         return now is not null && (started || gotIn || crossing) ? now : null;
     }
 
+    /// <summary>On pit road or in the stall: the fix is the pit menu, not a stop (his, 12-18).</summary>
+    private static bool InPits(Session session) => session.PlayerOnPitRoad || session.InPitStall;
+
     /// <summary>The mismatch now, or null (matched, unknown wetness or compound).</summary>
     public static TyreFact? Mismatch(Session session)
     {
@@ -35,8 +38,8 @@ internal sealed class TyreWatch
         bool onWets = session.WetCompounds.Contains(session.PlayerTireCompound);
         return (onWets, session.TrackWetness) switch
         {
-            (false, >= SlicksWetFrom) => new TyreFact(session.TrackWetness, OnWets: false, session.PlayerInCar),
-            (true, <= WetsDryUpTo) => new TyreFact(session.TrackWetness, OnWets: true, session.PlayerInCar),
+            (false, >= SlicksWetFrom) => new TyreFact(session.TrackWetness, OnWets: false, session.PlayerInCar, InPits(session)),
+            (true, <= WetsDryUpTo) => new TyreFact(session.TrackWetness, OnWets: true, session.PlayerInCar, InPits(session)),
             _ => null,
         };
     }
