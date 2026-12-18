@@ -171,6 +171,13 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Calls to build
 
+- **Desired incident rate on the grid** (12-18, his; engineer, proof; decision: how hard to push before the start): say
+  the rate he wants with the iRating line on the grid, not on joining, where it gets lost. Official: the corners per
+  incident that hold his safety rating (in laps: "1 every 4 laps"); hosted: the first penalty over the race. Wording his.
+  Also his (12-18), for the incident call on `claude/incident-rate`: official, once the laps to get back are more than
+  the laps left, "You're over budget this race, try to stay in the limits for the rest of the race", then a fresh budget
+  from there; hosted, past the first penalty a new budget for the next one.
+
 - **Fuel weight and tyre falloff from races.db** (12-13, his: backlog; he's not consistent enough for a test, so a
   regression over many green laps: lap time against fuel load and tyre age, untangled by laps after stops and different
   starting loads). Prices aggressive's lighter car (22 L less at the start, 8.5 s more filling) and curves the race
