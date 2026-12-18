@@ -5,6 +5,7 @@ date and the reason. Ideas not built yet: [backlog](../backlog.md). Session hist
 
 | Page | What |
 | --- | --- |
+| [Mission](mission.md) | **What Soma is for**: the hats, proof vs action, and the test every feature passes before it's built |
 | [How the code works](how-the-code-works.md) | **Start here to read the code**: one frame from iRacing to your ear, every file in one table |
 | [Running Soma](running.md) | Release vs dev, the window, Stream Deck keys, logs, settings file |
 | [Spotter](spotter.md) | Car left / right / clear, the holds, "car alongside" at starts |

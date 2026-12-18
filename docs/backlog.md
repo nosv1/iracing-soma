@@ -112,7 +112,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   and Soma now says no "Qualified P…" at the end (12-08 19:47, three invalid laps). Say something there ("No time, you
   start from the back")? Also his to word: "Invalid lap, still P4" (my placeholder) on branch `claude/project-thread-v54ibx`.
 
-- **Spotter / engineer / strategist** (12-12, parked: "needs more thought"): split the calls by role. His points so far:
+- **Recordings a person can read** (12-18, his; the data, see [mission](wiki/mission.md#the-data)): decision: which
+  session to open, here or in a spreadsheet. A recording's folder (or the manifest) says what it was: date, kind (race,
+  practice, qualifying, test drive, offline), event, track, car, laps. Folders are start times only now. Then a plain
+  export (CSV) of a session's laps and stops. Naming and fields his to pick.
+- **Spotter / engineer / strategist** (12-12, parked: "needs more thought"; hats and their goals now in
+  [mission](wiki/mission.md#the-hats), 12-18): split the calls by role. His points so far:
   strategy normally goes to the engineer to say; a strategist voice ("Chris, James here") only for strategy that's up
   for discussion. Which calls are the spotter's (blue flags, lapping, hot lap, went off, flags, pace car) is open.
   **Later the same night (his):** box calls need a different voice: "engineer is wearing a lot of hats right now, but
