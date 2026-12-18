@@ -62,6 +62,26 @@ leave the track by a reset. Qualifying time penalties are served by the driver.
 | Weather | dynamic weather, surface and sky; forecast card (his image): 24 to 22 °C, partly cloudy, cloud 0-54 %, rain none, humidity 9-24 %, wind 8-11 kph SE. Dry. The card is dated April 4 2:00 pm; check race-day conditions on the server |
 | Qualifying bans | listed by team in the briefing; none named in the text |
 
+### Season 9, Round 2: Paul Ricard, Tuesday 12-22 (his link, read 12-18)
+
+Source: the drivers' briefing, <https://docs.google.com/document/d/1IvSHNdOs-55EM6mowvF7JiVLtluSqKuKVdVnLEJ2OMc>. Same as
+Round 1 except where marked **new**.
+
+| | |
+| --- | --- |
+| Track | **Circuit Paul Ricard, Grand Prix** (new to iRacing, "easy to use the wrong chicane"; miles of run-off) |
+| Practice | server from 7:30 pm EST |
+| Qualifying | 10 min a class: GT3 8:40-8:50, GTP 8:50-9:00 EST; a lap started may be finished, then reset off track |
+| Race | about 9:05 pm EDT, **90 minutes**, rolling start |
+| Sim date | **warm-up March 6, 2027 10:00 am; qualifying 1:00 pm; race March 7, 11:00 am** |
+| Fuel limit | **GT3 80 %**, GTP 82 % (the Merc: 84.8 of 106 L) |
+| Incidents | 25 = drive-through, another every 5 after |
+| Repairs | 1 fast repair |
+| Tyres / fuel | iRacing global rules, sequential |
+| Weather | dynamic weather, surface and sky; forecast was an image, not in the text |
+| Safety car | **the league's own generator**: 2 cars stopped and/or 4 off at once; at most 2, only minutes 0-70; 3 laps behind it, wave-arounds, single-file restarts, the queue on the right |
+| GT3 start | iRacing's green isn't theirs: the class pole goes from the orange marshal post on the pit wall; by the S/F line the race is on |
+
 ### What it means for Soma (12-13, to check, not yet measured)
 
 1. **The GT3 start isn't iRacing's green.** Soma's race-start logic keys on iRacing's green and
