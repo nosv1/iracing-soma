@@ -74,9 +74,9 @@
 
   function stopsTable(d) {
     if (!d.stops.length) return "";
-    const tread = t => t.map(v => v == null ? "–" : Math.round(v)).join(" · ");
-    const rows = d.stops.map(s => `<tr><td>${s.lap}</td><td>${n(s.laneS)}</td><td>${n(s.stoppedS)}</td><td>${n(s.fuelAddedL)}</td><td>${s.tyresChanged}</td><td>${tread(s.treadLeft)}</td><td>${s.repairS > 0 ? n(s.repairS) : ""}</td></tr>`).join("");
-    return `<section class="grp"><h3>Stops</h3><table class="db-t"><thead><tr><th>Lap</th><th>Lane s</th><th>Stopped s</th><th>Fuel L</th><th>Tyres</th><th>Tread % LF · RF · LR · RR</th><th>Repair s</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+    const pct = v => v == null ? "–" : Math.round(v);
+    const rows = d.stops.map(s => `<tr><td>${s.lap}</td><td>${n(s.laneS)}</td><td>${n(s.stoppedS)}</td><td>${n(s.fuelAddedL)}</td><td>${s.tyresChanged}</td>${s.treadLeft.map(v => `<td>${pct(v)}</td>`).join("")}<td>${s.repairS > 0 ? n(s.repairS) : ""}</td></tr>`).join("");
+    return `<section class="grp"><h3>Stops</h3><div class="db-scroll"><table class="db-t"><thead><tr><th>Lap</th><th title="seconds on pit road">Lane s</th><th title="seconds stopped in the box">Stop s</th><th>Fuel L</th><th>Tyres</th><th title="tread left, %">LF %</th><th>RF %</th><th>LR %</th><th>RR %</th><th>Repair s</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
   }
 
   function paceStrip(d) {
