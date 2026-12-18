@@ -3,8 +3,6 @@ S0     15.80  engineer  P8 or better gains iRating
 S0     36.85  engineer  session changed
 S0     82.45  engineer  Radio call 2
 S0    120.05  engineer  1 minute left in practice
-S0    132.55  engineer  Off track, you're at 1x
-S0    157.35  engineer  Off track, you're at 2x
 S0    181.25  engineer  Checkered flag
 S1      1.10  engineer  session changed
 S1     69.80  engineer  Radio call 2
@@ -38,14 +36,14 @@ S2    139.58  spotter   Wait, After P14, 3 seconds
 S2    139.98  spotter   Car left
 S2    140.38  spotter   Two left
 S2    141.08  spotter   Wait, After P15, 8 seconds
-S2    141.98  engineer  Off track, you're at 1x
+S2    141.98  engineer  You're over your incident rate, 4 laps to get it back
 S2    142.78  spotter   Car left
 S2    143.28  spotter   Clear
 S2    156.68  engineer  Debris
 S2    156.98  spotter   Wait, After P15, 5 seconds
 S2    157.18  spotter   Car left
 S2    158.48  spotter   Clear
-S2    160.18  engineer  Off track, you're at 2x
+S2    160.18  engineer  You're over your incident rate, 8 laps to get it back
 S2    161.28  spotter   Car left
 S2    163.78  spotter   Clear
 S2    167.68  engineer  P6 ahead, plus 35 iRating available

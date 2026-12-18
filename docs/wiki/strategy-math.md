@@ -117,17 +117,25 @@ His design (12-10): the leader ends the race.
   race. The 5 older recordings stop short of it.
 - Everything above that says "laps left" in a timed race inherits this.
 
-## 5. Incidents (`Incidents.cs`, `EventFacts.cs`)
+## 5. Incidents (`Incidents.cs`, `SafetyRating.cs`, `EventFacts.cs`)
 
-**Says:** "Off track, you're at 6x. 1 every 45 minutes from here", or within 4 of a line, "3 to the
-penalty".
+**Says (his, 12-18), races only, and only when his rate is over the one he wants:** "You're over your incident rate,
+3 laps to get it back". Within 4 of a penalty or the DQ: "3 to the penalty". Never the count ("i don't care how many
+im at, i care about if my rate is more than desired").
 
-- **Next line:** the penalty or DQ limit from the session.
-- **"1 every N from here":** `incidents left before the line ÷ time left`, rounded *down* to a round span
-  (1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120 min).
-  - Time left in a lap race is `laps left × his typical lap` (his, 12-11; his best lap before he has one).
-- **Budget (kept, not said):** `count − line × share of race done`. Plus means he's ahead of an even
-  spread.
+- **The rate he wants:**
+  - **Official races** (YAML `WeekendInfo.Official`): the corners per incident (CPI) that hold his safety rating,
+    from his chart (12-18, "iRacing: Required CPI For License Level", a community estimate; iRacing doesn't publish
+    the formula) at his licence and SR (`LicString` of his driver entry, for this car's category). A lap allows
+    `corners per lap (TrackNumTurns) ÷ CPI` incidents. Example: A 3.00 needs 48, so at the Glen (11) 0.23 a lap.
+  - **Hosted races:** the first penalty spread over the race: `line ÷ race laps` a lap, or in a timed race
+    `line × his typical lap ÷ race clock` (his best before he has a typical lap).
+- **Over:** official `count − laps done × allowed a lap`; hosted `count − line × share of race done` (the budget).
+- **Laps to get it back:** `over ÷ allowed a lap`, rounded up: the clean laps that bring him back within it.
+- **The chart as a table:** within each whole SR the CPI climbs in a straight line and drops back at the next whole
+  number; each class sits one SR step above the one below. CPI at the start / end of a step, on the Rookie's scale
+  (class k starts k places along): 5/10, 8/14, 11/20, 16/30, 23/44, 33/64, 48/93, 71/136, 103/198. Read to the
+  chart's grid. **?** iRacing's own corner count for SR is assumed to be `TrackNumTurns`; not checked.
 
 ## 6. iRating (`IRating.cs`), the community's estimate, not iRacing's code
 

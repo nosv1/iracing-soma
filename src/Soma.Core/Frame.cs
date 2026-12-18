@@ -99,11 +99,12 @@ internal sealed record SessionInfo(
 /// <summary>TrackId 0 / TrackName "" when the YAML lacks them (hand-made test fixtures). The pit
 /// speed limit is 0 when missing. <paramref name="IsOval"/>: iRacing's category is an oval (Oval, DirtOval).
 /// <paramref name="TrackType"/> ("road course", "short oval", "super speedway" ...) and <paramref name="EventType"/>
-/// ("Race", "Practice", "Test") place an archived recording (12-13).</summary>
+/// ("Race", "Practice", "Test") place an archived recording (12-13). <paramref name="IsOfficial"/>: an official
+/// race, safety rating at stake (YAML Official); <paramref name="Turns"/>: iRacing's corners per lap (TrackNumTurns), 0 unknown.</summary>
 internal sealed record WeekendInfo(
     int SessionId, int SubSessionId, int TrackId = 0, string TrackName = "", double TrackLengthM = 0, int SeriesId = 0,
     IncidentLimits? Incidents = null, double PitSpeedLimitKph = 0, bool IsOval = false, string TrackType = "",
-    string EventType = "", double PaceSpeedKph = 0);
+    string EventType = "", double PaceSpeedKph = 0, bool IsOfficial = false, int Turns = 0);
 
 /// <summary><paramref name="SessionLaps"/> is "unlimited" for timed sessions, else a count. <paramref name="TimeS"/>:
 /// the session's clock in seconds (YAML SessionTime), 0 when "unlimited" or missing.</summary>
@@ -112,7 +113,8 @@ internal sealed record SessionEntry(
 
 internal sealed record DriverEntry(
     int CarIdx, string UserName, bool IsPaceCar = false, int UserId = 0, int IRating = 0, bool IsSpectator = false,
-    int CarClassId = 0, int CarId = 0, string CarName = "", string CarClassName = "", double CarClassEstLapS = 0)
+    int CarClassId = 0, int CarId = 0, string CarName = "", string CarClassName = "", double CarClassEstLapS = 0,
+    string LicString = "")
 {
     /// <summary>A real driver in a car: not the pace car, not spectating, with an iRacing id.</summary>
     public bool IsRacer => !IsPaceCar && !IsSpectator && UserId > 0;

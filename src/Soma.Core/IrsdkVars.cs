@@ -71,6 +71,9 @@ internal static class IrsdkVars
     public const string UserName = "UserName";
     public const string UserId = "UserID";
     public const string IRating = "IRating";
+    public const string LicString = "LicString";
+    public const string TrackNumTurns = "TrackNumTurns";
+    public const string Official = "Official";
     public const string CarClassId = "CarClassID";
     public const string IsSpectator = "IsSpectator";
     public const string DriverCarIdx = "DriverCarIdx";

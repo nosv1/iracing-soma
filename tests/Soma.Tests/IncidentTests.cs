@@ -48,16 +48,15 @@ public class IncidentTests
         return session;
     }
 
-    /// <summary>Time left in a lap race: laps left at his typical lap, not his best (Chris, 12-11). Laps 60, 61,
-    /// 59 (best), 62, 70: the middle 3 average 61; 10 laps left = 610 s.</summary>
+    /// <summary>His lap for a timed race's rate: his typical lap, not his best (Chris, 12-11). Laps 60, 61, 59 (best),
+    /// 62, 70: the middle 3 average 61.</summary>
     [Fact]
-    public void LapRaceTimeLeftIsAtHisTypicalLap()
+    public void HisLapIsHisTypicalLap()
     {
         Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
-        session.DurationType = DurationType.Laps;
-        session.SessionLapsRemain = 10;
-        session.Cars[0] = PaceWindowTests.WithLaps(0, 60, 61, 59, 62, 70);
-        Assert.Equal(610, IncidentWatch.TimeLeftS(session)!.Value, 9);
+        Car car = PaceWindowTests.WithLaps(0, 60, 61, 59, 62, 70);
+        session.Cars[0] = car;
+        Assert.Equal(61, IncidentWatch.LapS(session, car)!.Value, 9);
     }
 
     [Fact]
@@ -65,13 +64,13 @@ public class IncidentTests
     {
         var watch = new IncidentWatch();
         Assert.Null(watch.Update(Race(0, 100)));
-        Assert.Null(watch.Update(Race(2, 101)));
-        Assert.Null(watch.Update(Race(4, 102))); // still climbing
-        IncidentFact? said = watch.Update(Race(4, 104.5));
+        Assert.Null(watch.Update(Race(4, 101)));
+        Assert.Null(watch.Update(Race(8, 102))); // still climbing
+        IncidentFact? said = watch.Update(Race(8, 104.5));
         Assert.NotNull(said);
-        Assert.Equal(4, said.Added);
-        Assert.Equal(4, said.Total);
-        Assert.Null(watch.Update(Race(4, 110)));
+        Assert.Equal(8, said.Added);
+        Assert.Equal(8, said.Total);
+        Assert.Null(watch.Update(Race(8, 110)));
     }
 
     [Fact]
@@ -102,38 +101,106 @@ public class IncidentTests
         Assert.Null(IncidentWatch.Budget(practice, 3));
     }
 
-    /// <summary>12-09: close to a line (4 or fewer), the specifics.</summary>
-    [Theory]
-    [InlineData(1, 24, 25, true, "Off track, you're at 24x. 1 to the DQ")]
-    [InlineData(2, 14, 17, false, "Loss of control, you're at 14x. 3 to the penalty")]
-    public void CloseToALineSaysHowClose(int added, int total, int at, bool isDq, string said) =>
-        Assert.Equal(said, new IncidentFact(added, total, (at, isDq), 0, 3600).ToSpeech());
+    /// <summary>12-18 (his): within his rate, nothing is said; the count alone isn't worth his ear. 4 of 17 at 5.5 of
+    /// 20 laps is under the 4.7 allowed.</summary>
+    [Fact]
+    public void WithinHisRateNothingIsSaid()
+    {
+        var watch = new IncidentWatch();
+        Assert.Null(watch.Update(Race(0, 100)));
+        Assert.Null(watch.Update(Race(4, 101)));
+        Assert.Null(watch.Update(Race(4, 104.5)));
+        Assert.Null(IncidentWatch.LapsToGetBack(Race(4, 0), 4));
+    }
 
-    /// <summary>12-09: far from it, a feel: 10 to spare (6 of 17) over the time left, rounded down.</summary>
-    [Theory]
-    [InlineData(27000, "Loss of control, you're at 6x. 1 every 45 minutes from here")] // 45 min each
-    [InlineData(36000, "Loss of control, you're at 6x. 1 an hour from here")] // 60
-    [InlineData(32400, "Loss of control, you're at 6x. 1 every 45 minutes from here")] // 54: down to 45
-    [InlineData(3000, "Loss of control, you're at 6x. 1 every 5 minutes from here")] // 5
-    [InlineData(100000, "Loss of control, you're at 6x. 1 every 2 hours from here")] // 166: capped
-    public void FarFromALineSaysOneEverySpan(double timeLeftS, string said) =>
-        Assert.Equal(said, new IncidentFact(2, 6, (17, false), 0, timeLeftS).ToSpeech());
+    /// <summary>Hosted: the first penalty over the race. 17 over 20 laps is 0.85 a lap; 5.5 laps in allows 4.675, so 8
+    /// is 3.325 over: 3.9 laps, 4 clean laps get it back.</summary>
+    [Fact]
+    public void HostedLapsToGetBackAreTheOverageOverTheLineALap() =>
+        Assert.Equal(4, IncidentWatch.LapsToGetBack(Race(8, 0), 8));
+
+    /// <summary>Hosted, timed: his lap's share of the clock. 17 over 1200 s at a 60 s lap is 0.85 a lap again; a
+    /// quarter done allows 4.25, 8 is 3.75 over: 5 laps.</summary>
+    [Fact]
+    public void HostedTimedRaceGoesByHisLap()
+    {
+        Session timed = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+        timed.DurationType = DurationType.Timed;
+        timed.SessionTimeTotal = 1200;
+        timed.SessionTimeRemain = 900;
+        timed.IncidentLimits = Official;
+        timed.Cars[0] = PaceWindowTests.WithLaps(0, 60, 60, 60);
+        Assert.Equal(5, IncidentWatch.LapsToGetBack(timed, 8));
+    }
+
+    /// <summary>An official race at the Glen (11 corners) on an A 3.00 licence, which needs 48 corners an incident:
+    /// 0.229 a lap. 5.5 laps in allows 1.26: 1 is within it; 2 is 0.74 over, 3.2 laps, so 4.</summary>
+    [Fact]
+    public void OfficialGoesByTheCornersThatHoldHisRating()
+    {
+        Assert.Null(IncidentWatch.LapsToGetBack(OfficialRace(Race(1, 0), "A 3.00"), 1));
+        Assert.Equal(4, IncidentWatch.LapsToGetBack(OfficialRace(Race(2, 0), "A 3.00"), 2));
+    }
 
     [Fact]
-    public void NoTimeLeftKnownSaysJustTheCount() =>
-        Assert.Equal("Loss of control, you're at 6x", new IncidentFact(2, 6, (17, false), 0, null).ToSpeech());
-
-    /// <summary>12-09: the kind of incident, not the points ("off track, you're at 2x").</summary>
-    [Theory]
-    [InlineData(1, "Off track")]
-    [InlineData(2, "Loss of control")]
-    [InlineData(4, "Contact")]
-    [InlineData(6, "Incidents")]
-    public void KindFromThePoints(int added, string kind) => Assert.Equal(kind, IncidentFact.Kind(added));
+    public void OfficialWithoutHisLicenceSaysNothing() =>
+        Assert.Null(IncidentWatch.LapsToGetBack(OfficialRace(Race(8, 0), ""), 8));
 
     [Fact]
-    public void PracticeSaysJustTheCount() =>
-        Assert.Equal("Off track, you're at 3x", new IncidentFact(1, 3, null, null).ToSpeech());
+    public void NoRateOutsideARace()
+    {
+        Session practice = Race(8, 0);
+        practice.SessionType = SessionType.Practice;
+        Assert.Null(IncidentWatch.LapsToGetBack(practice, 8));
+    }
+
+    /// <summary>The session info of an official race at an 11-corner track, with his licence.</summary>
+    private static Session OfficialRace(Session session, string licString)
+    {
+        session.Info = new SessionInfo(
+            new WeekendInfo(1, 1, IsOfficial: true, Turns: 11), [],
+            [new DriverEntry(0, "Me", UserId: 1, LicString: licString)], DriverCarIdx: 0);
+        return session;
+    }
+
+    /// <summary>His chart (12-18): a straight climb within each whole SR, back down at the next; a class sits a step
+    /// above the one below it.</summary>
+    [Theory]
+    [InlineData("A 3.00", 48)]
+    [InlineData("A 3.50", 70.5)]
+    [InlineData("A 2.99", 63.69)]
+    [InlineData("B 4.00", 48)]
+    [InlineData("D 1.00", 8)]
+    [InlineData("R 0.50", 5)]
+    [InlineData("P 4.99", 197.05)]
+    public void RequiredCpiFollowsHisChart(string licString, double cpi) =>
+        Assert.Equal(cpi, SafetyRating.RequiredCpi(licString)!.Value, 6);
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("A")]
+    [InlineData("X 3.00")]
+    [InlineData("A three")]
+    public void UnreadableLicenceHasNoCpi(string licString) => Assert.Null(SafetyRating.RequiredCpi(licString));
+
+    /// <summary>12-18, his words.</summary>
+    [Theory]
+    [InlineData(3, "You're over your incident rate, 3 laps to get it back")]
+    [InlineData(1, "You're over your incident rate, 1 lap to get it back")]
+    public void OverHisRateSaysTheLapsToGetItBack(int laps, string said) =>
+        Assert.Equal(said, new IncidentFact(1, 6, (25, false), laps).ToSpeech());
+
+    /// <summary>Close to a hard line (4 or fewer, 12-09), how close; with the rate when he's over that too.</summary>
+    [Theory]
+    [InlineData(24, 25, true, null, "1 to the DQ")]
+    [InlineData(14, 17, false, null, "3 to the penalty")]
+    [InlineData(14, 17, false, 2, "3 to the penalty. You're over your incident rate, 2 laps to get it back")]
+    public void CloseToALineSaysHowClose(int total, int at, bool isDq, int? laps, string said) =>
+        Assert.Equal(said, new IncidentFact(1, total, (at, isDq), laps).ToSpeech());
+
+    [Fact]
+    public void FarFromALineAndWithinHisRateIsNotWorthSaying() =>
+        Assert.False(new IncidentFact(2, 6, (25, false), null).IsWorthSaying);
 
     [Fact]
     public void LapWithAnIncidentIsNotClean()

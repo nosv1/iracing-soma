@@ -8,7 +8,6 @@ S1    286.22  engineer  P21, 2.8 off P1
 S1    302.02  engineer  Down to P23
 S1    338.02  engineer  Down to P24
 S1    348.02  engineer  Down to P27
-S1    363.02  engineer  Off track, you're at 1x
 S1    366.02  engineer  Down to P29
 S1    376.02  engineer  Down to P30
 S1    390.62  engineer  Invalid lap, still P30
@@ -171,7 +170,6 @@ S2   1947.82  spotter   Still there
 S2   1951.82  spotter   Still there
 S2   1954.82  spotter   Clear
 S2   1955.32  spotter   Car left
-S2   1956.62  engineer  Off track, you're at 1x. 1 every 2 minutes from here
 S2   1957.92  spotter   Clear
 S2   1958.62  spotter   Car left
 S2   1962.62  spotter   Still there
@@ -265,7 +263,6 @@ S2   2956.63  engineer  1 second
 S2   2970.13  engineer  A prototype is lapping you, 5 seconds back
 S2   2977.73  engineer  P26 behind is faster than you by 0.7 seconds a lap
 S2   2979.33  engineer  3 seconds
-S2   2984.83  engineer  Off track, you're at 2x. 1 every 2 minutes from here
 S2   2997.53  engineer  Blue flag
 S2   2999.23  engineer  1 second
 S2   3010.83  spotter   Car left
@@ -283,7 +280,6 @@ S2   3118.63  spotter   Car left
 S2   3119.13  spotter   Clear
 S2   3122.63  spotter   Wait, After P14, 5 seconds
 S2   3123.33  spotter   Wait, 6 seconds
-S2   3124.53  engineer  Loss of control, you're at 4x. 1 every 2 minutes from here
 S2   3125.83  engineer  Blue flag
 S2   3142.83  engineer  Blue flag
 S2   3151.93  engineer  A prototype is lapping you, 5 seconds back
@@ -304,7 +300,6 @@ S2   3356.43  engineer  Blue flag
 S2   3359.23  engineer  1 second
 S2   3367.93  spotter   Car right
 S2   3369.53  spotter   Clear
-S2   3370.13  engineer  Off track, you're at 5x. 1 every 2 minutes from here
 S2   3372.13  engineer  A prototype is lapping you, 5 seconds back
 S2   3373.33  engineer  P1 lapping you, 5 seconds back
 S2   3416.43  engineer  Blue flag
@@ -337,10 +332,8 @@ S2   3718.73  spotter   Clear
 S2   3719.53  engineer  1 second
 S2   3728.43  spotter   Car right
 S2   3730.03  spotter   Clear
-S2   3777.93  engineer  Off track, you're at 6x. 1 a minute from here
 S2   3870.53  engineer  Even with P17, the slowest ahead
 S2   3952.23  engineer  A prototype is lapping you, 5 seconds back
-S2   3964.23  engineer  Off track, you're at 7x. 1 a minute from here
 S2   3973.43  engineer  Slowest ahead is P13, 0.1 quicker
 S2   4001.83  engineer  Blue flag
 S2   4009.53  spotter   Car right
@@ -419,7 +412,6 @@ S2   4642.13  spotter   Clear
 S2   4654.83  engineer  P10 lapping you, 3 seconds back
 S2   4665.03  engineer  1 second
 S2   4686.83  engineer  Blue flag
-S2   4687.03  engineer  Off track, you're at 8x. 1 a minute from here
 S2   4741.13  engineer  P26 behind is faster than you by 1.2 seconds a lap
 S2   4786.53  engineer  Debris
 S2   4799.03  spotter   Car left
@@ -427,7 +419,6 @@ S2   4799.03  engineer  10 laps to go
 S2   4800.43  engineer  A prototype is lapping you, 1 second back
 S2   4801.83  spotter   Clear
 S2   4804.43  engineer  Gap to P19 ahead is 33.0 seconds, they're 0.3 a lap quicker, plus 27 iRating available
-S2   4808.73  engineer  Contact, you're at 12x. 1 a minute from here
 S2   4809.03  spotter   Wait, After P12, 14 seconds
 S2   4811.13  spotter   Wait, 12 seconds
 S2   4811.53  engineer  P10 lapping you, 5 seconds back
@@ -447,7 +438,6 @@ S2   4830.53  spotter   Clear
 S2   4830.63  engineer  A prototype is lapping you, 1 second back
 S2   4844.83  spotter   Car left
 S2   4846.23  spotter   Clear
-S2   4848.13  engineer  Off track, you're at 13x. 1 a minute from here
 S2   4861.93  engineer  P23 behind is faster than you by 1.6 seconds a lap / They'll catch you in 8 laps
 S2   4923.73  engineer  Blue flag car ahead, 3 seconds
 S2   4955.53  engineer  A prototype is lapping you, 5 seconds back
@@ -481,7 +471,6 @@ S2   5220.33  engineer  A prototype is lapping you, 3 seconds back
 S2   5221.43  spotter   Clear
 S2   5224.23  engineer  Blue flag
 S2   5225.03  engineer  1 second
-S2   5240.43  engineer  Off track, you're at 14x
 S2   5274.63  engineer  P22 behind is faster than you by 1.6 seconds a lap / They'll catch you in 5 laps
 S2   5274.93  engineer  A prototype is lapping you, 5 seconds back
 S2   5286.83  engineer  3 seconds
@@ -492,7 +481,6 @@ S2   5320.33  spotter   Car left
 S2   5321.03  spotter   Clear
 S2   5332.23  engineer  5 laps to go
 S2   5338.53  engineer  A prototype is lapping you, 3 seconds back
-S2   5342.73  engineer  Off track, you're at 15x
 S2   5347.43  engineer  Blue flag
 S2   5350.83  engineer  1 second
 S2   5355.73  engineer  A prototype is lapping you, 5 seconds back
@@ -521,7 +509,6 @@ S2   5499.13  spotter   Clear
 S2   5504.43  spotter   Car right
 S2   5507.23  spotter   Clear
 S2   5537.93  engineer  3 laps to go
-S2   5614.53  engineer  Off track, you're at 16x
 S2   5742.73  engineer  Last lap
 S2   5775.43  engineer  Gap to P19 ahead is 5.4 seconds, you're 0.3 a lap quicker, plus 27 iRating available
 S2   5792.93  engineer  Gap to P18 ahead is 5.7 seconds, you're 0.3 a lap quicker, plus 33 iRating available

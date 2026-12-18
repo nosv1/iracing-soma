@@ -117,54 +117,34 @@ internal sealed record TimeLeftFact(int Seconds, SessionType Type, bool Gridding
     }
 }
 
-/// <summary>Incidents (Chris, 12-09). Far from a line, a feel, not numbers: "2x, 6 total. 1 every 45
-/// minutes from here" (the allowance left over the time left, rounded down to a round span). Close to
-/// one, the specifics: "2x, 14 total. 3 to the penalty". <paramref name="OverBudget"/> is kept, not said.</summary>
-internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? Next, double? OverBudget, double? TimeLeftS = null) : EventFact
+/// <summary>Incidents (Chris, 12-18: "i don't care how many im at, i care about if my rate is more than desired").
+/// Said only when his rate is over the one he wants: "You're over your incident rate, 3 laps to get it back"
+/// (<see cref="IncidentWatch.LapsToGetBack"/>); and close to a hard line, how close: "3 to the penalty".
+/// <paramref name="Added"/> and <paramref name="Total"/> are kept for the log, not said.</summary>
+internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? Next, int? LapsToGetBack) : EventFact
 {
     /// <summary>This close to a line, say how close (Claude's number, 12-09).</summary>
     public const int CloseToLine = 4;
 
-    /// <summary>Round spans in minutes, for "1 every ...".</summary>
-    private static readonly int[] RoundMinutes = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120];
+    /// <summary>The line's distance when it's close; null when it isn't.</summary>
+    public string? CloseLine => Next is { } next && next.At - Total <= CloseToLine
+        ? $"{next.At - Total} to the {(next.IsDq ? "DQ" : "penalty")}"
+        : null;
+
+    /// <summary>Nothing to say when he's within his rate and no line is close.</summary>
+    public bool IsWorthSaying => CloseLine is not null || LapsToGetBack is > 0;
 
     public override string ToSpeech()
     {
-        string said = $"{Kind(Added)}, you're at {Total}x";
-        if (Next is { } next && next.At - Total <= CloseToLine)
+        string? over = LapsToGetBack is { } laps and > 0
+            ? $"You're over your incident rate, {laps} {(laps == 1 ? "lap" : "laps")} to get it back"
+            : null;
+        return (CloseLine, over) switch
         {
-            return said + $". {next.At - Total} to the {(next.IsDq ? "DQ" : "penalty")}";
-        }
-        return FromHere() is { } fromHere ? said + $". {fromHere}" : said;
-    }
-
-    /// <summary>What the points say happened (Chris, 12-09: "off track, you're at 2x"): iRacing gives
-    /// 1x for off track, 2x for loss of control, 4x for contact; anything else is several at once.</summary>
-    public static string Kind(int added) => added switch
-    {
-        1 => "Off track",
-        2 => "Loss of control",
-        4 => "Contact",
-        _ => "Incidents",
-    };
-
-    /// <summary>One incident per round span: what stays under the next line (the line itself
-    /// triggers it) over the time left. Null without a line or time, or with nothing to spare.</summary>
-    public string? FromHere()
-    {
-        if (Next is not { } next || TimeLeftS is not { } left || left <= 0 || next.At - 1 - Total <= 0)
-        {
-            return null;
-        }
-        double minutesEach = left / 60 / (next.At - 1 - Total);
-        int span = RoundMinutes.LastOrDefault(m => m <= minutesEach);
-        return span switch
-        {
-            0 => null, // under a minute each: the line is close, and that's said instead
-            1 => "1 a minute from here",
-            60 => "1 an hour from here",
-            120 => "1 every 2 hours from here",
-            _ => $"1 every {span} minutes from here",
+            ({ } line, { } rate) => $"{line}. {rate}",
+            ({ } line, null) => line,
+            (null, { } rate) => rate,
+            _ => "",
         };
     }
 }
