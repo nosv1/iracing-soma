@@ -212,6 +212,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   best laps (speed, braking, throttle, line by corner; sectors), to see where the time is. Pairs with the mechanic.
   **12-18, his:** a practice session breakdown too: fuel, tyres, laps and so on (what the session gave: laps run and
   which were clean, pace, fuel per lap, tyre sets and wear, stops), to see in one place. Content and layout his to design.
+  **12-18, his, after a one-off page for the Glen practice** (https://claude.ai/artifact/9pLxCANEA5L2isRWwJ3egs): not a
+  written-up page, a **Debrief tab that fills in from races.db, with a session picker** (any session, practice first).
+- **Tyre options in the race strategies** (12-18, his): no tyres and 2-tyre stops, as a switch per strategy or a list of
+  every combination. Needs a 2-tyre stop time (the Glen: about 44 s against 33 none and 53 four, Tyres or not above) and a
+  cost per lap for older tyres, or keeping tyres always wins.
 - **"Soma learned it" confirmations** (12-13, his): when a briefing number that was missing or thin gets new data, say
   so. "That stop was 20.3 s in the box. Pit loss is now 41 s." Fill rate, tyre change, box in and launch, pit loss,
   burn. Only on new information.
