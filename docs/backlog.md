@@ -171,6 +171,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Calls to build
 
+- **Strategist on the car-ahead and car-behind calls: the field's trend** (12-18, his, while waiting to race; strategist,
+  action; decision: push or manage). The engineer's catch and slowest-ahead calls are proof; what to do with them is the
+  strategist's and his. Is the field speeding up or slowing down, against his own trend? Field quicker and him slower:
+  unlikely to catch, "manage your pace". His pace proven faster: encouragement to go and catch them. To discuss before
+  building (his: discussion before more development choices).
+
 - **Desired incident rate on the grid** (12-18, his; engineer, proof; decision: how hard to push before the start): say
   the rate he wants with the iRating line on the grid, not on joining, where it gets lost. Official: the corners per
   incident that hold his safety rating (in laps: "1 every 4 laps"); hosted: the first penalty over the race. Wording his.
