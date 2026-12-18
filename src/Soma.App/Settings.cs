@@ -117,6 +117,8 @@ internal sealed record SomaSettings
     /// <summary>Lap time a kg of fuel costs (12-18, his placeholder from Gemini's 0.03–0.04 s, unverified): takes fuel out
     /// of the debrief's tyre wear cost.</summary>
     public double FuelCostSPerKg { get; init; } = Debrief.DefaultFuelCostSPerKg;
+    /// <summary>The debrief drops a lap this much slower than its run's median as a mistake (12-18).</summary>
+    public double DebriefSlowPercent { get; init; } = Debrief.DefaultSlowPercent;
     /// <summary>Tyre sets to use in a race with a set limit, the start included; 0 = all.</summary>
     public int TyreSetsToUse { get; init; }
 
@@ -277,6 +279,7 @@ internal sealed record SomaSettings
             .Select(p => p with { StopLaps = [.. (p.StopLaps ?? []).Take(Briefing.MaxStints)], StopTyres = [.. (p.StopTyres ?? []).Take(Briefing.MaxStints)] })],
         TyreSetsToUse = Math.Clamp(TyreSetsToUse, 0, 20),
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
+        DebriefSlowPercent = Math.Clamp(double.IsFinite(DebriefSlowPercent) ? DebriefSlowPercent : Debrief.DefaultSlowPercent, 0.5, 20),
         FuelCostSPerKg = Math.Clamp(double.IsFinite(FuelCostSPerKg) ? FuelCostSPerKg : Debrief.DefaultFuelCostSPerKg, 0, 0.2),
         LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),
         LappedAheadMarkS = Math.Clamp(LappedAheadMarkS, 1, 10),

@@ -4,17 +4,24 @@ namespace Soma;
 /// <paramref name="FuelL"/> is the tank at the line; <paramref name="Incidents"/> his count at the line.</summary>
 internal sealed record DebriefLap(int Lap, double? TimeS, bool PitRoad, bool Caution, int StintLap, double? FuelL, int Incidents);
 
-/// <summary>A run: his laps between visits to pit road. <paramref name="TyreCostS"/> is what each lap on the tyres cost
-/// once fuel weight is taken out (null under <see cref="Debrief.MinTyreLaps"/> clean laps).</summary>
-internal sealed record DebriefRun(int FirstLap, int LastLap, int CleanLaps, double? MedianS, double? FuelPerLapL, double? TyreCostS);
+/// <summary>A run: his laps between visits to pit road. <paramref name="UsedLaps"/> are the laps its sums use (see
+/// <see cref="Debrief"/>); <paramref name="RaceLaps"/> of them had no incident, laps that would do in a race.
+/// <paramref name="TyreCostS"/> is what each lap on the tyres cost once fuel weight is taken out (null under
+/// <see cref="Debrief.MinTyreLaps"/> used laps).</summary>
+internal sealed record DebriefRun(int FirstLap, int LastLap, int UsedLaps, int RaceLaps, double? MedianS, double? FuelPerLapL,
+    double? TyreCostS);
 
-/// <summary>The debrief's sums (12-18). A clean lap: timed, off pit road, green, not the run's first, no incident.
-/// Tyre cost: the straight line through (lap of the run, lap time − fuel kg × fuel cost) over the clean laps
-/// (strategy-math, awaiting his sign-off).</summary>
+/// <summary>The debrief's sums (12-18). A used lap: timed, off pit road, green, not the run's first, and within the
+/// slow margin of the run's median. Incidents don't drop a lap (his, 12-18: pushing for the limit in practice, a
+/// track-limits lap is about as quick, just not a race lap). Tyre cost: the straight line through (lap of the run, lap
+/// time − fuel kg × fuel cost) over the used laps (strategy-math 10, awaiting his sign-off).</summary>
 internal static class Debrief
 {
     /// <summary>His placeholder, 12-18 (Gemini's 0.03–0.04 s a lap per kg, unverified).</summary>
     public const double DefaultFuelCostSPerKg = 0.035;
+
+    /// <summary>A lap more than this much slower than the run's median is a mistake, not pace (12-18, Claude's pick).</summary>
+    public const double DefaultSlowPercent = 2;
 
     /// <summary>iRacing's fuel density for the GT3s (DriverCarFuelKgPerLtr, 0.750); not yet kept per car in races.db.</summary>
     public const double FuelKgPerL = 0.75;
@@ -22,24 +29,25 @@ internal static class Debrief
     /// <summary>Rule 3: laps one debrief reads.</summary>
     public const int MaxLaps = 2000;
 
-    /// <summary>Clean laps a run needs before its tyre cost is worked out.</summary>
+    /// <summary>Used laps a run needs before its tyre cost is worked out.</summary>
     public const int MinTyreLaps = 4;
 
     /// <summary>A car's laps before its typical lap counts.</summary>
     public const int MinTypicalLaps = 5;
 
-    public static bool Clean(DebriefLap lap, DebriefLap? before)
+    /// <summary>Timed, off pit road, green, and not the run's first lap (the line before it is known).</summary>
+    public static bool Timed(DebriefLap lap, DebriefLap? before)
     {
         ArgumentNullException.ThrowIfNull(lap);
-        return lap is { TimeS: > 0, PitRoad: false, Caution: false, StintLap: >= 2 }
-            && before is not null && before.Lap == lap.Lap - 1 && before.Incidents == lap.Incidents;
+        return lap is { TimeS: > 0, PitRoad: false, Caution: false, StintLap: >= 2 } && before is not null && before.Lap == lap.Lap - 1;
     }
 
     /// <summary>His runs, in order: a lap on pit road ends one.</summary>
-    public static List<DebriefRun> Runs(IReadOnlyList<DebriefLap> laps, double fuelCostSPerKg)
+    public static List<DebriefRun> Runs(IReadOnlyList<DebriefLap> laps, double fuelCostSPerKg, double slowPercent = DefaultSlowPercent)
     {
         ArgumentNullException.ThrowIfNull(laps);
         ArgumentOutOfRangeException.ThrowIfNegative(fuelCostSPerKg);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(slowPercent);
         var runs = new List<DebriefRun>();
         var current = new List<(DebriefLap Lap, DebriefLap? Before)>();
         DebriefLap? before = null;
@@ -47,7 +55,7 @@ internal static class Debrief
         {
             if (lap.PitRoad)
             {
-                AddRun(runs, current, fuelCostSPerKg);
+                AddRun(runs, current, fuelCostSPerKg, slowPercent);
                 current.Clear();
             }
             else
@@ -56,29 +64,32 @@ internal static class Debrief
             }
             before = lap;
         }
-        AddRun(runs, current, fuelCostSPerKg);
+        AddRun(runs, current, fuelCostSPerKg, slowPercent);
         return runs;
     }
 
-    private static void AddRun(List<DebriefRun> runs, List<(DebriefLap Lap, DebriefLap? Before)> laps, double fuelCostSPerKg)
+    private static void AddRun(List<DebriefRun> runs, List<(DebriefLap Lap, DebriefLap? Before)> laps, double fuelCostSPerKg,
+        double slowPercent)
     {
         if (laps.Count == 0)
         {
             return;
         }
-        List<(DebriefLap Lap, DebriefLap? Before)> clean = [.. laps.Where(p => Clean(p.Lap, p.Before))];
+        List<(DebriefLap Lap, DebriefLap? Before)> timed = [.. laps.Where(p => Timed(p.Lap, p.Before))];
+        double limit = (Briefing.Median([.. timed.Select(p => p.Lap.TimeS!.Value)]) ?? 0) * (1 + (slowPercent / 100));
+        List<(DebriefLap Lap, DebriefLap? Before)> used = [.. timed.Where(p => p.Lap.TimeS <= limit)];
         List<double> burns = [.. laps.Where(p => !p.Lap.PitRoad && p.Before is { PitRoad: false } b && b.Lap == p.Lap.Lap - 1)
             .Select(p => (p.Before!.FuelL ?? 0) - (p.Lap.FuelL ?? 0)).Where(l => l > 0)];
-        runs.Add(new DebriefRun(laps[0].Lap.Lap, laps[^1].Lap.Lap, clean.Count,
-            Briefing.Median([.. clean.Select(p => p.Lap.TimeS!.Value)]),
+        runs.Add(new DebriefRun(laps[0].Lap.Lap, laps[^1].Lap.Lap, used.Count, used.Count(p => p.Lap.Incidents == p.Before!.Incidents),
+            Briefing.Median([.. used.Select(p => p.Lap.TimeS!.Value)]),
             burns.Count > 0 ? burns.Average() : null,
-            clean.Count >= MinTyreLaps ? TyreCostS(clean, fuelCostSPerKg) : null));
+            used.Count >= MinTyreLaps ? TyreCostS(used, fuelCostSPerKg) : null));
     }
 
     /// <summary>Seconds a lap the tyres cost: the slope of the fuel-corrected lap times over the run's laps.</summary>
-    private static double? TyreCostS(List<(DebriefLap Lap, DebriefLap? Before)> clean, double fuelCostSPerKg)
+    private static double? TyreCostS(List<(DebriefLap Lap, DebriefLap? Before)> used, double fuelCostSPerKg)
     {
-        List<(double X, double Y)> points = [.. clean.Where(p => p.Lap.FuelL is not null && p.Before?.FuelL is not null)
+        List<(double X, double Y)> points = [.. used.Where(p => p.Lap.FuelL is not null && p.Before?.FuelL is not null)
             .Select(p => ((double)p.Lap.StintLap,
                 p.Lap.TimeS!.Value - ((p.Lap.FuelL!.Value + p.Before!.FuelL!.Value) / 2 * FuelKgPerL * fuelCostSPerKg)))];
         return points.Count >= MinTyreLaps ? Slope(points) : null;

@@ -14,7 +14,10 @@ internal sealed record DebriefPace(double? MyTypicalS, int? TypicalPlace, int Ty
     double? MyBestS, int? BestPlace, int BestOf, double? ClassBestS, List<double> ClassTypicals);
 
 internal sealed record DebriefReport(DebriefSession Session, double? TrackLengthM, double? TankL, List<DebriefLap> Laps,
-    List<DebriefRun> Runs, List<DebriefStop> Stops, List<DebriefIncident> Incidents, DebriefPace Pace, double FuelCostSPerKg);
+    List<DebriefRun> Runs, List<DebriefStop> Stops, List<DebriefIncident> Incidents, DebriefPace Pace, double FuelCostSPerKg)
+{
+    public double SlowPercent { get; init; } = Debrief.DefaultSlowPercent;
+}
 
 /// <summary>The Debrief tab's data from races.db (12-18, his: "a page that fills in from session data").</summary>
 internal sealed class DebriefSource(string dbPath)
@@ -42,7 +45,8 @@ internal sealed class DebriefSource(string dbPath)
         Convert.ToInt64(r[1], System.Globalization.CultureInfo.InvariantCulture) == 0, BriefingData.Int(r[8]) ?? 0);
 
     /// <summary>One session's debrief; null when races.db doesn't have it.</summary>
-    public DebriefReport? Report(string recording, long subsessionId, int sessionNum, double fuelCostSPerKg)
+    public DebriefReport? Report(string recording, long subsessionId, int sessionNum, double fuelCostSPerKg,
+        double slowPercent = Debrief.DefaultSlowPercent)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recording);
         ArgumentOutOfRangeException.ThrowIfNegative(sessionNum);
@@ -56,8 +60,9 @@ internal sealed class DebriefSource(string dbPath)
         }
         int me = BriefingData.Int(ev[0]) ?? -1;
         List<DebriefLap> laps = Laps(db, key, me);
-        return new DebriefReport(SessionOf(row), BriefingData.Dbl(ev[1]), BriefingData.Dbl(ev[2]), laps, Debrief.Runs(laps, fuelCostSPerKg),
-            Stops(db, key, me), Incidents(db, key), Pace(db, key, me, laps), fuelCostSPerKg);
+        return new DebriefReport(SessionOf(row), BriefingData.Dbl(ev[1]), BriefingData.Dbl(ev[2]), laps, Debrief.Runs(laps, fuelCostSPerKg, slowPercent),
+            Stops(db, key, me), Incidents(db, key), Pace(db, key, me, laps), fuelCostSPerKg)
+        { SlowPercent = slowPercent };
     }
 
     private static List<DebriefLap> Laps(RaceDb db, object[] key, int me) =>

@@ -194,16 +194,17 @@ His endurance sheet's strategies (his, 12-13; signed off the same night), picked
 
 His ask (12-18): a fuel placeholder so the tyres' cost can be tested. Per run (his laps between visits to pit road):
 
-- **Clean lap:** timed, off pit road, green, not the run's first lap, no incident on it.
+- **Used lap:** timed, off pit road, green, not the run's first lap, and within 2 % of the run's median (a setting; a
+  slower lap is a mistake, not pace). **Incident laps stay in** (his, 12-18: pushing for the limit in practice, a
+  track-limits lap is about as quick, just not a race lap); the Runs table counts the used laps with no incident as
+  race laps.
 - **Lap time = base + fuel kg × fuel cost + run lap × tyre cost.** Fuel kg = the lap's average tank (start and end at
   the line) × 0.75 kg/L (iRacing's GT3 density; not yet kept per car). Fuel cost is the panel's placeholder, 0.035 s a
   lap per kg (his, from Gemini: 0.03–0.04, unverified). Tyre cost = the least-squares slope of (lap time − fuel kg ×
-  fuel cost) on the run's lap number, over 4 clean laps or more.
-- **The Glen practice, 12-15:** run 1 (laps 1–14, 8 clean) +0.034 s a lap; run 2 (laps 16–19, 4 clean) −0.185 s a lap,
-  getting quicker on a cooling track: 4 laps are too few to trust. With the fuel cost at 0, run 1 is the raw trend.
-- **?** Whether a straight line is the shape (tyres often fall off late, not evenly); the 4-lap minimum; whether laps
-  with any incident should stay out.
-
+  fuel cost) on the run's lap number, over 4 used laps or more.
+- **The Glen practice, 12-15:** run 1 laps 1–14, 13 used (8 race laps), median 1:43.193; run 2 laps 16–19, 4 used.
+  Paul Ricard test drive 12-18 (21x in 15 laps) is why incidents can't drop a lap.
+- **?** Whether a straight line is the shape (tyres often fall off late, not evenly); the 4-lap minimum; the 2 %.
 
 ## Not modelled yet (strategy he might expect)
 

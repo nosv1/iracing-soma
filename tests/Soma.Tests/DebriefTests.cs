@@ -23,7 +23,7 @@ public class DebriefTests(ITestOutputHelper output)
     {
         DebriefRun run = Assert.Single(Debrief.Runs(SteadyRun(), 0.035));
 
-        Assert.Equal((1, 5, 4), (run.FirstLap, run.LastLap, run.CleanLaps));
+        Assert.Equal((1, 5, 4, 4), (run.FirstLap, run.LastLap, run.UsedLaps, run.RaceLaps));
         Assert.Equal(0.1, run.TyreCostS!.Value, 6);
         Assert.Equal(2.0, run.FuelPerLapL!.Value, 6);
         Assert.Equal((101.28125 + 101.32875) / 2, run.MedianS!.Value, 6);
@@ -38,13 +38,13 @@ public class DebriefTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void APitLapEndsARunAndAnIncidentLapIsntClean()
+    public void APitLapEndsARunAndASlowLapIsLeftOut()
     {
         List<DebriefLap> laps =
         [
             new(1, 101.0, false, false, 1, 50, 0),
             new(2, 100.0, false, false, 2, 48, 0),
-            new(3, 104.0, false, false, 3, 46, 1), // an off: not clean
+            new(3, 104.0, false, false, 3, 46, 1), // an off that cost 4 s: past 2 % of the median, 100.2
             new(4, 100.2, false, false, 4, 44, 1),
             new(5, 130.0, PitRoad: true, false, 5, 60, 1),
             new(6, 101.0, false, false, 1, 58, 1),
@@ -53,10 +53,29 @@ public class DebriefTests(ITestOutputHelper output)
 
         List<DebriefRun> runs = Debrief.Runs(laps, 0.035);
 
-        Assert.Equal([(1, 4, 2), (6, 7, 1)], runs.Select(r => (r.FirstLap, r.LastLap, r.CleanLaps)));
+        Assert.Equal([(1, 4, 2), (6, 7, 1)], runs.Select(r => (r.FirstLap, r.LastLap, r.UsedLaps)));
         Assert.Equal(100.1, runs[0].MedianS!.Value, 6);
-        Assert.Null(runs[0].TyreCostS); // 2 clean laps, under 4
+        Assert.Null(runs[0].TyreCostS); // 2 used laps, under 4
         Assert.Equal(2.0, runs[1].FuelPerLapL!.Value, 6); // lap 6's burn crosses the stop: left out
+    }
+
+    /// <summary>His rule, 12-18: a track-limits lap pushing in practice is about as quick, so it stays in the sums; it
+    /// isn't a race lap.</summary>
+    [Fact]
+    public void ATrackLimitsLapStaysInButIsntARaceLap()
+    {
+        List<DebriefLap> laps =
+        [
+            new(1, 101.0, false, false, 1, 50, 0),
+            new(2, 100.0, false, false, 2, 48, 0),
+            new(3, 99.9, false, false, 3, 46, 1), // off track, no time lost
+            new(4, 100.1, false, false, 4, 44, 1),
+            new(5, 100.0, false, false, 5, 42, 1),
+        ];
+
+        DebriefRun run = Assert.Single(Debrief.Runs(laps, 0.035));
+
+        Assert.Equal((4, 3), (run.UsedLaps, run.RaceLaps));
     }
 
     [Fact]
@@ -67,8 +86,9 @@ public class DebriefTests(ITestOutputHelper output)
     }
 
     /// <summary>His BWRL practice at the Glen, 12-15 (recording 20261215-183357, on this PC's races.db), worked by hand
-    /// from its laps: run 1 is laps 1–14 (lap 15 on pit road), clean 2, 4, 5, 7, 9, 11, 13, 14 (incidents on 3, 6, 8, 10,
-    /// 12), median (103.149 + 103.187) ÷ 2 = 103.168, fuel (77.91 − 34.05) ÷ 13 = 3.374 L; run 2 laps 16–19, all clean,
+    /// from its laps: run 1 is laps 1–14 (lap 15 on pit road), no incident on 2, 4, 5, 7, 9, 11, 13, 14 (incidents on 3, 6, 8, 10,
+    /// 12; those stay in, his 12-18), 13 timed laps 2–14 with median 103.193, lap 8's 105.145 inside 2 % (105.257), so
+    /// 13 used and 8 race laps; fuel (77.91 − 34.05) ÷ 13 = 3.374 L; run 2 laps 16–19, all used and race laps,
     /// median (102.777 + 102.912) ÷ 2 = 102.845, fuel (11.38 − 1.20) ÷ 3 = 3.393 L.</summary>
     [Fact]
     [Trait("Category", "Golden")]
@@ -91,8 +111,8 @@ public class DebriefTests(ITestOutputHelper output)
         output.WriteLine($"{report.Pace with { ClassTypicals = [] }}");
 
         Assert.Equal(19, report.Laps.Count);
-        Assert.Equal([(1, 14, 8), (16, 19, 4)], report.Runs.Select(r => (r.FirstLap, r.LastLap, r.CleanLaps)));
-        Assert.Equal(103.168, report.Runs[0].MedianS!.Value, 0.002);
+        Assert.Equal([(1, 14, 13, 8), (16, 19, 4, 4)], report.Runs.Select(r => (r.FirstLap, r.LastLap, r.UsedLaps, r.RaceLaps)));
+        Assert.Equal(103.193, report.Runs[0].MedianS!.Value, 0.002);
         Assert.Equal(102.845, report.Runs[1].MedianS!.Value, 0.002);
         Assert.Equal(3.374, report.Runs[0].FuelPerLapL!.Value, 0.002);
         Assert.Equal(3.393, report.Runs[1].FuelPerLapL!.Value, 0.002);

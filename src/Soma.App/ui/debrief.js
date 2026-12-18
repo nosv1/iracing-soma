@@ -33,7 +33,7 @@
     if (!s) { $("db-body").innerHTML = `<p class="note">No sessions in races.db yet.</p>`; return; }
     try {
       const d = await getJson(`/api/debrief?rec=${encodeURIComponent(s.recording)}&sub=${s.subsessionId}&num=${s.sessionNum}`);
-      $("db-body").innerHTML = facts(d) + `<div class="db-board"><div class="db-col">${lapsTable(d)}</div><div class="db-col">${runsTable(d)}${stopsTable(d)}${paceStrip(d)}${incidentsTable(d)}</div></div>`;
+      $("db-body").innerHTML = facts(d) + `<div class="db-board"><div class="db-col">${lapsTable(d)}</div><div class="db-col">${runsTable(d)}${stopsTable(d)}${paceStrip(d)}</div><div class="db-col">${incidentsTable(d)}</div></div>`;
     } catch (e) { $("db-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; }
   }
 
@@ -42,8 +42,8 @@
     const inc = d.incidents.length ? d.incidents[d.incidents.length - 1].total : 0;
     const items = [
       ["Laps", d.laps.length],
-      ["Typical", lapTime(p.myTypicalS), p.typicalPlace ? `${p.typicalPlace} of ${p.typicalOf} · middle ${lapTime(p.classMiddleS)}` : ""],
-      ["Best", lapTime(p.myBestS), p.bestPlace ? `${p.bestPlace} of ${p.bestOf} · class best ${lapTime(p.classBestS)}` : ""],
+      ["Typical", lapTime(p.myTypicalS), p.typicalPlace && p.typicalOf > 1 ? `${p.typicalPlace} of ${p.typicalOf} · middle ${lapTime(p.classMiddleS)}` : ""],
+      ["Best", lapTime(p.myBestS), p.bestPlace && p.bestOf > 1 ? `${p.bestPlace} of ${p.bestOf} · class best ${lapTime(p.classBestS)}` : ""],
       ["Fuel a lap", burns.length ? `${(burns.reduce((a, b) => a + b, 0) / burns.length).toFixed(2)} L` : "–", d.tankL ? `tank ${n(d.tankL)} L` : ""],
       ["Incidents", `${inc}x`, `${d.incidents.length} times`],
     ];
@@ -67,9 +67,9 @@
 
   function runsTable(d) {
     if (!d.runs.length) return "";
-    const rows = d.runs.map(r => `<tr><td>${r.firstLap}–${r.lastLap}</td><td>${r.cleanLaps}</td><td>${lapTime(r.medianS)}</td><td>${n(r.fuelPerLapL, 2)}</td><td>${signed(r.tyreCostS, 3)}</td></tr>`).join("");
-    return `<section class="grp"><h3>Runs</h3><table class="db-t"><thead><tr><th>Laps</th><th>Clean</th><th>Median</th><th>L a lap</th><th title="Seconds a lap the tyres cost, fuel weight taken out at the panel's ${d.fuelCostSPerKg} s per kg (a placeholder)">Tyres s/lap</th></tr></thead><tbody>${rows}</tbody></table>`
-      + `<p class="note">Clean: timed, green, not the run's first lap, no incident. Tyres: fuel weight out at ${d.fuelCostSPerKg} s a lap per kg (placeholder, on the panel).</p></section>`;
+    const rows = d.runs.map(r => `<tr><td>${r.firstLap}–${r.lastLap}</td><td>${r.usedLaps}</td><td>${r.raceLaps}</td><td>${lapTime(r.medianS)}</td><td>${n(r.fuelPerLapL, 2)}</td><td>${signed(r.tyreCostS, 3)}</td></tr>`).join("");
+    return `<section class="grp"><h3>Runs</h3><table class="db-t"><thead><tr><th>Laps</th><th>Used</th><th>Race laps</th><th>Median</th><th>L a lap</th><th title="Seconds a lap the tyres cost, fuel weight taken out at the panel's ${d.fuelCostSPerKg} s per kg (a placeholder)">Tyres s/lap</th></tr></thead><tbody>${rows}</tbody></table>`
+      + `<p class="note">Used: timed, green, not the run's first lap, within ${d.slowPercent} % of the run's median; track limits stay in. Race laps: used, no incident. Tyres: fuel weight out at ${d.fuelCostSPerKg} s a lap per kg (placeholder, on the panel).</p></section>`;
   }
 
   function stopsTable(d) {
@@ -91,9 +91,17 @@
   function incidentsTable(d) {
     if (!d.incidents.length) return "";
     const m = pct => d.trackLengthM ? `${Math.round(pct * d.trackLengthM / 10) * 10} m` : `${Math.round(pct * 100)} %`;
-    const rows = d.incidents.map(i => `<tr><td>${i.lap}</td><td>${m(i.lapPct)}</td><td>+${i.added}</td><td>${i.total}x</td></tr>`).join("");
+    // Grouped by place (his, 12-18: where to look on track): incidents within 2 % of the lap of each other, most first.
+    const places = [];
+    for (const i of [...d.incidents].sort((a, b) => a.lapPct - b.lapPct)) {
+      const last = places[places.length - 1];
+      if (last && i.lapPct - last.at[last.at.length - 1].lapPct <= 0.02) last.at.push(i); else places.push({ at: [i] });
+    }
+    places.sort((a, b) => b.at.length - a.at.length || a.at[0].lapPct - b.at[0].lapPct);
+    const mid = g => g.at[Math.floor(g.at.length / 2)].lapPct;
+    const rows = places.map(g => `<tr><td>${m(mid(g))}</td><td>${g.at.length}</td><td>${g.at.reduce((a, i) => a + i.added, 0)}x</td><td>${[...g.at].sort((a, b) => a.lap - b.lap).map(i => i.lap).join(", ")}</td></tr>`).join("");
     return `<section class="grp"><h3>Incidents</h3><div class="db-lap">${d.incidents.map(i => `<i style="left:${(i.lapPct * 100).toFixed(1)}%" title="lap ${i.lap}, ${m(i.lapPct)}"></i>`).join("")}</div>`
-      + `<table class="db-t"><thead><tr><th>Lap</th><th>From the line</th><th>Added</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+      + `<table class="db-t"><thead><tr><th>From the line</th><th>Times</th><th>Added</th><th>Laps</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }
 
   $("db-session").addEventListener("change", show);
