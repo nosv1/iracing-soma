@@ -40,7 +40,7 @@ internal static class RaceDbYaml
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(yaml);
         var stream = new YamlStream();
-        using (var reader = new StringReader(yaml))
+        using (var reader = new StringReader(SessionInfoYaml.WithoutCarSetup(yaml)))
         {
             stream.Load(reader);
         }

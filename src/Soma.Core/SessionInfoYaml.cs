@@ -6,11 +6,50 @@ namespace Soma;
 /// <summary>Parses the parts of iRacing's session YAML that Soma reads.</summary>
 internal static class SessionInfoYaml
 {
+    private const string CarSetupKey = "\nCarSetup:";
+
+    /// <summary>The YAML without iRacing's CarSetup section (12-18, the code report): about 380 of
+    /// 520 KB, read by nothing, and parsing it was two thirds of a replay's time. Cut from its line
+    /// to the next top-level line; the recording itself keeps it.</summary>
+    public static string WithoutCarSetup(string yaml)
+    {
+        ArgumentNullException.ThrowIfNull(yaml);
+        int start = yaml.IndexOf(CarSetupKey, StringComparison.Ordinal);
+        if (start < 0)
+        {
+            return yaml;
+        }
+        int end = NextTopLevelLine(yaml, start + CarSetupKey.Length);
+        return string.Concat(yaml.AsSpan(0, start + 1), yaml.AsSpan(end));
+    }
+
+    /// <summary>Where the next line starting at column 0 begins after <paramref name="from"/>, or
+    /// the text's end.</summary>
+    private static int NextTopLevelLine(string yaml, int from)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(from);
+        int at = from;
+        for (int line = 0; line < yaml.Length && at < yaml.Length; line++) // rule 2: a line per pass
+        {
+            int newline = yaml.IndexOf('\n', at);
+            if (newline < 0 || newline + 1 >= yaml.Length)
+            {
+                return yaml.Length;
+            }
+            if (yaml[newline + 1] is not (' ' or '\t' or '\r' or '\n'))
+            {
+                return newline + 1;
+            }
+            at = newline + 1;
+        }
+        return yaml.Length;
+    }
+
     public static SessionInfo Parse(string yaml)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(yaml);
         var stream = new YamlStream();
-        using (var reader = new StringReader(yaml))
+        using (var reader = new StringReader(WithoutCarSetup(yaml)))
         {
             stream.Load(reader);
         }
