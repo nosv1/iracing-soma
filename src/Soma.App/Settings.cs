@@ -54,6 +54,8 @@ internal sealed record SomaSettings
     /// <summary>His saved race plans (12-14, "a save race plan button"): the briefing's inputs per track and car, newest
     /// last, at most <see cref="SavedRacePlan.Max"/>.</summary>
     public SavedRacePlan[] RacePlans { get; init; } = [];
+    /// <summary>His turns per track (12-18: Soma picks them, he clicks to remove or add); a track not here uses Soma's.</summary>
+    public TrackTurnsSaved[] TrackTurns { get; init; } = [];
     /// <summary>His sheet's buffer on the leave-by time, and the countdown marks (seconds before it).</summary>
     public double QualiExitBufferS { get; init; } = DefaultQualiExitBufferS;
     public int[] QualiExitMarksS { get; init; } = [.. QualiExitWatch.DefaultMarksS];
@@ -278,6 +280,8 @@ internal sealed record SomaSettings
         RacePlans = [.. (RacePlans ?? []).Where(p => p is { TrackId: > 0, CarId: > 0 }).TakeLast(SavedRacePlan.Max)
             .Select(p => p with { StopLaps = [.. (p.StopLaps ?? []).Take(Briefing.MaxStints)], StopTyres = [.. (p.StopTyres ?? []).Take(Briefing.MaxStints)] })],
         TyreSetsToUse = Math.Clamp(TyreSetsToUse, 0, 20),
+        TrackTurns = [.. (TrackTurns ?? []).Where(t => t is { TrackId: > 0 }).TakeLast(TrackTurnsSaved.MaxTracks)
+            .Select(t => t with { Pcts = TrackTurnsSaved.Clean(t.Pcts) })],
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
         DebriefSlowPercent = Math.Clamp(double.IsFinite(DebriefSlowPercent) ? DebriefSlowPercent : Debrief.DefaultSlowPercent, 0.5, 20),
         FuelCostSPerKg = Math.Clamp(double.IsFinite(FuelCostSPerKg) ? FuelCostSPerKg : Debrief.DefaultFuelCostSPerKg, 0, 0.2),
@@ -399,6 +403,17 @@ internal sealed class SettingsStore
 /// <summary>A strategy he confirmed in the briefing for one track and car (12-13). It holds for
 /// <see cref="HoldsForHours"/>: a race day, not next week's race at the same track.</summary>
 /// <summary>A saved race plan (12-14): the briefing's inputs for a track and car, as the briefing asks with them.</summary>
+/// <summary>A track's turns as he edited them (12-18): each one's place on the lap, 0–1 from the line, in lap order.</summary>
+internal sealed record TrackTurnsSaved(int TrackId, double[] Pcts)
+{
+    /// <summary>Rule 3: tracks kept, the oldest edited dropped first.</summary>
+    public const int MaxTracks = 200;
+
+    /// <summary>In range, finite, in lap order, at most <see cref="Corners.Max"/>.</summary>
+    public static double[] Clean(double[]? pcts) =>
+        [.. (pcts ?? []).Where(p => double.IsFinite(p) && p is >= 0 and < 1).Distinct().Order().Take(Corners.Max)];
+}
+
 internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
 {
     /// <summary>Rule 3: plans kept, the oldest dropped first.</summary>

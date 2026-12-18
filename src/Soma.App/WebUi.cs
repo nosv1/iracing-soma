@@ -230,6 +230,9 @@ internal sealed class WebUi : IDisposable
             case "/api/briefing":
                 RespondBriefing(context, path);
                 break;
+            case "/api/turns":
+                RespondTurns(context);
+                break;
             case "/api/debrief/sessions":
             case "/api/debrief":
                 RespondDebrief(context, path);
@@ -358,6 +361,37 @@ internal sealed class WebUi : IDisposable
         }
     }
 
+    /// <summary>A track's turns (12-18): Soma's picks from the map, and his edited list if he has one.</summary>
+    private void RespondTurns(HttpListenerContext context)
+    {
+        int id = int.TryParse(context.Request.QueryString["id"], System.Globalization.NumberStyles.Integer,
+            System.Globalization.CultureInfo.InvariantCulture, out int t) ? t : 0;
+        TrackMap? map = id > 0 ? _maps.Get(id) : null;
+        List<double> auto = map is null ? [] : Corners.Find(map.Points, map.LengthM);
+        double[]? saved = _settings.Current.TrackTurns.LastOrDefault(s => s.TrackId == id)?.Pcts;
+        Respond(context, 200, "application/json", JsonSerializer.Serialize(new { auto, saved }, SettingsStore.Json));
+    }
+
+    /// <summary>His turns for a track (a click removes or adds one); no list puts Soma's picks back.</summary>
+    private void SaveTurns(HttpListenerContext context)
+    {
+        TurnsAsk ask = JsonSerializer.Deserialize<TurnsAsk>(ReadBody(context), SettingsStore.Json) ?? throw new ArgumentException("empty turns");
+        if (ask.TrackId <= 0)
+        {
+            throw new ArgumentException("a track is needed");
+        }
+        SomaSettings current = _settings.Current;
+        TrackTurnsSaved[] others = [.. current.TrackTurns.Where(s => s.TrackId != ask.TrackId)];
+        _settings.Update(current with
+        {
+            TrackTurns = ask.Pcts is null ? others : [.. others.TakeLast(TrackTurnsSaved.MaxTracks - 1), new TrackTurnsSaved(ask.TrackId, TrackTurnsSaved.Clean(ask.Pcts))],
+        });
+        Log.Info($"turns: track {ask.TrackId}, {(ask.Pcts is null ? "back to Soma's" : $"{ask.Pcts.Length} saved")}");
+        Respond(context, 200, "application/json", "{}");
+    }
+
+    private sealed record TurnsAsk(int TrackId, double[]? Pcts);
+
     private static BriefingAsk BriefingAskOf(HttpListenerRequest request)
     {
         static double? Number(string? s) => double.TryParse(s, System.Globalization.NumberStyles.Float,
@@ -401,6 +435,7 @@ internal sealed class WebUi : IDisposable
                     StrategyConfirmed = _settings.Current.StrategyConfirmed,
                     QualiExit = _settings.Current.QualiExit,
                     RacePlans = _settings.Current.RacePlans,
+                    TrackTurns = _settings.Current.TrackTurns,
                 });
                 Respond(context, 200, "application/json", State());
                 break;
@@ -410,6 +445,9 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/api/raceplan":
                 SaveRacePlan(context);
+                break;
+            case "/api/turns":
+                SaveTurns(context);
                 break;
             case "/api/stop":
                 Respond(context, 200, "application/json", "{}");
