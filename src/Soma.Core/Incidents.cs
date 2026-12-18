@@ -44,8 +44,8 @@ internal sealed record IncidentLimits(int? Dq = null, int? FirstPenalty = null, 
     private static int? Min(int? a, int? b) => a is null ? b : b is null ? a : Math.Min(a.Value, b.Value);
 }
 
-/// <summary>Incidents (Chris, 12-18): he doesn't care about the count, only whether his rate is over the one he wants,
-/// and how many clean laps get it back; and how close a hard line is. Checked per settled change: the count can
+/// <summary>Incidents (Chris, 12-09, 12-18): each one with his count; whether his rate is over the one he wants, and how
+/// many clean laps get it back; and how close a hard line is. One per settled change: the count can
 /// climb in steps (4, 6, 8 within 19 s at 21:32, 12-08), so it waits <see cref="SettleS"/> after the last step.</summary>
 internal sealed class IncidentWatch
 {
@@ -88,7 +88,7 @@ internal sealed class IncidentWatch
         var fact = new IncidentFact(
             _seen - _said, _seen, session.IsRace ? session.IncidentLimits.NextLine(_seen) : null, LapsToGetBack(session, _seen));
         _said = _seen;
-        return fact.IsWorthSaying ? fact : null;
+        return fact;
     }
 
     /// <summary>The count at each lap's start. The end of the out lap starts the first timed lap too (12-13: an off on

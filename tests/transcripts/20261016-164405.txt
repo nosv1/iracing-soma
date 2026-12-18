@@ -11,6 +11,8 @@ S1    273.65  engineer  Down to P8
 S1    276.65  engineer  Up to P5, 1.0 off P1
 S1    283.65  engineer  Down to P6
 S1    320.65  engineer  Down to P7
+S1    373.05  engineer  Off track, you're at 1x
+S1    376.15  engineer  Off track, you're at 2x
 S1    383.85  engineer  Meatball
 S1    481.17  engineer  Qualified P7, 1.0 off P1
 S2      1.12  engineer  session changed
@@ -47,6 +49,7 @@ S2    469.83  engineer  Slowest ahead is P5, 0.1 quicker
 S2    470.63  engineer  Personal best, 1:23.27
 S2    553.23  engineer  Slowest ahead is P5, 0.2 quicker
 S2    565.43  spotter   Wait, After P17, 14 seconds
+S2    566.83  engineer  Off track, you're at 1x
 S2    567.53  spotter   Wait, 13 seconds
 S2    570.73  spotter   Car right
 S2    574.63  spotter   Clear
@@ -55,7 +58,9 @@ S2    618.73  spotter   Clear
 S2    640.53  engineer  5 laps to go
 S2    662.93  engineer  Debris
 S2    682.43  spotter   Wait, After P17, 18 seconds
+S2    683.73  engineer  Off track, you're at 2x
 S2    809.33  engineer  3 laps to go
+S2    948.23  engineer  Off track, you're at 3x
 S2    976.73  engineer  Last lap
 S2    987.93  spotter   Car right
 S2    988.53  spotter   Clear
@@ -66,6 +71,7 @@ S2   1004.43  spotter   Clear
 S2   1005.03  spotter   Car right
 S2   1009.03  spotter   Still there
 S2   1010.33  spotter   Clear
+S2   1032.33  engineer  Off track, you're at 4x
 S2   1052.03  engineer  Checkered flag
 S2   1059.83  engineer  Yellow. P1 caused it
 S2   1063.83  engineer  Yellow cleared

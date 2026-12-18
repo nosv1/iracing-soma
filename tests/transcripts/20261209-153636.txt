@@ -24,7 +24,7 @@ S2    255.50  spotter   Car alongside
 S2    256.40  spotter   Clear
 S2    259.30  spotter   Two left
 S2    260.20  spotter   Clear
-S2    262.60  engineer  You're over your incident rate, 16 laps to get it back
+S2    262.60  engineer  Contact, you're at 4x. You're over your incident rate, 16 laps to get it back
 S2    273.70  engineer  P11 to P15 group ahead, still minus 38 iRating there
 S2    330.90  engineer  P9 towed
 S2    344.10  engineer  Up to P13, still minus 10 iRating there

@@ -4,8 +4,11 @@ S0    196.72  spotter   Still there
 S0    200.72  spotter   Still there
 S0    201.22  engineer  Radio call 2
 S0    203.62  spotter   Clear
+S0    252.00  engineer  Off track, you're at 1x
 S0    300.10  engineer  10 minutes left in qualifying
+S0    315.22  engineer  Off track, you're at 2x
 S0    367.72  engineer  Invalid lap
+S0    421.12  engineer  Off track, you're at 3x
 S0    472.42  engineer  Invalid lap
 S0    498.52  spotter   Car left
 S0    502.52  spotter   Still there
@@ -32,6 +35,7 @@ S1    174.02  spotter   Car right
 S1    176.12  spotter   Clear
 S1    206.92  spotter   Car left
 S1    207.62  spotter   Clear
+S1    209.52  engineer  Off track, you're at 1x
 S1    229.52  spotter   Car left
 S1    233.52  spotter   Still there
 S1    234.82  spotter   Clear

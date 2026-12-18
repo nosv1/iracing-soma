@@ -101,15 +101,17 @@ public class IncidentTests
         Assert.Null(IncidentWatch.Budget(practice, 3));
     }
 
-    /// <summary>12-18 (his): within his rate, nothing is said; the count alone isn't worth his ear. 4 of 17 at 5.5 of
-    /// 20 laps is under the 4.7 allowed.</summary>
+    /// <summary>12-18 (his): every incident is said with his count; within his rate, no laps to get back. 4 of 17 at 5.5
+    /// of 20 laps is under the 4.7 allowed.</summary>
     [Fact]
-    public void WithinHisRateNothingIsSaid()
+    public void WithinHisRateJustTheCount()
     {
         var watch = new IncidentWatch();
         Assert.Null(watch.Update(Race(0, 100)));
         Assert.Null(watch.Update(Race(4, 101)));
-        Assert.Null(watch.Update(Race(4, 104.5)));
+        IncidentFact? said = watch.Update(Race(4, 104.5));
+        Assert.NotNull(said);
+        Assert.Equal("Contact, you're at 4x", said.ToSpeech());
         Assert.Null(IncidentWatch.LapsToGetBack(Race(4, 0), 4));
     }
 
@@ -183,24 +185,33 @@ public class IncidentTests
     [InlineData("A three")]
     public void UnreadableLicenceHasNoCpi(string licString) => Assert.Null(SafetyRating.RequiredCpi(licString));
 
-    /// <summary>12-18, his words.</summary>
+    /// <summary>12-18, his words, after the incident.</summary>
     [Theory]
-    [InlineData(3, "You're over your incident rate, 3 laps to get it back")]
-    [InlineData(1, "You're over your incident rate, 1 lap to get it back")]
+    [InlineData(3, "Off track, you're at 6x. You're over your incident rate, 3 laps to get it back")]
+    [InlineData(1, "Off track, you're at 6x. You're over your incident rate, 1 lap to get it back")]
     public void OverHisRateSaysTheLapsToGetItBack(int laps, string said) =>
         Assert.Equal(said, new IncidentFact(1, 6, (25, false), laps).ToSpeech());
 
     /// <summary>Close to a hard line (4 or fewer, 12-09), how close; with the rate when he's over that too.</summary>
     [Theory]
-    [InlineData(24, 25, true, null, "1 to the DQ")]
-    [InlineData(14, 17, false, null, "3 to the penalty")]
-    [InlineData(14, 17, false, 2, "3 to the penalty. You're over your incident rate, 2 laps to get it back")]
-    public void CloseToALineSaysHowClose(int total, int at, bool isDq, int? laps, string said) =>
-        Assert.Equal(said, new IncidentFact(1, total, (at, isDq), laps).ToSpeech());
+    [InlineData(1, 24, 25, true, null, "Off track, you're at 24x. 1 to the DQ")]
+    [InlineData(2, 14, 17, false, null, "Loss of control, you're at 14x. 3 to the penalty")]
+    [InlineData(2, 14, 17, false, 2, "Loss of control, you're at 14x. 3 to the penalty. You're over your incident rate, 2 laps to get it back")]
+    public void CloseToALineSaysHowClose(int added, int total, int at, bool isDq, int? laps, string said) =>
+        Assert.Equal(said, new IncidentFact(added, total, (at, isDq), laps).ToSpeech());
 
+    /// <summary>12-09: the kind of incident, not the points ("off track, you're at 2x").</summary>
+    [Theory]
+    [InlineData(1, "Off track")]
+    [InlineData(2, "Loss of control")]
+    [InlineData(4, "Contact")]
+    [InlineData(6, "Incidents")]
+    public void KindFromThePoints(int added, string kind) => Assert.Equal(kind, IncidentFact.Kind(added));
+
+    /// <summary>12-18 (his, in qualifying): an off track there is said too.</summary>
     [Fact]
-    public void FarFromALineAndWithinHisRateIsNotWorthSaying() =>
-        Assert.False(new IncidentFact(2, 6, (25, false), null).IsWorthSaying);
+    public void QualifyingSaysTheCount() =>
+        Assert.Equal("Off track, you're at 3x", new IncidentFact(1, 3, null, null).ToSpeech());
 
     [Fact]
     public void LapWithAnIncidentIsNotClean()
