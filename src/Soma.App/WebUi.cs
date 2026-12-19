@@ -334,6 +334,23 @@ internal sealed class WebUi : IDisposable
         }
     }
 
+    /// <summary>The page's settings, with what the page doesn't edit kept from the current ones: the strategy, the
+    /// qualifying leave-by, the race plans (the briefing's, 12-13, 12-14) and the track's turns (the Track tab's).
+    /// The page sends its whole copy, maybe older; PageTests checks every setting the panel doesn't show is kept here.</summary>
+    internal static SomaSettings FromPage(SomaSettings page, SomaSettings current)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(current);
+        return page with
+        {
+            Strategy = current.Strategy,
+            StrategyConfirmed = current.StrategyConfirmed,
+            QualiExit = current.QualiExit,
+            RacePlans = current.RacePlans,
+            TrackTurns = current.TrackTurns,
+        };
+    }
+
     /// <summary>The Debrief tab (12-18, his): the sessions he drove, or one session's data; fuel cost from his settings.</summary>
     private void RespondDebrief(HttpListenerContext context, string path)
     {
@@ -430,16 +447,7 @@ internal sealed class WebUi : IDisposable
             case "/api/settings":
                 SomaSettings next = JsonSerializer.Deserialize<SomaSettings>(ReadBody(context), SettingsStore.Json)
                     ?? throw new ArgumentException("empty settings");
-                // The strategy and the qualifying leave-by are the briefing's (12-13, 12-14): the settings page's older copy
-                // never undoes them.
-                _settings.Update(next with
-                {
-                    Strategy = _settings.Current.Strategy,
-                    StrategyConfirmed = _settings.Current.StrategyConfirmed,
-                    QualiExit = _settings.Current.QualiExit,
-                    RacePlans = _settings.Current.RacePlans,
-                    TrackTurns = _settings.Current.TrackTurns,
-                });
+                _settings.Update(FromPage(next, _settings.Current));
                 Respond(context, 200, "application/json", State());
                 break;
             // Stop Soma cleanly (recording flushed), for restarts from scripts.

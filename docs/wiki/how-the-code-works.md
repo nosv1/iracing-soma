@@ -123,6 +123,18 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   one HTML file with its own script. `/api/state` (settings, their defaults + status, polled every 2 s),
   `/api/settings` (save), `/api/tracks/scan`, `/api/trackmap`. The `Catalog` in `WebUi.cs` is the
   list of calls; the page's `GROUPS` places each one, and its numbers (`SETTINGS`), on the panel.
+- **From the panel to a call** (12-18): a change on the panel posts the page's whole copy to `/api/settings`
+  (300 ms after the last change). `WebUi.FromPage` keeps what the page doesn't edit (the briefing's strategy
+  and plans, the Track tab's turns) from the current settings. `SettingsStore.Update` clamps it (`Checked()`),
+  swaps the record and writes `settings.json`. On its next frame, `Pipeline.ApplyTuning` copies each number onto
+  the Core part that uses it (`player.Offs.WindowS = current.WentOffWindowS`), and `ApplyRanges` picks the
+  road or oval values. The voices and sound follow `SettingsStore.Changed` (`Program.OnSettingsChanged`). Which
+  calls are on, and when, is read each frame (`MomentsOf`). Milestones wait for the next session.
+  A new setting needs four lines: the property in `SomaSettings`, its clamp in `Checked()`, its field in the
+  page's `SETTINGS`, its line in `ApplyTuning` (or, read somewhere else, a line in `SettingsReachTests.ReadElsewhere`
+  saying where). Tests fail on each one missed: `EverySettingIsOnThePanel`,
+  `ThePanelsRangesAreTheServers` (the panel's min and max are the clamp's), `EverySettingReachesWhatUsesIt`,
+  and `WhatThePageDoesntEditIsKept`.
 - **Track maps** (`TrackMaps.cs`): iRacing sends no positions, so a lap is traced from your heading
   and lap distance; cached per track. Built from recordings at start, or "Look for new tracks".
 - **Race history** (`RaceHistoryStore.cs`, `RaceHistory.cs`): every race and who was in it, for

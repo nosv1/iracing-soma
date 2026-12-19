@@ -236,9 +236,9 @@ internal sealed record SomaSettings
     /// <summary>Rule 5: values from the page or a hand-edited file are clamped, never trusted.</summary>
     public SomaSettings Checked() => this with
     {
-        ClearHoldS = Math.Clamp(double.IsFinite(ClearHoldS) ? ClearHoldS : Spotter.DefaultClearHoldS, 0, 2),
-        StillThereS = Math.Clamp(double.IsFinite(StillThereS) ? StillThereS : Spotter.DefaultStillThereIntervalS, 0, 30),
-        CountDropHoldS = Math.Clamp(double.IsFinite(CountDropHoldS) ? CountDropHoldS : Spotter.DefaultCountDropHoldS, 0, 2),
+        ClearHoldS = Math.Clamp(double.IsFinite(ClearHoldS) ? ClearHoldS : Spotter.DefaultClearHoldS, 0, 1),
+        StillThereS = Math.Clamp(double.IsFinite(StillThereS) ? StillThereS : Spotter.DefaultStillThereIntervalS, 0, 10),
+        CountDropHoldS = Math.Clamp(double.IsFinite(CountDropHoldS) ? CountDropHoldS : Spotter.DefaultCountDropHoldS, 0, 1),
         RadioEffect = Math.Clamp(double.IsFinite(RadioEffect) ? RadioEffect : 0.5, 0, 1),
         StraightFlatDegS = Math.Clamp(double.IsFinite(StraightFlatDegS) ? StraightFlatDegS : StraightWindows.DefaultFlatDegS,
             StraightBins.FlatLimitsDegS[0], StraightBins.FlatLimitsDegS[^1]),
