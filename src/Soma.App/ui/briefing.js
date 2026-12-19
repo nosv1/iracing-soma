@@ -88,6 +88,7 @@
         `${keyOf(combos[i]) === session ? " · loaded in iRacing" : ""}</span></li>`).join("")
       : `<li class="none">No track or car matches</li>`;
     list.hidden = false;
+    $("bf-combo").parentElement.classList.add("open");
     $("bf-combo").setAttribute("aria-expanded", "true");
     $("bf-combo").setAttribute("aria-activedescendant", active >= 0 ? `bf-opt-${active}` : "");
     list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
@@ -96,9 +97,17 @@
   // Closing puts the shown pick back in the box, so it never sits empty or half typed.
   function close() {
     $("bf-list").hidden = true;
+    $("bf-combo").parentElement.classList.remove("open");
     $("bf-combo").setAttribute("aria-expanded", "false");
     $("bf-combo").removeAttribute("aria-activedescendant");
     if (pick >= 0) $("bf-combo").value = label(combos[pick]);
+  }
+
+  // The arrow: every track and car, the shown one marked; pressed again, closed.
+  function showAll() {
+    shown = combos.map((_, i) => i);
+    active = shown.length ? Math.max(0, shown.indexOf(pick)) : -1;
+    render();
   }
 
   function choose(i) {
@@ -422,7 +431,18 @@
     el.textContent = left > 0 ? `Practice read in ${left} s` : "Reading practice…";
   }
   $("bf-combo").addEventListener("input", filter);
-  $("bf-combo").addEventListener("focus", () => { $("bf-combo").select(); filter(); });
+  // Like an address bar (12-19, his: "allow clicking in the box to type"): the first click selects the text, so typing
+  // replaces it; a second click puts the cursor where it lands. The list opens on typing or the arrow, not on focus.
+  let firstClick = false;
+  $("bf-combo").addEventListener("focus", () => { firstClick = true; $("bf-combo").select(); });
+  $("bf-combo").addEventListener("mouseup", e => { if (firstClick) { e.preventDefault(); $("bf-combo").select(); } firstClick = false; });
+  // mousedown with preventDefault: the box keeps focus, so its blur doesn't close the list the arrow opens.
+  $("bf-open").addEventListener("mousedown", e => {
+    e.preventDefault();
+    if (!$("bf-list").hidden) { close(); return; }
+    if (document.activeElement !== $("bf-combo")) { $("bf-combo").focus(); firstClick = false; }
+    showAll();
+  });
   $("bf-combo").addEventListener("blur", close);
   $("bf-combo").addEventListener("keydown", keys);
   // mousedown, not click: the box's blur would close the list before a click lands.
