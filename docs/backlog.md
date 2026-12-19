@@ -286,7 +286,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   lap against his best of each corner, from any lap. 24 equal segments said 1.4 s, but neighbours trade time; summed per
   corner it's 0.66 s, mostly three corners. Brake points matched within about 10 m on every lap; the quicker corners
   carried 5 to 7 km/h more minimum speed. So a corner's line could read: time behind his own best there, and what that
-  lap did differently (minimum speed, brake point, throttle).
+  lap did differently (minimum speed, brake point, throttle). **His, same day:** name sections by turn number (his
+  saved turns), and cut them at the end of long flat-out runs, since a corner's exit sets the straight after it. Tried:
+  flat out = throttle ≥ 95 % for ≥ 4 s, cut 30 m before the earliest braking of any lap (my picks, settings later).
+  Ricard: T1-T2, T3-T7, T8-T9, T10-T11, T12-T13, T14-T15; gains 0.12, 0.17, 0.13, 0.12, 0.07, 0.00 = 2:02.04.
 - **Tyre options in the race strategies** (12-18, his): no tyres and 2-tyre stops, a switch per strategy (Claude: set per
   stop, 4 / 2 / none; every combination is 27 rows at 3 stops). **The 2-tyre stop time is a gap filled from his own data**
   (Missing until he does one; the Glen's other cars said about 44 s against 33 none and 53 four, Tyres or not above).
