@@ -281,6 +281,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   **12-18, his, after a one-off page for the Glen practice** (https://claude.ai/artifact/9pLxCANEA5L2isRWwJ3egs): not a
   written-up page, a **Debrief tab that fills in from races.db, with a session picker** (any session, practice first).
   **Test drives included** (his: league races give the session details, but practising for them is a test drive).
+  **12-19, his:** "the motivation to practice is believing there is time on the table; practice debrief should show
+  hints of life in areas to improve." First try, a scratch script on his two Ricard test drives (12-17, 12-18): his best
+  lap against his best of each corner, from any lap. 24 equal segments said 1.4 s, but neighbours trade time; summed per
+  corner it's 0.66 s, mostly three corners. Brake points matched within about 10 m on every lap; the quicker corners
+  carried 5 to 7 km/h more minimum speed. So a corner's line could read: time behind his own best there, and what that
+  lap did differently (minimum speed, brake point, throttle).
 - **Tyre options in the race strategies** (12-18, his): no tyres and 2-tyre stops, a switch per strategy (Claude: set per
   stop, 4 / 2 / none; every combination is 27 rows at 3 stops). **The 2-tyre stop time is a gap filled from his own data**
   (Missing until he does one; the Glen's other cars said about 44 s against 33 none and 53 four, Tyres or not above).
