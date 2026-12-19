@@ -54,8 +54,11 @@ internal sealed class WebUi : IDisposable
             new BoxAheadFact(BoxAheadCall.Catching)), true, [Moment.OnChange, Moment.Straight]),
         new("boxReminder", "Box, box", Ex("on the lap you're coming in, after the box call: as you enter the call window before pit entry, racing or not",
             new BoxReminderFact()), true, [Moment.OnChange]),
-        new("fuel", "Fuel to the end", Ex("at the line once it can tell, and when it changes; races",
-            new FuelFact(23.4, 20, true, false), new FuelFact(17.2, 20, true, false)), true, [Moment.OnChange]),
+        new("fuel", "Fuel to the end", Ex("at the line once it can tell, when it changes, and leaving the box; races. Short means short of the laps left; within the close mark it's said in litres; in a timed race, the leader's extra lap when it would leave you short",
+            new FuelFact(23.4, 20, true, false), new FuelFact(20.3, 20, true, false) { CloseLaps = 0.5, LitresPerLap = 3.65 },
+            new FuelFact(19.8, 20, true, false) { CloseLaps = 0.5, LitresPerLap = 3.65 },
+            new FuelFact(20.7, 20, true, false) { CloseLaps = 0.5, LitresPerLap = 3.65, ExtraLapGainS = 0.3 },
+            new FuelFact(17.2, 20, true, false)), true, [Moment.OnChange]),
         new("cautionStrategy", "Pit call under caution", Ex("fuel to the flag and the tyre sets shared over the green laps left; skipped once you've pitted",
             new StrategyFact(new FuelFact(17.2, 20, true, true), new TyreStintFact(1, 9, 12.4), 2.9),
             new StrategyFact(new FuelFact(9, 40, false, true), new TyreStintFact(2, 14, 12.1), 2.9),
@@ -68,8 +71,8 @@ internal sealed class WebUi : IDisposable
         new("wentOff", "Car ahead went off", Ex("a car ahead within 10 s, past the yellow call's range: once it's back up to speed, when it's towed, or your place once you've passed it",
             new WentOffFact(6, 0, 5.8, 0.9, false), new WentOffFact(6, 0, 6.1, 2.4, true), new TowedFact(9, 0), new OffGainFact(13)), true, [Moment.Straight, Moment.OnChange]),
         new("positionGained", "After a pass", Ex("5 s after your last pass, once 0.5 s clear of the car passed; the gap only past 3 s", new PassFact(4, 4, null, 0.3, IRatingAvailable: 14), new PassFact(4, 2, 4.6, -0.2, IRatingAvailable: 33)), true, [Moment.OnChange]),
-        new("incidents", "Incidents", Ex("a feel far from a line, the count close to one",
-            new IncidentFact(1, 6, (17, false), 0, 27000), new IncidentFact(4, 14, (17, false), 0, 600)), true, [Moment.OnChange]),
+        new("incidents", "Incidents", Ex("each one, with your count. In races, when your rate is over the one you want (official: the corners per incident that hold your safety rating; hosted: the first penalty spread over the race), the clean laps to get it back; within 4 of a penalty or the DQ, how close",
+            new IncidentFact(1, 6, (25, false), 3), new IncidentFact(4, 22, (25, false), null)), true, [Moment.OnChange]),
         new("sessionTiming", "Session timing", Ex(null, new GridUpFact(), new TimeLeftFact(60, SessionType.Race, Gridding: true),
             new TimeLeftFact(30, SessionType.Race, Gridding: true), new GriddingClosedFact(), new TimeLeftFact(300, SessionType.Practice, Gridding: false)), true, [Moment.OnChange]),
         new("gridAlarm", "Grid alarm", Ex("an alarm, not this line: three beeps every second from 10 s of gridding left while you're out of the car; the spoken countdown steps aside", new GridAlarmFact(10)), true, [Moment.OnChange]),
@@ -331,6 +334,23 @@ internal sealed class WebUi : IDisposable
         }
     }
 
+    /// <summary>The page's settings, with what the page doesn't edit kept from the current ones: the strategy, the
+    /// qualifying leave-by, the race plans (the briefing's, 12-13, 12-14) and the track's turns (the Track tab's).
+    /// The page sends its whole copy, maybe older; PageTests checks every setting the panel doesn't show is kept here.</summary>
+    internal static SomaSettings FromPage(SomaSettings page, SomaSettings current)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(current);
+        return page with
+        {
+            Strategy = current.Strategy,
+            StrategyConfirmed = current.StrategyConfirmed,
+            QualiExit = current.QualiExit,
+            RacePlans = current.RacePlans,
+            TrackTurns = current.TrackTurns,
+        };
+    }
+
     /// <summary>The Debrief tab (12-18, his): the sessions he drove, or one session's data; fuel cost from his settings.</summary>
     private void RespondDebrief(HttpListenerContext context, string path)
     {
@@ -427,16 +447,7 @@ internal sealed class WebUi : IDisposable
             case "/api/settings":
                 SomaSettings next = JsonSerializer.Deserialize<SomaSettings>(ReadBody(context), SettingsStore.Json)
                     ?? throw new ArgumentException("empty settings");
-                // The strategy and the qualifying leave-by are the briefing's (12-13, 12-14): the settings page's older copy
-                // never undoes them.
-                _settings.Update(next with
-                {
-                    Strategy = _settings.Current.Strategy,
-                    StrategyConfirmed = _settings.Current.StrategyConfirmed,
-                    QualiExit = _settings.Current.QualiExit,
-                    RacePlans = _settings.Current.RacePlans,
-                    TrackTurns = _settings.Current.TrackTurns,
-                });
+                _settings.Update(FromPage(next, _settings.Current));
                 Respond(context, 200, "application/json", State());
                 break;
             // Stop Soma cleanly (recording flushed), for restarts from scripts.

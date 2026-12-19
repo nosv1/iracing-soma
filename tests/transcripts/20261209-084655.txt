@@ -50,7 +50,7 @@ S2    191.67  spotter   Wait, After P20, 15 seconds
 S2    192.17  spotter   Car left
 S2    192.67  spotter   Clear
 S2    193.87  spotter   Wait, 15 seconds
-S2    195.77  engineer  Contact, you're at 4x
+S2    195.77  engineer  Contact, you're at 4x. You're over your incident rate, 9 clean laps to get it back
 S2    196.27  spotter   Car right
 S2    197.47  spotter   Clear
 S2    202.17  engineer  P5 to P8 group ahead, plus 37 iRating available
@@ -113,23 +113,23 @@ S2    882.88  engineer  3 seconds
 S2    887.18  spotter   Wait, After P3, 13 seconds
 S2    889.28  spotter   Wait, After P2, 6 seconds
 S2    890.08  engineer  1 second
-S2    890.68  engineer  Loss of control, you're at 6x
+S2    890.68  engineer  Loss of control, you're at 6x. You're over your incident rate, 12 clean laps to get it back
 S2    891.38  spotter   Wait, 5 seconds
 S2    892.68  engineer  Gap to P15 ahead is 232.8 seconds, still minus 29 iRating there
 S2    893.48  spotter   Wait, 3 seconds
 S2    895.58  spotter   Wait, 1 second
 S2    896.38  spotter   Safe to rejoin
-S2    907.68  engineer  Off track, you're at 7x
+S2    907.68  engineer  Off track, you're at 7x. You're over your incident rate, 14 clean laps to get it back
 S2    907.78  engineer  P3 lapping you, 5 seconds back
 S2    914.38  engineer  3 seconds
 S2    917.98  engineer  1 second
-S2    918.38  engineer  Off track, you're at 8x
+S2    918.38  engineer  Off track, you're at 8x. You're over your incident rate, 16 clean laps to get it back
 S2    920.18  engineer  Blue flag
 S2    940.68  engineer  P14 lapping you, 1 second back
 S2    949.48  spotter   Wait, After P4, 9 seconds
 S2    951.38  engineer  Blue flag
 S2    951.58  spotter   Wait, 8 seconds
-S2    951.98  engineer  Loss of control, you're at 10x
+S2    951.98  engineer  Loss of control, you're at 10x. You're over your incident rate, 20 clean laps to get it back
 S2    953.68  spotter   Wait, 7 seconds
 S2    955.78  spotter   Wait, 5 seconds
 frame errors: 0

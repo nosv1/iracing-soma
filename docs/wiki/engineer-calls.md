@@ -54,14 +54,17 @@ From `SessionState` (in a race, GetInCar = gridding, ~2 min) and `SessionTimeRem
 gridding down only in timed races (lap races hold 604800). Out of the car: "Gridding has started",
 then 1 minute, 30, 15, 10, 5 seconds, 3, 2, 1; "Gridding has ended" in or out of the car. Practice and qualifying: 10, 5, 1 minutes left.
 
-## Incidents (12-09)
+## Incidents (12-09; the rate since 12-18)
 
-`PlayerCarMyIncidentCount` (resets every session), said 2 s after it stops climbing: "2x, 6 total".
-In a race with limits (YAML `WeekendOptions`: `IncidentLimit` = DQ, `IncidentWarningInitialLimit` =
-first penalty, `IncidentWarningSubsequentLimit` = every N after; any may be "unlimited") it adds the
-nearest line ("11 to the penalty") and the budget: the first line spread evenly over the race, per
-lap or per minute, "over budget by 2" / "under budget". His laps are stamped `Clean`. Other cars'
-counts are hidden live (`-1`) and appear only in the YAML after the flag.
+`PlayerCarMyIncidentCount` (resets every session), said 2 s after it stops climbing, in every session: what it was and
+his count, "Off track, you're at 2x". In races, when his rate is over the one he wants (his, 12-18), the clean laps to
+get it back: "...You're over your incident rate, 1 clean lap to get it back". Official races go by the corners per
+incident that hold his safety rating, hosted races by the first penalty spread over the race
+([strategy math](strategy-math.md) §5). Within 4 of a penalty or the DQ (YAML `WeekendOptions`: `IncidentLimit` = DQ,
+`IncidentWarningInitialLimit` = first penalty, `IncidentWarningSubsequentLimit` = every N after): "3 to the penalty".
+His laps are stamped `Clean`. Other cars' counts are hidden live (`-1`); the 12-15 league race's final YAML showed 0
+for everyone, so they may not arrive at all in hosted races. First heard live 12-18 at VIR (official, A 2.34: one 1x on
+lap 2, "1 lap to get it back"; his: "useful", "add 'clean'").
 
 ## After a pass (12-09)
 
@@ -197,7 +200,10 @@ races only.
 - **Fuel to the end**: burn in L/min over his last 5 clean green laps (no caution, no pit road);
   minutes of fuel against minutes to the end (the clock plus a lap in a timed race, else laps left at
   his green lap time), said in laps. Tank = `DriverCarFuelMaxLtr` × `DriverCarMaxFuelPct` (Pocono's 50 %
-  cap: 35.4 L). Checked against fuel left at the flag (Daytona, Spa, Oschersleben), errs short.
+  cap: 35.4 L). Checked against fuel left at the flag (Daytona, Spa, Oschersleben), errs short. Since 12-18 (his,
+  after Monza): short means short of the laps left (the 1.1-lap reserve only goes into a stop's fill), within half a
+  lap is "cutting it close" in litres, and in a timed race the leader's extra lap is said when it would leave him
+  short. The math: [Strategy math](strategy-math.md).
 - **Cautions**: iRacing sets caution waving (0x8000) then caution (0x4000), never the yellow bits;
   the pace car rolling is a second trigger. Two grid moments: **Caution: first line** (his first
   crossing behind the pace car, pits closed) and **Caution: after the pits** (his first crossing after

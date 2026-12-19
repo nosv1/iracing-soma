@@ -29,15 +29,39 @@ time only matters where it moves him against the iRating line (2).
   2.105–2.170 L over lap times of 48.6–51.3 s; Pocono (not flat out) 0.85 s faster *and* 0.1 L (5 %) less in the
   draft, because the tow lets him lift. Small samples (4 drafted laps at Daytona, 3 alone at Pocono).
 - **Lap time used:** the median of the same 5 laps.
-- **Laps left** (his, 12-11): those he drives until the leader finishes (section 4). A timed race uses section 4's
-  estimate; a lap race uses iRacing's `SessionLapsRemainEx` (the leader's, so not yet less laps down: errs safe).
-- **Laps of fuel:** `fuel ÷ L/lap − reserve`, where `L/lap = L/min × median lap ÷ 60`.
-- **Reserve** (his, 12-11): **1.1 laps**, a setting. Enough when laps of fuel ≥ laps left, i.e. with 1.1 laps left
-  over. The litres to add at a stop already carry it (the old "+ 1 lap" there is gone).
+- **Laps left** (his, 12-11): those he drives until the leader finishes (section 4), the lap he's on included. A timed
+  race uses section 4's estimate. A lap race starts from iRacing's `SessionLapsRemainEx`, the leader's count with its
+  lap included; for fuel (12-18) his laps are where he'll be when the leader finishes, as in a timed race, because
+  just before his own line, with the leader already across, the leader's count is one short for him.
+- **Laps of fuel:** `fuel ÷ L/lap + how far into the lap he is`, where `L/lap = L/min × median lap ÷ 60`: the fuel
+  counted from the start of the lap, as the laps left are (12-18 Monza: a box call 98% through a lap counted that lap
+  whole and asked 40 L, not 36).
+- **Short means short** (his, 12-18): enough when laps of fuel ≥ laps left; no reserve off. "We're short when that
+  number is below the number we need."
+- **Reserve** (his, 12-11; 12-18: only in the fill): **1.1 laps**, a setting, the safety net in case the laps left are
+  wrong by one. The litres to add at a stop are `(laps left − laps of fuel + reserve) × L/lap`, up to the tank's space.
+- **Cutting it close** (his, 12-18): within **half a lap** of running out or not (a setting). Said in litres: "Fuel
+  to the end, cutting it close, 1.1 litres spare"; short: "Cutting it close on fuel, 0.8 litres short, save 0.1
+  litres a lap" (the litres over the laps left). Wording placeholder.
+- **The leader's extra lap** (his, 12-18: "how unlikely it will be that the leader causes another lap"), timed races:
+  the leader's last line now comes after the clock runs out; at `time left ÷ (its laps left − how far into its lap)` a
+  lap it would come before, and it would drive one more. The difference from its typical lap is how much quicker it
+  must be. When that's at most **0.5 s a lap** (a setting, Claude's default), and his fuel covers the laps left but
+  not one more, the fuel call adds "If the leader's 0.3 a lap quicker, it's one more lap, and you're short".
+- **Said** at the line when the band (short, close short, close spare, enough) or the extra lap changes, leaving the
+  box, and when a caution comes out.
+- **Box this lap for fuel, by distance** (his, 12-18: "we need to know if we're going to make it to the pit box, or
+  the finish line with the current fuel load and rate"): just past pit entry (the line until pit entry is known),
+  short of the finish, and the fuel (`fuel ÷ L/lap`, laps of distance) won't reach his pit box the time after next:
+  to the next pit entry, on to his stall (`DriverPitTrkPct`), and a lap more. **Road courses** box to reach the box
+  with 0.0 (his: "the intent is to enter the pits or finish the race with 0.0"). **Ovals** keep **1.1 laps** more (a
+  setting, Claude's default; his: "> 1 lap because the pits close on that first caution lap"). Monza 12-18: 2.29 laps
+  just before the lap-12 line reaches the box after next (2.03), so the call comes a lap later, at 1.29 laps,
+  reaching the box with 0.26 laps (about 1 L).
 - **One stop or more** (12-15, the Glen: "more than one stop" when one did): `whole laps of fuel in the car + a full
-  tank's laps ≥ laps left`, the reserve off both. It used to ask a full tank alone to cover the whole race left.
-- **Under caution:** whether a full tank (`FuelMaxL`, less the reserve) would reach the end, i.e. whether a stop
-  now would be the last one. Green burn throughout (his, 12-11: for safety, assume a green run to the end).
+  tank's laps ≥ laps left`. It used to ask a full tank alone to cover the whole race left.
+- **Under caution:** whether a full tank (`FuelMaxL`) would reach the end, i.e. whether a stop now would be the last
+  one; its litres carry the reserve. Green burn throughout (his, 12-11: for safety, assume a green run to the end).
 
 Parked (his, 12-11, until the proper strategy math):
 - The call says the problem, not the fix (his rule from 10-11: every call carries what to do). Save vs
@@ -117,17 +141,25 @@ His design (12-10): the leader ends the race.
   race. The 5 older recordings stop short of it.
 - Everything above that says "laps left" in a timed race inherits this.
 
-## 5. Incidents (`Incidents.cs`, `EventFacts.cs`)
+## 5. Incidents (`Incidents.cs`, `SafetyRating.cs`, `EventFacts.cs`)
 
-**Says:** "Off track, you're at 6x. 1 every 45 minutes from here", or within 4 of a line, "3 to the
-penalty".
+**Says:** every incident with its kind and his count, "Off track, you're at 6x" (12-09). Then, in races, when his rate
+is over the one he wants (his, 12-18): "You're over your incident rate, 3 clean laps to get it back". Within 4 of a
+penalty or the DQ: "3 to the penalty". No "1 every N minutes" (his, 12-18: he needs the calls, not the rate).
 
-- **Next line:** the penalty or DQ limit from the session.
-- **"1 every N from here":** `incidents left before the line ÷ time left`, rounded *down* to a round span
-  (1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120 min).
-  - Time left in a lap race is `laps left × his typical lap` (his, 12-11; his best lap before he has one).
-- **Budget (kept, not said):** `count − line × share of race done`. Plus means he's ahead of an even
-  spread.
+- **The rate he wants:**
+  - **Official races** (YAML `WeekendInfo.Official`): the corners per incident (CPI) that hold his safety rating,
+    from his chart (12-18, "iRacing: Required CPI For License Level", a community estimate; iRacing doesn't publish
+    the formula) at his licence and SR (`LicString` of his driver entry, for this car's category). A lap allows
+    `corners per lap (TrackNumTurns) ÷ CPI` incidents. Example: A 3.00 needs 48, so at the Glen (11) 0.23 a lap.
+  - **Hosted races:** the first penalty spread over the race: `line ÷ race laps` a lap, or in a timed race
+    `line × his typical lap ÷ race clock` (his best before he has a typical lap).
+- **Over:** official `count − laps done × allowed a lap`; hosted `count − line × share of race done` (the budget).
+- **Laps to get it back:** `over ÷ allowed a lap`, rounded up: the clean laps that bring him back within it.
+- **The chart as a table:** within each whole SR the CPI climbs in a straight line and drops back at the next whole
+  number; each class sits one SR step above the one below. CPI at the start / end of a step, on the Rookie's scale
+  (class k starts k places along): 5/10, 8/14, 11/20, 16/30, 23/44, 33/64, 48/93, 71/136, 103/198. Read to the
+  chart's grid. **?** iRacing's own corner count for SR is assumed to be `TrackNumTurns`; not checked.
 
 ## 6. iRating (`IRating.cs`), the community's estimate, not iRacing's code
 
@@ -187,8 +219,10 @@ His endurance sheet's strategies (his, 12-13; signed off the same night), picked
   reserve). Its time budget: the dropped stop (lane, box, launch, fill fixed) + the litres no longer added ÷ the fill
   rate, spread over the race's laps; target lap = his typical + that; target burn a minute = burn a lap ÷ target lap.
   The Glen: 3.07 L a lap, 1.78 L/min at 1:43.3 or faster (pushing: 1.99), a 10 % cut, 40 s to spend.
-- **Confirmed** (a tick in the briefing, for that track and car, 24 h): the box call sets the stop's fuel and tyres in
-  iRacing (the SDK's pit command, as DRE does); live only, logged.
+- **Sets the service** (his, 12-18 after Monza: "if it says box, it should set the services for me"): every box call
+  with a service sets the stop's fuel and tyres in iRacing (the SDK's pit command, as DRE does); live only, logged. It
+  used to wait for a confirmed strategy (a tick in the briefing, or a saved race plan, for that track and car); at
+  Monza it said 40 L and iRacing's autofill put in 34.
 
 ## 10. Tyre cost per lap, in the Debrief (`Debrief.cs` Runs) **? awaiting his sign-off**
 

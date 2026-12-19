@@ -48,7 +48,7 @@ S2    445.78  spotter   Car right
 S2    449.78  spotter   Still there
 S2    451.08  spotter   Clear
 S2    476.98  spotter   Wait, After P30, 5 seconds
-S2    478.88  engineer  Contact, you're at 4x
+S2    478.88  engineer  Contact, you're at 4x. You're over your incident rate, 8 clean laps to get it back
 S2    483.58  engineer  P18 to P20 group ahead, still minus 30 iRating there
 S2    491.18  spotter   Car right
 S2    495.18  spotter   Still there
@@ -65,7 +65,7 @@ S2    532.88  engineer  Gap to the P16 to P17 group ahead is 3.2 seconds, still 
 S2    617.38  engineer  Debris
 S2    651.18  engineer  Debris
 S2    658.48  engineer  Fastest lap, P8, 2:18.25
-S2    667.88  engineer  Fuel to the end, 2 laps spare
+S2    667.88  engineer  Fuel to the end, 3 laps spare
 S2    667.88  engineer  Personal best, 2:19.07
 S2    737.98  engineer  P21 behind is faster than you by 0.8 seconds a lap / They'll catch you in 4 laps
 S2    798.68  engineer  P13 to P16 group ahead, still minus 4 iRating there
@@ -87,7 +87,7 @@ S2   1061.48  spotter   Still there
 S2   1065.48  spotter   Still there
 S2   1065.88  spotter   Clear
 S2   1071.08  engineer  P8 to P11 group ahead, you're 1.1 a lap quicker than P11, plus 29 iRating available
-S2   1082.58  engineer  Off track, you're at 5x
+S2   1082.58  engineer  Off track, you're at 5x. You're over your incident rate, 6 clean laps to get it back
 S2   1084.38  engineer  3 laps to go
 S2   1084.38  engineer  Slowest ahead is P3, 0.2 quicker
 S2   1084.38  engineer  Personal best, 2:18.63
@@ -105,7 +105,7 @@ S2   1280.22  spotter   Car left
 S2   1284.22  spotter   Still there
 S2   1286.32  spotter   Clear
 S2   1293.52  spotter   Car left
-S2   1293.52  engineer  Off track, you're at 6x
+S2   1293.52  engineer  Off track, you're at 6x. You're over your incident rate, 6 clean laps to get it back
 S2   1297.52  spotter   Still there
 S2   1299.12  spotter   Clear
 S2   1306.42  spotter   Car right

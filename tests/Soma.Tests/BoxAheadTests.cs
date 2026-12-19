@@ -27,15 +27,26 @@ public class BoxAheadTests
     public void BoxThisLapForFuel() =>
         Assert.Equal("Box this lap\n4 tyres, add 31 litres", new BoxAheadFact(BoxAheadCall.Fuel) { Service = new PitPlan(true, 31) }.ToSpeech());
 
-    /// <summary>Just past pit entry: under 2 laps of fuel (reserve kept) won't reach the entry after next; a stop must be
+    /// <summary>Just past pit entry, by distance (his, 12-18): short of the finish and the fuel won't reach his pit box the time
+    /// after next (road to 0.0; ovals a lap more). Was: under 2 laps of fuel won't reach the entry after next; a stop must be
     /// due (fuel short of the laps left).</summary>
     [Theory]
-    [InlineData(1.6, 10, true)]
-    [InlineData(2.0, 10, false)] // reaches the entry after next: next lap's call
-    [InlineData(5.0, 10, false)]
-    [InlineData(1.6, 1, false)] // fuel to the end
-    internal void MustBoxForFuel(double lapsOfFuel, int lapsLeft, bool box) =>
-        Assert.Equal(box, BoxAheadWatch.MustBoxForFuel(lapsOfFuel, lapsLeft));
+    [InlineData(1.6, 10.0, 2.06, true)]
+    [InlineData(2.29, 11.02, 2.03, false)] // Monza 12-18 just before the lap-12 line: the box after next is in reach
+    [InlineData(1.29, 10.02, 2.03, true)] // a lap on: it isn't; to the box with 0.26 laps (0.95 L) left
+    [InlineData(2.29, 11.02, 3.13, true)] // the same on an oval, 1.1 laps more
+    [InlineData(1.6, 1.0, 2.06, false)] // fuel to the finish
+    internal void MustBoxForFuel(double fuelLaps, double toFinishLaps, double toBoxAfterNextLaps, bool box) =>
+        Assert.Equal(box, BoxAheadWatch.MustBoxForFuel(fuelLaps, toFinishLaps, toBoxAfterNextLaps));
+
+    /// <summary>Just past pit entry at 0.95, stall at 0.02: the next entry is nearly a lap on, the stall 0.07 past it, and
+    /// the time after next a lap more. No entry known: the line.</summary>
+    [Theory]
+    [InlineData(0.956, 0.95, 0.02, 2.064)]
+    [InlineData(0.003, null, 0.02, 2.017)]
+    [InlineData(0.003, null, -1, 1.997)]
+    internal void TheBoxAfterNextIsADistance(double here, double? entry, double stall, double laps) =>
+        Assert.Equal(laps, BoxAheadWatch.BoxAfterNextLaps(here, entry, stall), 3);
 
     /// <summary>Just past pit entry, the leader 60 s back on the road, a 40 s stop, 3 s clear: 17 s of cushion. At 6 s a lap
     /// it's 11 at the next entry, 5 at the one after, gone at the third: 2 entries left.</summary>

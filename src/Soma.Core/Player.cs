@@ -179,7 +179,7 @@ internal sealed class Player
         {
             // Ovals only (his, 12-13: "we cannot use oval caution code for road courses"); a road course's caution is
             // his to design, once a recording shows how a league's safety car runs.
-            NewStrategy = session.Info?.Weekend.IsOval == true ? new StrategyFact(cautionFuel, TyreStints.Advice(session), Fuel.LitresPerLap) : null;
+            NewStrategy = session.Info?.Weekend.IsOval == true ? new StrategyFact(cautionFuel, TyreStints.Advice(session), Fuel.LitresPerLap, Fuel.ReserveLaps) : null;
             NewFuel = null;
         }
         NewBoxAhead = BoxAhead.Update(session, Fuel, PaceWindow);

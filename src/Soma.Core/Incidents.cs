@@ -44,10 +44,9 @@ internal sealed record IncidentLimits(int? Dq = null, int? FirstPenalty = null, 
     private static int? Min(int? a, int? b) => a is null ? b : b is null ? a : Math.Min(a.Value, b.Value);
 }
 
-/// <summary>Incidents (Chris, 12-09): with the HUD off he needs each one, how close the next line
-/// is, and whether he's over or under budget. One per settled change: the count can climb in
-/// steps (4, 6, 8 within 19 s at 21:32, 12-08), so it waits <see cref="SettleS"/> after the last
-/// step and says them together.</summary>
+/// <summary>Incidents (Chris, 12-09, 12-18): each one with his count; whether his rate is over the one he wants, and how
+/// many clean laps get it back; and how close a hard line is. One per settled change: the count can
+/// climb in steps (4, 6, 8 within 19 s at 21:32, 12-08), so it waits <see cref="SettleS"/> after the last step.</summary>
 internal sealed class IncidentWatch
 {
     /// <summary>Seconds the count must hold before it's said.</summary>
@@ -87,8 +86,7 @@ internal sealed class IncidentWatch
             return null;
         }
         var fact = new IncidentFact(
-            _seen - _said, _seen, session.IsRace ? session.IncidentLimits.NextLine(_seen) : null, Budget(session, _seen),
-            session.IsRace ? TimeLeftS(session) : null);
+            _seen - _said, _seen, session.IsRace ? session.IncidentLimits.NextLine(_seen) : null, LapsToGetBack(session, _seen));
         _said = _seen;
         return fact;
     }
@@ -108,23 +106,57 @@ internal sealed class IncidentWatch
         }
     }
 
-    /// <summary>Time left in the race: the clock in a timed race; laps left at his typical lap in a
-    /// lap race (Chris, 12-11; was his best lap, optimistic), his best before he has a typical lap.
-    /// Null when unknown (no timed lap yet).</summary>
-    public static double? TimeLeftS(Session session)
+    /// <summary>Clean laps that bring his rate back to the one he wants (Chris, 12-18); null when he's within it or
+    /// there's no rate to hold. Official races: the corners per incident that hold his safety rating
+    /// (<see cref="SafetyRating"/>) over iRacing's corners per lap. Hosted: the first penalty spread over the race.</summary>
+    public static int? LapsToGetBack(Session session, int count)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (session.DurationType == DurationType.Timed)
-        {
-            return session.SessionTimeRemain >= 0 ? session.SessionTimeRemain : null;
-        }
-        if (session.PlayerCar is not { } me || session.LapsRemaining is not { } laps)
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        if (!session.IsRace || session.PlayerCar is not { } car)
         {
             return null;
         }
-        return (session.PaceWindow.TypicalS(me, session.SessionNum) ?? me.BestLap(session.SessionNum)?.LapTimeS) is { } lapS
-            ? laps * lapS
-            : null;
+        (double Over, double PerLap)? rate = session.Info?.Weekend.IsOfficial == true
+            ? OfficialRate(session.Info, car, count)
+            : HostedRate(session, car, count);
+        return rate is { Over: > 0, PerLap: > 0 } r ? (int)Math.Ceiling(r.Over / r.PerLap) : null;
+    }
+
+    /// <summary>Incidents over what his laps so far allow, and what a lap allows: corners per lap over the CPI.</summary>
+    private static (double Over, double PerLap)? OfficialRate(SessionInfo info, Car car, int count)
+    {
+        if (info.Weekend.Turns <= 0 || info.Me is not { } me || SafetyRating.RequiredCpi(me.LicString) is not { } cpi)
+        {
+            return null;
+        }
+        double perLap = info.Weekend.Turns / cpi;
+        return (count - (perLap * car.RaceDistance), perLap);
+    }
+
+    /// <summary>The budget (<see cref="Budget"/>), and the first line's share a lap: per lap of a lap race, or his
+    /// typical lap's share of a timed one's clock.</summary>
+    private static (double Over, double PerLap)? HostedRate(Session session, Car car, int count)
+    {
+        if (Budget(session, count) is not { } over || session.IncidentLimits.FirstLine is not { } line)
+        {
+            return null;
+        }
+        double? perLap = session.DurationType switch
+        {
+            DurationType.Laps when session.SessionLapsTotal > 0 => (double)line / session.SessionLapsTotal,
+            DurationType.Timed when session.SessionTimeTotal > 0 && LapS(session, car) is { } lapS => line * lapS / session.SessionTimeTotal,
+            _ => null,
+        };
+        return perLap is { } p ? (over, p) : null;
+    }
+
+    /// <summary>His typical lap (Chris, 12-11; his best was optimistic), his best before he has one; null with no timed lap.</summary>
+    public static double? LapS(Session session, Car car)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(car);
+        return session.PaceWindow.TypicalS(car, session.SessionNum) ?? car.BestLap(session.SessionNum)?.LapTimeS;
     }
 
     /// <summary>Incidents over (+) or under (-) an even spread of the first line across the race,

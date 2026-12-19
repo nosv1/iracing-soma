@@ -263,21 +263,12 @@ internal sealed class Pipeline(
     /// <summary>Sets the stop's fuel and tyres in iRacing (live only, 12-13); null in a replay.</summary>
     public Func<PitPlan, bool>? SetPitService { get; init; }
 
-    /// <summary>A box call with a service sets it in iRacing, once he's confirmed the strategy for this track and car
-    /// (12-13, his: "then I can let Soma set the fuel and tyres too; I can always change them after").</summary>
-    private void SetService(EventFact fact, SessionInfo info, SomaSettings? current)
+    /// <summary>A box call with a service sets it in iRacing (his, 12-18 after Monza: "if it says box, it should set the
+    /// services for me"; before, only once a strategy was confirmed for the track and car). He can change them after.</summary>
+    private void SetService(EventFact fact)
     {
-        if (fact is not BoxAheadFact { Service: { } service } || SetPitService is not { } set || current is null
-            || LiveCombo.From(info) is not { } combo)
+        if (fact is not BoxAheadFact { Service: { } service } || SetPitService is not { } set)
         {
-            return;
-        }
-        // Confirmed for this track and car: a saved race plan (per track and car, 12-14), or the briefing's confirmation.
-        DateTime now = DateTime.UtcNow;
-        if (SavedRacePlan.For(current.RacePlans, combo.TrackId, combo.CarId, now) is null
-            && current.StrategyConfirmed?.Holds(combo.TrackId, combo.CarId, now) != true)
-        {
-            Log.Info($"pit service not set: no race plan saved for track {combo.TrackId}, car {combo.CarId} (said: {service.Say()})");
             return;
         }
         bool sent = set(service);
@@ -378,6 +369,76 @@ internal sealed class Pipeline(
         }
     }
 
+    /// <summary>The panel's numbers into the parts that use them, on each change of settings. A setting copied
+    /// nowhere would fail quietly (the page shows it, settings.json keeps it, the call keeps its default), so
+    /// SettingsReachTests changes each one and checks something here moved (12-18).</summary>
+    internal static void ApplyTuning(SomaSettings current, Player player, WindowQueue queue, Spotter spotter)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        ArgumentNullException.ThrowIfNull(player);
+        ArgumentNullException.ThrowIfNull(queue);
+        ArgumentNullException.ThrowIfNull(spotter);
+        player.UseConstants(current.Milestones()); // from the next session
+        player.Passes.ClearOfPassedS = current.PassClearS;
+        player.Passes.GroupGapS = current.PassGroupS;
+        player.Passes.SettleS = current.PassSettleS;
+        player.Qualifying.DropSettleS = current.QualifyingDropSettleS;
+        player.Offs.WindowS = current.WentOffWindowS;
+        player.Offs.UpToSpeed = current.WentOffUpToSpeed;
+        player.Offs.SettleS = current.WentOffSettleS;
+        queue.WentOffWindowS = current.WentOffWindowS;
+        queue.MaxAgePercent = current.CallMaxAgePercent;
+        queue.RacingRangeS = current.RacingRangeS;
+        player.Pace.QuietAfterLaps = current.QuietAfterLaps;
+        player.Pace.BehindRangeS = current.BehindRangeS;
+        player.Passes.VisibleS = current.PassVisibleS;
+        player.PaceWindow.Laps = current.PaceLaps;
+        player.Pace.LappedWithinLaps = current.LappedWithinLaps;
+        player.BoxAhead.WithinLaps = current.BoxAheadWithinLaps;
+        player.BoxAhead.MarginS = current.BoxAheadMarginS;
+        player.BoxAhead.TyresS = current.BoxAheadTyresS;
+        player.BoxAhead.TyreLifePercent = current.TyreLifePercent;
+        player.BoxReminder.WindowsBefore = current.BoxReminderWindows;
+        player.PaceWindow.Trim = current.PaceTrim;
+        player.Pace.SlowestAheadPercent = current.SlowestAheadPercent;
+        player.PitBox.MarksS = current.PitBoxMarksS;
+        player.Fuel.EveryLaps = current.FuelEveryLaps;
+        player.Fuel.ReserveLaps = current.FuelReserveLaps;
+        player.Fuel.CloseLaps = current.FuelCloseLaps;
+        player.Fuel.BorderS = current.FuelBorderS;
+        player.BoxAhead.OvalMarginLaps = current.FuelOvalMarginLaps;
+        player.BlueFlags.WindowS = current.LappingWindowS;
+        player.LappedAhead.MarkS = current.LappedAheadMarkS;
+        player.LappedAhead.GroupGapS = current.PassGroupS;
+        player.Grid.LengthS = current.GridLengthS;
+        player.Grid.AlarmS = current.GridAlarmS;
+        player.HotLap.MarksS = current.HotLapMarksS;
+        player.Rejoin.SafeGapS = current.RejoinSafeGapS;
+        player.Rejoin.ClearGapS = current.RejoinClearGapS;
+        player.Rejoin.WaitEveryS = current.RejoinWaitEveryS;
+        player.Rejoin.SlowPace = current.RejoinSlowPace;
+        player.Rejoin.GoingPace = current.RejoinGoingPace;
+        player.BestLaps.GroupGapS = current.PassGroupS;
+        player.PitLeave.MarksS = current.PitLeaveMarksS;
+        player.QualiExit.MarksS = current.QualiExitMarksS;
+        player.PitLeave.LaunchS = current.PitLaunchS;
+        player.ClassStart.MarginKph = current.ClassStartMarginKph;
+        player.ClassStart.HoldS = current.ClassStartHoldS;
+        player.TyreStints.SetsToUse = current.TyreSetsToUse;
+        spotter.ClearHoldS = current.ClearHoldS;
+        spotter.StillThereIntervalS = current.StillThereS;
+        spotter.CountDropHoldS = current.CountDropHoldS;
+    }
+
+    /// <summary>Road or oval values (12-10, his: ovals run closer), by the track loaded now.</summary>
+    internal static void ApplyRanges(SomaSettings ranges, bool oval, Player player)
+    {
+        ArgumentNullException.ThrowIfNull(ranges);
+        ArgumentNullException.ThrowIfNull(player);
+        player.Pace.CatchWithinS = oval ? ranges.CatchWithinOvalS : ranges.CatchWithinS;
+        player.Pace.SeeS = oval ? ranges.SeeOvalS : ranges.SeeS;
+    }
+
     public void Handle(Frame frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
@@ -398,62 +459,9 @@ internal sealed class Pipeline(
         if (current is not null && !ReferenceEquals(current, _rulesSeen))
         {
             _rulesSeen = current;
-            player.UseConstants(current.Milestones()); // from the next session
-            player.Passes.ClearOfPassedS = current.PassClearS;
-            player.Passes.GroupGapS = current.PassGroupS;
-            player.Passes.SettleS = current.PassSettleS;
-            player.Qualifying.DropSettleS = current.QualifyingDropSettleS;
-            player.Offs.WindowS = current.WentOffWindowS;
-            player.Offs.UpToSpeed = current.WentOffUpToSpeed;
-            player.Offs.SettleS = current.WentOffSettleS;
-            _windowQueue.WentOffWindowS = current.WentOffWindowS;
-            _windowQueue.MaxAgePercent = current.CallMaxAgePercent;
-            _windowQueue.RacingRangeS = current.RacingRangeS;
-            player.Pace.QuietAfterLaps = current.QuietAfterLaps;
-            player.Pace.BehindRangeS = current.BehindRangeS;
-            player.Passes.VisibleS = current.PassVisibleS;
-            player.PaceWindow.Laps = current.PaceLaps;
-            player.Pace.LappedWithinLaps = current.LappedWithinLaps;
-            player.BoxAhead.WithinLaps = current.BoxAheadWithinLaps;
-            player.BoxAhead.MarginS = current.BoxAheadMarginS;
-            player.BoxAhead.TyresS = current.BoxAheadTyresS;
-            player.BoxAhead.TyreLifePercent = current.TyreLifePercent;
-            player.BoxReminder.WindowsBefore = current.BoxReminderWindows;
-            player.PaceWindow.Trim = current.PaceTrim;
-            player.Pace.SlowestAheadPercent = current.SlowestAheadPercent;
-            player.PitBox.MarksS = current.PitBoxMarksS;
-            player.Fuel.EveryLaps = current.FuelEveryLaps;
-            player.Fuel.ReserveLaps = current.FuelReserveLaps;
-            player.BlueFlags.WindowS = current.LappingWindowS;
-            player.LappedAhead.MarkS = current.LappedAheadMarkS;
-            player.LappedAhead.GroupGapS = current.PassGroupS;
-            player.Grid.LengthS = current.GridLengthS;
-            player.Grid.AlarmS = current.GridAlarmS;
-            player.HotLap.MarksS = current.HotLapMarksS;
-            player.Rejoin.SafeGapS = current.RejoinSafeGapS;
-            player.Rejoin.ClearGapS = current.RejoinClearGapS;
-            player.Rejoin.WaitEveryS = current.RejoinWaitEveryS;
-            player.Rejoin.SlowPace = current.RejoinSlowPace;
-            player.Rejoin.GoingPace = current.RejoinGoingPace;
-            player.BestLaps.GroupGapS = current.PassGroupS;
-            player.PitLeave.MarksS = current.PitLeaveMarksS;
-            player.QualiExit.MarksS = current.QualiExitMarksS;
-            player.PitLeave.LaunchS = current.PitLaunchS;
-            player.ClassStart.MarginKph = current.ClassStartMarginKph;
-            player.ClassStart.HoldS = current.ClassStartHoldS;
-            player.TyreStints.SetsToUse = current.TyreSetsToUse;
+            ApplyTuning(current, player, _windowQueue, _spotter);
         }
-        // Road or oval values (12-10, his: ovals run closer), by the track loaded now.
-        SomaSettings ranges = current ?? Defaults;
-        bool oval = frame.Info.Weekend.IsOval;
-        player.Pace.CatchWithinS = oval ? ranges.CatchWithinOvalS : ranges.CatchWithinS;
-        player.Pace.SeeS = oval ? ranges.SeeOvalS : ranges.SeeS;
-        if (current is not null)
-        {
-            _spotter.ClearHoldS = current.ClearHoldS;
-            _spotter.StillThereIntervalS = current.StillThereS;
-            _spotter.CountDropHoldS = current.CountDropHoldS;
-        }
+        ApplyRanges(current ?? Defaults, frame.Info.Weekend.IsOval, player);
         bool level = _startWindow.Update(frame, _session?.ClassStarted ?? true) && frame.CarLeftRight == (int)CarLeftRight.Clear && Proximity.CarLevel(frame);
         if (_spotter.Update((CarLeftRight)frame.CarLeftRight, frame.SessionTime, frame.IsOnTrack, level) is { } call)
         {
@@ -542,7 +550,7 @@ internal sealed class Pipeline(
                     _said.Add((said, fact));
                 }
                 onFact(said, frame.SessionTime);
-                SetService(said, frame.Info, settings?.Current);
+                SetService(said);
             }
             foreach (EventFact fact in raceStart)
             {

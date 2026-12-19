@@ -25,15 +25,17 @@ The box calls are race-only, so this is a short **race against AI**, not a test 
 3. Panel: **a set lasts 50 %** (53 L), so the stop takes tyres; put it back to 150 % after. (At 150 %, expect fuel
    only.)
 4. Briefing, the track and car: race **Minutes 20**, a strategy, **Save race plan**. It says "Saved"; reopening the
-   briefing brings the inputs back.
+   briefing brings the inputs back. (Since 12-18 the box call sets the service without a saved plan too; the plan is
+   for the gridding call.)
+5. iRacing's fuel autofill: run once with it **on** (as at Monza 12-18) to see whether Soma's litres or autofill's win.
 
 **In the race**
 
 | When | Soma says | Check |
 | --- | --- | --- |
 | Gridding opens | "Plan: Full tanks, one stop, lap N, …" (the saved plan's stops) | said; laps as the briefing showed |
-| At the line, short of fuel | the fuel call (short by N laps) | said |
-| Just past pit entry, under 2 laps of fuel | "Box this lap, 4 tyres, add N litres" (fuel), or the leader's box calls when he's about to lap you | **iRacing's pit menu (F4): fuel to add N, all four tyres ticked** |
+| At the line, short of fuel | the fuel call (short by N laps; within half a lap, "cutting it close", in litres) | said; short means short of the laps left, not of the reserve (12-18) |
+| Just past pit entry, short, and the fuel won't reach your pit box the time after next (road: to 0.0; ovals 1.1 laps more) | "Box this lap, 4 tyres, add N litres" (fuel), or the leader's box calls when he's about to lap you | **iRacing's pit menu (F4): fuel to add N, all four tyres ticked** |
 | The call window before pit entry | "Box, box" | said |
 | On pit road | the pit box countdown, 5, 3, 2, 1 | in time with the box |
 | In the box | pit service, then the stop | matches what iRacing did |

@@ -94,6 +94,12 @@ internal sealed record SomaSettings
     /// <summary>Fuel to the end: said again at the line this often (laps).</summary>
     public int FuelEveryLaps { get; init; } = FuelWatch.DefaultEveryLaps;
     public double FuelReserveLaps { get; init; } = FuelWatch.DefaultReserveLaps;
+    /// <summary>Fuel within this many laps of running out or not is cutting it close (his, 12-18).</summary>
+    public double FuelCloseLaps { get; init; } = FuelWatch.DefaultCloseLaps;
+    /// <summary>The leader needing at most this much quicker a lap for one more lap: said with the fuel (his, 12-18).</summary>
+    public double FuelBorderS { get; init; } = FuelWatch.DefaultBorderS;
+    /// <summary>Ovals: box for fuel with this many laps more than reaching the box (his, 12-18: pits closed the first caution lap).</summary>
+    public double FuelOvalMarginLaps { get; init; } = BoxAheadWatch.DefaultOvalMarginLaps;
     /// <summary>Car lapping you: cars first seen inside this window aren't counted in until they drop out.</summary>
     public double LappingWindowS { get; init; } = BlueFlagWatch.DefaultWindowS;
     /// <summary>Lapped car ahead: said this many seconds ahead on the road (12-12).</summary>
@@ -230,9 +236,9 @@ internal sealed record SomaSettings
     /// <summary>Rule 5: values from the page or a hand-edited file are clamped, never trusted.</summary>
     public SomaSettings Checked() => this with
     {
-        ClearHoldS = Math.Clamp(double.IsFinite(ClearHoldS) ? ClearHoldS : Spotter.DefaultClearHoldS, 0, 2),
-        StillThereS = Math.Clamp(double.IsFinite(StillThereS) ? StillThereS : Spotter.DefaultStillThereIntervalS, 0, 30),
-        CountDropHoldS = Math.Clamp(double.IsFinite(CountDropHoldS) ? CountDropHoldS : Spotter.DefaultCountDropHoldS, 0, 2),
+        ClearHoldS = Math.Clamp(double.IsFinite(ClearHoldS) ? ClearHoldS : Spotter.DefaultClearHoldS, 0, 1),
+        StillThereS = Math.Clamp(double.IsFinite(StillThereS) ? StillThereS : Spotter.DefaultStillThereIntervalS, 0, 10),
+        CountDropHoldS = Math.Clamp(double.IsFinite(CountDropHoldS) ? CountDropHoldS : Spotter.DefaultCountDropHoldS, 0, 1),
         RadioEffect = Math.Clamp(double.IsFinite(RadioEffect) ? RadioEffect : 0.5, 0, 1),
         StraightFlatDegS = Math.Clamp(double.IsFinite(StraightFlatDegS) ? StraightFlatDegS : StraightWindows.DefaultFlatDegS,
             StraightBins.FlatLimitsDegS[0], StraightBins.FlatLimitsDegS[^1]),
@@ -273,6 +279,9 @@ internal sealed record SomaSettings
         PitBoxMarksS = CheckedMarks(PitBoxMarksS, 1, 30),
         FuelEveryLaps = Math.Clamp(FuelEveryLaps, 1, 99),
         FuelReserveLaps = Math.Clamp(double.IsFinite(FuelReserveLaps) ? FuelReserveLaps : FuelWatch.DefaultReserveLaps, 0, 5),
+        FuelCloseLaps = Math.Clamp(double.IsFinite(FuelCloseLaps) ? FuelCloseLaps : FuelWatch.DefaultCloseLaps, 0, 3),
+        FuelBorderS = Math.Clamp(double.IsFinite(FuelBorderS) ? FuelBorderS : FuelWatch.DefaultBorderS, 0, 5),
+        FuelOvalMarginLaps = Math.Clamp(double.IsFinite(FuelOvalMarginLaps) ? FuelOvalMarginLaps : BoxAheadWatch.DefaultOvalMarginLaps, 0, 5),
         PitLeaveMarksS = CheckedMarks(PitLeaveMarksS, 1, 120),
         QualiExitMarksS = CheckedMarks(QualiExitMarksS, 1, 300),
         QualiExitBufferS = Math.Clamp(double.IsFinite(QualiExitBufferS) ? QualiExitBufferS : DefaultQualiExitBufferS, 0, 120),

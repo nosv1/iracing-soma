@@ -35,7 +35,7 @@ S2    281.98  engineer  P2 ahead, plus 62 iRating available
 S2    304.38  engineer  Gap to P2 ahead is 2.9 seconds
 S2    387.88  engineer  Fastest lap, P1, 1:27.72
 S2    389.38  engineer  Fastest lap, P2, 1:27.59
-S2    393.18  engineer  Fuel to the end, 8 laps spare
+S2    393.18  engineer  Fuel to the end, 9 laps spare
 S2    393.18  engineer  Gap to P2 ahead is 4.1 seconds
 S2    393.18  engineer  Personal best, 1:28.77
 S2    481.78  engineer  10 laps to go
