@@ -39,6 +39,24 @@ public class BoxAheadTests
     internal void MustBoxForFuel(double fuelLaps, double toFinishLaps, double toBoxAfterNextLaps, bool box) =>
         Assert.Equal(box, BoxAheadWatch.MustBoxForFuel(fuelLaps, toFinishLaps, toBoxAfterNextLaps));
 
+    /// <summary>Road courses keep litres (his, 12-19, Ricard: he reached the box with 0.43 L; it stutters at 0.3 to 0.4):
+    /// 1 L at 3.58 L a lap is 0.28 laps more. Ovals keep their laps.</summary>
+    [Theory]
+    [InlineData(false, 1.1, 1.0, 3.58, 0.279)]
+    [InlineData(false, 1.1, 0.0, 3.58, 0.0)]
+    [InlineData(true, 1.1, 1.0, 3.58, 1.1)]
+    internal void MarginLaps(bool oval, double ovalLaps, double roadL, double perLap, double laps) =>
+        Assert.Equal(laps, BoxAheadWatch.MarginLaps(oval, ovalLaps, roadL, perLap), 3);
+
+    /// <summary>Ricard 12-19, a lap before he boxed: 7.2 L at the line, 3.58 L a lap (2.01 laps), the box after next 2.05
+    /// laps on. At 0.0 L it was already a box; at 1 L too, and with 0.28 laps to spare it's a box earlier on a lap like it.</summary>
+    [Theory]
+    [InlineData(2.01, 2.05, 0.0, true)]
+    [InlineData(2.20, 2.05, 0.0, false)]
+    [InlineData(2.20, 2.05, 0.279, true)]
+    internal void RoadMarginBoxesEarlier(double fuelLaps, double toBoxAfterNextLaps, double marginLaps, bool box) =>
+        Assert.Equal(box, BoxAheadWatch.MustBoxForFuel(fuelLaps, 10, toBoxAfterNextLaps + marginLaps));
+
     /// <summary>Just past pit entry at 0.95, stall at 0.02: the next entry is nearly a lap on, the stall 0.07 past it, and
     /// the time after next a lap more. No entry known: the line.</summary>
     [Theory]

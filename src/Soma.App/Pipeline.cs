@@ -418,6 +418,7 @@ internal sealed class Pipeline(
         player.Fuel.CloseLaps = current.FuelCloseLaps;
         player.Fuel.BorderS = current.FuelBorderS;
         player.BoxAhead.OvalMarginLaps = current.FuelOvalMarginLaps;
+        player.BoxAhead.RoadMarginL = current.FuelRoadMarginL;
         player.BlueFlags.WindowS = current.LappingWindowS;
         player.LappedAhead.MarkS = current.LappedAheadMarkS;
         player.LappedAhead.GroupGapS = current.PassGroupS;
@@ -462,10 +463,11 @@ internal sealed class Pipeline(
             && exit.Holds(here.TrackId, here.CarId, DateTime.UtcNow) ? exit.LeaveByS : null;
         SavedRacePlan? saved = here is null || current is null ? null : SavedRacePlan.For(current.RacePlans, here.TrackId, here.CarId, here.Race);
         player.RacePlan = saved?.GridCall();
-        // The live fill follows this track and car's saved strategy (12-14), else the briefing's last choice.
+        // The live fill follows this track and car's saved strategy (12-14); none saved, Full tanks, as the grid plan from
+        // the fuel in the car says (his, 12-19: never Save a stop unless he picked it).
         if (current is not null)
         {
-            player.BoxAhead.Strategy = saved?.Strategy ?? current.Strategy;
+            player.BoxAhead.Strategy = saved?.Strategy ?? Strategy.FullTanks;
         }
         if (current is not null && !ReferenceEquals(current, _rulesSeen))
         {
