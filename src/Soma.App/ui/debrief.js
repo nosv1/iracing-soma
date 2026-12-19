@@ -24,12 +24,24 @@
   const when = s => new Date(s.startedUtc).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   const optionText = s => `${keyOf(s) === liveKey ? "Live · " : ""}${when(s)} · ${s.type}${s.testDrive ? " (test drive)" : ""} · ${s.track} · ${s.car} · ${s.laps} laps`;
 
+  // The page's one dropdown (picker.js, 12-19): track and session type, then when, the car and laps.
+  const picker = somaPicker($("db-session"), {
+    label: "Session", placeholder: "Type a track, car, day or session type...", none: "No session matches",
+    choose: v => { follow = v === liveKey; show(); },
+  });
+  const items = () => sessions.map(s => ({
+    value: keyOf(s), box: optionText(s),
+    title: `${keyOf(s) === liveKey ? "Live · " : ""}${s.track} · ${s.type}${s.testDrive ? " (test drive)" : ""}`,
+    detail: `${when(s)} · ${s.car} · ${s.laps} laps`,
+  }));
+
   async function loadSessions() {
-    const was = $("db-session").value;
+    const was = picker.value;
     try { sessions = await getJson("/api/debrief/sessions"); } catch (e) { $("db-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
-    $("db-session").innerHTML = sessions.map(s => `<option value="${esc(keyOf(s))}">${esc(optionText(s))}</option>`).join("");
-    const want = follow && sessions.some(s => keyOf(s) === liveKey) ? liveKey : was;
-    if (sessions.some(s => keyOf(s) === want)) $("db-session").value = want;
+    const has = k => sessions.some(s => keyOf(s) === k);
+    // Following: the live session once races.db has it; else his pick; else the newest.
+    const want = [follow ? liveKey : null, was].find(k => k && has(k)) ?? (sessions.length ? keyOf(sessions[0]) : null);
+    picker.set(items(), want);
     loaded = true; stale = false;
     show();
   }
@@ -47,7 +59,7 @@
   }
 
   async function show() {
-    const s = sessions.find(x => keyOf(x) === $("db-session").value), ask = ++asking;
+    const s = sessions.find(x => keyOf(x) === picker.value), ask = ++asking;
     if (!s) { $("db-body").innerHTML = `<p class="note">No sessions in races.db yet.</p>`; return; }
     try {
       const d = await getJson(`/api/debrief?rec=${encodeURIComponent(s.recording)}&sub=${s.subsessionId}&num=${s.sessionNum}`);
@@ -144,7 +156,6 @@
       + `<table class="db-t"><thead><tr><th>From the line</th><th>Times</th><th>Added</th><th>Laps</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }
 
-  $("db-session").addEventListener("change", () => { follow = $("db-session").value === liveKey; show(); });
   document.addEventListener("soma:status", e => onStatus(e.detail));
   const tab = document.querySelector('.tabs button[data-page="debrief"]');
   tab.addEventListener("click", () => { if (!loaded || stale) loadSessions(); });

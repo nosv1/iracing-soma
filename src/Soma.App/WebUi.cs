@@ -230,6 +230,9 @@ internal sealed class WebUi : IDisposable
             case "/debrief.js":
                 RespondFile(context, "text/javascript; charset=utf-8", "debrief.js");
                 break;
+            case "/picker.js":
+                RespondFile(context, "text/javascript; charset=utf-8", "picker.js");
+                break;
             case "/api/briefing/options":
             case "/api/briefing":
                 RespondBriefing(context, path);
