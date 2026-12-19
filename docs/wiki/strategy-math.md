@@ -4,15 +4,17 @@ Written 12-10 for Chris: the plan is his only if he knows the math and agrees to
 says, the formula, where it lives, and the questions to answer before relying on it. **?** marks a choice
 Claude made that he hasn't signed off on.
 
-## The goal of a race (his, 12-10, pinned)
+## The goal of a race (his, 12-10, pinned; expected position added 12-18, order 12-19)
 
 1. **Finish.** His DNFs are crashing out or reaching the incident DQ limit (track limits add up), not fuel.
    So the incident calls (section 5) are the main tools for priority 1.
-2. **Beat the iRating line** (the break-even finishing position, section 6).
-3. **Minimize race time.**
+2. **Beat the expected position:** his rank in the field by iRating. Beat who he's supposed to beat first.
+3. **Beat the iRating line** (the break-even finishing position, section 6), when it's ahead of the expected position.
+4. **Minimize race time.**
 
-Every strategy call is judged in that order: a call that saves time (3) never risks the finish (1), and
-time only matters where it moves him against the iRating line (2).
+Every strategy call is judged in that order: a call that saves time (4) never risks the finish (1), and
+time only matters where it moves him against the expected position (2) or the iRating line (3). The strategist's
+fuller list, with keeping and gaining places, is in [mission](mission.md#who-speaks-his-12-18).
 
 ## 1. Fuel to the end (`Fuel.cs`)
 
