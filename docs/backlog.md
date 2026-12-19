@@ -171,6 +171,13 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Calls to build
 
+- **Facts view after a session** (12-18, his: "need a post session view of the facts generated, then need to see what
+  the strategist filters out with reason"; proof, every hat; decision: does Soma's picture match the session he drove,
+  and is the strategist's filter right). In the Debrief: every fact Soma produced on a timeline, and for each one said
+  or held, and why. First version before the strategist exists: the scheduler's reasons are already in the log ("cut
+  off by the spotter", "queue full, dropped", "dropped after 5000 ms waiting"). The strategist's filter then adds its
+  own reason ("held: P4 out of reach before the flag"). This makes the Debrief the page where Soma shows its work.
+
 - **Overtake threat before a long straight** (12-18, his; spotter, action; decision: defend the line and get a good exit):
   a car behind within 0.4 s as he comes up to a long straight. The straights are the learned call windows
   (`StraightWindows`, from his clean laps per track, each with its length); "long" is a share of the lap. 0.4 s and the
