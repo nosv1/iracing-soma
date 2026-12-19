@@ -54,15 +54,17 @@ From `SessionState` (in a race, GetInCar = gridding, ~2 min) and `SessionTimeRem
 gridding down only in timed races (lap races hold 604800). Out of the car: "Gridding has started",
 then 1 minute, 30, 15, 10, 5 seconds, 3, 2, 1; "Gridding has ended" in or out of the car. Practice and qualifying: 10, 5, 1 minutes left.
 
-## Incidents (12-09; rate only since 12-18)
+## Incidents (12-09; the rate since 12-18)
 
-`PlayerCarMyIncidentCount` (resets every session), checked 2 s after it stops climbing. **Said only in races, and only
-when his rate is over the one he wants** (his, 12-18): "You're over your incident rate, 3 laps to get it back". Official
-races go by the corners per incident that hold his safety rating, hosted races by the first penalty spread over the race
+`PlayerCarMyIncidentCount` (resets every session), said 2 s after it stops climbing, in every session: what it was and
+his count, "Off track, you're at 2x". In races, when his rate is over the one he wants (his, 12-18), the clean laps to
+get it back: "...You're over your incident rate, 1 clean lap to get it back". Official races go by the corners per
+incident that hold his safety rating, hosted races by the first penalty spread over the race
 ([strategy math](strategy-math.md) §5). Within 4 of a penalty or the DQ (YAML `WeekendOptions`: `IncidentLimit` = DQ,
 `IncidentWarningInitialLimit` = first penalty, `IncidentWarningSubsequentLimit` = every N after): "3 to the penalty".
-The count itself is never said; his laps are still stamped `Clean`. Other cars' counts are hidden live (`-1`); the
-12-15 league race's final YAML showed 0 for everyone, so they may not arrive at all in hosted races.
+His laps are stamped `Clean`. Other cars' counts are hidden live (`-1`); the 12-15 league race's final YAML showed 0
+for everyone, so they may not arrive at all in hosted races. First heard live 12-18 at VIR (official, A 2.34: one 1x on
+lap 2, "1 lap to get it back"; his: "useful", "add 'clean'").
 
 ## After a pass (12-09)
 

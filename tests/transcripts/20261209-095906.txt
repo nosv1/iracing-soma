@@ -58,7 +58,7 @@ S2    183.53  spotter   Car left
 S2    183.93  spotter   Two left
 S2    184.43  spotter   Clear
 S2    185.53  spotter   Wait, After P21, 5 seconds
-S2    186.63  engineer  Contact, you're at 4x. You're over your incident rate, 11 laps to get it back
+S2    186.63  engineer  Contact, you're at 4x. You're over your incident rate, 11 clean laps to get it back
 S2    186.93  spotter   Car right
 S2    187.53  spotter   Wait, 4 seconds
 S2    187.63  spotter   Three wide

@@ -118,7 +118,7 @@ internal sealed record TimeLeftFact(int Seconds, SessionType Type, bool Gridding
 }
 
 /// <summary>Incidents: each one, what it was and his count (Chris, 12-09: "off track, you're at 2x"). Then (12-18) when his
-/// rate is over the one he wants, the clean laps to get it back: "You're over your incident rate, 3 laps to get it back"
+/// rate is over the one he wants, the clean laps to get it back: "You're over your incident rate, 3 clean laps to get it back"
 /// (<see cref="IncidentWatch.LapsToGetBack"/>); close to a hard line, how close: "3 to the penalty". No "1 every N
 /// minutes" (his, 12-18: he needs the calls, not the rate).</summary>
 internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? Next, int? LapsToGetBack) : EventFact
@@ -139,7 +139,7 @@ internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? N
             said += $". {line}";
         }
         return LapsToGetBack is { } laps and > 0
-            ? said + $". You're over your incident rate, {laps} {(laps == 1 ? "lap" : "laps")} to get it back"
+            ? said + $". You're over your incident rate, {laps} clean {(laps == 1 ? "lap" : "laps")} to get it back"
             : said;
     }
 

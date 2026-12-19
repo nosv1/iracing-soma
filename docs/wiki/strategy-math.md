@@ -119,9 +119,9 @@ His design (12-10): the leader ends the race.
 
 ## 5. Incidents (`Incidents.cs`, `SafetyRating.cs`, `EventFacts.cs`)
 
-**Says (his, 12-18), races only, and only when his rate is over the one he wants:** "You're over your incident rate,
-3 laps to get it back". Within 4 of a penalty or the DQ: "3 to the penalty". Never the count ("i don't care how many
-im at, i care about if my rate is more than desired").
+**Says:** every incident with its kind and his count, "Off track, you're at 6x" (12-09). Then, in races, when his rate
+is over the one he wants (his, 12-18): "You're over your incident rate, 3 clean laps to get it back". Within 4 of a
+penalty or the DQ: "3 to the penalty". No "1 every N minutes" (his, 12-18: he needs the calls, not the rate).
 
 - **The rate he wants:**
   - **Official races** (YAML `WeekendInfo.Official`): the corners per incident (CPI) that hold his safety rating,

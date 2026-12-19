@@ -187,8 +187,8 @@ public class IncidentTests
 
     /// <summary>12-18, his words, after the incident.</summary>
     [Theory]
-    [InlineData(3, "Off track, you're at 6x. You're over your incident rate, 3 laps to get it back")]
-    [InlineData(1, "Off track, you're at 6x. You're over your incident rate, 1 lap to get it back")]
+    [InlineData(3, "Off track, you're at 6x. You're over your incident rate, 3 clean laps to get it back")]
+    [InlineData(1, "Off track, you're at 6x. You're over your incident rate, 1 clean lap to get it back")]
     public void OverHisRateSaysTheLapsToGetItBack(int laps, string said) =>
         Assert.Equal(said, new IncidentFact(1, 6, (25, false), laps).ToSpeech());
 
@@ -196,7 +196,7 @@ public class IncidentTests
     [Theory]
     [InlineData(1, 24, 25, true, null, "Off track, you're at 24x. 1 to the DQ")]
     [InlineData(2, 14, 17, false, null, "Loss of control, you're at 14x. 3 to the penalty")]
-    [InlineData(2, 14, 17, false, 2, "Loss of control, you're at 14x. 3 to the penalty. You're over your incident rate, 2 laps to get it back")]
+    [InlineData(2, 14, 17, false, 2, "Loss of control, you're at 14x. 3 to the penalty. You're over your incident rate, 2 clean laps to get it back")]
     public void CloseToALineSaysHowClose(int added, int total, int at, bool isDq, int? laps, string said) =>
         Assert.Equal(said, new IncidentFact(added, total, (at, isDq), laps).ToSpeech());
 
