@@ -107,8 +107,9 @@ internal sealed class WebUi : IDisposable
     private readonly TrackMaps _maps;
     /// <summary>A track's call windows at the current setting, from the race database.</summary>
     private readonly Func<int, List<StraightWindow>> _straights;
-    /// <summary>Reads finished recordings into races.db (the scan button, 12-10).</summary>
-    private readonly Action _importRecordings;
+    /// <summary>The live recording, then finished ones, into races.db in the background (the header's Refresh, 12-19; the
+    /// scan button, 12-10); false when one is already running.</summary>
+    private readonly Func<bool> _refresh;
     /// <summary>Environment.TickCount64 of the last page poll (/api/state); 0 = none yet.</summary>
     private long _lastPageMs;
 
@@ -128,7 +129,7 @@ internal sealed class WebUi : IDisposable
     private readonly CancellationTokenSource _stop = new();
 
     public WebUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
-        Func<int, List<StraightWindow>> straights, Action importRecordings, BriefingSource briefing, DebriefSource debrief)
+        Func<int, List<StraightWindow>> straights, Func<bool> refresh, BriefingSource briefing, DebriefSource debrief)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _status = status ?? throw new ArgumentNullException(nameof(status));
@@ -136,7 +137,7 @@ internal sealed class WebUi : IDisposable
         _requestStop = stop ?? throw new ArgumentNullException(nameof(stop));
         _maps = maps ?? throw new ArgumentNullException(nameof(maps));
         _straights = straights ?? throw new ArgumentNullException(nameof(straights));
-        _importRecordings = importRecordings ?? throw new ArgumentNullException(nameof(importRecordings));
+        _refresh = refresh ?? throw new ArgumentNullException(nameof(refresh));
         _briefing = briefing ?? throw new ArgumentNullException(nameof(briefing));
         _debrief = debrief ?? throw new ArgumentNullException(nameof(debrief));
         _pagePath = Path.Combine(AppContext.BaseDirectory, "ui", "settings.html");
@@ -242,7 +243,7 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/api/tracks":
                 Respond(context, 200, "application/json", JsonSerializer.Serialize(
-                    _maps.Known().Select(t => new { id = t.Id, name = t.Name }), SettingsStore.Json));
+                    TrackMaps.Options(_maps.Known(), RecordedTracks()).Select(t => new { id = t.Id, name = t.Name }), SettingsStore.Json));
                 break;
             case "/api/trackmap":
                 int trackId = int.TryParse(context.Request.QueryString["id"], System.Globalization.NumberStyles.Integer,
@@ -467,8 +468,11 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/api/tracks/scan":
                 bool started = _maps.ScanInBackground();
-                _importRecordings();
+                _ = _refresh(); // one already running reads the same recordings
                 Respond(context, 202, "application/json", started ? "{\"started\":true}" : "{\"started\":false}");
+                break;
+            case "/api/refresh":
+                Respond(context, 202, "application/json", _refresh() ? "{\"started\":true}" : "{\"started\":false}");
                 break;
             case "/api/preview":
                 using (JsonDocument doc = JsonDocument.Parse(ReadBody(context)))
@@ -480,6 +484,20 @@ internal sealed class WebUi : IDisposable
             default:
                 Respond(context, 404, "text/plain", "not found");
                 break;
+        }
+    }
+
+    /// <summary>races.db's tracks; none when it can't be read (the traced maps still list).</summary>
+    private List<(int Id, string Name)> RecordedTracks()
+    {
+        try
+        {
+            return _debrief.Tracks();
+        }
+        catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException)
+        {
+            Log.Error("settings page: races.db tracks not read", e);
+            return [];
         }
     }
 

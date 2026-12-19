@@ -43,14 +43,15 @@
   // "Current session" shows when a session is loaded and another track or car is shown.
   function liveButton() { $("bf-live").hidden = !session || keyOf(combos[pick]) === session; }
 
-  // Every 5 s while the tab is open: a new session (joined, or another car) is picked and briefed on its own.
-  async function watch() {
+  // At every page poll while the tab is open (the page's soma:status, 12-19; every 5 s before): a new session (joined, or
+  // another car) is picked and briefed on its own, and anything new in races.db (a practice read, the header's Refresh, a
+  // finished recording) is drawn where he is.
+  async function watch(status) {
     if (watching || !loaded || document.querySelector('section[data-page="briefing"]').hidden) return;
     watching = true;
     try {
-      const state = await getJson("/api/state");
-      const now = keyOf(state?.status?.session), read = state?.status?.raceDbChanges ?? 0;
-      const next = state?.status?.nextRead;
+      const now = keyOf(status?.session), read = status?.raceDbChanges ?? 0;
+      const next = status?.nextRead;
       nextReadAt = typeof next === "number" ? Date.now() + next * 1000 : null;
       showNextRead();
       if (document.activeElement === $("bf-combo")) return; // he's picking: try again on the next check
@@ -410,7 +411,7 @@
     $(id).addEventListener(id.startsWith("bf-qdn") || id.startsWith("bf-qup") ? "click" : "input", () => { dirty = true; showSaved(); });
   }
   $("bf-live").addEventListener("click", () => { follow = true; if (liveIndex() >= 0) choose(liveIndex()); });
-  setInterval(() => void watch(), 5000); // watch shows its own failures in the note
+  document.addEventListener("soma:status", e => void watch(e.detail)); // watch shows its own failures in the note
   setInterval(showNextRead, 1000);
 
   function showNextRead() {

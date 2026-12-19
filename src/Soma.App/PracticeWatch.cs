@@ -12,6 +12,19 @@ internal sealed record PracticeWatchInputs(
 /// <summary>What the briefing tab is told about races.db: reads so far, and when live practice reads next.</summary>
 internal sealed record BriefingStatus(int RaceDbChanges, double NextReadS, bool Reading);
 
+/// <summary>How a read he asked for went (the page's Refresh, 12-19).</summary>
+internal enum LiveRead
+{
+    /// <summary>The recording being written went into races.db.</summary>
+    Read,
+    /// <summary>Nothing written since the last read.</summary>
+    NothingNew,
+    /// <summary>No recording, or no track and car loaded yet.</summary>
+    NoSession,
+    /// <summary>A read was already running; its data lands anyway.</summary>
+    Busy,
+}
+
 /// <summary>Live practice (his ask, 12-11: "this needs to be live, and I need it to tell me when an unknown thing becomes
 /// known, and then what's next in the practice"). Every tick: the recording being written is read into races.db (marked
 /// unfinished, so it's read again once finished), the loaded track and car are briefed again, and any line that turned
@@ -46,22 +59,43 @@ internal sealed class PracticeWatch(string dbPath, BriefingSource briefing, Prac
     /// <summary>Live reads so far: the briefing tab draws again when it changes.</summary>
     public int Reads => Volatile.Read(ref _reads);
 
+    /// <summary>When the recording last went into races.db; null before the first read.</summary>
+    public DateTime? LastReadUtc => Volatile.Read(ref _lastReadTicks) is var t and > 0 ? new DateTime(t, DateTimeKind.Utc) : null;
+
+    /// <summary>At each read, with the recording's folder: the track map is traced from it when the track has none
+    /// (backlog, "track map from a live lap"). Before the races.db write, which is what the pages redraw on, so they find
+    /// the map.</summary>
+    public Action<string>? OnRead { get; init; }
+
+    private long _lastReadTicks;
+
     /// <summary>One read, from a timer; a tick that comes while one is running is skipped.</summary>
     public void Tick()
     {
         Volatile.Write(ref _lastTickMs, Environment.TickCount64);
+        _ = Guarded(asked: false);
+    }
+
+    /// <summary>A read he asked for (the page's Refresh; 12-19, his: "I just need that data to be available on demand
+    /// rather than switching tabs or leaving a session or restarting the app"): in any session, qualifying and races
+    /// included, where the timer doesn't read.</summary>
+    public LiveRead ReadNow() => Guarded(asked: true);
+
+    private LiveRead Guarded(bool asked)
+    {
         if (Interlocked.Exchange(ref _busy, 1) == 1)
         {
-            return;
+            return LiveRead.Busy;
         }
         try
         {
-            Step();
+            return Step(asked);
         }
         catch (Exception e) when (e is IOException or JsonException or CorruptRecordingException or SqliteException
             or InvalidOperationException)
         {
-            Log.Error("practice watch: the recording wasn't read this time", e); // the next tick tries again
+            Log.Error("practice watch: the recording wasn't read this time", e); // the next tick (or Refresh) tries again
+            return LiveRead.NothingNew;
         }
         finally
         {
@@ -92,30 +126,48 @@ internal sealed class PracticeWatch(string dbPath, BriefingSource briefing, Prac
         _ => null,
     };
 
-    private void Step()
+    private LiveRead Step(bool asked)
     {
         (SessionType type, SessionState state, int sub) = inputs.Session();
-        if (!ShouldRead(type, state, sub, _raceRead) || inputs.Recording() is not { } folder || inputs.Live() is not { } live)
+        bool due = ShouldRead(type, state, sub, _raceRead);
+        if (!asked && !due)
         {
-            return; // a read parses the whole recording: not worth the CPU while racing
+            return LiveRead.NothingNew; // a read parses the whole recording: not worth the CPU while racing unless asked
+        }
+        if (inputs.Recording() is not { } folder || inputs.Live() is not { } live)
+        {
+            return LiveRead.NoSession;
         }
         string frames = Path.Combine(folder, "frames.txt");
         long size = File.Exists(frames) ? new FileInfo(frames).Length : -1;
         if (size <= 0 || (folder == _folder && size == _size))
         {
-            return; // nothing new written
+            return LiveRead.NothingNew;
         }
         (_folder, _size) = (folder, size);
+        OnRead?.Invoke(folder);
         using (var db = new RaceDb(dbPath))
         {
             db.Import(Path.GetFileName(folder), RaceLogBuilder.FromRecording(folder, live: true), finished: false);
         }
         Interlocked.Increment(ref _reads);
-        if (type == SessionType.Race)
+        Volatile.Write(ref _lastReadTicks, DateTime.UtcNow.Ticks);
+        if (type == SessionType.Race && due)
         {
             _raceRead = sub;
             Log.Info($"race read at cool-down: {folder}");
         }
+        else if (asked)
+        {
+            Log.Info($"read on request ({type}): {folder}");
+        }
+        Brief(live, type);
+        return LiveRead.Read;
+    }
+
+    /// <summary>The loaded track and car briefed again; in practice, any line that turned Known is said.</summary>
+    private void Brief(LiveCombo live, SessionType type)
+    {
         BriefingReport report = briefing.Report(new BriefingAsk(live.TrackId, live.CarId, null, null), inputs.Settings());
         string combo = $"{live.TrackId}:{live.CarId}";
         PracticeProgressFact? progress = combo == _combo ? Progress(_known, report) : null; // a new track or car: the first read sets what's known

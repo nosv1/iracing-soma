@@ -10,6 +10,7 @@ transcript and the log; every miss becomes a test cut from that recording before
 | --- | --- |
 | [Pit stop, end to end](#pit-stop-end-to-end) | the box calls, the fuel call, the tyre rule, the pit service iRacing is given, the race plan |
 | [Leave the pits in qualifying](#leave-the-pits-in-qualifying) | the qualifying exit time or its countdown |
+| [Pages update live](#pages-update-live) | the header's Refresh, the practice read, what the briefing, debrief or Track tab redraw on |
 
 Each run gets a line under its test: the date, the recording, what passed, what didn't.
 
@@ -72,3 +73,27 @@ it's the session's end), the last-lap rule, Run; **Save race plan**. It shows "L
   on time; out lap + 4, the last started with about 5:30 left (30 s spare against 10 planned: the out lap is quicker
   than lap + drive-through). His asks: time-left calls to his window's end, a "clear by" margin each lap, beat the
   pack out (backlog).
+
+## Pages update live
+
+His ask, 12-19: "this stuff needs to feel like it's updating live"; the data there on demand, without switching tabs,
+leaving the session or restarting. Practice is read every 30 s; qualifying and races only on the header's **Refresh**.
+
+**Setup:** Soma Dev, a test drive or practice at a track and car with **no races.db data yet** if you can (a new
+combination shows the most), then a race against AI (qualifying on, short).
+
+| When | Do | Check |
+| --- | --- | --- |
+| Joined, before a lap | look at the header | Refresh greyed only before the recording starts; "This session not read yet" |
+| Practice, after 2 clean laps | wait up to 30 s on the Briefing | its numbers change where you are (no tab switch), "This session read N s ago" resets |
+| Same, on the Debrief | open it | "Live · …" picked, your laps there; a lap later it grows on its own |
+| A new track, after a clean lap | Track tab, press **Refresh** | the track is in the list (it was before the lap too), the map appears without a restart |
+| Qualifying, after a lap | press **Refresh** | "Read: every page is up to date"; the Debrief follows to the qualifying session |
+| Pressed twice quickly | **Refresh** ×2 | "Nothing new since the last read" (or "Already reading") |
+| The race, under green | nothing | no reads on their own (the log has no `read on request` or practice reads) |
+| Race start | the log's `fuel: starting burn …` | it has your practice burn, not "none in races.db" (looked up again after each read) |
+
+**Runs**
+
+- none yet.
+

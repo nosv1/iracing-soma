@@ -193,6 +193,11 @@ internal sealed class Pipeline(
     /// <summary>The state of the session under way (a race is read once it reaches cool-down, 12-11).</summary>
     public SessionState SessionState => (SessionState)Volatile.Read(ref _sessionState);
 
+    private int _sessionNum = -1;
+
+    /// <summary>iRacing's number of the session under way, -1 before one (the Debrief follows it, 12-19).</summary>
+    public int SessionNum => Volatile.Read(ref _sessionNum);
+
     /// <summary>The session YAML of the latest frame (the briefing follows its track and car, 12-11); null before one.</summary>
     public SessionInfo? Info => Volatile.Read(ref _info);
 
@@ -288,7 +293,9 @@ internal sealed class Pipeline(
     private PriorBurn? _burnFound;
 
     /// <summary>The fuel call starts from his burn in earlier races here (12-12, his): looked up when the track, car or
-    /// dry / wet changes, applied once it's back.</summary>
+    /// dry / wet changes, applied once it's back. Looked up again after anything is read into races.db (12-18 Monza: the
+    /// startup lookup ran 10 s before the startup import, so the race ran without his practice burn); the old numbers
+    /// stand until the new ones are back.</summary>
     private void UpdatePriorBurn(Frame frame)
     {
         if (GreenBurn is not { } lookup || LiveCombo.From(frame.Info) is not { } combo)
@@ -296,12 +303,16 @@ internal sealed class Pipeline(
             return;
         }
         bool wet = frame.TrackWetness >= DbLap.FirstWet;
-        string key = $"{combo.TrackId}:{combo.CarId}:{wet}";
+        string combination = $"{combo.TrackId}:{combo.CarId}:{wet}";
+        string key = $"{combination}#{RaceDb.Changes.Count}";
         if (key != _burnKey)
         {
+            if (!_burnKey.StartsWith(combination + "#", StringComparison.Ordinal))
+            {
+                player.Fuel.PriorLitresPerLap = null; // another track, car or dry / wet: the old numbers don't apply
+                player.BoxAhead.Prior = null;
+            }
             _burnKey = key;
-            player.Fuel.PriorLitresPerLap = null;
-            player.BoxAhead.Prior = null;
             // Fire and forget: the lookups log their own failures, and the calls wait (fuel for its own laps) meanwhile.
             _ = Task.Run(() => Volatile.Write(ref _burnFound,
                 new PriorBurn(key, LookUp(lookup, combo.TrackId, combo.CarId, wet), LookUpStop(StopCost, combo.TrackId, combo.CarId),
@@ -481,6 +492,7 @@ internal sealed class Pipeline(
             Volatile.Write(ref _clock, RaceClock.Of(_session));
             Volatile.Write(ref _sessionType, (int)_session.SessionType);
             Volatile.Write(ref _sessionState, (int)_session.State);
+            Volatile.Write(ref _sessionNum, _session.SessionNum);
             LearnTrack(frame, _session);
             if (_session.Events.OfType<SessionChanged>().Any())
             {

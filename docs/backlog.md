@@ -94,20 +94,6 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   never moved in the 12-13 Glen test drive (`20261213-141941`, laps 8 and 9: 4 tyres + tearoff, `tyres_changed` 0).
   Races are fine (11 four-tyre stops on record). Fix: read the tyre bits of `PitSvFlags` at service start, and
   `PlayerCarPitSvStatus` reaching done (2).
-- **Briefing doesn't refresh during a session** (12-13 test drive; again 12-18 Monza, his: "it only updates when the
-  recording is over… it doesn't show the strategies"). Cause, checked 12-18: the briefing and the fuel and stop priors
-  read only races.db, and races.db takes a recording only when it ends (iRacing disconnects) or at Soma's next start.
-  One recording spans practice, qualifying and the race of an event, so its own laps never reach the briefing while
-  it runs. Monza (first time here in the Merc): `20261218-200153` held practice and qualifying, 3 laps at 3.6 L, and
-  wasn't read until 20:13:05. Also a race at startup: Soma restarted at 20:12:52 and looked up the burn ("none in
-  races.db") at 20:12:55, 10 s before the import of that recording finished, so the race ran without his practice burn.
-  Fix ideas: read the live recording's finished laps into the briefing as they come (or import it at each session
-  change), and look the priors up again once the startup import is done.
-- **Finding a track took forever** (12-13, his flag, the spots page): its list is
-  `TrackMaps.Known()`, only tracks already traced, and tracing reads whole recordings (the OneDrive archive
-  included) off the main thread, skipping the live one: a new track (the Glen) shows only after a later start traces
-  it. Fix (his idea): list tracks from races.db (`SELECT DISTINCT track_id, track, track_config`), instant; the map
-  fills in when traced.
 - **Shutdown error** (12-13): closing Soma logged `ObjectDisposedException` on the recorder's BlockingCollection after
   "recording saved". The recording was fine; shutdown order.
 
@@ -599,8 +585,6 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   their numbers there (incident close-to-line 4, tyre thresholds, yellow range, pit marks).
 - **Chat out of the seat** (12-09): the What Soma said tab becomes a conversation, e.g. strategy
   before a race. Needs the voice router / LLM.
-- **Track map from a live lap** (12-09): maps are traced only at startup from recordings; trace his
-  first clean lap live so practice shows the map at once.
 - **Incident debrief** (12-09, not priority): min / max / median incidents after the race (others'
   counts arrive in the last YAML, after the flag), or a race debrief page.
 - **Race prep / practice** (12-09, later): what Soma does outside the race; his officials serve as

@@ -131,8 +131,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #found small{display:block;font-weight:400;color:var(--soft)}
 /* Debrief (12-18) */
 .db-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px}.db-pick select{font:16px Barlow,sans-serif;min-height:40px;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px}
-#db-refresh{font:600 16px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:var(--bg);color:var(--ink);cursor:pointer}
-.db-pick select:focus-visible,#db-refresh:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.db-pick select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* The header's Refresh (12-19, his): the session he's in into races.db on demand; when it last was, beside it. */
+.fresh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft);white-space:nowrap}
+#refresh{font:600 14px Barlow,sans-serif;min-height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--accent);background:var(--bg);color:var(--ink);cursor:pointer}
+#refresh:disabled{border-color:var(--line);color:var(--soft);cursor:default}#refresh:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#fresh-note{font-variant-numeric:tabular-nums}
 .db-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}.db-facts div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
 .db-facts span,.db-facts small{display:block;font-size:13px;color:var(--soft)}.db-facts b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
 .db-board{display:flex;flex-wrap:wrap;gap:0 14px;align-items:flex-start}.db-col{flex:1 1 340px;min-width:0}.db-pick select{flex:0 1 auto;min-width:0}
@@ -244,6 +248,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
   <div class="top">
     <h1>Soma</h1>
     <div class="chips"><span class="chip" id="st-ir">iRacing: <b>waiting</b></span><span class="chip" id="st-rec">Recording: <b>off</b></span><span class="chip" id="st-built">Build: <b>?</b></span></div>
+    <div class="fresh"><button type="button" id="refresh" title="Reads the session you're in into races.db now, in any session: the briefing, debrief and track pages update where you are">Refresh</button><span id="fresh-note" role="status"></span></div>
     <nav class="tabs" role="tablist" aria-label="Settings pages">
       <button type="button" role="tab" data-page="panel">Panel</button>
       <button type="button" role="tab" data-page="briefing">Race briefing</button>
@@ -364,7 +369,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
 
   <section data-page="debrief" role="tabpanel">
     <!-- Debrief (12-18, his): a session's data from races.db, test drives too. Drawn by debrief.js. -->
-    <div class="db-pick"><label for="db-session"><b>Session</b></label><select id="db-session"></select><button type="button" id="db-refresh">Refresh</button></div>
+    <div class="db-pick"><label for="db-session"><b>Session</b></label><select id="db-session"></select></div>
     <div id="db-body"></div>
   </section>
   <section data-page="said" role="tabpanel">
@@ -452,8 +457,9 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     drawSpots(); save(false);
   }
 
-  // Tracks: maps traced from recordings, the track Soma is on now, and any with saved spots.
-  async function loadTracks() {
+  // Tracks: every track in races.db and every traced map (12-19: listed at once, the map fills in when traced), the track
+  // Soma is on now, and any with saved spots. changed: races.db changed, so the shown track's map and call windows may have.
+  async function loadTracks(changed) {
     let list = [];
     try { const r = await fetch("/api/tracks", { cache: "no-store" }); if (r.ok) list = await r.json(); } catch (e) { /* preview */ }
     const now = state.status && state.status.track;
@@ -462,13 +468,21 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     list.sort((a, b) => a.name.localeCompare(b.name));
     const sessionTrack = now ? String(now.id) : null, moved = sessionTrack !== null && sessionTrack !== followed;
     if (moved) followed = sessionTrack;
-    if (!moved && list.length === tracks.length && list.every((t, i) => t.id === tracks[i].id)) return;
+    if (!moved && list.length === tracks.length && list.every((t, i) => t.id === tracks[i].id && t.name === tracks[i].name)) {
+      if (changed && picked) await freshenTrack();
+      return;
+    }
     tracks = list;
     if (moved) picked = sessionTrack;
     if (!picked && list.some(t => String(t.id) === recall("track"))) picked = recall("track");
     if (!picked && tracks.length) picked = String(tracks[0].id);
     drawTrackOptions(now);
     await pickTrack(picked);
+  }
+  // After a read: a map traced from it shows, and the call windows take the new laps; a map already shown keeps its zoom.
+  async function freshenTrack() {
+    if (!map) { await pickTrack(picked); return; }
+    await loadStraights(); drawMap();
   }
   function drawTrackOptions(now) {
     $("track").innerHTML = tracks.map(t => `<option value="${t.id}"${String(t.id) === picked ? " selected" : ""}>${esc(t.name)}${now && t.id === now.id ? " (now)" : ""}${hasSpots(t.id) ? "" : " · default spots"}</option>`).join("");
@@ -897,7 +911,33 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     const rec = $("st-rec"); rec.classList.toggle("on", !!st.recording);
     $("st-built").innerHTML = `Build: <b>${esc(st.built || "?")}</b>`;
     rec.innerHTML = `Recording: <b>${st.recording ? esc(String(st.recording).split(/[\\/]/).pop()) : "off"}</b>`;
-    drawNeeds();
+    drawNeeds(); drawFresh();
+  }
+
+  // The header's Refresh (12-19, his: "available on demand rather than switching tabs or leaving a session or restarting
+  // the app"). Practice is read every 30 s anyway; qualifying and races only when he asks. Every page redraws from
+  // races.db when it changes (the soma:status event below), so this only asks and says how it went.
+  let asked = null; // Soma's count of finished reads when he pressed Refresh; null when he isn't waiting on one
+  const ago = utc => { const s = Math.max(0, Math.round((Date.now() - Date.parse(utc)) / 1000)); return s < 60 ? `${s} s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : "over an hour ago"; };
+  function drawFresh() {
+    const f = (state.status || {}).refresh || {}, rec = !!(state.status || {}).recording, busy = asked !== null || !!f.running;
+    $("refresh").disabled = busy || !live || !rec;
+    $("refresh").textContent = busy ? "Reading..." : "Refresh";
+    $("fresh-note").textContent = !rec ? "" : f.readUtc ? `This session read ${ago(f.readUtc)}` : "This session not read yet";
+  }
+  async function refresh() {
+    if (!live) { toast("Needs Soma running"); return; }
+    asked = ((state.status || {}).refresh || {}).done ?? 0; drawFresh();
+    try {
+      const r = await fetch("/api/refresh", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(String(r.status));
+    } catch (e) { asked = null; drawFresh(); banner("Couldn't start the read: is Soma running?"); }
+  }
+  // How the read he asked for went, once Soma's count of finished reads passes the one he pressed at.
+  const READ_SAID = { Read: "Read: every page is up to date", NothingNew: "Nothing new since the last read", NoSession: "No session to read yet: join one first", Busy: "Already reading: it lands in a moment" };
+  function refreshDone(now) {
+    if (asked === null || !(now.done > asked)) return;
+    asked = null; toast(READ_SAID[now.last] || "Read"); drawFresh();
   }
 
   let onSaved = null;
@@ -973,7 +1013,14 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
       if (!same([next.settings.strategy, next.settings.strategyConfirmed], [state.settings.strategy, state.settings.strategyConfirmed])) {
         state.settings.strategy = next.settings.strategy; state.settings.strategyConfirmed = next.settings.strategyConfirmed; drawPanel();
       }
-      state.status = next.status; drawStatus(); drawCalls(); loadTracks();
+      const before = state.status || {};
+      state.status = next.status; drawStatus(); drawCalls();
+      refreshDone(next.status.refresh || {});
+      // races.db changed (a practice read, a Refresh, a finished recording) or the session moved: the tracks list again,
+      // and the briefing and debrief redraw where he is (they listen for this).
+      const changed = before.raceDbChanges !== next.status.raceDbChanges;
+      if (changed || (before.track || {}).id !== (next.status.track || {}).id) loadTracks(changed);
+      document.dispatchEvent(new CustomEvent("soma:status", { detail: next.status }));
       if (scanning && !next.scanningTracks) { scanning = false; drawScan(); pickTrack(picked); toast("Track maps updated"); }
     } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); }
   }
@@ -1000,6 +1047,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     remember("page", name);
   }
   for (const t of document.querySelectorAll(".tabs button")) t.addEventListener("click", () => showPage(t.dataset.page));
+  $("refresh").addEventListener("click", () => void refresh()); // refresh shows its own failures in the banner
   showPage(location.hash.slice(1) || recall("page"));
 
   bind(); bindMap();
