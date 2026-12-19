@@ -1164,8 +1164,9 @@ Known: hovering the trace within its first second restarts the draw.
 ## Next
 
 **Handoff, 12-18 late, settings guards (read this one first, then the Monza one below):**
-- **State:** `claude/settings-guards` (48bfbf0), on top of `claude/fuel-short`; pushed, not merged (his call). The
-  release (`publish/working`) is this branch, published Soma closed. 645 tests pass, goldens unchanged.
+- **State:** all merged to `main` (7c9bb04, his OK): incident rate, incident count, fuel short, settings guards. His
+  folder is on `main`; the release (`publish/working`) is main, published Soma closed. 645 tests pass, goldens unchanged.
+  The fuel human test below still stands before he relies on the fuel changes.
 - **What:** he asked how a panel value gets to the code and whether any of it is gross. Two hand-kept lists could
   fail quietly: the copy from settings to Core (now `Pipeline.ApplyTuning`) and the fields a panel save keeps from
   the briefing (now `WebUi.FromPage`). Each has a test now, seen failing; a third test checks the panel's min and
