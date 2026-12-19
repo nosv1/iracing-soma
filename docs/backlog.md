@@ -188,6 +188,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   strategist's and his. Is the field speeding up or slowing down, against his own trend? Field quicker and him slower:
   unlikely to catch, "manage your pace". His pace proven faster: encouragement to go and catch them. To discuss before
   building (his: discussion before more development choices).
+  **Out of reach (his, 12-18):** behind his target and the car ahead can't be caught before the flag: say it once with
+  the reason, the typical pace against his ("P4 is out of reach, their typical lap is 0.3 quicker than yours"), then
+  quiet. If it becomes catchable (their pace drops, they pit), the strategist speaks again: push. The goals it works to
+  are in [mission](wiki/mission.md#who-speaks-his-12-18).
 
 - **Desired incident rate on the grid** (12-18, his; engineer, proof; decision: how hard to push before the start): say
   the rate he wants with the iRating line on the grid, not on joining, where it gets lost. Official: the corners per
