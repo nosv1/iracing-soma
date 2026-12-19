@@ -460,8 +460,8 @@ internal sealed class Pipeline(
         LiveCombo? here = LiveCombo.From(frame.Info);
         player.QualiExit.LeaveByS = current?.QualiExit is { } exit && here is not null
             && exit.Holds(here.TrackId, here.CarId, DateTime.UtcNow) ? exit.LeaveByS : null;
-        SavedRacePlan? saved = here is null || current is null ? null : SavedRacePlan.For(current.RacePlans, here.TrackId, here.CarId, DateTime.UtcNow);
-        player.RacePlan = saved?.GridCall(DateTime.UtcNow);
+        SavedRacePlan? saved = here is null || current is null ? null : SavedRacePlan.For(current.RacePlans, here.TrackId, here.CarId, here.Race);
+        player.RacePlan = saved?.GridCall();
         // The live fill follows this track and car's saved strategy (12-14), else the briefing's last choice.
         if (current is not null)
         {

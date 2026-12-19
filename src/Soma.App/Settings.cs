@@ -51,8 +51,8 @@ internal sealed record SomaSettings
     public StrategyConfirmation? StrategyConfirmed { get; init; }
     /// <summary>Leave the pits in qualifying (12-14): the briefing's leave-by time for a track and car; null: none.</summary>
     public QualiExitSaved? QualiExit { get; init; }
-    /// <summary>His saved race plans (12-14, "a save race plan button"): the briefing's inputs per track and car, newest
-    /// last, at most <see cref="SavedRacePlan.Max"/>.</summary>
+    /// <summary>His saved race plans (12-14, "a save race plan button"): the briefing's inputs per track, car and race
+    /// length (12-19, a picker), newest last, at most <see cref="SavedRacePlan.Max"/>.</summary>
     public SavedRacePlan[] RacePlans { get; init; } = [];
     /// <summary>His turns per track (12-18: Soma picks them, he clicks to remove or add); a track not here uses Soma's.</summary>
     public TrackTurnsSaved[] TrackTurns { get; init; } = [];
@@ -428,6 +428,9 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
     /// <summary>Rule 3: plans kept, the oldest dropped first.</summary>
     public const int Max = 50;
 
+    /// <summary>Rule 3: plans kept for one track and car (12-19), the oldest dropped first.</summary>
+    public const int PerCombo = 10;
+
     public int? Laps { get; init; }
     public double? Minutes { get; init; }
     public int? QualiLaps { get; init; }
@@ -445,24 +448,50 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
     public int[] StopLaps { get; init; } = [];
     public bool[] StopTyres { get; init; } = [];
 
-    /// <summary>Saved within a day: the plan confirms its strategy for its track and car (12-14, his test: confirming
-    /// another track's strategy in the briefing undid the Glen's, so Soma never set the service).</summary>
-    public bool Holds(int trackId, int carId, DateTime nowUtc) =>
-        TrackId == trackId && CarId == carId && nowUtc >= SavedUtc && (nowUtc - SavedUtc).TotalHours <= StrategyConfirmation.HoldsForHours;
+    /// <summary>When he last picked this plan in the briefing (12-19); null: never, its save counts as the pick.</summary>
+    public DateTime? PickedUtc { get; init; }
 
-    /// <summary>The saved plan holding for this track and car, the newest; null when none does.</summary>
-    public static SavedRacePlan? For(IEnumerable<SavedRacePlan> plans, int trackId, int carId, DateTime nowUtc)
+    /// <summary>Saved or picked, whichever is later: the newest is his pick for its track and car.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public DateTime TouchedUtc => PickedUtc is { } picked && picked > SavedUtc ? picked : SavedUtc;
+
+    public bool Is(int trackId, int carId) => TrackId == trackId && CarId == carId;
+
+    /// <summary>The same race: the same laps, or the same minutes to the half minute; a plan with neither matches none.</summary>
+    public bool SameLength(RaceLength race)
     {
-        ArgumentNullException.ThrowIfNull(plans);
-        return plans.LastOrDefault(p => p.Holds(trackId, carId, nowUtc));
+        ArgumentNullException.ThrowIfNull(race);
+        return Laps is { } laps ? race.Laps == laps
+            : Minutes is { } minutes && race.Laps is null && race.Minutes is { } m && Math.Abs(m - minutes) < 0.5;
     }
 
-    /// <summary>The plan on the grid for this saved plan, while it holds (a day, as a confirmed strategy); null with no
-    /// stops known.</summary>
-    public RacePlanFact? GridCall(DateTime nowUtc) =>
-        StopLaps.Length > 0 && nowUtc >= SavedUtc && (nowUtc - SavedUtc).TotalHours <= StrategyConfirmation.HoldsForHours
-            ? new RacePlanFact(Strategy, StopLaps, StopTyres)
-            : null;
+    /// <summary>The plan for this race (his, 12-19, "a race plan picker"): the newest saved with the race's length, else
+    /// his pick for the track and car; null when none is saved. Plans don't expire (his, 12-19).</summary>
+    public static SavedRacePlan? For(IEnumerable<SavedRacePlan> plans, int trackId, int carId, RaceLength race)
+    {
+        ArgumentNullException.ThrowIfNull(plans);
+        ArgumentNullException.ThrowIfNull(race);
+        List<SavedRacePlan> here = [.. plans.Where(p => p.Is(trackId, carId)).Take(Max)];
+        return here.Where(p => p.SameLength(race)).MaxBy(p => p.SavedUtc) ?? here.MaxBy(p => p.TouchedUtc);
+    }
+
+    /// <summary>The plans after saving <paramref name="plan"/>: it replaces a plan of its track, car and length, and
+    /// each track and car keeps its newest <see cref="PerCombo"/>.</summary>
+    public static SavedRacePlan[] Saving(IReadOnlyList<SavedRacePlan> plans, SavedRacePlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plans);
+        ArgumentNullException.ThrowIfNull(plan);
+        List<SavedRacePlan> kept = [.. plans.Where(p => !(p.Is(plan.TrackId, plan.CarId) && p.Laps == plan.Laps && p.Minutes == plan.Minutes))];
+        List<SavedRacePlan> same = [.. kept.Where(p => p.Is(plan.TrackId, plan.CarId)).OrderBy(p => p.SavedUtc)];
+        foreach (SavedRacePlan old in same.Take(Math.Max(0, same.Count - (PerCombo - 1))))
+        {
+            kept.Remove(old);
+        }
+        return [.. kept.TakeLast(Max - 1), plan];
+    }
+
+    /// <summary>The plan on the grid: null with no stops known.</summary>
+    public RacePlanFact? GridCall() => StopLaps.Length > 0 ? new RacePlanFact(Strategy, StopLaps, StopTyres) : null;
 
     /// <summary>The stops of a strategy line: the lap each stint ends on, all but the last, and its tyres.</summary>
     public static (int[] Laps, bool[] Tyres) StopsOf(StrategyLine line)
