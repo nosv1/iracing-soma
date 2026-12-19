@@ -50,9 +50,14 @@ time only matters where it moves him against the iRating line (2).
   not one more, the fuel call adds "If the leader's 0.3 a lap quicker, it's one more lap, and you're short".
 - **Said** at the line when the band (short, close short, close spare, enough) or the extra lap changes, leaving the
   box, and when a caution comes out.
-- **Box this lap for fuel:** just past pit entry (the line until pit entry is known), short, and under 2 laps of fuel
-  from there plus the close band (2.5): it won't reach the entry after next with half a lap to spare. With no
-  margin, Monza 12-18 had no call: 2.27 laps at the lap-12 line, in the pits the next lap.
+- **Box this lap for fuel, by distance** (his, 12-18: "we need to know if we're going to make it to the pit box, or
+  the finish line with the current fuel load and rate"): just past pit entry (the line until pit entry is known),
+  short of the finish, and the fuel (`fuel ÷ L/lap`, laps of distance) won't reach his pit box the time after next:
+  to the next pit entry, on to his stall (`DriverPitTrkPct`), and a lap more. **Road courses** box to reach the box
+  with 0.0 (his: "the intent is to enter the pits or finish the race with 0.0"). **Ovals** keep **1.1 laps** more (a
+  setting, Claude's default; his: "> 1 lap because the pits close on that first caution lap"). Monza 12-18: 2.29 laps
+  just before the lap-12 line reaches the box after next (2.03), so the call comes a lap later, at 1.29 laps,
+  reaching the box with 0.26 laps (about 1 L).
 - **One stop or more** (12-15, the Glen: "more than one stop" when one did): `whole laps of fuel in the car + a full
   tank's laps ≥ laps left`. It used to ask a full tank alone to cover the whole race left.
 - **Under caution:** whether a full tank (`FuelMaxL`) would reach the end, i.e. whether a stop now would be the last

@@ -98,6 +98,8 @@ internal sealed record SomaSettings
     public double FuelCloseLaps { get; init; } = FuelWatch.DefaultCloseLaps;
     /// <summary>The leader needing at most this much quicker a lap for one more lap: said with the fuel (his, 12-18).</summary>
     public double FuelBorderS { get; init; } = FuelWatch.DefaultBorderS;
+    /// <summary>Ovals: box for fuel with this many laps more than reaching the box (his, 12-18: pits closed the first caution lap).</summary>
+    public double FuelOvalMarginLaps { get; init; } = BoxAheadWatch.DefaultOvalMarginLaps;
     /// <summary>Car lapping you: cars first seen inside this window aren't counted in until they drop out.</summary>
     public double LappingWindowS { get; init; } = BlueFlagWatch.DefaultWindowS;
     /// <summary>Lapped car ahead: said this many seconds ahead on the road (12-12).</summary>
@@ -279,6 +281,7 @@ internal sealed record SomaSettings
         FuelReserveLaps = Math.Clamp(double.IsFinite(FuelReserveLaps) ? FuelReserveLaps : FuelWatch.DefaultReserveLaps, 0, 5),
         FuelCloseLaps = Math.Clamp(double.IsFinite(FuelCloseLaps) ? FuelCloseLaps : FuelWatch.DefaultCloseLaps, 0, 3),
         FuelBorderS = Math.Clamp(double.IsFinite(FuelBorderS) ? FuelBorderS : FuelWatch.DefaultBorderS, 0, 5),
+        FuelOvalMarginLaps = Math.Clamp(double.IsFinite(FuelOvalMarginLaps) ? FuelOvalMarginLaps : BoxAheadWatch.DefaultOvalMarginLaps, 0, 5),
         PitLeaveMarksS = CheckedMarks(PitLeaveMarksS, 1, 120),
         QualiExitMarksS = CheckedMarks(QualiExitMarksS, 1, 300),
         QualiExitBufferS = Math.Clamp(double.IsFinite(QualiExitBufferS) ? QualiExitBufferS : DefaultQualiExitBufferS, 0, 120),

@@ -417,6 +417,7 @@ internal sealed class Pipeline(
             player.Fuel.ReserveLaps = current.FuelReserveLaps;
             player.Fuel.CloseLaps = current.FuelCloseLaps;
             player.Fuel.BorderS = current.FuelBorderS;
+            player.BoxAhead.OvalMarginLaps = current.FuelOvalMarginLaps;
             player.BlueFlags.WindowS = current.LappingWindowS;
             player.LappedAhead.MarkS = current.LappedAheadMarkS;
             player.LappedAhead.GroupGapS = current.PassGroupS;

@@ -75,7 +75,7 @@ public class FuelTests
     {
         FuelFact plan = FuelWatch.PlanFor(fuelL, 106, 3.65, lapsLeft, lapDist, caution: false)! with { CloseLaps = 0.5, LitresPerLap = 3.65 };
         Assert.Equal(said, plan.ToSpeech());
-        Assert.False(BoxAheadWatch.MustBoxForFuel(plan.LapsOfFuel - lapDist, lapsLeft - lapDist, 0.5));
+        Assert.False(BoxAheadWatch.MustBoxForFuel(fuelL / 3.65, lapsLeft - lapDist, BoxAheadWatch.BoxAfterNextLaps(lapDist, null, -1)));
     }
 
     /// <summary>Within half a lap of running out or not is cutting it close (his, 12-18): said in litres, and when short,

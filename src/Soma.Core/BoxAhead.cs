@@ -115,23 +115,43 @@ internal sealed class BoxAheadWatch
         return ahead ?? (decide ? ForFuel(session, me, fuel) : null);
     }
 
-    /// <summary>His fuel is under this many laps (and the margin) just past pit entry: it won't reach the entry after
-    /// next, so box at the next one.</summary>
-    public const double FuelBoxLaps = 2;
+    /// <summary>Ovals: the fuel must also last a lap more (his, 12-18: "for ovals we need > 1 lap because the pits close on
+    /// that first caution lap"); 1.1, the old reserve, is Claude's default; set on the page.</summary>
+    public const double DefaultOvalMarginLaps = 1.1;
+
+    public double OvalMarginLaps { get; set; } = DefaultOvalMarginLaps;
 
     /// <summary>Box this lap for fuel (his, 12-14, after the Glen AI race: nothing told him and he nearly ran dry), with
     /// the service; every lap until he stops. Needs no stop cost, and he can be leading.</summary>
-    private BoxAheadFact? ForFuel(Session session, Car me, FuelWatch fuel) =>
-        fuel.Now(session) is { } plan && MustBoxForFuel(FromHere(plan.LapsOfFuel, me), FromHere(plan.LapsLeft, me), fuel.CloseLaps)
-            && ServiceFor(session, me, fuel) is { } service
+    private BoxAheadFact? ForFuel(Session session, Car me, FuelWatch fuel)
+    {
+        if (fuel.Now(session) is not { } plan || fuel.LitresPerLap is not { } perLap || perLap <= 0)
+        {
+            return null;
+        }
+        double here = Math.Clamp(me.LapDist, 0, 1);
+        double margin = session.Info?.Weekend.IsOval == true ? OvalMarginLaps : 0;
+        double boxAfterNext = BoxAfterNextLaps(here, session.PitEntryPct, session.Info?.PitStallPct ?? -1) + margin;
+        return MustBoxForFuel(session.FuelLevelL / perLap, plan.LapsLeft - here, boxAfterNext) && ServiceFor(session, me, fuel) is { } service
             ? new BoxAheadFact(BoxAheadCall.Fuel) { Service = service }
             : null;
+    }
 
-    /// <summary>A stop is due (short means short, no reserve, 12-18) and the fuel won't reach the pit entry after next
-    /// with <paramref name="marginLaps"/> to spare (the close band: 12-18 Monza, 2.27 laps at the line was over 2 and the
-    /// next lap he was in the pits, no call); both counted from where he is.</summary>
-    public static bool MustBoxForFuel(double lapsOfFuel, double lapsLeft, double marginLaps) =>
-        lapsOfFuel < lapsLeft && lapsOfFuel < FuelBoxLaps + Math.Max(0, marginLaps);
+    /// <summary>By distance (his, 12-18: "we need to know if we're going to make it to the pit box, or the finish line with
+    /// the current fuel load and rate"): short of the finish, and the fuel won't reach his pit box the time after next
+    /// (road: to 0.0, his intent; ovals with their margin). All in laps of distance from where he is.</summary>
+    public static bool MustBoxForFuel(double fuelLaps, double toFinishLaps, double toBoxAfterNextLaps) =>
+        fuelLaps < toFinishLaps && fuelLaps < toBoxAfterNextLaps;
+
+    /// <summary>Laps of distance from <paramref name="here"/> to his pit box the time after next: to the next pit entry
+    /// (the line until it's known), on to the stall (the entry when the stall isn't known), and a lap more.</summary>
+    public static double BoxAfterNextLaps(double here, double? entryPct, double stallPct)
+    {
+        double entry = entryPct ?? 0;
+        double toEntry = (((entry - here) % 1) + 1) % 1;
+        double entryToStall = stallPct >= 0 ? (((stallPct - entry) % 1) + 1) % 1 : 0;
+        return toEntry + entryToStall + 1;
+    }
 
     /// <summary>Laps from where he is in the lap, from laps counted from its start.</summary>
     private static double FromHere(double laps, Car me) => laps - Math.Clamp(me.LapDist, 0, 1);
