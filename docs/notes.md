@@ -1163,6 +1163,16 @@ Known: hovering the trace within its first second restarts the draw.
 
 ## Next
 
+**Handoff, 12-18 late, settings guards (read this one first, then the Monza one below):**
+- **State:** `claude/settings-guards` (48bfbf0), on top of `claude/fuel-short`; pushed, not merged (his call). The
+  release (`publish/working`) is this branch, published Soma closed. 645 tests pass, goldens unchanged.
+- **What:** he asked how a panel value gets to the code and whether any of it is gross. Two hand-kept lists could
+  fail quietly: the copy from settings to Core (now `Pipeline.ApplyTuning`) and the fields a panel save keeps from
+  the briefing (now `WebUi.FromPage`). Each has a test now, seen failing; a third test checks the panel's min and
+  max are the server's clamp. It found the spotter's three holds clamped wider on the server; now the panel's
+  (his values inside). The path is in the wiki: How the code works, "From the panel to a call".
+- **No drive needed:** what Soma says didn't change.
+
 **Handoff, 12-18 night, after Monza (read this one first):**
 - **State:** his folder is on `claude/fuel-short` (1d59f62), on top of `claude/incident-count` (cb86b89) on top of
   `claude/incident-rate` (2896200); none merged, his call. The release (`publish/working`) is fuel-short, published
