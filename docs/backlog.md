@@ -63,6 +63,13 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   whole lap when he's 98% through it: 4 L too many. Right: 36 L (10 laps after the stop at 3.65 L, the 1.1-lap reserve, less
   the 4.76 L he arrived with). The laps left were right at every line (replayed), and so was the burn. Fix: count from
   where he is in the lap (the fuel as if at the line), for the fuel call too. Test first from this recording.
+- **Short means short, not under the reserve** (12-18, his, after Monza: "the reserve is just for the safety net of if
+  we're wrong by a whole lap, mainly how many laps we think are in the race; we're short when that number is below the
+  number we need"). Today the 1.1-lap reserve comes off his fuel before every comparison, so Monza said "Short 1 lap" after
+  the stop (38.6 L: 10.6 laps for 10) and "Box this lap, add 6 litres" with 3 to go (9.3 L: 2.6 laps for 2); he took the
+  flag with 2.05 L. Fix: short, one stop, and box-for-fuel compare his laps of fuel without the reserve against the laps
+  he needs; the reserve goes only into the fill at a stop. Monza replayed that way: "Fuel to the end, just" after the stop,
+  nothing near the end, 36 L at the box.
 - **A box call sets the service** (12-18, his, after Monza: "if it says box, it should set the services for me"). It
   only sets them once a race plan is saved or the briefing confirms the strategy (12-13), so at Monza it said 40 L and
   iRacing's autofill put in 34. His new rule: every box call with a service sets it. Check with autofill on: which one
@@ -100,11 +107,6 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   "recording saved". The recording was fine; shutdown order.
 
 ## Open design calls (his)
-
-- **Box for fuel near the end, or save it?** (12-18 Monza): with 3 laps to go Soma said "Box this lap, add 6 litres"
-  (and again on the last lap) because his fuel was under the 1.1-lap reserve. He made the flag with 2.05 L, 0.56 of a lap.
-  A 30 s stop there costs places. Near the end, when the fuel reaches the flag without the reserve, should it say "save
-  fuel" instead of box? And after the stop, "Short 1 lap" was right against the reserve (34 L in, not 40).
 
 - **Strategy dial** (12-13, his): the Moza KS's unused engine-map encoder (a click per turn, turns forever) picks the
   strategy. Each click steps to the next (wrapping), and Soma says it ("Aggressive"); 3 s with no click (a setting) and
