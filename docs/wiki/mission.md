@@ -50,6 +50,20 @@ Before anything is built: **"What decision does this change, who makes it, and w
   then time.
 - **The spotter** gets its facts straight from Soma and works as it does now: what's around the car, said at once.
 
+**The strategist's goals, in order** (his, 12-18). Each is worked on only once the ones above it are on plan:
+
+1. **Finish.** The threats are the incident points and fuel. Calls about them always get through.
+2. **Beat the expected position:** his rank in the field by iRating ("You're 4th of 17 by iRating" means P4). "iRating
+   is the actual metric."
+3. **Beat the iRating line,** if it's ahead of the expected position ("P8 or better gains iRating"). Behind it, beating
+   the expected position covers it.
+4. **Don't lose places** once 2 and 3 are on plan.
+5. **Gain more places,** only where that's realistic (a car he'll catch before the flag). Race time on its own matters
+   little once the goals above are met.
+
+Example, the VIR win 12-18: expected P4 of 17, line P8, so P4 was the target. He started P4, already on target, so the
+next job was not to lose P4, then "P1 to P2 group ahead, plus 76 iRating available". He won.
+
 A fact the strategist holds back isn't lost: it stays in the log, and the debrief can show what was held and why. This
 also answers the trust budget: the proof calls built his trust, and now the strategist thins them out.
 
