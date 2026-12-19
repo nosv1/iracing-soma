@@ -11,9 +11,6 @@
   // qrun: the qualifying laps he'll run (his up/down, 12-14), null = all possible; qpos: the laps possible last shown.
   let qrun = null, qpos = 0;
   let session = "", follow = true, watching = false, reads = 0;
-  // Live practice reads races.db on a timer (12-12, his: a countdown "so that I'm not wondering"): when it's due, by
-  // this page's clock, synced at every session check; null when practice isn't being read.
-  let nextReadAt = null;
   const keyOf = c => c ? `${c.trackId}:${c.carId}` : "";
   const liveIndex = () => session ? combos.findIndex(c => keyOf(c) === session) : -1;
   const label = c => `${c.track} · ${c.car} (${c.sessions} ${c.sessions === 1 ? "session" : "sessions"})`;
@@ -50,9 +47,6 @@
     watching = true;
     try {
       const now = keyOf(status?.session), read = status?.raceDbChanges ?? 0;
-      const next = status?.nextRead;
-      nextReadAt = typeof next === "number" ? Date.now() + next * 1000 : null;
-      showNextRead();
       if (picker.busy) return; // he's picking: try again on the next check
       if (now !== session) {
         follow = true;
@@ -376,15 +370,7 @@
   }
   $("bf-live").addEventListener("click", () => { follow = true; if (liveIndex() >= 0) choose(liveIndex()); });
   document.addEventListener("soma:status", e => void watch(e.detail)); // watch shows its own failures in the note
-  setInterval(showNextRead, 1000);
 
-  function showNextRead() {
-    const el = $("bf-next");
-    el.hidden = nextReadAt === null;
-    if (nextReadAt === null) return;
-    const left = Math.ceil((nextReadAt - Date.now()) / 1000);
-    el.textContent = left > 0 ? `Practice read in ${left} s` : "Reading practice…";
-  }
   for (const id of ["bf-rlaps", "bf-timed", "bf-dry", "bf-wet"]) $(id).addEventListener("change", () => draw(true));
   for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.addEventListener("change", () => { $("bf-confirm").checked = false; saveStrategy(el.value, false); });
   $("bf-confirm").addEventListener("change", () => saveStrategy(document.querySelector('input[name="bf-sg"]:checked')?.value ?? "fullTanks", $("bf-confirm").checked));

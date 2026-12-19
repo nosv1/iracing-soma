@@ -53,7 +53,7 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-seg label{min-width:6em;min-height:40px;display:flex;align-items:center;justify-content:center;padding:0 12px;cursor:pointer;background:var(--panel);color:var(--ink)}
 .bf-seg label:not(:first-of-type){border-left:1px solid var(--soft)}
 .bf-seg input:checked+label{background:var(--accent);color:var(--bg)}
-.bf-seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:-5px}.bf-ready{margin-left:auto;font-weight:600}.bf-next{color:var(--soft);font-variant-numeric:tabular-nums}
+.bf-seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:-5px}.bf-ready{margin-left:auto;font-weight:600}
 /* The briefing on one screen (12-14 evening, his): three columns, each input beside its answer; stacked when narrow. */
 
 .bf-facts{display:flex;flex-wrap:wrap;gap:8px;margin:0;color:var(--soft);font-size:14px}.bf-facts>span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px}.bf-facts b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
@@ -230,7 +230,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
 @keyframes drop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes draw{from{stroke-dashoffset:1}}
-section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{animation:rise .24s ease-out backwards}
+section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation:rise .24s ease-out backwards}
 #pop,#found,.pick ul{animation:drop .14s ease-out backwards;transform-origin:top}
 .enter .grp{animation:rise .3s ease-out backwards}
 .enter :is(#board,.bf-board)>:nth-child(2) .grp{animation-delay:.05s}
@@ -307,7 +307,6 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
       <button type="button" id="bf-save" title="Saves this track and car's inputs (they come back when you open it), confirms the strategy, and gives Soma the qualifying leave-by time for its countdown">Save race plan</button>
       <span class="bf-saved" id="bf-saved" role="status"></span>
       <span class="bf-facts" id="bf-cards"></span>
-      <span class="bf-next" id="bf-next" role="status" hidden></span>
     </div>
     <p class="note" id="bf-note" hidden></p>
     <div class="bf-board">

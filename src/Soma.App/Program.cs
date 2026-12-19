@@ -98,16 +98,15 @@ internal static class Program
         {
             OnRead = folder => maps.BuildMissing([folder], skip: null), // a new track's map from its first clean lap (quick once traced)
         };
-        using var practiceTimer = new Timer(_ => watch.Tick(), null, PracticeWatch.Every, PracticeWatch.Every);
         var refresh = new LiveRefresh(watch, () =>
         {
             UpdateRaceDb(recorder?.Folder); // finished recordings not read yet (the scan button, 12-10, his)
             pipeline.ForgetRecordedWindows();
         });
+        pipeline.Settled = () => _ = refresh.Start(); // in his box or out of the car: one read (one running already reads the same)
         using WebUi? ui = TryStartUi(
             settings,
-            () => Status(live, recorder, started, pipeline, said, new BriefingStatus(RaceDb.Changes.Count, watch.NextReadInS, watch.WillRead()),
-                refresh, watch),
+            () => Status(live, recorder, started, pipeline, said, refresh, watch),
             name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 ahead is 0.9 seconds.", name)),
             stop.Cancel,
             maps,
@@ -166,7 +165,7 @@ internal static class Program
     private static DateTime Built => File.GetLastWriteTime(typeof(Program).Assembly.Location);
 
     /// <summary>What the settings page shows at the top, and the track it sets spots for.</summary>
-    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said, BriefingStatus briefing,
+    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said,
         LiveRefresh refresh, PracticeWatch watch) => new
     {
         iracing = live?.IsConnected ?? false,
@@ -175,8 +174,7 @@ internal static class Program
         built = Built.ToString("MM-dd HH:mm", CultureInfo.InvariantCulture),
         track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
         session = LiveCombo.From(pipeline.Info) is { } now ? new { trackId = now.TrackId, carId = now.CarId } : null, // the briefing follows it (12-11)
-        raceDbChanges = briefing.RaceDbChanges, // the briefing draws again after anything is read into races.db (12-11)
-        nextRead = briefing.Reading ? Math.Round(briefing.NextReadS, 1) : (double?)null, // its countdown; null when practice isn't read (12-12)
+        raceDbChanges = RaceDb.Changes.Count, // every tab draws again after anything is read into races.db (12-11)
         calls = said.Recent(),
         // The header's Refresh (12-19): under way, when races.db last had this session, and how the last one went.
         refresh = new { running = refresh.Running, done = refresh.Done, readUtc = watch.LastReadUtc, last = refresh.Last?.ToString() },

@@ -59,36 +59,6 @@ public class PracticeWatchTests
         }
     }
 
-    /// <summary>Practice: always. A race: once it reaches cool-down, once per sub-session. Qualifying: never.</summary>
-    [Fact]
-    public void WhenARecordingIsReadLive()
-    {
-        Assert.True(PracticeWatch.ShouldRead(SessionType.Practice, SessionState.Racing, 7, 0));
-        Assert.False(PracticeWatch.ShouldRead(SessionType.Race, SessionState.Racing, 7, 0));
-        Assert.False(PracticeWatch.ShouldRead(SessionType.Race, SessionState.Checkered, 7, 0));
-        Assert.True(PracticeWatch.ShouldRead(SessionType.Race, SessionState.CoolDown, 7, 0));
-        Assert.False(PracticeWatch.ShouldRead(SessionType.Race, SessionState.CoolDown, 7, 7));
-        Assert.False(PracticeWatch.ShouldRead(SessionType.LoneQualify, SessionState.CoolDown, 7, 0));
-    }
-
-    /// <summary>The briefing tab's countdown (12-12): shown while a tick would read, from 30 s down.</summary>
-    [Fact]
-    public void CountdownShowsWhilePracticeIsRead()
-    {
-        var combo = new LiveCombo(1, "Langley", 2, "Street Stock", 50, "oval", new RaceLength(null, null), new RaceLength(null, null));
-        SessionType type = SessionType.Practice;
-        string? recording = "recordings/20261212-120000";
-        var watch = new PracticeWatch("unused.db", new BriefingSource("unused.db"), new PracticeWatchInputs(
-            () => recording, () => combo, () => (type, SessionState.Racing, 7), () => new SomaSettings(), _ => { }));
-        Assert.True(watch.WillRead());
-        Assert.InRange(watch.NextReadInS, 29, 30);
-        type = SessionType.Race;
-        Assert.False(watch.WillRead()); // racing: no reads, no countdown
-        type = SessionType.Practice;
-        recording = null;
-        Assert.False(watch.WillRead()); // not recording yet
-    }
-
     /// <summary>His race, 12-11: Soma restarted 10 s after the race's last frame, and races.db skipped it as maybe still
     /// being written. Written just now: skipped without the finished mark, read with it.</summary>
     [Fact]
@@ -116,8 +86,8 @@ public class PracticeWatchTests
         }
     }
 
-    /// <summary>His ask, 12-19: no timed reads in qualifying or a race, but the page's Refresh reads the session he's in
-    /// on demand, in any session. Mid-race: the timer leaves it, Refresh reads it, a second Refresh finds nothing new.</summary>
+    /// <summary>His ask, 12-19: reads on triggers only (his box, out of the car, Refresh), in any session. A read takes the
+    /// recording in; a second with nothing new written says so.</summary>
     [Fact]
     public void RefreshReadsTheLiveRecordingInARace()
     {
@@ -135,8 +105,7 @@ public class PracticeWatchTests
                 OnRead = folder => afterRead = folder,
             };
 
-            watch.Tick();
-            Assert.Null(watch.LastReadUtc); // racing: the timer doesn't read
+            Assert.Null(watch.LastReadUtc);
             Assert.Equal(LiveRead.Read, watch.ReadNow());
             Assert.NotNull(watch.LastReadUtc);
             Assert.Equal(recording, afterRead); // the track map is traced from it

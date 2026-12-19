@@ -195,6 +195,13 @@ internal sealed class Pipeline(
 
     private int _sessionNum = -1;
 
+    /// <summary>Called on the frame he settles after a run, in his box or out of the car (<see cref="ReadMoment"/>): races.db
+    /// reads the recording then, never on a timer (12-19, his: reads while driving caused lag). Set once at startup; null in
+    /// a replay.</summary>
+    public Action? Settled { get; set; }
+
+    private readonly ReadMoment _readMoment = new();
+
     /// <summary>iRacing's number of the session under way, -1 before one (the Debrief follows it, 12-19).</summary>
     public int SessionNum => Volatile.Read(ref _sessionNum);
 
@@ -493,6 +500,10 @@ internal sealed class Pipeline(
             Volatile.Write(ref _sessionType, (int)_session.SessionType);
             Volatile.Write(ref _sessionState, (int)_session.State);
             Volatile.Write(ref _sessionNum, _session.SessionNum);
+            if (_readMoment.Update(frame.SessionTime, frame.IsOnTrack, frame.InPitStall, _session.SessionType, _session.State))
+            {
+                Settled?.Invoke(); // starts a background read; never blocks the frame
+            }
             LearnTrack(frame, _session);
             if (_session.Events.OfType<SessionChanged>().Any())
             {
