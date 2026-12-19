@@ -179,8 +179,14 @@ internal static class Program
         // The header's Refresh (12-19): under way, when races.db last had this session, and how the last one went.
         refresh = new { running = refresh.Running, done = refresh.Done, readUtc = watch.LastReadUtc, last = refresh.Last?.ToString() },
         // The session being recorded, as the Debrief keys it: the Debrief follows it (12-19, his).
-        liveSession = recorder?.Folder is { } folder && pipeline.Weekend is { } week && pipeline.SessionNum >= 0
-            ? new { recording = Path.GetFileName(folder), subsessionId = week.SubSessionId, sessionNum = pipeline.SessionNum }
+        // Named, so the Debrief lists it the moment he joins, before races.db has a lap of it (12-19, his).
+        liveSession = recorder?.Folder is { } folder && pipeline.Weekend is { } week && pipeline.SessionNum is >= 0 and var num
+            ? new
+            {
+                recording = Path.GetFileName(folder), subsessionId = week.SubSessionId, sessionNum = num,
+                type = pipeline.Info?.Sessions.FirstOrDefault(x => x.SessionNum == num)?.SessionType ?? "",
+                track = week.TrackName, car = LiveCombo.From(pipeline.Info)?.Car ?? "",
+            }
             : null,
     };
 

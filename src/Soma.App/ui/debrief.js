@@ -8,10 +8,10 @@
   const n = (v, d = 1) => v == null ? "–" : v.toFixed(d);
   const signed = (v, d = 2) => v == null ? "–" : `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(d)}`;
   // view: the session's data, its map and turns (his or Soma's; edited on the Track tab).
-  // Live (12-19, his: follow the live session): liveKey is the session being recorded ("" for none); follow: the picker
+  // Live (12-19, his: follow the live session): liveKey is the session being recorded ("" for none), live its names; follow: the picker
   // tracks it until he picks another, back on when the session changes; reads: races.db's change count last drawn;
   // stale: it changed while the tab was hidden; asking: the latest draw, so an older answer arriving late is dropped.
-  let sessions = [], loaded = false, view = null, liveKey = "", follow = true, reads = null, stale = false, asking = 0;
+  let sessions = [], loaded = false, view = null, liveKey = "", live = null, follow = true, reads = null, stale = false, asking = 0;
 
   async function getJson(url) {
     const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
@@ -29,18 +29,27 @@
     label: "Session", placeholder: "Type a track, car, day or session type...", none: "No session matches",
     choose: v => { follow = v === liveKey; show(); },
   });
-  const items = () => sessions.map(s => ({
+  // The live session is listed from the moment he joins (12-19, his: "what about the debrief?"): before races.db has a
+  // lap of it, as a line of its own; its laps come in when he stops in his box, gets out, or presses Refresh.
+  const NO_LAPS = "No laps from this session yet: they come in when you stop in your box after a run, get out of the car, or press Refresh.";
+  const waiting = () => !!live && !sessions.some(s => keyOf(s) === liveKey);
+  const liveItem = () => ({
+    value: liveKey, title: `Live · ${live.track}${live.type ? ` · ${live.type}` : ""}`,
+    detail: `${live.car ? `${live.car} · ` : ""}no laps yet`, box: `Live · ${live.track} · ${live.car} · no laps yet`,
+  });
+  const items = () => (waiting() ? [liveItem()] : []).concat(sessions.map(s => ({
     value: keyOf(s), box: optionText(s),
     title: `${keyOf(s) === liveKey ? "Live · " : ""}${s.track} · ${s.type}${s.testDrive ? " (test drive)" : ""}`,
     detail: `${when(s)} · ${s.car} · ${s.laps} laps`,
-  }));
+  })));
 
   async function loadSessions() {
     const was = picker.value;
     try { sessions = await getJson("/api/debrief/sessions"); } catch (e) { $("db-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
-    const has = k => sessions.some(s => keyOf(s) === k);
+    const has = k => k === liveKey && waiting() || sessions.some(s => keyOf(s) === k);
     // Following: the live session once races.db has it; else his pick; else the newest.
-    const want = [follow ? liveKey : null, was].find(k => k && has(k)) ?? (sessions.length ? keyOf(sessions[0]) : null);
+    const first = items()[0];
+    const want = [follow ? liveKey : null, was].find(k => k && has(k)) ?? (first ? first.value : null);
     picker.set(items(), want);
     loaded = true; stale = false;
     show();
@@ -50,6 +59,7 @@
   // when it opens.
   function onStatus(st) {
     const key = st.liveSession ? keyOf(st.liveSession) : "", moved = key !== liveKey;
+    live = st.liveSession || null;
     if (moved) { liveKey = key; follow = true; }
     if (!moved && st.raceDbChanges === reads) return;
     reads = st.raceDbChanges;
@@ -60,7 +70,7 @@
 
   async function show() {
     const s = sessions.find(x => keyOf(x) === picker.value), ask = ++asking;
-    if (!s) { $("db-body").innerHTML = `<p class="note">No sessions in races.db yet.</p>`; return; }
+    if (!s) { $("db-body").innerHTML = `<p class="note">${picker.value && picker.value === liveKey ? NO_LAPS : "No sessions in races.db yet."}</p>`; return; }
     try {
       const d = await getJson(`/api/debrief?rec=${encodeURIComponent(s.recording)}&sub=${s.subsessionId}&num=${s.sessionNum}`);
       const map = s.trackId > 0 ? await getJson(`/api/trackmap?id=${s.trackId}`).catch(() => null) : null;
