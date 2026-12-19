@@ -1135,7 +1135,46 @@ on appearing (an "enter" class, off after 1.2 s), so a redraw after an edit does
 Checked: build, 563 tests, headless end-state screenshots (preview server, not 5317). **Unseen in motion by him.**
 Known: hovering the trace within its first second restarts the draw.
 
+### 2026-12-18 (day into night): the mission, incidents, fuel by distance (Claude builds, he designs)
+
+- **Mission reset** (his: features built "for the sake of presenting information"): [wiki/mission.md](wiki/mission.md). Proof
+  calls (Soma has the picture, he stops checking) vs action calls; the test "what decision does this change, who makes
+  it, and when?"; the hats. His labels: Soma makes the facts, the **strategist** (own voice) filters them by the race
+  goals and hands calls to the **engineer** (own voice); the **spotter** works as now. Strategist goals in order: finish
+  (incidents, fuel), beat the expected position (iRating rank), beat the iRating line if it's ahead of that, don't lose
+  places, gain only where realistic. Hats per call: his sheet https://claude.ai/artifact/VPqF9AuKyWiMfFifJ5Y56H (not yet
+  written into the mission page).
+- **Incidents** (`claude/incident-rate`, then `claude/incident-count`): every incident said with the count again; in
+  races, over his rate adds "You're over your incident rate, N clean laps to get it back". Official: corners per
+  incident from his SR chart (`SafetyRating.cs`); hosted: the first penalty spread over the race. Heard live at VIR (he
+  won from P4): "1 clean lap", right (A 2.34, 18 turns, CPI 43.5).
+- **Monza 40 min** (`20261218-201254`, P8): "P8 ahead" after his stop while the relative said P13 was right; iRacing's
+  position lags a lap when cars cross the line in the pit lane and he passes them leaving it.
+- **Fuel** (`claude/fuel-short`, on top of incident-count; his rules after Monza): short means short (the 1.1-lap
+  reserve only goes into a stop's fill); fuel and laps left both from the start of the lap (Monza's box call 98%
+  through a lap asked 40 L, now 36); lap races use his laps, not the leader's count; within half a lap is "cutting it
+  close" in litres; timed races say the leader's extra lap when it's on a border (0.5 s a lap, my default) and would
+  leave him short; **box for fuel by distance**: short of the finish and the fuel won't reach his pit box the time
+  after next, road to 0.0, ovals 1.1 laps more (my default for his "> 1 lap"); every box call sets the service.
+- **Backlog from today:** defending (how soon they catch him decides how hard), positions in a pit cycle, the
+  briefing not refreshing (cause found: races.db only takes ended recordings, and the startup burn lookup ran 10 s
+  before the import; he restarted Soma to get the numbers in), readable recordings, facts view, overtake threat before
+  a long straight, desired incident rate on the grid, the strategist's field trend and out of reach.
+
 ## Next
+
+**Handoff, 12-18 night, after Monza (read this one first):**
+- **State:** his folder is on `claude/fuel-short` (1d59f62), on top of `claude/incident-count` (cb86b89) on top of
+  `claude/incident-rate` (2896200); none merged, his call. The release (`publish/working`) is fuel-short, published
+  after the last commit. 640 tests pass; goldens updated and read line by line; Monza `20261218-201254` added.
+- **Before he relies on the fuel changes:** the human test "Pit stop, end to end", once with iRacing's fuel autofill on
+  (does Soma's fill or autofill's win). The box call now sets the service without a saved plan.
+- **Wording placeholders, his to change:** "cutting it close, N litres spare / short, save N a lap"; "If the leader's 0.3
+  a lap quicker, it's one more lap, and you're short". **My defaults, his to confirm:** the leader's border 0.5 s a lap;
+  the oval box margin 1.1 laps.
+- **Next, his pick:** the briefing refresh (backlog, top of Bugs: live laps into the briefing, look the priors up after
+  the startup import); write the hats from his sheet into the mission page; the strategist (defending: where "defend"
+  turns into "let them go" is open).
 
 **Handoff, 12-15 22:15, the Glen race gone through (read this one first):**
 - **He finished P21 of 37 GT3s.** Race page: https://claude.ai/artifact/Qsx1x3hi4AJW8N8waAMqDc (private; trace, losses, tyres, what-if).
