@@ -94,10 +94,15 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   never moved in the 12-13 Glen test drive (`20261213-141941`, laps 8 and 9: 4 tyres + tearoff, `tyres_changed` 0).
   Races are fine (11 four-tyre stops on record). Fix: read the tyre bits of `PitSvFlags` at service start, and
   `PlayerCarPitSvStatus` reaching done (2).
-- **Briefing doesn't refresh in a test drive** (12-13, his flag): after new stops in the Glen test drive the briefing
-  page didn't update. Unchecked: whether the race database reads a recording before Soma closes (the log says "0 new
-  recording(s) read" mid-run, "1 new" at the next start), or whether the page itself doesn't reload.
-  Recording `20261213-144308` (his second practice: stops, in and out laps, hot laps) is to analyze.
+- **Briefing doesn't refresh during a session** (12-13 test drive; again 12-18 Monza, his: "it only updates when the
+  recording is over… it doesn't show the strategies"). Cause, checked 12-18: the briefing and the fuel and stop priors
+  read only races.db, and races.db takes a recording only when it ends (iRacing disconnects) or at Soma's next start.
+  One recording spans practice, qualifying and the race of an event, so its own laps never reach the briefing while
+  it runs. Monza (first time here in the Merc): `20261218-200153` held practice and qualifying, 3 laps at 3.6 L, and
+  wasn't read until 20:13:05. Also a race at startup: Soma restarted at 20:12:52 and looked up the burn ("none in
+  races.db") at 20:12:55, 10 s before the import of that recording finished, so the race ran without his practice burn.
+  Fix ideas: read the live recording's finished laps into the briefing as they come (or import it at each session
+  change), and look the priors up again once the startup import is done.
 - **Finding a track took forever** (12-13, his flag, the spots page): its list is
   `TrackMaps.Known()`, only tracks already traced, and tracing reads whole recordings (the OneDrive archive
   included) off the main thread, skipping the live one: a new track (the Glen) shows only after a later start traces
