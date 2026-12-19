@@ -278,7 +278,7 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   Ricard: T1-T2, T3-T7, T8-T9, T10-T11, T12-T13, T14-T15; gains 0.12, 0.17, 0.13, 0.12, 0.07, 0.00 = 2:02.04.
   **12-19, his:** the Debrief's Incidents panel names where each place is by turn number or straight (his saved turns),
   not metres from the line (`incidentsTable` in `debrief.js`, the "From the line" column and the strip's tooltips).
-  Same naming as the sections above; how a straight is named (e.g. "after T3", or "T3-T4") is his call.
+  In a turn: "T3". On a straight, by the nearer end (his): "exit of T3" if closer to T3, else "entry to T4".
 - **Tyre options in the race strategies** (12-18, his): no tyres and 2-tyre stops, a switch per strategy (Claude: set per
   stop, 4 / 2 / none; every combination is 27 rows at 3 stops). **The 2-tyre stop time is a gap filled from his own data**
   (Missing until he does one; the Glen's other cars said about 44 s against 33 none and 53 four, Tyres or not above).
