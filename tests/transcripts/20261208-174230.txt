@@ -53,7 +53,7 @@ S2    178.68  engineer  Gap to the P1 to P5 group ahead is 7.3 seconds, plus 49 
 S2    207.88  engineer  Debris
 S2    231.38  engineer  Slowest ahead is P5, 0.3 quicker
 S2    269.78  engineer  Fastest lap, P1, 48.96
-S2    281.08  engineer  Fuel to the end, 16 laps spare
+S2    281.08  engineer  Fuel to the end, 17 laps spare
 S2    281.08  engineer  Slowest ahead is P5, 0.2 quicker
 S2    281.08  engineer  Personal best, 49.72
 S2    318.68  engineer  Fastest lap, P1, 48.84

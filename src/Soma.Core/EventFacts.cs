@@ -394,17 +394,17 @@ internal sealed record TyreStintFact(int SetsLeft, int GreenLapsOnSet, double Id
 /// <summary>The pit call under caution, fuel and tyres together (Chris, 12-09: "rebuild it with the
 /// fuel strat included"). Fuel: box if what's in the tank won't reach the flag (a stop under yellow
 /// is nearly free; topping up every caution means never stopping under green); a fill that reaches
-/// the end says the litres to finish with the reserve (laps of fuel already have it taken off). Tyres: box if this set has done its share. Either
+/// the end says the litres to finish with the reserve (his, 12-18: the reserve is only in a fill). Tyres: box if this set has done its share. Either
 /// says box; neither says stay out. Placeholder wording.</summary>
-internal sealed record StrategyFact(FuelFact Fuel, TyreStintFact? Tyres, double? LitresPerLap) : EventFact
+internal sealed record StrategyFact(FuelFact Fuel, TyreStintFact? Tyres, double? LitresPerLap, double ReserveLaps = 0) : EventFact
 {
     public bool FuelShort => Fuel.LapsOfFuel < Fuel.LapsLeft;
     public bool TyresDue => Tyres is { Take: true };
     public bool Box => FuelShort || TyresDue;
 
-    /// <summary>Litres to finish with the reserve, when a fill reaches the end; null = fill it.</summary>
+    /// <summary>Litres to finish with the reserve (only the fill has it, 12-18), when a fill reaches the end; null = fill it.</summary>
     public double? LitresToFinish => FuelShort && Fuel.FullTankMakesIt && LitresPerLap is > 0 and { } perLap
-        ? Math.Ceiling((Fuel.LapsLeft - Fuel.LapsOfFuel) * perLap)
+        ? Math.Ceiling((Fuel.LapsLeft - Fuel.LapsOfFuel + Math.Max(0, ReserveLaps)) * perLap)
         : null;
 
     public override string ToSpeech()
@@ -501,25 +501,81 @@ internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLa
     }
 }
 
-/// <summary>Fuel to the end (Chris, 12-09). <paramref name="FullTankMakesIt"/>: a fill now reaches the end (caution);
+/// <summary>Where the fuel stands against the laps left: within <see cref="FuelFact.CloseLaps"/> either side is close.</summary>
+internal enum FuelBand
+{
+    Short,
+    CloseShort,
+    CloseSpare,
+    Enough,
+}
+
+/// <summary>Fuel to the end (Chris, 12-09). <paramref name="LapsOfFuel"/>: the fuel in the car counted from the start of
+/// the lap he's on (as if at the line), no reserve off (his, 12-18: "we're short when that number is below the number we
+/// need"; the reserve is only in a stop's fill). <paramref name="FullTankMakesIt"/>: a fill now reaches the end (caution);
 /// <paramref name="OneStopMakesIt"/>: running what's in the car, then a fill, does (12-15). Placeholder wording.</summary>
 internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMakesIt, bool Caution, bool OneStopMakesIt = false) : EventFact
 {
+    /// <summary>Within this many laps of running out or not, it's cutting it close (his, 12-18: half a lap); 0 = never.</summary>
+    public double CloseLaps { get; init; }
+
+    /// <summary>His burn, for the close call's litres; null = said in laps.</summary>
+    public double? LitresPerLap { get; init; }
+
+    /// <summary>Enough for the laps left but not one more, and the leader needs only this much quicker a lap for one
+    /// more (his, 12-18): seconds; null when it isn't on a border.</summary>
+    public double? ExtraLapGainS { get; init; }
+
+    public FuelBand Band => (LapsOfFuel - LapsLeft) switch
+    {
+        var s when s >= 0 && s >= CloseLaps => FuelBand.Enough,
+        >= 0 => FuelBand.CloseSpare,
+        var s when -s < CloseLaps => FuelBand.CloseShort,
+        _ => FuelBand.Short,
+    };
+
     public override string ToSpeech()
     {
+        string said = Said();
+        return Caution ? $"Caution. {said}" : said;
+    }
+
+    private string Said()
+    {
         double spare = LapsOfFuel - LapsLeft;
+        string border = ExtraLapGainS is { } gain
+            ? $". If the leader's {OneDecimal(Math.Max(0.1, Math.Round(gain, 1)))} a lap quicker, it's one more lap, and you're short" : "";
+        if (Band is FuelBand.CloseSpare or FuelBand.CloseShort && LitresPerLap is > 0 and { } perLap)
+        {
+            double litres = Math.Abs(spare) * perLap;
+            return Band == FuelBand.CloseSpare
+                ? $"Fuel to the end, cutting it close, {Litres(litres)} spare{border}"
+                : $"Cutting it close on fuel, {Litres(litres)} short, save {Litres(litres / Math.Max(1, LapsLeft))} a lap";
+        }
         if (spare >= 0)
         {
             int laps = (int)Math.Floor(spare);
             string end = laps == 0 ? "Fuel to the end, just" : laps == 1 ? "Fuel to the end, 1 lap spare" : $"Fuel to the end, {laps} laps spare";
-            return Caution ? $"Caution. {end}" : end;
+            return end + border;
         }
+        return ShortSaid(spare);
+    }
+
+    /// <summary>Litres to a tenth, at least a tenth.</summary>
+    private static string Litres(double litres)
+    {
+        double tenths = Math.Max(0.1, Math.Ceiling(litres * 10) / 10);
+        return $"{OneDecimal(tenths)} {(tenths == 1 ? "litre" : "litres")}";
+    }
+
+    private string ShortSaid(double spare)
+    {
         int shortLaps = (int)Math.Ceiling(-spare);
         string by = shortLaps == 1 ? "1 lap" : $"{shortLaps} laps";
         return (Caution, FullTankMakesIt || (!Caution && OneStopMakesIt)) switch
         {
-            (true, true) => $"Caution. Short {by} on fuel, a fill now gets you to the end",
-            (true, false) => $"Caution. Short {by} on fuel, a fill won't reach the end",
+            (true, true) => $"Short {by} on fuel, a fill now gets you to the end",
+            (true, false) => $"Short {by} on fuel, a fill won't reach the end",
             (false, true) => $"Short {by} on fuel, one stop does it",
             (false, false) => $"Short {by} on fuel, more than one stop",
         };

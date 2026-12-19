@@ -115,19 +115,26 @@ internal sealed class BoxAheadWatch
         return ahead ?? (decide ? ForFuel(session, me, fuel) : null);
     }
 
-    /// <summary>His fuel (reserve kept) is under this many laps just past pit entry: it won't reach the entry after
+    /// <summary>His fuel is under this many laps (and the margin) just past pit entry: it won't reach the entry after
     /// next, so box at the next one.</summary>
     public const double FuelBoxLaps = 2;
 
     /// <summary>Box this lap for fuel (his, 12-14, after the Glen AI race: nothing told him and he nearly ran dry), with
     /// the service; every lap until he stops. Needs no stop cost, and he can be leading.</summary>
     private BoxAheadFact? ForFuel(Session session, Car me, FuelWatch fuel) =>
-        fuel.Now(session) is { } plan && MustBoxForFuel(plan.LapsOfFuel, plan.LapsLeft) && ServiceFor(session, me, fuel) is { } service
+        fuel.Now(session) is { } plan && MustBoxForFuel(FromHere(plan.LapsOfFuel, me), FromHere(plan.LapsLeft, me), fuel.CloseLaps)
+            && ServiceFor(session, me, fuel) is { } service
             ? new BoxAheadFact(BoxAheadCall.Fuel) { Service = service }
             : null;
 
-    /// <summary>A stop is due and the fuel won't reach the pit entry after next.</summary>
-    public static bool MustBoxForFuel(double lapsOfFuel, int lapsLeft) => lapsOfFuel < lapsLeft && lapsOfFuel < FuelBoxLaps;
+    /// <summary>A stop is due (short means short, no reserve, 12-18) and the fuel won't reach the pit entry after next
+    /// with <paramref name="marginLaps"/> to spare (the close band: 12-18 Monza, 2.27 laps at the line was over 2 and the
+    /// next lap he was in the pits, no call); both counted from where he is.</summary>
+    public static bool MustBoxForFuel(double lapsOfFuel, double lapsLeft, double marginLaps) =>
+        lapsOfFuel < lapsLeft && lapsOfFuel < FuelBoxLaps + Math.Max(0, marginLaps);
+
+    /// <summary>Laps from where he is in the lap, from laps counted from its start.</summary>
+    private static double FromHere(double laps, Car me) => laps - Math.Clamp(me.LapDist, 0, 1);
 
     /// <summary>The stop due (its cost, his laps of fuel, its service), his class leader, and whether he's just past the
     /// decision point.</summary>
@@ -199,7 +206,8 @@ internal sealed class BoxAheadWatch
     }
 
     /// <summary>The stop he'll make (seconds) and the laps his fuel lasts; null when no stop is due or it isn't known.</summary>
-    /// <summary>The service: the litres to the end with the reserve, up to the tank's space at pit entry (this lap's
+    /// <summary>The service: the litres to the end with the reserve (the fuel and laps both from the start of this lap,
+    /// 12-18), up to the tank's space at pit entry (this lap's
     /// burn to it off the fuel now), whole litres up; tyres when the set would pass 1.5 tanks before the next stop (his,
     /// 12-14): its age at pit entry + the next stint, all the fuel in the car after the stop.</summary>
     private (double StopS, double LapsOfFuel, PitPlan Service)? Due(Session session, Car me, FuelWatch fuel)
@@ -209,7 +217,7 @@ internal sealed class BoxAheadWatch
         {
             return null;
         }
-        return (StopSeconds(prior, service.Litres, service.Tyres ? TyresS : 0), plan.LapsOfFuel, service);
+        return (StopSeconds(prior, service.Litres, service.Tyres ? TyresS : 0), FromHere(plan.LapsOfFuel, me), service);
     }
 
     /// <summary>The stop's service, without its cost (12-14: the fuel call needs no stop measured). Null with no stop due.</summary>
@@ -222,7 +230,7 @@ internal sealed class BoxAheadWatch
         double toEntry = session.PitEntryPct is { } entry ? (((entry - me.LapDist) % 1) + 1) % 1 : 1 - Math.Max(0, me.LapDist);
         double atEntryL = Math.Max(0, session.FuelLevelL - (toEntry * perLap));
         double tankSpace = Math.Max(0, (session.Info?.FuelMaxL ?? 0) - atEntryL);
-        double needed = (plan.LapsLeft - plan.LapsOfFuel) * perLap;
+        double needed = FuelWatch.FillLitres(plan, perLap, fuel.ReserveLaps);
         double litres = Math.Ceiling(Math.Min(Fill(needed, session.Info?.FuelMaxL ?? 0, Strategy), tankSpace));
         // Ovals: fuel only (his, 12-13: tyres there go by green running, another strategy, not designed yet).
         double ageAtEntryL = SetAgeL + (session.FuelLevelL - atEntryL);

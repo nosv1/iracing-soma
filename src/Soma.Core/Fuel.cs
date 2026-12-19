@@ -23,11 +23,30 @@ internal sealed class FuelWatch
     /// <summary>Said again this often at the line, laps; set on the page.</summary>
     public int EveryLaps { get; set; } = DefaultEveryLaps;
 
-    /// <summary>Laps of fuel kept back: "enough" means enough with this left over (Chris, 12-11: 1.1 laps).</summary>
+    /// <summary>Laps of fuel put in at a stop beyond what's needed, the safety net if the laps left are wrong by one (Chris,
+    /// 12-11: 1.1 laps; 12-18: only in the fill, "we're short when that number is below the number we need").</summary>
     public const double DefaultReserveLaps = 1.1;
 
-    /// <summary>Set on the page.</summary>
+    /// <summary>His, 12-18: within half a lap of running out or not is cutting it close; set on the page.</summary>
+    public const double DefaultCloseLaps = 0.5;
+
+    public double CloseLaps { get; set; } = DefaultCloseLaps;
+
+    /// <summary>The leader needing at most this much quicker a lap for one more lap puts the lap count on a border (his,
+    /// 12-18); Claude's default, set on the page.</summary>
+    public const double DefaultBorderS = 0.5;
+
+    public double BorderS { get; set; } = DefaultBorderS;
+
+    /// <summary>Set on the page; in the fill only (<see cref="FillLitres"/>).</summary>
     public double ReserveLaps { get; set; } = DefaultReserveLaps;
+
+    /// <summary>The litres to the end with the reserve (his, 12-18: the safety net goes in at a stop), from the plan.</summary>
+    public static double FillLitres(FuelFact plan, double litresPerLap, double reserveLaps)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return Math.Max(0, (plan.LapsLeft - plan.LapsOfFuel + Math.Max(0, reserveLaps)) * Math.Max(0, litresPerLap));
+    }
 
     /// <summary>Clean green laps: litres used and seconds taken.</summary>
     private readonly Queue<(double Litres, double Seconds)> _burns = new();
@@ -35,7 +54,7 @@ internal sealed class FuelWatch
     private bool _lapClean;
     private bool _wasCaution;
     private bool _wasInStall;
-    private bool? _lastEnough;
+    private (FuelBand Band, bool Border)? _lastSaid;
     private int _lapsSinceSaid;
 
     public FuelFact? Update(Session session)
@@ -54,7 +73,7 @@ internal sealed class FuelWatch
         _wasInStall = session.InPitStall;
         if (leftStall && Plan(session, caution: false) is { } afterStop)
         {
-            _lastEnough = afterStop.LapsOfFuel >= afterStop.LapsLeft;
+            _lastSaid = (afterStop.Band, afterStop.ExtraLapGainS is not null);
             _lapsSinceSaid = 0;
             return afterStop;
         }
@@ -117,9 +136,9 @@ internal sealed class FuelWatch
         {
             return null;
         }
-        bool enough = plan.LapsOfFuel >= plan.LapsLeft;
-        bool say = _lastEnough != enough || ++_lapsSinceSaid >= Math.Max(1, EveryLaps);
-        _lastEnough = enough;
+        var now = (plan.Band, plan.ExtraLapGainS is not null);
+        bool say = _lastSaid != now || ++_lapsSinceSaid >= Math.Max(1, EveryLaps);
+        _lastSaid = now;
         if (!say)
         {
             return null;
@@ -129,16 +148,23 @@ internal sealed class FuelWatch
     }
 
     /// <summary>Laps of fuel against laps left (Chris, 12-11). Laps left: those he drives until the
-    /// leader finishes (<see cref="Session.LapsRemaining"/>). Laps of fuel: the tank at his green burn
-    /// (L/min at his median green lap), less <see cref="ReserveLaps"/>. Green burn under caution too: the
-    /// rest of the race is assumed green, for safety. Null until the burn is known.</summary>
+    /// leader finishes (<see cref="Session.HisLapsLeft"/>), the one he's on included. Laps of fuel: the tank at his green
+    /// burn (L/min at his median green lap), counted from the start of that lap. Green burn under caution too: the
+    /// rest of the race is assumed green, for safety. Close within <see cref="CloseLaps"/>; the leader's border lap when
+    /// one more lap would leave him short (12-18). Null until the burn is known.</summary>
     private FuelFact? Plan(Session session, bool caution)
     {
-        if (LitresPerLap is not { } perLap || session.LapsRemaining is not { } lapsLeft)
+        if (LitresPerLap is not { } perLap || session.HisLapsLeft is not { } lapsLeft || session.PlayerCar is not { } me)
         {
             return null;
         }
-        return PlanFor(session.FuelLevelL, session.Info?.FuelMaxL ?? 0, perLap, lapsLeft, ReserveLaps, caution);
+        if (PlanFor(session.FuelLevelL, session.Info?.FuelMaxL ?? 0, perLap, lapsLeft, me.LapDist, caution) is not { } plan)
+        {
+            return null;
+        }
+        bool oneMoreIsShort = plan.LapsOfFuel >= lapsLeft && plan.LapsOfFuel < lapsLeft + 1;
+        double? border = oneMoreIsShort && session.ExtraLapGainS() is { } gain && gain <= BorderS ? gain : null;
+        return plan with { CloseLaps = CloseLaps, LitresPerLap = perLap, ExtraLapGainS = border };
     }
 
     /// <summary>The plan as it stands (green burn), for other calls: null until the burn and laps left are known.</summary>
@@ -148,16 +174,18 @@ internal sealed class FuelWatch
         return session.FuelLevelL < 0 ? null : Plan(session, caution: false);
     }
 
-    /// <summary>The plan's math, apart for tests: the reserve comes off both the tank in the car and a full one.</summary>
-    public static FuelFact? PlanFor(double fuelL, double tankL, double litresPerLap, int lapsLeft, double reserveLaps, bool caution)
+    /// <summary>The plan's math, apart for tests: the fuel counted from the start of the lap he's on (<paramref
+    /// name="lapDist"/> into it), as the laps left are (12-18 Monza: 98% through a lap, it was counted whole). No reserve
+    /// off (12-18, his).</summary>
+    public static FuelFact? PlanFor(double fuelL, double tankL, double litresPerLap, int lapsLeft, double lapDist, bool caution)
     {
-        if (litresPerLap <= 0 || lapsLeft < 1 || fuelL < 0 || reserveLaps < 0)
+        if (litresPerLap <= 0 || lapsLeft < 1 || fuelL < 0)
         {
             return null;
         }
-        double tankLaps = (tankL / litresPerLap) - reserveLaps;
-        double lapsOfFuel = (fuelL / litresPerLap) - reserveLaps;
-        // He stops at the end of a lap, the reserve still in; a fill is then a full tank.
+        double tankLaps = tankL / litresPerLap;
+        double lapsOfFuel = (fuelL / litresPerLap) + Math.Clamp(lapDist, 0, 1);
+        // He stops at the end of a lap; a fill is then a full tank.
         bool oneStop = Math.Floor(Math.Max(0, lapsOfFuel)) + tankLaps >= lapsLeft;
         return new FuelFact(lapsOfFuel, lapsLeft, FullTankMakesIt: tankLaps >= lapsLeft, caution, oneStop);
     }

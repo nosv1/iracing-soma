@@ -65,7 +65,7 @@ S2    532.88  engineer  Gap to the P16 to P17 group ahead is 3.2 seconds, still 
 S2    617.38  engineer  Debris
 S2    651.18  engineer  Debris
 S2    658.48  engineer  Fastest lap, P8, 2:18.25
-S2    667.88  engineer  Fuel to the end, 2 laps spare
+S2    667.88  engineer  Fuel to the end, 3 laps spare
 S2    667.88  engineer  Personal best, 2:19.07
 S2    737.98  engineer  P21 behind is faster than you by 0.8 seconds a lap / They'll catch you in 4 laps
 S2    798.68  engineer  P13 to P16 group ahead, still minus 4 iRating there

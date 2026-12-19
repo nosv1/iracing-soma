@@ -27,15 +27,16 @@ public class BoxAheadTests
     public void BoxThisLapForFuel() =>
         Assert.Equal("Box this lap\n4 tyres, add 31 litres", new BoxAheadFact(BoxAheadCall.Fuel) { Service = new PitPlan(true, 31) }.ToSpeech());
 
-    /// <summary>Just past pit entry: under 2 laps of fuel (reserve kept) won't reach the entry after next; a stop must be
+    /// <summary>Just past pit entry: under 2 laps of fuel and the half-lap margin (from where he is, no reserve, 12-18) won't reach the entry after next; a stop must be
     /// due (fuel short of the laps left).</summary>
     [Theory]
-    [InlineData(1.6, 10, true)]
-    [InlineData(2.0, 10, false)] // reaches the entry after next: next lap's call
-    [InlineData(5.0, 10, false)]
-    [InlineData(1.6, 1, false)] // fuel to the end
-    internal void MustBoxForFuel(double lapsOfFuel, int lapsLeft, bool box) =>
-        Assert.Equal(box, BoxAheadWatch.MustBoxForFuel(lapsOfFuel, lapsLeft));
+    [InlineData(1.6, 10.0, true)]
+    [InlineData(2.27, 11.0, true)] // Monza 12-18 at the lap-12 line: under 2 + the half-lap margin
+    [InlineData(2.5, 10.0, false)] // reaches the entry after next with the margin: next lap's call
+    [InlineData(5.0, 10.0, false)]
+    [InlineData(1.6, 1.0, false)] // fuel to the end
+    internal void MustBoxForFuel(double lapsOfFuel, double lapsLeft, bool box) =>
+        Assert.Equal(box, BoxAheadWatch.MustBoxForFuel(lapsOfFuel, lapsLeft, marginLaps: 0.5));
 
     /// <summary>Just past pit entry, the leader 60 s back on the road, a 40 s stop, 3 s clear: 17 s of cushion. At 6 s a lap
     /// it's 11 at the next entry, 5 at the one after, gone at the third: 2 entries left.</summary>

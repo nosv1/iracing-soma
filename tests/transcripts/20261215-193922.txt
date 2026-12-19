@@ -75,7 +75,7 @@ S2   1019.10  spotter   Clear
 S2   1023.10  engineer  P30 behind is faster than you by 0.4 seconds a lap / They'll catch you in 3 laps
 S2   1025.00  engineer  P21 to P27 group ahead, P27 is 1.5 a lap quicker, still minus 14 iRating there
 S2   1060.50  engineer  Fastest lap, P1, 1:40.53
-S2   1081.50  engineer  Short 27 laps on fuel, more than one stop
+S2   1081.50  engineer  Short 26 laps on fuel, one stop does it
 S2   1081.50  engineer  Faster than P25 by 0.7 seconds / Gap to P25 ahead is 1.0 seconds / You'll catch them next lap
 S2   1085.10  engineer  Blue flag ahead of P21 to P27, 3 seconds
 S2   1121.20  spotter   Car left
@@ -257,7 +257,6 @@ S2   2785.53  engineer  P21 to P22 group ahead, P22 is 0.7 a lap quicker, plus 1
 S2   2834.93  engineer  A prototype is lapping you, 1 second back
 S2   2835.23  spotter   Car right
 S2   2836.23  spotter   Clear
-S2   2929.13  engineer  Box this lap / 4 tyres, add 80 litres
 S2   2935.13  engineer  P18 to P21 group ahead, P21 is 0.3 a lap quicker, plus 17 iRating available
 S2   2939.23  engineer  A prototype is lapping you, 3 seconds back
 S2   2950.83  engineer  Blue flag
@@ -271,14 +270,13 @@ S2   2999.23  engineer  1 second
 S2   3010.83  spotter   Car left
 S2   3012.63  engineer  A prototype is lapping you, 1 second back
 S2   3014.13  spotter   Clear
-S2   3021.63  engineer  Box, box
 S2   3033.53  engineer  Stopping for 4 tyres, 80 litres of fuel, tearoff and fast repair
 S2   3047.63  engineer  Halfway home, 45 minutes left
 S2   3053.93  engineer  Box in 5
 S2   3055.93  engineer  3
 S2   3056.93  engineer  2
 S2   3057.93  engineer  1
-S2   3112.33  engineer  Short 2 laps on fuel, one stop does it
+S2   3112.33  engineer  Short 1 lap on fuel, one stop does it
 S2   3118.63  spotter   Car left
 S2   3119.13  spotter   Clear
 S2   3122.63  spotter   Wait, After P14, 5 seconds
@@ -326,7 +324,7 @@ S2   3652.33  engineer  Box in 5
 S2   3654.33  engineer  3
 S2   3655.33  engineer  2
 S2   3656.33  engineer  1
-S2   3664.43  engineer  Fuel to the end, 1 lap spare
+S2   3664.43  engineer  Fuel to the end, 2 laps spare
 S2   3675.43  engineer  Blue flag
 S2   3690.33  engineer  Blue flag
 S2   3699.13  engineer  A prototype is lapping you, 5 seconds back

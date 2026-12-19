@@ -200,7 +200,10 @@ races only.
 - **Fuel to the end**: burn in L/min over his last 5 clean green laps (no caution, no pit road);
   minutes of fuel against minutes to the end (the clock plus a lap in a timed race, else laps left at
   his green lap time), said in laps. Tank = `DriverCarFuelMaxLtr` × `DriverCarMaxFuelPct` (Pocono's 50 %
-  cap: 35.4 L). Checked against fuel left at the flag (Daytona, Spa, Oschersleben), errs short.
+  cap: 35.4 L). Checked against fuel left at the flag (Daytona, Spa, Oschersleben), errs short. Since 12-18 (his,
+  after Monza): short means short of the laps left (the 1.1-lap reserve only goes into a stop's fill), within half a
+  lap is "cutting it close" in litres, and in a timed race the leader's extra lap is said when it would leave him
+  short. The math: [Strategy math](strategy-math.md).
 - **Cautions**: iRacing sets caution waving (0x8000) then caution (0x4000), never the yellow bits;
   the pace car rolling is a second trigger. Two grid moments: **Caution: first line** (his first
   crossing behind the pace car, pits closed) and **Caution: after the pits** (his first crossing after

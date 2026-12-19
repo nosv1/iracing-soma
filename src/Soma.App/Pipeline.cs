@@ -263,21 +263,12 @@ internal sealed class Pipeline(
     /// <summary>Sets the stop's fuel and tyres in iRacing (live only, 12-13); null in a replay.</summary>
     public Func<PitPlan, bool>? SetPitService { get; init; }
 
-    /// <summary>A box call with a service sets it in iRacing, once he's confirmed the strategy for this track and car
-    /// (12-13, his: "then I can let Soma set the fuel and tyres too; I can always change them after").</summary>
-    private void SetService(EventFact fact, SessionInfo info, SomaSettings? current)
+    /// <summary>A box call with a service sets it in iRacing (his, 12-18 after Monza: "if it says box, it should set the
+    /// services for me"; before, only once a strategy was confirmed for the track and car). He can change them after.</summary>
+    private void SetService(EventFact fact)
     {
-        if (fact is not BoxAheadFact { Service: { } service } || SetPitService is not { } set || current is null
-            || LiveCombo.From(info) is not { } combo)
+        if (fact is not BoxAheadFact { Service: { } service } || SetPitService is not { } set)
         {
-            return;
-        }
-        // Confirmed for this track and car: a saved race plan (per track and car, 12-14), or the briefing's confirmation.
-        DateTime now = DateTime.UtcNow;
-        if (SavedRacePlan.For(current.RacePlans, combo.TrackId, combo.CarId, now) is null
-            && current.StrategyConfirmed?.Holds(combo.TrackId, combo.CarId, now) != true)
-        {
-            Log.Info($"pit service not set: no race plan saved for track {combo.TrackId}, car {combo.CarId} (said: {service.Say()})");
             return;
         }
         bool sent = set(service);
@@ -424,6 +415,8 @@ internal sealed class Pipeline(
             player.PitBox.MarksS = current.PitBoxMarksS;
             player.Fuel.EveryLaps = current.FuelEveryLaps;
             player.Fuel.ReserveLaps = current.FuelReserveLaps;
+            player.Fuel.CloseLaps = current.FuelCloseLaps;
+            player.Fuel.BorderS = current.FuelBorderS;
             player.BlueFlags.WindowS = current.LappingWindowS;
             player.LappedAhead.MarkS = current.LappedAheadMarkS;
             player.LappedAhead.GroupGapS = current.PassGroupS;
@@ -542,7 +535,7 @@ internal sealed class Pipeline(
                     _said.Add((said, fact));
                 }
                 onFact(said, frame.SessionTime);
-                SetService(said, frame.Info, settings?.Current);
+                SetService(said);
             }
             foreach (EventFact fact in raceStart)
             {

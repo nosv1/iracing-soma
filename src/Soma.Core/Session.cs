@@ -225,26 +225,58 @@ internal sealed class Session
         }
     }
 
+    /// <summary>His laps to the flag, the one he's on included, counted from its start (fuel, 12-18). A lap race's
+    /// count is the leader's (its lap included), so just before his own line, the leader already across, it's one short
+    /// for him (the 1.1-lap reserve hid that until it left the fuel comparison): his laps are where he'll be when the
+    /// leader finishes, as in a timed race. Without the leader's pace, the count as it is.</summary>
+    public int? HisLapsLeft => DurationType switch
+    {
+        DurationType.Timed => EstimateLapsLeft(),
+        DurationType.Laps when SessionLapsRemain >= 1 && LeaderPace() is ({ } leader, { } lap) => HisLaps(leader, lap, SessionLapsRemain),
+        DurationType.Laps => SessionLapsRemain,
+        _ => null,
+    };
+
     /// <summary>Timed race: his laps left (12-10, his). The leader ends the race: the leader's laps left at its
     /// typical lap (<see cref="PaceWindow"/>, the middle 3 of its last 5 green laps; its best lap before it has
     /// one), from where it is now; his are those he drives in that time (12-15: a GT3 was given the GTPs' laps, and
     /// laps down were taken off though they don't shorten his race). The "+ 1" is the finish rule. Pit stops still to come aren't counted yet (backlog). Null without P1 or a lap time.</summary>
-    public int? EstimateLapsLeft()
+    public int? EstimateLapsLeft() =>
+        LeaderPace() is ({ } leader, { } lap) ? HisLaps(leader, lap, LeaderLaps(leader, lap)) : null;
+
+    /// <summary>Timed race on a border (his, 12-18 after Monza: "how unlikely it is that the leader causes another lap"):
+    /// how much quicker a lap than its typical the leader must be to finish one more lap before the clock runs out,
+    /// seconds; only when that lap would be one more of his too. Null in a lap race, without the leader's pace, or with
+    /// the clock run out.</summary>
+    public double? ExtraLapGainS()
     {
-        // The overall leader ends the race, whatever its class (12-13, his: "need to use the overall leader").
+        if (DurationType != DurationType.Timed || SessionTimeRemain <= 0 || LeaderPace() is not ({ } leader, { } lap))
+        {
+            return null;
+        }
+        int laps = LeaderLaps(leader, lap);
+        double toLastLine = laps - leader.LapDist; // its last line now comes after the clock runs out
+        if (toLastLine <= 0 || HisLaps(leader, lap, laps + 1) <= HisLaps(leader, lap, laps))
+        {
+            return null;
+        }
+        return lap - (SessionTimeRemain / toLastLine);
+    }
+
+    /// <summary>The overall leader, who ends the race whatever its class (12-13, his: "need to use the overall leader"),
+    /// and its lap; null without either.</summary>
+    private (Car Leader, double LapS)? LeaderPace()
+    {
         Car? leader = OverallLeaderIdx is { } overall ? Cars.GetValueOrDefault(overall)
             : Positions.TryGetValue(1, out int leaderIdx) ? Cars.GetValueOrDefault(leaderIdx) : null;
-        if (leader is null)
-        {
-            return null;
-        }
-        if (PaceS(leader) is not { } lap || lap <= 0)
-        {
-            return null;
-        }
-        double doneThisLap = leader.LapDist * lap;
-        int leaderLaps = SessionTimeRemain < lap - doneThisLap ? 1 : (int)((SessionTimeRemain + doneThisLap) / lap) + 1;
-        return HisLaps(leader, lap, leaderLaps);
+        return leader is not null && PaceS(leader) is { } lap && lap > 0 ? (leader, lap) : null;
+    }
+
+    /// <summary>The leader's laps left at <paramref name="lapS"/>, the one it's on included, "+ 1" for the finish rule.</summary>
+    private int LeaderLaps(Car leader, double lapS)
+    {
+        double doneThisLap = leader.LapDist * lapS;
+        return SessionTimeRemain < lapS - doneThisLap ? 1 : (int)((SessionTimeRemain + doneThisLap) / lapS) + 1;
     }
 
     private double? PaceS(Car car) => PaceWindow.TypicalS(car, SessionNum) ?? car.BestLap(SessionNum)?.LapTimeS;
