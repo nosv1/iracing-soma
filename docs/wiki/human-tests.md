@@ -50,6 +50,13 @@ and the log says `pit service set: …` or `NOT set (Windows refused)`.
   box call, so Soma never set the service (iRacing's default 106 L + tyres stood): box ahead of the leader only speaks
   when the leader is about to lap him. Fixed: "Box this lap" for fuel (`ff6171b`). Also a false "Wait, After P10" at
   155 kph (stale 60 Hz frames; fixed `de06571`, fixture `glen_stale_estimate`). Run again.
+- **12-19, `20261219-171513`** (Ricard GP, Merc, AI, 20 min, 15 L, a set lasts 30 %, autofill on): **passed.** "Short 6
+  laps on fuel, one stop does it"; just past pit entry "Box this lap / 4 tyres, add 26 litres" with `pit service set: 4
+  tyres, add 26 litres`; "Box, box"; "Stopping for 4 tyres, 26 litres of fuel and tearoff"; the box countdown 5, 3, 2, 1;
+  "Fuel to the end, 1 lap spare". **Soma's litres win over autofill:** iRacing added 26.0 L (autofill enabled, not
+  active), four tyres, 31.0 s in the stall. He reached the stall with 0.43 L (road: to 0.0, his rule), after iRacing's
+  own estimate said under a lap. Not heard: the plan on the grid (saved 5 s before gridding ended). For Ricard use a set
+  lasts 30 %: at 50 % (53 L) a 20 min race burns about 38 L, so the stop would be fuel only.
 
 ## Leave the pits in qualifying
 

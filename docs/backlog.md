@@ -58,6 +58,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Bugs (his flags)
 
+- **Stop cost from broken test-drive laps** (12-19, the Ricard pit test): the log said "stop for track 606: 143.8 s +
+  litres / 2.14 L/s". From the 12-17 test drive's stops on laps 1 and 2 (losses 150 s and 120 s): those laps were a
+  155 s out lap and a 244 s lap, not an in lap and an out lap against green running. Real at Ricard: 71.9 s on pit road,
+  31.0 s stopped (4 tyres, 26 L). Feeds the briefing's strategies and the box-ahead call, so Ricard's strategies are off
+  until fixed. His call: which stops count (green in and out laps only, or drop test drives' reset laps).
 - **The box call asks a lap too much fuel when said late in a lap** (12-18 Monza, `20261218-201254`, 1533 s): "Box this
   lap, add 40 litres" was said just before the line (Monza's pit entry is before it). The fill counts the lap he's on as a
   whole lap when he's 98% through it: 4 L too many. Right: 36 L (10 laps after the stop at 3.65 L, the 1.1-lap reserve, less
