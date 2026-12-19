@@ -39,6 +39,20 @@ Before anything is built: **"What decision does this change, who makes it, and w
 - **Every backlog item from 12-18 on names its hat and the decision it serves.** Older items
   aren't retrofitted.
 
+## Who speaks (his, 12-18)
+
+**Soma** produces the facts and has no voice. It sends them to two places:
+
+- **The strategist** (its own voice) filters Soma's facts by the race goals and sends the ones that matter to the
+  **engineer** (its own voice) to say. Its own voice is for the decisions: push, defend, save, box. In his words, the
+  strategist "is just a way to filter out the situational awareness calls that currently exist, but also its goal is
+  to satisfy the race goals". The race goals are in [strategy math](strategy-math.md): finish, beat the iRating line,
+  then time.
+- **The spotter** gets its facts straight from Soma and works as it does now: what's around the car, said at once.
+
+A fact the strategist holds back isn't lost: it stays in the log, and the debrief can show what was held and why. This
+also answers the trust budget: the proof calls built his trust, and now the strategist thins them out.
+
 ## The hats
 
 Each hat has one goal. What each one says, and when it says it, is his to write.

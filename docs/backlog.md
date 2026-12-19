@@ -171,6 +171,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Calls to build
 
+- **Overtake threat before a long straight** (12-18, his; spotter, action; decision: defend the line and get a good exit):
+  a car behind within 0.4 s as he comes up to a long straight. The straights are the learned call windows
+  (`StraightWindows`, from his clean laps per track, each with its length); "long" is a share of the lap. 0.4 s and the
+  length are settings. Wording and the moment (before the corner onto the straight, or at its exit) are his.
+
 - **Strategist on the car-ahead and car-behind calls: the field's trend** (12-18, his, while waiting to race; strategist,
   action; decision: push or manage). The engineer's catch and slowest-ahead calls are proof; what to do with them is the
   strategist's and his. Is the field speeding up or slowing down, against his own trend? Field quicker and him slower:
