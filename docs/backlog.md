@@ -58,6 +58,16 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Bugs (his flags)
 
+- **The box call asks a lap too much fuel when said late in a lap** (12-18 Monza, `20261218-201254`, 1533 s): "Box this
+  lap, add 40 litres" was said just before the line (Monza's pit entry is before it). The fill counts the lap he's on as a
+  whole lap when he's 98% through it: 4 L too many. Right: 36 L (10 laps after the stop at 3.65 L, the 1.1-lap reserve, less
+  the 4.76 L he arrived with). The laps left were right at every line (replayed), and so was the burn. Fix: count from
+  where he is in the lap (the fuel as if at the line), for the fuel call too. Test first from this recording.
+- **A box call sets the service** (12-18, his, after Monza: "if it says box, it should set the services for me"). It
+  only sets them once a race plan is saved or the briefing confirms the strategy (12-13), so at Monza it said 40 L and
+  iRacing's autofill put in 34. His new rule: every box call with a service sets it. Check with autofill on: which one
+  wins.
+
 - **A wreck ahead** (12-15, the Glen's lap 1: two GT3s stopped in the esses, he had to stop to miss one, P28 to P35).
   (1) "Wait, After P37" was said while he braked for it: the rejoin watch took slowing for a wreck as an off of his own. Only
   watch when he's the one in trouble, not when cars just ahead are stopped or slow. (2) Nothing said the track was blocked:
@@ -90,6 +100,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   "recording saved". The recording was fine; shutdown order.
 
 ## Open design calls (his)
+
+- **Box for fuel near the end, or save it?** (12-18 Monza): with 3 laps to go Soma said "Box this lap, add 6 litres"
+  (and again on the last lap) because his fuel was under the 1.1-lap reserve. He made the flag with 2.05 L, 0.56 of a lap.
+  A 30 s stop there costs places. Near the end, when the fuel reaches the flag without the reserve, should it say "save
+  fuel" instead of box? And after the stop, "Short 1 lap" was right against the reserve (34 L in, not 40).
 
 - **Strategy dial** (12-13, his): the Moza KS's unused engine-map encoder (a click per turn, turns forever) picks the
   strategy. Each click steps to the next (wrapping), and Soma says it ("Aggressive"); 3 s with no click (a setting) and
@@ -192,6 +207,16 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   the reason, the typical pace against his ("P4 is out of reach, their typical lap is 0.3 quicker than yours"), then
   quiet. If it becomes catchable (their pace drops, they pit), the strategist speaks again: push. The goals it works to
   are in [mission](wiki/mission.md#who-speaks-his-12-18).
+  **Defending (his, 12-18 after Monza):** how hard depends on how soon the faster car behind catches him. Catching
+  him with 2 to go: defend with everything. Catching him with half the race left and faster: don't fight it much;
+  defending costs race time, and risks losing more later. Safe from the rest of the field (nobody else catches him before
+  the flag): give him the pace to keep hitting. Next step, his: project everyone's race to the flag from their pace. How
+  hard a pass is at each track isn't known; a car much faster than the one it's behind gets by more easily. Open: where
+  "defend" turns into "let them go" (laps left at the catch, the pace gap, or both).
+  **Positions in a pit cycle (12-18 Monza):** between his stop and the leaders' (1651-1790 s), the order on the road had
+  him P15 while he was really about P11. No call used it, but the strategist will need the order as it will be once
+  everyone has stopped. iRacing's relative lags the other way: it kept him P13 for a lap after he passed three cars
+  leaving the pits (Soma's P9 was right).
 
 - **Desired incident rate on the grid** (12-18, his; engineer, proof; decision: how hard to push before the start): say
   the rate he wants with the iRating line on the grid, not on joining, where it gets lost. Official: the corners per
