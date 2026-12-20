@@ -5,11 +5,14 @@ namespace Soma.App;
 /// <summary>One car's lap in races.db, as the briefing reads it.</summary>
 internal sealed record DbLap(string Recording, int SessionNum, int CarIdx, int Lap, double? TimeS, double? FuelL, bool Green, int Position, int Wetness)
 {
-    /// <summary>iRacing's TrackWetness: 1 dry, 2 mostly dry, 3 very lightly wet ... 7 extremely wet. Wet from 3
-    /// (12-11: his call to split dry and wet; the line is Claude's, he has little wet running yet).</summary>
-    public const int FirstWet = 3;
+    /// <summary>iRacing's TrackWetness: 1 dry, 2 mostly dry, 3 very lightly wet ... 7 extremely wet. Split dry
+    /// from wet (his, 12-11); wet from 4, lightly wet (his, 12-20: "very lightly wet being the line to dry"; was 3, Claude's).</summary>
+    public const int FirstWet = 4;
 
-    public bool Wet => Wetness >= FirstWet;
+    public bool Wet => IsWet(Wetness);
+
+    /// <summary>Unknown (0) is dry.</summary>
+    public static bool IsWet(int wetness) => wetness >= FirstWet;
 
     /// <summary>The session's type (Race, Practice ...), read with his own laps only.</summary>
     public string Session { get; init; } = "";

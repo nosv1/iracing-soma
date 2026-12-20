@@ -309,7 +309,7 @@ internal sealed class Pipeline(
         {
             return;
         }
-        bool wet = frame.TrackWetness >= DbLap.FirstWet;
+        bool wet = DbLap.IsWet(frame.TrackWetness);
         string combination = $"{combo.TrackId}:{combo.CarId}:{wet}";
         string key = $"{combination}#{RaceDb.Changes.Count}";
         if (key != _burnKey)

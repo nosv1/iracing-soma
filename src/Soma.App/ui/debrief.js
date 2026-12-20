@@ -97,16 +97,19 @@
     return `<div class="db-facts">${items.map(([k, v, s]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b><small>${esc(s ?? "")}</small></div>`).join("")}</div>`;
   }
 
+  // Wet and dry apart (12-20, his): a heading where the track changes, and each lap against the best of its own kind.
   function lapsTable(d) {
-    const timed = d.laps.filter(l => l.timeS > 0 && !l.pitRoad).map(l => l.timeS);
-    const best = timed.length ? Math.min(...timed) : 0, span = best * 0.04;
+    const bestOf = wet => { const t = d.laps.filter(l => l.wet === wet && l.timeS > 0 && !l.pitRoad).map(l => l.timeS); return t.length ? Math.min(...t) : 0; };
+    const bests = { wet: bestOf(true), dry: bestOf(false) }, mixed = d.laps.some(l => l.wet) && d.laps.some(l => !l.wet);
     let prev = null;
     const rows = d.laps.map(l => {
+      const best = l.wet ? bests.wet : bests.dry, span = best * 0.04;
+      const head = mixed && l.wet !== prev?.wet ? `<tr class="win"><td colspan="6">${l.wet ? "Wet" : "Dry"} track${best ? `, best ${lapTime(best)}` : ""}</td></tr>` : "";
       const burn = prev && prev.fuelL != null && l.fuelL != null && !l.pitRoad && !prev.pitRoad ? prev.fuelL - l.fuelL : null;
       const up = prev && l.incidents > prev.incidents ? `+${l.incidents - prev.incidents}` : "";
       const w = l.timeS > 0 && !l.pitRoad ? Math.max(2, Math.min(100, (l.timeS - best) / span * 100)) : 0;
       prev = l;
-      return `<tr class="${l.pitRoad ? "pit" : ""}${l.timeS === best ? " best" : ""}"><td>${l.lap}</td><td>${l.pitRoad ? "pit" : lapTime(l.timeS)}</td>`
+      return head + `<tr class="${l.pitRoad ? "pit" : ""}${l.timeS === best ? " best" : ""}"><td>${l.lap}</td><td>${l.pitRoad ? "pit" : lapTime(l.timeS)}</td>`
         + `<td class="db-bar"><i style="width:${w}%"></i></td><td>${n(l.fuelL)}</td><td>${n(burn, 2)}</td><td class="db-inc">${up}</td></tr>`;
     }).join("");
     return `<section class="grp"><h3>Laps</h3><table class="db-t"><thead><tr><th>Lap</th><th>Time</th><th>to best + 4 %</th><th>Fuel L</th><th>Used</th><th>Inc</th></tr></thead><tbody>${rows}</tbody></table></section>`;
@@ -141,8 +144,8 @@
   function stopsTable(d) {
     if (!d.stops.length) return "";
     const pct = v => v == null ? "–" : Math.round(v);
-    const rows = d.stops.map(s => `<tr><td>${s.lap}</td><td>${n(s.laneS)}</td><td>${n(s.stoppedS)}</td><td>${n(s.fuelAddedL)}</td><td>${s.tyresChanged}</td>${s.treadLeft.map(v => `<td>${pct(v)}</td>`).join("")}<td>${s.repairS > 0 ? n(s.repairS) : ""}</td></tr>`).join("");
-    return `<section class="grp"><h3>Stops</h3><div class="db-scroll"><table class="db-t"><thead><tr><th>Lap</th><th title="seconds on pit road">Lane s</th><th title="seconds stopped in the box">Stop s</th><th>Fuel L</th><th>Tyres</th><th title="tread left, %">LF %</th><th>RF %</th><th>LR %</th><th>RR %</th><th>Repair s</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+    const rows = d.stops.map(s => `<tr><td>${s.lap}</td><td>${n(s.laneS)}</td><td>${n(s.stoppedS)}</td><td>${n(s.fuelAddedL)}</td><td>${s.tyresChanged}</td>${s.treadLeft.map(v => `<td>${pct(v)}</td>`).join("")}<td>${s.repairS > 0 ? n(s.repairS) : ""}</td><td>${s.optRepairS > 0 ? n(s.optRepairS) : ""}</td></tr>`).join("");
+    return `<section class="grp"><h3>Stops</h3><div class="db-scroll"><table class="db-t"><thead><tr><th>Lap</th><th title="seconds on pit road">Lane s</th><th title="seconds stopped in the box">Stop s</th><th>Fuel L</th><th>Tyres</th><th title="tread left, %">LF %</th><th>RF %</th><th>LR %</th><th>RR %</th><th title="required repairs">Repair s</th><th title="optional repairs on offer when you stopped, not how much you stayed for">Optional s</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
   }
 
   function paceStrip(d) {

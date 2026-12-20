@@ -5,7 +5,7 @@ internal sealed record DebriefSession(string Recording, long SubsessionId, int S
     string StartedUtc, bool TestDrive, int Laps, int TrackId);
 
 internal sealed record DebriefStop(int Lap, double? LaneS, double? StoppedS, double? FuelAddedL, int TyresChanged,
-    double?[] TreadLeft, double? RepairS);
+    double?[] TreadLeft, double? RepairS, double? OptRepairS);
 
 internal sealed record DebriefIncident(int Lap, double LapPct, int Added, int Total);
 
@@ -114,9 +114,10 @@ internal sealed class DebriefSource(string dbPath)
 
     private static List<DebriefLap> Laps(RaceDb db, object[] key, int me) =>
         [.. db.Rows("""
-            SELECT lap, lap_time_s, pit_road, caution, stint_lap, fuel_l, incidents FROM laps
+            SELECT lap, lap_time_s, pit_road, caution, stint_lap, fuel_l, incidents, wetness FROM laps
             WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3 ORDER BY lap
-            """, [.. key, me]).Take(Debrief.MaxLaps).Select(r => LapOf(r))];
+            """, [.. key, me]).Take(Debrief.MaxLaps)
+            .Select(r => LapOf(r) with { Wet = DbLap.IsWet(BriefingData.Int(r[7]) ?? 0) })];
 
     /// <summary>A lap row (lap, lap_time_s, pit_road, caution, stint_lap, fuel_l, incidents) as the Debrief reads it; the
     /// briefing's run plans read the same (12-19).</summary>
@@ -137,11 +138,11 @@ internal sealed class DebriefSource(string dbPath)
 
     private static List<DebriefStop> Stops(RaceDb db, object[] key, int me) =>
         [.. db.Rows("""
-            SELECT lap, lane_s, stopped_s, fuel_added_l, tyres_changed, wear_lf, wear_rf, wear_lr, wear_rr, repair_s FROM stops
+            SELECT lap, lane_s, stopped_s, fuel_added_l, tyres_changed, wear_lf, wear_rf, wear_lr, wear_rr, repair_s, opt_repair_s FROM stops
             WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3 ORDER BY in_at_s
             """, [.. key, me]).Take(Debrief.MaxLaps).Select(r => new DebriefStop(BriefingData.Int(r[0]) ?? 0, BriefingData.Dbl(r[1]),
             BriefingData.Dbl(r[2]), BriefingData.Dbl(r[3]), BriefingData.Int(r[4]) ?? 0,
-            [BriefingData.Dbl(r[5]), BriefingData.Dbl(r[6]), BriefingData.Dbl(r[7]), BriefingData.Dbl(r[8])], BriefingData.Dbl(r[9])))];
+            [BriefingData.Dbl(r[5]), BriefingData.Dbl(r[6]), BriefingData.Dbl(r[7]), BriefingData.Dbl(r[8])], BriefingData.Dbl(r[9]), BriefingData.Dbl(r[10])))];
 
     private static List<DebriefIncident> Incidents(RaceDb db, object[] key) =>
         [.. db.Rows("""
