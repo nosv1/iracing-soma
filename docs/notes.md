@@ -1198,9 +1198,8 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
 **Handoff, 12-20 after the IMSA 2 h 40 at the Glen (read this one first):** he finished P16 to P6. The work list is
 [debriefs/imsa-2h40-glen-2026-12-20.md](debriefs/imsa-2h40-glen-2026-12-20.md): his asks, what the recording shows, what's open.
 - **State:** `main` has the debrief and these notes. Branch `claude/debrief-page` (not merged, his call) has the Debrief
-  tab's fixes: wet and dry laps apart, optional repairs, wider boxes. The release build is 12-20 07:40 (1434cc1). His "Don't push
-  anything yet" (12-20, during the race) hasn't been lifted: the commits after d5739c2 are local, docs only. Ask before
-  pushing. Untracked `dotnet-tools.json`, `no_tokens.md`, `scratch.gs` were there before: leave them.
+  tab's fixes: wet and dry laps apart, optional repairs, wider boxes. The release build is 12-20 07:40 (1434cc1). `main` is pushed (his OK, 12-20); the
+  branch is local only. Untracked `dotnet-tools.json`, `no_tokens.md`, `scratch.gs` were there before: leave them.
 - **Built this morning:** on the grid with no plan of the race's length, it plans from the fuel in the car and says so;
   with no burn known, silent until it's measured, then the plan if a stop is needed; the fuel call counts stops as the
   plan does. Left over: the Briefing's notice, and whether the engineer's fuel line stays on air next to the plan.
