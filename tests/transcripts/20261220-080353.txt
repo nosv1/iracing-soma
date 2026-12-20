@@ -135,7 +135,7 @@ S2   1399.75  spotter   Clear
 S2   1426.95  engineer  Gap to the P10 to P11 group ahead is 8.8 seconds, P11 is 0.5 a lap quicker, plus 34 iRating available
 S2   1433.85  engineer  Prototype approaching, 5 seconds
 S2   1463.15  engineer  3 seconds
-S2   1473.45  engineer  Yellow. A prototype caused it
+S2   1473.45  engineer  Yellow, 2 cars. A prototype caused it
 S2   1474.65  engineer  1 second to approaching prototype
 S2   1481.55  engineer  2 prototypes approaching, 1 second
 S2   1484.35  engineer  Yellow cleared
@@ -613,7 +613,7 @@ S2   7373.28  spotter   Clear
 S2   7373.38  spotter   Car right
 S2   7373.88  spotter   Clear
 S2   7377.18  engineer  Next 2 cars are blue flags, 3 seconds
-S2   7420.68  engineer  Yellow. A prototype caused it
+S2   7420.68  engineer  Yellow, 2 cars. A prototype caused it
 S2   7424.58  engineer  Prototype approaching, 1 second
 S2   7436.88  engineer  Yellow cleared
 S2   7437.58  engineer  2 prototypes approaching, 5 seconds
@@ -774,7 +774,7 @@ S2   9922.45  engineer  1 second
 S2   9933.55  spotter   Car left
 S2   9934.25  engineer  Prototype approaching, 5 seconds
 S2   9935.95  spotter   Clear
-S2   9947.25  engineer  Yellow. P10 caused it, lapped car
+S2   9947.25  engineer  Yellow, 2 cars. P10 caused it, lapped car
 S2   9948.55  engineer  Yellow cleared
 S2   9955.95  spotter   Car right
 S2   9957.45  spotter   Clear

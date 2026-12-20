@@ -16,7 +16,7 @@ S2    234.90  spotter   Clear
 S2    240.20  spotter   Car alongside
 S2    240.90  spotter   Clear
 S2    245.40  spotter   Car right
-S2    246.10  engineer  Yellow. P14 caused it
+S2    246.10  engineer  Yellow, 6 cars. P14 caused it
 S2    248.20  spotter   Clear
 S2    249.90  spotter   Car right
 S2    254.20  spotter   Clear

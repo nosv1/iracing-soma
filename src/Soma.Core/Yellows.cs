@@ -3,7 +3,7 @@ namespace Soma;
 /// <summary>Who caused the yellow he's driving into (Chris, 12-09): the car ahead of him that's off
 /// or crawling. iRacing names nobody; from the 12-08 recordings, when his local yellow came on the
 /// cause was the nearest car ahead within a few hundred metres that was off track or under ~15 m/s
-/// (P4 at 4 m/s 170 m ahead; P7 off at 5 m/s).</summary>
+/// (P4 at 4 m/s 170 m ahead; P7 off at 5 m/s). The cars involved: every car like that within <see cref="MaxAheadM"/>.</summary>
 internal static class Yellows
 {
     public const SessionFlags Mask = SessionFlags.Yellow | SessionFlags.YellowWaving;
@@ -24,18 +24,24 @@ internal static class Yellows
         }
         Car? nearest = null;
         double nearestM = MaxAheadM;
+        int cars = 0;
         foreach (Car car in session.Cars.Values)
         {
             double aheadM = (((car.LapDist - me.LapDist) % 1 + 1) % 1) * session.TrackLengthM;
-            if (car.Idx != me.Idx && car.LapDist >= 0 && aheadM <= nearestM && IsInTrouble(car, session.TrackLengthM))
+            if (car.Idx == me.Idx || car.LapDist < 0 || aheadM > MaxAheadM || !IsInTrouble(car, session.TrackLengthM))
             {
-                nearest = car;
-                nearestM = aheadM;
+                continue;
+            }
+            cars++;
+            if (aheadM <= nearestM)
+            {
+                (nearest, nearestM) = (car, aheadM);
             }
         }
         return nearest is null ? null : new YellowCause(nearest.Position, Lapped: nearest.RaceDistance < me.RaceDistance - 0.5)
         {
             OtherClass = nearest.SameClass(me) ? null : session.ClassNameOf(nearest.Idx), // no place: not his race (12-13)
+            Cars = cars,
         };
     }
 
@@ -53,4 +59,8 @@ internal sealed record YellowCause(int Position, bool Lapped)
 {
     /// <summary>Another class's car, as said ("a GTP"); null for his own class (12-13).</summary>
     public string? OtherClass { get; init; }
+
+    /// <summary>Cars off or crawling in the stretch ahead, the cause included (his, 12-20: "include number of cars involved
+    /// in upcoming yellow (best estimate)").</summary>
+    public int Cars { get; init; } = 1;
 }

@@ -28,12 +28,16 @@ internal sealed record SessionChangedFact : EventFact
 internal sealed record FlagsChangedFact(SessionFlags NewFlag, YellowCause? Cause = null) : EventFact
 {
     /// <summary>Placeholder wording for the cause (Chris, 12-09: phrasing later).</summary>
-    public override string ToSpeech() => Cause switch
+    public override string ToSpeech()
     {
-        { OtherClass: { } other } => $"{Phrase(NewFlag)}. {char.ToUpperInvariant(other[0])}{other[1..]} caused it",
-        { } cause => $"{Phrase(NewFlag)}. P{cause.Position} caused it{(cause.Lapped ? ", lapped car" : "")}",
-        null => Phrase(NewFlag),
-    };
+        string flag = Phrase(NewFlag) + (Cause is { Cars: > 1 } many ? $", {many.Cars} cars" : "");
+        return Cause switch
+        {
+            { OtherClass: { } other } => $"{flag}. {char.ToUpperInvariant(other[0])}{other[1..]} caused it",
+            { } cause => $"{flag}. P{cause.Position} caused it{(cause.Lapped ? ", lapped car" : "")}",
+            null => flag,
+        };
+    }
 
     public static string Phrase(SessionFlags flag) => flag switch
     {

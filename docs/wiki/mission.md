@@ -121,7 +121,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Fastest car behind | Proof | P5 behind is faster than you by 0.4 seconds a lap / They'll catch you in 6 laps. You're pulling away from P5 | A car that reaches him before the flag at that rate; once, until one of them pulls away |
 | After a pass | Proof | P4 ahead, you're 0.3 a lap quicker, plus 14 iRating available | 5 s after his last pass, once clear of the car passed |
 | Race milestones | Proof | Halfway home, 12 minutes left. 5 laps to go. Last lap | Always at the line |
-| Flags | Proof | Green. Yellow. P4 caused it. Yellow cleared. Debris. Meatball. Black flag. Checkered flag | When the flag changes |
+| Flags | Proof | Green. Yellow, 2 cars. P4 caused it. Yellow cleared. Debris. Meatball. Black flag. Checkered flag | When the flag changes |
 | Incidents | Action | Off track, you're at 2x. 1 a minute from here | Each incident: what it was and his count; the rate he can afford when close to a limit |
 | Car ahead went off | Proof | P4 towed (or his place once he's passed them) | A car ahead within 10 s: once it's back up to speed, towed, or passed |
 | Car lapping you | Proof | The leader will lap you in 6 laps (boxing now adds a stop, stay out, planned stop in 31 laps). P2 lapping you, 3 seconds back | At the line when the leader will lap him, once; then a countdown as a lapping car of his class arrives |

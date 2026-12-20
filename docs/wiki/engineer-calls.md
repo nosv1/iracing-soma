@@ -45,7 +45,8 @@ compass) stepped by lap distance, the clean lap that closes best kept. Spa close
 - One phrase per flag (12-09): "Yellow", "Green", "Debris", "Meatball", "White flag"...
 - **Yellow cause and clear** (12-09): his yellow bit is local, on approaching the incident and off a
   few seconds past it. When it comes on, the nearest car ahead within 600 m that's off track or
-  under 15 m/s is named by on-track position ("Yellow. P20 caused it", ", lapped car" when lapped);
+  under 15 m/s is named by on-track position ("Yellow. P20 caused it", ", lapped car" when lapped); with more than one car
+  like that within the 600 m, how many (his, 12-20: "Yellow, 3 cars. P20 caused it", a best estimate);
   "Yellow cleared" when it goes off. Fixture `yellow_cause`. Wording is a placeholder.
 
 ## Session timing (12-09)

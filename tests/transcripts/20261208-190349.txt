@@ -55,7 +55,7 @@ S2    495.18  spotter   Still there
 S2    495.78  spotter   Clear
 S2    499.68  engineer  P19 to P20 group ahead, still minus 30 iRating there
 S2    515.08  engineer  Fastest lap, P2, 2:19.58
-S2    517.18  engineer  Yellow. P17 caused it
+S2    517.18  engineer  Yellow, 4 cars. P17 caused it
 S2    517.98  engineer  Fastest lap, P5, 2:18.39
 S2    519.08  engineer  Gap to the P10 to P18 group ahead is 3.5 seconds, still minus 17 iRating there
 S2    528.38  engineer  Yellow cleared
@@ -80,7 +80,7 @@ S2    945.48  engineer  Halfway home, 8 minutes left
 S2    989.18  spotter   Car left
 S2    990.08  spotter   Clear
 S2   1010.38  engineer  Debris
-S2   1013.28  engineer  Yellow. P10 caused it
+S2   1013.28  engineer  Yellow, 3 cars. P10 caused it
 S2   1019.48  engineer  Yellow cleared
 S2   1057.48  spotter   Car right
 S2   1061.48  spotter   Still there
