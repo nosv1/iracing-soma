@@ -138,6 +138,23 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Turn numbers use Soma's picks too** (12-20, his: none heard on the Glen out lap): the Track tab shows his turns else
   Soma's picks, but the call reads saved turns only (`Pipeline.TurnsFor`), and Edit then Done without a click saves
   nothing. One lookup for both, as sections have. Test from this morning's Glen practice recording.
+- **From the Glen race recording** (12-20, `20261220-080353`, P16 to P6, 85 laps; Claude's read, his calls on wording and
+  design). Each becomes a test from the recording first:
+  - **"Optional repairs done" when he left early:** left the box with about 35 s of 253 still to do (4923.7 s), then about
+    11 s of 34 (8365.6 s); both times Soma said they were done. iRacing zeroes `PitOptRepairLeft` as he pulls away, and
+    `PitStopWatch` reads zero as done. Wanted: done only if it ran down to zero in the box.
+  - **A drive-through called as a stop:** serving the black flag (5266 to 5292 s) he got "Stopping for 4 tyres, 51 litres"
+    and "Box in 5, 3, 2, 1". Wanted: neither with a black flag out. A stop-and-hold penalty needs the box: his call.
+  - **"Black flag" says nothing else** (5176 s): no reason, no fix. He had slowed to 26 km/h and touched pit road for
+    1.2 s at the entry (5153.6 s), which also set off "Stopping for 4 tyres".
+  - **"Box this lap to stay ahead of the leader / Fuel only, add 10 litres" on lap 31**, two laps after a full fill. It also
+    set the car's pit service to 10 litres, still announced on pit entry after the spin on lap 37. Wanted: his call on
+    when this call is worth making, and the pit service put back when he doesn't come in.
+  - **Traffic is most of what he hears:** about 6 in 10 of the engineer's 584 lines from green to flag were blue flags, "is
+    lapping you" and bare "3 seconds" / "1 second". His call on how much of that he wants in multiclass.
+  - **Catches too far off to matter:** "They'll catch you in 39 laps", "You'll catch them in 24 laps", "in 25 laps".
+  - **Worked:** 10, 5 and 3 laps to go and the last lap all right; "Fuel to the end, 2 laps spare" at the last stop, and
+    he took the flag with 6.6 L, two laps' worth.
 - **Strategy stop labels overlap** (12-20, his: "still a lot of overlapping here, for after the race"): the stop labels
   under each strategy bar run into each other when stops are close (Even stints 47 and 71, Full, then even 52 and 74, in
   the Glen 2 h 40 briefing). Made worse the same morning: a stop past 75% now ends its label at its tick (so it stays in
