@@ -62,7 +62,78 @@ public class RacePlanTests
         Assert.True(new StrategyConfirmation(606, 156, Sat).Holds(606, 156));
     }
 
-    /// <summary>No plan of the race's length: his pick, the plan saved or picked last.</summary>
+    /// <summary>12-20, the Glen (his: "HEY YOUR SAVED PLAN IS DIFFERENT THAN YOUR CURRENT SESSION"): 2 h 40 with only the
+    /// 90 min plan saved. The grid doesn't race it: it plans from the fuel in the car and says why.</summary>
+    [Fact]
+    public void APlanOfAnotherLengthIsntRaced()
+    {
+        SavedRacePlan glen90 = new(435, 156, Sat) { Minutes = 90, StopLaps = [24, 48], StopTyres = [false, true] };
+        SavedRacePlan? found = SavedRacePlan.For([glen90], 435, 156, new RaceLength(null, 160));
+        Assert.Equal((null, new RaceLength(null, 90)), SavedRacePlan.OnTheGrid(found, new RaceLength(null, 160)));
+        Assert.Equal((glen90, null), SavedRacePlan.OnTheGrid(found, new RaceLength(null, 90)));
+        Assert.Equal((null, null), SavedRacePlan.OnTheGrid(null, new RaceLength(null, 160)));
+        Assert.Equal((null, new RaceLength(null, 90)), SavedRacePlan.OnTheGrid(found, null)); // length unknown: not his plan's
+    }
+
+    [Theory]
+    [InlineData(null, 90.0, "Your saved plan is for 90 minutes, not this race. Plan from the fuel in the car: Full tanks, 2 stops, laps 24 and 48, tyres at 48")]
+    [InlineData(45, null, "Your saved plan is for 45 laps, not this race. Plan from the fuel in the car: Full tanks, 2 stops, laps 24 and 48, tyres at 48")]
+    [InlineData(null, null, "Your saved plan isn't for this race. Plan from the fuel in the car: Full tanks, 2 stops, laps 24 and 48, tyres at 48")]
+    internal void SaysWhenThePlanIsFromTheFuel(int? laps, double? minutes, string said) =>
+        Assert.Equal(said, new RacePlanFact(Strategy.FullTanks, [24, 48], [false, true], new RaceLength(laps, minutes)).ToSpeech());
+
+    /// <summary>12-20, his: no burn on the grid, say nothing; "once it notices the burn ... lmk a new strat is avail if
+    /// pitting is going to be needed". 40 laps on 50 L at 2 L a lap in a 60 L tank: at the line after lap 3 (two laps'
+    /// burn, the first line only marks the fuel), 44 L for 37 laps; 21 laps on it with a 1 L margin, so a stop at the
+    /// end of race lap 24, said once.</summary>
+    [Fact]
+    public void NoBurnOnTheGridSaysThePlanOnceItsMeasured()
+    {
+        var player = new Player(new PlayerConstants([])) { SavedPlanFor = new RaceLength(null, 90) };
+        Session grid = AtTheLine(0, 50);
+        grid.State = SessionState.GetInCar;
+        grid.PlayerInCar = true;
+        grid.Cars[0].Events.Clear();
+        player.HandleFrame(grid);
+        Assert.Null(player.NewRacePlan); // no burn on the grid: silent
+        player.HandleFrame(AtTheLine(1, 48));
+        Assert.Null(player.NewRacePlan); // one green lap isn't a burn
+        player.HandleFrame(AtTheLine(2, 46));
+        Assert.Null(player.NewRacePlan); // one lap's burn isn't enough either
+        player.HandleFrame(AtTheLine(3, 44));
+        Assert.Equal("Your saved plan is for 90 minutes, not this race. Plan from the fuel in the car: Full tanks, one stop, lap 24, fuel only",
+            player.NewRacePlan?.ToSpeech());
+        player.HandleFrame(AtTheLine(4, 42));
+        Assert.Null(player.NewRacePlan); // once
+    }
+
+    /// <summary>Fuel to the end once the burn is known: no stop, nothing said.</summary>
+    [Fact]
+    public void NoStopNeededSaysNothing()
+    {
+        var player = new Player(new PlayerConstants([]));
+        RacePlanFact?[] said = [.. Enumerable.Range(0, 6).Select(lap => { player.HandleFrame(AtTheLine(lap, 59 - (2 * lap), lapsTotal: 20)); return player.NewRacePlan; })];
+        Assert.All(said, Assert.Null);
+    }
+
+    /// <summary>A lap race at the line after <paramref name="lapsDone"/> green 60 s laps, racing.</summary>
+    private static Session AtTheLine(int lapsDone, double fuelL, int lapsTotal = 40)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+        session.State = SessionState.Racing;
+        session.DurationType = DurationType.Laps;
+        session.SessionLapsRemain = lapsTotal - lapsDone;
+        session.FuelLevelL = fuelL;
+        session.Info = new SessionInfo(new WeekendInfo(1, 2, TrackId: 9, IsOval: false), [], [], 0, FuelMaxL: 60);
+        Car me = PaceWindowTests.WithLaps(0, [.. Enumerable.Repeat(60.0, lapsDone)]);
+        me.EventLapsCompleted = lapsDone;
+        me.Events.Add(CarEvent.NewLap);
+        session.Cars[0] = me;
+        return session;
+    }
+
+    /// <summary>No plan of the race's length: his pick, the plan saved or picked last (its qualifying countdown; the grid
+    /// plans from the fuel, <see cref="APlanOfAnotherLengthIsntRaced"/>).</summary>
     [Fact]
     public void NoLengthMatchUsesHisPick()
     {

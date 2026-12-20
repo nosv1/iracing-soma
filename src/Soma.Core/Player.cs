@@ -105,6 +105,10 @@ internal sealed class Player
     /// gets in the car on the grid. None saved: <see cref="GridPlan"/> from the fuel in the car (12-19).</summary>
     public RacePlanFact? RacePlan { get; set; }
 
+    /// <summary>The length of his saved plan for this track and car when none has this race's length (his, 12-20), set by
+    /// the app: the grid plan is then from the fuel in the car and says so. Null: it fits, or none is saved.</summary>
+    public RaceLength? SavedPlanFor { get; set; }
+
     /// <summary>The plan has been said this session.</summary>
     private bool _planSaid;
 
@@ -156,7 +160,8 @@ internal sealed class Player
 
     /// <summary>The plan, once a race session, the first frame he's in the car before the start (his, 12-19: "the moment I
     /// hit the grid button"): the saved one, else Full tanks from the fuel in the car; nothing while the burn or the laps
-    /// left aren't known yet (tried again each frame on the grid).</summary>
+    /// left aren't known yet (tried again each frame on the grid; still none at the start, see
+    /// <see cref="PlanOnceBurnKnown"/>).</summary>
     private RacePlanFact? PlanOnTheGrid(Session session)
     {
         bool onGrid = session.IsRace && session.PlayerInCar && session.State is SessionState.GetInCar or SessionState.Warmup or SessionState.ParadeLaps;
@@ -164,16 +169,44 @@ internal sealed class Player
         {
             return null;
         }
-        RacePlanFact? plan = RacePlan;
-        if (plan is null && Fuel.LitresPerLap is { } perLap && session.HisLapsLeft is { } lapsLeft && session.Info is { } info)
-        {
-            bool oval = info.Weekend.IsOval;
-            double marginL = oval ? BoxAhead.OvalMarginLaps * perLap : BoxAhead.RoadMarginL;
-            plan = GridPlan.FullTanks(session.FuelLevelL, info.FuelMaxL, perLap, lapsLeft, marginL,
-                new TyreRule(oval, info.FullTankL, BoxAhead.TyreLifePercent, BoxAhead.TyresS));
-        }
+        RacePlanFact? plan = RacePlan ?? FromTheFuel(session);
         _planSaid = plan is not null;
         return plan;
+    }
+
+    /// <summary>No plan said on the grid for want of a burn (his, 12-20: "once it notices the burn ... lmk a new strat is
+    /// avail if pitting is going to be needed"): at the line, once his own burn is measured (<see cref="FuelWatch.MinLaps"/>
+    /// clean green laps), the plan from the fuel in the car, its stops as race laps; said once, and nothing when the fuel
+    /// reaches the end.</summary>
+    private RacePlanFact? PlanOnceBurnKnown(Session session)
+    {
+        if (_planSaid || RacePlan is not null || !session.IsRace || session.State != SessionState.Racing
+            || session.PlayerCar is not { NewLapDetected: true } me || Fuel.LitresPerMinute is null)
+        {
+            return null;
+        }
+        if (FromTheFuel(session) is not { } plan)
+        {
+            return null; // the laps left aren't known yet: tried again next lap
+        }
+        _planSaid = true;
+        int done = Math.Max(0, me.EventLapsCompleted);
+        return plan.StopLaps.Count == 0 ? null : plan with { StopLaps = [.. plan.StopLaps.Select(lap => lap + done)] };
+    }
+
+    /// <summary>Full tanks from the fuel in the car now over his laps left (<see cref="GridPlan"/>), its laps counted from
+    /// now; null while the burn, the laps left or the session info aren't known.</summary>
+    private RacePlanFact? FromTheFuel(Session session)
+    {
+        if (Fuel.LitresPerLap is not { } perLap || session.HisLapsLeft is not { } lapsLeft || session.Info is not { } info)
+        {
+            return null;
+        }
+        bool oval = info.Weekend.IsOval;
+        double marginL = oval ? BoxAhead.OvalMarginLaps * perLap : BoxAhead.RoadMarginL;
+        RacePlanFact? plan = GridPlan.FullTanks(session.FuelLevelL, info.FuelMaxL, perLap, lapsLeft, marginL,
+            new TyreRule(oval, info.FullTankL, BoxAhead.TyreLifePercent, BoxAhead.TyresS));
+        return plan is null ? null : plan with { SavedFor = SavedPlanFor };
     }
 
     public void HandleFrame(Session session)
@@ -223,7 +256,7 @@ internal sealed class Player
         NewLappedAhead = LappedAhead.Update(session);
         (NewGridMark, NewGridAlarm) = Grid.Update(session);
         NewQualiExit = QualiExit.Update(session);
-        NewRacePlan = PlanOnTheGrid(session);
+        NewRacePlan = PlanOnTheGrid(session) ?? PlanOnceBurnKnown(session);
         NewHotLap = HotLap.Update(session);
         NewRejoin = Rejoin.Update(session);
         NewBestLap = BestLaps.Update(session);

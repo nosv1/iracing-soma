@@ -27,6 +27,7 @@ S2    401.40  engineer  Debris
 S2    444.20  engineer  Fastest lap, P2, 1:47.22
 S2    453.10  engineer  Faster than P6 by 3.3 seconds / Gap to P6 ahead is 3.3 seconds / You'll catch them next lap
 S2    467.73  engineer  Fastest lap, P23, 1:47.21
+S2    561.43  engineer  Plan: Full tanks, one stop, lap 14, fuel only
 S2    561.43  engineer  Short 9 laps on fuel, one stop does it
 S2    561.43  engineer  Faster than P6 by 1.4 seconds / Gap to P6 ahead is 3.6 seconds / You'll catch them in 2 laps
 S2    589.03  spotter   Car left
