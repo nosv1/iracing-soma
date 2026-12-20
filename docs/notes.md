@@ -1181,7 +1181,24 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
   recording at worst (Monza 12-18 startup import). Not timed in a race.
 - **Lesson (mine):** I ran a 2 min build and test while he drove and stopped it; CPU work waits until he's out of the car.
 
+### 2026-12-19 (22:30 to 23:20): calls by hat, the goals' order, practice fuel (Claude designs nothing, he does)
+
+- **Calls by hat** written from his sheet into [wiki/mission.md](wiki/mission.md#calls-by-hat-his-sheet-12-18) (60cac00):
+  a table per hat. **His rule:** a new call goes on the sheet first, then mission.md. Good enough as it stands.
+- **Race goals, his order (newest wins):** finish, beat the expected position, beat the iRating line, then time.
+  mission.md and strategy-math.md's 12-10 list both now say so.
+- **Backlog, practice fuel as a suite** (his): once past pit entry, "box this lap or you run out next lap"; Box, box
+  corners before entry; the service a full tank with **the tyres left as he set them**. `PitCommands.Set` clears the
+  tyres when a plan has none, so this needs a third choice. Check the gates fire in practice first.
+- **Turn numbers:** his two reasons are proof (then places on track instead of ahead or behind) and teaching. The
+  call itself was built the same night by another session; the backlog item now says so.
+
 ## Next
+
+**Handoff, 12-19 23:20, calls and hats (docs only; the Ricard handoff below is the code state):**
+- **Next, his pick tomorrow:** the new calls (practice fuel suite, places on track by turn number); the pace calls
+  question (mission.md, his sheet notes: does the strategist pass on, change or hold "faster than the car ahead").
+- **Sheet:** turn numbers isn't on his calls-by-hat sheet yet; ask him which hat (engineer for proof, coach for teaching).
 
 **Handoff, 12-19 23:15, Ricard prep, night (read this one first):**
 - **State:** everything merged to `main` (ec6c28f, his OK) and published 23:05: race plan picker, road fuel margin

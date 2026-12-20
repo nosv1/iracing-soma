@@ -183,17 +183,14 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Calls to build
 
-- **Turn numbers on the first out lap of practice** (12-19, his). Two jobs, in his order:
-  1. **Proof** (engineer; decision: does he trust that Soma knows where he is on track). Hearing the right turn at the
-     right place shows Soma has his position. Once trusted, calls can name **places on track instead of ahead or
-     behind** ("P5 off at T4").
-  2. **Teaching** (coach; decision: which turn is which). He learns the numbers, so the turn-number lines in the
-     debrief and the Incidents panel mean something.
+- **Turn numbers on the first out lap of practice** (12-19, his). **Built 12-19 by another session** (5c56c8f, merged
+  140f1a6): his saved turns, each said 1.5 s before he reaches it (a setting), close turns as one line, pit exit to the
+  line, once a session. What's left is why it exists, in his order:
+  1. **Proof** (engineer; decision: does he trust that Soma knows where he is on track). Once trusted, calls can name
+     **places on track instead of ahead or behind** ("P5 off at T4"). That's the next step, not built.
+  2. **Teaching** (coach; decision: which turn is which), so the debrief's turn numbers mean something.
 
-  Said on the first out lap of a practice session, each turn's number as he goes through it, from his saved turns
-  (Track page). A track with no saved turns says nothing. Kin to "Where the spots are" (already said on the first lap)
-  and the 11-11 "rally mode" idea in the notes. **Open, his:** said at the turn's entry or a set distance before it;
-  every practice session or only until he knows the track; a turn pair (T1-T2) as one line or two.
+  Not yet on his calls-by-hat sheet or in mission.md (sheet first, his rule).
 - **Box for fuel in practice** (12-19, his; strategist; decision: pit this lap or run dry on track). Not about the
   race: practice has no race length, and fuel to the end and short don't come. The point is knowing someone is
   watching the tank, so he never stops on track. The suite, in his order:
