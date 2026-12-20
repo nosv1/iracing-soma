@@ -1209,8 +1209,8 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
 - **Also from today, in the backlog:** the Track tab map has no key; the strategy stop labels (he liked the mockup with a
   line per stop, centred under its tick, and wants tweaks; the mockup was a scratch file, so redo it from that); tyres by
   time lost, not tank size.
-- **Not checked:** CI on the morning's pushes (no `gh` on this PC); the full test suite as a whole after the last golden
-  update (the one failing test was rerun alone and passed); the strategies panel by eye.
+- **Not checked:** CI on the morning's pushes (no `gh` on this PC); the strategies panel by eye, and the
+  branch's Debrief tab changes (he had the dev build open). The full suite passed on the branch, 719, none failed.
 - **Still to do from before:** update this PC's .NET SDK (his call, after the race); he should
   look at the sections editor.
 - **Reading the recording:** it's compressed in the archive and no longer in `recordings/`. Unpack it to a scratch folder
