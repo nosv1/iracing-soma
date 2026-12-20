@@ -64,8 +64,8 @@ internal sealed record LapRow(
 }
 
 /// <summary>One trip down pit road. <paramref name="FromTrack"/>: driven in (not a tow or reset).
-/// <see cref="LossS"/>: the laps the stop touched against the car's median green lap, so it includes
-/// slowing for pit entry and getting back up to speed; <see cref="DriveThroughS"/> is that less the
+/// <see cref="LossS"/>: the pit stretch (his, 12-19: his last braking point before pit road to his first after it)
+/// against the car's median green pass through it, so it includes slowing for pit entry and getting back up to speed; <see cref="DriveThroughS"/> is that less the
 /// time stopped. Green stops only: under caution the cost is places, not time. The rest is his car's
 /// only; wear is what iRacing reports in the stall (it doesn't update at every stop).</summary>
 internal sealed record StopRow(

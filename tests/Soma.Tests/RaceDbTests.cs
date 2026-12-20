@@ -10,6 +10,9 @@ public class RaceDbTests
     private const double Len = 1000; // m
     private static readonly LapExtras None = new(null, null, null, null, 0, null);
 
+    /// <summary>The pit stretch for the hand-made stop below: braking at 0.45, pit road 0.50 to 0.62, braking at 0.70.</summary>
+    private static readonly PitStretch Stretch = new(0.45, 0.70);
+
     /// <summary>A car at constant pace: 100 s laps, ticks every second, on track.</summary>
     private static CarTick At(double t, int laps, double lastLap = -1, bool pit = false, int surface = (int)TrackSurface.OnTrack) =>
         new(laps, ((t % 100) + 100) % 100 / 100, 1, pit, surface, lastLap, 0);
@@ -31,7 +34,7 @@ public class RaceDbTests
         Drive(track, -2, 0.5, t => At(t, t < 0 ? -1 : 0));
         Drive(track, 1, 101, t => At(t, t < 100 ? 0 : 1));
         Drive(track, 102, 103, t => At(t, 1, lastLap: 99.9));
-        track.Finish();
+        track.Finish(Stretch);
         LapRow lap = Assert.Single(track.Laps);
         Assert.Equal((1, 99.9, true), (lap.Lap, lap.LapTimeS, lap.Official));
     }
@@ -42,7 +45,7 @@ public class RaceDbTests
         var track = new CarTrack(1, 2, 5);
         Drive(track, -2, 0.5, t => At(t, t < 0 ? -1 : 0));
         Drive(track, 1, 115, t => At(t, t < 100 ? 0 : 1));
-        track.Finish();
+        track.Finish(Stretch);
         LapRow lap = Assert.Single(track.Laps);
         Assert.False(lap.Official);
         Assert.Equal(100, lap.LapTimeS!.Value, 3);
@@ -54,7 +57,7 @@ public class RaceDbTests
         // Seen first mid-lap (in the pits, out on track): the crossing at 100 ends a partial lap.
         var track = new CarTrack(1, 0, 5);
         Drive(track, 40, 115, t => At(t, t < 100 ? 0 : 1));
-        track.Finish();
+        track.Finish(Stretch);
         Assert.Null(Assert.Single(track.Laps).LapTimeS);
     }
 
@@ -74,7 +77,7 @@ public class RaceDbTests
         }
         // Back on track at 291; lap 3 crosses at 325, lap 4 at 425 (100 s laps again).
         Drive(track, 291, 430, t => new CarTick(t < 325 ? 2 : t < 425 ? 3 : 4, (t - 225) % 100 / 100, 1, false, 3, -1, 0));
-        track.Finish();
+        track.Finish(Stretch);
         return track;
     }
 
@@ -86,7 +89,7 @@ public class RaceDbTests
         Assert.True(stop.FromTrack);
         Assert.Equal(41, stop.LaneS, 1);
         Assert.Equal(10, stop.StoppedS, 0);
-        Assert.Equal(25, stop.LossS!.Value, 1); // lap 3 took 125 s against 100 s green laps
+        Assert.Equal(25, stop.LossS!.Value, 1); // 0.45 to 0.70 took 50 s through the pits against 25 s green (12-19)
         Assert.Equal(15, stop.DriveThroughS!.Value, 0);
     }
 

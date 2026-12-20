@@ -28,6 +28,7 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
 
     private readonly List<LapRow> _laps = [];
     private readonly List<StopRow> _stops = [];
+    private readonly TimingLines _lines = new();
     private int _maxLap = int.MinValue;
     private (double Pct, double T, int Surface)? _prev;
     private double? _lastCrossT;
@@ -72,6 +73,7 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
         ClosedStop = null;
         NewFlags = car.Flags & ~_flags;
         _flags = car.Flags;
+        _lines.Update(car.Pct, ctx.T, ctx.Caution, car.OnPitRoad);
         if (car.Pct < 0)
         {
             _stop = null; // not in the world: a tow or a disconnect, not a stop
@@ -242,19 +244,34 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
         _stops[^1] = stop;
     }
 
-    /// <summary>End of the session: the last lap kept, and each green stop's loss against the median green
-    /// lap. Under caution a stop costs places, not lap time, so its loss is left null.</summary>
-    public void Finish()
+    /// <summary>End of the session: the last lap kept, and each green stop's loss over the pit stretch (12-19, his: from
+    /// the last braking point before pit road to the first after it) against this car's median green pass through it off
+    /// pit road. Under caution a stop costs places, not lap time, so its loss is left null; so is a stop without a stretch,
+    /// a pass through it, or a green pass to compare.</summary>
+    public void Finish(PitStretch? stretch)
     {
         FlushPending();
-        if (MedianGreenLapS() is not { } median)
+        if (stretch is null || _stops.Count == 0)
         {
             return;
         }
+        var passes = _lines.Passes(TimingLines.LineAt(stretch.FromPct), TimingLines.LineAt(stretch.ToPct));
+        double? usual = Median([.. passes.Where(p => !p.Caution && !p.Pit).Select(p => p.ToT - p.FromT)]);
         for (int i = 0; i < _stops.Count; i++)
         {
-            _stops[i] = _stops[i] with { LossS = _stops[i].Caution ? null : Loss(_stops[i], median) };
+            StopRow stop = _stops[i];
+            var through = passes.FirstOrDefault(p => p.FromT <= stop.InAtS && p.ToT >= stop.OutAtS);
+            bool timed = usual is not null && stop.FromTrack && !stop.Caution && through.ToT > 0;
+            _stops[i] = stop with { LossS = timed ? through.ToT - through.FromT - usual : null };
         }
+    }
+
+    private static double? Median(double[] values)
+    {
+        Array.Sort(values);
+        return values.Length == 0 ? null
+            : values.Length % 2 == 1 ? values[values.Length / 2]
+            : (values[(values.Length / 2) - 1] + values[values.Length / 2]) / 2;
     }
 
     public double? MedianGreenLapS()
@@ -264,21 +281,6 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
         return green.Length == 0 ? null
             : green.Length % 2 == 1 ? green[green.Length / 2]
             : (green[(green.Length / 2) - 1] + green[green.Length / 2]) / 2;
-    }
-
-    /// <summary>The laps the stop overlapped, timed, less that many median green laps. Null when a lap
-    /// is missing or untimed, or the stop wasn't driven in.</summary>
-    private double? Loss(StopRow stop, double medianS)
-    {
-        if (!stop.FromTrack)
-        {
-            return null;
-        }
-        LapRow[] touched = [.. _laps.Where(l => l.LapTimeS is > 0 && l.CrossedAtS - l.LapTimeS!.Value < stop.OutAtS && l.CrossedAtS > stop.InAtS)];
-        bool covered = touched.Length > 0 && touched.Min(l => l.CrossedAtS - l.LapTimeS!.Value) <= stop.InAtS
-            && touched.Max(l => l.CrossedAtS) >= stop.OutAtS
-            && touched.Max(l => l.Lap) - touched.Min(l => l.Lap) + 1 == touched.Length;
-        return covered ? touched.Sum(l => l.LapTimeS!.Value) - (touched.Length * medianS) : null;
     }
 
     /// <summary>The car's values from a frame's per-car arrays; null when the frame lacks them.</summary>
