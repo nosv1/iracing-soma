@@ -117,6 +117,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Safety cars in the strategy** (12-13): a stop under caution is cheap and caution laps save fuel; whether the BWRL
   safety car is an iRacing caution is unknown until the 12-15 recording. Then: a shaded window on the race trace where
   boxing wins.
+- **Strategy stop labels overlap** (12-20, his: "still a lot of overlapping here, for after the race"): the stop labels
+  under each strategy bar run into each other when stops are close (Even stints 47 and 71, Full, then even 52 and 74, in
+  the Glen 2 h 40 briefing). Made worse the same morning: a stop past 75% now ends its label at its tick (so it stays in
+  the panel), which pushes it left into the one before. Wanted: labels that never overlap and never leave the panel
+  (a second row when two would touch, or a shorter label). Same check for any labelled ticks.
 - **Tyre life by green laps** (12-13, his): a set lasts about a standard tank (green laps; caution laps barely wear).
   The half-tank rule stands in. Reheating after a caution: measure from the stops table's wear columns, not theory.
   **12-20, his:** "we will stop changing tires based on fuel tank size and base it off tyre time loss": take tyres when
