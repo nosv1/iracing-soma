@@ -186,7 +186,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             Strategy = settings.Strategy,
             Strategies = StrategiesFor(facts, plan, settings, fullTank),
             TypicalLapS = facts.Typical,
-            Confirmed = settings.StrategyConfirmed?.Holds(ask.TrackId, ask.CarId, DateTime.UtcNow) == true,
+            Confirmed = settings.StrategyConfirmed?.Holds(ask.TrackId, ask.CarId) == true || settings.RacePlans.Any(p => p.Is(ask.TrackId, ask.CarId)),
         };
     }
 

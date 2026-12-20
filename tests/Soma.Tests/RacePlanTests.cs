@@ -51,6 +51,17 @@ public class RacePlanTests
         Assert.NotNull(Race45.GridCall()); // no expiry (his, 12-19)
     }
 
+    /// <summary>12-19 (his "fix now"): the qualifying leave-by is the picked plan's, and neither it nor a confirmed
+    /// strategy expires; Saturday's Tuesday plan still counts down on Tuesday.</summary>
+    [Fact]
+    public void LeaveByComesWithThePlanAndDoesntExpire()
+    {
+        SavedRacePlan race = Race45 with { QualiLeaveByS = 1152 };
+        Assert.Equal(1152, SavedRacePlan.For([race, Test20], 606, 156, new RaceLength(null, 45))?.QualiLeaveByS);
+        Assert.Null(SavedRacePlan.For([race, Test20], 606, 156, new RaceLength(null, 20))?.QualiLeaveByS);
+        Assert.True(new StrategyConfirmation(606, 156, Sat).Holds(606, 156));
+    }
+
     /// <summary>No plan of the race's length: his pick, the plan saved or picked last.</summary>
     [Fact]
     public void NoLengthMatchUsesHisPick()

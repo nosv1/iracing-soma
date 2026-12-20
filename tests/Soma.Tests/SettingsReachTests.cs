@@ -30,7 +30,6 @@ public class SettingsReachTests
         ["straightFlatDegS"] = "the call windows, each frame",
         ["strategy"] = "the briefing (its strategy rows); live, only a saved plan sets the fill (12-19)",
         ["strategyConfirmed"] = "Pipeline, the strategy reminder (the briefing's)",
-        ["qualiExit"] = "Pipeline.Handle, each frame (the briefing's)",
         ["racePlans"] = "Pipeline.Handle, each frame (the briefing's)",
         ["trackTurns"] = "the Track tab and the Debrief map",
         ["qualiExitBufferS"] = "the briefing's sums (BriefingSource)",
