@@ -18,8 +18,12 @@ internal sealed record DebriefReport(DebriefSession Session, double? TrackLength
 {
     public double SlowPercent { get; init; } = Debrief.DefaultSlowPercent;
 
-    /// <summary>The session's sections, his times through them, and each run's windows (12-19); empty before builder 7.</summary>
+    /// <summary>The track's sections (12-20: his, or Soma's picks from every session there), his times through them this
+    /// session, and each run's windows (12-19); no times before builder 8.</summary>
     public List<DebriefSection> Sections { get; init; } = [];
+
+    /// <summary>The sections are his, edited on the Track tab.</summary>
+    public bool SectionsMine { get; init; }
 
     public List<DebriefSectionLap> SectionLaps { get; init; } = [];
 
@@ -61,9 +65,16 @@ internal sealed class DebriefSource(string dbPath)
         Convert.ToInt64(r[1], System.Globalization.CultureInfo.InvariantCulture) == 0, BriefingData.Int(r[8]) ?? 0,
         BriefingData.Int(r[9]) ?? 0);
 
+    /// <summary>Soma's sections for a track (12-20), from every session there.</summary>
+    public List<double> AutoSections(int trackId)
+    {
+        using var db = new RaceDb(dbPath);
+        return TrackSectionsSource.Auto(db, trackId);
+    }
+
     /// <summary>One session's debrief; null when races.db doesn't have it.</summary>
     public DebriefReport? Report(string recording, long subsessionId, int sessionNum, double fuelCostSPerKg,
-        double slowPercent = Debrief.DefaultSlowPercent, RunPlanRules? rules = null, IReadOnlyList<TrackTurnsSaved>? turns = null)
+        double slowPercent = Debrief.DefaultSlowPercent, RunPlanRules? rules = null, IReadOnlyList<TrackTurnsSaved>? turns = null, IReadOnlyList<TrackSectionsSaved>? sections = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recording);
         ArgumentOutOfRangeException.ThrowIfNegative(sessionNum);
@@ -85,18 +96,19 @@ internal sealed class DebriefSource(string dbPath)
         int trackId = BriefingData.Int(ev[3]) ?? 0;
         double[] turnPcts = turns?.LastOrDefault(t => t.TrackId == trackId)?.Pcts ?? [];
         List<DebriefRun> runs = Debrief.Runs(laps, fuelCostSPerKg, slowPercent);
-        List<DebriefSection> sections = [.. db.Rows("""
-            SELECT from_pct, to_pct FROM sections WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 ORDER BY section
-            """, key).Take(SectionFinder.MaxSections).Select(r => (From: BriefingData.Dbl(r[0]) ?? 0, To: BriefingData.Dbl(r[1]) ?? 0))
-            .Select(c => new DebriefSection(DebriefSections.Name(c.From, c.To, turnPcts), c.From, c.To))];
-        List<DebriefSectionLap> sectionLaps = SectionLaps(db, key, me, sections.Count);
+        // The track's sections, his or Soma's (12-20), timed from his line crossings this session.
+        (List<double> cuts, bool mine) = TrackSectionsSource.For(db, trackId, sections ?? []);
+        List<DebriefSection> trackSections = DebriefSections.Of(cuts, turnPcts);
+        List<DebriefSectionLap> sectionLaps = DebriefSections.Laps(Crossings(db, key, me),
+            LineGrid.For(BriefingData.Dbl(ev[1]) ?? 0), trackSections);
         return new DebriefReport(SessionOf(row), BriefingData.Dbl(ev[1]), BriefingData.Dbl(ev[2]), laps, runs,
             Stops(db, key, me), Incidents(db, key), Pace(db, key, me, laps), fuelCostSPerKg)
         {
             SlowPercent = slowPercent,
-            Sections = sections,
+            Sections = trackSections,
+            SectionsMine = mine,
             SectionLaps = sectionLaps,
-            SectionRuns = DebriefSections.Windows(runs, sectionLaps, sections.Count, slowPercent),
+            SectionRuns = DebriefSections.Windows(runs, sectionLaps, trackSections.Count, slowPercent),
         };
     }
 
@@ -115,29 +127,13 @@ internal sealed class DebriefSource(string dbPath)
             BriefingData.Int(r[4]) ?? 0, BriefingData.Dbl(r[5]), BriefingData.Int(r[6]) ?? 0);
     }
 
-    /// <summary>His clean time through each section, lap by lap (the lap a section starts in).</summary>
-    private static List<DebriefSectionLap> SectionLaps(RaceDb db, object[] key, int me, int sections)
-    {
-        var byLap = new SortedDictionary<int, double?[]>();
-        foreach (object?[] r in db.Rows("""
-            SELECT lap, section, time_s FROM lap_sections
-            WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3 AND clean = 1
-            """, [.. key, me]).Take(Debrief.MaxLaps * SectionFinder.MaxSections))
-        {
-            int lap = BriefingData.Int(r[0]) ?? -1, k = BriefingData.Int(r[1]) ?? -1;
-            if (lap < 1 || k < 0 || k >= sections)
-            {
-                continue; // the out lap, or a section the session no longer has
-            }
-            if (!byLap.TryGetValue(lap, out double?[]? times))
-            {
-                times = new double?[sections];
-                byLap[lap] = times;
-            }
-            times[k] = BriefingData.Dbl(r[2]);
-        }
-        return [.. byLap.Select(p => new DebriefSectionLap(p.Key, p.Value))];
-    }
+    /// <summary>His timing line crossings in the session, in time order (12-20).</summary>
+    private static List<LineCrossing> Crossings(RaceDb db, object[] key, int me) =>
+        [.. db.Rows("""
+            SELECT line, at_s, caution, pit, lap FROM lap_lines
+            WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3 ORDER BY at_s
+            """, [.. key, me]).Take(CarTrack.MaxLaps * LineGrid.MaxCount).Select(r => new LineCrossing(BriefingData.Int(r[0]) ?? -1,
+            BriefingData.Dbl(r[1]) ?? 0, BriefingData.Int(r[2]) == 1, BriefingData.Int(r[3]) == 1, BriefingData.Int(r[4]) ?? 0))];
 
     private static List<DebriefStop> Stops(RaceDb db, object[] key, int me) =>
         [.. db.Rows("""

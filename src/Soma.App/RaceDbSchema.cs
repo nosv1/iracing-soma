@@ -5,7 +5,7 @@ namespace Soma.App;
 internal static class RaceDbSchema
 {
     /// <summary>Every table whose rows come from a recording (all carry <c>recording</c>).</summary>
-    public static readonly IReadOnlyList<string> Tables = ["events", "sessions", "drivers", "laps", "stops", "incidents", "flags", "track_bins", "sections", "lap_sections"];
+    public static readonly IReadOnlyList<string> Tables = ["events", "sessions", "drivers", "laps", "stops", "incidents", "flags", "track_bins", "section_marks", "lap_lines"];
 
     /// <summary>An offline test drive has no server: SubSessionID 0 (12-10: a minute of GT3 on Daytona's oval
     /// read as a race). Computed from the row, so a database from before gets it without a rebuild.</summary>
@@ -61,14 +61,17 @@ internal static class RaceDbSchema
             recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
             bin INTEGER NOT NULL, laps INTEGER NOT NULL, calm_10 INTEGER, calm_12 INTEGER, calm_13 INTEGER,
             calm_14 INTEGER, calm_15 INTEGER, calm_17 INTEGER);
-        CREATE TABLE IF NOT EXISTS sections (
-            recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
-            section INTEGER NOT NULL, from_pct REAL NOT NULL, to_pct REAL NOT NULL);
-        CREATE TABLE IF NOT EXISTS lap_sections (
+        CREATE TABLE IF NOT EXISTS section_marks (
+            recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL, laps INTEGER NOT NULL,
+            line INTEGER NOT NULL, ends INTEGER NOT NULL, brakes INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS lap_lines (
             recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL, car_idx INTEGER NOT NULL,
-            lap INTEGER NOT NULL, section INTEGER NOT NULL, time_s REAL NOT NULL, clean INTEGER NOT NULL);
+            lap INTEGER NOT NULL, line INTEGER NOT NULL, at_s REAL NOT NULL, caution INTEGER NOT NULL, pit INTEGER NOT NULL);
         CREATE INDEX IF NOT EXISTS laps_by_session ON laps (subsession_id, session_num, car_idx);
         CREATE INDEX IF NOT EXISTS stops_by_session ON stops (subsession_id, session_num, car_idx);
+        CREATE INDEX IF NOT EXISTS lap_lines_by_session ON lap_lines (recording, subsession_id, session_num, car_idx);
+        DROP TABLE IF EXISTS sections;
+        DROP TABLE IF EXISTS lap_sections;
         CREATE VIEW IF NOT EXISTS track_sessions AS
             SELECT e.track, e.track_config, e.car, s.* FROM sessions s
             JOIN events e ON e.subsession_id = s.subsession_id AND e.recording = s.recording;

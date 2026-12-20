@@ -127,7 +127,7 @@
       }).join("");
       return win + rows;
     }).join("");
-    return `<section class="grp db-sections"><h3>Sections <span class="bf-hint">cut where your long flat-out runs end, never at the line; each run's window is its median + ${d.slowPercent} %, and a time over it is marked</span></h3>`
+    return `<section class="grp db-sections"><h3>Sections <span class="bf-hint">${d.sectionsMine ? "yours for this track" : "Soma's picks for this track, cut where your long flat-out runs end, never at the line"} (edit them on the Track tab); each run's window is its median + ${d.slowPercent} %, and a time over it is marked</span></h3>`
       + `<table class="db-t"><thead>${head}</thead><tbody>${body}</tbody></table></section>`;
   }
 

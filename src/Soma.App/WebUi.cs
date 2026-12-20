@@ -242,6 +242,9 @@ internal sealed class WebUi : IDisposable
             case "/api/turns":
                 RespondTurns(context);
                 break;
+            case "/api/sections":
+                RespondSections(context);
+                break;
             case "/api/debrief/sessions":
             case "/api/debrief":
                 RespondDebrief(context, path);
@@ -354,6 +357,7 @@ internal sealed class WebUi : IDisposable
             StrategyConfirmed = current.StrategyConfirmed,
             RacePlans = current.RacePlans,
             TrackTurns = current.TrackTurns,
+            TrackSections = current.TrackSections,
         };
     }
 
@@ -377,7 +381,8 @@ internal sealed class WebUi : IDisposable
                 throw new ArgumentException("sub and num are needed");
             }
             DebriefReport? report = _debrief.Report(recording, sub, num, _settings.Current.FuelCostSPerKg,
-                _settings.Current.DebriefSlowPercent, BriefingSource.RulesOf(_settings.Current), _settings.Current.TrackTurns);
+                _settings.Current.DebriefSlowPercent, BriefingSource.RulesOf(_settings.Current), _settings.Current.TrackTurns,
+                _settings.Current.TrackSections);
             Respond(context, report is null ? 404 : 200, "application/json", JsonSerializer.Serialize(report, SettingsStore.Json));
         }
         catch (Microsoft.Data.Sqlite.SqliteException e)
@@ -418,7 +423,7 @@ internal sealed class WebUi : IDisposable
     /// <summary>His turns for a track (a click removes or adds one); no list puts Soma's picks back.</summary>
     private void SaveTurns(HttpListenerContext context)
     {
-        TurnsAsk ask = JsonSerializer.Deserialize<TurnsAsk>(ReadBody(context), SettingsStore.Json) ?? throw new ArgumentException("empty turns");
+        TrackPctsAsk ask = JsonSerializer.Deserialize<TrackPctsAsk>(ReadBody(context), SettingsStore.Json) ?? throw new ArgumentException("empty turns");
         if (ask.TrackId <= 0)
         {
             throw new ArgumentException("a track is needed");
@@ -433,7 +438,44 @@ internal sealed class WebUi : IDisposable
         Respond(context, 200, "application/json", "{}");
     }
 
-    private sealed record TurnsAsk(int TrackId, double[]? Pcts);
+    private sealed record TrackPctsAsk(int TrackId, double[]? Pcts);
+
+    /// <summary>A track's sections (12-20): Soma's picks from every session there, and his edited ones if he has them.</summary>
+    private void RespondSections(HttpListenerContext context)
+    {
+        int id = int.TryParse(context.Request.QueryString["id"], System.Globalization.NumberStyles.Integer,
+            System.Globalization.CultureInfo.InvariantCulture, out int t) ? t : 0;
+        List<double> auto = [];
+        try
+        {
+            auto = id > 0 ? _debrief.AutoSections(id) : [];
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException e)
+        {
+            Log.Error("sections: races.db not read", e);
+        }
+        double[]? saved = _settings.Current.TrackSections.LastOrDefault(s => s.TrackId == id)?.Pcts;
+        Respond(context, 200, "application/json", JsonSerializer.Serialize(new { auto, saved }, SettingsStore.Json));
+    }
+
+    /// <summary>His sections for a track (a click removes or adds a cut); no list puts Soma's picks back.</summary>
+    private void SaveSections(HttpListenerContext context)
+    {
+        TrackPctsAsk ask = JsonSerializer.Deserialize<TrackPctsAsk>(ReadBody(context), SettingsStore.Json) ?? throw new ArgumentException("empty sections");
+        if (ask.TrackId <= 0)
+        {
+            throw new ArgumentException("a track is needed");
+        }
+        SomaSettings current = _settings.Current;
+        TrackSectionsSaved[] others = [.. current.TrackSections.Where(s => s.TrackId != ask.TrackId)];
+        _settings.Update(current with
+        {
+            TrackSections = ask.Pcts is null ? others
+                : [.. others.TakeLast(TrackSectionsSaved.MaxTracks - 1), new TrackSectionsSaved(ask.TrackId, TrackSectionsSaved.Clean(ask.Pcts))],
+        });
+        Log.Info($"sections: track {ask.TrackId}, {(ask.Pcts is null ? "back to Soma's" : $"{ask.Pcts.Length} saved")}");
+        Respond(context, 200, "application/json", "{}");
+    }
 
     private sealed record PlanRef(int TrackId, int CarId, DateTime SavedUtc);
 
@@ -492,6 +534,9 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/api/turns":
                 SaveTurns(context);
+                break;
+            case "/api/sections":
+                SaveSections(context);
                 break;
             case "/api/stop":
                 Respond(context, 200, "application/json", "{}");

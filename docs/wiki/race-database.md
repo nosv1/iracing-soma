@@ -39,10 +39,20 @@ restarts each session.
 | `incidents` | time his count went up | when, lap, where on the lap (0–1), how many |
 | `flags` | per-car flag turning on | black (a penalty), disqualify, meatball, furled |
 | `track_bins` | 1/400 of the lap, per session | his clean laps through it, and how many were calm there at each flat-out yaw limit (`calm_10` … `calm_17`, °/s): the call windows ([backlog](../backlog.md), straights) |
+| `section_marks` | timing line used, per session | his laps on track that session, and on this line how many of his long flat-out runs (4 s or more at 95 % throttle) ended and how many times his brake went on: a track's sections are found from these summed over all its sessions (builder 8, 12-20) |
+| `lap_lines` | timing line crossed, his car | when he crossed it, the lap (the out lap is 0), and whether under caution or on pit road: any stretch of the lap is timed from these, so moving a section never reads the recordings again (builder 8) |
 
 The view `track_sessions` is `sessions` with the track and car attached.
 
 ## The numbers that need his eye
+
+- **Timing lines** (his, 12-20: "braking markers are spaced every 50 meters, so plus or minus 50 meters is ideal, so then
+  your lines can be every 25 meters"): every 25 m round the lap (Ricard 230, Lanier 20, the Nürburgring 24h 1,007), line
+  0 at the line. A crossing is timed between frames, so the spacing sets where a cut or braking point can sit, not how
+  exact a time is. Faster than 150 m/s between frames is a tow, not driving.
+- **Sections** (his, 12-19 and 12-20): one set per track, his edited on the Track tab or Soma's picks. Soma cuts a line
+  before the earliest braking within 50 m back and 150 m on from where his long flat-out runs end, where they end on half
+  his laps at the track (ends within 50 m are one place); never at the line. The Debrief times them from `lap_lines`.
 
 - **Loss** (his rule, 12-19, builder version 5) = the time through the **pit stretch**, from his last braking point
   before pit road to his first braking point after it, minus the car's median green pass through the same stretch.

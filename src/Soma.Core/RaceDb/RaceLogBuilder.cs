@@ -32,8 +32,9 @@ internal sealed class RaceLogBuilder(string recording)
     private SessionConditions _conditions = new();
     private int _myIncidents = -1;
     private StraightBins _straights = new();
-    private BrakePoints _brakes = new();
-    private SectionFinder _sections = new();
+    private LineGrid _grid = LineGrid.For(0);
+    private BrakePoints _brakes = new(LineGrid.For(0));
+    private SectionFinder _sections = new(LineGrid.For(0));
     private int _me = -1;
 
     public void Add(RawFrame frame)
@@ -106,8 +107,9 @@ internal sealed class RaceLogBuilder(string recording)
         _conditions = new SessionConditions();
         _myIncidents = -1;
         _straights = new StraightBins();
-        _brakes = new BrakePoints();
-        _sections = new SectionFinder();
+        _grid = LineGrid.For(info.Weekend.TrackLengthM); // 25 m apart (12-20)
+        _brakes = new BrakePoints(_grid);
+        _sections = new SectionFinder(_grid);
         _me = -1;
         if (_log.Events.Count < MaxEvents && !_log.Events.Any(e => e.SubSessionId == ev.SubSessionId))
         {
@@ -143,7 +145,7 @@ internal sealed class RaceLogBuilder(string recording)
             }
             if (!_cars.TryGetValue(driver.CarIdx, out CarTrack? track))
             {
-                track = new CarTrack(ev.SubSessionId, _session!.Value.Num, driver.CarIdx);
+                track = new CarTrack(ev.SubSessionId, _session!.Value.Num, driver.CarIdx, _grid);
                 _cars[driver.CarIdx] = track;
             }
             bool mine = driver.CarIdx == me;
@@ -217,12 +219,12 @@ internal sealed class RaceLogBuilder(string recording)
             _log.Laps.AddRange(track.Laps);
             _log.Stops.AddRange(track.Stops);
         }
-        // His sections and his times through them (12-19); other cars' later, if wanted.
-        List<double> cuts = _sections.Cuts();
-        _log.Sections.AddRange(cuts.Select((c, k) => new SectionRow(key.Sub, key.Num, k, c, cuts[(k + 1) % cuts.Count])));
+        // Where his sections go and his line crossings (12-20): the Debrief times the track's sections from them; other
+        // cars' crossings later, if wanted.
+        _log.SectionMarks.AddRange(_sections.Marks(key.Sub, key.Num));
         if (_cars.TryGetValue(_me, out CarTrack? mine))
         {
-            _log.LapSections.AddRange(mine.SectionTimes(cuts));
+            _log.LapLines.AddRange(mine.LineRows());
         }
         if (ev is null || ev.SubSessionId != key.Sub || ev.Session(key.Num) is not { } yaml
             || !_cars.Values.Any(c => c.Laps.Count > 0) || _log.Sessions.Count >= MaxSessions)

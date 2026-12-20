@@ -54,6 +54,9 @@ internal sealed record SomaSettings
     public SavedRacePlan[] RacePlans { get; init; } = [];
     /// <summary>His turns per track (12-18: Soma picks them, he clicks to remove or add); a track not here uses Soma's.</summary>
     public TrackTurnsSaved[] TrackTurns { get; init; } = [];
+
+    /// <summary>His sections per track (12-20); a track without is Soma's picks.</summary>
+    public TrackSectionsSaved[] TrackSections { get; init; } = [];
     /// <summary>His sheet's buffer on the leave-by time, and the countdown marks (seconds before it).</summary>
     public double QualiExitBufferS { get; init; } = DefaultQualiExitBufferS;
     public int[] QualiExitMarksS { get; init; } = [.. QualiExitWatch.DefaultMarksS];
@@ -304,6 +307,8 @@ internal sealed record SomaSettings
         TyreSetsToUse = Math.Clamp(TyreSetsToUse, 0, 20),
         TrackTurns = [.. (TrackTurns ?? []).Where(t => t is { TrackId: > 0 }).TakeLast(TrackTurnsSaved.MaxTracks)
             .Select(t => t with { Pcts = TrackTurnsSaved.Clean(t.Pcts) })],
+        TrackSections = [.. (TrackSections ?? []).Where(t => t is { TrackId: > 0 }).TakeLast(TrackSectionsSaved.MaxTracks)
+            .Select(t => t with { Pcts = TrackSectionsSaved.Clean(t.Pcts) })],
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
         RunMinLaps = Math.Clamp(RunMinLaps, 1, 20),
         FuelPlanGapKg = Math.Clamp(double.IsFinite(FuelPlanGapKg) ? FuelPlanGapKg : 30, 5, 100),
@@ -433,8 +438,27 @@ internal sealed record TrackTurnsSaved(int TrackId, double[] Pcts)
     public const int MaxTracks = 200;
 
     /// <summary>In range, finite, in lap order, at most <see cref="Corners.Max"/>.</summary>
-    public static double[] Clean(double[]? pcts) =>
-        [.. (pcts ?? []).Where(p => double.IsFinite(p) && p is >= 0 and < 1).Distinct().Order().Take(Corners.Max)];
+    public static double[] Clean(double[]? pcts) => TrackPcts.Clean(pcts, Corners.Max);
+}
+
+/// <summary>A track's sections as he edited them (his, 12-20: "similar to turn numbers, these sections can be edited as
+/// well, so that there can be a standard per track"): where each starts, 0–1 from the line, in lap order. Per track, not
+/// per car (his call, 12-20); a car can be added later without reading the recordings again.</summary>
+internal sealed record TrackSectionsSaved(int TrackId, double[] Pcts)
+{
+    /// <summary>Rule 3: tracks kept, the oldest edited dropped first.</summary>
+    public const int MaxTracks = 200;
+
+    /// <summary>In range, finite, in lap order, at most <see cref="SectionFinder.MaxSections"/>.</summary>
+    public static double[] Clean(double[]? pcts) => TrackPcts.Clean(pcts, SectionFinder.MaxSections);
+}
+
+/// <summary>Places on a lap as he saves them (turns, sections).</summary>
+internal static class TrackPcts
+{
+    /// <summary>In range, finite, in lap order, at most <paramref name="max"/>.</summary>
+    public static double[] Clean(double[]? pcts, int max) =>
+        [.. (pcts ?? []).Where(p => double.IsFinite(p) && p is >= 0 and < 1).Distinct().Order().Take(max)];
 }
 
 /// <summary>A saved race plan (12-14): the briefing's inputs for a track, car and race length (12-19), as the briefing

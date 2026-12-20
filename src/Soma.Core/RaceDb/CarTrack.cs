@@ -14,7 +14,7 @@ internal readonly record struct LapExtras(double? FuelL, int? Incidents, double?
 
 /// <summary>One car through one session (12-10): its laps from the line crossings, timed by iRacing
 /// where it posts a time, and its trips down pit road. Pure: frames in, rows out.</summary>
-internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
+internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx, LineGrid grid)
 {
     /// <summary>Rule 3: laps and stops kept per car per session.</summary>
     public const int MaxLaps = 2_000;
@@ -32,7 +32,7 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
 
     private readonly List<LapRow> _laps = [];
     private readonly List<StopRow> _stops = [];
-    private readonly TimingLines _lines = new();
+    private readonly TimingLines _lines = new(grid);
     private int _maxLap = int.MinValue;
     private (double Pct, double T, int Surface)? _prev;
     private double? _lastCrossT;
@@ -263,7 +263,7 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
         {
             return;
         }
-        var passes = _lines.Passes(TimingLines.LineAt(stretch.FromPct), TimingLines.LineAt(stretch.ToPct));
+        var passes = _lines.Passes(grid.LineAt(stretch.FromPct), grid.LineAt(stretch.ToPct));
         double? usual = Median([.. passes.Where(p => !p.Caution && !p.Pit).Select(p => p.ToT - p.FromT)]);
         for (int i = 0; i < _stops.Count; i++)
         {
@@ -274,22 +274,9 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
         }
     }
 
-    /// <summary>This car's time through each section (12-19), every pass from a section's start to the next's, listed
-    /// with the lap it starts in; the last section runs across the line to the first.</summary>
-    public List<LapSectionRow> SectionTimes(IReadOnlyList<double> cuts)
-    {
-        ArgumentNullException.ThrowIfNull(cuts);
-        var rows = new List<LapSectionRow>();
-        for (int k = 0; k < cuts.Count && cuts.Count >= 2 && k < SectionFinder.MaxSections; k++)
-        {
-            int from = TimingLines.LineAt(cuts[k]), to = TimingLines.LineAt(cuts[(k + 1) % cuts.Count]);
-            foreach (var p in _lines.LapPasses(from, to).Take(MaxLaps))
-            {
-                rows.Add(new LapSectionRow(subSessionId, sessionNum, carIdx, p.FromLap, k, p.ToT - p.FromT, Clean: !p.Pit && !p.Caution));
-            }
-        }
-        return rows;
-    }
+    /// <summary>This car's timing line crossings (12-20), for timing any stretch of the lap later.</summary>
+    public IEnumerable<LapLineRow> LineRows() =>
+        _lines.Crossings.Select(c => new LapLineRow(subSessionId, sessionNum, carIdx, c.Lap, c.Line, c.T, c.Caution, c.Pit));
 
     private static double? Median(double[] values)
     {

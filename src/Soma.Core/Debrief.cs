@@ -155,6 +155,45 @@ internal static class DebriefSections
         };
     }
 
+    /// <summary>The sections from a track's cuts (lap fractions in order): each runs to the next, the last across the line
+    /// to the first; none under two cuts.</summary>
+    public static List<DebriefSection> Of(IReadOnlyList<double> cuts, IReadOnlyList<double> turnPcts)
+    {
+        ArgumentNullException.ThrowIfNull(cuts);
+        ArgumentNullException.ThrowIfNull(turnPcts);
+        int n = Math.Min(cuts.Count, SectionFinder.MaxSections);
+        return n < 2 ? [] : [.. Enumerable.Range(0, n).Select(k =>
+            new DebriefSection(Name(cuts[k], cuts[(k + 1) % n], turnPcts), cuts[k], cuts[(k + 1) % n]))];
+    }
+
+    /// <summary>His clean time through each section, lap by lap (12-20, from his line crossings, in time order): listed
+    /// with the lap a section starts in, the out lap left out; a pass that touched pit road or a caution is no time.</summary>
+    public static List<DebriefSectionLap> Laps(IReadOnlyList<LineCrossing> crossings, LineGrid grid, IReadOnlyList<DebriefSection> sections)
+    {
+        ArgumentNullException.ThrowIfNull(crossings);
+        ArgumentNullException.ThrowIfNull(grid);
+        ArgumentNullException.ThrowIfNull(sections);
+        var byLap = new SortedDictionary<int, double?[]>();
+        for (int k = 0; k < sections.Count && k < SectionFinder.MaxSections; k++)
+        {
+            int from = grid.LineAt(sections[k].FromPct), to = grid.LineAt(sections[k].ToPct);
+            foreach (var p in TimingLines.LapPasses(crossings, from, to).Where(p => p.FromLap >= 1 && !p.Pit && !p.Caution).Take(Debrief.MaxLaps))
+            {
+                if (!byLap.TryGetValue(p.FromLap, out double?[]? times))
+                {
+                    if (byLap.Count >= Debrief.MaxLaps)
+                    {
+                        continue; // rule 3
+                    }
+                    times = new double?[sections.Count];
+                    byLap[p.FromLap] = times;
+                }
+                times[k] = p.ToT - p.FromT;
+            }
+        }
+        return [.. byLap.Select(p => new DebriefSectionLap(p.Key, p.Value))];
+    }
+
     /// <summary>Each run's lap window and section windows, from its median lap and each section's median over the run's
     /// laps, plus <paramref name="slowPercent"/>.</summary>
     public static List<DebriefSectionRun> Windows(IReadOnlyList<DebriefRun> runs, IReadOnlyList<DebriefSectionLap> laps, int sections,
