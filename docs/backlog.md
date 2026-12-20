@@ -121,8 +121,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   once ... unless we have proof that the wets are faster. In this case, it's not faster"). Today `TyreWatch` repeats it
   at the line every lap while the tyres don't match: 7 laps running, 09:17 to 09:27, track at "very lightly wet" (3).
   Wanted: once per tyre choice, then quiet; again only on proof, such as cars of his class on wets lapping quicker.
-  His to decide: does it speak again when the track gets a step wetter, and does 3 count as wet at all? Test from this
-  race's recording. `engineer-calls.md` says slicks from lightly wet (4), the code says 3: fix with it.
+  **His levels (12-20):** "very lightly wet was for dries. Lightly wet and above is for wets": wets from 4, so
+  `SlicksWetFrom` goes 3 to 4 (as `engineer-calls.md` already says), a setting in the call's panel. Today's 7 calls
+  were all at 3: none would have been said. His to decide: on wets, does the dry tyre call move up to 3 too
+  (`WetsDryUpTo` is 2, mostly dry), and does the call speak again when the track gets a step wetter? Test from this
+  race's recording.
 - **Faster class approaching, in practice** (12-20, his, Glen practice: "I need heads up in practice when there's a
   faster class approaching me"). The blue flag call is race-only and counts lappers (`BlueFlags.Update`, `IsRace`);
   practice has no laps to be lapped on, so the trigger is a faster class's car closing behind him on track, by seconds.
