@@ -1197,21 +1197,22 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
 
 **Handoff, 12-20 after the Glen race (read this one first):** he finished P16 to P6. The work list is
 [debriefs/2026-12-20-glen.md](debriefs/2026-12-20-glen.md): his asks, what the recording shows, what's open.
-- **State:** everything is on `main`, no code in progress. The release build is 12-20 07:40 (1434cc1). His "Don't push
+- **State:** `main` has the debrief and these notes. Branch `claude/debrief-page` (not merged, his call) has the Debrief
+  tab's fixes: wet and dry laps apart, optional repairs, wider boxes. The release build is 12-20 07:40 (1434cc1). His "Don't push
   anything yet" (12-20, during the race) hasn't been lifted: the commits after d5739c2 are local, docs only. Ask before
   pushing. Untracked `dotnet-tools.json`, `no_tokens.md`, `scratch.gs` were there before: leave them.
 - **Built this morning:** on the grid with no plan of the race's length, it plans from the fuel in the car and says so;
   with no burn known, silent until it's measured, then the plan if a stop is needed; the fuel call counts stops as the
   plan does. Left over: the Briefing's notice, and whether the engineer's fuel line stays on air next to the plan.
-- **Start with section A** of the debrief (five bugs, no decision needed), then B, his biggest noise complaint. C6 (why the
-  stop time reads long) before C1, C5 and C7, which lean on it. D2 needs its math signed off.
+- **Start with section A** of the debrief (five bugs, no decision needed), then B, his biggest noise complaint. E1 to
+  E4 (races.db reads his stops wrong; one rebuild, warn him first) before C1, C5 and C6, which lean on them. D2 needs its math signed off.
 - **Also from today, in the backlog:** the Track tab map has no key; the strategy stop labels (he liked the mockup with a
   line per stop, centred under its tick, and wants tweaks; the mockup was a scratch file, so redo it from that); tyres by
   time lost, not tank size.
 - **Not checked:** CI on the morning's pushes (no `gh` on this PC); the full test suite as a whole after the last golden
   update (the one failing test was rerun alone and passed); the strategies panel by eye.
-- **Still to do from before:** update this PC's .NET SDK (his call, after the race); the dropdown glitch he reported (the
-  text runs under the arrow: `.pick input` padding in `settings.html`); he should look at the sections editor.
+- **Still to do from before:** update this PC's .NET SDK (his call, after the race); he should
+  look at the sections editor.
 - **Reading the recording:** it's compressed in the archive and no longer in `recordings/`. Unpack it to a scratch folder
   (2.2 GB). One line per frame, about 10 a second; a stray line doesn't parse, so skip those.
 
