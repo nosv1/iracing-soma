@@ -25,7 +25,7 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 main{max-width:1720px;margin:0 auto;padding:12px max(16px,1.5vw) 48px}
-section[data-page]:not([data-page=panel]):not([data-page=briefing]):not([data-page=debrief]){max-width:1040px;margin:0 auto}
+section[data-page]:not([data-page=panel]):not([data-page=briefing]):not([data-page=debrief]):not([data-page=spots]){max-width:1040px;margin:0 auto}
 h1{font:700 22px/1.2 Inter,sans-serif;letter-spacing:.01em;margin:0}
 h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;border-bottom:1px solid var(--line)}
@@ -218,11 +218,27 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
 .toast.show{opacity:1}
 .note{font-size:14px;color:var(--soft);margin:12px 0 0}
 .trackpick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}
-.map{user-select:none;-webkit-user-select:none;display:block;width:100%;height:clamp(240px,48vh,440px);background:var(--panel);border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:grab}
-.map .road{fill:none;stroke:var(--soft);stroke-width:7;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.map .calm{fill:none;stroke:#1a9e4a;stroke-width:17;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+/* The inputs in one column, the map in all the width left and as tall as the window allows, its key on it (12-20, his:
+   "all this white space", "make the map bigger and snuggle the legend in there"). */
+.spots-board{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:14px;align-items:start}.spots-side{display:grid;gap:12px}.spots-side .grp .row:first-of-type{padding-top:2px}
+@media(max-width:820px){.spots-board{grid-template-columns:1fr}.spots-board .map{height:clamp(320px,70vh,640px)}}
+.mapwrap{position:relative}
+.map{user-select:none;-webkit-user-select:none;display:block;width:100%;height:max(420px,calc(100vh - 220px));background:var(--panel);border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:grab}
+.map .road{fill:none;stroke:var(--soft);stroke-width:6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.map .calm{fill:none;stroke:var(--ok);stroke-opacity:.3;stroke-width:22;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .map .spot{cursor:pointer}
-.map text{font:700 15px "Barlow Condensed",sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.map text{font:700 15px "Barlow Condensed",sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:.2em}
+.mapzoom{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px}.mapzoom button{width:32px;height:32px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 18px/1 Barlow,sans-serif;cursor:pointer}.mapzoom button:hover{border-color:var(--accent)}.mapzoom button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.spots-side .grp{margin:0}.spots-side .turnbar{margin:8px 0 0}.spots-side .turnbar .note{flex:1 0 100%;color:var(--ink)}
+.mapkeybox{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);pointer-events:none}/* drags and zooms reach the map through it */.mapkeybox h3{margin:0 0 4px;font:600 14px/1.4 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}.mapkeybox .note{margin-top:6px;font-size:13px}
+.mapkey{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px;font-size:14px}.mapkey li{display:flex;align-items:center;gap:8px}
+.k-spot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--bg);font:700 13px "Barlow Condensed",sans-serif}.k-spot.two{background:#5b6b7a;color:#fff;margin-left:-4px}
+.k-calm{width:28px;height:12px;border-radius:6px;background:color-mix(in srgb,var(--ok) 30%,transparent);position:relative}.k-calm::after{content:"";position:absolute;left:0;right:0;top:4px;height:4px;background:var(--soft);border-radius:2px}
+.k-turn{width:28px;text-align:center;font:800 15px "Barlow Condensed",sans-serif;color:#000;-webkit-text-stroke:.2em #fff;paint-order:stroke fill}
+.k-cut{width:28px;height:4px;background:#c2410c;border-radius:2px}
+.map .dir{fill:var(--ink);stroke:var(--panel);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.k-dir{width:28px;display:grid;place-items:center}.k-dir::before{content:"";width:14px;height:14px;background:var(--ink);clip-path:polygon(100% 50%,0 10%,30% 50%,0 90%)}
+.k-line{width:28px;display:grid;place-items:center}.k-line::before{content:"";width:10px;height:10px;background:var(--soft)}
 /* Motion (12-15, his: a page or the strategy charts popping into existence was harsh on the eyes). What appears eases
    in once: a page when its tab opens, a box when it's shown, a popup. Under .enter (a page that just opened, the charts
    that just appeared; off after a second) the groups follow column by column, the stint bars grow and the race trace
@@ -279,10 +295,12 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
     <p class="sub">Each track's turns, the two places where lap facts can be said (ticked per fact on When it's said), and its call windows.</p>
     <div class="trackpick"><b>Track</b><span class="track-find" id="track"></span><span class="note" id="spots-track" style="margin:0"></span><button type="button" id="scan">Look for new tracks</button></div>
     <p class="note" id="scan-note" style="margin-top:6px">New track? Drive one clean lap (line to line, off pit road), then press Look for new tracks.</p>
-    <svg class="map" id="map" role="img" aria-label="Track map with the two spots"></svg>
-    <div class="turnbar"><button type="button" id="turns-edit" aria-pressed="false">Edit turns</button><span class="note" id="turns-note"></span><button type="button" id="turns-reset" hidden>Soma's picks</button></div>
-    <div class="turnbar"><button type="button" id="sections-edit" aria-pressed="false">Edit sections</button><span class="note" id="sections-note"></span><button type="button" id="sections-reset" hidden>Soma's picks</button></div>
-    <p class="note" style="margin-top:6px">Drag spot 1 or 2 along the track, or use the sliders. Turns are the small dark numbers; sections start at the orange marks (S1 is the first after the line), the same for every session here. Edit turns or Edit sections, then click one to remove it or the track to add one. Scroll or pinch to zoom, drag to move, double-click to reset.</p>
+    <!-- Inputs, then the map on the right with its key on it (12-20, his: a tall track left the wide box two thirds empty, the
+         sliders far below; "put the track back on the right then, flow of inputs"; "make the map bigger and snuggle the legend in
+         there"). -->
+    <div class="spots-board">
+    <div class="spots-side">
+    <section class="grp" aria-label="Spots and call windows">
     <div class="row">
       <label for="spot1">Spot 1<small>Where on the lap. 0% = the line.</small></label>
       <span class="val" id="spot1-v"></span>
@@ -297,6 +315,31 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
       <label for="calm">Call windows<small>Green on the map: where he's calm enough for a call, from his clean laps here. Calm = off the brake, and turning under 2 °/s, or flat out and turning under this.</small></label>
       <span class="val" id="calm-v"></span>
       <input type="range" id="calm" min="10" max="17" step="1">
+    </div>
+    </section>
+    <section class="grp" aria-label="Turns and sections">
+    <h3>Turns and sections</h3>
+    <div class="turnbar"><span class="note" id="turns-note"></span><button type="button" id="turns-edit" aria-pressed="false">Edit turns</button><button type="button" id="turns-reset" hidden>Soma's picks</button></div>
+    <div class="turnbar"><span class="note" id="sections-note"></span><button type="button" id="sections-edit" aria-pressed="false">Edit sections</button><button type="button" id="sections-reset" hidden>Soma's picks</button></div>
+    <p class="note">The same for every session here. Edit, then click one to remove it or the track to add one.</p>
+    </section>
+    </div>
+    <div class="mapwrap">
+    <svg class="map" id="map" role="img" aria-label="Track map with the two spots"></svg>
+    <div class="mapzoom"><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button><button type="button" id="zoom-reset" aria-label="Show the whole track">&#10226;</button></div>
+    <div class="mapkeybox" role="group" aria-label="Map key">
+    <h3>On the map</h3>
+    <ul class="mapkey">
+      <li><span class="k-spot">1</span><span class="k-spot two">2</span>Spots: drag one along the track</li>
+      <li><span class="k-calm"></span>Call window: calm enough for a call</li>
+      <li><span class="k-turn">3</span>Turn</li>
+      <li><span class="k-cut"></span>Section start, S1 the first after the line</li>
+      <li><span class="k-line"></span>The line</li>
+      <li><span class="k-dir"></span>The way round, toward turn 1</li>
+    </ul>
+    <p class="note">Scroll or pinch to zoom, drag to move, double-click to see it all.</p>
+    </div>
+    </div>
     </div>
   </section>
 
@@ -549,20 +592,40 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
     return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + 2 * pad, Math.max(...ys) - Math.min(...ys) + 2 * pad];
   }
   const at = share => map.points[Math.round(share * map.points.length) % map.points.length];
+  // Map units per screen pixel, so marks keep one size on screen whatever the track's shape or the zoom (12-20: sized from
+  // the view's width, a tall track like the Glen drew its turn numbers too small to read). The SVG fits the view inside
+  // its box, so the larger ratio wins; a hidden tab has no box yet.
+  function mapUnit(svg) {
+    const box = svg.getBoundingClientRect();
+    return box.width > 0 && box.height > 0 ? Math.max(view[2] / box.width, view[3] / box.height) : Math.max(view[2], view[3]) / 600;
+  }
   function drawMap() {
     const svg = $("map");
     if (!map) { svg.removeAttribute("viewBox"); svg.innerHTML = `<text x="50%" y="50%" text-anchor="middle" fill="currentColor">No map yet: Soma draws one from a recording of this track.</text>`; return; }
     view = view || fullView();
     svg.setAttribute("viewBox", view.join(" "));
-    const r = view[2] / 45, sp = spotsNow(), line = map.points[0];
-    const marker = (k, label, color) => { const [x, y] = at(sp[k]);
-      return `<g class="spot" data-spot="${k}"><circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="var(--panel)" stroke-width="${r / 4}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" fill="#fff" style="font-size:${r * 1.3}px;stroke:none">${label}</text></g>`; };
+    const r = 10 * mapUnit(svg), sp = spotsNow(), line = map.points[0];
+    const marker = (k, label, color, ink) => { const [x, y] = at(sp[k]);
+      return `<g class="spot" data-spot="${k}"><circle cx="${x}" cy="${y}" r="${r * 1.25}" fill="${color}" stroke="var(--panel)" stroke-width="${r / 4}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" fill="${ink}" style="font-size:${r * 1.6}px;stroke:none">${label}</text></g>`; };
     svg.innerHTML = straights.map(straightPath).join("") + `<polyline class="road" points="${map.points.map(p => p.join(",")).join(" ")} ${map.points[0].join(",")}"/>`
       + `<rect x="${line[0] - r / 2}" y="${line[1] - r / 2}" width="${r}" height="${r}" fill="var(--soft)"><title>The line</title></rect>`
       + `<text x="${line[0] + r}" y="${line[1] - r}" fill="var(--soft)" style="font-size:${r * 1.4}px">Line</text>`
+      + arrowMark(r)
       + marks.sections.list.map((c, k) => cutMark(c, k, r)).join("")
       + marks.turns.list.map((t, k) => { const [x, y] = at(t); return `<g class="turn" data-turn="${k}"><circle cx="${x}" cy="${y}" r="${r * 1.1}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" style="font-size:${r * 1.5}px">${k + 1}</text></g>`; }).join("")
-      + marker("spot2", "2", "#5b6b7a") + marker("spot1", "1", "var(--accent)");
+      + marker("spot2", "2", "#5b6b7a", "#fff") + marker("spot1", "1", "var(--accent)", "var(--bg)");
+  }
+  // The way round (12-20, his: "an arrow facing turn one"): beside the line, on the side away from its label (a mark on the
+  // road just past the line, S1 at the Glen, would cover it), along the direction of travel (points run in lap order).
+  function arrowMark(r) {
+    const n = map.points.length; if (n < 12) return "";
+    const a = map.points[0], b = map.points[6];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, s = r * 1.3;
+    // Offset (side·uy, −side·ux); the label sits at (+r, −r), so the offset points away from it when side·(ux + uy) < 0.
+    const side = ux + uy > 0 ? -1 : 1;
+    const x = a[0] + side * uy * r * 2.6 + ux * r, y = a[1] - side * ux * r * 2.6 + uy * r;
+    const pts = [[x + ux * s, y + uy * s], [x - ux * s - uy * s * 0.8, y - uy * s + ux * s * 0.8], [x - ux * s * 0.4, y - uy * s * 0.4], [x - ux * s + uy * s * 0.8, y - uy * s - ux * s * 0.8]];
+    return `<polygon class="dir" points="${pts.map(p => p.join(",")).join(" ")}"><title>Direction of travel, toward turn 1</title></polygon>`;
   }
   // A section's start: a mark across the track, labelled S1, S2... from the line.
   function cutMark(share, k, r) {
@@ -597,10 +660,14 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
     map.points.forEach((q, i) => { const d = (q[0] - p.x) ** 2 + (q[1] - p.y) ** 2; if (d < bd) { bd = d; best = i; } });
     return Math.min(0.99, best / map.points.length);
   }
+  // Zoom about a point; redrawn so the marks keep their size on screen.
   function zoom(svg, cx, cy, factor) {
+    if (!map || !(factor > 0)) return;
     const [x, y, w, h] = view, nw = w * factor, nh = h * factor;
-    view = [cx - (cx - x) * factor, cy - (cy - y) * factor, nw, nh]; svg.setAttribute("viewBox", view.join(" "));
+    view = [cx - (cx - x) * factor, cy - (cy - y) * factor, nw, nh]; drawMap();
   }
+  const zoomMiddle = factor => { if (map) zoom($("map"), view[0] + view[2] / 2, view[1] + view[3] / 2, factor); };
+  const showWhole = () => { if (map) { view = fullView(); drawMap(); } };
   function bindMap() {
     const svg = $("map"), pointers = new Map();
     let drag = null, pinch = 0;
@@ -611,7 +678,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
         const list = marks[editing].list, hit = e.target.closest(editing === "turns" ? ".turn" : ".cut");
         const p = svgPoint(svg, e), share = nearestShare(p), q = at(share);
         if (hit) { saveMarks(editing, list.filter((_, k) => k !== Number(hit.dataset.turn ?? hit.dataset.cut))); return; }
-        if ((q[0] - p.x) ** 2 + (q[1] - p.y) ** 2 < (view[2] / 30) ** 2) { saveMarks(editing, [...list, share].sort((a, b) => a - b)); return; }
+        if ((q[0] - p.x) ** 2 + (q[1] - p.y) ** 2 < (16 * mapUnit(svg)) ** 2) { saveMarks(editing, [...list, share].sort((a, b) => a - b)); return; }
       }
       svg.setPointerCapture(e.pointerId); pointers.set(e.pointerId, e);
       const spot = e.target.closest(".spot");
@@ -631,7 +698,12 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
     const end = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0; if (!pointers.size) drag = null; };
     svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
     svg.addEventListener("wheel", e => { if (!map) return; e.preventDefault(); const p = svgPoint(svg, e); zoom(svg, p.x, p.y, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
-    svg.addEventListener("dblclick", () => { if (map) { view = fullView(); drawMap(); } });
+    svg.addEventListener("dblclick", showWhole);
+    $("zoom-in").addEventListener("click", () => zoomMiddle(1 / 1.3));
+    $("zoom-out").addEventListener("click", () => zoomMiddle(1.3));
+    $("zoom-reset").addEventListener("click", showWhole);
+    // The box changes size with the window, and from nothing when the tab opens: marks sized in pixels follow it.
+    new ResizeObserver(() => { if (map) drawMap(); }).observe(svg);
     $("scan").addEventListener("click", scanTracks);
     for (const kind of Object.keys(marks)) {
       $(`${kind}-edit`).addEventListener("click", () => { editing = editing === kind ? null : kind; drawMarkBars(); });
