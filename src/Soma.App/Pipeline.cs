@@ -389,6 +389,10 @@ internal sealed class Pipeline(
 
     /// <summary>The panel's numbers into the parts that use them, on each change of settings. A setting copied
     /// nowhere would fail quietly (the page shows it, settings.json keeps it, the call keeps its default), so
+    /// <summary>His saved turns for a track (Track page), in lap order; none saved, none (12-19: turn numbers are his).</summary>
+    private double[] TurnsFor(int trackId) =>
+        settings?.Current.TrackTurns.LastOrDefault(t => t.TrackId == trackId)?.Pcts ?? [];
+
     /// SettingsReachTests changes each one and checks something here moved (12-18).</summary>
     internal static void ApplyTuning(SomaSettings current, Player player, WindowQueue queue, Spotter spotter)
     {
@@ -426,6 +430,7 @@ internal sealed class Pipeline(
         player.Fuel.BorderS = current.FuelBorderS;
         player.BoxAhead.OvalMarginLaps = current.FuelOvalMarginLaps;
         player.BoxAhead.RoadMarginL = current.FuelRoadMarginL;
+        player.Turns.LeadS = current.TurnLeadS;
         player.BlueFlags.WindowS = current.LappingWindowS;
         player.LappedAhead.MarkS = current.LappedAheadMarkS;
         player.LappedAhead.GroupGapS = current.PassGroupS;
@@ -536,6 +541,10 @@ internal sealed class Pipeline(
             if (_spotIntro.Update(_session, spots) is { } spot)
             {
                 facts.Add(spot);
+            }
+            if (player.Turns.Update(_session, TurnsFor(frame.Info.Weekend.TrackId)) is { } turn)
+            {
+                facts.Add(turn);
             }
             while (_cut.TryDequeue(out EventFact? cut))
             {

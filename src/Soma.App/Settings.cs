@@ -102,6 +102,8 @@ internal sealed record SomaSettings
     public double FuelOvalMarginLaps { get; init; } = BoxAheadWatch.DefaultOvalMarginLaps;
     /// <summary>Box for fuel on road courses: reach the pit box with this many litres left (12-19).</summary>
     public double FuelRoadMarginL { get; init; } = BoxAheadWatch.DefaultRoadMarginL;
+    /// <summary>Turn numbers on the first out lap of practice: said this long before each turn (12-19).</summary>
+    public double TurnLeadS { get; init; } = TurnIntro.DefaultLeadS;
     /// <summary>Car lapping you: cars first seen inside this window aren't counted in until they drop out.</summary>
     public double LappingWindowS { get; init; } = BlueFlagWatch.DefaultWindowS;
     /// <summary>Lapped car ahead: said this many seconds ahead on the road (12-12).</summary>
@@ -176,6 +178,7 @@ internal sealed record SomaSettings
         [FactKind.PersonalBest] = [Moment.Straight],
         [FactKind.QualifyingResult] = [Moment.OnChange],
         [FactKind.SpotIntro] = [Moment.OnChange],
+        [FactKind.TurnIntro] = [Moment.OnChange],
         [FactKind.FastestBehind] = [Moment.Spot2],
         [FactKind.BoxReminder] = [Moment.OnChange], // its own place: a call window before pit entry
         [FactKind.BoxAhead] = [Moment.OnChange], // at the line, a lap before pit entry: strategy can cut in (12-13, his)
@@ -284,6 +287,7 @@ internal sealed record SomaSettings
         FuelCloseLaps = Math.Clamp(double.IsFinite(FuelCloseLaps) ? FuelCloseLaps : FuelWatch.DefaultCloseLaps, 0, 3),
         FuelBorderS = Math.Clamp(double.IsFinite(FuelBorderS) ? FuelBorderS : FuelWatch.DefaultBorderS, 0, 5),
         FuelOvalMarginLaps = Math.Clamp(double.IsFinite(FuelOvalMarginLaps) ? FuelOvalMarginLaps : BoxAheadWatch.DefaultOvalMarginLaps, 0, 5),
+        TurnLeadS = Math.Clamp(double.IsFinite(TurnLeadS) ? TurnLeadS : TurnIntro.DefaultLeadS, 0, 10),
         FuelRoadMarginL = Math.Clamp(double.IsFinite(FuelRoadMarginL) ? FuelRoadMarginL : BoxAheadWatch.DefaultRoadMarginL, 0, 10),
         PitLeaveMarksS = CheckedMarks(PitLeaveMarksS, 1, 120),
         QualiExitMarksS = CheckedMarks(QualiExitMarksS, 1, 300),
