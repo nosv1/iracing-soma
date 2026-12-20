@@ -202,8 +202,12 @@ ahead of the leader on the road, so the stop doesn't drop him into the leader's 
   tank's space.
 - **Margin:** 3 s, as the blue-flag mark (setting).
 - **Leader:** his class leader (places are in class since 12-13); gaining at typical against typical pace.
+- **Only if it doesn't add a stop** (his, 12-20, the Glen: "we only pit ahead of someone if the number of stops does not
+  increase"): stops = `ceil((laps left − laps before the stop) ÷ a tank's laps)`, boxing at the next pit entry against
+  running this fuel out. More: none of the calls below, and no service set. With a stop still to make, the lapping call
+  answers instead: "The leader will lap you in 2 laps. Boxing now adds a stop, stay out, planned stop in 31 laps".
 - **Says** (at the line, at once: strategy can cut in any time before the pit, his 12-13; a call window is a setting): while a stop is due, every lap once the cushion runs out
-  within 3 laps (setting): "Box within 3 laps to stay ahead of the leader", "Box this lap…". Once it's gone: "Too
+  within 3 laps (setting): "Box within 3 laps to stay ahead of the leader, no extra stop", "Box this lap…". Once it's gone: "Too
   late to box ahead of the leader. Stay out till they're by", then, at the pit entry before the lap the leader
   catches him: "The leader will catch you this lap. Box this lap" (his: in the pits as they come by; "Leader's by. Box
   this lap" if they get by sooner than the pace said). Each "box this lap" arms "Box, box" in the call window before pit

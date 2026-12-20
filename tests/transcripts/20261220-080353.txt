@@ -321,7 +321,7 @@ S2   3863.78  engineer  3 seconds
 S2   3893.88  spotter   Car right
 S2   3895.08  spotter   Clear
 S2   3896.48  engineer  Track is very lightly wet, box for wet tyres
-S2   3896.48  engineer  At this pace, the leader will lap you in 2 laps
+S2   3896.48  engineer  The leader will lap you in 2 laps. Boxing now adds a stop, stay out, planned stop in 31 laps
 S2   3900.08  engineer  Blue flag car ahead, 3 seconds
 S2   3902.08  engineer  Gap to P5 ahead is 10.4 seconds, they're 1.0 a lap quicker, plus 70 iRating available
 S2   3904.38  engineer  Prototype approaching, 5 seconds
@@ -459,7 +459,7 @@ S2   5040.85  engineer  Blue flag
 S2   5042.85  engineer  Prototype approaching, 5 seconds
 S2   5044.75  engineer  P11 lapping you, 5 seconds back
 S2   5050.55  engineer  Track is very lightly wet, box for wet tyres
-S2   5050.55  engineer  At this pace, the leader will lap you next lap
+S2   5050.55  engineer  The leader will lap you next lap. Boxing now adds a stop, stay out, planned stop in 31 laps
 S2   5057.45  engineer  3 seconds to approaching prototype
 S2   5073.95  engineer  1 second
 S2   5104.85  engineer  P11 lapping you, 5 seconds back
@@ -671,7 +671,7 @@ S2   8361.03  engineer  3
 S2   8362.03  engineer  2
 S2   8363.03  engineer  1
 S2   8365.63  engineer  Fuel to the end, 2 laps spare
-S2   8371.73  engineer  At this pace, the leader will lap you in 6 laps
+S2   8371.73  engineer  The leader will lap you in 6 laps
 S2   8419.33  engineer  Prototype approaching, 5 seconds
 S2   8428.03  engineer  3 seconds
 S2   8430.83  spotter   Car left

@@ -4,8 +4,8 @@ namespace Soma.Tests;
 public class BoxAheadTests
 {
     [Theory]
-    [InlineData(BoxAheadCall.Within, 3, "Box within 3 laps to stay ahead of the leader")]
-    [InlineData(BoxAheadCall.Within, 1, "Box this lap to stay ahead of the leader")]
+    [InlineData(BoxAheadCall.Within, 3, "Box within 3 laps to stay ahead of the leader, no extra stop")]
+    [InlineData(BoxAheadCall.Within, 1, "Box this lap to stay ahead of the leader, no extra stop")]
     [InlineData(BoxAheadCall.Missed, 0, "Too late to box ahead of the leader. Stay out till they're by")]
     [InlineData(BoxAheadCall.LeaderBy, 0, "Leader's by. Box this lap")]
     [InlineData(BoxAheadCall.Catching, 0, "The leader will catch you this lap. Box this lap")]
@@ -15,7 +15,7 @@ public class BoxAheadTests
     [Fact]
     public void BoxThisLapSaysTheService()
     {
-        Assert.Equal("Box this lap to stay ahead of the leader\n4 tyres, add 52 litres",
+        Assert.Equal("Box this lap to stay ahead of the leader, no extra stop\n4 tyres, add 52 litres",
             new BoxAheadFact(BoxAheadCall.Within, 1) { Service = new PitPlan(true, 52) }.ToSpeech());
         Assert.Equal("The leader will catch you this lap. Box this lap\nFuel only, add 18 litres",
             new BoxAheadFact(BoxAheadCall.Catching) { Service = new PitPlan(false, 18) }.ToSpeech());
@@ -125,6 +125,27 @@ public class BoxAheadTests
         Assert.Equal(32.7 + 20, BoxAheadWatch.StopSeconds(new StopPrior(32.7, 2.6), 52, 0), 6);
 }
 
+/// <summary>Does boxing now add a stop (his, 12-20, the Glen IMSA race)? A tank is 32 laps there.</summary>
+public class BoxNowTests
+{
+    [Theory]
+    [InlineData(1, 21, 73, true, 21)] // lap 10: live "Box this lap to stay ahead of the leader"; 2 stops to go, 3 if he'd come in
+    [InlineData(1, 31, 54, true, 31)] // lap 30, just out of the pits: 1 stop, 2 if he'd come in
+    [InlineData(1, 1, 18, false, 1)] // lap 69: out of fuel, and a tank makes it
+    [InlineData(2, 10, 34, false, 10)] // a tank covers the rest from here: no extra stop
+    [InlineData(2, 10, 35, true, 10)] // one lap more and it doesn't
+    [InlineData(1, 20, 20, true, null)] // fuel to the flag: any stop is extra, none planned
+    internal void Adds(int boxLaps, int fuelLaps, int lapsLeft, bool adds, int? planned) =>
+        Assert.Equal(new BoxNow(adds, planned), BoxAheadWatch.Compare(boxLaps, fuelLaps, 32, lapsLeft));
+
+    [Theory]
+    [InlineData(true, 31, "The leader will lap you in 2 laps. Boxing now adds a stop, stay out, planned stop in 31 laps")]
+    [InlineData(false, 10, "The leader will lap you in 2 laps")] // the box calls say when
+    [InlineData(true, null, "The leader will lap you in 2 laps")] // no stop left: nothing to wonder about
+    internal void SaidWithTheLapping(bool adds, int? planned, string said) =>
+        Assert.Equal(said, new LappedFact(1, 1, 2) { Box = new BoxNow(adds, planned) }.ToSpeech());
+}
+
 /// <summary>Lap by lap with a stop due (12-13, his): every lap from 3 out; missed, once, then once when the leader is by.</summary>
 public class BoxAheadStepTests
 {
@@ -133,13 +154,13 @@ public class BoxAheadStepTests
 
     [Fact]
     public void EveryLapFromThreeOut() =>
-        Assert.Equal(["Box within 3 laps to stay ahead of the leader", "Box within 2 laps to stay ahead of the leader",
-            "Box this lap to stay ahead of the leader"],
+        Assert.Equal(["Box within 3 laps to stay ahead of the leader, no extra stop", "Box within 2 laps to stay ahead of the leader, no extra stop",
+            "Box this lap to stay ahead of the leader, no extra stop"],
             Said(new BoxAheadWatch(), (false, 5), (false, 4), (false, 3), (false, 2), (false, 1)));
 
     [Fact]
     public void MissedItStaysOutUntilTheLeaderIsBy() =>
-        Assert.Equal(["Box this lap to stay ahead of the leader", "Too late to box ahead of the leader. Stay out till they're by",
+        Assert.Equal(["Box this lap to stay ahead of the leader, no extra stop", "Too late to box ahead of the leader. Stay out till they're by",
             "Leader's by. Box this lap"],
             Said(new BoxAheadWatch(), (false, 1), (false, 0), (false, 0), (false, 0), (true, null), (true, null)));
 
@@ -170,7 +191,7 @@ public class BoxAheadStepTests
     /// <summary>The leader pits: the cushion comes back, and so does the countdown.</summary>
     [Fact]
     public void TheCushionComingBackStartsItAgain() =>
-        Assert.Equal(["Too late to box ahead of the leader. Stay out till they're by", "Box within 2 laps to stay ahead of the leader"],
+        Assert.Equal(["Too late to box ahead of the leader. Stay out till they're by", "Box within 2 laps to stay ahead of the leader, no extra stop"],
             Said(new BoxAheadWatch(), (false, 0), (false, 20), (false, 2)));
 
     [Fact]
@@ -179,7 +200,7 @@ public class BoxAheadStepTests
 
     [Fact]
     public void ItsASetting() =>
-        Assert.Equal("Box within 5 laps to stay ahead of the leader", new BoxAheadWatch { WithinLaps = 5 }.Step(false, 5, 10)?.ToSpeech());
+        Assert.Equal("Box within 5 laps to stay ahead of the leader, no extra stop", new BoxAheadWatch { WithinLaps = 5 }.Step(false, 5, 10)?.ToSpeech());
 }
 
 /// <summary>Pit entry, learned from the cars that drive onto pit road (12-13: the box-ahead call decides there).</summary>
@@ -259,7 +280,7 @@ public class BoxAheadWatchTests
         Session session = SessionFlagTests.SessionWith(SessionFlags.None);
         session.SessionTime = time;
         session.DurationType = DurationType.Laps;
-        session.SessionLapsRemain = 30;
+        session.SessionLapsRemain = 25; // a tank is 24 laps: boxing next time by is the one stop he needs anyway
         session.FuelLevelL = 20;
         session.TrackLengthM = 5400;
         session.Info = new SessionInfo(new WeekendInfo(1, 2, TrackId: 9, TrackLengthM: 5400), [], [], 0, EstLapTimeS: 100, FuelMaxL: 84.8);
@@ -306,6 +327,15 @@ public class BoxAheadWatchTests
     public void PastPitEntryOnTheTrackIsTooLate() =>
         Assert.Equal(["Too late to box ahead of the leader. Stay out till they're by"],
             Said(Frame(2, 0.950), Frame(3, 0.955), Frame(4, 0.957), Frame(5, 0.960)));
+
+    /// <summary>30 laps left: boxing next time by would mean another stop, so there's no window to miss (his, 12-20).</summary>
+    [Fact]
+    public void QuietWhenBoxingAddsAStop()
+    {
+        Session[] frames = [Frame(2, 0.950), Frame(3, 0.955), Frame(4, 0.957), Frame(5, 0.960)];
+        Array.ForEach(frames, f => f.SessionLapsRemain = 30);
+        Assert.Empty(Said(frames));
+    }
 
     [Fact]
     public void OnThePitEntryRoadIsQuiet() =>

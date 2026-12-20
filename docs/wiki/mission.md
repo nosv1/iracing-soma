@@ -124,7 +124,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Flags | Proof | Green. Yellow. P4 caused it. Yellow cleared. Debris. Meatball. Black flag. Checkered flag | When the flag changes |
 | Incidents | Action | Off track, you're at 2x. 1 a minute from here | Each incident: what it was and his count; the rate he can afford when close to a limit |
 | Car ahead went off | Proof | P4 towed (or his place once he's passed them) | A car ahead within 10 s: once it's back up to speed, towed, or passed |
-| Car lapping you | Proof | At this pace, the leader will lap you in 6 laps. P2 lapping you, 3 seconds back | At the line when the leader will lap him, once; then a countdown as a lapping car of his class arrives |
+| Car lapping you | Proof | The leader will lap you in 6 laps (boxing now adds a stop, stay out, planned stop in 31 laps). P2 lapping you, 3 seconds back | At the line when the leader will lap him, once; then a countdown as a lapping car of his class arrives |
 | Faster car approaching | Both | Prototype approaching, 5 seconds. 3 prototypes approaching, 5 seconds. 3 seconds to approaching prototype | Races: a faster class, lapping him or not; practice: anyone faster. A countdown as they arrive |
 | Lapped car ahead | Proof | Blue flag car ahead, 3 seconds. Blue flag ahead of P12 to P14, 3 seconds | Once, as he closes to 3 s of a car he's lapping |
 | Tyres vs track | Action | Consider setting to wet tyres, track is moderately wet. Track is very lightly wet, box for wet tyres | On change, getting in, each lap |

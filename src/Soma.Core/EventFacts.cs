@@ -731,10 +731,22 @@ internal sealed record BehindFact(int Position, double GainedS, double GapS, int
 /// <summary>The leader will lap him at this pace (12-10, his: a heads-up laps in advance).</summary>
 internal sealed record LappedFact(int Position, int CarIdx, int Laps) : EventFact
 {
-    public override string ToSpeech() => Laps <= 1
-        ? "At this pace, the leader will lap you next lap"
-        : $"At this pace, the leader will lap you in {Laps} laps";
+    /// <summary>Whether boxing now would cost a stop, with one still to make (his, 12-20: told he's getting lapped, "I'm going
+    /// to wonder can we pit to avoid this? ... if we pit now we'd have to stop again, stay out until planned stop").</summary>
+    public BoxNow? Box { get; init; }
+
+    public override string ToSpeech()
+    {
+        string line = Laps <= 1 ? "The leader will lap you next lap" : $"The leader will lap you in {Laps} laps";
+        return Box is { AddsAStop: true, PlannedInLaps: { } planned }
+            ? $"{line}. Boxing now adds a stop, stay out, planned stop in {planned} laps"
+            : line;
+    }
 }
+
+/// <summary>Boxing at the next pit entry against running this fuel out first. <paramref name="PlannedInLaps"/>: the lap the
+/// fuel runs to, the one he's on included; null with fuel to the flag.</summary>
+internal sealed record BoxNow(bool AddsAStop, int? PlannedInLaps);
 
 /// <summary>What the box-ahead call says (<see cref="BoxAheadWatch"/>).</summary>
 internal enum BoxAheadCall
@@ -766,8 +778,8 @@ internal sealed record BoxAheadFact(BoxAheadCall Call, int Laps = 0) : EventFact
 
     private string Line() => Call switch
     {
-        BoxAheadCall.Within when Laps <= 1 => "Box this lap to stay ahead of the leader",
-        BoxAheadCall.Within => $"Box within {Laps} laps to stay ahead of the leader",
+        BoxAheadCall.Within when Laps <= 1 => "Box this lap to stay ahead of the leader, no extra stop",
+        BoxAheadCall.Within => $"Box within {Laps} laps to stay ahead of the leader, no extra stop",
         BoxAheadCall.Missed => "Too late to box ahead of the leader. Stay out till they're by",
         BoxAheadCall.Catching => "The leader will catch you this lap. Box this lap",
         BoxAheadCall.Fuel => "Box this lap",

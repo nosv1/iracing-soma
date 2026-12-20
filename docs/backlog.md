@@ -131,6 +131,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   stayed on wets to the end of lap 29, at about 114 s a lap; on drys he then ran 104 to 106 s. At 3.19 L a lap on drys a
   tank runs 33 laps, so a stop at the end of lap 22 left one more just possible, lap 23 with a lap spare. So the dry
   tyre call is the strategist's too: the first lap the stop doesn't add one later.
+- **Equal stints when a stop is still to come** (12-20, his: "those two stints on either side should take minimal fuel, we're
+  splitting the tire stints equally"): right, fuel weight and tyre wear both grow with the square of a stint's length. It's
+  the Aggressive strategy; the default, Full tanks, loses about 20 s at the Glen with 36 laps left (32 + 4), 1.5 s with 56.
+  Minimal fuel fixes the stop's lap: Claude suggests 2 laps spare. His to decide: make it the default?
 - **Where his box is in the pit lane** (12-20, his: "dre would tell me before the race where the box was in the pit lane").
   iRacing gives his stall, races.db pit entry and exit; e.g. "Your box is 10 seconds in". On his sheet first, then when it's said.
 - **Faster class approaching, in practice** (**built 12-20** on `claude/debrief-page`, his class too) (12-20, his, Glen practice: "I need heads up in practice when there's a

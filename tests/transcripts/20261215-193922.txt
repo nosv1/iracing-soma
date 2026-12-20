@@ -277,7 +277,7 @@ S2   3384.53  engineer  3 seconds
 S2   3397.13  engineer  P1 lapping you, 5 seconds back
 S2   3407.43  engineer  3 seconds
 S2   3418.33  engineer  1 second to approaching prototype
-S2   3429.03  engineer  At this pace, the leader will lap you in 2 laps
+S2   3429.03  engineer  The leader will lap you in 2 laps
 S2   3429.03  engineer  Faster than P25 by 0.5 seconds / Gap to P25 ahead is 1.7 seconds / You'll catch them next lap
 S2   3430.83  engineer  P25 ahead, you're 1.1 a lap quicker, still minus 4 iRating there
 S2   3436.33  engineer  P24 ahead, you're 0.8 a lap quicker, plus 1 iRating available

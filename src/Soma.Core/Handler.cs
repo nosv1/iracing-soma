@@ -43,7 +43,8 @@ internal static class Handler
             }
             if (player.LastLapGreen) // a lap with a caution in it says nothing about pace (12-09)
             {
-                facts.AddRange(HandlePlayerEvents(session, player.Pace, player.Offs));
+                facts.AddRange(HandlePlayerEvents(session, player.Pace, player.Offs)
+                    .Select(f => f is LappedFact lapped ? lapped with { Box = player.BoxAhead.Now(session, player.Fuel) } : f));
             }
             if (player.NewIncidents is { } incidents)
             {
