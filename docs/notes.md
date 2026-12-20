@@ -1195,6 +1195,16 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
 
 ## Next
 
+**Handoff, 12-19 23:30, sections built (read this one first):** his folder is on `claude/sections` (30cab4f, not
+merged; the release is still `main`, 23:05). races.db rebuilt at builder 7 on a copy and swapped in (old one
+`history/races.db.before-v7`); 97 recordings in 194 s. Sections are cut a line before the earliest braking at the end
+of a 4 s flat-out run he makes on half his laps or more, never at the line; his time through each is stored per lap.
+The Debrief has a Sections table: each run's windows (median lap and each section's median, + the slow margin) and
+his times, over-window ones marked. Tonight's Ricard session: 459-1148, -2727, -3875, -4622, -5110, then across the
+line to 459 (the map he approved, but T10-T11 starts at T10 itself: he lifted there tonight). **For his morning
+look:** the table on screen (unseen by anyone), and sections vary by session (12-18 Ricard cut at 3674/4076/5081 m),
+so comparing sessions needs one set per track: his call how (his approved set, or the most common).
+
 **Handoff, 12-19 23:20, calls and hats (docs only; the Ricard handoff below is the code state):**
 - **Next, his pick tomorrow:** the new calls (practice fuel suite, places on track by turn number); the pace calls
   question (mission.md, his sheet notes: does the strategist pass on, change or hold "faster than the car ahead").
