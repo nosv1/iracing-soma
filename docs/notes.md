@@ -1216,6 +1216,10 @@ He races the Glen at 8:00 (2 h 40, Merc GT3): he must save a 160 min plan in the
   63 m at the 24h), the same kind of inconsistency the timing lines had.
 - **Still open from 12-19:** the warm-up filter (Ricard tyre falloff reads -0.091), the fuel cost (Soma 0.012 vs his
   0.008 by hand).
+- **CI (06:58):** red from b61aaca to 04e2e24 (CA2026 on CI's newer .NET SDK; this PC's 10.0.404 doesn't have the rule).
+  Fixed on `claude/ci-fix`, merged (his OK), green, published 06:58. **His call:** don't pin the SDK ("perhaps it's a
+  good thing we were made aware of a newer version"); update this PC's .NET 10 SDK to the newest after the race, then
+  rebuild all for new analyzer findings and add "keep the SDK current with CI" to wiki/running.md. Not done yet: ask.
 
 **Handoff, 12-19 23:30, sections built (read this one first):** his folder is on `claude/sections` (30cab4f, not
 merged; the release is still `main`, 23:05). races.db rebuilt at builder 7 on a copy and swapped in (old one
