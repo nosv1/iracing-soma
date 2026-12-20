@@ -123,9 +123,14 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   Wanted: once per tyre choice, then quiet; again only on proof, such as cars of his class on wets lapping quicker.
   **His levels (12-20):** "very lightly wet was for dries. Lightly wet and above is for wets": wets from 4, so
   `SlicksWetFrom` goes 3 to 4 (as `engineer-calls.md` already says), a setting in the call's panel. Today's 7 calls
-  were all at 3: none would have been said. His to decide: on wets, does the dry tyre call move up to 3 too
-  (`WetsDryUpTo` is 2, mostly dry), and does the call speak again when the track gets a step wetter? Test from this
-  race's recording.
+  were all at 3: none would have been said. On wets, the dry tyre call moves up to 3 too (his "yes, exactly";
+  `WetsDryUpTo` is 2). His to decide: does the call speak again when the track gets a step wetter? Test from this
+  race's recording (`20261220-080353`).
+  **The stop it should have called (his question, mid-race: "when that moment came ... if that would have still allowed
+  me to have one stop at the end, then we should have pit then"):** 4 to 3 came on lap 21 (2738 s, 7210 s left). He
+  stayed on wets to the end of lap 29, at about 114 s a lap; on drys he then ran 104 to 106 s. At 3.19 L a lap on drys a
+  tank runs 33 laps, so a stop at the end of lap 22 left one more just possible, lap 23 with a lap spare. So the dry
+  tyre call is the strategist's too: the first lap the stop doesn't add one later.
 - **Faster class approaching, in practice** (12-20, his, Glen practice: "I need heads up in practice when there's a
   faster class approaching me"). The blue flag call is race-only and counts lappers (`BlueFlags.Update`, `IsRace`);
   practice has no laps to be lapped on, so the trigger is a faster class's car closing behind him on track, by seconds.
