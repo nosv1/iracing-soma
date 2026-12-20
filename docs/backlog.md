@@ -196,10 +196,19 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   and the 11-11 "rally mode" idea in the notes. **Open, his:** said at the turn's entry or a set distance before it;
   every practice session or only until he knows the track; a turn pair (T1-T2) as one line or two.
 - **Box for fuel in practice** (12-19, his; strategist; decision: pit this lap or run dry on track). Not about the
-  race: practice has no race length, and fuel to the end and short don't come. One call: **the fuel won't last to his
-  pit box next time round, so box this lap**, the same reach-the-box test as the race's box for fuel by distance
-  (12-18) without the "short of the finish" half. The point is knowing someone is watching the tank, so he never stops
-  on track. **Open, his:** the wording; the margin (the race's road 0.0, ovals 1.1 laps, or its own).
+  race: practice has no race length, and fuel to the end and short don't come. The point is knowing someone is
+  watching the tank, so he never stops on track. The suite, in his order:
+  1. **Box this lap:** once he's past pit entry (this lap's chance is gone), if the fuel won't last to his pit box
+     the time after next, "box this lap or you run out next lap". The same reach-the-box test as the race's box for
+     fuel by distance (12-18), without the "short of the finish" half.
+  2. **Box, box:** the existing call, corners before pit entry on the lap he's coming in.
+  3. **The service: a full tank, tyres left as they are.** He sets tyres himself (sometimes fuel but no tyres, and
+     there are no used sets to go back to). Not built that way: `PitCommands.Set` clears the tyres whenever a plan
+     has none, so this needs a third choice, "don't touch the tyres". Full = the tank's capacity less what's in it.
+
+  To check before building: that Box, box and the box call's gates fire in practice, and when the race's box call is
+  said now (the line or past pit entry). **Open, his:** the wording; the margin (the race's road 0.0, ovals 1.1 laps,
+  or its own).
 
 - **Facts view after a session** (12-18, his: "need a post session view of the facts generated, then need to see what
   the strategist filters out with reason"; proof, every hat; decision: does Soma's picture match the session he drove,
