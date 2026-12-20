@@ -35,11 +35,15 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}
 .bf-pick select,.bf-pick input[type=number]{font:inherit;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .bf-pick input[type=number]{width:7em}
-.bf-find{position:relative;flex:1 0 30em;max-width:40em}#bf-combo{width:100%;box-sizing:border-box}
-#bf-list{position:absolute;left:0;right:0;top:100%;z-index:9;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:min(60vh,420px);overflow:auto;box-shadow:0 8px 24px rgb(0 0 0/.25)}
-#bf-list li{padding:8px 10px;border-radius:6px;cursor:pointer}#bf-list li b{display:block}#bf-list li span{color:var(--soft);font-size:14px}
-#bf-list li[aria-selected=true],#bf-list li[data-i]:hover{background:var(--panel)}#bf-list li[aria-selected=true]{outline:2px solid var(--accent);outline-offset:-2px}
-#bf-list li.none{cursor:default;color:var(--soft)}
+/* The page's one dropdown (picker.js, 12-19, his: "consistent drop downs everywhere"): type to filter, the arrow opens all. */
+.pick{position:relative;display:inline-block;min-width:0}.pick input[type=text]{width:100%;box-sizing:border-box;padding-right:2.8em}
+.pick-open{position:absolute;top:0;right:0;bottom:0;width:2.6em;border:0;border-left:1px solid var(--line);border-radius:0 8px 8px 0;background:none;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.pick-open:hover{background:var(--panel);color:var(--ink)}.pick-open span{display:inline-block;transition:transform .15s}.pick.open .pick-open span{transform:rotate(180deg)}
+.pick ul{position:absolute;left:0;right:0;top:100%;z-index:9;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:min(60vh,420px);overflow:auto;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.pick li{padding:8px 10px;border-radius:6px;cursor:pointer}.pick li b{display:block;font-weight:600}.pick li span{color:var(--soft);font-size:14px}
+.pick li[aria-selected=true],.pick li[data-k]:hover{background:var(--panel)}.pick li[aria-selected=true]{outline:2px solid var(--accent);outline-offset:-2px}
+.pick li.none{cursor:default;color:var(--soft)}
+.bf-find{flex:1 0 30em;max-width:40em}.db-find{flex:0 1 46em;max-width:100%}.track-find{flex:0 1 28em}
 #bf-live{font:600 16px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:var(--bg);color:var(--ink);cursor:pointer}
 #bf-live:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .bf-in{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px 0 8px}.bf-in[hidden]{display:none}
@@ -49,7 +53,7 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-seg label{min-width:6em;min-height:40px;display:flex;align-items:center;justify-content:center;padding:0 12px;cursor:pointer;background:var(--panel);color:var(--ink)}
 .bf-seg label:not(:first-of-type){border-left:1px solid var(--soft)}
 .bf-seg input:checked+label{background:var(--accent);color:var(--bg)}
-.bf-seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:-5px}.bf-ready{margin-left:auto;font-weight:600}.bf-next{color:var(--soft);font-variant-numeric:tabular-nums}
+.bf-seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:-5px}.bf-ready{margin-left:auto;font-weight:600}
 /* The briefing on one screen (12-14 evening, his): three columns, each input beside its answer; stacked when narrow. */
 
 .bf-facts{display:flex;flex-wrap:wrap;gap:8px;margin:0;color:var(--soft);font-size:14px}.bf-facts>span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px}.bf-facts b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
@@ -130,12 +134,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #found button{display:block;width:100%;text-align:left;border:0;border-radius:6px;min-height:44px;padding:6px 10px;font-weight:600}
 #found small{display:block;font-weight:400;color:var(--soft)}
 /* Debrief (12-18) */
-.db-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px}.db-pick select{font:16px Barlow,sans-serif;min-height:40px;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px}
-#db-refresh{font:600 16px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:var(--bg);color:var(--ink);cursor:pointer}
-.db-pick select:focus-visible,#db-refresh:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.db-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px}
+/* The header's Refresh (12-19, his): the session he's in into races.db on demand; when it last was, beside it. */
+.fresh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft);white-space:nowrap}
+#refresh{font:600 14px Barlow,sans-serif;min-height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--accent);background:var(--bg);color:var(--ink);cursor:pointer}
+#refresh:disabled{border-color:var(--line);color:var(--soft);cursor:default}#refresh:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#fresh-note{font-variant-numeric:tabular-nums}
 .db-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}.db-facts div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
 .db-facts span,.db-facts small{display:block;font-size:13px;color:var(--soft)}.db-facts b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
-.db-board{display:flex;flex-wrap:wrap;gap:0 14px;align-items:flex-start}.db-col{flex:1 1 340px;min-width:0}.db-pick select{flex:0 1 auto;min-width:0}
+.db-board{display:flex;flex-wrap:wrap;gap:0 14px;align-items:flex-start}.db-col{flex:1 1 340px;min-width:0}
 .db-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}.db-t th{text-align:left;font-weight:600;color:var(--soft);border-bottom:1px solid var(--line);padding:3px 6px;white-space:nowrap}.db-scroll{overflow-x:auto}.db-t td{padding:2px 6px;border-bottom:1px solid var(--line)}
 .db-t tr.pit td{color:var(--soft)}.db-t tr.best td{color:var(--accent);font-weight:600}.db-inc{color:var(--red);font-weight:700}
 .db-bar{width:40%}.db-bar i{display:block;height:10px;background:var(--soft);border-radius:2px}.db-t tr.best .db-bar i{background:var(--accent)}
@@ -223,8 +230,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
 @keyframes drop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes draw{from{stroke-dashoffset:1}}
-section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{animation:rise .24s ease-out backwards}
-#pop,#found,#bf-list{animation:drop .14s ease-out backwards;transform-origin:top}
+section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation:rise .24s ease-out backwards}
+#pop,#found,.pick ul{animation:drop .14s ease-out backwards;transform-origin:top}
 .enter .grp{animation:rise .3s ease-out backwards}
 .enter :is(#board,.bf-board)>:nth-child(2) .grp{animation-delay:.05s}
 .enter :is(#board,.bf-board)>:nth-child(3) .grp{animation-delay:.1s}
@@ -244,6 +251,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
   <div class="top">
     <h1>Soma</h1>
     <div class="chips"><span class="chip" id="st-ir">iRacing: <b>waiting</b></span><span class="chip" id="st-rec">Recording: <b>off</b></span><span class="chip" id="st-built">Build: <b>?</b></span></div>
+    <div class="fresh"><button type="button" id="refresh" title="Reads the session you're in into races.db now, in any session: the briefing, debrief and track pages update where you are">Refresh</button><span id="fresh-note" role="status"></span></div>
     <nav class="tabs" role="tablist" aria-label="Settings pages">
       <button type="button" role="tab" data-page="panel">Panel</button>
       <button type="button" role="tab" data-page="briefing">Race briefing</button>
@@ -267,7 +275,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
 
   <section data-page="spots" role="tabpanel">
     <p class="sub">Each track's turns, the two places where lap facts can be said (ticked per fact on When it's said), and its call windows.</p>
-    <div class="trackpick"><label for="track"><b>Track</b></label><select id="track"></select><span class="note" id="spots-track" style="margin:0"></span><button type="button" id="scan">Look for new tracks</button></div>
+    <div class="trackpick"><b>Track</b><span class="track-find" id="track"></span><span class="note" id="spots-track" style="margin:0"></span><button type="button" id="scan">Look for new tracks</button></div>
     <p class="note" id="scan-note" style="margin-top:6px">New track? Drive one clean lap (line to line, off pit road), then press Look for new tracks.</p>
     <svg class="map" id="map" role="img" aria-label="Track map with the two spots"></svg>
     <div class="turnbar"><button type="button" id="turns-edit" aria-pressed="false">Edit turns</button><span class="note" id="turns-note"></span><button type="button" id="turns-reset" hidden>Soma's picks</button></div>
@@ -292,14 +300,13 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
   <section data-page="briefing" role="tabpanel">
     <!-- One screen (12-14 evening, his: "lotta scrolling"): each input beside what it gives, the facts as one line. -->
     <div class="bf-pick">
-      <label for="bf-combo"><b>Track and car</b></label>
-      <span class="bf-find"><input type="text" id="bf-combo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bf-list" placeholder="Type a track or car: tsukuba, lights, langley..." autocomplete="off"><ul id="bf-list" role="listbox" aria-label="Tracks and cars" hidden></ul></span>
+      <b>Track and car</b>
+      <span class="bf-find" id="bf-pick"></span>
       <button type="button" id="bf-live" hidden>Current session</button>
       <span class="bf-seg" role="radiogroup" aria-label="Track" title="Wet: track wetness 3 (very lightly wet) and up."><input type="radio" name="bf-tr" id="bf-dry" checked><label for="bf-dry">Dry</label><input type="radio" name="bf-tr" id="bf-wet"><label for="bf-wet">Wet</label></span>
       <button type="button" id="bf-save" title="Saves this track and car's inputs (they come back when you open it), confirms the strategy, and gives Soma the qualifying leave-by time for its countdown">Save race plan</button>
       <span class="bf-saved" id="bf-saved" role="status"></span>
       <span class="bf-facts" id="bf-cards"></span>
-      <span class="bf-next" id="bf-next" role="status" hidden></span>
     </div>
     <p class="note" id="bf-note" hidden></p>
     <div class="bf-board">
@@ -364,7 +371,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
 
   <section data-page="debrief" role="tabpanel">
     <!-- Debrief (12-18, his): a session's data from races.db, test drives too. Drawn by debrief.js. -->
-    <div class="db-pick"><label for="db-session"><b>Session</b></label><select id="db-session"></select><button type="button" id="db-refresh">Refresh</button></div>
+    <div class="db-pick"><b>Session</b><span class="db-find" id="db-session"></span></div>
     <div id="db-body"></div>
   </section>
   <section data-page="said" role="tabpanel">
@@ -375,6 +382,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
 </main>
 <div id="pop" role="dialog" aria-labelledby="pop-h" hidden></div>
 <div class="toast" id="toast" role="status"></div>
+<script src="/picker.js"></script>
 <script>
 {
   const MOMENTS = [["spot1","Spot 1"],["spot2","Spot 2"],["onChange","On change"],["straight","Call window"],["joining","Joining"],["raceStart","Race start"],["cautionFirstLine","Caution: first line"],["cautionAfterPits","Caution: after the pits"],["whenAsked","When asked"]];
@@ -452,8 +460,9 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     drawSpots(); save(false);
   }
 
-  // Tracks: maps traced from recordings, the track Soma is on now, and any with saved spots.
-  async function loadTracks() {
+  // Tracks: every track in races.db and every traced map (12-19: listed at once, the map fills in when traced), the track
+  // Soma is on now, and any with saved spots. changed: races.db changed, so the shown track's map and call windows may have.
+  async function loadTracks(changed) {
     let list = [];
     try { const r = await fetch("/api/tracks", { cache: "no-store" }); if (r.ok) list = await r.json(); } catch (e) { /* preview */ }
     const now = state.status && state.status.track;
@@ -462,7 +471,10 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     list.sort((a, b) => a.name.localeCompare(b.name));
     const sessionTrack = now ? String(now.id) : null, moved = sessionTrack !== null && sessionTrack !== followed;
     if (moved) followed = sessionTrack;
-    if (!moved && list.length === tracks.length && list.every((t, i) => t.id === tracks[i].id)) return;
+    if (!moved && list.length === tracks.length && list.every((t, i) => t.id === tracks[i].id && t.name === tracks[i].name)) {
+      if (changed && picked) await freshenTrack();
+      return;
+    }
     tracks = list;
     if (moved) picked = sessionTrack;
     if (!picked && list.some(t => String(t.id) === recall("track"))) picked = recall("track");
@@ -470,8 +482,18 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     drawTrackOptions(now);
     await pickTrack(picked);
   }
+  // After a read: a map traced from it shows, and the call windows take the new laps; a map already shown keeps its zoom.
+  async function freshenTrack() {
+    if (!map) { await pickTrack(picked); return; }
+    await loadStraights(); drawMap();
+  }
+  // The page's one dropdown (picker.js, 12-19).
+  const trackPicker = somaPicker($("track"), { label: "Track", placeholder: "Type a track...", none: "No track matches", choose: id => pickTrack(id) });
   function drawTrackOptions(now) {
-    $("track").innerHTML = tracks.map(t => `<option value="${t.id}"${String(t.id) === picked ? " selected" : ""}>${esc(t.name)}${now && t.id === now.id ? " (now)" : ""}${hasSpots(t.id) ? "" : " · default spots"}</option>`).join("");
+    trackPicker.set(tracks.map(t => ({
+      value: String(t.id), title: t.name,
+      detail: [now && t.id === now.id ? "in iRacing now" : "", hasSpots(t.id) ? "your spots" : "default spots"].filter(Boolean).join(" · "),
+    })), picked);
   }
   // "Look for new tracks" (12-09): traces any recorded track without a map, the live run included.
   let scanning = false;
@@ -590,7 +612,6 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
     svg.addEventListener("wheel", e => { if (!map) return; e.preventDefault(); const p = svgPoint(svg, e); zoom(svg, p.x, p.y, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
     svg.addEventListener("dblclick", () => { if (map) { view = fullView(); drawMap(); } });
-    $("track").addEventListener("change", e => pickTrack(e.target.value));
     $("scan").addEventListener("click", scanTracks);
     $("turns-edit").addEventListener("click", () => { editingTurns = !editingTurns; drawTurnBar(); });
     $("turns-reset").addEventListener("click", () => saveTurns(null));
@@ -897,7 +918,33 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     const rec = $("st-rec"); rec.classList.toggle("on", !!st.recording);
     $("st-built").innerHTML = `Build: <b>${esc(st.built || "?")}</b>`;
     rec.innerHTML = `Recording: <b>${st.recording ? esc(String(st.recording).split(/[\\/]/).pop()) : "off"}</b>`;
-    drawNeeds();
+    drawNeeds(); drawFresh();
+  }
+
+  // The header's Refresh (12-19, his: "available on demand rather than switching tabs or leaving a session or restarting
+  // the app"). Practice is read every 30 s anyway; qualifying and races only when he asks. Every page redraws from
+  // races.db when it changes (the soma:status event below), so this only asks and says how it went.
+  let asked = null; // Soma's count of finished reads when he pressed Refresh; null when he isn't waiting on one
+  const ago = utc => { const s = Math.max(0, Math.round((Date.now() - Date.parse(utc)) / 1000)); return s < 60 ? `${s} s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : "over an hour ago"; };
+  function drawFresh() {
+    const f = (state.status || {}).refresh || {}, rec = !!(state.status || {}).recording, busy = asked !== null || !!f.running;
+    $("refresh").disabled = busy || !live || !rec;
+    $("refresh").textContent = busy ? "Reading..." : "Refresh";
+    $("fresh-note").textContent = !rec ? "" : f.readUtc ? `This session read ${ago(f.readUtc)}` : "This session not read yet";
+  }
+  async function refresh() {
+    if (!live) { toast("Needs Soma running"); return; }
+    asked = ((state.status || {}).refresh || {}).done ?? 0; drawFresh();
+    try {
+      const r = await fetch("/api/refresh", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(String(r.status));
+    } catch (e) { asked = null; drawFresh(); banner("Couldn't start the read: is Soma running?"); }
+  }
+  // How the read he asked for went, once Soma's count of finished reads passes the one he pressed at.
+  const READ_SAID = { Read: "Read: every page is up to date", NothingNew: "Nothing new since the last read", NoSession: "No session to read yet: join one first", Busy: "Already reading: it lands in a moment" };
+  function refreshDone(now) {
+    if (asked === null || !(now.done > asked)) return;
+    asked = null; toast(READ_SAID[now.last] || "Read"); drawFresh();
   }
 
   let onSaved = null;
@@ -973,7 +1020,14 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
       if (!same([next.settings.strategy, next.settings.strategyConfirmed], [state.settings.strategy, state.settings.strategyConfirmed])) {
         state.settings.strategy = next.settings.strategy; state.settings.strategyConfirmed = next.settings.strategyConfirmed; drawPanel();
       }
-      state.status = next.status; drawStatus(); drawCalls(); loadTracks();
+      const before = state.status || {};
+      state.status = next.status; drawStatus(); drawCalls();
+      refreshDone(next.status.refresh || {});
+      // races.db changed (a practice read, a Refresh, a finished recording) or the session moved: the tracks list again,
+      // and the briefing and debrief redraw where he is (they listen for this).
+      const changed = before.raceDbChanges !== next.status.raceDbChanges;
+      if (changed || (before.track || {}).id !== (next.status.track || {}).id) loadTracks(changed);
+      document.dispatchEvent(new CustomEvent("soma:status", { detail: next.status }));
       if (scanning && !next.scanningTracks) { scanning = false; drawScan(); pickTrack(picked); toast("Track maps updated"); }
     } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); }
   }
@@ -1000,6 +1054,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy,.bf-next{
     remember("page", name);
   }
   for (const t of document.querySelectorAll(".tabs button")) t.addEventListener("click", () => showPage(t.dataset.page));
+  $("refresh").addEventListener("click", () => void refresh()); // refresh shows its own failures in the banner
   showPage(location.hash.slice(1) || recall("page"));
 
   bind(); bindMap();

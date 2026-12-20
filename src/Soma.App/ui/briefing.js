@@ -4,17 +4,13 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  // combos: the tracks and cars in races.db; pick: the one shown (an index into combos); shown: the indexes in the
-  // open list; active: the keyboard's place in shown.
+  // combos: the tracks and cars in races.db; pick: the one shown (an index into combos).
   // session: "trackId:carId" of the session iRacing has loaded ("" for none); follow: the pick tracks it (his ask,
   // 12-11: automatic on joining) until he picks another by hand; watching: a session check is under way.
-  let combos = [], pick = -1, shown = [], active = -1, loaded = false, asked = 0, typing = 0;
+  let combos = [], pick = -1, loaded = false, asked = 0, typing = 0;
   // qrun: the qualifying laps he'll run (his up/down, 12-14), null = all possible; qpos: the laps possible last shown.
   let qrun = null, qpos = 0;
   let session = "", follow = true, watching = false, reads = 0;
-  // Live practice reads races.db on a timer (12-12, his: a countdown "so that I'm not wondering"): when it's due, by
-  // this page's clock, synced at every session check; null when practice isn't being read.
-  let nextReadAt = null;
   const keyOf = c => c ? `${c.trackId}:${c.carId}` : "";
   const liveIndex = () => session ? combos.findIndex(c => keyOf(c) === session) : -1;
   const label = c => `${c.track} · ${c.car} (${c.sessions} ${c.sessions === 1 ? "session" : "sessions"})`;
@@ -35,7 +31,7 @@
     combos = await getJson("/api/briefing/options");
     const want = follow ? liveIndex() : combos.findIndex(c => keyOf(c) === kept);
     pick = combos.length ? Math.max(0, want) : -1;
-    $("bf-combo").value = pick >= 0 ? label(combos[pick]) : "";
+    picker.set(items(), pick >= 0 ? keyOf(combos[pick]) : null);
     liveButton();
     loaded = true;
   }
@@ -43,17 +39,15 @@
   // "Current session" shows when a session is loaded and another track or car is shown.
   function liveButton() { $("bf-live").hidden = !session || keyOf(combos[pick]) === session; }
 
-  // Every 5 s while the tab is open: a new session (joined, or another car) is picked and briefed on its own.
-  async function watch() {
+  // At every page poll while the tab is open (the page's soma:status, 12-19; every 5 s before): a new session (joined, or
+  // another car) is picked and briefed on its own, and anything new in races.db (a practice read, the header's Refresh, a
+  // finished recording) is drawn where he is.
+  async function watch(status) {
     if (watching || !loaded || document.querySelector('section[data-page="briefing"]').hidden) return;
     watching = true;
     try {
-      const state = await getJson("/api/state");
-      const now = keyOf(state?.status?.session), read = state?.status?.raceDbChanges ?? 0;
-      const next = state?.status?.nextRead;
-      nextReadAt = typeof next === "number" ? Date.now() + next * 1000 : null;
-      showNextRead();
-      if (document.activeElement === $("bf-combo")) return; // he's picking: try again on the next check
+      const now = keyOf(status?.session), read = status?.raceDbChanges ?? 0;
+      if (picker.busy) return; // he's picking: try again on the next check
       if (now !== session) {
         follow = true;
         await loadCombos();
@@ -70,59 +64,24 @@
     }
   }
 
-  // The picker (his ask, 12-11: typeable): every typed word must be in the track or car; the shown pick lists all.
-  function filter() {
-    const text = $("bf-combo").value, words = text.toLowerCase().split(/\s+/).filter(Boolean);
-    const all = pick >= 0 && text === label(combos[pick]);
-    shown = combos.map((_, i) => i).filter(i => all || words.every(w => label(combos[i]).toLowerCase().includes(w)));
-    active = shown.length ? Math.max(0, shown.indexOf(pick)) : -1;
-    render();
-  }
-
-  function render() {
-    const list = $("bf-list");
-    list.innerHTML = shown.length
-      ? shown.map((i, n) => `<li role="option" id="bf-opt-${n}" data-i="${i}" aria-selected="${n === active}"><b>${esc(combos[i].track)}</b>` +
-        `<span>${esc(combos[i].car)} · ${combos[i].sessions} ${combos[i].sessions === 1 ? "session" : "sessions"}` +
-        `${keyOf(combos[i]) === session ? " · loaded in iRacing" : ""}</span></li>`).join("")
-      : `<li class="none">No track or car matches</li>`;
-    list.hidden = false;
-    $("bf-combo").setAttribute("aria-expanded", "true");
-    $("bf-combo").setAttribute("aria-activedescendant", active >= 0 ? `bf-opt-${active}` : "");
-    list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
-  }
-
-  // Closing puts the shown pick back in the box, so it never sits empty or half typed.
-  function close() {
-    $("bf-list").hidden = true;
-    $("bf-combo").setAttribute("aria-expanded", "false");
-    $("bf-combo").removeAttribute("aria-activedescendant");
-    if (pick >= 0) $("bf-combo").value = label(combos[pick]);
-  }
+  // The picker (his ask, 12-11: typeable; 12-19: the page's one dropdown, picker.js). Items: track, then car and sessions.
+  const picker = somaPicker($("bf-pick"), {
+    label: "Track and car", placeholder: "Type a track or car: tsukuba, lights, langley...", none: "No track or car matches",
+    choose: v => choose(combos.findIndex(c => keyOf(c) === v)),
+  });
+  const items = () => combos.map(c => ({
+    value: keyOf(c), title: c.track, box: label(c),
+    detail: `${c.car} · ${c.sessions} ${c.sessions === 1 ? "session" : "sessions"}${keyOf(c) === session ? " · loaded in iRacing" : ""}`,
+  }));
 
   function choose(i) {
-    if (!Number.isInteger(i) || i < 0 || i >= combos.length) { close(); return; }
+    if (!Number.isInteger(i) || i < 0 || i >= combos.length) return;
     const changed = i !== pick;
     pick = i;
     follow = keyOf(combos[i]) === session;
     liveButton();
-    close();
+    picker.set(items(), keyOf(combos[i])); // the Current session button chooses here too
     if (changed) void draw(applyPlan(planFor(combos[i]))); // a saved plan's inputs, else this track's; draw shows its own failures
-  }
-
-  function keys(e) {
-    const open = !$("bf-list").hidden;
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      if (!open) { filter(); return; }
-      if (shown.length) { active = Math.min(shown.length - 1, Math.max(0, active + (e.key === "ArrowDown" ? 1 : -1))); render(); }
-    } else if (e.key === "Enter" && open) {
-      e.preventDefault();
-      choose(shown[active]);
-    } else if (e.key === "Escape" && open) {
-      e.preventDefault();
-      close();
-    }
   }
 
   // Race and qualifying lengths as typed: laps, or minutes when the switch says timed.
@@ -410,26 +369,8 @@
     $(id).addEventListener(id.startsWith("bf-qdn") || id.startsWith("bf-qup") ? "click" : "input", () => { dirty = true; showSaved(); });
   }
   $("bf-live").addEventListener("click", () => { follow = true; if (liveIndex() >= 0) choose(liveIndex()); });
-  setInterval(() => void watch(), 5000); // watch shows its own failures in the note
-  setInterval(showNextRead, 1000);
+  document.addEventListener("soma:status", e => void watch(e.detail)); // watch shows its own failures in the note
 
-  function showNextRead() {
-    const el = $("bf-next");
-    el.hidden = nextReadAt === null;
-    if (nextReadAt === null) return;
-    const left = Math.ceil((nextReadAt - Date.now()) / 1000);
-    el.textContent = left > 0 ? `Practice read in ${left} s` : "Reading practice…";
-  }
-  $("bf-combo").addEventListener("input", filter);
-  $("bf-combo").addEventListener("focus", () => { $("bf-combo").select(); filter(); });
-  $("bf-combo").addEventListener("blur", close);
-  $("bf-combo").addEventListener("keydown", keys);
-  // mousedown, not click: the box's blur would close the list before a click lands.
-  $("bf-list").addEventListener("mousedown", e => {
-    e.preventDefault();
-    const li = e.target.closest("li[data-i]");
-    if (li) choose(Number(li.dataset.i));
-  });
   for (const id of ["bf-rlaps", "bf-timed", "bf-dry", "bf-wet"]) $(id).addEventListener("change", () => draw(true));
   for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.addEventListener("change", () => { $("bf-confirm").checked = false; saveStrategy(el.value, false); });
   $("bf-confirm").addEventListener("change", () => saveStrategy(document.querySelector('input[name="bf-sg"]:checked')?.value ?? "fullTanks", $("bf-confirm").checked));

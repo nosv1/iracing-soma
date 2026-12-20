@@ -59,36 +59,6 @@ public class PracticeWatchTests
         }
     }
 
-    /// <summary>Practice: always. A race: once it reaches cool-down, once per sub-session. Qualifying: never.</summary>
-    [Fact]
-    public void WhenARecordingIsReadLive()
-    {
-        Assert.True(PracticeWatch.ShouldRead(SessionType.Practice, SessionState.Racing, 7, 0));
-        Assert.False(PracticeWatch.ShouldRead(SessionType.Race, SessionState.Racing, 7, 0));
-        Assert.False(PracticeWatch.ShouldRead(SessionType.Race, SessionState.Checkered, 7, 0));
-        Assert.True(PracticeWatch.ShouldRead(SessionType.Race, SessionState.CoolDown, 7, 0));
-        Assert.False(PracticeWatch.ShouldRead(SessionType.Race, SessionState.CoolDown, 7, 7));
-        Assert.False(PracticeWatch.ShouldRead(SessionType.LoneQualify, SessionState.CoolDown, 7, 0));
-    }
-
-    /// <summary>The briefing tab's countdown (12-12): shown while a tick would read, from 30 s down.</summary>
-    [Fact]
-    public void CountdownShowsWhilePracticeIsRead()
-    {
-        var combo = new LiveCombo(1, "Langley", 2, "Street Stock", 50, "oval", new RaceLength(null, null), new RaceLength(null, null));
-        SessionType type = SessionType.Practice;
-        string? recording = "recordings/20261212-120000";
-        var watch = new PracticeWatch("unused.db", new BriefingSource("unused.db"), new PracticeWatchInputs(
-            () => recording, () => combo, () => (type, SessionState.Racing, 7), () => new SomaSettings(), _ => { }));
-        Assert.True(watch.WillRead());
-        Assert.InRange(watch.NextReadInS, 29, 30);
-        type = SessionType.Race;
-        Assert.False(watch.WillRead()); // racing: no reads, no countdown
-        type = SessionType.Practice;
-        recording = null;
-        Assert.False(watch.WillRead()); // not recording yet
-    }
-
     /// <summary>His race, 12-11: Soma restarted 10 s after the race's last frame, and races.db skipped it as maybe still
     /// being written. Written just now: skipped without the finished mark, read with it.</summary>
     [Fact]
@@ -114,6 +84,53 @@ public class PracticeWatchTests
             Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); // the file stays open in the pool otherwise
             Directory.Delete(root, recursive: true);
         }
+    }
+
+    /// <summary>His ask, 12-19: reads on triggers only (his box, out of the car, Refresh), in any session. A read takes the
+    /// recording in; a second with nothing new written says so.</summary>
+    [Fact]
+    public void RefreshReadsTheLiveRecordingInARace()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "soma-refresh-" + Guid.NewGuid().ToString("N"));
+        string recording = Path.Combine(root, "recordings", "20261219-170000");
+        try
+        {
+            CopyRecording(Path.Combine(Recordings.RepoRoot, "tests", "recordings", "laps"), recording);
+            string db = Path.Combine(root, "races.db");
+            var combo = new LiveCombo(1, "Langley", 2, "Street Stock", 50, "oval", new RaceLength(null, null), new RaceLength(null, null));
+            string? afterRead = null;
+            var watch = new PracticeWatch(db, new BriefingSource(db), new PracticeWatchInputs(
+                () => recording, () => combo, () => (SessionType.Race, SessionState.Racing, 7), () => new SomaSettings(), _ => { }))
+            {
+                OnRead = folder => afterRead = folder,
+            };
+
+            Assert.Null(watch.LastReadUtc);
+            Assert.Equal(LiveRead.Read, watch.ReadNow());
+            Assert.NotNull(watch.LastReadUtc);
+            Assert.Equal(recording, afterRead); // the track map is traced from it
+            using (var read = new RaceDb(db))
+            {
+                Assert.False(read.Has("20261219-170000")); // read live: read again once finished
+                Assert.NotEmpty(read.Rows("SELECT track_id FROM events WHERE recording = '20261219-170000'"));
+            }
+            Assert.Equal(LiveRead.NothingNew, watch.ReadNow());
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>Refresh with nothing loaded (no recording, or no track and car yet) says so instead of reading.</summary>
+    [Fact]
+    public void RefreshWithoutASessionSaysSo()
+    {
+        var watch = new PracticeWatch("unused.db", new BriefingSource("unused.db"), new PracticeWatchInputs(
+            () => null, () => null, () => (SessionType.Practice, SessionState.Racing, 7), () => new SomaSettings(), _ => { }));
+        Assert.Equal(LiveRead.NoSession, watch.ReadNow());
+        Assert.Null(watch.LastReadUtc);
     }
 
     private static BriefingReport Report(List<BriefingRow> rows, List<BriefingRow> todo) => new("", [], [], rows, todo, null, null);

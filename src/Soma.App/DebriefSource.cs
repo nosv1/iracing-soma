@@ -38,6 +38,15 @@ internal sealed class DebriefSource(string dbPath)
         return [.. db.Rows(SessionsSql + " ORDER BY e.started_utc DESC, s.session_num DESC").Select(SessionOf).Where(s => s.Laps > 0).Take(MaxSessions)];
     }
 
+    /// <summary>Every track in races.db as "track · config" (the Track tab lists them before their map is traced, 12-19).</summary>
+    public List<(int Id, string Name)> Tracks()
+    {
+        using var db = new RaceDb(dbPath);
+        return [.. db.Rows("SELECT DISTINCT track_id, track, track_config FROM events WHERE track_id > 0")
+            .Take(TrackMaps.MaxOptions)
+            .Select(r => (BriefingData.Int(r[0]) ?? 0, r[2] is string config && config.Length > 0 ? $"{r[1]} · {config}" : r[1] as string ?? ""))];
+    }
+
     private static DebriefSession SessionOf(object?[] r) => new(
         (string)r[0]!, Convert.ToInt64(r[1], System.Globalization.CultureInfo.InvariantCulture), BriefingData.Int(r[2]) ?? 0,
         r[3] as string ?? "", r[5] is string config && config.Length > 0 ? $"{r[4]} · {config}" : r[4] as string ?? "",

@@ -91,24 +91,29 @@ internal static class Program
             : null;
         var started = DateTime.Now;
         _ = Task.Run(() => UpdateAndArchive(recorder?.Folder));
+        TrackMaps maps = StartTrackMaps();
         var watch = new PracticeWatch(RaceDbPath, new BriefingSource(RaceDbPath, () => LiveCombo.From(pipeline.Info)), new PracticeWatchInputs(
             () => recorder?.Folder, () => LiveCombo.From(pipeline.Info), () => (pipeline.SessionType, pipeline.SessionState, pipeline.Weekend?.SubSessionId ?? 0),
-            () => settings.Current, pipeline.Tell));
-        using var practiceTimer = new Timer(_ => watch.Tick(), null, PracticeWatch.Every, PracticeWatch.Every);
+            () => settings.Current, pipeline.Tell))
+        {
+            OnRead = folder => maps.BuildMissing([folder], skip: null), // a new track's map from its first clean lap (quick once traced)
+        };
+        var refresh = new LiveRefresh(watch, () =>
+        {
+            UpdateRaceDb(recorder?.Folder); // finished recordings not read yet (the scan button, 12-10, his)
+            pipeline.ForgetRecordedWindows();
+        });
+        pipeline.Settled = () => _ = refresh.Start(); // in his box or out of the car: one read (one running already reads the same)
         using WebUi? ui = TryStartUi(
             settings,
-            () => Status(live, recorder, started, pipeline, said, new BriefingStatus(RaceDb.Changes.Count, watch.NextReadInS, watch.WillRead())),
+            () => Status(live, recorder, started, pipeline, said, refresh, watch),
             name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 ahead is 0.9 seconds.", name)),
             stop.Cancel,
-            StartTrackMaps(),
+            maps,
             id => pipeline.CallWindows is var (track, windows) && track == id
                 ? [.. windows] // the track in use: recorded plus this run's laps (12-10)
                 : Straights(id, settings.Current.StraightFlatDegS),
-            () => Task.Run(() =>
-            {
-                UpdateRaceDb(recorder?.Folder); // "Look for new tracks" reads finished recordings in too (12-10, his)
-                pipeline.ForgetRecordedWindows();
-            }),
+            refresh.Start,
             () => LiveCombo.From(pipeline.Info));
         if (ui is null)
         {
@@ -160,7 +165,8 @@ internal static class Program
     private static DateTime Built => File.GetLastWriteTime(typeof(Program).Assembly.Location);
 
     /// <summary>What the settings page shows at the top, and the track it sets spots for.</summary>
-    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said, BriefingStatus briefing) => new
+    private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said,
+        LiveRefresh refresh, PracticeWatch watch) => new
     {
         iracing = live?.IsConnected ?? false,
         recording = recorder?.Folder,
@@ -168,9 +174,20 @@ internal static class Program
         built = Built.ToString("MM-dd HH:mm", CultureInfo.InvariantCulture),
         track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
         session = LiveCombo.From(pipeline.Info) is { } now ? new { trackId = now.TrackId, carId = now.CarId } : null, // the briefing follows it (12-11)
-        raceDbChanges = briefing.RaceDbChanges, // the briefing draws again after anything is read into races.db (12-11)
-        nextRead = briefing.Reading ? Math.Round(briefing.NextReadS, 1) : (double?)null, // its countdown; null when practice isn't read (12-12)
+        raceDbChanges = RaceDb.Changes.Count, // every tab draws again after anything is read into races.db (12-11)
         calls = said.Recent(),
+        // The header's Refresh (12-19): under way, when races.db last had this session, and how the last one went.
+        refresh = new { running = refresh.Running, done = refresh.Done, readUtc = watch.LastReadUtc, last = refresh.Last?.ToString() },
+        // The session being recorded, as the Debrief keys it: the Debrief follows it (12-19, his).
+        // Named, so the Debrief lists it the moment he joins, before races.db has a lap of it (12-19, his).
+        liveSession = recorder?.Folder is { } folder && pipeline.Weekend is { } week && pipeline.SessionNum is >= 0 and var num
+            ? new
+            {
+                recording = Path.GetFileName(folder), subsessionId = week.SubSessionId, sessionNum = num,
+                type = pipeline.Info?.Sessions.FirstOrDefault(x => x.SessionNum == num)?.SessionType ?? "",
+                track = week.TrackName, car = LiveCombo.From(pipeline.Info)?.Car ?? "",
+            }
+            : null,
     };
 
     /// <summary>Cached maps now; missing ones traced in the background (seconds per recording).</summary>
@@ -250,11 +267,11 @@ internal static class Program
     /// which in practice means another Soma is running.</summary>
     private static WebUi? TryStartUi(
         SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
-        Func<int, List<StraightWindow>> straights, Action importRecordings, Func<LiveCombo?> live)
+        Func<int, List<StraightWindow>> straights, Func<bool> refresh, Func<LiveCombo?> live)
     {
         try
         {
-            return new WebUi(settings, status, preview, stop, maps, straights, importRecordings, new BriefingSource(RaceDbPath, live),
+            return new WebUi(settings, status, preview, stop, maps, straights, refresh, new BriefingSource(RaceDbPath, live),
                 new DebriefSource(RaceDbPath));
         }
         catch (System.Net.HttpListenerException e)

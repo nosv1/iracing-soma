@@ -97,6 +97,23 @@ internal sealed class TrackMaps
         }
     }
 
+    /// <summary>Rule 3: tracks the Track tab lists.</summary>
+    public const int MaxOptions = 500;
+
+    /// <summary>The Track tab's list (12-19; his flag 12-13, "finding a track took forever"): every traced map and every
+    /// track in races.db, which is there at once; a traced track keeps its map's name. Unknown ids (0) are left out.</summary>
+    public static List<(int Id, string Name)> Options(IEnumerable<(int Id, string Name)> maps, IEnumerable<(int Id, string Name)> recorded)
+    {
+        ArgumentNullException.ThrowIfNull(maps);
+        ArgumentNullException.ThrowIfNull(recorded);
+        var byId = new Dictionary<int, string>();
+        foreach ((int id, string name) in maps.Concat(recorded).Where(t => t.Id > 0).Take(MaxOptions * 4))
+        {
+            byId.TryAdd(id, name); // maps first: their names win
+        }
+        return [.. byId.Select(t => (t.Key, t.Value)).OrderBy(t => t.Value, StringComparer.Ordinal).Take(MaxOptions)];
+    }
+
     /// <summary>Traces tracks without a map from <paramref name="recordings"/> (<see cref="RecordingFiles.Find"/>, except
     /// <paramref name="skip"/>, the live one). Slow (reads whole recordings): run it off the main thread.</summary>
     public void BuildMissing(IEnumerable<string> recordings, string? skip)

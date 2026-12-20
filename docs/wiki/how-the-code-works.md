@@ -136,7 +136,15 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   `ThePanelsRangesAreTheServers` (the panel's min and max are the clamp's), `EverySettingReachesWhatUsesIt`,
   and `WhatThePageDoesntEditIsKept`.
 - **Track maps** (`TrackMaps.cs`): iRacing sends no positions, so a lap is traced from your heading
-  and lap distance; cached per track. Built from recordings at start, or "Look for new tracks".
+  and lap distance; cached per track. Built from recordings at start, at each live read (below), or "Look for new
+  tracks". The Track tab lists races.db's tracks too, so a track shows before its map (`TrackMaps.Options`).
+- **Pages that follow races.db** (12-19, his: "needs to feel like it's updating live"): the briefing, the debrief and
+  the Track tab read races.db, which takes a recording when it ends. While it's written, `PracticeWatch` reads it in
+  (marked unfinished, read again once finished) on triggers only, never a timer (12-19, his: reads while driving caused
+  lag): when he settles after a run, stopped in his pit box or out of the car (`ReadMoment`, `Pipeline.Settled`; not at
+  a race stop before the flag), and when he presses the header's **Refresh** (`LiveRefresh`, `/api/refresh`). Every write bumps `RaceDb.Changes`; the page's 2 s poll sends `/api/state` to every tab as a `soma:status`
+  event, and a tab redraws where he is when the count moves (the debrief follows the live session, `liveSession`). The
+  pipeline looks the fuel and stop priors up again on the same count (12-18 Monza: the startup lookup beat the import).
 - **Race history** (`RaceHistoryStore.cs`, `RaceHistory.cs`): every race and who was in it, for
   "drivers you've raced before".
 - **Recorder** (`Recorder.cs`): every live run is written to `recordings/<start time>/`: all

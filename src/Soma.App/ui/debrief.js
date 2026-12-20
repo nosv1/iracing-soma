@@ -8,7 +8,10 @@
   const n = (v, d = 1) => v == null ? "–" : v.toFixed(d);
   const signed = (v, d = 2) => v == null ? "–" : `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(d)}`;
   // view: the session's data, its map and turns (his or Soma's; edited on the Track tab).
-  let sessions = [], loaded = false, view = null;
+  // Live (12-19, his: follow the live session): liveKey is the session being recorded ("" for none), live its names; follow: the picker
+  // tracks it until he picks another, back on when the session changes; reads: races.db's change count last drawn;
+  // stale: it changed while the tab was hidden; asking: the latest draw, so an older answer arriving late is dropped.
+  let sessions = [], loaded = false, view = null, liveKey = "", live = null, follow = true, reads = null, stale = false, asking = 0;
 
   async function getJson(url) {
     const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
@@ -17,28 +20,68 @@
   }
 
   const keyOf = s => `${s.recording}|${s.subsessionId}|${s.sessionNum}`;
+  const hidden = () => document.querySelector('section[data-page="debrief"]').hidden;
   const when = s => new Date(s.startedUtc).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-  const optionText = s => `${when(s)} · ${s.type}${s.testDrive ? " (test drive)" : ""} · ${s.track} · ${s.car} · ${s.laps} laps`;
+  const optionText = s => `${keyOf(s) === liveKey ? "Live · " : ""}${when(s)} · ${s.type}${s.testDrive ? " (test drive)" : ""} · ${s.track} · ${s.car} · ${s.laps} laps`;
+
+  // The page's one dropdown (picker.js, 12-19): track and session type, then when, the car and laps.
+  const picker = somaPicker($("db-session"), {
+    label: "Session", placeholder: "Type a track, car, day or session type...", none: "No session matches",
+    choose: v => { follow = v === liveKey; show(); },
+  });
+  // The live session is listed from the moment he joins (12-19, his: "what about the debrief?"): before races.db has a
+  // lap of it, as a line of its own; its laps come in when he stops in his box, gets out, or presses Refresh.
+  const NO_LAPS = "No laps from this session yet: they come in when you stop in your box after a run, get out of the car, or press Refresh.";
+  const waiting = () => !!live && !sessions.some(s => keyOf(s) === liveKey);
+  const liveItem = () => ({
+    value: liveKey, title: `Live · ${live.track}${live.type ? ` · ${live.type}` : ""}`,
+    detail: `${live.car ? `${live.car} · ` : ""}no laps yet`, box: `Live · ${live.track} · ${live.car} · no laps yet`,
+  });
+  const items = () => (waiting() ? [liveItem()] : []).concat(sessions.map(s => ({
+    value: keyOf(s), box: optionText(s),
+    title: `${keyOf(s) === liveKey ? "Live · " : ""}${s.track} · ${s.type}${s.testDrive ? " (test drive)" : ""}`,
+    detail: `${when(s)} · ${s.car} · ${s.laps} laps`,
+  })));
 
   async function loadSessions() {
-    const was = $("db-session").value;
+    const was = picker.value;
     try { sessions = await getJson("/api/debrief/sessions"); } catch (e) { $("db-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
-    $("db-session").innerHTML = sessions.map(s => `<option value="${esc(keyOf(s))}">${esc(optionText(s))}</option>`).join("");
-    if (sessions.some(s => keyOf(s) === was)) $("db-session").value = was;
-    loaded = true;
+    const has = k => k === liveKey && waiting() || sessions.some(s => keyOf(s) === k);
+    // Following: the live session once races.db has it; else his pick; else the newest.
+    const first = items()[0];
+    const want = [follow ? liveKey : null, was].find(k => k && has(k)) ?? (first ? first.value : null);
+    picker.set(items(), want);
+    loaded = true; stale = false;
     show();
   }
 
+  // At every page poll: races.db changed, or a new session started (followed again). Drawn now if the tab is open, else
+  // when it opens.
+  function onStatus(st) {
+    const key = st.liveSession ? keyOf(st.liveSession) : "", moved = key !== liveKey;
+    live = st.liveSession || null;
+    if (moved) { liveKey = key; follow = true; }
+    if (!moved && st.raceDbChanges === reads) return;
+    reads = st.raceDbChanges;
+    if (!loaded) return; // the first open loads it
+    if (hidden()) { stale = true; return; }
+    loadSessions();
+  }
+
   async function show() {
-    const s = sessions.find(x => keyOf(x) === $("db-session").value);
-    if (!s) { $("db-body").innerHTML = `<p class="note">No sessions in races.db yet.</p>`; return; }
+    const s = sessions.find(x => keyOf(x) === picker.value), ask = ++asking;
+    if (!s) { $("db-body").innerHTML = `<p class="note">${picker.value && picker.value === liveKey ? NO_LAPS : "No sessions in races.db yet."}</p>`; return; }
     try {
       const d = await getJson(`/api/debrief?rec=${encodeURIComponent(s.recording)}&sub=${s.subsessionId}&num=${s.sessionNum}`);
       const map = s.trackId > 0 ? await getJson(`/api/trackmap?id=${s.trackId}`).catch(() => null) : null;
       const turns = map ? await getJson(`/api/turns?id=${s.trackId}`).catch(() => ({ auto: [], saved: null })) : { auto: [], saved: null };
+      if (ask !== asking) return; // a newer draw is under way
       view = { d, map, trackId: s.trackId, turns: turns.saved ?? turns.auto, mine: turns.saved != null };
+      // A redraw of the same session keeps the tables' sideways scroll (the page's own scroll stays: same height or more).
+      const scrolled = [...$("db-body").querySelectorAll(".db-scroll")].map(e => e.scrollLeft);
       $("db-body").innerHTML = facts(d) + `<div class="db-board"><div class="db-col">${lapsTable(d)}</div><div class="db-col">${runsTable(d)}${stopsTable(d)}${paceStrip(d)}</div><div class="db-col"><section class="grp" id="db-mapbox">${trackMap(view)}</section>${incidentsTable(d)}</div></div>`;
-    } catch (e) { $("db-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; }
+      [...$("db-body").querySelectorAll(".db-scroll")].forEach((e, i) => { e.scrollLeft = scrolled[i] ?? 0; });
+    } catch (e) { if (ask === asking) $("db-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; }
   }
 
   function facts(d) {
@@ -123,9 +166,8 @@
       + `<table class="db-t"><thead><tr><th>From the line</th><th>Times</th><th>Added</th><th>Laps</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }
 
-  $("db-session").addEventListener("change", show);
-  $("db-refresh").addEventListener("click", loadSessions);
+  document.addEventListener("soma:status", e => onStatus(e.detail));
   const tab = document.querySelector('.tabs button[data-page="debrief"]');
-  tab.addEventListener("click", () => { if (!loaded) loadSessions(); });
+  tab.addEventListener("click", () => { if (!loaded || stale) loadSessions(); });
   if (!document.querySelector('section[data-page="debrief"]').hidden) loadSessions();
 })();

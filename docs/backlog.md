@@ -99,20 +99,6 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   never moved in the 12-13 Glen test drive (`20261213-141941`, laps 8 and 9: 4 tyres + tearoff, `tyres_changed` 0).
   Races are fine (11 four-tyre stops on record). Fix: read the tyre bits of `PitSvFlags` at service start, and
   `PlayerCarPitSvStatus` reaching done (2).
-- **Briefing doesn't refresh during a session** (12-13 test drive; again 12-18 Monza, his: "it only updates when the
-  recording is over… it doesn't show the strategies"). Cause, checked 12-18: the briefing and the fuel and stop priors
-  read only races.db, and races.db takes a recording only when it ends (iRacing disconnects) or at Soma's next start.
-  One recording spans practice, qualifying and the race of an event, so its own laps never reach the briefing while
-  it runs. Monza (first time here in the Merc): `20261218-200153` held practice and qualifying, 3 laps at 3.6 L, and
-  wasn't read until 20:13:05. Also a race at startup: Soma restarted at 20:12:52 and looked up the burn ("none in
-  races.db") at 20:12:55, 10 s before the import of that recording finished, so the race ran without his practice burn.
-  Fix ideas: read the live recording's finished laps into the briefing as they come (or import it at each session
-  change), and look the priors up again once the startup import is done.
-- **Finding a track took forever** (12-13, his flag, the spots page): its list is
-  `TrackMaps.Known()`, only tracks already traced, and tracing reads whole recordings (the OneDrive archive
-  included) off the main thread, skipping the live one: a new track (the Glen) shows only after a later start traces
-  it. Fix (his idea): list tracks from races.db (`SELECT DISTINCT track_id, track, track_config`), instant; the map
-  fills in when traced.
 - **Shutdown error** (12-13): closing Soma logged `ObjectDisposedException` on the recorder's BlockingCollection after
   "recording saved". The recording was fine; shutdown order.
 
@@ -291,7 +277,13 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   lap against his best of each corner, from any lap. 24 equal segments said 1.4 s, but neighbours trade time; summed per
   corner it's 0.66 s, mostly three corners. Brake points matched within about 10 m on every lap; the quicker corners
   carried 5 to 7 km/h more minimum speed. So a corner's line could read: time behind his own best there, and what that
-  lap did differently (minimum speed, brake point, throttle).
+  lap did differently (minimum speed, brake point, throttle). **His, same day:** name sections by turn number (his
+  saved turns), and cut them at the end of long flat-out runs, since a corner's exit sets the straight after it. Tried:
+  flat out = throttle ≥ 95 % for ≥ 4 s, cut 30 m before the earliest braking of any lap (my picks, settings later).
+  Ricard: T1-T2, T3-T7, T8-T9, T10-T11, T12-T13, T14-T15; gains 0.12, 0.17, 0.13, 0.12, 0.07, 0.00 = 2:02.04.
+  **12-19, his:** the Debrief's Incidents panel names where each place is by turn number or straight (his saved turns),
+  not metres from the line (`incidentsTable` in `debrief.js`, the "From the line" column and the strip's tooltips).
+  In a turn: "T3". On a straight, by the nearer end (his): "exit of T3" if closer to T3, else "entry to T4".
 - **Tyre options in the race strategies** (12-18, his): no tyres and 2-tyre stops, a switch per strategy (Claude: set per
   stop, 4 / 2 / none; every combination is 27 rows at 3 stops). **The 2-tyre stop time is a gap filled from his own data**
   (Missing until he does one; the Glen's other cars said about 44 s against 33 none and 53 four, Tyres or not above).
@@ -601,8 +593,6 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   their numbers there (incident close-to-line 4, tyre thresholds, yellow range, pit marks).
 - **Chat out of the seat** (12-09): the What Soma said tab becomes a conversation, e.g. strategy
   before a race. Needs the voice router / LLM.
-- **Track map from a live lap** (12-09): maps are traced only at startup from recordings; trace his
-  first clean lap live so practice shows the map at once.
 - **Incident debrief** (12-09, not priority): min / max / median incidents after the race (others'
   counts arrive in the last YAML, after the flag), or a race debrief page.
 - **Race prep / practice** (12-09, later): what Soma does outside the race; his officials serve as
