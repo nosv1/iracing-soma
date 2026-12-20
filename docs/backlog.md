@@ -117,6 +117,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Safety cars in the strategy** (12-13): a stop under caution is cheap and caution laps save fuel; whether the BWRL
   safety car is an iRacing caution is unknown until the 12-15 recording. Then: a shaded window on the race trace where
   boxing wins.
+- **The wet tyre call says it once** (12-20, his, mid-race at the Glen on dry tyres: "Soma only needs to make that call
+  once ... unless we have proof that the wets are faster. In this case, it's not faster"). Today `TyreWatch` repeats it
+  at the line every lap while the tyres don't match: 7 laps running, 09:17 to 09:27, track at "very lightly wet" (3).
+  Wanted: once per tyre choice, then quiet; again only on proof, such as cars of his class on wets lapping quicker.
+  His to decide: does it speak again when the track gets a step wetter, and does 3 count as wet at all? Test from this
+  race's recording. `engineer-calls.md` says slicks from lightly wet (4), the code says 3: fix with it.
 - **Faster class approaching, in practice** (12-20, his, Glen practice: "I need heads up in practice when there's a
   faster class approaching me"). The blue flag call is race-only and counts lappers (`BlueFlags.Update`, `IsRace`);
   practice has no laps to be lapped on, so the trigger is a faster class's car closing behind him on track, by seconds.
