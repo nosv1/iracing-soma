@@ -43,6 +43,16 @@ internal static class RaceDbWrite
             db.Run("INSERT INTO track_bins VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10)",
                 recording, b.SubSessionId, b.SessionNum, b.Bin, b.Laps, b.Calm[0], b.Calm[1], b.Calm[2], b.Calm[3], b.Calm[4], b.Calm[5]);
         }
+        foreach (SectionMarkRow m in log.SectionMarks)
+        {
+            db.Run("INSERT INTO section_marks VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6)",
+                recording, m.SubSessionId, m.SessionNum, m.Laps, m.Line, m.Ends, m.Brakes);
+        }
+        foreach (LapLineRow c in log.LapLines)
+        {
+            db.Run("INSERT INTO lap_lines VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8)",
+                recording, c.SubSessionId, c.SessionNum, c.CarIdx, c.Lap, c.Line, c.AtS, c.Caution ? 1 : 0, c.Pit ? 1 : 0);
+        }
         foreach (FlagRow f in log.Flags)
         {
             db.Run("INSERT INTO flags VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6)",

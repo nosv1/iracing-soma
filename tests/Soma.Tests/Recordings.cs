@@ -12,6 +12,26 @@ internal static class Recordings
 
     public static RecordingLoader Loader(string name) => new(Path.Combine(Root, name));
 
+    private static readonly Lazy<string?> RaceDbCopy = new(CopyRaceDb);
+
+    /// <summary>His races.db (this PC only; SOMA_RACEDB points at another), as a copy made once a run; null when there's
+    /// none. Never his own file: opening the database sets up its tables, and a branch's schema landed on his (12-20, a
+    /// test run dropped last night's section tables).</summary>
+    public static string? RaceDb() => RaceDbCopy.Value;
+
+    private static string? CopyRaceDb()
+    {
+        string source = Environment.GetEnvironmentVariable("SOMA_RACEDB") is { Length: > 0 } env ? env
+            : Path.Combine(RepoRoot, "history", "races.db");
+        if (!File.Exists(source))
+        {
+            return null;
+        }
+        string copy = Path.Combine(Path.GetTempPath(), "soma-races-test.db"); // one file, replaced each run
+        File.Copy(source, copy, overwrite: true);
+        return copy;
+    }
+
     /// <summary>Full recordings (this PC only), by name: raw in recordings/ or archived in OneDrive (12-13).</summary>
     public static Dictionary<string, string> Full() =>
         RecordingFiles.Find(Path.Combine(RepoRoot, "recordings"), RecordingFiles.DefaultArchive())

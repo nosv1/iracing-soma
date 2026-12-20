@@ -14,7 +14,7 @@ internal readonly record struct LapExtras(double? FuelL, int? Incidents, double?
 
 /// <summary>One car through one session (12-10): its laps from the line crossings, timed by iRacing
 /// where it posts a time, and its trips down pit road. Pure: frames in, rows out.</summary>
-internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
+internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx, LineGrid grid)
 {
     /// <summary>Rule 3: laps and stops kept per car per session.</summary>
     public const int MaxLaps = 2_000;
@@ -32,7 +32,7 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
 
     private readonly List<LapRow> _laps = [];
     private readonly List<StopRow> _stops = [];
-    private readonly TimingLines _lines = new();
+    private readonly TimingLines _lines = new(grid);
     private int _maxLap = int.MinValue;
     private (double Pct, double T, int Surface)? _prev;
     private double? _lastCrossT;
@@ -77,7 +77,7 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
         ClosedStop = null;
         NewFlags = car.Flags & ~_flags;
         _flags = car.Flags;
-        _lines.Update(car.Pct, ctx.T, ctx.Caution, car.OnPitRoad);
+        _lines.Update(car.Pct, ctx.T, ctx.Caution, car.OnPitRoad, car.LapCompleted + 1); // the lap being driven; the out lap is 0
         if (car.Pct < 0)
         {
             _stop = null; // not in the world: a tow or a disconnect, not a stop
@@ -263,7 +263,7 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
         {
             return;
         }
-        var passes = _lines.Passes(TimingLines.LineAt(stretch.FromPct), TimingLines.LineAt(stretch.ToPct));
+        var passes = _lines.Passes(grid.LineAt(stretch.FromPct), grid.LineAt(stretch.ToPct));
         double? usual = Median([.. passes.Where(p => !p.Caution && !p.Pit).Select(p => p.ToT - p.FromT)]);
         for (int i = 0; i < _stops.Count; i++)
         {
@@ -273,6 +273,10 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
             _stops[i] = stop with { LossS = timed ? through.ToT - through.FromT - usual : null };
         }
     }
+
+    /// <summary>This car's timing line crossings (12-20), for timing any stretch of the lap later.</summary>
+    public IEnumerable<LapLineRow> LineRows() =>
+        _lines.Crossings.Select(c => new LapLineRow(subSessionId, sessionNum, carIdx, c.Lap, c.Line, c.T, c.Caution, c.Pit));
 
     private static double? Median(double[] values)
     {

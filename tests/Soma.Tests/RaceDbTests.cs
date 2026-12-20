@@ -30,7 +30,7 @@ public class RaceDbTests
     public void LapIsTimedByIRacingWhenItPostsTheTime()
     {
         // The start at 0 (-1 to 0), lap 1 crossed at 100; iRacing posts 99.9 two seconds later.
-        var track = new CarTrack(1, 2, 5);
+        var track = new CarTrack(1, 2, 5, LineGrid.For(5000));
         Drive(track, -2, 0.5, t => At(t, t < 0 ? -1 : 0));
         Drive(track, 1, 101, t => At(t, t < 100 ? 0 : 1));
         Drive(track, 102, 103, t => At(t, 1, lastLap: 99.9));
@@ -42,7 +42,7 @@ public class RaceDbTests
     [Fact]
     public void LapIsTimedFromTheCrossingsWhenIRacingPostsNothing()
     {
-        var track = new CarTrack(1, 2, 5);
+        var track = new CarTrack(1, 2, 5, LineGrid.For(5000));
         Drive(track, -2, 0.5, t => At(t, t < 0 ? -1 : 0));
         Drive(track, 1, 115, t => At(t, t < 100 ? 0 : 1));
         track.Finish(Stretch);
@@ -55,7 +55,7 @@ public class RaceDbTests
     public void FirstLapAfterJoiningIsNotTimed()
     {
         // Seen first mid-lap (in the pits, out on track): the crossing at 100 ends a partial lap.
-        var track = new CarTrack(1, 0, 5);
+        var track = new CarTrack(1, 0, 5, LineGrid.For(5000));
         Drive(track, 40, 115, t => At(t, t < 100 ? 0 : 1));
         track.Finish(Stretch);
         Assert.Null(Assert.Single(track.Laps).LapTimeS);
@@ -65,7 +65,7 @@ public class RaceDbTests
     /// 125 s, so the laps cross at 100, 200, 325, 425.</summary>
     private static CarTrack StopOnLap3(bool caution = false, int entrySurface = (int)TrackSurface.OnTrack)
     {
-        var track = new CarTrack(1, 2, 5);
+        var track = new CarTrack(1, 2, 5, LineGrid.For(5000));
         Drive(track, -1, 0.5, t => At(t, t < 0 ? -1 : 0));
         Drive(track, 1, 249, t => At(t, (int)(t / 100)));
         track.Update(At(249.5, 2, surface: entrySurface), new TickContext(249.5, caution, Len), None);
@@ -85,7 +85,7 @@ public class RaceDbTests
     [Fact]
     public void ABlipOntoPitRoadIsNotAStop()
     {
-        var track = new CarTrack(1, 2, 5);
+        var track = new CarTrack(1, 2, 5, LineGrid.For(5000));
         Drive(track, -1, 0.5, t => At(t, t < 0 ? -1 : 0));
         Drive(track, 1, 249, t => At(t, (int)(t / 100)));
         track.Update(At(250, 2, pit: true), new TickContext(250, false, Len), None);

@@ -4,6 +4,9 @@ namespace Soma.Tests;
 /// braking point after the pit lane, not the whole lap").</summary>
 public class PitStretchTests
 {
+    /// <summary>A 5 km track: 200 lines 25 m apart, a line every 0.5 % of the lap.</summary>
+    private static readonly LineGrid Grid = LineGrid.For(5000);
+
     private static PlayerTick Brake(double pct, double brake, bool pit = false) => new(pct, 0, brake, 0, 50, pit, false, 0);
 
     /// <summary>Braked at 0.92 and 0.09 on three laps (Ricard: T15 before pit entry 0.93; T1 after pit exit 0.05), and once
@@ -11,7 +14,7 @@ public class PitStretchTests
     [Fact]
     public void StretchIsTheBrakingPointsEitherSideOfPitRoad()
     {
-        var points = new BrakePoints();
+        var points = new BrakePoints(Grid);
         for (int lap = 0; lap < 3; lap++)
         {
             foreach (double pct in new[] { 0.09, 0.50, 0.92 })
@@ -27,14 +30,14 @@ public class PitStretchTests
     /// <summary>No braking point within half a lap: pit road's own ends.</summary>
     [Fact]
     public void NoBrakingPointsUsesPitRoad() =>
-        Assert.Equal(new PitStretch(0.93, 0.05), new BrakePoints().Stretch(0.931, 0.048));
+        Assert.Equal(new PitStretch(0.93, 0.05), new BrakePoints(Grid).Stretch(0.931, 0.048));
 
     /// <summary>The Glen 12-15: T1's braking point (0.040) is just inside pit exit (0.041); the stretch must hold all of pit
     /// road, so it ends at the next braking point after the exit.</summary>
     [Fact]
     public void ABrakingPointInsidePitRoadIsPassed()
     {
-        var points = new BrakePoints();
+        var points = new BrakePoints(Grid);
         for (int lap = 0; lap < 3; lap++)
         {
             foreach (double pct in new[] { 0.04, 0.30, 0.94 })
@@ -50,7 +53,7 @@ public class PitStretchTests
     [Fact]
     public void BrakingOnPitRoadIsNotCounted()
     {
-        var points = new BrakePoints();
+        var points = new BrakePoints(Grid);
         for (int i = 0; i < 3; i++)
         {
             points.Add(Brake(0.94, 0, pit: true));
@@ -64,31 +67,31 @@ public class PitStretchTests
     [Fact]
     public void PassesAreTimedAcrossTheLine()
     {
-        var lines = new TimingLines();
+        var lines = new TimingLines(Grid);
         for (int t = 0; t <= 300; t++)
         {
             lines.Update(t % 100 / 100.0, t, caution: false, onPitRoad: false); // 100 s laps
         }
-        var passes = lines.Passes(TimingLines.LineAt(0.92), TimingLines.LineAt(0.09));
+        var passes = lines.Passes(Grid.LineAt(0.92), Grid.LineAt(0.09));
         Assert.Equal(2, passes.Count);
         Assert.All(passes, p => Assert.Equal(17, p.ToT - p.FromT, 3));
 
         lines.Update(0.10, 301, caution: false, onPitRoad: false);
         lines.Update(0.60, 302, caution: false, onPitRoad: false); // a reset: nothing crossed
         lines.Update(0.59, 303, caution: false, onPitRoad: false); // backwards: nothing
-        Assert.Equal(2, lines.Passes(TimingLines.LineAt(0.92), TimingLines.LineAt(0.09)).Count);
+        Assert.Equal(2, lines.Passes(Grid.LineAt(0.92), Grid.LineAt(0.09)).Count);
     }
 
     /// <summary>A pass that touched pit road or a caution says so (left out of the usual pass).</summary>
     [Fact]
     public void PassesCarryPitAndCaution()
     {
-        var lines = new TimingLines();
+        var lines = new TimingLines(Grid);
         for (int t = 85; t <= 115; t++)
         {
             lines.Update(t % 100 / 100.0, t, caution: false, onPitRoad: t is > 95 and < 105);
         }
-        var pass = Assert.Single(lines.Passes(TimingLines.LineAt(0.92), TimingLines.LineAt(0.09)));
+        var pass = Assert.Single(lines.Passes(Grid.LineAt(0.92), Grid.LineAt(0.09)));
         Assert.True(pass.Pit);
         Assert.False(pass.Caution);
     }

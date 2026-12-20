@@ -13,7 +13,7 @@ namespace Soma.App;
 internal sealed class RaceDb : IDisposable
 {
     /// <summary>Raise when the builder changes what it writes: every recording is read again.</summary>
-    public const int BuilderVersion = 6; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights); 4: box in, launch; 5: loss over the pit stretch (braking point to braking point); 6: pit-road blips under 3 s aren't stops
+    public const int BuilderVersion = 8; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights); 4: box in, launch; 5: loss over the pit stretch (braking point to braking point); 6: pit-road blips under 3 s aren't stops; 7: sections and his section times; 8: timing lines 25 m apart, section marks and his line crossings (sections per track)
 
     /// <summary>Rule 2/3: recordings looked at in one pass.</summary>
     public const int MaxRecordings = 10_000;

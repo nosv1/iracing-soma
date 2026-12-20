@@ -32,6 +32,8 @@ public class SettingsReachTests
         ["strategyConfirmed"] = "Pipeline, the strategy reminder (the briefing's)",
         ["racePlans"] = "Pipeline.Handle, each frame (the briefing's)",
         ["trackTurns"] = "the Track tab and the Debrief map",
+        ["trackSections"] = "the Track tab and the Debrief's Sections table",
+        ["unknown"] = "nobody: settings from a newer Soma, saved back as they were",
         ["qualiExitBufferS"] = "the briefing's sums (BriefingSource)",
         ["fuelCostSPerKg"] = "the Debrief tab, and the briefing's tyre plan until the fuel plan measures it",
         ["debriefSlowPercent"] = "the Debrief tab, and the briefing's run plans (one definition of a run)",
