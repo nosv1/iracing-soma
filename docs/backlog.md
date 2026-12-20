@@ -138,8 +138,15 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Turn numbers use Soma's picks too** (12-20, his: none heard on the Glen out lap): the Track tab shows his turns else
   Soma's picks, but the call reads saved turns only (`Pipeline.TurnsFor`), and Edit then Done without a click saves
   nothing. One lookup for both, as sections have. Test from this morning's Glen practice recording.
-- **The Glen race, 12-20: its own list**, his asks and what the recording shows, in
-  [debriefs/2026-12-20-glen.md](debriefs/2026-12-20-glen.md). Work from there and tick items off there.
+- **IMSA 2 h 40 at the Glen, 12-20: its own list**, his asks and what the recording shows, in
+  [debriefs/imsa-2h40-glen-2026-12-20.md](debriefs/imsa-2h40-glen-2026-12-20.md). Work from there and tick items off there.
+- **Name races by what they were** (12-20, his: "we need to start naming these races based off the actual, like, what was
+  the race, not the date ... It was an IMSA 2 hour 40 race, man"). Series and length first, then track, then date: "IMSA
+  2 h 40 · Watkins Glen Classic Boot · Sun, Dec 20". In the Debrief's session picker (today "Sun, Dec 20, 08:03 AM · Race ·
+  Watkins Glen ..."), the Briefing, the archive's folders (`mercedes-amg-gt3-2020-series-419`) and debrief docs. iRacing
+  gives only the series' number (419), not its name, so a name is typed once per series and kept in the settings; until
+  then "Series 419". The length is already in races.db. races.db holds about 17 series. A league race has series 0: its name
+  comes from him too. His to decide: does Soma ask for the name when it sees a new series, or is it a list he fills in?
 - **The Track tab's map has no key** (12-20, his, with a picture of the Glen: "what are we looking at here, lol"). Five
   kinds of mark: turn numbers, the two spots for lap facts (round, also numbered 1 and 2), call windows (green), section
   starts (orange, S1 on) and the line. The only explanation is a paragraph under it and the sliders' small print. Claude's
