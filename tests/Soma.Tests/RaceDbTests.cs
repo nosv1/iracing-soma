@@ -243,3 +243,66 @@ public class RaceDbTests
         Assert.All(mine.Where(s => Math.Abs(s.InAtS - 726.6) < 1 || Math.Abs(s.InAtS - 3444.3) < 1), s => Assert.Null(s.BoxInS));
     }
 }
+
+/// <summary>The Glen IMSA race, 12-20 (E1 to E4): what races.db got wrong about his stops and laps.</summary>
+public class RaceDbGlenTests
+{
+    private const double Len = 1000;
+    private static readonly LapExtras None = new(null, null, null, null, 0, null);
+
+    /// <summary>E2: at the line iRacing gave his place on the lap as -0.00002 for one frame, and the open stop was dropped (lane
+    /// 12.2 s, stopped 0.0; really 67.7 and 38.0). Only -1 is out of the world.</summary>
+    [Fact]
+    public void AHairUnderZeroAtTheLineKeepsTheStop()
+    {
+        var track = new CarTrack(1, 2, 5, LineGrid.For(5000));
+        for (double t = -1; t <= 249; t += 1)
+        {
+            track.Update(new CarTick(t < 0 ? -1 : (int)(t / 100), ((t % 100) + 100) % 100 / 100, 1, false, 3, -1, 0), new TickContext(t, false, Len), None);
+        }
+        for (double t = 250; t <= 290; t += 1)
+        {
+            // Stopped 270..280 just before the line, the line's frame read as a hair under zero.
+            double pct = t < 270 ? 0.98 + ((t - 250) * 0.0009) : t < 280 ? 0.998 : t == 284 ? -0.00002 : (t - 280) * 0.002;
+            track.Update(new CarTick(t < 284 ? 2 : 3, pct, 1, true, 1, -1, 0), new TickContext(t, false, Len), None);
+        }
+        track.Update(new CarTick(3, 0.03, 1, false, 3, -1, 0), new TickContext(291, false, Len), None);
+        StopRow stop = Assert.Single(track.Stops);
+        Assert.Equal((41, 10), ((int)Math.Round(stop.LaneS), (int)Math.Round(stop.StoppedS)));
+    }
+
+    private static readonly string[] Corners = ["LF", "RF", "LR", "RR"];
+
+    private static System.Text.Json.JsonElement Frame(bool stall, double odometer, double wear, double optional, int used = 1, double fuel = 20) =>
+        System.Text.Json.JsonDocument.Parse(string.Join(",", Corners
+            .Select(c => $"\"{c}TiresUsed\":{used},\"{c}odometer\":{odometer},\"{c}wearL\":{wear},\"{c}wearM\":{wear},\"{c}wearR\":{wear}")
+            .Prepend("{\"PlayerCarInPitStall\":" + (stall ? "true" : "false") + $",\"PitOptRepairLeft\":{optional},\"PitRepairLeft\":0,\"FuelLevel\":{fuel}")) + "}").RootElement;
+
+    private static StopRow Stop(params System.Text.Json.JsonElement[] frames)
+    {
+        var watch = new PlayerStopWatch();
+        foreach (System.Text.Json.JsonElement f in frames[..^1])
+        {
+            watch.Update(f, onPitRoad: true);
+        }
+        return watch.Amend(new StopRow(1, 2, 5, 69, 8310, 8366, 45, false, true, 0.95, 0.04), frames[^1]);
+    }
+
+    /// <summary>Stop 3: tread updated on reaching the box (stale 96 % from stop 2 on pit road, 73 % there), held after the new
+    /// set; each odometer reset (the set count stayed at 1); 34.4 s of optional repair on offer, 10.7 s left as he pulled away.</summary>
+    [Fact]
+    public void Stop3ReadsTreadInTheBoxTyresByOdometerAndRepairsDone()
+    {
+        StopRow stop = Stop(Frame(false, 216400, 0.96, 0), Frame(true, 216600, 0.73, 34.4), Frame(true, 0, 0.73, 20),
+            Frame(true, 0, 0.73, 10.7), Frame(true, 0, 0.73, 0), Frame(false, 0, 0.73, 0, fuel: 77));
+        Assert.Equal((4, 73.0, 34.4, 23.7), (stop.TyresChanged ?? -1, Math.Round(stop.WearLf!.Value), stop.OptRepairS ?? 0, Math.Round(stop.OptRepairDoneS!.Value, 1)));
+    }
+
+    /// <summary>E3: a drive-through never reaches the box, so no tread (it used to show the last stop's).</summary>
+    [Fact]
+    public void ADriveThroughHasNoTread()
+    {
+        StopRow stop = Stop(Frame(false, 59400, 0.96, 0), Frame(false, 59600, 0.96, 0), Frame(false, 59800, 0.96, 0));
+        Assert.Equal((0, (double?)null, (double?)null), (stop.TyresChanged ?? -1, stop.WearLf, stop.OptRepairDoneS));
+    }
+}

@@ -87,10 +87,15 @@
   function facts(d) {
     const p = d.pace, burns = d.runs.map(r => r.fuelPerLapL).filter(v => v != null);
     const inc = d.incidents.length ? d.incidents[d.incidents.length - 1].total : 0;
+    // Wet and dry apart (12-20, E7): with both in the session, each has its own Typical and Best.
+    const paceItems = (q, tag) => [
+      [`Typical${tag}`, lapTime(q.myTypicalS), q.typicalPlace && q.typicalOf > 1 ? `${q.typicalPlace} of ${q.typicalOf} · middle ${lapTime(q.classMiddleS)}` : ""],
+      [`Best${tag}`, lapTime(q.myBestS), q.bestPlace && q.bestOf > 1 ? `${q.bestPlace} of ${q.bestOf} · class best ${lapTime(q.classBestS)}` : ""],
+    ];
     const items = [
       ["Laps", d.laps.length],
-      ["Typical", lapTime(p.myTypicalS), p.typicalPlace && p.typicalOf > 1 ? `${p.typicalPlace} of ${p.typicalOf} · middle ${lapTime(p.classMiddleS)}` : ""],
-      ["Best", lapTime(p.myBestS), p.bestPlace && p.bestOf > 1 ? `${p.bestPlace} of ${p.bestOf} · class best ${lapTime(p.classBestS)}` : ""],
+      ...paceItems(p, d.paceWet ? ", dry" : ""),
+      ...(d.paceWet ? paceItems(d.paceWet, ", wet") : []),
       ["Fuel a lap", burns.length ? `${(burns.reduce((a, b) => a + b, 0) / burns.length).toFixed(2)} L` : "–", d.tankL ? `tank ${n(d.tankL)} L` : ""],
       ["Incidents", `${inc}x`, `${d.incidents.length} times`],
     ];
@@ -144,15 +149,19 @@
   function stopsTable(d) {
     if (!d.stops.length) return "";
     const pct = v => v == null ? "–" : Math.round(v);
-    const rows = d.stops.map(s => `<tr><td>${s.lap}</td><td>${n(s.laneS)}</td><td>${n(s.stoppedS)}</td><td>${n(s.fuelAddedL)}</td><td>${s.tyresChanged}</td>${s.treadLeft.map(v => `<td>${pct(v)}</td>`).join("")}<td>${s.repairS > 0 ? n(s.repairS) : ""}</td><td>${s.optRepairS > 0 ? n(s.optRepairS) : ""}</td></tr>`).join("");
-    return `<section class="grp"><h3>Stops</h3><div class="db-scroll"><table class="db-t"><thead><tr><th>Lap</th><th title="seconds on pit road">Lane s</th><th title="seconds stopped in the box">Stop s</th><th>Fuel L</th><th>Tyres</th><th title="tread left, %">LF %</th><th>RF %</th><th>LR %</th><th>RR %</th><th title="required repairs">Repair s</th><th title="optional repairs on offer when you stopped, not how much you stayed for">Optional s</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+    const rows = d.stops.map(s => `<tr><td>${s.lap}</td><td>${n(s.laneS)}</td><td>${n(s.stoppedS)}</td><td>${n(s.fuelAddedL)}</td><td>${s.tyresChanged}</td>${s.treadLeft.map(v => `<td>${pct(v)}</td>`).join("")}<td>${s.repairS > 0 ? n(s.repairS) : ""}</td><td>${s.optRepairS > 0 ? (s.optRepairDoneS != null ? `${n(s.optRepairDoneS)} of ${n(s.optRepairS)}` : n(s.optRepairS)) : ""}</td></tr>`).join("");
+    return `<section class="grp"><h3>Stops</h3><div class="db-scroll"><table class="db-t"><thead><tr><th>Lap</th><th title="seconds on pit road">Lane s</th><th title="seconds stopped in the box">Stop s</th><th>Fuel L</th><th>Tyres</th><th title="tread left, %">LF %</th><th>RF %</th><th>LR %</th><th>RR %</th><th title="required repairs">Repair s</th><th title="optional repairs done of those on offer (iRacing keeps what's done for the next stop)">Optional s</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
   }
 
   function paceStrip(d) {
-    const p = d.pace, t = p.classTypicals;
+    return strip(d.pace, d.paceWet ? "Class typical laps, dry" : "Class typical laps") + (d.paceWet ? strip(d.paceWet, "Class typical laps, wet") : "");
+  }
+
+  function strip(p, title) {
+    const t = p.classTypicals;
     if (t.length < 2 || p.myTypicalS == null) return "";
     const lo = Math.min(t[0], p.myTypicalS), hi = Math.max(t[t.length - 1], p.myTypicalS), x = v => ((v - lo) / (hi - lo || 1) * 100).toFixed(2);
-    return `<section class="grp"><h3>Class typical laps</h3><div class="db-strip">${t.map(v => `<i style="left:${x(v)}%"></i>`).join("")}`
+    return `<section class="grp"><h3>${esc(title)}</h3><div class="db-strip">${t.map(v => `<i style="left:${x(v)}%"></i>`).join("")}`
       + `<i class="mid" style="left:${x(p.classMiddleS)}%"></i><i class="me" style="left:${x(p.myTypicalS)}%"></i></div>`
       + `<div class="db-ax"><span>${lapTime(lo)}</span><span>you ${lapTime(p.myTypicalS)} (${signed(p.myTypicalS - p.classMiddleS)} to the middle)</span><span>${lapTime(hi)}</span></div></section>`;
   }

@@ -25,6 +25,8 @@ internal sealed class RaceLogBuilder(string recording)
     private readonly RaceLog _log = new();
     private readonly Dictionary<int, CarTrack> _cars = [];
     private readonly PlayerStopWatch _myStop = new();
+    /// <summary>The session's wet tyre compounds (DriverTires), for his laps on wets.</summary>
+    private IReadOnlyList<int> _wetCompounds = [];
     private EventYaml? _yaml;
     private SessionInfo? _info;
     private string _yamlAtUtc = "";
@@ -108,6 +110,7 @@ internal sealed class RaceLogBuilder(string recording)
         _myIncidents = -1;
         _straights = new StraightBins();
         _grid = LineGrid.For(info.Weekend.TrackLengthM); // 25 m apart (12-20)
+        _wetCompounds = info.WetCompounds ?? [];
         _brakes = new BrakePoints(_grid);
         _sections = new SectionFinder(_grid);
         _me = -1;
@@ -153,7 +156,7 @@ internal sealed class RaceLogBuilder(string recording)
             {
                 _myStop.Update(root, car.OnPitRoad);
             }
-            track.Update(car, ctx, SessionConditions.Extras(root, mine, myIncidents >= 0 ? myIncidents : null));
+            track.Update(car, ctx, SessionConditions.Extras(root, mine, myIncidents >= 0 ? myIncidents : null, _wetCompounds));
             if (mine && track.ClosedStop is { } stop)
             {
                 track.ReplaceLastStop(_myStop.Amend(stop, root));

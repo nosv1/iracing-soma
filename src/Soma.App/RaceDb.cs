@@ -43,6 +43,14 @@ internal sealed class RaceDb : IDisposable
         {
             Run(RaceDbSchema.AddOutEst);
         }
+        if (!HasColumn("stops", "opt_repair_done_s"))
+        {
+            Run(RaceDbSchema.AddOptDone);
+        }
+        if (!HasColumn("laps", "wet_tyres"))
+        {
+            Run(RaceDbSchema.AddWetTyres);
+        }
     }
 
     /// <summary>Whether a table already has a column (a database made by an older Soma may not).</summary>

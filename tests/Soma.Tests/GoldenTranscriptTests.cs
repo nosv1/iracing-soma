@@ -25,32 +25,31 @@ public class GoldenTranscriptTests(ITestOutputHelper output)
         bool update = Environment.GetEnvironmentVariable("SOMA_GOLDEN") == "update";
         string[] goldens = Directory.GetFiles(TranscriptDir, "*.txt");
         Assert.NotEmpty(goldens);
-        var failures = new List<string>();
+        var failures = new System.Collections.Concurrent.ConcurrentBag<string>();
         int checkedCount = 0;
         Dictionary<string, string> recordings = Recordings.Full();
-        foreach (string golden in goldens)
+        foreach (string golden in goldens.Where(g => !recordings.ContainsKey(Path.GetFileNameWithoutExtension(g))))
         {
-            string name = Path.GetFileNameWithoutExtension(golden);
-            if (!recordings.TryGetValue(name, out string? recording))
-            {
-                output.WriteLine($"not on this machine, not checked: {name}");
-                continue;
-            }
-            List<string> now = Transcript.Of(recording, Program.Constants);
-            checkedCount++;
-            if (update)
-            {
-                File.WriteAllLines(golden, now);
-                continue;
-            }
-            string? diff = Diff(File.ReadAllLines(golden), now);
-            if (diff is not null)
-            {
-                failures.Add($"{name}:\n{diff}");
-            }
+            output.WriteLine($"not on this machine, not checked: {Path.GetFileNameWithoutExtension(golden)}");
         }
+        // One recording per core at once (his, 12-20: "start running the tests using all the cores"); each replay is its own.
+        Parallel.ForEach(goldens.Where(g => recordings.ContainsKey(Path.GetFileNameWithoutExtension(g))),
+            new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, golden =>
+            {
+                string name = Path.GetFileNameWithoutExtension(golden);
+                List<string> now = Transcript.Of(recordings[name], Program.Constants);
+                Interlocked.Increment(ref checkedCount);
+                if (update)
+                {
+                    File.WriteAllLines(golden, now);
+                }
+                else if (Diff(File.ReadAllLines(golden), now) is { } diff)
+                {
+                    failures.Add($"{name}:\n{diff}");
+                }
+            });
         output.WriteLine($"checked {checkedCount} of {goldens.Length}");
-        Assert.True(failures.Count == 0, string.Join("\n\n", failures));
+        Assert.True(failures.IsEmpty, string.Join("\n\n", failures));
     }
 
     /// <summary>The first differing lines, or null if equal.</summary>
