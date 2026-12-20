@@ -344,7 +344,7 @@ internal static class Briefing
         {
             int left = laps - lapsSoFar, stintsAfter = fuel.Count - 1 - i;
             int n = stintsAfter == 0 ? left
-                : Math.Clamp((int)Math.Floor((tank - Math.Max(0, run.MarginL)) / burn), 1, Math.Max(1, left - stintsAfter));
+                : Math.Clamp(GridPlan.StintLaps(tank, burn, Math.Max(0, run.MarginL)), 1, Math.Max(1, left - stintsAfter)); // one rounding (12-20)
             stintLaps.Add(n);
             lapsSoFar += n;
             tank -= n * burn;

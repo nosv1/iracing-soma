@@ -430,6 +430,8 @@ internal sealed class Pipeline(
         player.Fuel.BorderS = current.FuelBorderS;
         player.BoxAhead.OvalMarginLaps = current.FuelOvalMarginLaps;
         player.BoxAhead.RoadMarginL = current.FuelRoadMarginL;
+        player.Fuel.OvalMarginLaps = current.FuelOvalMarginLaps; // the fuel call's stops count as the plan's (12-20)
+        player.Fuel.RoadMarginL = current.FuelRoadMarginL;
         player.Turns.LeadS = current.TurnLeadS;
         player.BlueFlags.WindowS = current.LappingWindowS;
         player.LappedAhead.MarkS = current.LappedAheadMarkS;

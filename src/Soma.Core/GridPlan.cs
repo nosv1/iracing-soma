@@ -35,9 +35,14 @@ internal static class GridPlan
         return new RacePlanFact(Strategy.FullTanks, stops, withTyres);
     }
 
-    /// <summary>Whole laps the fuel runs and still reaches the box with the margin; at least one.</summary>
+    /// <summary>Whole laps the fuel runs and still reaches the box with the margin; at least one. A fill of exactly n laps
+    /// and the margin is n laps, not n - 1: (5 × 3.394 + 1 - 1) / 3.394 comes out 4.9999... in doubles (12-20, the
+    /// fuel call's test found a 1 lap splash planned at the end), so a millionth of a lap is forgiven.</summary>
     public static int StintLaps(double fuelL, double litresPerLap, double marginL) =>
-        Math.Max(1, (int)Math.Floor((fuelL - marginL) / litresPerLap));
+        Math.Max(1, (int)Math.Floor(((fuelL - marginL) / litresPerLap) + RoundingLaps));
+
+    /// <summary>Doubles' rounding, in laps: far below any real fuel difference (a millionth of a lap is a few mL).</summary>
+    private const double RoundingLaps = 1e-6;
 }
 
 /// <summary>The box call's tyre rule as it stands (<see cref="BoxAheadWatch.Tyres"/>): ovals never.</summary>
