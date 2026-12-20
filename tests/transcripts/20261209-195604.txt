@@ -74,6 +74,7 @@ S2    391.27  spotter   Clear
 S2    402.27  spotter   Car left
 S2    406.27  spotter   Still there
 S2    410.27  spotter   Still there
+S2    412.67  engineer  Plan: Full tanks, 5 stops, laps 15, 31, 47, 63 and 79, fuel only
 S2    412.67  engineer  Short 64 laps on fuel, more than one stop
 S2    412.67  engineer  Faster than P10 by 0.1 seconds / Gap to P10 ahead is 1.1 seconds / You'll catch them in 6 laps
 S2    412.67  engineer  Fastest lap, P2, 53.16

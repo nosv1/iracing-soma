@@ -119,6 +119,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   boxing wins.
 - **Tyre life by green laps** (12-13, his): a set lasts about a standard tank (green laps; caution laps barely wear).
   The half-tank rule stands in. Reheating after a caution: measure from the stops table's wear columns, not theory.
+  **12-20, his:** "we will stop changing tires based on fuel tank size and base it off tyre time loss": take tyres when
+  the time a worn set loses over the laps still to run is more than the tyre change costs. The case that showed it:
+  the Glen 2 h 40 briefing's Full tanks stops on lap 92 of 94 and takes 4 tyres (117 s) for 2 laps. Needs the
+  falloff measured (the warm-up filter first: Ricard reads -0.091). Touches the strategies, the grid plan and box ahead.
 
 - **Qualifying with no valid lap** (12-13, his "backlog it"): when every timed lap had an incident, iRacing posts no time
   and Soma now says no "Qualified P…" at the end (12-08 19:47, three invalid laps). Say something there ("No time, you
@@ -314,8 +318,11 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   this obvious ... HEY YOUR SAVED PLAN IS DIFFERENT THAN YOUR CURRENT SESSION"). Today: for a race with no plan of its
   length, the grid quietly uses his last-picked plan of another length (the Glen 12-20: 2 h 40 race, only a 90 min plan
   saved, stops 24 and 48). Wanted: the Briefing says it when the session's race is on screen, and the grid call says it
-  with its fix. **His to decide:** on a mismatch, does the grid still use his pick (and say so), or plan from the fuel in
-  the car (and say so)? Every call carries its fix: in the car he can't save a plan.
+  with its fix. **His call (12-20):** plan from the fuel in the car and say so. **Built 12-20:** the grid call ("Your
+  saved plan is for 90 minutes, not this race. Plan from the fuel in the car: ..."; placeholder wording). **Still to
+  build:** the Briefing's notice. No burn known on the grid (his, 12-20): silent there; once his own burn is measured
+  (the line after lap 3), the plan from the fuel, its stops as race laps, only if a stop is needed. Noted: that plan
+  counts tyre age from the lap it's made, not the start.
 - **Save a stop on the grid** (12-19, his): the grid plan Soma picks when none is saved leaves Save a stop out only
   because its estimate (about a litre a lap saved for a couple of seconds) isn't realistic. It comes back once a
   fuel-save test in practice measures what saving costs in lap time.

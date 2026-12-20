@@ -118,7 +118,8 @@
   // Save race plan (12-14, his): the inputs, the strategy confirmed and the qualifying leave-by time for this track
   // and car, in one go. plans: the saved ones (Soma's settings); dirty: inputs changed since this one was saved.
   // Several plans per track and car (12-19, his: "this is why we need a race plan picker"), one per race length. His
-  // pick is the one saved or picked last; on the grid Soma uses the plan of the race's length, else his pick.
+  // pick is the one saved or picked last; on the grid Soma uses the plan of the race's length, else plans from the fuel
+  // in the car and says so (12-20).
   let plans = [], dirty = false;
   const touched = p => Math.max(Date.parse(p.savedUtc), p.pickedUtc ? Date.parse(p.pickedUtc) : 0);
   const plansFor = c => c ? plans.filter(p => p.trackId === c.trackId && p.carId === c.carId).sort((a, b) => touched(b) - touched(a)) : [];
@@ -309,7 +310,7 @@
       let at = 0;
       const marks = l.stops.map((s, i) => { at += l.stintLaps[i];
         // The fuel he arrives in the box with (12-19, his: fuel at the milestones), then what the stop takes and costs.
-        return `<span style="left:${(at / laps) * 100}%">in with ${litres(l.arriveL?.[i])} · ${s.tyres ? "4 tyres" : "fuel"} · ${s.seconds.toFixed(0)} s</span>`; }).join("");
+        return `<span${at / laps > 0.75 ? ' class="end"' : ""} style="left:${(at / laps) * 100}%">in with ${litres(l.arriveL?.[i])} · ${s.tyres ? "4 tyres" : "fuel"} · ${s.seconds.toFixed(0)} s</span>`; }).join("");
       const d = l.totalS - best;
       return `<div class="sg-row${l.strategy === chosen.strategy ? " chosen" : ""}"><h3><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])} <em>${d < 0.5 ? "best" : `+${d.toFixed(0)} s`} · at ${lapText(l.lapS)} · green ${litres(l.greenL)} · flag ${litres(l.finishL)}</em>${raceButton(l.strategy)}</h3>
         <div class="sg-bar">${segs}</div><div class="sg-stops">${marks}</div></div>`;

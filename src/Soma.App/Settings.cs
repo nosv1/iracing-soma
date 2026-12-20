@@ -513,6 +513,10 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
 
     public bool Is(int trackId, int carId) => TrackId == trackId && CarId == carId;
 
+    /// <summary>The race length this plan was saved for.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public RaceLength Length => new(Laps, Minutes);
+
     /// <summary>The same race: the same laps, or the same minutes to the half minute; a plan with neither matches none.</summary>
     public bool SameLength(RaceLength race)
     {
@@ -522,13 +526,26 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
     }
 
     /// <summary>The plan for this race (his, 12-19, "a race plan picker"): the newest saved with the race's length, else
-    /// his pick for the track and car; null when none is saved. Plans don't expire (his, 12-19).</summary>
+    /// his pick for the track and car (its qualifying countdown; the grid races only a plan of its length,
+    /// <see cref="OnTheGrid"/>); null when none is saved. Plans don't expire (his, 12-19).</summary>
     public static SavedRacePlan? For(IEnumerable<SavedRacePlan> plans, int trackId, int carId, RaceLength race)
     {
         ArgumentNullException.ThrowIfNull(plans);
         ArgumentNullException.ThrowIfNull(race);
         List<SavedRacePlan> here = [.. plans.Where(p => p.Is(trackId, carId)).Take(Max)];
         return here.Where(p => p.SameLength(race)).MaxBy(p => p.SavedUtc) ?? here.MaxBy(p => p.TouchedUtc);
+    }
+
+    /// <summary>The plan the grid races (his, 12-20: "plan from the fuel in the car and say so"): the one found for this
+    /// race when it has the race's length; else none, with the found one's length, so the grid plans from the fuel in the
+    /// car and says so. No plan found: neither.</summary>
+    public static (SavedRacePlan? Races, RaceLength? SavedFor) OnTheGrid(SavedRacePlan? found, RaceLength? race)
+    {
+        if (found is null)
+        {
+            return (null, null);
+        }
+        return race is not null && found.SameLength(race) ? (found, null) : (null, found.Length);
     }
 
     /// <summary>The plans after saving <paramref name="plan"/>: it replaces a plan of its track, car and length, and

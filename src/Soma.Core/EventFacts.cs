@@ -487,10 +487,25 @@ internal sealed record QualiExitFact(int SecondsLeft, bool First) : EventFact
 }
 
 /// <summary>The race plan on the grid (his, 12-14: "on the grid it'd be nice if it told me the current plan of when to
-/// stop"): the strategy he saved, the laps it stops on and its tyres. Placeholder wording.</summary>
-internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLaps, IReadOnlyList<bool> StopTyres) : EventFact
+/// stop"): the strategy he saved, the laps it stops on and its tyres. <paramref name="SavedFor"/>: the length of his
+/// saved plan when it isn't this race's, so this plan is from the fuel in the car (his, 12-20: "plan from the fuel in
+/// the car and say so"). Placeholder wording.</summary>
+internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLaps, IReadOnlyList<bool> StopTyres,
+    RaceLength? SavedFor = null) : EventFact
 {
-    public override string ToSpeech()
+    public override string ToSpeech() =>
+        SavedFor is null ? $"Plan: {Stops()}" : $"{SavedForText(SavedFor)} Plan from the fuel in the car: {Stops()}";
+
+    /// <summary>"Your saved plan is for 90 minutes, not this race."</summary>
+    private static string SavedForText(RaceLength saved) => saved switch
+    {
+        { Laps: { } laps } => $"Your saved plan is for {laps} laps, not this race.",
+        { Minutes: { } minutes } => $"Your saved plan is for {Math.Round(minutes):0} minutes, not this race.",
+        _ => "Your saved plan isn't for this race.",
+    };
+
+    /// <summary>"Full tanks, one stop, lap 24, 4 tyres".</summary>
+    private string Stops()
     {
         string name = Strategy switch
         {
@@ -502,13 +517,13 @@ internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLa
         int n = StopLaps.Count;
         if (n == 0)
         {
-            return $"Plan: {name}, no stop, fuel to the end";
+            return $"{name}, no stop, fuel to the end";
         }
         string laps = n == 1 ? $"lap {StopLaps[0]}" : $"laps {string.Join(", ", StopLaps.Take(n - 1))} and {StopLaps[n - 1]}";
         int withTyres = StopTyres.Count(t => t);
         string tyres = withTyres == 0 ? "fuel only" : n == 1 ? "4 tyres"
             : withTyres == n ? "tyres at each" : $"tyres at {string.Join(" and ", StopLaps.Where((_, i) => i < StopTyres.Count && StopTyres[i]))}";
-        return $"Plan: {name}, {(n == 1 ? "one stop" : $"{n} stops")}, {laps}, {tyres}";
+        return $"{name}, {(n == 1 ? "one stop" : $"{n} stops")}, {laps}, {tyres}";
     }
 }
 
