@@ -66,10 +66,10 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-board .bf-seg label{min-width:0;padding:0 10px;white-space:nowrap}
 .bf-pick .bf-seg label{min-width:4.5em}
 #bf-save{font:600 16px Barlow,sans-serif;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}.bf-saved{font-size:14px;color:var(--soft)}.bf-plans{flex:0 1 17em}.bf-del{font:600 14px Barlow,sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--soft);cursor:pointer}.bf-del:disabled{opacity:.4;cursor:default}.bf-saved.warn{color:var(--amber)}
-.bf-form{display:grid;grid-template-columns:max-content 1fr;gap:8px 12px;align-items:center;margin:4px 0 10px}.bf-row{display:contents}.bf-row[hidden]{display:none}
-.bf-lbl{color:var(--ink)}.bf-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bf-unit{color:var(--soft)}
-.bf-field{font:inherit;width:6em;min-height:40px;box-sizing:border-box;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.bf-field.bad{border-color:var(--amberline);color:var(--amber)}
-.bf-form .bf-seg{grid-template-columns:repeat(2,7em)}.bf-form .bf-seg label{min-width:0;padding:0 8px;white-space:nowrap}
+.bf-form{display:grid;grid-template-columns:6.5em 1fr;gap:8px 12px;align-items:center;margin:4px 0 10px}.bf-row{display:contents}.bf-row[hidden]{display:none}
+.bf-lbl{color:var(--ink)}.bf-ctl{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0}.bf-unit{color:var(--soft);white-space:nowrap}
+.bf-form input.bf-field{font:inherit;width:4.5em;min-height:40px;box-sizing:border-box;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.bf-form input.bf-field.bad{border-color:var(--amberline);color:var(--amber)}
+.bf-form .bf-seg{flex:1 1 0;min-width:0;max-width:15em;grid-template-columns:repeat(2,minmax(0,1fr))}/* a toggle takes the room left in its row, up to 15em: rows never wrap (12-19) */.bf-form .bf-seg label{min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bf-step{display:flex;align-items:center;gap:8px}.bf-step button{min-width:40px;min-height:40px;font:600 20px Barlow,sans-serif;border-radius:8px}.bf-step output{min-width:2ch;text-align:center;font:700 24px "Barlow Condensed",sans-serif;color:var(--ink)}
 .bf-strategy{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px 0 8px}.bf-strategy[hidden]{display:none}
 .bf-seg.bf-seg3{grid-template-columns:repeat(4,auto)}
