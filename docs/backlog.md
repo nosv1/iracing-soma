@@ -135,7 +135,7 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   faster class approaching me"). The blue flag call is race-only and counts lappers (`BlueFlags.Update`, `IsRace`);
   practice has no laps to be lapped on, so the trigger is a faster class's car closing behind him on track, by seconds.
   His to decide: the marks (the race's?), the wording, and whether his own class on a hot lap counts (the hot lap call).
-- **Turn numbers use Soma's picks too** (12-20, his: none heard on the Glen out lap): the Track tab shows his turns else
+- **Turn numbers use Soma's picks too** (**built 12-20** on `claude/debrief-page`) (12-20, his: none heard on the Glen out lap): the Track tab shows his turns else
   Soma's picks, but the call reads saved turns only (`Pipeline.TurnsFor`), and Edit then Done without a click saves
   nothing. One lookup for both, as sections have. Test from this morning's Glen practice recording.
 - **IMSA 2 h 40 at the Glen, 12-20: its own list**, his asks and what the recording shows, in

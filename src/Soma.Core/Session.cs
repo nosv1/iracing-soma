@@ -237,6 +237,17 @@ internal sealed class Session
         _ => null,
     };
 
+    /// <summary><see cref="HisLapsLeft"/> with <paramref name="stopS"/> of a stop he's about to make taken off his driving
+    /// time (his, 12-20, the Glen: "not sure why I had > 1 lap spare"; 86 laps counted, 85 driven). A timed race only: in a
+    /// lap race the leader's own stops move the end as well, and they aren't counted.</summary>
+    public int? HisLapsLeftAfterStop(double stopS)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(stopS);
+        return DurationType == DurationType.Timed && LeaderPace() is ({ } leader, { } lap)
+            ? HisLaps(leader, lap, LeaderLaps(leader, lap), stopS)
+            : HisLapsLeft;
+    }
+
     /// <summary>Timed race: his laps left (12-10, his). The leader ends the race: the leader's laps left at its
     /// typical lap (<see cref="PaceWindow"/>, the middle 3 of its last 5 green laps; its best lap before it has
     /// one), from where it is now; his are those he drives in that time (12-15: a GT3 was given the GTPs' laps, and
@@ -283,14 +294,14 @@ internal sealed class Session
 
     /// <summary>The laps he drives until the leader is done, the one he's on included: where he'll be on track when it
     /// finishes, at his pace (the leader's until he has a lap time: more laps, the safe side for fuel), then to the end of
-    /// that lap. Never past the leader's lap count.</summary>
-    private int HisLaps(Car leader, double leaderLapS, int leaderLaps)
+    /// that lap. Never past the leader's lap count. <paramref name="stopS"/>: time of it he spends in the pits.</summary>
+    private int HisLaps(Car leader, double leaderLapS, int leaderLaps, double stopS = 0)
     {
         if (PlayerCar is not { } me || me.Idx == leader.Idx)
         {
             return Math.Max(leaderLaps, 1);
         }
-        double endS = (leaderLaps - leader.LapDist) * leaderLapS;
+        double endS = Math.Max(0, ((leaderLaps - leader.LapDist) * leaderLapS) - stopS);
         double mine = PaceS(me) is { } pace && pace > 0 ? pace : leaderLapS;
         int laps = (int)Math.Ceiling(Math.Max(me.LapDist, 0) + (endS / mine) - 1e-9);
         int most = leaderLaps + Math.Max(0, leader.EventLapsCompleted - me.EventLapsCompleted);

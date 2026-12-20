@@ -39,6 +39,33 @@ public class BoxAheadTests
     internal void MustBoxForFuel(double fuelLaps, double toFinishLaps, double toBoxAfterNextLaps, bool box) =>
         Assert.Equal(box, BoxAheadWatch.MustBoxForFuel(fuelLaps, toFinishLaps, toBoxAfterNextLaps));
 
+    /// <summary>The same stop (12-20, the Glen, 8205.0 s): 5.47 L at 3.242 L a lap, 0.959 into the lap. Live it set 57 L, for
+    /// 86 laps, and two laps were left at the flag; with the stop's 43.5 s off the laps it's a lap less, the reserve kept.
+    /// With no stop known here, as before.</summary>
+    [Theory]
+    [InlineData(43.5, 54)]
+    [InlineData(null, 57)]
+    internal void TheFillCountsTheStopsTime(double? fixedS, double litres)
+    {
+        Session Frame(double lapDist)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+            (session.SessionTimeRemain, session.FuelLevelL, session.TrackLengthM, session.PriorPitEntryPct) = (1743, 5.47, 5430, 0.953);
+            session.Info = new SessionInfo(new WeekendInfo(0, 0, TrackLengthM: 5430), [], [], 0, PitStallPct: 0.99) { FuelMaxL = 106 };
+            Car leader = PaceWindowTests.WithLaps(1, 92.53, 92.53, 92.53, 92.53, 92.53);
+            (leader.Position, leader.LapDist, leader.EventLapsCompleted) = (1, 0.434, 78);
+            Car me = PaceWindowTests.WithLaps(0, 104.05, 104.05, 104.05, 104.05, 104.05);
+            (me.Position, me.LapDist, me.EventLapsCompleted, me.SessionNum) = (6, lapDist, 67, 2);
+            (session.Cars[1], session.Cars[0], session.Positions[1]) = (leader, me, 1);
+            return session;
+        }
+        var watch = new BoxAheadWatch { Prior = fixedS is { } s ? new StopPrior(s, 2.02) : null };
+        var fuel = new FuelWatch { PriorLitresPerLap = 3.242 };
+        watch.Update(Frame(0.957), fuel, new PaceWindow());
+        BoxAheadFact box = watch.Update(Frame(0.959), fuel, new PaceWindow())!;
+        Assert.Equal((BoxAheadCall.Fuel, litres), (box.Call, box.Service!.Litres));
+    }
+
     /// <summary>Road courses keep litres (his, 12-19, Ricard: he reached the box with 0.43 L; it stutters at 0.3 to 0.4):
     /// 1 L at 3.58 L a lap is 0.28 laps more. Ovals keep their laps.</summary>
     [Theory]

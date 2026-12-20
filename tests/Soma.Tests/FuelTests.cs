@@ -256,6 +256,26 @@ public class HisLapsLeftTests
         Assert.Equal(2, session.HisLapsLeft);
     }
 
+    /// <summary>The 12-20 IMSA race at the Glen, his last fuel call (8205.0 s): 1743 s left, the leader on 92.53 s laps 0.434
+    /// into its lap, he 0.959 into his 68th on 104.05 s. Run straight to the flag that's 19 laps, 86 in all; he did 85, as
+    /// the stop he was about to make costs over half a lap (his: "not sure why I had > 1 lap spare").</summary>
+    [Theory]
+    [InlineData(DurationType.Timed, 0, 19)]
+    [InlineData(DurationType.Timed, 43.5, 18)]
+    [InlineData(DurationType.Laps, 43.5, 19)] // a lap race: the leader's stops move the end too, so nothing is taken off
+    internal void TheStopHesAboutToMakeComesOffTheLaps(DurationType duration, double stopS, int laps)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+        (session.DurationType, session.SessionTimeRemain, session.SessionLapsRemain) = (duration, 1743, 20);
+        Car leader = PaceWindowTests.WithLaps(1, 92.53, 92.53, 92.53, 92.53, 92.53);
+        (leader.Position, leader.LapDist, leader.EventLapsCompleted) = (1, 0.434, 78);
+        Car me = PaceWindowTests.WithLaps(0, 104.05, 104.05, 104.05, 104.05, 104.05);
+        (me.Position, me.LapDist, me.EventLapsCompleted) = (6, 0.959, 67);
+        (session.Cars[1], session.Cars[0], session.Positions[1]) = (leader, me, 1);
+        Assert.Equal(19, session.HisLapsLeft);
+        Assert.Equal(laps, session.HisLapsLeftAfterStop(stopS));
+    }
+
     /// <summary>Timed: 600 s left, the leader at the line on 60 s laps does 11 (10 + 1); its 11th line comes at 660 s, after
     /// the clock runs out. At 600 / 11 = 54.5 s a lap it would come before: 5.5 s a lap quicker for one more. With 655 s
     /// left, 655 / 11 = 59.5 s: 0.45 a lap, on the border.</summary>

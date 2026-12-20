@@ -1,9 +1,9 @@
 namespace Soma;
 
 /// <summary>Turn numbers on the first out lap of practice (his, 12-19: proof that Soma knows where he is, and teaching
-/// which turn is which). Each of his saved turns is said <see cref="LeadS"/> before he reaches it, from leaving pit road
+/// which turn is which). Each of the track's turns (his, else Soma's picks, 12-20) is said <see cref="LeadS"/> before he reaches it, from leaving pit road
 /// to his first crossing of the line; once a session (a test drive counts as practice). Turns close enough to be reached
-/// within the lead of each other are one line ("Turns 8 and 9"). A track without saved turns says nothing.</summary>
+/// within the lead of each other are one line ("Turns 8 and 9"). A track without turns (no map yet, none saved) says nothing.</summary>
 internal sealed class TurnIntro
 {
     /// <summary>Claude's default (12-19): a turn's number this long before he reaches it; set on the page.</summary>

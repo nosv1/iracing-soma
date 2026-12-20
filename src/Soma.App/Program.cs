@@ -92,6 +92,7 @@ internal static class Program
         var started = DateTime.Now;
         _ = Task.Run(() => UpdateAndArchive(recorder?.Folder));
         TrackMaps maps = StartTrackMaps();
+        pipeline.TurnPicks = maps.TurnPicks; // turn numbers without his own (12-20)
         var watch = new PracticeWatch(RaceDbPath, new BriefingSource(RaceDbPath, () => LiveCombo.From(pipeline.Info)), new PracticeWatchInputs(
             () => recorder?.Folder, () => LiveCombo.From(pipeline.Info), () => (pipeline.SessionType, pipeline.SessionState, pipeline.Weekend?.SubSessionId ?? 0),
             () => settings.Current, pipeline.Tell))

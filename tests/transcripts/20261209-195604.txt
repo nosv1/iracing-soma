@@ -126,7 +126,7 @@ S2    604.08  spotter   Clear
 S2    628.68  engineer  Pace car is rolling, 12 seconds ahead
 S2    632.88  engineer  Personal best, 53.22
 S2    632.88  engineer  Box. Fill it, another stop to come, keep the tyres, 5 of 26 green laps
-S2    726.58  engineer  Stopping for 35 litres of fuel and tearoff
+S2    726.88  engineer  Stopping for 35 litres of fuel and tearoff
 S2    736.48  engineer  Box in 5
 S2    738.58  engineer  3
 S2    739.58  engineer  2
@@ -433,7 +433,7 @@ S2   4797.50  engineer  Contact, you're at 21x
 S2   4812.60  engineer  Box, box
 S2   4814.90  engineer  Pace car is rolling, 21 seconds ahead
 S2   4829.00  engineer  Box. Fill it, another stop to come, 4 tyres
-S2   4925.80  engineer  Stopping for 35 litres of fuel and tearoff
+S2   4927.90  engineer  Stopping for 35 litres of fuel and tearoff
 S2   4936.70  engineer  Box in 5
 S2   4939.10  engineer  3
 S2   4940.40  engineer  2

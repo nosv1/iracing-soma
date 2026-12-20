@@ -6,6 +6,10 @@ namespace Soma;
 /// distance apart at his lap pace when a recording lacks it.</summary>
 internal static class Gaps
 {
+    /// <summary>iRacing's estimated lap time went back while the car went forward: a step in its table, not the car's speed
+    /// (12-20, the Glen: 0.02 s back at 102 kph read as slow, "Wait"). A car rolling backwards has both going back.</summary>
+    public static bool EstimateSlipped(double lastEstS, double estS, double lastDist, double dist) => estS < lastEstS && dist > lastDist;
+
     /// <summary>Seconds <paramref name="ahead"/> leads <paramref name="behind"/> in the race (laps
     /// included); null when unknown.</summary>
     public static double? LiveS(Session session, Car ahead, Car behind)

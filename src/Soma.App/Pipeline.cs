@@ -202,6 +202,9 @@ internal sealed class Pipeline(
 
     private readonly ReadMoment _readMoment = new();
 
+    /// <summary>Soma's turn picks for a track without his own (12-20), from its map. Set once at startup; null in a replay.</summary>
+    public Func<int, double[]>? TurnPicks { get; set; }
+
     /// <summary>iRacing's number of the session under way, -1 before one (the Debrief follows it, 12-19).</summary>
     public int SessionNum => Volatile.Read(ref _sessionNum);
 
@@ -389,10 +392,6 @@ internal sealed class Pipeline(
 
     /// <summary>The panel's numbers into the parts that use them, on each change of settings. A setting copied
     /// nowhere would fail quietly (the page shows it, settings.json keeps it, the call keeps its default), so
-    /// <summary>His saved turns for a track (Track page), in lap order; none saved, none (12-19: turn numbers are his).</summary>
-    private double[] TurnsFor(int trackId) =>
-        settings?.Current.TrackTurns.LastOrDefault(t => t.TrackId == trackId)?.Pcts ?? [];
-
     /// SettingsReachTests changes each one and checks something here moved (12-18).</summary>
     internal static void ApplyTuning(SomaSettings current, Player player, WindowQueue queue, Spotter spotter)
     {
@@ -548,7 +547,7 @@ internal sealed class Pipeline(
             {
                 facts.Add(spot);
             }
-            if (player.Turns.Update(_session, TurnsFor(frame.Info.Weekend.TrackId)) is { } turn)
+            if (player.Turns.Update(_session, TrackTurnsSaved.For(rules.TrackTurns, frame.Info.Weekend.TrackId, TurnPicks)) is { } turn)
             {
                 facts.Add(turn);
             }

@@ -28,7 +28,7 @@ internal sealed class WebUi : IDisposable
         new("flags", "Flags", Ex(null, new FlagsChangedFact(SessionFlags.Green), new FlagsChangedFact(SessionFlags.YellowWaving, new YellowCause(4, false)),
             new YellowClearedFact(), new FlagsChangedFact(SessionFlags.Checkered), new FlagsChangedFact(SessionFlags.Meatball)), true, [Moment.OnChange]),
         new("spotIntro", "Where the spots are", Ex("as you pass spot 2, first lap of practice and qualifying", new SpotFact(2)), true, [Moment.OnChange]),
-        new("turnIntro", "Turn numbers", Ex("first out lap of practice: each of your saved turns (Track page), just before you reach it",
+        new("turnIntro", "Turn numbers", Ex("first out lap of practice: each turn on the Track tab (yours, else Soma's picks), just before you reach it",
             new TurnFact([3]), new TurnFact([8, 9])), true, [Moment.OnChange]),
         new("qualifyingResult", "Qualifying result", Ex("after each of your laps, each drop as results come in, and where you qualified when it ends",
             new QualifyingFact(6, 0.5, 4, 0.3, QualifyingCall.FirstLap), new QualifyingFact(6, 0.2, null, null, QualifyingCall.Improved) { Before = 6 },
@@ -383,7 +383,8 @@ internal sealed class WebUi : IDisposable
                 throw new ArgumentException("sub and num are needed");
             }
             DebriefReport? report = _debrief.Report(recording, sub, num, _settings.Current.FuelCostSPerKg,
-                _settings.Current.DebriefSlowPercent, BriefingSource.RulesOf(_settings.Current), _settings.Current.TrackTurns,
+                _settings.Current.DebriefSlowPercent, BriefingSource.RulesOf(_settings.Current),
+                track => TrackTurnsSaved.For(_settings.Current.TrackTurns, track, _maps.TurnPicks),
                 _settings.Current.TrackSections);
             Respond(context, report is null ? 404 : 200, "application/json", JsonSerializer.Serialize(report, SettingsStore.Json));
         }
@@ -416,8 +417,7 @@ internal sealed class WebUi : IDisposable
     {
         int id = int.TryParse(context.Request.QueryString["id"], System.Globalization.NumberStyles.Integer,
             System.Globalization.CultureInfo.InvariantCulture, out int t) ? t : 0;
-        TrackMap? map = id > 0 ? _maps.Get(id) : null;
-        List<double> auto = map is null ? [] : Corners.Find(map.Points, map.LengthM);
+        double[] auto = _maps.TurnPicks(id);
         double[]? saved = _settings.Current.TrackTurns.LastOrDefault(s => s.TrackId == id)?.Pcts;
         Respond(context, 200, "application/json", JsonSerializer.Serialize(new { auto, saved }, SettingsStore.Json));
     }

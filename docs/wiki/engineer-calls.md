@@ -90,7 +90,8 @@ tyres, track is moderately wet"): both his 12-09 warnings came in the garage, an
 In the stall: "Repairs 6 minutes 33, optional 2 minutes 13" (`PitRepairLeft`, `PitOptRepairLeft`;
 iRacing counts the optional only after the required). The required time counts down (5..1 minutes,
 30, 15, 10, 5, 3, 2, 1), then "Required repairs done, optional ... left"; if he stays, the optional
-counts down to "Optional repairs done". Fixtures `pit_stop_in`, `pit_repairs_done`.
+counts down to "Optional repairs done". Only when it ran down in the stall: iRacing zeroes what's left as he pulls
+away (12-20, the Glen: "done" with 35 s to go). Fixtures `pit_stop_in`, `pit_repairs_done`, `glen_leaves_repairs`.
 
 ## Pit box countdown (12-09)
 
@@ -111,7 +112,8 @@ moving it.
 **Pit service** (12-09, as DRE did): on entering pit road from the track, what's ticked
 (`PitSvFlags`, `PitSvFuel`): "Stopping for 4 tyres, 76 litres of fuel and tearoff"; side / front /
 rear pairs by name; "No service ticked" when nothing is. Getting in the car at the stall or at pit
-exit says nothing. Bits checked in his stops: tyres 0x1-0x8, fuel 0x10, tearoff 0x20, fast repair 0x40.
+exit says nothing. Entering under 0.8 of the pit limit, it waits until he's back above that, or 2 s on pit road (12-20, the Glen: he
+touched pit road at 26 kph and drove on; fixture `glen_pit_road_touch`). Bits checked in his stops: tyres 0x1-0x8, fuel 0x10, tearoff 0x20, fast repair 0x40.
 
 ## Car lapping you (12-09)
 

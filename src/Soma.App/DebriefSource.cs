@@ -74,7 +74,7 @@ internal sealed class DebriefSource(string dbPath)
 
     /// <summary>One session's debrief; null when races.db doesn't have it.</summary>
     public DebriefReport? Report(string recording, long subsessionId, int sessionNum, double fuelCostSPerKg,
-        double slowPercent = Debrief.DefaultSlowPercent, RunPlanRules? rules = null, IReadOnlyList<TrackTurnsSaved>? turns = null, IReadOnlyList<TrackSectionsSaved>? sections = null)
+        double slowPercent = Debrief.DefaultSlowPercent, RunPlanRules? rules = null, Func<int, double[]>? turns = null, IReadOnlyList<TrackSectionsSaved>? sections = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recording);
         ArgumentOutOfRangeException.ThrowIfNegative(sessionNum);
@@ -94,7 +94,7 @@ internal sealed class DebriefSource(string dbPath)
         }
         List<DebriefLap> laps = Laps(db, key, me);
         int trackId = BriefingData.Int(ev[3]) ?? 0;
-        double[] turnPcts = turns?.LastOrDefault(t => t.TrackId == trackId)?.Pcts ?? [];
+        double[] turnPcts = turns?.Invoke(trackId) ?? [];
         List<DebriefRun> runs = Debrief.Runs(laps, fuelCostSPerKg, slowPercent);
         // The track's sections, his or Soma's (12-20), timed from his line crossings this session.
         (List<double> cuts, bool mine) = TrackSectionsSource.For(db, trackId, sections ?? []);

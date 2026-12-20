@@ -51,7 +51,7 @@ internal sealed class Player
     /// <summary>Box ahead of the class leader (12-13).</summary>
     public BoxAheadWatch BoxAhead { get; } = new();
 
-    /// <summary>Turn numbers on the first out lap of practice (12-19); fed by the app with his saved turns.</summary>
+    /// <summary>Turn numbers on the first out lap of practice (12-19); fed by the app with the track's turns.</summary>
     public TurnIntro Turns { get; } = new();
     /// <summary>"Box, box" before pit entry on the lap he's coming in (12-13).</summary>
     public BoxReminder BoxReminder { get; } = new();

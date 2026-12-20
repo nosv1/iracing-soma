@@ -85,8 +85,8 @@ internal sealed class RejoinWatch
     /// <summary>Rule 3: samples kept, over a second at 60 Hz.</summary>
     private const int MaxSamples = 128;
 
-    /// <summary>His recent (session time, estimated lap time), oldest first, back to <see cref="PaceSpanS"/>.</summary>
-    private readonly Queue<(double T, double Est)> _samples = new();
+    /// <summary>His recent (session time, estimated lap time, place on the lap), oldest first, back to <see cref="PaceSpanS"/>.</summary>
+    private readonly Queue<(double T, double Est, double Dist)> _samples = new();
     private bool _armed, _watching, _saidSafe, _stopped, _going;
     private double _slowest = double.MaxValue;
     private int? _targetIdx;
@@ -136,7 +136,7 @@ internal sealed class RejoinWatch
     }
 
     /// <summary>How fast his estimated lap time ran over the last <see cref="PaceSpanS"/> (1.0 = a normal lap); null
-    /// across the line, after a jump back in time, or until there's that much to measure.</summary>
+    /// across the line, after a jump back in time or a step in the estimate, or until there's that much to measure.</summary>
     private double? PaceNow(Car me, double now)
     {
         if (me.EstTimeS is not { } est || (_samples.Count > 0 && (now <= _samples.Last().T || est < _samples.Last().Est - 1)))
@@ -144,12 +144,16 @@ internal sealed class RejoinWatch
             _samples.Clear(); // the line, a reset or a replay jump: start measuring again
             return null;
         }
-        _samples.Enqueue((now, est));
+        if (_samples.Count > 0 && Gaps.EstimateSlipped(_samples.Last().Est, est, _samples.Last().Dist, me.LapDist))
+        {
+            _samples.Clear(); // never measure across the step: again from this frame
+        }
+        _samples.Enqueue((now, est, me.LapDist));
         while (_samples.Count > MaxSamples || (_samples.Count > 2 && now - _samples.ElementAt(1).T >= PaceSpanS))
         {
             _samples.Dequeue();
         }
-        (double t0, double est0) = _samples.Peek();
+        (double t0, double est0, _) = _samples.Peek();
         return now - t0 >= PaceSpanS ? (est - est0) / (now - t0) : null;
     }
 

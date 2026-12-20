@@ -444,6 +444,14 @@ internal sealed record TrackTurnsSaved(int TrackId, double[] Pcts)
 
     /// <summary>In range, finite, in lap order, at most <see cref="Corners.Max"/>.</summary>
     public static double[] Clean(double[]? pcts) => TrackPcts.Clean(pcts, Corners.Max);
+
+    /// <summary>The turns of a track, for every call and page (12-20): his edited ones (an empty list is his too), else Soma's
+    /// picks (<see cref="TrackMaps.TurnPicks"/>); none without either.</summary>
+    public static double[] For(IReadOnlyList<TrackTurnsSaved> saved, int trackId, Func<int, double[]>? picks)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        return saved.LastOrDefault(t => t.TrackId == trackId)?.Pcts ?? picks?.Invoke(trackId) ?? [];
+    }
 }
 
 /// <summary>A track's sections as he edited them (his, 12-20: "similar to turn numbers, these sections can be edited as

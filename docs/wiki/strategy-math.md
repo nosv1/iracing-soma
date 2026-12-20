@@ -42,6 +42,11 @@ fuller list, with keeping and gaining places, is in [mission](mission.md#who-spe
   number is below the number we need."
 - **Reserve** (his, 12-11; 12-18: only in the fill): **1.1 laps**, a setting, the safety net in case the laps left are
   wrong by one. The litres to add at a stop are `(laps left − laps of fuel + reserve) × L/lap`, up to the tank's space.
+- **The fill counts the stop's own time** (12-20, his, the Glen: "not sure why I had > 1 lap spare"), timed races: his
+  laps left are counted with the stop's fixed part (drive-through, box, launch; races.db) taken off his driving time:
+  `ceil(progress this lap + (leader's time to finish − fixed part) ÷ his pace)`. Not the fill or the tyres: any error is
+  then extra fuel. There: 43.5 s off, 85 laps counted (86 without, 85 driven), 54 L instead of 57. A lap race takes nothing
+  off, as the leader's own stops move its end too. **?** Until he signs it off here.
 - **Cutting it close** (his, 12-18): within **half a lap** of running out or not (a setting). Said in litres: "Fuel
   to the end, cutting it close, 1.1 litres spare"; short: "Cutting it close on fuel, 0.8 litres short, save 0.1
   litres a lap" (the litres over the laps left). Wording placeholder.
@@ -137,7 +142,8 @@ His design (12-10): the leader ends the race.
   done. Out of the Glen pits with 30 minutes left and laps down, taking them off said "Fuel to the end" on 15 laps of fuel
   with 19 to go.
 - Before he has a lap time: the leader's pace (more laps, the safe side).
-- Not yet counted: pit stops still to come, the leader's or anyone's (later, his call).
+- Not yet counted: pit stops still to come, the leader's or anyone's (later, his call), except the stop he's about to
+  make, in its own fill (12-20, section 1).
 - **The "+ 1" finish rule, measured 12-11:** in all 6 timed races whose recording covers the clock reaching zero
   (Tsukuba, Spa, Bugatti ×3, 12-08 night), the leader crossed the line once after zero and that crossing ended the
   race. The 5 older recordings stop short of it.
