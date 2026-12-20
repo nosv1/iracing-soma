@@ -133,6 +133,9 @@ internal sealed record BriefingReport(
     /// <summary>The tank the plan uses (L): his typed one, else the event's; shown in the Race card's tank box.</summary>
     public double TankL { get; init; }
 
+    /// <summary>His burn here, litres a lap (the Fuel row's); null until known. With the tank, how far a tank goes (12-19).</summary>
+    public double? LitresPerLap { get; init; }
+
     /// <summary>Laps of fuel before the green the plan uses (12-19): his typed ones, else Soma's; the Formation box's hint.</summary>
     public double BeforeGreenLaps { get; init; }
 

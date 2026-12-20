@@ -186,6 +186,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         {
             TankL = facts.TankL,
             BeforeGreenLaps = facts.BeforeGreen.Laps,
+            LitresPerLap = facts.PerLap,
             QualiLaps = quali.Laps,
             QualiMinutes = quali.Minutes,
             QualiFuel = BriefingRows.QualiRow(facts, qPlan, qAsk),
