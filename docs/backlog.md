@@ -315,6 +315,18 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **A rebuild of races.db in about a minute** (12-19, his: "17 minutes is insane"): recordings now read in parallel
   (5.6 min for 91). Next: read only the fields the builder uses from each frame (UTF-8 bytes straight to the JSON reader,
   not a string per line), likely several times faster again.
+- **Cold tyres call** (12-19, his: "too often I forget, and it caused the crash last week"): leaving the pits on new
+  tyres or from the garage. Open, his: said at pit exit and again before the first big braking zone?; until when (corners,
+  laps, or warm if iRacing gives live tyre temperatures on track for his car: check a recording first); the wording.
+- **Setups over a race week** (12-19, his thought experiment): fuel cost is the car's (the ruler, measured first);
+  burn, pace and tyre falloff are each setup's. Tag every run with its setup (the session info carries it), measure
+  per setup, and the briefing uses the race setup's numbers. A week's programme: baseline, fuel plan, setup work one
+  change at a time, lock, long run on the race setup. Kin to the practice programme.
+- **Run plan display** (12-19, his: "a chunk of text"): now one line that opens to its steps; later a live checklist
+  that ticks runs off as Soma sees them ("Run 1 ✓ 85 L, 3 laps · Run 2: waiting for about 22 L").
+- **Turn numbers rendered ahead** (12-19, his first out lap): each line took about 1 s to render, most of its 1.5 s
+  lead; render the 15 lines on joining, like the countdowns.
+- **Save a stop shows "best" on an unmeasured saving** (12-19): mark it unmeasured until a fuel-save test.
 - **Tyre options in the race strategies** (12-18, his): no tyres and 2-tyre stops, a switch per strategy (Claude: set per
   stop, 4 / 2 / none; every combination is 27 rows at 3 stops). **The 2-tyre stop time is a gap filled from his own data**
   (Missing until he does one; the Glen's other cars said about 44 s against 33 none and 53 four, Tyres or not above).

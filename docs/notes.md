@@ -1183,6 +1183,30 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
 
 ## Next
 
+**Handoff, 12-19 23:15, Ricard prep, night (read this one first):**
+- **State:** everything merged to `main` (ec6c28f, his OK) and published 23:05: race plan picker, road fuel margin
+  (his panel: 0.7 L), grid plan from the fuel in the car, pit loss between braking points, parallel rebuild, turn
+  numbers on the first out lap, run plans (fuel weight, tyre falloff) in the briefing, leave-by on each plan, pit-road
+  blips under 3 s aren't stops (builder 6; db swapped in, his old ones `history/races.db.before-v5`/`-v6`), strategies
+  run as the box call with fuel at green/each stop/flag, Formation input, one input grid, panel fields as sentences,
+  stint times, tank reach beside Tank. Open branch: only `claude/setup-brief` (12-15). Another session left
+  `docs/wiki/mission.md` uncommitted (the hats sheet link); carried across merges, untouched.
+- **His first fuel plan** (`20261219-205025`, Ricard test drive): 85 L (95 put the front too low), 22 L, 85 L. By
+  hand (laps 3-5, 14-15, 19-20, spin laps out): **0.008 s a lap per kg** (sections 0.007); heavy runs 122.93 and
+  122.96, light 122.53, 49 kg. The Glen 12-15 suggested 0.01. Soma's row says 0.012 Thin: it counts his warm-up laps
+  and the worn laps 6-8. The T7-T8 straight: light 0.065 s quicker, +1.3 km/h out of T7, +0.8 km/h top. He felt the
+  light car loose (rear ride height up), a spin at T12; tyre wear from lap 7 of a stint.
+- **Wrong number to fix:** Tyre falloff at Ricard reads -0.091 s a lap per lap (warm-up laps inside the 2 % window).
+  His call: keep warm-up laps, filter by pace; 2 % is 2.5 s at Ricard and the warm-ups were 1 % off, so the window
+  needs about 0.8 %, or a window per section (a warm-up is slow everywhere, a mistake in one section). Decide with the
+  Debrief showing both windows.
+- **Sections** for his look (not yet approved): Ricard map with the generated sections, scratch
+  `ricard_sections.png`: T1-T2 0-1149 m, T3-T7 -2736, T8-T9 -3746, T10-T11 -4603, T12-T13 -5091, T14-T15 to the line.
+- **Next, his asks:** (1) sections in Soma (generated per track, his turns' names) and in the Debrief with section
+  times and the 2 % windows for laps and sections (builder bump: rebuild a copy, swap in); (2) the warm-up filter
+  above; (3) the backlog items below.
+- **Truck race** after: qualified P2, finished P3, 0x.
+
 **Handoff, 12-19 18:30, Ricard prep (read this one first):**
 - **State:** his folder is on `claude/race-plan-picker` (3b65f15), on top of `claude/live-pages` (the other session's,
   untested by him). None merged. The release (`publish/working`) is this branch, published 18:29. races.db is already
