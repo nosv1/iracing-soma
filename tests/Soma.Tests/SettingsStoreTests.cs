@@ -40,6 +40,22 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(new TrackSpots(0.15, 0.62), loaded.SpotsFor(523));
     }
 
+    /// <summary>12-20: a setting from a newer Soma (his sections, before the race build had them) is saved back as it was,
+    /// not dropped by the next save.</summary>
+    [Fact]
+    public void ASettingFromANewerSomaSurvivesASave()
+    {
+        File.WriteAllText(FilePath, """
+            { "engineerVoice": "bm_lewis", "trackSectionsFromTheFuture": [{ "trackId": 606, "pcts": [0.08, 0.2] }] }
+            """);
+        var store = new SettingsStore(FilePath);
+        store.Update(store.Current with { EngineerVoice = "bf_emma" });
+        string saved = File.ReadAllText(FilePath);
+        Assert.Contains("\"trackSectionsFromTheFuture\"", saved, StringComparison.Ordinal);
+        Assert.Contains("0.08", saved, StringComparison.Ordinal);
+        Assert.Equal("bf_emma", new SettingsStore(FilePath).Current.EngineerVoice);
+    }
+
     /// <summary>12-09: his lap call order is kept; a kind from a newer Soma or a non-lap kind is
     /// dropped, a missing lap kind goes last.</summary>
     [Fact]

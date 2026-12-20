@@ -6,6 +6,11 @@ namespace Soma.App;
 
 internal sealed record SomaSettings
 {
+    /// <summary>Settings this build doesn't know, kept as they were and saved back (12-20: the race build, older than Soma
+    /// Dev, would have saved settings.json without his sections; any setting newer than the build saving was lost so).</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Unknown { get; init; }
+
     public string SpotterVoice { get; init; } = "bf_emma";
     public string EngineerVoice { get; init; } = "bf_emma";
     /// <summary>Voice pace, times Kokoro's normal (12-09).</summary>

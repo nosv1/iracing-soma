@@ -4,12 +4,10 @@ using Xunit.Abstractions;
 namespace Soma.Tests;
 
 /// <summary>The race briefing on his races.db (this PC only, like the golden transcripts; gitignored). SOMA_RACEDB
-/// points it at a copy; else history/races.db at the repo root. Prints the briefing for reading.</summary>
+/// points it at another; else history/races.db at the repo root; read from a copy. Prints the briefing for reading.</summary>
 public class BriefingDbTests(ITestOutputHelper output)
 {
-    private static string? DbPath =>
-        Environment.GetEnvironmentVariable("SOMA_RACEDB") is { Length: > 0 } env ? env
-        : Path.Combine(Recordings.RepoRoot, "history", "races.db") is var local && File.Exists(local) ? local : null;
+    private static string? DbPath => Recordings.RaceDb();
 
     /// <summary>Langley Mini Stock (track 201, car 191), 35 laps: about 7.6 L, no stop (12-11, worked by hand).</summary>
     [Fact]

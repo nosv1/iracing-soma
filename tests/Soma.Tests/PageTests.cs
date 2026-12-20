@@ -64,7 +64,7 @@ public partial class PageTests
         int start = page.IndexOf("const GROUPS = [", StringComparison.Ordinal);
         string groups = page[start..page.IndexOf("];", start, StringComparison.Ordinal)];
         HashSet<string> fields = [.. FieldKey().Matches(page).Select(m => m.Groups[1].Value)];
-        HashSet<string> ownItems = ["facts", "trackSpots", "strategy", "strategyConfirmed", "lapPriority", "racePlans", "trackTurns", "trackSections"];
+        HashSet<string> ownItems = ["facts", "trackSpots", "strategy", "strategyConfirmed", "lapPriority", "racePlans", "trackTurns", "trackSections", "unknown"];
         List<string> unseen = [.. typeof(SomaSettings).GetProperties().Select(p => Camel(p.Name))
             .Where(k => !ownItems.Contains(k) && !(fields.Contains(k) && groups.Contains($"\"{k}\"", StringComparison.Ordinal)))];
         Assert.True(unseen.Count == 0, $"not on the panel: {string.Join(", ", unseen)}");
@@ -87,6 +87,7 @@ public partial class PageTests
             RacePlans = [new SavedRacePlan(1, 2, at)],
             TrackTurns = [new TrackTurnsSaved(1, [0.5])],
             TrackSections = [new TrackSectionsSaved(1, [0.2, 0.6])],
+            Unknown = new() { ["fromANewerSoma"] = System.Text.Json.JsonDocument.Parse("[1]").RootElement },
         };
         var fromPage = new SomaSettings();
         SomaSettings saved = WebUi.FromPage(fromPage, current);

@@ -358,6 +358,7 @@ internal sealed class WebUi : IDisposable
             RacePlans = current.RacePlans,
             TrackTurns = current.TrackTurns,
             TrackSections = current.TrackSections,
+            Unknown = current.Unknown,
         };
     }
 

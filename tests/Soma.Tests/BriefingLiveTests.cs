@@ -74,12 +74,7 @@ public class BriefingLiveTests
     [Trait("Category", "Golden")]
     public void FirstVisitIsListedAndBriefed()
     {
-        string path = Path.Combine(Recordings.RepoRoot, "history", "races.db");
-        if (Environment.GetEnvironmentVariable("SOMA_RACEDB") is { Length: > 0 } env)
-        {
-            path = env;
-        }
-        if (!File.Exists(path))
+        if (Recordings.RaceDb() is not { } path)
         {
             return;
         }

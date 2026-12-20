@@ -70,8 +70,6 @@ internal static class RaceDbSchema
         CREATE INDEX IF NOT EXISTS laps_by_session ON laps (subsession_id, session_num, car_idx);
         CREATE INDEX IF NOT EXISTS stops_by_session ON stops (subsession_id, session_num, car_idx);
         CREATE INDEX IF NOT EXISTS lap_lines_by_session ON lap_lines (recording, subsession_id, session_num, car_idx);
-        DROP TABLE IF EXISTS sections;
-        DROP TABLE IF EXISTS lap_sections;
         CREATE VIEW IF NOT EXISTS track_sessions AS
             SELECT e.track, e.track_config, e.car, s.* FROM sessions s
             JOIN events e ON e.subsession_id = s.subsession_id AND e.recording = s.recording;

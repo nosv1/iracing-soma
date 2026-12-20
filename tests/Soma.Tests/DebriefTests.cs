@@ -94,9 +94,7 @@ public class DebriefTests(ITestOutputHelper output)
     [Trait("Category", "Golden")]
     public void GlenPractice()
     {
-        string? path = Environment.GetEnvironmentVariable("SOMA_RACEDB") is { Length: > 0 } env ? env
-            : Path.Combine(Recordings.RepoRoot, "history", "races.db");
-        if (!File.Exists(path))
+        if (Recordings.RaceDb() is not { } path)
         {
             output.WriteLine("races.db not on this machine, not checked");
             return;
