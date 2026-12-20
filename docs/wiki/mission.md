@@ -69,7 +69,8 @@ also answers the trust budget: the proof calls built his trust, and now the stra
 
 ## The hats
 
-Each hat has one goal. What each one says, and when it says it, is his to write.
+Each hat has one goal. What each one says, and when it says it, is his to write: his sheet
+[Soma calls by hat](https://claude.ai/artifact/VPqF9AuKyWiMfFifJ5Y56H) lists every call under its hat.
 
 | Hat | Goal | Decision it serves | When |
 | --- | --- | --- | --- |
