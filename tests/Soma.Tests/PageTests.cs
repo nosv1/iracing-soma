@@ -87,7 +87,7 @@ public partial class PageTests
             RacePlans = [new SavedRacePlan(1, 2, at)],
             TrackTurns = [new TrackTurnsSaved(1, [0.5])],
             TrackSections = [new TrackSectionsSaved(1, [0.2, 0.6])],
-            Unknown = new() { ["fromANewerSoma"] = System.Text.Json.JsonDocument.Parse("[1]").RootElement },
+            Unknown = new() { ["fromANewerSoma"] = System.Text.Json.JsonElement.Parse("[1]") },
         };
         var fromPage = new SomaSettings();
         SomaSettings saved = WebUi.FromPage(fromPage, current);
