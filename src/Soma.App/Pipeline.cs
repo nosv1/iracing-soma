@@ -464,7 +464,7 @@ internal sealed class Pipeline(
         SavedRacePlan? saved = here is null || current is null ? null : SavedRacePlan.For(current.RacePlans, here.TrackId, here.CarId, here.Race);
         player.RacePlan = saved?.GridCall();
         // The live fill follows this track and car's saved strategy (12-14); none saved, Full tanks, as the grid plan from
-        // the fuel in the car says (his, 12-19: never Save a stop unless he picked it).
+        // the fuel in the car says (his, 12-19: not Save a stop unless he picked it, until its fuel saving is measured).
         if (current is not null)
         {
             player.BoxAhead.Strategy = saved?.Strategy ?? Strategy.FullTanks;

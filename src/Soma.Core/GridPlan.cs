@@ -2,8 +2,9 @@ namespace Soma;
 
 /// <summary>The plan when none is saved (his, 12-19: "if there's no plan saved, someone should decide the strategy ... at
 /// the moment I hit the grid button, read how much fuel's in the car, figure out how many stops"). Full tanks from the
-/// fuel he starts with: he runs it down, then each stop fills what the rest needs, a tank at most; never Save a stop
-/// (his: its fuel saving isn't real yet). Each stop is at the last lap the fuel reaches the box with its margin (the
+/// fuel he starts with: he runs it down, then each stop fills what the rest needs, a tank at most; not Save a stop
+/// for now (his: its estimate, about a litre a lap saved for a couple of seconds, isn't realistic; it comes back once a
+/// fuel-save test in practice measures what saving costs in lap time). Each stop is at the last lap the fuel reaches the box with its margin (the
 /// box call's rule); tyres by the box call's rule (a set's life, road courses only).</summary>
 internal static class GridPlan
 {
