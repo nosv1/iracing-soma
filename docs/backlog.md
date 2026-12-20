@@ -117,6 +117,13 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Safety cars in the strategy** (12-13): a stop under caution is cheap and caution laps save fuel; whether the BWRL
   safety car is an iRacing caution is unknown until the 12-15 recording. Then: a shaded window on the race trace where
   boxing wins.
+- **Faster class approaching, in practice** (12-20, his, Glen practice: "I need heads up in practice when there's a
+  faster class approaching me"). The blue flag call is race-only and counts lappers (`BlueFlags.Update`, `IsRace`);
+  practice has no laps to be lapped on, so the trigger is a faster class's car closing behind him on track, by seconds.
+  His to decide: the marks (the race's?), the wording, and whether his own class on a hot lap counts (the hot lap call).
+- **Turn numbers use Soma's picks too** (12-20, his: none heard on the Glen out lap): the Track tab shows his turns else
+  Soma's picks, but the call reads saved turns only (`Pipeline.TurnsFor`), and Edit then Done without a click saves
+  nothing. One lookup for both, as sections have. Test from this morning's Glen practice recording.
 - **Strategy stop labels overlap** (12-20, his: "still a lot of overlapping here, for after the race"): the stop labels
   under each strategy bar run into each other when stops are close (Even stints 47 and 71, Full, then even 52 and 74, in
   the Glen 2 h 40 briefing). Made worse the same morning: a stop past 75% now ends its label at its tick (so it stays in
