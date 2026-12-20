@@ -137,6 +137,38 @@ public class FuelTests
         Assert.Null(watch.Update(At(inStall: false, fuelL: 46)));
     }
 
+    /// <summary>His, 12-20: with a plan said, leaving the box says the stint. 2 L a lap, 1 L margin on a road course, out at
+    /// 0.3 into a lap: 46.6 L from the lap's start, 1 L kept for the box, runs 22 laps, 21.7 from here; at 100 s laps, 36
+    /// minutes.</summary>
+    [Theory]
+    [InlineData(DurationType.Timed, 46, "This stint will be 36 minutes")]
+    [InlineData(DurationType.Laps, 46, "This stint will be 22 laps")]
+    [InlineData(DurationType.Timed, 60, "Fueled to the end")]
+    internal void LeavingTheBoxWithAPlanSaysTheStint(DurationType duration, double fuelL, string said)
+    {
+        Session At(bool inStall)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+            (session.DurationType, session.SessionLapsRemain, session.SessionTimeRemain) = (duration, 26, 2600);
+            (session.FuelLevelL, session.InPitStall) = (fuelL, inStall);
+            Car me = PaceWindowTests.WithLaps(0, 100, 100, 100, 100, 100);
+            (me.LapDist, me.Position, me.TrackSurface) = (0.3, 1, TrackSurface.InPitStall);
+            session.Cars[0] = me;
+            session.Positions[1] = 0;
+            return session;
+        }
+        var watch = new FuelWatch { PriorLitresPerLap = 2, PlanSaidStops = [40] };
+        Assert.Null(watch.Update(At(inStall: true)));
+        Assert.Equal(said, watch.Update(At(inStall: false))?.ToSpeech());
+    }
+
+    [Theory]
+    [InlineData(52, 0, "52 minutes to your stop")]
+    [InlineData(0, 26, "26 laps to your stop")]
+    [InlineData(0, 1, "1 lap to your stop")]
+    internal void MidStintSaysWhatsLeft(int minutes, int laps, string said) =>
+        Assert.Equal(said, new Stint(false, minutes, laps).Say());
+
     /// <summary>One stop is the laps in the car and then a full tank, not a full tank alone (12-15, the Glen: 45.9 L at
     /// 3.39 L a lap, a 53 L tank: 12 whole laps, then 14.5). Under caution it's still a fill now.</summary>
     [Theory]

@@ -560,9 +560,12 @@ internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMa
         _ => FuelBand.Short,
     };
 
+    /// <summary>With a plan said, the stint instead (his, 12-20); null = the laps against the flag.</summary>
+    public Stint? Stint { get; init; }
+
     public override string ToSpeech()
     {
-        string said = Said();
+        string said = Stint?.Say() ?? Said();
         return Caution ? $"Caution. {said}" : said;
     }
 
@@ -747,6 +750,22 @@ internal sealed record LappedFact(int Position, int CarIdx, int Laps) : EventFac
 /// <summary>Boxing at the next pit entry against running this fuel out first. <paramref name="PlannedInLaps"/>: the lap the
 /// fuel runs to, the one he's on included; null with fuel to the flag.</summary>
 internal sealed record BoxNow(bool AddsAStop, int? PlannedInLaps);
+
+/// <summary>The stint he's on until the box (his, 12-20, the Glen: "Short 53 laps on fuel" on lap 3, with the plan already
+/// said on the grid: "yeah no shit"): minutes in a timed race, laps in a lap race; or fueled to the end. Leaving the box,
+/// the stint; mid-stint, what's left of it (his: "that wording feels weird if it's mid stint").</summary>
+internal sealed record Stint(bool ToTheEnd, int Minutes = 0, int Laps = 0, bool Leaving = false)
+{
+    public string Say()
+    {
+        if (ToTheEnd)
+        {
+            return "Fueled to the end";
+        }
+        string length = Laps > 0 ? $"{Laps} {(Laps == 1 ? "lap" : "laps")}" : $"{Minutes} {(Minutes == 1 ? "minute" : "minutes")}";
+        return Leaving ? $"This stint will be {length}" : $"{length} to your stop";
+    }
+}
 
 /// <summary>What the box-ahead call says (<see cref="BoxAheadWatch"/>).</summary>
 internal enum BoxAheadCall

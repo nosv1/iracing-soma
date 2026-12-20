@@ -49,6 +49,10 @@ fuller list, with keeping and gaining places, is in [mission](mission.md#who-spe
   off, as the leader's own stops move its end too. **Signed off, his, 12-20**, over his 12-11 "ignore the stop loss" (the
   loop came from the fill's time, which stays out), as long as the 43.5 s is measured: it is, per track and car, from
   races.db (the track's drive-through, his box-in, launch and fill start in that car); none there, nothing comes off.
+- **With a plan said** (his, 12-20, the Glen: "Short 53 laps on fuel" on lap 3 after the grid plan: "yeah no shit"): the
+  first line is silent if the fuel keeps to the plan's next stop, else "52 minutes to your stop" (laps in a lap race);
+  leaving the box, "This stint will be 55 minutes"; the last stint, "Fueled to the end". Minutes = the stint's laps (to the
+  box with the margin) × his typical lap. Without a plan, as below.
 - **Cutting it close** (his, 12-18): within **half a lap** of running out or not (a setting). Said in litres: "Fuel
   to the end, cutting it close, 1.1 litres spare"; short: "Cutting it close on fuel, 0.8 litres short, save 0.1
   litres a lap" (the litres over the laps left). Wording placeholder.

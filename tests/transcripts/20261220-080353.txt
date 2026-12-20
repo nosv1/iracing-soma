@@ -58,7 +58,6 @@ S2    697.85  spotter   Clear
 S2    714.95  engineer  Yellow. P10 caused it
 S2    723.55  engineer  Yellow cleared
 S2    729.45  engineer  Plan: Full tanks, 2 stops, laps 31 and 63, tyres at each
-S2    729.45  engineer  Short 51 laps on fuel, more than one stop
 S2    740.85  spotter   Car left
 S2    742.35  spotter   Clear
 S2    781.85  engineer  P30 behind is faster than you by 3.5 seconds a lap / They'll catch you in 3 laps
@@ -310,7 +309,7 @@ S2   3726.18  engineer  3
 S2   3727.18  engineer  2
 S2   3728.18  engineer  1
 S2   3738.58  engineer  Consider setting to wet tyres, track is very lightly wet
-S2   3768.18  engineer  Short 23 laps on fuel, one stop does it
+S2   3768.18  engineer  This stint will be 59 minutes
 S2   3774.48  engineer  Consider setting to wet tyres, track is very lightly wet
 S2   3774.48  engineer  Fastest lap, P1, 1:45.35
 S2   3795.78  spotter   Car left
@@ -445,7 +444,7 @@ S2   4837.63  engineer  2 minutes
 S2   4897.73  engineer  1 minute
 S2   4902.93  engineer  Leave in 30 or lose a lap
 S2   4922.63  engineer  10
-S2   4923.73  engineer  Short 17 laps on fuel, one stop does it
+S2   4923.73  engineer  This stint will be 56 minutes
 S2   4931.93  engineer  Consider setting to wet tyres, track is very lightly wet
 S2   4954.53  engineer  Blue flag
 S2   4982.03  engineer  Prototype approaching, 5 seconds
@@ -670,7 +669,7 @@ S2   8360.83  engineer  15 seconds
 S2   8361.03  engineer  3
 S2   8362.03  engineer  2
 S2   8363.03  engineer  1
-S2   8365.63  engineer  Fuel to the end, 2 laps spare
+S2   8365.63  engineer  Fueled to the end
 S2   8371.73  engineer  The leader will lap you in 6 laps
 S2   8419.33  engineer  Prototype approaching, 5 seconds
 S2   8428.03  engineer  3 seconds

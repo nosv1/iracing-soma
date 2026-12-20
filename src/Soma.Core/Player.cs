@@ -222,6 +222,7 @@ internal sealed class Player
         {
             HandleSessionChange();
             _planSaid = false;
+            Fuel.PlanSaidStops = null;
         }
         session.ClassStarted = ClassStart.Update(session);
         CheckForLapMilestones(session);
@@ -262,6 +263,11 @@ internal sealed class Player
         (NewGridMark, NewGridAlarm) = Grid.Update(session);
         NewQualiExit = QualiExit.Update(session);
         NewRacePlan = PlanOnTheGrid(session) ?? PlanOnceBurnKnown(session);
+        if (NewRacePlan is { } said)
+        {
+            Fuel.PlanSaidStops = said.StopLaps;
+            NewFuel = NewFuel is { Caution: false } ? null : NewFuel; // the plan just said is the fuel's line
+        }
         NewHotLap = HotLap.Update(session);
         NewRejoin = Rejoin.Update(session);
         NewBestLap = BestLaps.Update(session);
