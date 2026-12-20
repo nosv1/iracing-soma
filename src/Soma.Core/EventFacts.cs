@@ -518,8 +518,13 @@ internal sealed record QualiExitFact(int SecondsLeft, bool First) : EventFact
 internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLaps, IReadOnlyList<bool> StopTyres,
     RaceLength? SavedFor = null) : EventFact
 {
+    /// <summary>The laps he can stop early over the race without adding a stop (his, 12-20: "on the grid it could say how
+    /// big that pot is"); null = not said (burn not known, or the plan's stops aren't the fewest the fuel needs).</summary>
+    public int? SpareLaps { get; init; }
+
     public override string ToSpeech() =>
-        SavedFor is null ? $"Plan: {Stops()}" : $"{SavedForText(SavedFor)} Plan from the fuel in the car: {Stops()}";
+        (SavedFor is null ? $"Plan: {Stops()}" : $"{SavedForText(SavedFor)} Plan from the fuel in the car: {Stops()}")
+        + (SpareLaps is { } n && StopLaps.Count > 0 ? $". {SpareFact.Sentence(n)} to stop early" : "");
 
     /// <summary>"Your saved plan is for 90 minutes, not this race."</summary>
     private static string SavedForText(RaceLength saved) => saved switch
@@ -776,11 +781,18 @@ internal sealed record LappedFact(int Position, int CarIdx, int Laps) : EventFac
 /// fuel runs to, the one he's on included; null with fuel to the flag.</summary>
 internal sealed record BoxNow(bool AddsAStop, int? PlannedInLaps);
 
+/// <summary>Whole laps from the start of the lap he's on (<see cref="BoxAheadWatch.Counts"/>).</summary>
+internal sealed record StintCounts(int BoxLaps, int FuelLaps, int TankLaps, int LapsLeft);
+
 /// <summary>The stint he's on until the box (his, 12-20, the Glen: "Short 53 laps on fuel" on lap 3, with the plan already
 /// said on the grid: "yeah no shit"): minutes in a timed race, laps in a lap race; or fueled to the end. Leaving the box,
 /// the stint; mid-stint, what's left of it (his: "that wording feels weird if it's mid stint").</summary>
 internal sealed record Stint(bool ToTheEnd, int Minutes = 0, int Laps = 0, bool Leaving = false)
 {
+    /// <summary>Leaving the box: the laps he can still stop early over the rest of the race (<see cref="FuelWindowWatch"/>);
+    /// null = not said.</summary>
+    public int? SpareLaps { get; init; }
+
     public string Say()
     {
         if (ToTheEnd)
@@ -788,7 +800,8 @@ internal sealed record Stint(bool ToTheEnd, int Minutes = 0, int Laps = 0, bool 
             return "Fueled to the end";
         }
         string length = Laps > 0 ? $"{Laps} {(Laps == 1 ? "lap" : "laps")}" : $"{Minutes} {(Minutes == 1 ? "minute" : "minutes")}";
-        return Leaving ? $"This stint will be {length}" : $"{length} to your stop";
+        string spare = Leaving && SpareLaps is { } n ? $", {SpareFact.Spare(n)}" : "";
+        return Leaving ? $"This stint will be {length}{spare}" : $"{length} to your stop";
     }
 }
 

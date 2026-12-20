@@ -114,6 +114,10 @@ internal static class Handler
             {
                 facts.Add(fuel);
             }
+            if (player.NewFuelWindow is { } window)
+            {
+                facts.Add(window);
+            }
             if (player.NewPitService is { } service)
             {
                 facts.Add(service);

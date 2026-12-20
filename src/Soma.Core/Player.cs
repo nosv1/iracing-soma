@@ -50,6 +50,10 @@ internal sealed class Player
     public PitStopWatch PitStop { get; } = new();
     public PitBoxWatch PitBox { get; } = new();
     public FuelWatch Fuel { get; } = new();
+    /// <summary>The fuel window and the laps spare to stop early (12-20).</summary>
+    public FuelWindowWatch FuelWindow { get; } = new();
+    /// <summary>The window opening or the spare changing, at the line; null most frames.</summary>
+    public EventFact? NewFuelWindow { get; private set; }
     public PitLeaveWatch PitLeave { get; } = new();
     /// <summary>Box ahead of the class leader (12-13).</summary>
     public BoxAheadWatch BoxAhead { get; } = new();
@@ -201,6 +205,30 @@ internal sealed class Player
         return plan.StopLaps.Count == 0 ? null : plan with { StopLaps = [.. plan.StopLaps.Select(lap => lap + done)] };
     }
 
+    /// <summary>The plan with the laps spare to stop early (his, 12-20), when its stops are the fewest the fuel needs; the
+    /// window's changes are counted from it.</summary>
+    private RacePlanFact WithSpare(Session session, RacePlanFact plan)
+    {
+        if (WindowCounts(session).Worst is not { } counts || FuelWindowWatch.Pot(counts) is not { } pot
+            || pot.Stops != plan.StopLaps.Count)
+        {
+            return plan;
+        }
+        FuelWindow.Said(pot.Spare, pot.Stops);
+        return plan with { SpareLaps = pot.Spare };
+    }
+
+    /// <summary>The fuel window's two ends (his, 12-20, error bars on the burn): at his highest burn of his last five laps
+    /// (until he has five, the burn), a timed race's leader's extra lap counted when it's within the fuel call's border;
+    /// and at his lowest burn, null until he has five.</summary>
+    private (StintCounts? Worst, StintCounts? Best) WindowCounts(Session session)
+    {
+        bool extraLap = session.DurationType == DurationType.Timed && session.ExtraLapGainS() is { } gain && gain <= Fuel.BorderS;
+        (double Lowest, double Highest)? range = Fuel.BurnRange;
+        return (BoxAhead.Counts(session, range?.Highest ?? Fuel.LitresPerLap, extraLap ? 1 : 0),
+            range is { } r ? BoxAhead.Counts(session, r.Lowest) : null);
+    }
+
     /// <summary>Full tanks from the fuel in the car now over his laps left (<see cref="GridPlan"/>), its laps counted from
     /// now; null while the burn, the laps left or the session info aren't known.</summary>
     private RacePlanFact? FromTheFuel(Session session)
@@ -254,6 +282,12 @@ internal sealed class Player
             NewStrategy = session.Info?.Weekend.IsOval == true ? new StrategyFact(cautionFuel, TyreStints.Advice(session), Fuel.LitresPerLap, Fuel.ReserveLaps) : null;
             NewFuel = null;
         }
+        (StintCounts? worst, StintCounts? best) = WindowCounts(session);
+        NewFuelWindow = FuelWindow.Update(session, worst, best);
+        if (FuelWindow.LeftWithSpare is { } spare && NewFuel is { Stint: { Leaving: true } stint } leaving)
+        {
+            NewFuel = leaving with { Stint = stint with { SpareLaps = spare } };
+        }
         NewBoxAhead = BoxAhead.Update(session, Fuel, PaceWindow);
         ArmBoxReminder(NewBoxAhead);
         NewBoxReminder = BoxReminder.Update(session);
@@ -269,6 +303,7 @@ internal sealed class Player
         NewRacePlan = PlanOnTheGrid(session) ?? PlanOnceBurnKnown(session);
         if (NewRacePlan is { } said)
         {
+            NewRacePlan = WithSpare(session, said);
             Fuel.PlanSaidStops = said.StopLaps;
             NewFuel = NewFuel is { Caution: false } ? null : NewFuel; // the plan just said is the fuel's line
         }

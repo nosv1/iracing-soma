@@ -238,6 +238,10 @@ races only.
   after Monza): short means short of the laps left (the 1.1-lap reserve only goes into a stop's fill), within half a
   lap is "cutting it close" in litres, and in a timed race the leader's extra lap is said when it would leave him
   short. The math: [Strategy math](strategy-math.md).
+- **Fuel window** (12-20, his): "Fuel window open, box by lap 30" once a stint, when boxing that lap adds no stop even at
+  his highest burn of the last 5 laps; the least laps he can stop early over the race ("about 11 laps spare") with the
+  plan on the grid and leaving the box, and at the line when it changes by more than his burn's spread explains
+  ([strategy math](strategy-math.md), section 11).
 - **Cautions**: iRacing sets caution waving (0x8000) then caution (0x4000), never the yellow bits;
   the pace car rolling is a second trigger. Two grid moments: **Caution: first line** (his first
   crossing behind the pace car, pits closed) and **Caution: after the pits** (his first crossing after

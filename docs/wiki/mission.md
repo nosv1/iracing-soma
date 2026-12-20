@@ -105,9 +105,10 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Call | Kind | What he hears | When |
 | --- | --- | --- | --- |
 | Fuel to the end | Both | Fuel to the end, 2 laps spare. Short 6 laps on fuel, one stop does it | Races, at the line once it can tell, and when it changes |
+| Fuel window | Action | Fuel window open, box by lap 30. About 9 laps spare, was 11 | Races, at the line: once a stint when boxing that lap adds no stop at his highest burn; the laps spare with the plan, leaving the box, and when it changes by more than his burn's spread (12-20) |
 | Box ahead of the leader | Both | The leader will catch you this lap. Box this lap / Fuel only, add 37 litres | Races with a stop due: once a stop would put him behind his class leader |
 | Pit call under caution | Both | Box. Fill it, another stop to come, 4 tyres. Stay out. Fuel to the end, 1 lap spare | Ovals, under caution: fuel to the flag and tyre sets over the green laps left |
-| Race plan on the grid | Proof | 2 stops, laps 24 and 48 | As he gets in the car on the grid: the saved plan of this race's length; none of its length, Full tanks from the fuel in the car, saying the saved plan's length (his, 12-20); no burn known on the grid, at the line once his burn is measured, only if a stop is needed |
+| Race plan on the grid | Proof | 2 stops, laps 24 and 48. About 11 laps spare to stop early | As he gets in the car on the grid: the saved plan of this race's length; none of its length, Full tanks from the fuel in the car, saying the saved plan's length (his, 12-20); no burn known on the grid, at the line once his burn is measured, only if a stop is needed |
 | Turn numbers | Proof, then teaching | Turns 8 and 9 | First out lap of practice, just before each turn: his, else Soma's picks |
 | Page: Race briefing | Proof | (the plan, strategies, what's known for this track and car) | Before the race |
 

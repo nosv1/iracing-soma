@@ -171,19 +171,31 @@ internal sealed class BoxAheadWatch
     /// left and the tank are known.</summary>
     public BoxNow? Now(Session session, FuelWatch fuel)
     {
-        ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(fuel);
-        if (fuel.LitresPerLap is not { } perLap || perLap <= 0 || session.HisLapsLeft is not { } lapsLeft
+        return Counts(session, fuel.LitresPerLap) is { } c ? Compare(c.BoxLaps, c.FuelLaps, c.TankLaps, c.LapsLeft) : null;
+    }
+
+    /// <summary>The whole laps the box call and the fuel window (<see cref="FuelWindowWatch"/>) weigh, all from the start of
+    /// the lap he's on: to the next stop he can make, the fuel in the car and a full tank each reaching the box with the
+    /// margin at <paramref name="litresPerLap"/>, and his laps left with <paramref name="extraLaps"/> more (the window's
+    /// worst case: the leader's extra lap). Null until the burn, the laps left and the tank are known.</summary>
+    public StintCounts? Counts(Session session, double? litresPerLap, int extraLaps = 0)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentOutOfRangeException.ThrowIfNegative(extraLaps);
+        if (litresPerLap is not { } perLap || perLap <= 0 || session.HisLapsLeft is not { } hisLapsLeft
             || session.PlayerCar is not { } me || session.FuelLevelL < 0 || session.Info is not { FuelMaxL: > 0 } info)
         {
             return null;
         }
-        double here = Math.Clamp(me.LapDist, 0, 1);
+        // Before the start (the plan on the grid) he hasn't begun a lap: counted from the line, as the plan is.
+        bool beforeStart = session.State is SessionState.GetInCar or SessionState.Warmup or SessionState.ParadeLaps;
+        double here = beforeStart ? 0 : Math.Clamp(me.LapDist, 0, 1);
         double marginL = MarginLaps(info.Weekend.IsOval, OvalMarginLaps, RoadMarginL, perLap) * perLap;
         int tankLaps = GridPlan.StintLaps(info.FuelMaxL, perLap, marginL);
         int fuelLaps = GridPlan.StintLaps(session.FuelLevelL + (here * perLap), perLap, marginL);
         int boxLaps = session.PitEntryPct is { } entry && entry > 0.5 && here > entry ? 2 : 1; // past this lap's entry: the next lap's
-        return Compare(boxLaps, fuelLaps, tankLaps, lapsLeft);
+        return new StintCounts(boxLaps, fuelLaps, tankLaps, hisLapsLeft + extraLaps);
     }
 
     /// <summary>The stops from a first one after <paramref name="boxLaps"/> laps against a first one when the fuel runs out

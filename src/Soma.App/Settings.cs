@@ -176,6 +176,7 @@ internal sealed record SomaSettings
         [FactKind.RaceMilestone] = [Moment.OnChange],
         [FactKind.Flags] = [Moment.OnChange],
         [FactKind.Rain] = [Moment.OnChange],
+        [FactKind.FuelWindow] = [Moment.OnChange],
         [FactKind.SessionChanged] = [Moment.OnChange],
         [FactKind.PaceCar] = [Moment.OnChange],
         [FactKind.SessionTiming] = [Moment.OnChange],

@@ -140,6 +140,12 @@ internal sealed class FuelWatch
     public double? LitresPerLap => LitresPerMinute is { } perMin ? perMin / 60 * Median(_burns.Select(b => b.Seconds))
         : PriorLitresPerLap is > 0 ? PriorLitresPerLap : null;
 
+    /// <summary>The error bars on the burn (his, 12-20: "we're using burn from last 5 laps in a changing race ... need to put
+    /// error bars on the observed burn rate"): the most and the least he used on one of his last <see cref="GreenLapsKept"/>
+    /// clean green laps; null until he has that many (the Glen: 3.14 to 3.40 L against a 3.26 median).</summary>
+    public (double Lowest, double Highest)? BurnRange =>
+        _burns.Count < GreenLapsKept ? null : (_burns.Min(b => b.Litres), _burns.Max(b => b.Litres));
+
     /// <summary>Litres a minute over his clean green laps (Chris, 12-09: tied to lap time).</summary>
     public double? LitresPerMinute => _burns.Count < MinLaps ? null : _burns.Sum(b => b.Litres) / _burns.Sum(b => b.Seconds) * 60;
 

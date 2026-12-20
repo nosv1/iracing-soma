@@ -231,6 +231,8 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   his phrasing. Check the named cars against what he saw.
 - **Flags through the spotter** (12-08): a setting for which voice says flags; does a flag cut the
   engineer off like a spotter call?
+- **Safety car window** (his, 12-20, next to the fuel window: "idk the science yet for safety car windows"): when a
+  stop under the safety car is worth taking (the field slowed, pit loss smaller, pits maybe closed). The science first.
 
 ## Calls to build
 

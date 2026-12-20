@@ -69,6 +69,8 @@ internal sealed class WebUi : IDisposable
             new FuelFact(19.8, 20, true, false) { CloseLaps = 0.5, LitresPerLap = 3.65 },
             new FuelFact(20.7, 20, true, false) { CloseLaps = 0.5, LitresPerLap = 3.65, ExtraLapGainS = 0.3 },
             new FuelFact(17.2, 20, true, false)), true, [Moment.OnChange]),
+        new("fuelWindow", "Fuel window", Ex("races, at the line: once a stint, when boxing that lap adds no stop even at your highest burn of the last 5 laps; and the least laps you can stop early over the race (said on the grid and leaving the box) when they change by more than your burn's spread explains",
+            new FuelWindowFact(31), new SpareFact(9, 12, 61), new SpareFact(0, 2, 61), new SpareFact(30, 1, 40, 2)), true, [Moment.OnChange]),
         new("cautionStrategy", "Pit call under caution", Ex("fuel to the flag and the tyre sets shared over the green laps left; skipped once you've pitted",
             new StrategyFact(new FuelFact(17.2, 20, true, true), new TyreStintFact(1, 9, 12.4), 2.9),
             new StrategyFact(new FuelFact(9, 40, false, true), new TyreStintFact(2, 14, 12.1), 2.9),

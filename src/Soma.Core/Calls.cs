@@ -42,6 +42,7 @@ internal enum FactKind
     BoxAhead,
     BoxReminder,
     Rain,
+    FuelWindow,
     QualiExit,
     RacePlan,
 }
@@ -151,6 +152,7 @@ internal sealed class CallScheduler
         BoxAheadFact => FactKind.BoxAhead,
         BoxReminderFact => FactKind.BoxReminder,
         RainFact => FactKind.Rain,
+        FuelWindowFact or SpareFact => FactKind.FuelWindow,
         _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
     };
 
