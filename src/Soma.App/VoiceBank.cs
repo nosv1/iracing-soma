@@ -76,35 +76,6 @@ internal sealed class VoiceBank : IDisposable
             : Render(text, Volatile.Read(ref _engineerVoice), pace);
     }
 
-    /// <summary>Rule 3: lines rendered ahead on request, on top of the countdowns.</summary>
-    public const int MaxAhead = 16;
-
-    private int _ahead;
-
-    /// <summary>Renders a line it will say soon in the background (12-20: "Box, box" with the stop's service, set by the
-    /// box call a lap before), so it isn't late when it's due. Beyond <see cref="MaxAhead"/> it's rendered when said.</summary>
-    public void RenderAhead(string text)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(text);
-        ConcurrentDictionary<string, byte[]> clips = Volatile.Read(ref _countdownClips);
-        if (clips.ContainsKey(text) || Interlocked.Increment(ref _ahead) > MaxAhead)
-        {
-            return;
-        }
-        (KokoroVoice voice, double speed) = (Volatile.Read(ref _engineerVoice), (double)Volatile.Read(ref _engineerSpeed));
-        _ = Task.Run(() =>
-        {
-            try
-            {
-                clips[text] = Clip(text, voice, speed);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
-            {
-                Log.Error($"not rendered ahead, rendered when said: {text}", e); // the failure is logged here
-            }
-        });
-    }
-
     public void SetEngineerSpeed(double speed)
     {
         Volatile.Write(ref _engineerSpeed, Math.Clamp(double.IsFinite(speed) ? speed : 1.0, MinSpeed, MaxSpeed));

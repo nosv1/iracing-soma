@@ -794,11 +794,9 @@ internal sealed record PitPlan(bool Tyres, double Litres)
 }
 
 /// <summary>The reminder on the lap he's coming in, before pit entry (<see cref="BoxReminder"/>; his wording, 12-13).</summary>
-/// <paramref name="Service"/>: the box call's (his, 12-20: "any box call should say the service we'll receive"); null
-/// without one.
-internal sealed record BoxReminderFact(PitPlan? Service = null) : EventFact
+internal sealed record BoxReminderFact : EventFact
 {
-    public override string ToSpeech() => Service is { } s ? $"Box, box\n{s.Say()}" : "Box, box";
+    public override string ToSpeech() => "Box, box";
 }
 
 /// <summary>The car that was catching him has stopped gaining (12-10, his: "hey, good job").</summary>

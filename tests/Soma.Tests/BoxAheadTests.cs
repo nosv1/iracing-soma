@@ -241,25 +241,6 @@ public class PitEntryTests
 /// 0.55–0.70 and 0.80–0.88.</summary>
 public class BoxReminderTests
 {
-    /// <summary>His, 12-20: any box call says the service; "Box, box" carries the box call's.</summary>
-    [Fact]
-    public void BoxBoxSaysTheService()
-    {
-        Assert.Equal("Box, box\n4 tyres, add 57 litres", new BoxReminderFact(new PitPlan(true, 57)).ToSpeech());
-        var player = new Player(new PlayerConstants([]));
-        player.BoxReminder.Arm(new PitPlan(false, 10));
-        player.BoxReminder.Windows = [];
-        Session at(double d)
-        {
-            Session s = SessionFlagTests.SessionWith(SessionFlags.None);
-            s.PriorPitEntryPct = 0.95;
-            s.Cars[0] = new Car(0, 5, 0, 0, TrackSurface.OnTrack, d, 5);
-            return s;
-        }
-        Assert.Null(player.BoxReminder.Update(at(0.80)));
-        Assert.Equal("Box, box\nFuel only, add 10 litres", player.BoxReminder.Update(at(0.86))?.ToSpeech());
-    }
-
     private static readonly StraightWindow[] Glen = [new(0.10, 0.20), new(0.55, 0.70), new(0.80, 0.88)];
 
     [Theory]

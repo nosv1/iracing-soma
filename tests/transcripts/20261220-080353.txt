@@ -651,7 +651,7 @@ S2   8252.48  engineer  Blue flag car ahead, 3 seconds
 S2   8254.78  engineer  2 prototypes approaching, 5 seconds
 S2   8266.18  engineer  3 seconds
 S2   8281.48  engineer  1 second
-S2   8297.58  engineer  Box, box / 4 tyres, add 57 litres
+S2   8297.58  engineer  Box, box
 S2   8303.48  spotter   Car left
 S2   8304.58  spotter   Clear
 S2   8307.88  spotter   Car left
