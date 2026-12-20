@@ -184,6 +184,19 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Calls to build
 
+- **Turn numbers on the first out lap of practice** (12-19, his; coach; decision: which turn is which, so the
+  turn-number lines in the debrief and the Incidents panel mean something in the car too). On the first out lap of a
+  practice session, say each turn's number as he goes through it, from his saved turns (Track page). A track with no
+  saved turns says nothing. Kin to "Where the spots are" (already said on the first lap) and the 11-11 "rally mode"
+  idea in the notes. **Open, his:** said at the turn's entry or a set distance before it; every practice session or
+  only until he knows the track; a turn pair (T1-T2) as one line or two.
+- **Box for fuel in practice** (12-19, his; strategist; decision: does he trust the box call before a race needs it).
+  In practice, run the race's fuel calls as if it were the race, so he hears "Box for fuel" where it would come. Uses
+  the race from the briefing (length, laps or time) since practice doesn't carry it; kin to "Practice programme"
+  (Open design calls). **Open, his:** when the pretend race starts (the session's start, his first flying lap, or a
+  start he sets); whether the other race fuel calls (fuel to the end, short) come too; what happens after the box
+  (the count restarts as a second stint, or stops).
+
 - **Facts view after a session** (12-18, his: "need a post session view of the facts generated, then need to see what
   the strategist filters out with reason"; proof, every hat; decision: does Soma's picture match the session he drove,
   and is the strategist's filter right). In the Debrief: every fact Soma produced on a timeline, and for each one said
