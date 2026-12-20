@@ -159,6 +159,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   pick: a key beside the map that switches each kind on and off, only turns and the line on at first, and spots that
   don't look like turn numbers. Also: Soma numbers 9 turns there, iRacing says 11, so from the first one it misses, its
   numbers won't match what everyone else calls the turn.
+  **Key built 12-20** on `claude/debrief-page` (his: "snuggle the legend in there"): "On the map" sits in the map's corner,
+  the inputs on the left, the map in the rest; marks keep one size on screen (they shrank on tall tracks); call windows a
+  soft halo; an arrow toward turn 1; zoom buttons. Not built: switching each kind on and off.
+- **Pit road on the track map** (12-20, his; skipped for now): the traced map leaves pit road out. Cheap: mark pit entry
+  and exit from races.db's stops (`PitPositions`). Fuller: trace the lane from his own stops (heading and speed), pinned
+  to the track at both ends; new tracing code, tests and a rescan of his recordings.
 - **Strategy stop labels overlap** (12-20, his: "still a lot of overlapping here, for after the race"): the stop labels
   under each strategy bar run into each other when stops are close (Even stints 47 and 71, Full, then even 52 and 74, in
   the Glen 2 h 40 briefing). Made worse the same morning: a stop past 75% now ends its label at its tick (so it stays in
