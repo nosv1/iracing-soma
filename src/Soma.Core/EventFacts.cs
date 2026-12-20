@@ -454,6 +454,7 @@ internal sealed record LeaveFact(int SecondsLeft, bool First, int? SpareOptional
         : SecondsLeft <= 0 ? "Go now"
         : !First ? $"{SecondsLeft}"
         : For == LeaveFor.Place ? $"Leave in {SecondsLeft} to stay ahead of P{Position}"
+        : Position > 1 ? $"Leave in {SecondsLeft} or lose a lap to P{Position}"
         : $"Leave in {SecondsLeft} or lose a lap";
 
     private static string SpareOf(int spare, int optional) => optional > MinutesOverS

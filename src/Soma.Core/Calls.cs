@@ -41,6 +41,7 @@ internal enum FactKind
     Rejoin,
     BoxAhead,
     BoxReminder,
+    Rain,
     QualiExit,
     RacePlan,
 }
@@ -149,6 +150,7 @@ internal sealed class CallScheduler
         RejoinFact => FactKind.Rejoin,
         BoxAheadFact => FactKind.BoxAhead,
         BoxReminderFact => FactKind.BoxReminder,
+        RainFact => FactKind.Rain,
         _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
     };
 

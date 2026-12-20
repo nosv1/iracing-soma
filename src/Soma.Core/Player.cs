@@ -44,6 +44,9 @@ internal sealed class Player
     public ClassStartWatch ClassStart { get; } = new();
     public OffWatch Offs { get; } = new();
     public TyreWatch Tyres { get; } = new();
+    /// <summary>Rain starting, stopping and changing (12-20).</summary>
+    public RainWatch Rain { get; } = new();
+    public RainFact? NewRain { get; private set; }
     public PitStopWatch PitStop { get; } = new();
     public PitBoxWatch PitBox { get; } = new();
     public FuelWatch Fuel { get; } = new();
@@ -241,6 +244,7 @@ internal sealed class Player
         NewWentOff = Offs.Update(session);
         NewPass = Passes.Update(session, Offs);
         NewTyres = Tyres.Update(session);
+        NewRain = Rain.Update(session);
         NewFuel = Fuel.Update(session);
         NewStrategy = null;
         if (NewFuel is { Caution: true } cautionFuel)

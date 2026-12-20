@@ -16,7 +16,7 @@ internal enum LeaveFor
 /// 15 s before the pace car; the real drive out was 12 s against 9.5 s at the limit (the launch).
 /// <para>Under green (his rules, 12-20, after being lapped at the Glen's last pit exit "when I thought I left on time": Soma
 /// was 2 s late on the leader and his out lap cost 4 to 5 s more): zero is early enough to stay ahead through his out lap,
-/// <see cref="CushionS"/> + <see cref="OutLapS"/> + what the car gains on him in a lap; just the cushion when it's due to pit
+/// <see cref="CushionS"/> + <see cref="OutLapPercent"/> of his lap + what the car gains on him in a lap; just the cushion when it's due to pit
 /// within <see cref="DueLaps"/> (it'll stop behind him). The leader first, then the place; the count runs to the earliest
 /// it can still make. Too late for the leader with repairs left: "Let the leader by", a string of cars as one. Once a
 /// count has run out in a stop, only the leader counts again.</para></summary>
@@ -32,8 +32,9 @@ internal sealed class PitLeaveWatch
     /// <summary>Soma's error on when a car reaches pit exit (the Glen 12-20: 2 s late); set on the page.</summary>
     public const double DefaultCushionS = 2;
 
-    /// <summary>What his out lap costs against a normal one, the limiter taken out (the Glen 12-20: 4 to 5 s); set on the page.</summary>
-    public const double DefaultOutLapS = 4.5;
+    /// <summary>What his out lap costs against his typical lap, the limiter taken out, percent (the Glen 12-20: 4 to 5 s of
+    /// a 104 s lap; his: "some percent of the lap time for the moment", until it's measured per track); set on the page.</summary>
+    public const double DefaultOutLapPercent = 4;
 
     /// <summary>A car whose stint is this close to its longest this race is about to pit.</summary>
     public const int DueLaps = 2;
@@ -52,7 +53,7 @@ internal sealed class PitLeaveWatch
     public IReadOnlyList<int> MarksS { get; set; } = DefaultMarksS;
     public double LaunchS { get; set; } = DefaultLaunchS;
     public double CushionS { get; set; } = DefaultCushionS;
-    public double OutLapS { get; set; } = DefaultOutLapS;
+    public double OutLapPercent { get; set; } = DefaultOutLapPercent;
 
     /// <summary>A car about to pass pit exit: when, and how much margin he has against it.</summary>
     private sealed record Threat(int CarIdx, double ToExitS, double MarginS, LeaveFor For, int Position);
@@ -63,9 +64,10 @@ internal sealed class PitLeaveWatch
     private (double Dist, double Time)? _pacePrev;
     private double? _paceLapsPerS;
     private bool _spareSaid, _letBySaid;
-    /// <summary>A count ran out this stop: from then on only the leader counts (each lap more lost is real; every car going
-    /// by in a long repair is not news: 12-20, the Glen's 4-minute stop counted P11, P12, P13 in turn).</summary>
-    private bool _missedOne;
+    /// <summary>The cars whose count ran out this stop. From then on only they count, as they come round again (his, 12-20:
+    /// "if I've let P1 go and the position to stay ahead go, I'm going to let everybody else go too. Until the leader or the
+    /// position comes back around"; the Glen's 4-minute stop had counted P11, P12, P13 in turn).</summary>
+    private readonly HashSet<int> _missed = [];
     /// <summary>Each car's laps done when it drove onto pit road, this session.</summary>
     private readonly Dictionary<int, List<int>> _pitLaps = [];
 
@@ -76,12 +78,11 @@ internal sealed class PitLeaveWatch
         TrackStops(session);
         _spareSaid &= session.InPitStall;
         _letBySaid &= session.InPitStall;
-        _missedOne &= session.InPitStall;
-        List<Threat> threats = Threats(session);
-        if (_missedOne)
+        if (!session.InPitStall)
         {
-            threats.RemoveAll(t => t.For == LeaveFor.Place);
+            _missed.Clear();
         }
+        List<Threat> threats = Threats(session);
         Threat? target = threats.Where(t => t.MarginS >= 0).MinBy(t => t.MarginS)
             ?? threats.FirstOrDefault(t => t.CarIdx == _targetIdx) ?? threats.FirstOrDefault(t => t.For == LeaveFor.Lap);
         // Only while leaving is his call: required repairs that run past it mean the lap is gone
@@ -129,7 +130,8 @@ internal sealed class PitLeaveWatch
         double now = target.MarginS;
         if (before > 0 && now <= 0 && _lowestSaid > 0)
         {
-            (_lowestSaid, _missedOne) = (0, true);
+            _lowestSaid = 0;
+            Missed(target.CarIdx);
             return new LeaveFact(0, First: false);
         }
         int? mark = MarksS.Where(m => before > m && now <= m).Select(m => (int?)m).Min();
@@ -151,7 +153,8 @@ internal sealed class PitLeaveWatch
         {
             return null;
         }
-        (_letBySaid, _missedOne) = (true, true);
+        _letBySaid = true;
+        Missed(leader.CarIdx);
         List<double> behind = [.. session.Cars.Values.Take(MaxCars)
             .Where(c => c.Idx != leader.CarIdx && c.SameClass(me) && c.RaceDistance > me.RaceDistance && LapS(session, c) is not null)
             .Select(c => ToExitS(session, c, LapS(session, c)!.Value)).OfType<double>().Where(t => t > leader.ToExitS).Order()];
@@ -162,6 +165,14 @@ internal sealed class PitLeaveWatch
             (last, cars) = (t, cars + 1);
         }
         return new LetByFact(Math.Max(1, (int)Math.Ceiling(last - driveOut - LaunchS)), cars);
+    }
+
+    private void Missed(int carIdx)
+    {
+        if (_missed.Count < MaxCars)
+        {
+            _missed.Add(carIdx);
+        }
     }
 
     /// <summary>Whole seconds of optional repair still to run when he must leave: required and optional
@@ -248,6 +259,10 @@ internal sealed class PitLeaveWatch
                 ? [new Threat(-1, (((exit - d) % 1) + 1) % 1 / v, ((((exit - d) % 1) + 1) % 1 / v) - out0, LeaveFor.Lap, 0)]
                 : [];
         }
+        if (_missed.Count > 0)
+        {
+            return Again(session, me, out0); // only the cars he let go, as they come round
+        }
         var threats = new List<Threat>(2);
         if (session.Positions.TryGetValue(1, out int leaderIdx) && leaderIdx != me.Idx && session.Cars.GetValueOrDefault(leaderIdx) is { } leader
             && Against(session, me, leader, out0, LeaveFor.Lap) is { } lap)
@@ -262,6 +277,10 @@ internal sealed class PitLeaveWatch
         return threats;
     }
 
+    /// <summary>The cars he let go, each a lap more if it gets by again.</summary>
+    private List<Threat> Again(Session session, Car me, double out0) =>
+        [.. _missed.Select(session.Cars.GetValueOrDefault).OfType<Car>().Select(car => Against(session, me, car, out0, LeaveFor.Lap)).OfType<Threat>()];
+
     /// <summary>His margin against one car: its time to pit exit, less his drive out and launch, the cushion, and unless
     /// it's due to pit, his out lap's loss and its gain on him in a lap.</summary>
     private Threat? Against(Session session, Car me, Car car, double out0, LeaveFor kind)
@@ -270,7 +289,8 @@ internal sealed class PitLeaveWatch
         {
             return null;
         }
-        double outLap = DueToPit(car) ? 0 : OutLapS + Math.Max(0, session.PaceWindow.TypicalVersus(me, car, session.SessionNum) ?? 0);
+        double myLapS = session.PaceWindow.TypicalS(me, session.SessionNum) ?? me.BestLap(session.SessionNum)?.LapTimeS ?? lapS;
+        double outLap = DueToPit(car) ? 0 : (OutLapPercent / 100 * myLapS) + Math.Max(0, session.PaceWindow.TypicalVersus(me, car, session.SessionNum) ?? 0);
         return new Threat(car.Idx, toExit, toExit - out0 - CushionS - outLap, kind, car.Position);
     }
 

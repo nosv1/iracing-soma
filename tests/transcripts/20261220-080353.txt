@@ -4,6 +4,7 @@ S0    181.27  engineer  session changed
 S0    181.47  engineer  Checkered flag
 S0    182.75  engineer  Consider setting to wet tyres, track is moderately wet
 S1      1.17  engineer  session changed
+S1     80.10  engineer  Rain starting, light. Track is moderately wet, it'll get wetter
 S1     89.50  engineer  Radio call 2
 S1    180.03  engineer  5 minutes left in qualifying
 S1    268.95  engineer  P6, 2.2 off P1
@@ -32,6 +33,7 @@ S2    117.03  engineer  2
 S2    118.03  engineer  1
 S2    120.13  engineer  Gridding has ended
 S2    340.53  engineer  Pace car in the pits
+S2    353.13  engineer  Rain getting heavier, now moderate. Track is moderately wet, it'll get wetter
 S2    367.13  engineer  Green
 S2    371.83  spotter   Car right
 S2    374.93  spotter   Two right
@@ -60,6 +62,7 @@ S2    723.55  engineer  Yellow cleared
 S2    729.45  engineer  Plan: Full tanks, 2 stops, laps 31 and 63, tyres at each
 S2    740.85  spotter   Car left
 S2    742.35  spotter   Clear
+S2    769.65  engineer  Rain easing, now light
 S2    781.85  engineer  P30 behind is faster than you by 3.5 seconds a lap / They'll catch you in 3 laps
 S2    891.65  spotter   Car left
 S2    895.65  spotter   Still there
@@ -72,6 +75,7 @@ S2    910.25  spotter   Clear
 S2    911.25  engineer  3 seconds to approaching prototype
 S2    930.65  engineer  P13 to P14 group ahead, P14 is 1.4 a lap quicker, plus 16 iRating available
 S2    951.15  engineer  1 second to approaching prototype
+S2    951.35  engineer  Rain stopped. Track is moderately wet, it'll start drying
 S2    954.15  engineer  Prototype approaching, 5 seconds
 S2    954.35  engineer  1 second
 S2    958.25  spotter   Car right
@@ -100,6 +104,7 @@ S2   1125.15  spotter   Car left
 S2   1127.05  engineer  P31 behind is faster than you by 2.3 seconds a lap / They'll catch you in 22 laps
 S2   1127.25  engineer  Debris
 S2   1128.55  spotter   Clear
+S2   1141.65  engineer  Rain starting, light. Track is moderately wet, it'll get wetter
 S2   1202.65  spotter   Car left
 S2   1206.65  spotter   Still there
 S2   1210.65  spotter   Still there
@@ -125,6 +130,7 @@ S2   1347.35  engineer  1 second
 S2   1356.55  spotter   Car right
 S2   1360.55  spotter   Still there
 S2   1363.95  spotter   Clear
+S2   1380.75  engineer  Rain stopped. Track is moderately wet, it'll start drying
 S2   1387.05  spotter   Car right
 S2   1388.65  engineer  2 prototypes approaching, 1 second
 S2   1390.55  spotter   Clear
@@ -141,6 +147,7 @@ S2   1481.55  engineer  2 prototypes approaching, 1 second
 S2   1484.35  engineer  Yellow cleared
 S2   1493.85  spotter   Car right
 S2   1495.75  spotter   Clear
+S2   1497.85  engineer  Rain starting, drizzle. Track is moderately wet, it'll get wetter
 S2   1503.05  engineer  Yellow
 S2   1504.05  engineer  Yellow cleared
 S2   1544.55  engineer  Gap to P10 ahead is 7.9 seconds, they're 0.4 a lap quicker, plus 40 iRating available
@@ -156,6 +163,7 @@ S2   1769.95  engineer  Personal best, 1:53.86
 S2   1799.25  engineer  1 second to approaching prototype
 S2   1811.95  engineer  Prototype approaching, 5 seconds
 S2   1818.65  engineer  P14 behind is faster than you by 0.8 seconds a lap / They'll catch you in 6 laps
+S2   1873.85  engineer  Rain stopped. Track is lightly wet, it'll start drying
 S2   1875.35  engineer  Prototype approaching, 1 second
 S2   1878.15  spotter   Car right
 S2   1879.85  spotter   Clear
@@ -424,31 +432,31 @@ S2   4696.50  engineer  Box in 5
 S2   4698.60  engineer  3
 S2   4699.60  engineer  2
 S2   4700.70  engineer  1
-S2   4703.40  engineer  To not get lapped, spare 4 minutes 1 of 4 minutes 12 optional repair
+S2   4703.40  engineer  To not get lapped, spare 4 minutes of 4 minutes 12 optional repair
 S2   4703.40  engineer  Optional repairs 4 minutes 12
-S2   4705.40  engineer  Leave in 10 or lose a lap
-S2   4710.40  engineer  5
-S2   4712.40  engineer  3
-S2   4713.40  engineer  2
-S2   4714.50  engineer  1
-S2   4715.50  engineer  Go now
+S2   4705.70  engineer  Leave in 10 or lose a lap
+S2   4710.70  engineer  5
+S2   4712.70  engineer  3
+S2   4713.80  engineer  2
+S2   4714.80  engineer  1
+S2   4715.80  engineer  Go now
 S2   4718.00  engineer  4 minutes
-S2   4718.60  engineer  Let the leader by, 5 seconds
+S2   4718.90  engineer  Let the leader by, 5 seconds
 S2   4746.20  engineer  Fastest lap, P13, 1:42.05
 S2   4777.80  engineer  3 minutes
-S2   4790.70  engineer  Leave in 30 or lose a lap
-S2   4810.50  engineer  10
-S2   4815.92  engineer  5
-S2   4817.92  engineer  3
-S2   4818.92  engineer  2
-S2   4820.13  engineer  1
-S2   4821.23  engineer  Go now
+S2   4791.00  engineer  Leave in 30 or lose a lap
+S2   4810.80  engineer  10
+S2   4816.22  engineer  5
+S2   4818.22  engineer  3
+S2   4819.23  engineer  2
+S2   4820.43  engineer  1
+S2   4821.63  engineer  Go now
 S2   4837.63  engineer  2 minutes
-S2   4895.53  engineer  Leave in 30 or lose a lap
+S2   4895.83  engineer  Leave in 30 or lose a lap
 S2   4897.73  engineer  1 minute
-S2   4915.33  engineer  10
-S2   4920.43  engineer  5
-S2   4922.33  engineer  3
+S2   4915.63  engineer  10
+S2   4920.63  engineer  5
+S2   4922.63  engineer  3
 S2   4923.73  engineer  This stint will be 56 minutes
 S2   4931.93  engineer  Consider setting to wet tyres, track is very lightly wet
 S2   4954.53  engineer  Blue flag
@@ -666,15 +674,15 @@ S2   8317.28  engineer  3
 S2   8318.28  engineer  2
 S2   8319.28  engineer  1
 S2   8321.18  engineer  Optional repairs 35 seconds
-S2   8325.68  engineer  Leave in 30 or lose a lap
-S2   8345.83  engineer  10
+S2   8325.98  engineer  Leave in 30 or lose a lap
 S2   8345.83  engineer  30 seconds
-S2   8350.93  engineer  5
-S2   8352.93  engineer  3
-S2   8353.93  engineer  2
-S2   8354.93  engineer  1
-S2   8355.83  engineer  Go now
-S2   8359.03  engineer  Let the leader by, 5 seconds
+S2   8346.13  engineer  10
+S2   8351.23  engineer  5
+S2   8353.23  engineer  3
+S2   8354.23  engineer  2
+S2   8355.23  engineer  1
+S2   8356.23  engineer  Go now
+S2   8359.43  engineer  Let the leader by, 5 seconds
 S2   8360.83  engineer  15 seconds
 S2   8365.63  engineer  Fueled to the end
 S2   8371.73  engineer  The leader will lap you in 6 laps

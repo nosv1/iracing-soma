@@ -34,6 +34,8 @@ internal sealed class Session
     /// <summary>The session YAML in effect (12-09: qualifying results and the field's ratings).</summary>
     public SessionInfo? Info { get; set; }
     public int TrackWetness { get; set; }
+    /// <summary>iRacing's Precipitation, 0 to 1; -1 unknown.</summary>
+    public double Precipitation { get; set; } = -1;
     public int PlayerTireCompound { get; set; } = -1;
     /// <summary>Compound indexes that are wets for his car (YAML DriverTires).</summary>
     public IReadOnlyList<int> WetCompounds { get; set; } = [];
@@ -366,6 +368,7 @@ internal sealed class Session
             TrackLengthM = frame.Info.Weekend.TrackLengthM,
             Info = frame.Info,
             TrackWetness = frame.TrackWetness,
+            Precipitation = frame.Precipitation,
             PlayerTireCompound = frame.PlayerTireCompound,
             WetCompounds = frame.Info.WetCompounds ?? [],
             InPitStall = frame.InPitStall,
@@ -443,6 +446,7 @@ internal sealed class Session
         TrackLengthM = newSession.TrackLengthM;
         Info = newSession.Info;
         TrackWetness = newSession.TrackWetness;
+        Precipitation = newSession.Precipitation;
         PlayerTireCompound = newSession.PlayerTireCompound;
         WetCompounds = newSession.WetCompounds;
         InPitStall = newSession.InPitStall;

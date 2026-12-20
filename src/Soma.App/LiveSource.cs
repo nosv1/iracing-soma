@@ -111,6 +111,7 @@ internal sealed class LiveSource : IDisposable
             SessionState = (SessionState)data.GetInt(IrsdkVars.SessionState),
             PlayerIncidents = data.GetInt(IrsdkVars.PlayerCarMyIncidentCount),
             TrackWetness = data.GetInt(IrsdkVars.TrackWetness),
+            Precipitation = data.GetFloat(IrsdkVars.Precipitation),
             PlayerTireCompound = data.GetInt(IrsdkVars.PlayerTireCompound),
             InPitStall = data.GetBool(IrsdkVars.PlayerCarInPitStall),
             PitRepairLeftS = data.GetFloat(IrsdkVars.PitRepairLeft),

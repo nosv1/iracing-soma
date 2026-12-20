@@ -88,13 +88,15 @@ Parked (his, 12-11, until the proper strategy math):
 **Says:** a countdown in the stall while repairing: 30, 10, 5, 3, 2, 1, then "go".
 
 - `margin = threat to pit exit − drive out − launch`; under green (his, 12-20, the Glen: lapped at pit exit "when I
-  thought I left on time") also `− cushion (2 s, Soma's error) − out lap loss (4.5 s) − the car's gain on him a lap`, so he
+  thought I left on time") also `− cushion (2 s, Soma's error) − out lap loss (4 % of his typical lap, his: "some percent of the lap time for the
+  moment" until it's measured per track) − the car's gain on him a lap`, so he
   stays ahead through his out lap; just the cushion when the car is within 2 laps of its longest stint this race (it'll
   pit behind him). Both are settings.
 - **Threats** (his order): the pace car under caution; otherwise his class leader, then the car behind him on his lap
   ("Leave in 30 to stay ahead of P7"). The count runs to the earliest one he can still make. Too late (3 s past zero) with
   repairs left: "Let the leader by, 5 seconds", the leader and any cars within 2 s behind it, once a stop. Once a count
-  has run out, only the leader counts again (a new count each lap it comes round); the cars going by in a long repair don't.
+  has run out (his: "if I've let P1 go and the position ... I'm going to let everybody else go too. Until the leader or the
+  position comes back around"), only the cars he let go count, each lap they come round ("or lose a lap to P7").
 - **Threat:** the pace car under caution, otherwise the race leader.
   - Pace car: its speed is measured from its last two positions (laps per second). Time to pit exit =
     distance to exit ÷ that speed.

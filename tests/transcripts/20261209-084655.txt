@@ -71,7 +71,7 @@ S2    544.38  engineer  2 minutes
 S2    604.28  engineer  1 minute
 S2    634.28  engineer  30 seconds
 S2    649.28  engineer  15 seconds
-S2    650.38  engineer  To not get lapped, spare 58 seconds of 2 minutes 13 optional repair
+S2    650.38  engineer  To not get lapped, spare 57 seconds of 2 minutes 13 optional repair
 S2    654.18  engineer  10 seconds
 S2    659.18  engineer  5 seconds
 S2    661.18  engineer  3
@@ -79,15 +79,15 @@ S2    662.18  engineer  2
 S2    663.18  engineer  1
 S2    664.18  engineer  Required repairs done, optional 2 minutes 13 left
 S2    676.48  engineer  2 minutes
-S2    708.38  engineer  Leave in 30 or lose a lap
-S2    728.68  engineer  10
-S2    733.78  engineer  5
-S2    735.68  engineer  3
+S2    708.78  engineer  Leave in 30 or lose a lap
+S2    729.08  engineer  10
+S2    734.18  engineer  5
+S2    736.08  engineer  3
 S2    736.38  engineer  1 minute
-S2    736.78  engineer  2
-S2    737.98  engineer  1
-S2    738.98  engineer  Go now
-S2    741.88  engineer  Let the leader and 1 more by, 4 seconds
+S2    737.28  engineer  2
+S2    738.38  engineer  1
+S2    739.38  engineer  Go now
+S2    742.28  engineer  Let the leader and 1 more by, 4 seconds
 S2    745.38  engineer  Fastest lap, P1, 1:41.45
 S2    766.28  engineer  30 seconds
 S2    781.28  engineer  15 seconds

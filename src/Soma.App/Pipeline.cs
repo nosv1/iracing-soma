@@ -456,7 +456,7 @@ internal sealed class Pipeline(
         player.QualiExit.MarksS = current.QualiExitMarksS;
         player.PitLeave.LaunchS = current.PitLaunchS;
         player.PitLeave.CushionS = current.PitLeaveCushionS;
-        player.PitLeave.OutLapS = current.PitLeaveOutLapS;
+        player.PitLeave.OutLapPercent = current.PitLeaveOutLapPercent;
         player.ClassStart.MarginKph = current.ClassStartMarginKph;
         player.ClassStart.HoldS = current.ClassStartHoldS;
         player.TyreStints.SetsToUse = current.TyreSetsToUse;

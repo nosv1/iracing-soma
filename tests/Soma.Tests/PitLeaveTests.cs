@@ -5,7 +5,7 @@ namespace Soma.Tests;
 /// to it × 100. Him P3; the leader P1; P4 behind him on his lap.</summary>
 public class PitLeaveTests
 {
-    private const double Out = 9 + PitLeaveWatch.DefaultLaunchS, Cushion = PitLeaveWatch.DefaultCushionS, OutLap = PitLeaveWatch.DefaultOutLapS;
+    private const double Out = 9 + PitLeaveWatch.DefaultLaunchS, Cushion = PitLeaveWatch.DefaultCushionS, OutLap = PitLeaveWatch.DefaultOutLapPercent; // percent of his 100 s lap: seconds
 
     private static Session At(double time, double leaderToExitS, double? placeToExitS = null, double optional = 60)
     {
@@ -40,7 +40,7 @@ public class PitLeaveTests
     public void TheCountKeepsHimAheadThroughTheOutLap()
     {
         double extra = Out + Cushion + OutLap;
-        Assert.Equal(["To not get lapped, spare 20 of 60 seconds of optional repair", "Leave in 30 or lose a lap", "10", "Go now"],
+        Assert.Equal(["To not get lapped, spare 21 of 60 seconds of optional repair", "Leave in 30 or lose a lap", "10", "Go now"],
             Said(At(0, 40 + extra), At(1, 29.5 + extra), At(2, 9.5 + extra), At(3, -0.5 + extra)));
     }
 
@@ -49,7 +49,7 @@ public class PitLeaveTests
     public void APlaceBehindHimCountsWhenItsSooner()
     {
         double extra = Out + Cushion + OutLap;
-        Assert.Equal(["To stay ahead of P4, spare 20 of 60 seconds of optional repair", "Leave in 30 to stay ahead of P4"], Said(At(0, 80, 40 + extra), At(1, 79, 29.5 + extra)));
+        Assert.Equal(["To stay ahead of P4, spare 21 of 60 seconds of optional repair", "Leave in 30 to stay ahead of P4"], Said(At(0, 80, 40 + extra), At(1, 79, 29.5 + extra)));
     }
 
     /// <summary>Too late for the leader on stopping, with repairs to do: let it by. It's at pit exit in 14 s; he'd be there
@@ -58,7 +58,7 @@ public class PitLeaveTests
     public void TooLateLetsTheLeaderBy() =>
         Assert.Equal(["Let the leader by, 3 seconds"], Said(At(0, 14), At(1, 13)));
 
-    /// <summary>A long repair: once a count has run out, the cars going by after it aren't counted, the leader still is.</summary>
+    /// <summary>A long repair (his, 12-20): once he's let a car go, only the cars he let go count, as they come round again.</summary>
     [Fact]
     public void AfterAMissedCountOnlyTheLeader()
     {
@@ -69,4 +69,41 @@ public class PitLeaveTests
 
     [Fact]
     public void NoRepairsNoCount() => Assert.Empty(Said(At(0, 60, optional: 0), At(1, 25, optional: 0)));
+}
+
+/// <summary>Rain calls (his, 12-20: "when rain starts and stops ... a hint of where the wetness could go").</summary>
+public class RainTests
+{
+    [Theory]
+    [InlineData(0.0, RainBand.None)]
+    [InlineData(0.002, RainBand.None)]
+    [InlineData(0.03, RainBand.Drizzle)]
+    [InlineData(0.08, RainBand.Light)]
+    [InlineData(0.17, RainBand.Moderate)] // the Glen's wettest
+    [InlineData(0.4, RainBand.Heavy)]
+    internal void Bands(double precipitation, RainBand band) => Assert.Equal(band, RainWatch.BandOf(precipitation));
+
+    [Theory]
+    [InlineData(RainBand.Light, RainBand.None, 5, "Rain starting, light. Track is moderately wet, it'll get wetter")]
+    [InlineData(RainBand.None, RainBand.Light, 5, "Rain stopped. Track is moderately wet, it'll start drying")]
+    [InlineData(RainBand.Heavy, RainBand.Light, 4, "Rain getting heavier, now heavy. Track is lightly wet, it'll get wetter")]
+    [InlineData(RainBand.Drizzle, RainBand.Light, 4, "Rain easing, now drizzle")]
+    internal void Said(RainBand band, RainBand was, int wetness, string said) => Assert.Equal(said, new RainFact(band, was, wetness).ToSpeech());
+
+    /// <summary>The Glen IMSA race: dry on laps 5 and 6, rain back on 7 (light from 1112 s). Said once it's held 30 s (at 1150 s); what it was
+    /// when he got in isn't news.</summary>
+    [Fact]
+    public void AChangeIsSaidOnceItHolds()
+    {
+        var watch = new RainWatch();
+        Session At(double t, double rain)
+        {
+            Session s = SessionFlagTests.SessionWith(SessionFlags.None);
+            (s.SessionTime, s.Precipitation, s.TrackWetness, s.PlayerInCar) = (t, rain, 5, true);
+            return s;
+        }
+        string[] said = [.. new[] { (900.0, 0.066), (940, 0.0), (1000, 0.0), (1112, 0.057), (1122, 0.093), (1150, 0.088), (1153, 0.088) }
+            .Select(f => watch.Update(At(f.Item1, f.Item2))?.ToSpeech() ?? "-")];
+        Assert.Equal(["-", "-", "Rain stopped. Track is moderately wet, it'll start drying", "-", "-", "Rain starting, light. Track is moderately wet, it'll get wetter", "-"], said);
+    }
 }

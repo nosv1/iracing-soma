@@ -54,6 +54,10 @@ internal static class Handler
             {
                 facts.Insert(0, tyres); // first: it outranks everything (Chris, 12-09)
             }
+            if (player.NewRain is { } rain)
+            {
+                facts.Add(rain);
+            }
             if (player.NewQualifying is { } qualifying)
             {
                 facts.Add(qualifying);

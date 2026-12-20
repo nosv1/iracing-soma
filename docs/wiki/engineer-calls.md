@@ -127,6 +127,15 @@ Since 12-20 this is his own class only; another class is "approaching" (next). i
 class it's said only when a car of his class, a lap up, is within 3 s behind (his: "only call blue flag when it's the same
 class"). iRacing waves it at 0.7 to 2 s.
 
+## Rain (12-20)
+
+His ask: "I want to know when rain starts and stops to give me a hint of where the wetness could go ... let's be specific.
+I know we don't have a forecast." From iRacing's Precipitation (0 to 1), in bands (Claude's; his wettest race peaked at
+0.17): drizzle, light from 0.05, moderate from 0.15, heavy from 0.3. A change holds 30 s before it's said; what it is when
+he gets in isn't. "Rain starting, light. Track is moderately wet, it'll get wetter", "Rain getting heavier, now moderate",
+"Rain easing, now drizzle", "Rain stopped. Track is moderately wet, it'll start drying". In the car, any session.
+`Rain.cs`. The Glen IMSA race: 7 calls in 2 h 40.
+
 ## Faster car approaching (12-20)
 
 His ask after the Glen IMSA race: "just say faster class approaching (regardless if they're lapping)", "cluster the lapping

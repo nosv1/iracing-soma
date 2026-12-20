@@ -127,6 +127,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Car lapping you | Proof | The leader will lap you in 6 laps (boxing now adds a stop, stay out, planned stop in 31 laps). P2 lapping you, 3 seconds back | At the line when the leader will lap him, once; then a countdown as a lapping car of his class arrives |
 | Faster car approaching | Both | Prototype approaching, 5 seconds. 3 prototypes approaching, 5 seconds. 3 seconds to approaching prototype | Races: a faster class, lapping him or not; practice: anyone faster. A countdown as they arrive |
 | Lapped car ahead | Proof | Blue flag car ahead, 3 seconds. Blue flag ahead of P12 to P14, 3 seconds | Once, as he closes to 3 s of a car he's lapping |
+| Rain | Both | Rain starting, light. Track is moderately wet, it'll get wetter. Rain stopped, it'll start drying | In the car: rain starting, stopping, heavier or easing |
 | Tyres vs track | Action | Consider setting to wet tyres, track is moderately wet. Track is very lightly wet, box for wet tyres | On change, getting in, each lap |
 | Box, box | Action | Box, box | On the lap he's coming in, before pit entry |
 | Pit service | Proof | Stopping for 4 tyres, 37 litres of fuel and tearoff | On entering pit road |
