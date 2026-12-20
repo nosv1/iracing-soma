@@ -612,7 +612,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
       + `<text x="${line[0] + r}" y="${line[1] - r}" fill="var(--soft)" style="font-size:${r * 1.4}px">Line</text>`
       + arrowMark(r)
       + marks.sections.list.map((c, k) => cutMark(c, k, r)).join("")
-      + marks.turns.list.map((t, k) => { const [x, y] = at(t); return `<g class="turn" data-turn="${k}"><circle cx="${x}" cy="${y}" r="${r * 1.1}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" style="font-size:${r * 1.5}px">${k + 1}</text></g>`; }).join("")
+      + marks.turns.list.map((t, k) => { const [x, y] = at(t); return `<g class="turn" data-turn="${k}"><circle cx="${x}" cy="${y}" r="${r * 1.1}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" style="font-size:${r * 1.8}px">${k + 1}</text></g>`; }).join("")
       + marker("spot2", "2", "#5b6b7a", "#fff") + marker("spot1", "1", "var(--accent)", "var(--bg)");
   }
   // The way round (12-20, his: "an arrow facing turn one"): beside the line, on the side away from its label (a mark on the
@@ -632,7 +632,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
     const n = map.points.length, i = Math.round(share * n) % n, a = map.points[(i - 1 + n) % n], b = map.points[(i + 1) % n], [x, y] = map.points[i];
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = -(b[1] - a[1]) / len * r * 1.6, dy = (b[0] - a[0]) / len * r * 1.6;
     return `<g class="cut" data-cut="${k}"><line x1="${x - dx}" y1="${y - dy}" x2="${x + dx}" y2="${y + dy}"/><circle cx="${x}" cy="${y}" r="${r * 1.2}" fill="transparent"/>`
-      + `<text x="${x + dx * 1.8}" y="${y + dy * 1.8}" dy=".35em" text-anchor="middle" style="font-size:${r * 1.2}px">S${k + 1}</text></g>`;
+      + `<text x="${x + dx * 2}" y="${y + dy * 2}" dy=".35em" text-anchor="middle" style="font-size:${r * 1.5}px">S${k + 1}</text></g>`;
   }
   async function loadMarks(kind) {
     const m = marks[kind];
