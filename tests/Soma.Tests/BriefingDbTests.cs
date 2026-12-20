@@ -37,7 +37,8 @@ public class BriefingDbTests(ITestOutputHelper output)
     }
 
     /// <summary>Tsukuba, Formula Lights (track 324, car 178), his flag 12-11: "says 0.1 but need the source". One race,
-    /// 12-08: (27.50 − 26.79 − 0.646) ÷ 0.646 = 0.09 laps (worked by hand from races.db). Prints every row's data.</summary>
+    /// 12-08: (27.50 − 26.79 − 0.644) ÷ 0.644 = 0.10 laps (worked by hand from races.db; builder 9 reads lap 4's line
+    /// a frame later, 24.863 L, not 24.861, so it was 0.646 and 0.09 before). Prints every row's data.</summary>
     [Fact]
     [Trait("Category", "Golden")]
     public void TsukubaBeforeGreenHasItsSource()
@@ -58,7 +59,7 @@ public class BriefingDbTests(ITestOutputHelper output)
         }
         BriefingRow before = Assert.Single(report.Rows, r => r.What == "Laps before green");
         Assert.Contains(before.Evidence, l => l.StartsWith("12-08 ", StringComparison.Ordinal)
-            && l.EndsWith("(27.50 − 26.79 − 0.646) ÷ 0.646 = 0.09 laps", StringComparison.Ordinal));
+            && l.EndsWith("(27.50 − 26.79 − 0.644) ÷ 0.644 = 0.10 laps", StringComparison.Ordinal));
     }
 
     /// <summary>Bugatti, Formula Lights (track 605, car 178): dry from 3 races, wet from 2 qualifying laps only

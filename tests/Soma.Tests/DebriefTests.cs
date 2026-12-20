@@ -91,7 +91,8 @@ public class DebriefTests(ITestOutputHelper output)
     /// 13 used and 8 race laps; fuel (77.91 − 34.05) ÷ 13 = 3.374 L; run 2 laps 16–19, all used and race laps,
     /// median (102.777 + 102.912) ÷ 2 = 102.845, fuel (11.38 − 1.20) ÷ 3 = 3.393 L.</summary>
     /// <summary>The Glen race, 12-20 (wet to dry): the track went from lightly wet to very lightly wet on lap 21, and very
-    /// lightly wet is dry (his, 12-20), so laps 1 to 20 are wet. The spin's stop had 252 s of optional repair on offer and
+    /// lightly wet is dry (his, 12-20), so laps 1 to 20 are wet by the track; he stayed on wets to his stop on lap 29, so
+    /// laps 21 to 28 are wet by his tyres (builder 9). The spin's stop had 252 s of optional repair on offer and
     /// none required (his: "no repair s?").</summary>
     [Fact]
     [Trait("Category", "Golden")]
@@ -104,9 +105,10 @@ public class DebriefTests(ITestOutputHelper output)
         }
         DebriefReport report = new DebriefSource(path).Report("20261220-080353", 90884322, 2, 0.035)!;
 
-        Assert.Equal(Enumerable.Range(1, 20), report.Laps.Where(l => l.Wet).Select(l => l.Lap));
+        Assert.Equal(Enumerable.Range(1, 28), report.Laps.Where(l => l.Wet).Select(l => l.Lap));
         DebriefStop spin = Assert.Single(report.Stops, s => s.Lap == 37);
         Assert.Equal((0.0, 252.0), (spin.RepairS, Math.Round(spin.OptRepairS!.Value)));
+        Assert.Equal(218.0, Math.Round(spin.OptRepairDoneS!.Value));
     }
 
     [Fact]
