@@ -1195,6 +1195,19 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
 
 ## Next
 
+**Handoff, 12-20 07:05, next build: say when the plan doesn't fit the race (read this one first):** his words: "notice
+how you're warning of app behavior, the app should make this obvious ... HEY YOUR SAVED PLAN IS DIFFERENT THAN YOUR
+CURRENT SESSION". I had warned him in chat that the Glen race (2 h 40) would quietly use his 12-16 90 min plan.
+- **Today's behaviour:** `SavedRacePlan.For` (Settings.cs) takes the plan of the race's length, else his last-picked plan
+  of any length; `Pipeline.Handle` uses it for the grid call, the qualifying countdown and the live fill. Nothing says
+  the length differs, on the grid or in the Briefing.
+- **To build:** the Briefing shows it when the session's race is on screen and no plan has its length; the grid call
+  says it with its fix (in the car he can't save a plan). Backlog item "Say when the plan doesn't fit the race".
+- **Ask him first:** on a mismatch, does the grid keep using his pick (and say so), or plan from the fuel in the car
+  (and say so)? Then the wording, checked for mishearing.
+- **Lesson (mine):** a warning I give him about how the app behaves is a gap in the app; put it in the backlog then.
+- Also open, below: this PC's .NET SDK update after the race (his call: keep up with CI, don't pin).
+
 **Handoff, 12-20 06:55, sections per track (read this one first):** `claude/sections` merged to `main` (his OK) and
 published 06:53. races.db is at **builder 8**, rebuilt on a copy and swapped in (his old one `history/races.db.before-v8`).
 He races the Glen at 8:00 (2 h 40, Merc GT3): he must save a 160 min plan in the Briefing, or the grid uses the 12-16
