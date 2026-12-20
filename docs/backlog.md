@@ -303,6 +303,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   saved turns), and cut them at the end of long flat-out runs, since a corner's exit sets the straight after it. Tried:
   flat out = throttle ≥ 95 % for ≥ 4 s, cut 30 m before the earliest braking of any lap (my picks, settings later).
   Ricard: T1-T2, T3-T7, T8-T9, T10-T11, T12-T13, T14-T15; gains 0.12, 0.17, 0.13, 0.12, 0.07, 0.00 = 2:02.04.
+  **Built 12-19/12-20:** sections per track (his edited on the Track tab, else Soma's picks from every session there),
+  never cut at the line, timed from his line crossings (25 m apart); the Debrief's Sections table with each run's 2 %
+  windows. Not built yet: the corner line (time behind his best there, and what that lap did differently), and a
+  theoretical best from the sections.
   **12-19, his:** the Debrief's Incidents panel names where each place is by turn number or straight (his saved turns),
   not metres from the line (`incidentsTable` in `debrief.js`, the "From the line" column and the strip's tooltips).
   In a turn: "T3". On a straight, by the nearer end (his): "exit of T3" if closer to T3, else "entry to T4".
