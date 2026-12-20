@@ -98,8 +98,12 @@ internal sealed class Player
 
     public QualiExitFact? NewQualiExit { get; private set; }
 
-    /// <summary>His saved race plan for this track and car (12-14), set by the app; said once when gridding opens.</summary>
+    /// <summary>His saved race plan for this track, car and race length (12-14, 12-19), set by the app; said once as he
+    /// gets in the car on the grid. None saved: <see cref="GridPlan"/> from the fuel in the car (12-19).</summary>
     public RacePlanFact? RacePlan { get; set; }
+
+    /// <summary>The plan has been said this session.</summary>
+    private bool _planSaid;
 
     public RacePlanFact? NewRacePlan { get; private set; }
     /// <summary>A hot lap closing on his out lap, this frame; null most frames.</summary>
@@ -147,6 +151,28 @@ internal sealed class Player
         _raceMilestones.RemoveAt(0);
     }
 
+    /// <summary>The plan, once a race session, the first frame he's in the car before the start (his, 12-19: "the moment I
+    /// hit the grid button"): the saved one, else Full tanks from the fuel in the car; nothing while the burn or the laps
+    /// left aren't known yet (tried again each frame on the grid).</summary>
+    private RacePlanFact? PlanOnTheGrid(Session session)
+    {
+        bool onGrid = session.IsRace && session.PlayerInCar && session.State is SessionState.GetInCar or SessionState.Warmup or SessionState.ParadeLaps;
+        if (!onGrid || _planSaid)
+        {
+            return null;
+        }
+        RacePlanFact? plan = RacePlan;
+        if (plan is null && Fuel.LitresPerLap is { } perLap && session.HisLapsLeft is { } lapsLeft && session.Info is { } info)
+        {
+            bool oval = info.Weekend.IsOval;
+            double marginL = oval ? BoxAhead.OvalMarginLaps * perLap : BoxAhead.RoadMarginL;
+            plan = GridPlan.FullTanks(session.FuelLevelL, info.FuelMaxL, perLap, lapsLeft, marginL,
+                new TyreRule(oval, info.FullTankL, BoxAhead.TyreLifePercent, BoxAhead.TyresS));
+        }
+        _planSaid = plan is not null;
+        return plan;
+    }
+
     public void HandleFrame(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -155,6 +181,7 @@ internal sealed class Player
         if (session.Events.OfType<SessionChanged>().Any())
         {
             HandleSessionChange();
+            _planSaid = false;
         }
         session.ClassStarted = ClassStart.Update(session);
         CheckForLapMilestones(session);
@@ -193,7 +220,7 @@ internal sealed class Player
         NewLappedAhead = LappedAhead.Update(session);
         (NewGridMark, NewGridAlarm) = Grid.Update(session);
         NewQualiExit = QualiExit.Update(session);
-        NewRacePlan = session.Events.OfType<GriddingOpened>().Any() ? RacePlan : null;
+        NewRacePlan = PlanOnTheGrid(session);
         NewHotLap = HotLap.Update(session);
         NewRejoin = Rejoin.Update(session);
         NewBestLap = BestLaps.Update(session);

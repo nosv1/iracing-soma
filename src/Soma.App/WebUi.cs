@@ -43,7 +43,7 @@ internal sealed class WebUi : IDisposable
             new RejoinFact([RejoinPhrases.Safe])), true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", Ex("then a countdown",
             new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
-        new("racePlan", "Race plan on the grid", Ex("as gridding opens: the plan you saved in the briefing for this track and car (a day)",
+        new("racePlan", "Race plan on the grid", Ex("as gridding opens: the plan you saved in the briefing for this track, car and race length (else your pick)",
             new RacePlanFact(Strategy.FullTanks, [24], [true]), new RacePlanFact(Strategy.Aggressive, [18, 36], [false, true])), true, [Moment.OnChange]),
         new("qualiExit", "Leave the pits (qualifying)", Ex("timed qualifying, in the garage or the box: counting down to the briefing's leave-by time for this track and car",
             new QualiExitFact(60, First: true), new QualiExitFact(30, First: false), new QualiExitFact(0, First: false)), true, [Moment.OnChange]),
@@ -316,8 +316,7 @@ internal sealed class WebUi : IDisposable
             Strategy = choice.Strategy,
             StrategyConfirmed = new StrategyConfirmation(ask.TrackId, ask.CarId, now),
             QualiExit = leaveBy is { } by ? new QualiExitSaved(ask.TrackId, ask.CarId, by, now) : current.QualiExit,
-            RacePlans = [.. current.RacePlans.Where(p => p.TrackId != ask.TrackId || p.CarId != ask.CarId).TakeLast(SavedRacePlan.Max - 1),
-                SavedRacePlan.From(ask, now) with { Strategy = choice.Strategy, StopLaps = stopLaps, StopTyres = stopTyres }],
+            RacePlans = SavedRacePlan.Saving(current.RacePlans, SavedRacePlan.From(ask, now) with { Strategy = choice.Strategy, StopLaps = stopLaps, StopTyres = stopTyres }),
         });
         Log.Info($"race plan saved: track {ask.TrackId}, car {ask.CarId}, {choice.Strategy} confirmed, leave-by {(leaveBy is { } t ? Num.Clock(t) : "none")}");
         Respond(context, 200, "application/json", "{}");
@@ -385,6 +384,23 @@ internal sealed class WebUi : IDisposable
         }
     }
 
+    /// <summary>Pick a saved plan (it becomes his pick for its track and car) or delete it (12-19, the picker). A plan
+    /// is named by its track, car and the time it was saved.</summary>
+    private void ChangeRacePlan(HttpListenerContext context, bool delete)
+    {
+        PlanRef which = JsonSerializer.Deserialize<PlanRef>(ReadBody(context), SettingsStore.Json) ?? throw new ArgumentException("empty plan");
+        SomaSettings current = _settings.Current;
+        SavedRacePlan plan = current.RacePlans.FirstOrDefault(p => p.Is(which.TrackId, which.CarId) && p.SavedUtc == which.SavedUtc.ToUniversalTime())
+            ?? throw new ArgumentException("no such plan");
+        _settings.Update(current with
+        {
+            RacePlans = delete ? [.. current.RacePlans.Where(p => p != plan)]
+                : [.. current.RacePlans.Select(p => p == plan ? p with { PickedUtc = DateTime.UtcNow } : p)],
+        });
+        Log.Info($"race plan {(delete ? "deleted" : "picked")}: track {plan.TrackId}, car {plan.CarId}, saved {plan.SavedUtc:u}");
+        Respond(context, 200, "application/json", "{}");
+    }
+
     /// <summary>A track's turns (12-18): Soma's picks from the map, and his edited list if he has one.</summary>
     private void RespondTurns(HttpListenerContext context)
     {
@@ -415,6 +431,8 @@ internal sealed class WebUi : IDisposable
     }
 
     private sealed record TurnsAsk(int TrackId, double[]? Pcts);
+
+    private sealed record PlanRef(int TrackId, int CarId, DateTime SavedUtc);
 
     private static BriefingAsk BriefingAskOf(HttpListenerRequest request)
     {
@@ -460,6 +478,12 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/api/raceplan":
                 SaveRacePlan(context);
+                break;
+            case "/api/raceplan/pick":
+                ChangeRacePlan(context, delete: false);
+                break;
+            case "/api/raceplan/delete":
+                ChangeRacePlan(context, delete: true);
                 break;
             case "/api/turns":
                 SaveTurns(context);

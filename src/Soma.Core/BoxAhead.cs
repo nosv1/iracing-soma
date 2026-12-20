@@ -121,6 +121,19 @@ internal sealed class BoxAheadWatch
 
     public double OvalMarginLaps { get; set; } = DefaultOvalMarginLaps;
 
+    /// <summary>Road courses: reach the pit box with this much left (his, 12-19, the Ricard pit test: he reached the box with
+    /// 0.43 L, and the engine starts to stutter at about 0.3 to 0.4 L). 1 L is Claude's default; set on the page.</summary>
+    public const double DefaultRoadMarginL = 1.0;
+
+    public double RoadMarginL { get; set; } = DefaultRoadMarginL;
+
+    /// <summary>The margin past the box after next, in laps: ovals a set number of laps, road courses litres at this burn.</summary>
+    public static double MarginLaps(bool oval, double ovalLaps, double roadL, double litresPerLap)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(litresPerLap);
+        return oval ? Math.Max(0, ovalLaps) : Math.Max(0, roadL) / litresPerLap;
+    }
+
     /// <summary>Box this lap for fuel (his, 12-14, after the Glen AI race: nothing told him and he nearly ran dry), with
     /// the service; every lap until he stops. Needs no stop cost, and he can be leading.</summary>
     private BoxAheadFact? ForFuel(Session session, Car me, FuelWatch fuel)
@@ -130,7 +143,7 @@ internal sealed class BoxAheadWatch
             return null;
         }
         double here = Math.Clamp(me.LapDist, 0, 1);
-        double margin = session.Info?.Weekend.IsOval == true ? OvalMarginLaps : 0;
+        double margin = MarginLaps(session.Info?.Weekend.IsOval == true, OvalMarginLaps, RoadMarginL, perLap);
         double boxAfterNext = BoxAfterNextLaps(here, session.PitEntryPct, session.Info?.PitStallPct ?? -1) + margin;
         return MustBoxForFuel(session.FuelLevelL / perLap, plan.LapsLeft - here, boxAfterNext) && ServiceFor(session, me, fuel) is { } service
             ? new BoxAheadFact(BoxAheadCall.Fuel) { Service = service }
@@ -139,7 +152,7 @@ internal sealed class BoxAheadWatch
 
     /// <summary>By distance (his, 12-18: "we need to know if we're going to make it to the pit box, or the finish line with
     /// the current fuel load and rate"): short of the finish, and the fuel won't reach his pit box the time after next
-    /// (road: to 0.0, his intent; ovals with their margin). All in laps of distance from where he is.</summary>
+    /// (road: with <see cref="RoadMarginL"/> left, 12-19; ovals with their margin). All in laps of distance from where he is.</summary>
     public static bool MustBoxForFuel(double fuelLaps, double toFinishLaps, double toBoxAfterNextLaps) =>
         fuelLaps < toFinishLaps && fuelLaps < toBoxAfterNextLaps;
 

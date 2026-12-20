@@ -13,7 +13,7 @@ namespace Soma.App;
 internal sealed class RaceDb : IDisposable
 {
     /// <summary>Raise when the builder changes what it writes: every recording is read again.</summary>
-    public const int BuilderVersion = 4; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights); 4: box in, launch
+    public const int BuilderVersion = 5; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights); 4: box in, launch; 5: loss over the pit stretch (braking point to braking point)
 
     /// <summary>Rule 2/3: recordings looked at in one pass.</summary>
     public const int MaxRecordings = 10_000;
@@ -79,31 +79,43 @@ internal sealed class RaceDb : IDisposable
     /// <paramref name="recordings"/> (<see cref="RecordingFiles.Find"/>); <paramref name="skip"/> is the one being written
     /// now. An archived one is finished; a raw one marked finished is read at once; one without the mark (a crash, or
     /// recorded before 12-11) only once its frames are <see cref="StillWriting"/> old. Returns how many were read.</summary>
-    public int ImportAll(IEnumerable<string> recordings, string? skip = null)
+    public int ImportAll(IEnumerable<string> recordings, string? skip = null, int readers = InAppReaders)
     {
         ArgumentNullException.ThrowIfNull(recordings);
+        ArgumentOutOfRangeException.ThrowIfLessThan(readers, 1);
+        string[] pending = [.. recordings.Take(MaxRecordings).Where(dir => !Has(Path.GetFileName(dir))
+            && !(skip is not null && Path.GetFullPath(dir) == Path.GetFullPath(skip))
+            && (RecordingFiles.IsArchived(dir) || RecordingArchiver.IsFinished(dir)))];
         int read = 0;
-        foreach (string dir in recordings.Take(MaxRecordings))
+        var gate = new object(); // one writer: the database connection isn't shared between threads
+        // Recordings are read in parallel (12-19, his: a rebuild of 91 recordings took 17 minutes on one core); each is
+        // written to the database as it's done.
+        Parallel.ForEach(pending, new ParallelOptions { MaxDegreeOfParallelism = readers }, dir =>
         {
-            string name = Path.GetFileName(dir);
-            if (Has(name) || (skip is not null && Path.GetFullPath(dir) == Path.GetFullPath(skip))
-                || !(RecordingFiles.IsArchived(dir) || RecordingArchiver.IsFinished(dir)))
-            {
-                continue;
-            }
             try
             {
-                Import(name, RaceLogBuilder.FromRecording(dir));
-                read++;
+                RaceLog log = RaceLogBuilder.FromRecording(dir);
+                lock (gate)
+                {
+                    Import(Path.GetFileName(dir), log);
+                    read++;
+                }
             }
             catch (Exception e) when (e is CorruptRecordingException or IOException or JsonException or SqliteException
                 or InvalidDataException)
             {
                 Log.Error($"race database: recording skipped: {dir}", e);
             }
-        }
+        });
         return read;
     }
+
+    /// <summary>Recordings read at once while Soma runs (iRacing may be running too: 4 of 16 threads here); the
+    /// stand-alone --build-db uses <see cref="BuildReaders"/>.</summary>
+    public const int InAppReaders = 4;
+
+    /// <summary>Recordings read at once by --build-db: all but a few of the machine's threads.</summary>
+    public static int BuildReaders => Math.Max(1, Environment.ProcessorCount - 4);
 
     /// <summary>One recording's rows, replacing any it had, in one transaction. Not <paramref name="finished"/>: read
     /// while still recording (12-11, live practice), stored at version 0 so the finished recording is read again.</summary>

@@ -333,7 +333,7 @@ internal static class Program
     private static int BuildRaceDb()
     {
         using var db = new RaceDb(RaceDbPath);
-        int read = db.ImportAll(AllRecordings());
+        int read = db.ImportAll(AllRecordings(), readers: RaceDb.BuildReaders);
         Console.WriteLine($"race database: {RaceDbPath}");
         Console.WriteLine($"read {read} recording(s); now holds {db.Count("recordings")} recordings, {db.Count("sessions")} sessions, "
             + $"{db.Count("laps")} laps, {db.Count("stops")} stops, {db.Count("incidents")} incidents");

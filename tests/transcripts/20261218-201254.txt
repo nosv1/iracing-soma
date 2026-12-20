@@ -79,8 +79,10 @@ S2   1436.35  engineer  P8 ahead, you're 0.8 a lap quicker, plus 51 iRating avai
 S2   1441.05  engineer  Personal best, 1:47.17
 S2   1462.05  spotter   Car right
 S2   1464.15  spotter   Clear
+S2   1533.65  engineer  Box this lap / Fuel only, add 36 litres
 S2   1534.75  engineer  Halfway home, 18 minutes left
 S2   1534.75  engineer  Personal best, 1:47.01
+S2   1629.55  engineer  Box, box
 S2   1642.45  engineer  Stopping for 34 litres of fuel and tearoff
 S2   1646.85  engineer  10 laps to go
 S2   1648.95  engineer  Box in 3

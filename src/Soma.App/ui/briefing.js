@@ -81,7 +81,7 @@
     follow = keyOf(combos[i]) === session;
     liveButton();
     picker.set(items(), keyOf(combos[i])); // the Current session button chooses here too
-    if (changed) void draw(applyPlan(planFor(combos[i]))); // a saved plan's inputs, else this track's; draw shows its own failures
+    if (changed) { showPlans(); void draw(applyPlan(planFor(combos[i]))); } // a saved plan's inputs, else this track's; draw shows its own failures
   }
 
   // Race and qualifying lengths as typed: laps, or minutes when the switch says timed.
@@ -106,12 +106,53 @@
   }
   // Save race plan (12-14, his): the inputs, the strategy confirmed and the qualifying leave-by time for this track
   // and car, in one go. plans: the saved ones (Soma's settings); dirty: inputs changed since this one was saved.
+  // Several plans per track and car (12-19, his: "this is why we need a race plan picker"), one per race length. His
+  // pick is the one saved or picked last; on the grid Soma uses the plan of the race's length, else his pick.
   let plans = [], dirty = false;
-  const planFor = c => c ? plans.find(p => p.trackId === c.trackId && p.carId === c.carId) : undefined;
+  const touched = p => Math.max(Date.parse(p.savedUtc), p.pickedUtc ? Date.parse(p.pickedUtc) : 0);
+  const plansFor = c => c ? plans.filter(p => p.trackId === c.trackId && p.carId === c.carId).sort((a, b) => touched(b) - touched(a)) : [];
+  const planFor = c => plansFor(c)[0];
   async function loadPlans() {
     const r = await fetch("/api/state", { cache: "no-store", signal: AbortSignal.timeout(10000) });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     plans = (await r.json()).settings?.racePlans ?? [];
+    showPlans();
+  }
+  const lengthText = p => p.laps != null ? `${p.laps} laps` : p.minutes != null ? `${+p.minutes.toFixed(1)} min` : "No race length";
+  const planPicker = somaPicker($("bf-plans"), {
+    label: "Saved race plans", placeholder: "No plan saved", none: "No plan saved for this track and car",
+    choose: v => void pickPlan(v), // pickPlan shows its own failures in the note
+  });
+  function showPlans() {
+    const here = plansFor(combos[pick]);
+    planPicker.set(here.map(p => ({
+      value: p.savedUtc, title: lengthText(p), box: `${lengthText(p)} · ${NAMES[p.strategy] ?? p.strategy}`,
+      detail: `${NAMES[p.strategy] ?? p.strategy} · saved ${new Date(p.savedUtc).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`,
+    })), here[0]?.savedUtc ?? null);
+    $("bf-del").disabled = !here.length;
+  }
+  async function changePlan(what, savedUtc) {
+    const c = combos[pick];
+    if (!c || !savedUtc) return;
+    const r = await fetch(`/api/raceplan/${what}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trackId: c.trackId, carId: c.carId, savedUtc }),
+      signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    await loadPlans();
+  }
+  async function pickPlan(savedUtc) {
+    try {
+      await changePlan("pick", savedUtc);
+      await draw(applyPlan(planFor(combos[pick])));
+    } catch (e) { note(`Race plan not picked: ${e.message}`); }
+  }
+  async function deletePlan() {
+    const p = planFor(combos[pick]);
+    if (!p || !confirm(`Delete the ${lengthText(p)} plan (${NAMES[p.strategy] ?? p.strategy})?`)) return;
+    try {
+      await changePlan("delete", p.savedUtc);
+      await draw(applyPlan(planFor(combos[pick])));
+    } catch (e) { note(`Race plan not deleted: ${e.message}`); }
   }
   function showSaved() {
     const p = planFor(combos[pick]);
@@ -364,6 +405,7 @@
   $("bf-lead").addEventListener("change", () => tidy("bf-lead", lapS, lapText));
   $("bf-tank").addEventListener("change", () => tidy("bf-tank", t => { const n = Number(t); return Number.isFinite(n) && n >= 1 ? n : 0; }, n => String(n)));
   $("bf-save").addEventListener("click", () => void savePlan()); // savePlan shows its own failures in the note
+  $("bf-del").addEventListener("click", () => void deletePlan()); // deletePlan shows its own failures in the note
   // Any input after a save: the plan on screen isn't the saved one.
   for (const id of ["bf-len", "bf-qlen", "bf-qend", "bf-lead", "bf-tank", "bf-rlaps", "bf-timed", "bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag", "bf-dry", "bf-wet", "bf-qdn", "bf-qup"]) {
     $(id).addEventListener(id.startsWith("bf-qdn") || id.startsWith("bf-qup") ? "click" : "input", () => { dirty = true; showSaved(); });

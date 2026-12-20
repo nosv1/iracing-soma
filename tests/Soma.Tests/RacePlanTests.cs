@@ -32,9 +32,62 @@ public class RacePlanTests
     {
         DateTime at = new(2026, 12, 14, 18, 59, 0, DateTimeKind.Utc);
         SavedRacePlan[] plans = [new(435, 156, at), new(252, 208, at.AddMinutes(1))];
-        Assert.Equal(435, SavedRacePlan.For(plans, 435, 156, at.AddMinutes(10))?.TrackId);
-        Assert.Null(SavedRacePlan.For(plans, 435, 999, at.AddMinutes(10)));
-        Assert.Null(SavedRacePlan.For(plans, 435, 156, at.AddHours(25)));
+        Assert.Equal(435, SavedRacePlan.For(plans, 435, 156, new RaceLength(null, 90))?.TrackId);
+        Assert.Null(SavedRacePlan.For(plans, 435, 999, new RaceLength(null, 90)));
+    }
+
+    private static readonly DateTime Sat = new(2026, 12, 19, 18, 0, 0, DateTimeKind.Utc);
+    private static readonly SavedRacePlan Test20 = new(606, 156, Sat.AddHours(1)) { Minutes = 20, StopLaps = [3], StopTyres = [true] };
+    private static readonly SavedRacePlan Race45 = new(606, 156, Sat) { Minutes = 45, StopLaps = [11], StopTyres = [false] };
+
+    /// <summary>12-19, his ("this is why we need a race plan picker"): Saturday's 20 min AI test at Ricard was saved after
+    /// Tuesday's race plan. On Tuesday's grid the race's length picks Tuesday's plan, days later.</summary>
+    [Fact]
+    public void TheRacesLengthPicksThePlan()
+    {
+        SavedRacePlan[] plans = [Race45, Test20];
+        Assert.Same(Race45, SavedRacePlan.For(plans, 606, 156, new RaceLength(null, 45)));
+        Assert.Same(Test20, SavedRacePlan.For(plans, 606, 156, new RaceLength(null, 20)));
+        Assert.NotNull(Race45.GridCall()); // no expiry (his, 12-19)
+    }
+
+    /// <summary>No plan of the race's length: his pick, the plan saved or picked last.</summary>
+    [Fact]
+    public void NoLengthMatchUsesHisPick()
+    {
+        Assert.Same(Test20, SavedRacePlan.For([Race45, Test20], 606, 156, new RaceLength(30, null)));
+        SavedRacePlan picked = Race45 with { PickedUtc = Sat.AddHours(2) };
+        Assert.Same(picked, SavedRacePlan.For([picked, Test20], 606, 156, new RaceLength(30, null)));
+        Assert.Same(picked, SavedRacePlan.For([picked, Test20], 606, 156, new RaceLength(null, null)));
+    }
+
+    /// <summary>Laps match laps; minutes match to the half minute, and never a laps race.</summary>
+    [Fact]
+    public void SameLength()
+    {
+        Assert.True(Race45.SameLength(new RaceLength(null, 45.2)));
+        Assert.False(Race45.SameLength(new RaceLength(null, 46)));
+        Assert.False(Race45.SameLength(new RaceLength(45, null)));
+        Assert.True((Race45 with { Minutes = null, Laps = 30 }).SameLength(new RaceLength(30, null)));
+        Assert.False((Race45 with { Minutes = null }).SameLength(new RaceLength(null, 45)));
+    }
+
+    /// <summary>A save replaces the plan of its track, car and length, keeps the others, and each track and car keeps its
+    /// newest <see cref="SavedRacePlan.PerCombo"/>.</summary>
+    [Fact]
+    public void SavingReplacesTheSameLengthAndCapsEachTrackAndCar()
+    {
+        SavedRacePlan again = Race45 with { SavedUtc = Sat.AddHours(3), StopLaps = [12] };
+        SavedRacePlan[] after = SavedRacePlan.Saving([Race45, Test20], again);
+        Assert.Equal([Test20, again], after);
+
+        SavedRacePlan[] many = [.. Enumerable.Range(1, SavedRacePlan.PerCombo).Select(i => Race45 with { Minutes = i, SavedUtc = Sat.AddMinutes(i) })];
+        SavedRacePlan other = new(435, 156, Sat);
+        SavedRacePlan[] capped = SavedRacePlan.Saving([other, .. many], Test20);
+        Assert.Equal(SavedRacePlan.PerCombo, capped.Count(p => p.Is(606, 156)));
+        Assert.DoesNotContain(many[0], capped); // the oldest went
+        Assert.Contains(other, capped);
+        Assert.Same(Test20, capped[^1]);
     }
 
     /// <summary>12-14: he pitted first, so no car had taught pit entry and "Box, box" never came. races.db's is the prior
@@ -60,13 +113,7 @@ public class RacePlanTests
         Assert.Equal(4.2, session.PitExitEstS);
     }
 
-    /// <summary>Said a day after saving, not after.</summary>
+    /// <summary>No stops known, no plan on the grid.</summary>
     [Fact]
-    public void APlanHoldsADay()
-    {
-        var saved = new SavedRacePlan(435, 156, new DateTime(2026, 12, 14, 18, 0, 0, DateTimeKind.Utc)) { StopLaps = [24], StopTyres = [true] };
-        Assert.NotNull(saved.GridCall(saved.SavedUtc.AddHours(23)));
-        Assert.Null(saved.GridCall(saved.SavedUtc.AddHours(25)));
-        Assert.Null((saved with { StopLaps = [] }).GridCall(saved.SavedUtc));
-    }
+    public void NoStopsNoGridCall() => Assert.Null((Test20 with { StopLaps = [] }).GridCall());
 }

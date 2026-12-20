@@ -32,6 +32,7 @@ internal sealed class RaceLogBuilder(string recording)
     private SessionConditions _conditions = new();
     private int _myIncidents = -1;
     private StraightBins _straights = new();
+    private BrakePoints _brakes = new();
 
     public void Add(RawFrame frame)
     {
@@ -67,7 +68,9 @@ internal sealed class RaceLogBuilder(string recording)
         UpdateCars(root, ev, ctx, me);
         if (me >= 0)
         {
-            _straights.Add(MyTick(root, me, ctx.Caution));
+            PlayerTick tick = MyTick(root, me, ctx.Caution);
+            _straights.Add(tick);
+            _brakes.Add(tick);
         }
     }
 
@@ -99,6 +102,7 @@ internal sealed class RaceLogBuilder(string recording)
         _conditions = new SessionConditions();
         _myIncidents = -1;
         _straights = new StraightBins();
+        _brakes = new BrakePoints();
         if (_log.Events.Count < MaxEvents && !_log.Events.Any(e => e.SubSessionId == ev.SubSessionId))
         {
             DriverYaml? me = ev.Driver(ev.DriverCarIdx);
@@ -176,6 +180,20 @@ internal sealed class RaceLogBuilder(string recording)
         _myIncidents = count;
     }
 
+    /// <summary>The session's pit stretch (12-19): pit road where the cars driven in entered and left it (the median of
+    /// each), widened to his braking points either side; null with no stop driven in.</summary>
+    private PitStretch? Stretch()
+    {
+        StopRow[] driven = [.. _cars.Values.SelectMany(c => c.Stops).Where(s => s.FromTrack).Take(CarTrack.MaxStops)];
+        if (driven.Length == 0)
+        {
+            return null;
+        }
+        double entry = driven.Select(s => s.InPct).Order().ElementAt(driven.Length / 2);
+        double exit = driven.Select(s => s.OutPct).Order().ElementAt(driven.Length / 2);
+        return _brakes.Stretch(entry, exit);
+    }
+
     /// <summary>The session's laps and stops into the log, then its summary and drivers. A session with no
     /// laps at all (a brief mismatch while a server switches) is left out.</summary>
     private void CloseSession(EventYaml? ev)
@@ -186,9 +204,10 @@ internal sealed class RaceLogBuilder(string recording)
         }
         _session = null;
         _log.TrackBins.AddRange(_straights.Rows(key.Sub, key.Num));
+        PitStretch? stretch = Stretch();
         foreach (CarTrack track in _cars.Values)
         {
-            track.Finish();
+            track.Finish(stretch);
             _log.Laps.AddRange(track.Laps);
             _log.Stops.AddRange(track.Stops);
         }
