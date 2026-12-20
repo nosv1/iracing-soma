@@ -76,7 +76,7 @@ S2   1023.10  engineer  P30 behind is faster than you by 0.4 seconds a lap / The
 S2   1025.00  engineer  P21 to P27 group ahead, P27 is 1.5 a lap quicker, still minus 14 iRating there
 S2   1060.50  engineer  Fastest lap, P1, 1:40.53
 S2   1081.50  engineer  Plan: Full tanks, 2 stops, laps 25 and 50, fuel only
-S2   1081.50  engineer  Short 26 laps on fuel, one stop does it
+S2   1081.50  engineer  Short 26 laps on fuel, more than one stop
 S2   1081.50  engineer  Faster than P25 by 0.7 seconds / Gap to P25 ahead is 1.0 seconds / You'll catch them next lap
 S2   1085.10  engineer  Blue flag ahead of P21 to P27, 3 seconds
 S2   1121.20  spotter   Car left

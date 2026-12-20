@@ -123,6 +123,13 @@ internal sealed class FuelWatch
     /// been based on my old races"; a caution on lap 1 and another a lap after the restart left the call silent).</summary>
     public double? PriorLitresPerLap { get; set; }
 
+    /// <summary>The margin a stint keeps to reach the box, as the plan's (his panel, the box call's settings): laps of fuel
+    /// on an oval, litres on a road course.</summary>
+    public double OvalMarginLaps { get; set; } = BoxAheadWatch.DefaultOvalMarginLaps;
+
+    /// <inheritdoc cref="OvalMarginLaps"/>
+    public double RoadMarginL { get; set; } = BoxAheadWatch.DefaultRoadMarginL;
+
     /// <summary>Litres a green lap: L/min at his median green lap; until that's known, <see cref="PriorLitresPerLap"/>.</summary>
     public double? LitresPerLap => LitresPerMinute is { } perMin ? perMin / 60 * Median(_burns.Select(b => b.Seconds))
         : PriorLitresPerLap is > 0 ? PriorLitresPerLap : null;
@@ -158,7 +165,8 @@ internal sealed class FuelWatch
         {
             return null;
         }
-        if (PlanFor(session.FuelLevelL, session.Info?.FuelMaxL ?? 0, perLap, lapsLeft, me.LapDist, caution) is not { } plan)
+        double marginL = BoxAheadWatch.MarginLaps(session.Info?.Weekend.IsOval == true, OvalMarginLaps, RoadMarginL, perLap) * perLap;
+        if (PlanFor(new FuelNow(session.FuelLevelL, session.Info?.FuelMaxL ?? 0, perLap, marginL), lapsLeft, me.LapDist, caution) is not { } plan)
         {
             return null;
         }
@@ -175,19 +183,23 @@ internal sealed class FuelWatch
     }
 
     /// <summary>The plan's math, apart for tests: the fuel counted from the start of the lap he's on (<paramref
-    /// name="lapDist"/> into it), as the laps left are (12-18 Monza: 98% through a lap, it was counted whole). No reserve
-    /// off (12-18, his).</summary>
-    public static FuelFact? PlanFor(double fuelL, double tankL, double litresPerLap, int lapsLeft, double lapDist, bool caution)
+    /// name="lapDist"/> into it), as the laps left are (12-18 Monza: 98% through a lap, it was counted whole). The laps of
+    /// fuel, the engineer's number, keep no reserve (12-18, his). The stops are the strategist's (his, 12-20: "engineer
+    /// is watching that fuel number and makes a fuel suggestion to strategist, strategist decides"): whole stints that end
+    /// in the box with the margin, as the race plan counts them (<see cref="GridPlan.StintLaps"/>), so the two agree.</summary>
+    public static FuelFact? PlanFor(FuelNow fuel, int lapsLeft, double lapDist, bool caution)
     {
-        if (litresPerLap <= 0 || lapsLeft < 1 || fuelL < 0)
+        ArgumentNullException.ThrowIfNull(fuel);
+        if (fuel.LitresPerLap <= 0 || lapsLeft < 1 || fuel.FuelL < 0 || fuel.MarginL < 0)
         {
             return null;
         }
-        double tankLaps = tankL / litresPerLap;
-        double lapsOfFuel = (fuelL / litresPerLap) + Math.Clamp(lapDist, 0, 1);
+        double fromLapStart = Math.Clamp(lapDist, 0, 1);
+        double lapsOfFuel = (fuel.FuelL / fuel.LitresPerLap) + fromLapStart;
+        int tankStint = fuel.TankL > 0 ? GridPlan.StintLaps(fuel.TankL, fuel.LitresPerLap, fuel.MarginL) : 0;
+        int firstStint = GridPlan.StintLaps(fuel.FuelL + (fromLapStart * fuel.LitresPerLap), fuel.LitresPerLap, fuel.MarginL);
         // He stops at the end of a lap; a fill is then a full tank.
-        bool oneStop = Math.Floor(Math.Max(0, lapsOfFuel)) + tankLaps >= lapsLeft;
-        return new FuelFact(lapsOfFuel, lapsLeft, FullTankMakesIt: tankLaps >= lapsLeft, caution, oneStop);
+        return new FuelFact(lapsOfFuel, lapsLeft, FullTankMakesIt: tankStint >= lapsLeft, caution, OneStopMakesIt: firstStint + tankStint >= lapsLeft);
     }
 
     private static double Median(IEnumerable<double> values)
@@ -196,3 +208,6 @@ internal sealed class FuelWatch
         return sorted.Length % 2 == 1 ? sorted[sorted.Length / 2] : (sorted[(sorted.Length / 2) - 1] + sorted[sorted.Length / 2]) / 2;
     }
 }
+
+/// <summary>The fuel in the car, the tank, the burn and the margin a stint keeps to reach the box, litres.</summary>
+internal sealed record FuelNow(double FuelL, double TankL, double LitresPerLap, double MarginL = 0);

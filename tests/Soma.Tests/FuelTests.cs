@@ -45,7 +45,7 @@ public class FuelTests
     [InlineData(30, 0, 31, 15, false)] // a full tank doesn't reach 31 laps
     public void NoReserveComesOff(double fuelL, double lapDist, int lapsLeft, double lapsOfFuel, bool fullTankMakesIt)
     {
-        FuelFact plan = FuelWatch.PlanFor(fuelL, tankL: 60, litresPerLap: 2, lapsLeft, lapDist, caution: false)!;
+        FuelFact plan = FuelWatch.PlanFor(new FuelNow(fuelL, TankL: 60, LitresPerLap: 2), lapsLeft, lapDist, caution: false)!;
         Assert.Equal(lapsOfFuel, plan.LapsOfFuel, 9);
         Assert.Equal(lapsLeft, plan.LapsLeft);
         Assert.Equal(fullTankMakesIt, plan.FullTankMakesIt);
@@ -54,7 +54,7 @@ public class FuelTests
     /// <summary>The reserve only goes into the fill (his, 12-18): 15 laps in the car, 20 left at 2 L: 5 laps and 1.1 more.</summary>
     [Fact]
     public void TheReserveIsInTheFill() =>
-        Assert.Equal(12.2, FuelWatch.FillLitres(FuelWatch.PlanFor(30, 60, 2, 20, 0, false)!, 2, 1.1), 9);
+        Assert.Equal(12.2, FuelWatch.FillLitres(FuelWatch.PlanFor(new FuelNow(30, 60, 2), 20, 0, false)!, 2, 1.1), 9);
 
     /// <summary>Monza 12-18 (20261218-201254): the box call came at 1533 s, 98% through lap 12 (pit entry is before the
     /// line), 8.35 L in the car, 12 laps left counting that one, 3.65 L a lap. Counted whole, the lap asked 40 L; from where
@@ -62,7 +62,7 @@ public class FuelTests
     [Fact]
     public void MonzaBoxFillCountsFromWhereHeIsInTheLap()
     {
-        FuelFact plan = FuelWatch.PlanFor(8.35, 106, 3.65, 12, 0.98, caution: false)!;
+        FuelFact plan = FuelWatch.PlanFor(new FuelNow(8.35, 106, 3.65), 12, 0.98, caution: false)!;
         Assert.Equal(36, Math.Ceiling(FuelWatch.FillLitres(plan, 3.65, 1.1)));
     }
 
@@ -73,7 +73,7 @@ public class FuelTests
     [InlineData(9.34, 0, 2, "Fuel to the end, just")]
     public void MonzaWasEnough(double fuelL, double lapDist, int lapsLeft, string said)
     {
-        FuelFact plan = FuelWatch.PlanFor(fuelL, 106, 3.65, lapsLeft, lapDist, caution: false)! with { CloseLaps = 0.5, LitresPerLap = 3.65 };
+        FuelFact plan = FuelWatch.PlanFor(new FuelNow(fuelL, 106, 3.65), lapsLeft, lapDist, caution: false)! with { CloseLaps = 0.5, LitresPerLap = 3.65 };
         Assert.Equal(said, plan.ToSpeech());
         Assert.False(BoxAheadWatch.MustBoxForFuel(fuelL / 3.65, lapsLeft - lapDist, BoxAheadWatch.BoxAfterNextLaps(lapDist, null, -1)));
     }
@@ -145,12 +145,35 @@ public class FuelTests
     [InlineData(29, false, "Short 16 laps on fuel, more than one stop")]
     [InlineData(24, true, "Caution. Short 11 laps on fuel, a fill won't reach the end")]
     public void OneStopCountsTheFuelInTheCar(int lapsLeft, bool caution, string said) =>
-        Assert.Equal(said, FuelWatch.PlanFor(45.89, 53, 3.394, lapsLeft, 0, caution)!.ToSpeech());
+        Assert.Equal(said, FuelWatch.PlanFor(new FuelNow(45.89, 53, 3.394), lapsLeft, 0, caution)!.ToSpeech());
+
+    /// <summary>12-20 (golden 12-15, the Glen: "Plan: 2 stops" beside "Short 26 laps on fuel, one stop does it"): the
+    /// engineer's stops are the strategist's (his: "engineer ... makes a fuel suggestion to strategist, strategist
+    /// decides"). Over every race length, one stop in the plan is "one stop does it" and more is "more than one stop".</summary>
+    [Fact]
+    public void TheFuelCallsStopsAreThePlans()
+    {
+        var oval = new TyreRule(Oval: true, 53, 50, 21); // no tyres: only the fuel's stops
+        for (int lapsLeft = 14; lapsLeft <= 60; lapsLeft++)
+        {
+            RacePlanFact plan = GridPlan.FullTanks(45.89, 53, 3.394, lapsLeft, 1.0, oval)!;
+            FuelFact fuel = FuelWatch.PlanFor(new FuelNow(45.89, 53, 3.394, MarginL: 1.0), lapsLeft, 0, false)!;
+            Assert.Equal(plan.StopLaps.Count <= 1, fuel.OneStopMakesIt || fuel.LapsOfFuel >= lapsLeft);
+        }
+    }
+
+    /// <summary>The margin is in the stops, not the laps of fuel: 13.5 laps in the car either way; with 2.5 L kept back a
+    /// tank runs 14 whole laps, not 15, so 28 laps is two stops.</summary>
+    [Theory]
+    [InlineData(0, "Short 15 laps on fuel, one stop does it")]
+    [InlineData(2.5, "Short 15 laps on fuel, more than one stop")]
+    public void TheMarginIsInTheStops(double marginL, string said) =>
+        Assert.Equal(said, FuelWatch.PlanFor(new FuelNow(45.89, 53, 3.394, marginL), 28, 0, false)!.ToSpeech());
 
     /// <summary>His, 12-18: 14 laps left on 15 laps of fuel isn't short; the reserve used to make it "Short 1 lap".</summary>
     [Fact]
     public void ShortMeansShort() =>
-        Assert.Equal("Fuel to the end, 1 lap spare", FuelWatch.PlanFor(30, 60, 2, 14, 0, false)!.ToSpeech());
+        Assert.Equal("Fuel to the end, 1 lap spare", FuelWatch.PlanFor(new FuelNow(30, 60, 2), 14, 0, false)!.ToSpeech());
 
     /// <summary>Laps left is the leader's (12-11, his): a timed race uses the leader-based estimate, less the laps
     /// he's down, not the clock plus one of his laps.</summary>
@@ -166,7 +189,7 @@ public class FuelTests
         session.Cars[0] = me;
         session.Positions[1] = 1;
         Assert.Equal(11, session.LapsRemaining);
-        Assert.Equal(11, FuelWatch.PlanFor(40, 60, 2, session.LapsRemaining!.Value, 0, false)!.LapsLeft);
+        Assert.Equal(11, FuelWatch.PlanFor(new FuelNow(40, 60, 2), session.LapsRemaining!.Value, 0, false)!.LapsLeft);
     }
 
     /// <summary>The pit call under caution (Chris, 12-09), as replayed on Pocono.</summary>
