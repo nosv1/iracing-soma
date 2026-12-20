@@ -1,7 +1,7 @@
 namespace Soma;
 
-/// <summary>A car lapping him, counted in (Chris, 12-09: "a blue flag warning with the gap behind as
-/// it's decreasing"). The nearest car behind him on track that is a lap or more ahead in the race;
+/// <summary>A car of his class lapping him, counted in (Chris, 12-09: "a blue flag warning with the gap behind as
+/// it's decreasing"; other classes are <see cref="ApproachWatch"/>'s since 12-20, his). The nearest car behind him on track that is a lap or more ahead in the race;
 /// its gap at his pace is said as it passes each mark. Before iRacing's own blue flag.</summary>
 internal sealed class BlueFlagWatch
 {
@@ -75,34 +75,48 @@ internal sealed class BlueFlagWatch
             }
             _countedAt[l.car.Idx] = session.SessionTime;
         }
-        return new BlueFact(l.car.Position, passed, First: named, l.car.Idx)
-        {
-            OtherClass = l.car.SameClass(me) ? null : session.ClassNameOf(l.car.Idx), // no place: not his race (12-13)
-        };
+        return new BlueFact(l.car.Position, passed, First: named, l.car.Idx);
     }
 
-    /// <summary>Cars behind him on track (within half a lap) that are at least half a lap ahead in
-    /// the race, nearest first; the gap is the distance between them at the lapping car's pace (it's
-    /// the one closing), his own if it has no lap yet.</summary>
+    /// <summary>iRacing's blue flag is worth saying (his, 12-20: "only call blue flag when it's the same class"): always with
+    /// one class; with more, only when a car of his class, a lap up, is within <see cref="FlagWithinS"/> behind him.</summary>
+    public static bool IsOwnClassFlag(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return !session.IsMulticlass || session.PlayerCar is not { LapDist: >= 0 } me
+            || session.Cars.Values.Any(car => IsLapper(session, me, car) && BehindS(session, me, car) <= FlagWithinS);
+    }
+
+    /// <summary>How far back a car can be when iRacing waves the blue flag for it: nearly all of 98 at the Glen 12-20 came with
+    /// a car a lap up 0.7 to 2 s back.</summary>
+    public const double FlagWithinS = 3;
+
+    /// <summary>A car of his class on track, at least half a lap ahead in the race. A car missing from this frame isn't there
+    /// (12-12 Michigan: a car from an earlier race, still held by the running Soma, sat frozen past turn 4 a lap "up": "P37
+    /// lapping you, 1 second back" every other lap).</summary>
+    private static bool IsLapper(Session session, Car me, Car car) =>
+        car.Idx != me.Idx && car.SameClass(me) && car.InFrame(session) && car.LapDist >= 0
+            && car.TrackSurface is TrackSurface.OnTrack or TrackSurface.OffTrack && car.RaceDistance >= me.RaceDistance + 0.5;
+
+    /// <summary>Seconds a car is behind him at its pace (it's the one closing), his own if it has no lap yet; null when it
+    /// isn't within half a lap behind.</summary>
+    private static double? BehindS(Session session, Car me, Car car)
+    {
+        double behindLaps = (((me.LapDist - car.LapDist) % 1) + 1) % 1;
+        return behindLaps >= 0.5 ? null : behindLaps * (Pace(session, car) ?? Pace(session, me));
+    }
+
+    /// <summary>The nearest car lapping him that has been beyond the window, and its gap.</summary>
     private (Car car, double gapS)? NearestLapper(Session session, Car me)
     {
         (Car, double)? nearest = null;
         foreach (Car car in session.Cars.Values)
         {
-            // A car missing from this frame isn't there (12-12 Michigan: a car from an earlier race, still held by the
-            // running Soma, sat frozen past turn 4 a lap "up": "P37 lapping you, 1 second back" every other lap).
-            if (car.Idx == me.Idx || !car.InFrame(session) || car.LapDist < 0
-                || car.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack)
-                || car.RaceDistance < me.RaceDistance + 0.5)
+            if (!IsLapper(session, me, car) || BehindS(session, me, car) is not { } behindS)
             {
                 continue;
             }
-            double behindLaps = ((me.LapDist - car.LapDist) % 1 + 1) % 1;
-            if (behindLaps >= 0.5 || (Pace(session, car) ?? Pace(session, me)) is not { } paceS)
-            {
-                continue;
-            }
-            if (behindLaps * paceS > WindowS && _armed.Count < MaxRemembered)
+            if (behindS > WindowS && _armed.Count < MaxRemembered)
             {
                 _armed.Add(car.Idx); // seen beyond the window: it may be counted in from here
             }
@@ -110,9 +124,9 @@ internal sealed class BlueFlagWatch
             {
                 continue; // first seen inside the window: not counted in until it drops back out
             }
-            if (nearest is null || behindLaps * paceS < nearest.Value.Item2)
+            if (nearest is null || behindS < nearest.Value.Item2)
             {
-                nearest = (car, behindLaps * paceS);
+                nearest = (car, behindS);
             }
         }
         return nearest;

@@ -112,6 +112,9 @@ internal sealed record SomaSettings
     public double TurnLeadS { get; init; } = TurnIntro.DefaultLeadS;
     /// <summary>Car lapping you: cars first seen inside this window aren't counted in until they drop out.</summary>
     public double LappingWindowS { get; init; } = BlueFlagWatch.DefaultWindowS;
+    /// <summary>Faster cars approaching (12-20): marks, seconds behind, and how close each is to the next to be one call.</summary>
+    public int[] ApproachMarksS { get; init; } = [.. ApproachWatch.DefaultMarksS];
+    public double ApproachGroupS { get; init; } = ApproachWatch.DefaultGroupGapS;
     /// <summary>Lapped car ahead: said this many seconds ahead on the road (12-12).</summary>
     public int LappedAheadMarkS { get; init; } = LappedAheadWatch.DefaultMarkS;
     /// <summary>A slower class's start (12-13): its leader this far over the pace speed...</summary>
@@ -182,6 +185,7 @@ internal sealed record SomaSettings
         [FactKind.CautionStrategy] = [Moment.CautionFirstLine],
         [FactKind.PitLeave] = [Moment.OnChange],
         [FactKind.LappedComing] = [Moment.OnChange],
+        [FactKind.FasterApproaching] = [Moment.OnChange],
         [FactKind.LappedAhead] = [Moment.OnChange],
         [FactKind.GridAlarm] = [Moment.OnChange],
         [FactKind.QualiExit] = [Moment.OnChange],
@@ -328,6 +332,8 @@ internal sealed record SomaSettings
         GridLengthS = Math.Clamp(double.IsFinite(GridLengthS) ? GridLengthS : GridWatch.DefaultLengthS, 10, 600),
         GridAlarmS = Math.Clamp(GridAlarmS, 1, 60),
         HotLapMarksS = CheckedMarks(HotLapMarksS, 1, 30),
+        ApproachMarksS = CheckedMarks(ApproachMarksS, 1, 30),
+        ApproachGroupS = Math.Clamp(double.IsFinite(ApproachGroupS) ? ApproachGroupS : ApproachWatch.DefaultGroupGapS, 0, 5),
         RejoinSafeGapS = Math.Clamp(double.IsFinite(RejoinSafeGapS) ? RejoinSafeGapS : RejoinWatch.DefaultSafeGapS, 1, 15),
         RejoinClearGapS = Math.Clamp(double.IsFinite(RejoinClearGapS) ? RejoinClearGapS : RejoinWatch.DefaultClearGapS, 1, 15),
         RejoinWaitEveryS = Math.Clamp(double.IsFinite(RejoinWaitEveryS) ? RejoinWaitEveryS : RejoinWatch.DefaultWaitEveryS, 1, 10),

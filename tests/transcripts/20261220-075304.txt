@@ -1,0 +1,21 @@
+S0   1288.28  engineer  Black flag
+S0   1293.68  engineer  Off track, you're at 3x
+S0   1355.60  engineer  Loss of control, you're at 5x
+S0   1414.40  engineer  Radio call 2
+S0   1490.50  engineer  Prototype approaching, 5 seconds
+S0   1507.30  engineer  3 seconds
+S0   1518.10  engineer  1 second
+S0   1522.00  spotter   Car right
+S0   1523.40  spotter   Clear
+S0   1530.50  engineer  Fastest lap, P13, 1:55.89
+S0   1563.40  engineer  Fastest lap, P4, 1:55.81
+S0   1637.90  engineer  2 prototypes approaching, 5 seconds
+S0   1643.20  engineer  3 seconds
+S0   1644.30  engineer  Fastest lap, P11, 1:54.74
+S0   1656.60  engineer  1 second to approaching prototypes
+S0   1673.30  spotter   Car right
+S0   1675.20  spotter   Clear
+S0   1714.80  engineer  Prototype approaching, 1 second
+S0   1749.50  engineer  Fastest lap, P8, 1:53.99
+S0   1770.50  engineer  Off track, you're at 6x
+frame errors: 0

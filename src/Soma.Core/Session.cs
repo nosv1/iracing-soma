@@ -77,25 +77,16 @@ internal sealed class Session
     public bool BeforeStart => State < SessionState.Racing || !ClassStarted;
 
     /// <summary>A GTP as said, so its lines can be rendered ahead.</summary>
-    public const string Prototype = "a prototype";
+    public const string Prototype = "prototype";
 
     /// <summary>Another class's car as said (12-13, his: "a GTP is lapping you"): iRacing's short class name without a
     /// trailing "Class" ("GT3 Class" is "GT3"), with "a" or "an"; "a car from another class" when iRacing gives none.
     /// A GTP is "a prototype" (12-15, his: "hard to hear difference between GT3 and GTP"; Claude's word).</summary>
     public string ClassNameOf(int carIdx)
     {
-        string name = Info?.Drivers.FirstOrDefault(d => d.CarIdx == carIdx)?.CarClassName.Trim() ?? "";
-        if (name.EndsWith(" Class", StringComparison.OrdinalIgnoreCase))
-        {
-            name = name[..^" Class".Length].TrimEnd();
-        }
-        if (name.Length == 0)
+        if (ClassNounOf(carIdx) is not { } name)
         {
             return "a car from another class";
-        }
-        if (name.Equals("GTP", StringComparison.OrdinalIgnoreCase))
-        {
-            return Prototype;
         }
         // "an" before a vowel, or before a letter said with one when it starts an abbreviation ("an LMP2", "an SF Lights").
         bool abbreviation = name.Length > 1 && char.IsUpper(name[0]) && (char.IsUpper(name[1]) || char.IsDigit(name[1]));
@@ -103,6 +94,27 @@ internal sealed class Session
             || (abbreviation && "FHLMNRSX".Contains(name[0], StringComparison.Ordinal));
         return (an ? "an " : "a ") + name;
     }
+
+    /// <summary>The class alone, as said ("prototype", "GT3"); null when iRacing gives none.</summary>
+    public string? ClassNounOf(int carIdx)
+    {
+        string name = Info?.Drivers.FirstOrDefault(d => d.CarIdx == carIdx)?.CarClassName.Trim() ?? "";
+        if (name.EndsWith(" Class", StringComparison.OrdinalIgnoreCase))
+        {
+            name = name[..^" Class".Length].TrimEnd();
+        }
+        return name.Length == 0 ? null : name.Equals("GTP", StringComparison.OrdinalIgnoreCase) ? Prototype : name;
+    }
+
+    /// <summary>iRacing's estimated lap for a car's class; null when it gives none.</summary>
+    public double? ClassLapS(Car car)
+    {
+        ArgumentNullException.ThrowIfNull(car);
+        return Info?.Drivers.FirstOrDefault(d => d.CarIdx == car.Idx)?.CarClassEstLapS is > 0 and { } lap ? lap : null;
+    }
+
+    /// <summary>More than one class on the grid (the pace car's isn't one).</summary>
+    public bool IsMulticlass => Cars.Values.Where(c => c.ClassId != Car.NoClass).Select(c => c.ClassId).Distinct().Take(2).Count() > 1;
 
     /// <summary>A caution is out: iRacing's caution bits (never seen in his recordings, 12-09) or the
     /// pace car out, from "Pace car is rolling" to "Pace car in the pits" (seen live). Not the pace

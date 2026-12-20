@@ -131,7 +131,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   stayed on wets to the end of lap 29, at about 114 s a lap; on drys he then ran 104 to 106 s. At 3.19 L a lap on drys a
   tank runs 33 laps, so a stop at the end of lap 22 left one more just possible, lap 23 with a lap spare. So the dry
   tyre call is the strategist's too: the first lap the stop doesn't add one later.
-- **Faster class approaching, in practice** (12-20, his, Glen practice: "I need heads up in practice when there's a
+- **Where his box is in the pit lane** (12-20, his: "dre would tell me before the race where the box was in the pit lane").
+  iRacing gives his stall, races.db pit entry and exit; e.g. "Your box is 10 seconds in". On his sheet first, then when it's said.
+- **Faster class approaching, in practice** (**built 12-20** on `claude/debrief-page`, his class too) (12-20, his, Glen practice: "I need heads up in practice when there's a
   faster class approaching me"). The blue flag call is race-only and counts lappers (`BlueFlags.Update`, `IsRace`);
   practice has no laps to be lapped on, so the trigger is a faster class's car closing behind him on track, by seconds.
   His to decide: the marks (the race's?), the wording, and whether his own class on a hot lap counts (the hot lap call).
@@ -511,7 +513,7 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   track and car in races.db (no data: his best lap ÷ 1.012). If possible, fuel for N + 1 ("20 laps, 21 if the leader
   averages 1:29.9; the fastest here averaged 1:29.6. Fuel for 21").
   **Pit stops (his, 12-11):** a race that needs a fuel stop takes the stop time off the race time for the laps shown.
-  The fuel to take ignores the stop loss (his: fuel sets the stops, the stops set the laps, the laps set the fuel; a
+  (12-20, his: live, the fill now takes the stop's fixed part off; strategy math, section 1.) The fuel to take ignores the stop loss (his: fuel sets the stops, the stops set the laps, the laps set the fuel; a
   loop, and more laps is the safe side). Leader's stops = `ceil(race fuel ÷ tank) − 1`. A stop = `drive-through + braking into the box + service
   + launch out of the box`; service = litres ÷ fill rate (+ tyres). Drive-through per track from races.db (23–55 s);
   measured 12-11: into the box 1.8 s, out 2.1 s; fill ≈ 3.4 s + litres ÷ 7.8 L/s (ARCA, Pocono only; other cars

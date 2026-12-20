@@ -46,7 +46,9 @@ fuller list, with keeping and gaining places, is in [mission](mission.md#who-spe
   laps left are counted with the stop's fixed part (drive-through, box, launch; races.db) taken off his driving time:
   `ceil(progress this lap + (leader's time to finish − fixed part) ÷ his pace)`. Not the fill or the tyres: any error is
   then extra fuel. There: 43.5 s off, 85 laps counted (86 without, 85 driven), 54 L instead of 57. A lap race takes nothing
-  off, as the leader's own stops move its end too. **?** Until he signs it off here.
+  off, as the leader's own stops move its end too. **Signed off, his, 12-20**, over his 12-11 "ignore the stop loss" (the
+  loop came from the fill's time, which stays out), as long as the 43.5 s is measured: it is, per track and car, from
+  races.db (the track's drive-through, his box-in, launch and fill start in that car); none there, nothing comes off.
 - **Cutting it close** (his, 12-18): within **half a lap** of running out or not (a setting). Said in litres: "Fuel
   to the end, cutting it close, 1.1 litres spare"; short: "Cutting it close on fuel, 0.8 litres short, save 0.1
   litres a lap" (the litres over the laps left). Wording placeholder.

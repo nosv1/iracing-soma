@@ -44,6 +44,9 @@ internal sealed class Pipeline(
     private readonly List<(EventFact Said, EventFact Scheduled)> _said = [];
     private readonly Lock _saidLock = new();
 
+    /// <summary>The last call said, null after the spotter: a countdown it came in on says what it's counting (12-20).</summary>
+    private EventFact? _lastSaid;
+
     /// <summary>A lap call as said was cut off by the spotter (Chris, 12-09): it moves to the next
     /// spot instead of being said again straight away. Any thread.</summary>
     private void SayRepeat(EventFact cut, double now)
@@ -52,6 +55,8 @@ internal sealed class Pipeline(
         {
             return; // the car is past him: nothing left to warn of
         }
+        again = Handler.NamedIfInterrupted(again, _lastSaid);
+        _lastSaid = again;
         lock (_saidLock)
         {
             if (_repeats.Count >= MaxCut)
@@ -433,6 +438,9 @@ internal sealed class Pipeline(
         player.Fuel.RoadMarginL = current.FuelRoadMarginL;
         player.Turns.LeadS = current.TurnLeadS;
         player.BlueFlags.WindowS = current.LappingWindowS;
+        player.Approach.WindowS = current.LappingWindowS;
+        player.Approach.MarksS = current.ApproachMarksS;
+        player.Approach.GroupGapS = current.ApproachGroupS;
         player.LappedAhead.MarkS = current.LappedAheadMarkS;
         player.LappedAhead.GroupGapS = current.PassGroupS;
         player.Grid.LengthS = current.GridLengthS;
@@ -496,6 +504,7 @@ internal sealed class Pipeline(
         if (_spotter.Update((CarLeftRight)frame.CarLeftRight, frame.SessionTime, frame.IsOnTrack, level) is { } call)
         {
             onSpotter(call, frame.SessionTime);
+            _lastSaid = null;
         }
 
         // A bad frame costs the engineer one frame, never the spotter or the run.
@@ -579,7 +588,8 @@ internal sealed class Pipeline(
                 .Where(f => !(f is StrategyFact && _cautionClock.PittedThisCaution))); // already pitted: stale
             foreach (EventFact fact in due)
             {
-                EventFact said = Handler.AtSayTime(fact, _session);
+                EventFact said = Handler.NamedIfInterrupted(Handler.AtSayTime(fact, _session), _lastSaid);
+                _lastSaid = said;
                 lock (_saidLock)
                 {
                     if (_said.Count >= MaxCut)
@@ -593,6 +603,7 @@ internal sealed class Pipeline(
             }
             foreach (EventFact fact in raceStart)
             {
+                _lastSaid = fact;
                 onFact(fact, frame.SessionTime);
             }
         }

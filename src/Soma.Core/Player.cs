@@ -63,6 +63,8 @@ internal sealed class Player
     private bool _lapGreen = true;
     public PitServiceWatch PitService { get; } = new();
     public BlueFlagWatch BlueFlags { get; } = new();
+    /// <summary>Faster cars approaching: other classes in a race, anyone in practice (12-20).</summary>
+    public ApproachWatch Approach { get; } = new();
     public LappedAheadWatch LappedAhead { get; } = new();
     public GridWatch Grid { get; } = new();
 
@@ -78,6 +80,8 @@ internal sealed class Player
     public QualifyingFact? NewQualifying { get; private set; }
     /// <summary>A lapping car's countdown call this frame; null most frames.</summary>
     public BlueFact? NewBlue { get; private set; }
+    /// <summary>A faster car or a string of them, counted in, this frame; null most frames.</summary>
+    public ApproachFact? NewApproach { get; private set; }
     /// <summary>Catching a car he's lapping, this frame; null most frames.</summary>
     public LappedAheadFact? NewLappedAhead { get; private set; }
     public BoxAheadFact? NewBoxAhead { get; private set; }
@@ -253,6 +257,7 @@ internal sealed class Player
         NewPitBox = PitBox.Update(session);
         NewPit = PitStop.Update(session);
         NewBlue = BlueFlags.Update(session);
+        NewApproach = Approach.Update(session);
         NewLappedAhead = LappedAhead.Update(session);
         (NewGridMark, NewGridAlarm) = Grid.Update(session);
         NewQualiExit = QualiExit.Update(session);

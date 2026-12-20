@@ -122,6 +122,27 @@ half a lap) that's at least half a lap ahead in the race: "P1 lapping you, 5 sec
 seconds", "1 second" (the gap at the lapping car's pace). Each mark once per approach; a car counted
 in stays quiet for 60 s (after his long repair, P14 and he swapped places three times).
 
+Since 12-20 this is his own class only; another class is "approaching" (next). iRacing's "Blue flag" too: with more than one
+class it's said only when a car of his class, a lap up, is within 3 s behind (his: "only call blue flag when it's the same
+class"). iRacing waves it at 0.7 to 2 s.
+
+## Faster car approaching (12-20)
+
+His ask after the Glen IMSA race: "just say faster class approaching (regardless if they're lapping)", "cluster the lapping
+cars", and in practice "in any case of a faster car approaching (same class or not) i need that heads up, use their typical
+paces against mine". `Approach.cs`.
+- **Race:** cars of other classes. **Practice:** any car.
+- **Faster:** its typical lap against his; before both have one, the classes' estimated laps, or in his class best against
+  best. Said only when it gains enough a lap to reach him within a lap (gap ≤ gain).
+- **Counted** at 5, 3 and 1 s (a setting): "Prototype approaching, 5 seconds", "3 seconds", "1 second". Several classes
+  together, or his own: "Faster car approaching".
+- **A string is one call:** cars each within 2 s of the next (his 1.5 to 2; a setting): "3 prototypes approaching, 5 seconds".
+  A car counted in stays quiet for 60 s.
+- **After another call** the count says what it's counting (his): "3 seconds to approaching prototype". The lapping car's and
+  the hot lap's countdown say their whole line again.
+- First seen inside the watch window (a start, off pit road): not counted in until it drops out, as the lapping car.
+- On his out lap in practice "Hot lap behind" speaks instead.
+
 ## Best laps (12-12)
 
 His ask: "overall session best, and personal session best when they happen", races and practice. The session's fastest

@@ -1204,7 +1204,8 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
   with no burn known, silent until it's measured, then the plan if a stop is needed; the fuel call counts stops as the
   plan does. Left over: the Briefing's notice, and whether the engineer's fuel line stays on air next to the plan.
 - **12-20 13:35:** section A is built on `claude/debrief-page` (not merged, not driven, release not republished): A1, A2, A4,
-  A5, and the pit road touch of A3. His to answer: the drive-through half of A3 (against his 12-09 call), A4's formula, and B2.
+  A5, and the pit road touch of A3; the drive-through half stays (his). A4's formula is signed off. Section B (faster cars
+  approaching) is built on the same branch. New idea, his: where his box is in the pit lane, said before the race (as DRE).
   The race is a golden transcript now. Run the human test "Pit stop, end to end" before he relies on the new fill.
 - **Start with section A** of the debrief (five bugs, no decision needed), then B, his biggest noise complaint. E1 to
   E4 (races.db reads his stops wrong; one rebuild, warn him first) before C1, C5 and C6, which lean on them. D2 needs its math signed off.

@@ -61,6 +61,10 @@ internal static class Handler
             {
                 facts.Add(blue);
             }
+            if (player.NewApproach is { } approach)
+            {
+                facts.Add(approach);
+            }
             if (player.NewBoxAhead is { } boxAhead)
             {
                 facts.Add(boxAhead);
@@ -155,7 +159,7 @@ internal static class Handler
         // Nobody can be lapping him before he's done a lap (12-09: "Blue flag" 2.7 s after the green).
         bool lapOne = session.IsRace && session.PlayerCar is not { EventLapsCompleted: >= 1 };
         List<EventFact> facts = [.. flags.NewFlags
-            .Where(flag => IsSpokenIn(session.SessionType, flag) && !(lapOne && flag == SessionFlags.Blue)
+            .Where(flag => IsSpokenIn(session.SessionType, flag) && !(flag == SessionFlags.Blue && (lapOne || (session.IsRace && !BlueFlagWatch.IsOwnClassFlag(session))))
                 && !(flag == SessionFlags.Green && !session.ClassStarted)) // his class's green comes later (12-13)
             .Select(flag => new FlagsChangedFact(flag, (flag & Yellows.Mask) != 0 ? cause : null))
             .DistinctBy(fact => fact.ToSpeech())]; // both yellows on one frame: one "Yellow"
@@ -210,11 +214,32 @@ internal static class Handler
         return fact switch
         {
             BlueFact { CarIdx: >= 0 } blue => Behind(session, me, blue.CarIdx) is { } s ? blue with { SecondsBack = s } : null,
+            ApproachFact { CarIdx: >= 0 } coming => Coming(session, me, coming.CarIdx) is { } s ? coming with { SecondsBack = s } : null,
             HotLapFact { CarIdx: >= 0 } hot => Behind(session, me, hot.CarIdx) is { } s ? hot with { SecondsBack = s } : null,
             LappedAheadFact { CarIdx: >= 0 } lapped => Ahead(session, me, lapped.CarIdx) is { } s ? lapped with { SecondsAhead = s } : null,
             _ => AtSayTime(fact, session),
         };
     }
+
+    /// <summary>A countdown behind him that another call came in on says what it's counting (his, 12-20: "3 seconds to
+    /// approaching prototype", a bare number only "when nothing was said in between"): the lapping car's and the hot lap's
+    /// say their whole line again. <paramref name="last"/>: the last call said, null after the spotter.</summary>
+    public static EventFact NamedIfInterrupted(EventFact fact, EventFact? last)
+    {
+        ArgumentNullException.ThrowIfNull(fact);
+        return fact switch
+        {
+            ApproachFact { First: false } coming when last is not ApproachFact => coming with { Interrupted = true },
+            BlueFact { First: false } blue when last is not BlueFact => blue with { First = true },
+            HotLapFact { First: false } hot when last is not HotLapFact => hot with { First = true },
+            _ => fact,
+        };
+    }
+
+    /// <summary>Whole seconds an approaching car is behind him, as <see cref="ApproachWatch"/> measures; null as <see cref="Behind"/>.</summary>
+    private static int? Coming(Session session, Car? me, int carIdx) =>
+        me is not null && session.Cars.TryGetValue(carIdx, out Car? car) && ApproachWatch.BackS(session, me, car) is >= 0.5 and { } s
+            ? (int)Math.Round(s, MidpointRounding.AwayFromZero) : null;
 
     /// <summary>Whole seconds a car is behind him on the road at its pace (as the countdowns measure); null when it's
     /// not within half a lap behind or under half a second away.</summary>
