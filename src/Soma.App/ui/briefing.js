@@ -98,6 +98,14 @@
     return m ? (Number(m[1] || 0) * 60) + Number(m[2]) : 0;
   }
   const tankL = () => { const v = Number($("bf-tank").value); return Number.isFinite(v) && v >= 1 ? v : 0; };
+  // How far a tank goes (12-19, his: "next to the tank input ... pure race laps"): the typed tank, else the plan's, at his
+  // burn here, in laps or minutes as the race's length is set; no formation, no margin.
+  let reach = {};
+  function showReach() {
+    const tank = tankL() || reach.tankL, laps = tank && reach.perLap > 0 ? tank / reach.perLap : null;
+    $("bf-reach").textContent = !laps ? "" : $("bf-timed").checked && reach.lapS > 0
+      ? `(${Math.floor(laps * reach.lapS / 60)} min)` : `(${laps.toFixed(1)} laps)`;
+  }
   // Laps of fuel before the green as he types them (12-19, a full formation lap); null when blank or not a number.
   const greenLaps = () => { const t = $("bf-green").value.trim(), v = Number(t); return t !== "" && Number.isFinite(v) && v >= 0 && v <= 5 ? v : null; };
   const raceQuery = () => (lapS($("bf-lead").value) ? `&lead=${lapS($("bf-lead").value)}` : "") + (tankL() ? `&tank=${tankL()}` : "")
@@ -225,6 +233,8 @@
       if (!useTyped) showLength(b);
       showRun(b);
       $("bf-tank").placeholder = b.tankL ? String(+b.tankL.toFixed(1)) : "";
+      reach = { tankL: b.tankL, perLap: b.litresPerLap, lapS: b.typicalLapS };
+      showReach();
       $("bf-green").placeholder = Number.isFinite(b.beforeGreenLaps) ? String(+b.beforeGreenLaps.toFixed(2)) : "";
       // The cards are information, not answers (12-14, his): one quiet line.
       $("bf-cards").innerHTML = b.cards.map(k => `<span>${esc(k.label)} <b>${esc(k.big)}</b> ${esc(k.small)}</span>`).join("");
@@ -440,6 +450,7 @@
     $(id).addEventListener("input", () => { if (id === "bf-qlen") qrun = null; clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
   }
   for (const id of ["bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag"]) $(id).addEventListener("change", () => { qrun = null; void draw(true); });
+  for (const id of ["bf-rlaps", "bf-timed", "bf-tank"]) $(id).addEventListener("input", showReach); // the tank's reach follows at once
   $("bf-qdn").addEventListener("click", () => stepRun(-1));
   $("bf-qup").addEventListener("click", () => stepRun(1));
   document.querySelector('.tabs button[data-page="briefing"]').addEventListener("click", open);
