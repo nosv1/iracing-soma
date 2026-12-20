@@ -524,7 +524,7 @@ internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLa
 
     public override string ToSpeech() =>
         (SavedFor is null ? $"Plan: {Stops()}" : $"{SavedForText(SavedFor)} Plan from the fuel in the car: {Stops()}")
-        + (SpareLaps is { } n && StopLaps.Count > 0 ? $". {SpareFact.Sentence(n)} to stop early" : "");
+        + (SpareLaps is { } n && StopLaps.Count > 0 ? $". {SpareFact.Sentence(n)}" : "");
 
     /// <summary>"Your saved plan is for 90 minutes, not this race."</summary>
     private static string SavedForText(RaceLength saved) => saved switch
@@ -800,7 +800,7 @@ internal sealed record Stint(bool ToTheEnd, int Minutes = 0, int Laps = 0, bool 
             return "Fueled to the end";
         }
         string length = Laps > 0 ? $"{Laps} {(Laps == 1 ? "lap" : "laps")}" : $"{Minutes} {(Minutes == 1 ? "minute" : "minutes")}";
-        string spare = Leaving && SpareLaps is { } n ? $", {SpareFact.Spare(n)}" : "";
+        string spare = Leaving && SpareLaps is { } n ? $", {SpareFact.Early(n)}" : "";
         return Leaving ? $"This stint will be {length}{spare}" : $"{length} to your stop";
     }
 }

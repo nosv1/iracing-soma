@@ -60,7 +60,7 @@ S2    697.85  spotter   Clear
 S2    699.25  engineer  Rain easing, now drizzle
 S2    714.95  engineer  Yellow. P10 caused it
 S2    723.55  engineer  Yellow cleared
-S2    729.45  engineer  Plan: Full tanks, 2 stops, laps 31 and 63, tyres at each. About 11 laps spare to stop early
+S2    729.45  engineer  Plan: Full tanks, 2 stops, laps 31 and 63, tyres at each. You can box up to 11 laps early
 S2    740.85  spotter   Car left
 S2    742.35  spotter   Clear
 S2    781.85  engineer  P30 behind is faster than you by 3.5 seconds a lap / They'll catch you in 3 laps
@@ -158,7 +158,7 @@ S2   1645.85  engineer  1 second
 S2   1704.75  engineer  P12 behind is faster than you by 0.5 seconds a lap / They'll catch you in 3 laps
 S2   1710.25  engineer  Prototype approaching, 5 seconds
 S2   1746.05  engineer  3 seconds
-S2   1768.85  engineer  About 9 laps spare, was 11
+S2   1768.85  engineer  Box up to 9 laps early now, was 11
 S2   1768.85  engineer  Personal best, 1:54.38
 S2   1769.95  engineer  Personal best, 1:53.86
 S2   1799.25  engineer  1 second to approaching prototype
@@ -319,7 +319,7 @@ S2   3726.18  engineer  3
 S2   3727.18  engineer  2
 S2   3728.18  engineer  1
 S2   3738.58  engineer  Consider setting to wet tyres, track is very lightly wet
-S2   3768.18  engineer  This stint will be 59 minutes, about 7 laps spare
+S2   3768.18  engineer  This stint will be 59 minutes, box up to 7 laps early
 S2   3774.48  engineer  Consider setting to wet tyres, track is very lightly wet
 S2   3774.48  engineer  Fastest lap, P1, 1:45.35
 S2   3795.78  spotter   Car left
@@ -459,7 +459,7 @@ S2   4897.73  engineer  1 minute
 S2   4915.63  engineer  10
 S2   4920.63  engineer  5
 S2   4922.63  engineer  3
-S2   4923.73  engineer  This stint will be 56 minutes, about 15 laps spare
+S2   4923.73  engineer  This stint will be 56 minutes, box up to 15 laps early
 S2   4931.93  engineer  Consider setting to wet tyres, track is very lightly wet
 S2   4954.53  engineer  Blue flag
 S2   4982.03  engineer  Prototype approaching, 5 seconds

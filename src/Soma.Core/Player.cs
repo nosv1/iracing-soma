@@ -50,7 +50,7 @@ internal sealed class Player
     public PitStopWatch PitStop { get; } = new();
     public PitBoxWatch PitBox { get; } = new();
     public FuelWatch Fuel { get; } = new();
-    /// <summary>The fuel window and the laps spare to stop early (12-20).</summary>
+    /// <summary>The fuel window and how many laps early he can box (12-20).</summary>
     public FuelWindowWatch FuelWindow { get; } = new();
     /// <summary>The window opening or the spare changing, at the line; null most frames.</summary>
     public EventFact? NewFuelWindow { get; private set; }
@@ -205,7 +205,7 @@ internal sealed class Player
         return plan.StopLaps.Count == 0 ? null : plan with { StopLaps = [.. plan.StopLaps.Select(lap => lap + done)] };
     }
 
-    /// <summary>The plan with the laps spare to stop early (his, 12-20), when its stops are the fewest the fuel needs; the
+    /// <summary>The plan with how many laps early he can box (his, 12-20), when its stops are the fewest the fuel needs; the
     /// window's changes are counted from it.</summary>
     private RacePlanFact WithSpare(Session session, RacePlanFact plan)
     {

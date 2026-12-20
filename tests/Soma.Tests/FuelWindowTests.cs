@@ -53,14 +53,14 @@ public class FuelWindowTests
     public void Says()
     {
         Assert.Equal("Fuel window open, box by lap 31", new FuelWindowFact(31).ToSpeech());
-        Assert.Equal("About 9 laps spare, was 12", new SpareFact(9, 12, 61).ToSpeech());
-        Assert.Equal("About 1 lap spare, was 3", new SpareFact(1, 3, 61).ToSpeech());
-        Assert.Equal("No laps spare, box on lap 61", new SpareFact(0, 2, 61).ToSpeech());
-        Assert.Equal("2 stops now, about 30 laps spare", new SpareFact(30, 1, 40, 2).ToSpeech());
-        Assert.Equal("One stop now, about 5 laps spare", new SpareFact(5, 0, 40, 1).ToSpeech());
-        Assert.Equal("This stint will be 59 minutes, about 8 laps spare",
+        Assert.Equal("Box up to 9 laps early now, was 12", new SpareFact(9, 12, 61).ToSpeech());
+        Assert.Equal("Box up to 1 lap early now, was 3", new SpareFact(1, 3, 61).ToSpeech());
+        Assert.Equal("No room to box early, box on lap 61", new SpareFact(0, 2, 61).ToSpeech());
+        Assert.Equal("2 stops now, box up to 30 laps early", new SpareFact(30, 1, 40, 2).ToSpeech());
+        Assert.Equal("One stop now, box up to 5 laps early", new SpareFact(5, 0, 40, 1).ToSpeech());
+        Assert.Equal("This stint will be 59 minutes, box up to 8 laps early",
             new Stint(false, Minutes: 59, Leaving: true) { SpareLaps = 8 }.Say());
-        Assert.Equal("Plan: Full tanks, 2 stops, laps 31 and 63, tyres at each. About 11 laps spare to stop early",
+        Assert.Equal("Plan: Full tanks, 2 stops, laps 31 and 63, tyres at each. You can box up to 11 laps early",
             new RacePlanFact(Strategy.FullTanks, [31, 63], [true, true]) { SpareLaps = 11 }.ToSpeech());
     }
 }

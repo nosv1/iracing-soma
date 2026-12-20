@@ -10,33 +10,27 @@ internal sealed record FuelWindowFact(int BoxByLap) : EventFact
 
 /// <summary>The laps he can stop early over the rest of the race without adding a stop changed by more than his burn's
 /// spread explains (his, 12-20: "if it ever changes i can be made aware of it"), the least of them ("read the minimum,
-/// can't hope there's more laps to spare"): "About 9 laps spare, was 12"; the stops when even his lowest burn needs a new
-/// count; none left, the lap to box on. <paramref name="Stops"/>: null when the count didn't change.</summary>
+/// can't hope there's more laps to spare"): "Box up to 9 laps early now, was 12" (his pick of the wording: "spare" sounded
+/// like too much fuel on board); the stops when even his lowest burn needs a new count; none left, the lap to box on.
+/// <paramref name="Stops"/>: null when the count didn't change.</summary>
 internal sealed record SpareFact(int Laps, int Was, int BoxByLap, int? Stops = null) : EventFact
 {
     public override string ToSpeech()
     {
         if (Stops is { } stops)
         {
-            return $"{(stops == 1 ? "One stop" : $"{stops} stops")} now, {Spare(Laps)}";
+            return $"{(stops == 1 ? "One stop" : $"{stops} stops")} now, {Early(Laps)}";
         }
-        return Laps <= 0 ? $"No laps spare, box on lap {BoxByLap}" : $"About {Laps} {(Laps == 1 ? "lap" : "laps")} spare, was {Was}";
+        return Laps <= 0 ? $"No room to box early, box on lap {BoxByLap}" : $"Box up to {LapsText(Laps)} early now, was {Was}";
     }
 
-    /// <summary>"about 9 laps spare", "about 1 lap spare", "no laps spare".</summary>
-    public static string Spare(int laps) => laps switch
-    {
-        <= 0 => "no laps spare",
-        1 => "about 1 lap spare",
-        _ => $"about {laps} laps spare",
-    };
+    /// <summary>"box up to 9 laps early", "box up to 1 lap early", "no room to box early".</summary>
+    public static string Early(int laps) => laps <= 0 ? "no room to box early" : $"box up to {LapsText(laps)} early";
 
-    /// <summary><see cref="Spare"/> starting a sentence: "About 9 laps spare".</summary>
-    public static string Sentence(int laps)
-    {
-        string spare = Spare(laps);
-        return string.Concat(spare[..1].ToUpperInvariant(), spare[1..]);
-    }
+    /// <summary>A sentence of its own, the plan's: "You can box up to 11 laps early", "No room to box early".</summary>
+    public static string Sentence(int laps) => laps <= 0 ? "No room to box early" : $"You can box up to {LapsText(laps)} early";
+
+    private static string LapsText(int laps) => laps == 1 ? "1 lap" : $"{laps} laps";
 }
 
 /// <summary>The pot of laps (his, 12-20: "i can technically stop a couple laps early every stint if the last stint still

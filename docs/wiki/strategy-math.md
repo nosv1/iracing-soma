@@ -280,7 +280,7 @@ His ask (12-18): a fuel placeholder so the tyres' cost can be tested. Per run (h
   Paul Ricard test drive 12-18 (21x in 15 laps) is why incidents can't drop a lap.
 - **?** Whether a straight line is the shape (tyres often fall off late, not evenly); the 4-lap minimum; the 2 %.
 
-## 11. Fuel window and laps spare (`FuelWindow.cs`), his rules 12-20
+## 11. Fuel window and boxing early (`FuelWindow.cs`), his rules 12-20
 
 His ask after the Glen: "I need to know I'm now able to stop for fuel without increasing the number of total stops",
 and "i can technically stop a couple laps early every stint if the last stint still has enough fuel": the laps spare
@@ -297,12 +297,12 @@ are one pot for the race, and "on the grid it could say how big that pot is".
   rate"): the counts are made at his highest and lowest burn of his last 5 clean green laps (the Glen: 3.14 to 3.40 L
   against a 3.26 median, 2 to 3 laps of spare). In a timed race the highest-burn end also counts the leader's extra lap
   when it's within the fuel call's border. **Said is the least** ("read the minimum, can't hope there's more laps to
-  spare"): "about 8 laps spare". The window opens and "box by" counts at the highest burn.
-- **When it's said**: with the plan on the grid; leaving the box with the stint ("This stint will be 59 minutes, about
-  7 laps spare"); the window once a stint ("Fuel window open, box by lap 30"), not when the stint starts open; at the
+  spare"), worded his way (12-20: "spare" sounded like too much fuel on board): "box up to 8 laps early". The window opens and "box by" counts at the highest burn.
+- **When it's said**: with the plan on the grid; leaving the box with the stint ("This stint will be 59 minutes, box up
+  to 7 laps early"); the window once a stint ("Fuel window open, box by lap 30"), not when the stint starts open; at the
   line when the error bar no longer overlaps the last one he heard, a lap apart counting as overlap (whole laps,
-  rounded down: rounding alone moves one by a lap), "About 9 laps spare, was 11"; when even the lowest burn needs
-  another stop count, "One stop now, about 5 laps spare"; none left, "No laps spare, box on lap 61". No change is said
+  rounded down: rounding alone moves one by a lap), "Box up to 9 laps early now, was 11"; when even the lowest burn needs
+  another stop count, "One stop now, box up to 5 laps early"; none left, "No room to box early, box on lap 61". No change is said
   until he has 5 clean green laps of his own.
 
 ## Not modelled yet (strategy he might expect)

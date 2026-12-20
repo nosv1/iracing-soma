@@ -74,7 +74,7 @@ S2    391.27  spotter   Clear
 S2    402.27  spotter   Car left
 S2    406.27  spotter   Still there
 S2    410.27  spotter   Still there
-S2    412.67  engineer  Plan: Full tanks, 5 stops, laps 15, 31, 47, 63 and 79, fuel only. About 15 laps spare to stop early
+S2    412.67  engineer  Plan: Full tanks, 5 stops, laps 15, 31, 47, 63 and 79, fuel only. You can box up to 15 laps early
 S2    412.67  engineer  Faster than P10 by 0.1 seconds / Gap to P10 ahead is 1.1 seconds / You'll catch them in 6 laps
 S2    412.67  engineer  Fastest lap, P2, 53.16
 S2    414.27  spotter   Still there
@@ -130,7 +130,7 @@ S2    736.48  engineer  Box in 5
 S2    738.58  engineer  3
 S2    739.58  engineer  2
 S2    740.58  engineer  1
-S2    750.38  engineer  This stint will be 16 laps, about 3 laps spare
+S2    750.38  engineer  This stint will be 16 laps, box up to 3 laps early
 S2    960.78  engineer  Pace car in the pits
 S2    964.58  engineer  Green
 S2    970.98  spotter   Car right
@@ -163,7 +163,7 @@ S2   1295.78  engineer  Box in 5
 S2   1297.88  engineer  3
 S2   1299.08  engineer  2
 S2   1300.18  engineer  1
-S2   1307.18  engineer  This stint will be 16 laps, about 10 laps spare
+S2   1307.18  engineer  This stint will be 16 laps, box up to 10 laps early
 S2   1521.18  engineer  Pace car in the pits
 S2   1525.68  engineer  Green
 S2   1532.08  spotter   Car left
@@ -189,7 +189,7 @@ S2   1752.18  engineer  Box in 5
 S2   1754.28  engineer  3
 S2   1755.28  engineer  2
 S2   1756.38  engineer  1
-S2   1762.78  engineer  This stint will be 16 laps, no laps spare
+S2   1762.78  engineer  This stint will be 16 laps, no room to box early
 S2   1977.38  engineer  Pace car in the pits
 S2   1982.18  engineer  Green
 S2   1988.58  spotter   Car left
@@ -240,7 +240,7 @@ S2   2255.88  engineer  Box in 5
 S2   2257.98  engineer  3
 S2   2258.98  engineer  2
 S2   2260.18  engineer  1
-S2   2267.78  engineer  This stint will be 16 laps, about 6 laps spare
+S2   2267.78  engineer  This stint will be 16 laps, box up to 6 laps early
 S2   2482.75  engineer  Pace car in the pits
 S2   2486.78  engineer  Green
 S2   2493.18  spotter   Car right
@@ -262,7 +262,7 @@ S2   2659.08  engineer  Box in 5
 S2   2661.18  engineer  3
 S2   2662.18  engineer  2
 S2   2663.28  engineer  1
-S2   2669.30  engineer  This stint will be 16 laps, about 10 laps spare
+S2   2669.30  engineer  This stint will be 16 laps, box up to 10 laps early
 S2   2883.08  engineer  Pace car in the pits
 S2   2887.38  engineer  Green
 S2   2893.78  spotter   Car right
@@ -299,7 +299,7 @@ S2   3115.38  engineer  Box in 5
 S2   3117.58  engineer  3
 S2   3118.68  engineer  2
 S2   3119.88  engineer  1
-S2   3126.28  engineer  This stint will be 15 laps, no laps spare
+S2   3126.28  engineer  This stint will be 15 laps, no room to box early
 S2   3339.68  engineer  Pace car in the pits
 S2   3343.68  engineer  Green
 S2   3349.08  engineer  Contact, you're at 8x
@@ -317,7 +317,7 @@ S2   3454.58  engineer  Box in 5
 S2   3456.78  engineer  3
 S2   3457.88  engineer  2
 S2   3459.08  engineer  1
-S2   3479.68  engineer  This stint will be 15 laps, about 3 laps spare
+S2   3479.68  engineer  This stint will be 15 laps, box up to 3 laps early
 S2   3607.08  engineer  Halfway home, 40 laps to go
 S2   3706.98  engineer  Pace car in the pits
 S2   3711.18  engineer  Green
@@ -400,7 +400,7 @@ S2   4483.70  spotter   Car right
 S2   4485.70  spotter   Clear
 S2   4487.60  spotter   Car right
 S2   4491.60  spotter   Still there
-S2   4494.40  engineer  About 9 laps spare, was 3
+S2   4494.40  engineer  Box up to 9 laps early now, was 3
 S2   4494.40  engineer  Fastest lap, P6, 52.49
 S2   4494.90  spotter   Clear
 S2   4525.60  spotter   Car right
@@ -445,7 +445,7 @@ S2   4944.50  engineer  To not get lapped, spare 55 seconds of 2 minutes 24 opti
 S2   4944.50  engineer  Optional repairs 2 minutes 24
 S2   4969.60  engineer  2 minutes
 S2   5004.10  engineer  Leave in 30 or lose a lap
-S2   5016.40  engineer  This stint will be 16 laps, about 11 laps spare
+S2   5016.40  engineer  This stint will be 16 laps, box up to 11 laps early
 S2   5084.00  engineer  20 laps to go
 S2   5147.00  engineer  Pace car in the pits
 S2   5150.90  engineer  Green

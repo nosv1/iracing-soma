@@ -239,7 +239,7 @@ races only.
   lap is "cutting it close" in litres, and in a timed race the leader's extra lap is said when it would leave him
   short. The math: [Strategy math](strategy-math.md).
 - **Fuel window** (12-20, his): "Fuel window open, box by lap 30" once a stint, when boxing that lap adds no stop even at
-  his highest burn of the last 5 laps; the least laps he can stop early over the race ("about 11 laps spare") with the
+  his highest burn of the last 5 laps; the least laps he can stop early over the race ("You can box up to 11 laps early") with the
   plan on the grid and leaving the box, and at the line when it changes by more than his burn's spread explains
   ([strategy math](strategy-math.md), section 11).
 - **Cautions**: iRacing sets caution waving (0x8000) then caution (0x4000), never the yellow bits;

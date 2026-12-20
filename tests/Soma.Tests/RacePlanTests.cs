@@ -101,7 +101,7 @@ public class RacePlanTests
         player.HandleFrame(AtTheLine(2, 46));
         Assert.Null(player.NewRacePlan); // one lap's burn isn't enough either
         player.HandleFrame(AtTheLine(3, 44));
-        Assert.Equal("Your saved plan is for 90 minutes, not this race. Plan from the fuel in the car: Full tanks, one stop, lap 24, fuel only. About 13 laps spare to stop early",
+        Assert.Equal("Your saved plan is for 90 minutes, not this race. Plan from the fuel in the car: Full tanks, one stop, lap 24, fuel only. You can box up to 13 laps early",
             player.NewRacePlan?.ToSpeech());
         player.HandleFrame(AtTheLine(4, 42));
         Assert.Null(player.NewRacePlan); // once
