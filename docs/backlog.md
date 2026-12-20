@@ -310,6 +310,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   **12-19, his:** the Debrief's Incidents panel names where each place is by turn number or straight (his saved turns),
   not metres from the line (`incidentsTable` in `debrief.js`, the "From the line" column and the strip's tooltips).
   In a turn: "T3". On a straight, by the nearer end (his): "exit of T3" if closer to T3, else "entry to T4".
+- **Say when the plan doesn't fit the race** (12-20, his: "notice how you're warning of app behavior, the app should make
+  this obvious ... HEY YOUR SAVED PLAN IS DIFFERENT THAN YOUR CURRENT SESSION"). Today: for a race with no plan of its
+  length, the grid quietly uses his last-picked plan of another length (the Glen 12-20: 2 h 40 race, only a 90 min plan
+  saved, stops 24 and 48). Wanted: the Briefing says it when the session's race is on screen, and the grid call says it
+  with its fix. **His to decide:** on a mismatch, does the grid still use his pick (and say so), or plan from the fuel in
+  the car (and say so)? Every call carries its fix: in the car he can't save a plan.
 - **Save a stop on the grid** (12-19, his): the grid plan Soma picks when none is saved leaves Save a stop out only
   because its estimate (about a litre a lap saved for a couple of seconds) isn't realistic. It comes back once a
   fuel-save test in practice measures what saving costs in lap time.
