@@ -322,7 +322,8 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   burn, pace and tyre falloff are each setup's. Tag every run with its setup (the session info carries it), measure
   per setup, and the briefing uses the race setup's numbers. A week's programme: baseline, fuel plan, setup work one
   change at a time, lock, long run on the race setup. Kin to the practice programme.
-- **Run plan display** (12-19, his: "a chunk of text"): now one line that opens to its steps; later a live checklist
+- **Run plan display** (12-19, his: "a chunk of text"; not built): Claude's pick, one line that opens to its steps
+  (as the evidence rows do), then later a live checklist
   that ticks runs off as Soma sees them ("Run 1 ✓ 85 L, 3 laps · Run 2: waiting for about 22 L").
 - **Turn numbers rendered ahead** (12-19, his first out lap): each line took about 1 s to render, most of its 1.5 s
   lead; render the 15 lines on joining, like the countdowns.
