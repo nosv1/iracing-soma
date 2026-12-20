@@ -1195,6 +1195,28 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
 
 ## Next
 
+**Handoff, 12-20 06:55, sections per track (read this one first):** `claude/sections` merged to `main` (his OK) and
+published 06:53. races.db is at **builder 8**, rebuilt on a copy and swapped in (his old one `history/races.db.before-v8`).
+He races the Glen at 8:00 (2 h 40, Merc GT3): he must save a 160 min plan in the Briefing, or the grid uses the 12-16
+90 min Classic Boot plan (stops 24 and 48).
+- **Built (his, 12-20):** one set of sections per track, his (Track tab, Edit sections, like turns) or Soma's picks
+  from every session there summed (Ricard: 449, 1148, 2721, 3694, 4593, 5092 m; Glen Classic Boot 7 sections from 10
+  sessions). Per track, not per car (his call; he puts per car at 20 %: it needs no rebuild, the crossings don't
+  depend on the cuts). **Timing lines every 25 m** (his: braking boards are 50 m apart), not 200 a lap; the section
+  rules in metres (ends within 50 m one place; braking 50 m back to 150 m on). races.db keeps `section_marks` and his
+  `lap_lines`; the Debrief times the track's sections from them, so moving a cut never reads recordings again.
+- **Moved by the 25 m lines:** pit loss stretches. Glen Classic Boot drive-through (his 10 green stops) 22.79 s, was
+  23.17 s over 9.
+- **Sweep (his question: "did we do a sweep for this bug?"):** a panel save dropped his sections (test caught it);
+  an older build dropped any setting it didn't know on its next save (now kept as it was: `SomaSettings.Unknown`); the
+  PC-only tests opened his real races.db and the schema's DROP TABLE removed last night's section tables from it (now
+  they read one copy a run, `Recordings.RaceDb()`, and opening the db never drops anything).
+- **Unseen by eye:** the Track tab's sections editor and the Debrief's Sections table. Ask him to look.
+- **Noted, not fixed:** the call windows and track maps split the lap into 400 regardless of length (14 m at Ricard,
+  63 m at the 24h), the same kind of inconsistency the timing lines had.
+- **Still open from 12-19:** the warm-up filter (Ricard tyre falloff reads -0.091), the fuel cost (Soma 0.012 vs his
+  0.008 by hand).
+
 **Handoff, 12-19 23:30, sections built (read this one first):** his folder is on `claude/sections` (30cab4f, not
 merged; the release is still `main`, 23:05). races.db rebuilt at builder 7 on a copy and swapped in (old one
 `history/races.db.before-v7`); 97 recordings in 194 s. Sections are cut a line before the earliest braking at the end
