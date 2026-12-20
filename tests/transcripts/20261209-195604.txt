@@ -420,7 +420,7 @@ S2   4666.20  spotter   Car left
 S2   4666.60  spotter   Clear
 S2   4678.80  engineer  Gap to P23 ahead is 21.9 seconds, you're 1.8 a lap quicker, still minus 50 iRating there
 S2   4705.10  engineer  Box this lap / Fuel only, add 33 litres
-S2   4747.20  engineer  Box, box
+S2   4747.20  engineer  Box, box / Fuel only, add 33 litres
 S2   4748.00  spotter   Car left
 S2   4750.90  spotter   Clear
 S2   4757.30  spotter   Car left
@@ -430,7 +430,7 @@ S2   4765.30  spotter   Still there
 S2   4768.50  spotter   Clear
 S2   4797.40  spotter   Wait, After P20, 10 seconds
 S2   4797.50  engineer  Contact, you're at 21x
-S2   4812.60  engineer  Box, box
+S2   4812.60  engineer  Box, box / Fuel only, add 35 litres
 S2   4814.90  engineer  Pace car is rolling, 21 seconds ahead
 S2   4829.00  engineer  Box. Fill it, another stop to come, 4 tyres
 S2   4927.90  engineer  Stopping for 35 litres of fuel and tearoff

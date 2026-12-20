@@ -479,6 +479,10 @@ internal static class Program
                 Log.Info($"grid alarm: {fact.ToSpeech()}");
                 return;
             }
+            if (fact is BoxAheadFact { Service: { } service })
+            {
+                voice.RenderAhead(new BoxReminderFact(service).ToSpeech()); // "Box, box" comes a lap later, at once
+            }
             if (fact is RejoinFact rejoin)
             {
                 audio.PlaySpotter(voice.SpotterPhrases(rejoin.Parts)); // clips rendered ahead, the spotter's voice (12-13)

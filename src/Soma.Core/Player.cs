@@ -92,7 +92,7 @@ internal sealed class Player
     {
         if (boxAhead is { IsBoxThisLap: true })
         {
-            BoxReminder.Arm();
+            BoxReminder.Arm(boxAhead.Service);
         }
         else if (boxAhead is { Call: BoxAheadCall.Missed })
         {

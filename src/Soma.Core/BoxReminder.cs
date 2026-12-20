@@ -19,11 +19,13 @@ internal sealed class BoxReminder
     public IReadOnlyList<StraightWindow> Windows { get; set; } = [];
 
     private bool _armed;
+    private PitPlan? _service;
     private double _lastDist = -1;
 
     public bool Armed => _armed;
 
-    public void Arm() => _armed = true;
+    /// <summary>Armed by a box call; <paramref name="service"/> is said with it.</summary>
+    public void Arm(PitPlan? service = null) => (_armed, _service) = (true, service);
 
     public void Disarm() => _armed = false;
 
@@ -48,7 +50,7 @@ internal sealed class BoxReminder
             return null;
         }
         _armed = false;
-        return new BoxReminderFact();
+        return new BoxReminderFact(_service);
     }
 
     /// <summary>Where it's said: the start of the <paramref name="before"/>-th window ending before pit entry (within

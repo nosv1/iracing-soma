@@ -210,7 +210,7 @@ ahead of the leader on the road, so the stop doesn't drop him into the leader's 
   within 3 laps (setting): "Box within 3 laps to stay ahead of the leader, no extra stop", "Box this lap…". Once it's gone: "Too
   late to box ahead of the leader. Stay out till they're by", then, at the pit entry before the lap the leader
   catches him: "The leader will catch you this lap. Box this lap" (his: in the pits as they come by; "Leader's by. Box
-  this lap" if they get by sooner than the pace said). Each "box this lap" arms "Box, box" in the call window before pit
+  this lap" if they get by sooner than the pace said). Each "box this lap" arms "Box, box" with its service (12-20, his: every box call says the service; rendered ahead) in the call window before pit
   entry (a setting, 1 or 2 back). Decided 30 m past pit entry, on track, his pit-road flag off; pit entry learned from
   the cars that use it. Tyres when the fill is over 50 % of the car's tank as built, not the BoP cap (his, 12-13: a set lasts about a standard tank; the Merc: over 53 L), else fuel only. **Ovals: fuel only** for now (his, 12-13: tyres there go by green running
   and more, a different strategy, his to design). Silent when fuel brings him in first (the fuel call's), under caution, or
