@@ -20,6 +20,10 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
     public const int MaxLaps = 2_000;
     public const int MaxStops = 200;
 
+    /// <summary>Pit road for less than this isn't a visit (12-19: Southern National and Daytona had 0.2 s blips, two frames
+    /// on the apron, stored as stops with a 0.0 s loss that pulled the pit-lane median down).</summary>
+    public const double MinLaneS = 3;
+
     /// <summary>iRacing posts CarIdxLastLapTime 1-2 s after the crossing (notes 10-18); wait this long.</summary>
     public const double OfficialWaitS = 8;
 
@@ -81,7 +85,7 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
             return;
         }
         _lapCaution |= ctx.Caution;
-        _lapPit |= car.OnPitRoad;
+        _lapPit |= car.OnPitRoad && _stop is { } visit && ctx.T - visit.InAtS >= MinLaneS; // a blip isn't a pit lap
         PostOfficial(car, ctx.T);
         Cross(car, ctx, extras);
         TrackStop(car, ctx);
@@ -182,6 +186,10 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
             return;
         }
         _stop = null;
+        if (ctx.T - open.InAtS < MinLaneS)
+        {
+            return; // a blip onto pit road (an apron, a line crossed), not a stop: no stop, no new stint
+        }
         _stintStart = Math.Max(car.LapCompleted, 0);
         ClosedStop = new StopRow(subSessionId, sessionNum, carIdx, open.Lap, open.InAtS, ctx.T, open.StoppedS,
             open.Caution, open.FromTrack, open.InPct, car.Pct)

@@ -81,6 +81,22 @@ public class RaceDbTests
         return track;
     }
 
+    /// <summary>12-19, Southern National: two frames on pit road (an apron) aren't a stop, a pit lap or a new stint.</summary>
+    [Fact]
+    public void ABlipOntoPitRoadIsNotAStop()
+    {
+        var track = new CarTrack(1, 2, 5);
+        Drive(track, -1, 0.5, t => At(t, t < 0 ? -1 : 0));
+        Drive(track, 1, 249, t => At(t, (int)(t / 100)));
+        track.Update(At(250, 2, pit: true), new TickContext(250, false, Len), None);
+        track.Update(At(250.2, 2, pit: true), new TickContext(250.2, false, Len), None);
+        Drive(track, 251, 430, t => At(t, (int)(t / 100)));
+        track.Finish(Stretch);
+        Assert.Empty(track.Stops);
+        Assert.DoesNotContain(track.Laps, l => l.PitRoad);
+        Assert.Equal([1, 2, 3, 4], track.Laps.Select(l => l.StintLap));
+    }
+
     [Fact]
     public void StopKeepsLaneTimeStoppedTimeAndLoss()
     {
