@@ -1200,8 +1200,12 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
   His call: keep warm-up laps, filter by pace; 2 % is 2.5 s at Ricard and the warm-ups were 1 % off, so the window
   needs about 0.8 %, or a window per section (a warm-up is slow everywhere, a mistake in one section). Decide with the
   Debrief showing both windows.
-- **Sections** for his look (not yet approved): Ricard map with the generated sections, scratch
-  `ricard_sections.png`: T1-T2 0-1149 m, T3-T7 -2736, T8-T9 -3746, T10-T11 -4603, T12-T13 -5091, T14-T15 to the line.
+- **Sections** (Ricard map, scratch `ricard_sections.png`; the app's maps are right, only that plot was y-flipped):
+  T1-T2 0-1149 m, T3-T7 -2736, T8-T9 -3746, T10-T11 -4603, T12-T13 -5091, T14-T15 to the line. **His rule, agreed
+  23:30: cut only at braking points, never at the line** ("for timing's sake, no matter where the line is, it's still
+  once a lap"): T14-T15 runs across the line to just before T1's braking (about 460 m), and T1-T2 starts there. A
+  lap's sections still cover the track once (a theoretical best still adds up), not iRacing's line-to-line lap; the
+  wrapping section is listed with the lap it starts in; an in-lap's cut section and the out lap don't count.
 - **Next, his asks:** (1) sections in Soma (generated per track, his turns' names) and in the Debrief with section
   times and the 2 % windows for laps and sections (builder bump: rebuild a copy, swap in); (2) the warm-up filter
   above; (3) the backlog items below.
