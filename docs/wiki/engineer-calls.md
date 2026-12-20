@@ -234,7 +234,9 @@ races only.
 - **Under caution, nothing about pace**: lap calls skip a lap with a caution in it; after-pass and
   car-lapping-you are off; only green laps (no pit road, no caution, for both cars) are compared.
 - **Leave or lose a lap**: in the stall with repairs running, threat (pace car under caution, else
-  the leader on iRacing's estimated clock) to pit exit, less the drive out at the limit + 2.5 s launch.
+  the leader on iRacing's estimated clock) to pit exit, less the drive out at the limit + 2.5 s launch. Since 12-20 zero
+  keeps him ahead through his out lap, counts for the car behind him too, and "Let the leader by" when it's too late
+  ([strategy math](strategy-math.md), section 2).
   Pit exit is learned from cars leaving pit road.
 - **Car lapping you**: only cars Soma saw beyond the 8 s window first (restarts, pit exits).
 - **Close enough to see** (1 s): no caught, gap or fastest-behind call about such a car.

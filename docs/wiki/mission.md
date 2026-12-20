@@ -131,7 +131,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Box, box | Action | Box, box | On the lap he's coming in, before pit entry |
 | Pit service | Proof | Stopping for 4 tyres, 37 litres of fuel and tearoff | On entering pit road |
 | Pit repairs | Both | Repairs 1 minute 20, optional 2 minutes 10. Required repairs done | In the stall, then a countdown |
-| Leave or lose a lap | Both | Leave in 8 or lose a lap | In the stall while repairing: the pace car or leader to pit exit, less his drive out |
+| Leave or lose a lap | Both | Leave in 8 or lose a lap. Leave in 30 to stay ahead of P7. Let the leader by, 5 seconds | In the stall while repairing: the pace car, the leader or the car behind to pit exit, less his drive out and enough to stay ahead through his out lap |
 | Strength of field | Proof | Strength of field 2123. You're 8th of 12 by iRating | Races, on joining and at the start |
 | iRating line | Proof | P7 or better gains iRating | Races, on joining and at the start |
 | Drivers you've raced | Proof | (drivers in this race he's raced before) | On joining |

@@ -135,6 +135,9 @@ internal sealed record SomaSettings
     /// <summary>Leave the pits: marks (seconds left) and the launch allowance.</summary>
     public int[] PitLeaveMarksS { get; init; } = [.. PitLeaveWatch.DefaultMarksS];
     public double PitLaunchS { get; init; } = PitLeaveWatch.DefaultLaunchS;
+    /// <summary>Leave the pits (12-20): Soma's error on a car's arrival at pit exit, and his out lap's loss.</summary>
+    public double PitLeaveCushionS { get; init; } = PitLeaveWatch.DefaultCushionS;
+    public double PitLeaveOutLapS { get; init; } = PitLeaveWatch.DefaultOutLapS;
     /// <summary>Lap time a kg of fuel costs (12-18, his placeholder from Gemini's 0.03–0.04 s, unverified): takes fuel out
     /// of the debrief's tyre wear cost.</summary>
     public double FuelCostSPerKg { get; init; } = Debrief.DefaultFuelCostSPerKg;
@@ -319,6 +322,8 @@ internal sealed record SomaSettings
         TrackSections = [.. (TrackSections ?? []).Where(t => t is { TrackId: > 0 }).TakeLast(TrackSectionsSaved.MaxTracks)
             .Select(t => t with { Pcts = TrackSectionsSaved.Clean(t.Pcts) })],
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
+        PitLeaveCushionS = Math.Clamp(double.IsFinite(PitLeaveCushionS) ? PitLeaveCushionS : PitLeaveWatch.DefaultCushionS, 0, 10),
+        PitLeaveOutLapS = Math.Clamp(double.IsFinite(PitLeaveOutLapS) ? PitLeaveOutLapS : PitLeaveWatch.DefaultOutLapS, 0, 30),
         RunMinLaps = Math.Clamp(RunMinLaps, 1, 20),
         FuelPlanGapKg = Math.Clamp(double.IsFinite(FuelPlanGapKg) ? FuelPlanGapKg : 30, 5, 100),
         TyrePlanMinLaps = Math.Clamp(TyrePlanMinLaps, 3, 100),

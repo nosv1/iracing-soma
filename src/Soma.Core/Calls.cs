@@ -127,7 +127,7 @@ internal sealed class CallScheduler
         FuelFact { Caution: true } => FactKind.CautionStrategy,
         TyreStintFact => FactKind.CautionStrategy,
         FuelFact => FactKind.Fuel,
-        LeaveFact => FactKind.PitLeave,
+        LeaveFact or LetByFact => FactKind.PitLeave,
         QualiExitFact => FactKind.QualiExit,
         RacePlanFact => FactKind.RacePlan,
         BlueFact or LappedFact => FactKind.LappedComing,

@@ -184,6 +184,14 @@ public class PitBoxTests
     public void LeaveIsSaid(int seconds, bool first, string said) =>
         Assert.Equal(said, new LeaveFact(seconds, first).ToSpeech());
 
+    [Fact]
+    public void LeaveForAPlaceAndLetByAreSaid()
+    {
+        Assert.Equal("Leave in 30 to stay ahead of P7", new LeaveFact(30, First: true) { For = LeaveFor.Place, Position = 7 }.ToSpeech());
+        Assert.Equal("Let the leader by, 12 seconds", new LetByFact(12, 1).ToSpeech());
+        Assert.Equal("Let the leader and 2 more by, 1 second", new LetByFact(1, 3).ToSpeech());
+    }
+
     /// <summary>On stopping, the optional repair he'll leave behind (Chris, 12-11): required + optional - margin,
     /// at most the optional; nothing when it all fits.</summary>
     [Theory]

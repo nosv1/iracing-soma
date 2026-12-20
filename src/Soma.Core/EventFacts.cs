@@ -440,13 +440,33 @@ internal sealed record LeaveFact(int SecondsLeft, bool First, int? SpareOptional
 {
     private const int MinutesOverS = 120;
 
-    public override string ToSpeech() => SpareOptionalS is { } spare ? $"To not get lapped, spare {SpareOf(spare, Math.Max(spare, OptionalS))}"
+    /// <summary>What leaving protects: a lap, or his place against <see cref="Position"/> (12-20).</summary>
+    public LeaveFor For { get; init; } = LeaveFor.Lap;
+
+    public int Position { get; init; }
+
+    public override string ToSpeech() => SpareOptionalS is { } spare
+            ? $"{(For == LeaveFor.Place ? $"To stay ahead of P{Position}" : "To not get lapped")}, spare {SpareOf(spare, Math.Max(spare, OptionalS))}"
         : SecondsLeft <= 0 ? "Go now"
-        : First ? $"Leave in {SecondsLeft} or lose a lap" : $"{SecondsLeft}";
+        : !First ? $"{SecondsLeft}"
+        : For == LeaveFor.Place ? $"Leave in {SecondsLeft} to stay ahead of P{Position}"
+        : $"Leave in {SecondsLeft} or lose a lap";
 
     private static string SpareOf(int spare, int optional) => optional > MinutesOverS
         ? $"{PitFact.Span(spare)} of {PitFact.Span(optional)} optional repair"
         : $"{spare} of {optional} seconds of optional repair";
+}
+
+/// <summary>Too late to leave ahead of the leader, repairs still running (his, 12-20: "perhaps it's faster to let the leader's
+/// by on out lap ... two birds one stone"): the seconds until it, and any cars close behind it, are past pit exit.
+/// Placeholder wording.</summary>
+internal sealed record LetByFact(int SecondsS, int Cars) : EventFact
+{
+    public override string ToSpeech()
+    {
+        string who = Cars <= 1 ? "the leader" : Cars == 2 ? "the leader and 1 more" : $"the leader and {Cars - 1} more";
+        return $"Let {who} by, {(SecondsS == 1 ? "1 second" : $"{SecondsS} seconds")}";
+    }
 }
 
 /// <summary>The engineer's countdown lines, said to the second, so rendered ahead (12-15, his: they came a second or two
