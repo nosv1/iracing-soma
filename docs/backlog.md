@@ -58,11 +58,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Bugs (his flags)
 
-- **Stop cost from broken test-drive laps** (12-19, the Ricard pit test): the log said "stop for track 606: 143.8 s +
-  litres / 2.14 L/s". From the 12-17 test drive's stops on laps 1 and 2 (losses 150 s and 120 s): those laps were a
-  155 s out lap and a 244 s lap, not an in lap and an out lap against green running. Real at Ricard: 71.9 s on pit road,
-  31.0 s stopped (4 tyres, 26 L). Feeds the briefing's strategies and the box-ahead call, so Ricard's strategies are off
-  until fixed. His call: which stops count (green in and out laps only, or drop test drives' reset laps).
+- **Stop cost from broken test-drive laps** (12-19, Claude's flag from the Ricard pit test): **fixed on
+  `claude/race-plan-picker`** by his rule, the loss timed from his last braking point before pit road to his first after
+  it (Ricard 150 s became 29 s of lane, the Glen about 23 s). Left: two oval stops read 0.0 s (Daytona 12-08, Southern
+  National 12-13), and stops he sat in for minutes in practice read short (the Glen 12-15, 189 s stopped, 4.8 s lane).
 - **The box call asks a lap too much fuel when said late in a lap** (12-18 Monza, `20261218-201254`, 1533 s): "Box this
   lap, add 40 litres" was said just before the line (Monza's pit entry is before it). The fill counts the lap he's on as a
   whole lap when he's 98% through it: 4 L too many. Right: 36 L (10 laps after the stop at 3.65 L, the 1.1-lap reserve, less
@@ -310,6 +309,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   **12-19, his:** the Debrief's Incidents panel names where each place is by turn number or straight (his saved turns),
   not metres from the line (`incidentsTable` in `debrief.js`, the "From the line" column and the strip's tooltips).
   In a turn: "T3". On a straight, by the nearer end (his): "exit of T3" if closer to T3, else "entry to T4".
+- **Save a stop on the grid** (12-19, his): the grid plan Soma picks when none is saved leaves Save a stop out only
+  because its estimate (about a litre a lap saved for a couple of seconds) isn't realistic. It comes back once a
+  fuel-save test in practice measures what saving costs in lap time.
+- **A rebuild of races.db in about a minute** (12-19, his: "17 minutes is insane"): recordings now read in parallel
+  (5.6 min for 91). Next: read only the fields the builder uses from each frame (UTF-8 bytes straight to the JSON reader,
+  not a string per line), likely several times faster again.
 - **Tyre options in the race strategies** (12-18, his): no tyres and 2-tyre stops, a switch per strategy (Claude: set per
   stop, 4 / 2 / none; every combination is 27 rows at 3 stops). **The 2-tyre stop time is a gap filled from his own data**
   (Missing until he does one; the Glen's other cars said about 44 s against 33 none and 53 four, Tyres or not above).

@@ -1183,6 +1183,20 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
 
 ## Next
 
+**Handoff, 12-19 18:30, Ricard prep (read this one first):**
+- **State:** his folder is on `claude/race-plan-picker` (3b65f15), on top of `claude/live-pages` (the other session's,
+  untested by him). None merged. The release (`publish/working`) is this branch, published 18:29. races.db is already
+  rebuilt at builder version 5 (his old one: `history/races.db.before-v5`), so Soma won't rebuild on start.
+- **Built today (his designs):** race plan picker (a plan per race length; the grid uses the race's length, else his
+  pick; no expiry); road fuel margin 1.0 L (a setting beside the oval one; he stutters at 0.3 to 0.4 L); the plan said
+  as he gets in the car on the grid, and with none saved, Full tanks from the fuel in the car (Save a stop left out until
+  measured); pit loss between braking points; recordings read in parallel (17 min to 5.6 for a rebuild).
+- **Pit stop human test passed** at Ricard (`20261219-171513`): Soma's 26 L won over autofill; under Runs.
+- **Practice debrief idea** (his): show time on the table by turn, sections cut where long flat-out runs end; Ricard
+  numbers in the backlog (2:02.65 best, 2:02.04 from his own best corners; T3-T7 and T8-T9 most).
+- **Before Tuesday's Ricard race:** tyre life is still 30 % on his panel (back to 150 %); save Tuesday's plan in the
+  briefing with its length; look at the picker and the grid plan in Soma Dev (unseen by him).
+
 **Handoff, 12-19 18:10, live pages (read this one first):**
 - **State:** main 8655de2 = the release (published 18:03); his folder on main. 651 tests pass, 12 skipped, goldens unchanged.
   The other session's worktree `soma-plans` (`claude/race-plan-picker`, uncommitted edits) is built on an earlier commit
