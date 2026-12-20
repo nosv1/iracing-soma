@@ -87,6 +87,34 @@ internal static class BriefingData
             """, trackId, carId).Select(r => ToLap(r) with { Session = r[10] as string ?? "" })];
     }
 
+    /// <summary>His laps at a track and car for the run plans (12-19), oldest first, not against AI: clean is green, off pit
+    /// road, with no new incident; a lap whose stop put new tyres on (or a reset or tow, which may: unverified) says so.</summary>
+    public static List<RunLap> RunLaps(RaceDb db, int trackId, int carId)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        var laps = new List<RunLap>();
+        string session = "";
+        int incidents = 0;
+        foreach (object?[] r in db.Rows($"""
+            SELECT l.recording, l.session_num, l.lap, l.lap_time_s, l.fuel_l, l.caution, l.pit_road, l.incidents,
+                   EXISTS (SELECT 1 FROM stops s WHERE s.recording = l.recording AND s.session_num = l.session_num
+                           AND s.car_idx = l.car_idx AND s.lap = l.lap AND (s.tyres_changed > 0 OR s.from_track = 0))
+            FROM laps l JOIN events e ON e.recording = l.recording AND e.subsession_id = l.subsession_id
+            WHERE e.track_id = $p0 AND e.car_id = $p1 AND l.car_idx = e.my_car_idx AND {NotAi}
+            ORDER BY e.started_utc, l.recording, l.session_num, l.lap
+            """, trackId, carId).Take(RunPlans.MaxLaps))
+        {
+            string key = $"{r[0]}/{r[1]}";
+            int count = Int(r[7]) ?? 0;
+            bool newIncident = key == session && count > incidents;
+            (session, incidents) = (key, count);
+            bool pit = Int(r[6]) == 1;
+            laps.Add(new RunLap(key, Int(r[2]) ?? 0, Dbl(r[3]) is > 0 and { } t ? t : null, Dbl(r[4]),
+                Clean: Int(r[5]) == 0 && !pit && !newIncident, pit, NewTyres: Int(r[8]) == 1));
+        }
+        return laps;
+    }
+
     /// <summary>Every car's laps in one race session.</summary>
     public static List<DbLap> RaceLaps(RaceDb db, string recording, int sessionNum)
     {

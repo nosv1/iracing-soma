@@ -88,6 +88,23 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         return combos;
     }
 
+    /// <summary>The run plans' measurements here (12-19): the fuel cost from his heavy-light-heavy runs, else the
+    /// placeholder setting; the tyre falloff figured at that cost.</summary>
+    private static BriefingFacts WithRunPlans(BriefingFacts facts, List<RunLap> laps, SomaSettings settings)
+    {
+        var rules = new RunPlanRules(settings.RunSettleLaps, settings.RunMinLaps, settings.FuelPlanGapKg, settings.TyrePlanMinLaps);
+        List<Run> runs = RunPlans.Runs(laps, rules);
+        List<double> costs = RunPlans.FuelCosts(runs, rules);
+        double cost = Briefing.Median(costs) ?? settings.FuelCostSPerKg;
+        return facts with
+        {
+            FuelCosts = costs,
+            TyreFalloffs = RunPlans.TyreFalloffs(runs, rules, cost),
+            FuelCostUsed = cost,
+            RunPlanKnown = settings.RunPlanKnown,
+        };
+    }
+
     public BriefingReport Report(BriefingAsk ask, SomaSettings settings)
     {
         ArgumentNullException.ThrowIfNull(ask);
@@ -104,7 +121,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         // The tank this event allows: his when he typed it (12-14, his: "a setting to edit the tank size"), else the session's,
         // else the last one races.db has here.
         double eventTank = ask.TankL ?? (now is { TankL: > 0 } ? now.TankL : BriefingData.Dbl(combo?[7]) ?? 0);
-        var facts = new BriefingFacts(mine, here, all, driveThroughs, eventTank,
+        BriefingFacts facts = new BriefingFacts(mine, here, all, driveThroughs, eventTank,
             now?.Kind ?? KindOf(combo), settings.TrackSpots.ContainsKey(ask.TrackId))
         {
             Wet = ask.Wet,
@@ -113,6 +130,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             Fill = Briefing.FitFill([.. fuelStops.Select(s => (s.Litres, s.StoppedS))]),
             Box = BriefingData.BoxTimes(db, ask.CarId),
         };
+        facts = WithRunPlans(facts, BriefingData.RunLaps(db, ask.TrackId, ask.CarId), settings);
         // The tank as built for the tyre rule (his, 12-13: tyres over half of it): the session's, else the car's biggest
         // tank in races.db (12-14: the Glen's 84.8 L BWRL cap took tyres on a 51 L fill; the Merc is 106 L).
         double fullTank = now is { FullTankL: > 0 } live ? live.FullTankL : BriefingData.CarTankL(db, ask.CarId) ?? 0;

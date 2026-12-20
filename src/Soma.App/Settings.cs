@@ -131,6 +131,16 @@ internal sealed record SomaSettings
     public double FuelCostSPerKg { get; init; } = Debrief.DefaultFuelCostSPerKg;
     /// <summary>The debrief drops a lap this much slower than its run's median as a mistake (12-18).</summary>
     public double DebriefSlowPercent { get; init; } = Debrief.DefaultSlowPercent;
+    /// <summary>Run plans (12-19): laps after the out lap that don't count.</summary>
+    public int RunSettleLaps { get; init; } = 1;
+    /// <summary>Run plans: counted laps a run needs.</summary>
+    public int RunMinLaps { get; init; } = 2;
+    /// <summary>Fuel plan: kg between the light run and each heavy run.</summary>
+    public double FuelPlanGapKg { get; init; } = 30;
+    /// <summary>Tyre plan: counted laps a run needs.</summary>
+    public int TyrePlanMinLaps { get; init; } = 8;
+    /// <summary>Run plans: measurements for Known.</summary>
+    public int RunPlanKnown { get; init; } = 2;
     /// <summary>Tyre sets to use in a race with a set limit, the start included; 0 = all.</summary>
     public int TyreSetsToUse { get; init; }
 
@@ -299,6 +309,11 @@ internal sealed record SomaSettings
         TrackTurns = [.. (TrackTurns ?? []).Where(t => t is { TrackId: > 0 }).TakeLast(TrackTurnsSaved.MaxTracks)
             .Select(t => t with { Pcts = TrackTurnsSaved.Clean(t.Pcts) })],
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
+        RunSettleLaps = Math.Clamp(RunSettleLaps, 0, 5),
+        RunMinLaps = Math.Clamp(RunMinLaps, 1, 20),
+        FuelPlanGapKg = Math.Clamp(double.IsFinite(FuelPlanGapKg) ? FuelPlanGapKg : 30, 5, 100),
+        TyrePlanMinLaps = Math.Clamp(TyrePlanMinLaps, 3, 100),
+        RunPlanKnown = Math.Clamp(RunPlanKnown, 1, 10),
         DebriefSlowPercent = Math.Clamp(double.IsFinite(DebriefSlowPercent) ? DebriefSlowPercent : Debrief.DefaultSlowPercent, 0.5, 20),
         FuelCostSPerKg = Math.Clamp(double.IsFinite(FuelCostSPerKg) ? FuelCostSPerKg : Debrief.DefaultFuelCostSPerKg, 0, 0.2),
         LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),

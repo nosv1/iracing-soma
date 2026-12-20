@@ -30,6 +30,19 @@ internal sealed record BriefingFacts(
     /// <summary>His box in and launch times in this car (12-11: per car, his rule).</summary>
     public List<(string When, double BoxInS, double LaunchS)> Box { get; init; } = [];
 
+    /// <summary>Fuel plan measurements here, seconds a lap per kg (12-19); the tyre plan's, seconds a lap per lap on the set,
+    /// with the fuel cost they were figured at and whether that was measured or the placeholder setting.</summary>
+    public List<double> FuelCosts { get; init; } = [];
+
+    public List<double> TyreFalloffs { get; init; } = [];
+
+    public double FuelCostUsed { get; init; }
+
+    public bool FuelCostMeasured => FuelCosts.Count > 0;
+
+    /// <summary>Measurements for Known (a setting).</summary>
+    public int RunPlanKnown { get; init; } = 2;
+
     public double? BoxInS => Briefing.Median([.. Box.Select(b => b.BoxInS)]);
 
     public double? LaunchS => Briefing.Median([.. Box.Select(b => b.LaunchS)]);

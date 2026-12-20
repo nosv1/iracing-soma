@@ -20,6 +20,8 @@ internal static class BriefingRows
                 { Evidence = BriefingEvidence.BeforeGreen(f) },
             PitLaneRow(f) with { Evidence = BriefingEvidence.PitLane(f) },
             FillRow(f) with { Evidence = BriefingEvidence.Fill(f) },
+            FuelWeightRow(f),
+            TyreFalloffRow(f),
             BoxRow(f) with { Evidence = BriefingEvidence.Box(f) },
             new("Spots 1 and 2", f.SpotsSet ? "Known" : "Thin", f.SpotsSet ? "Set for this track" : "Default: the line and halfway", f.SpotsSet ? "" : "Set them on Track spots",
                 f.SpotsSet ? "You set them" : "The default spots, not chosen for this track"),
@@ -236,12 +238,38 @@ internal static class BriefingRows
         {
             todo.Add(new("Stop test", "", "Two or three stops, driven in, adding different amounts (say 5, 15 and 30 L), no tyres: Soma measures the fill rate, box in and launch.", ""));
         }
+        if (rows.Any(r => r.What == "Fuel weight" && r.Status != "Known"))
+        {
+            todo.Add(new("Fuel plan", "", "Heavy, light, heavy, tyres untouched (30 to 45 min): about 95 L, 2 warm-up laps and 3 counted; 22 L from the garage, the same; then fill up in the pits and 3 more. Soma measures what a kg of fuel costs a lap.", ""));
+        }
+        if (rows.Any(r => r.What == "Tyre falloff" && r.Status != "Known"))
+        {
+            todo.Add(new("Tyre plan", "", "One long run on one set, close to a full tank; a race stint counts too. Soma takes the fuel's weight out and measures what each lap on the set costs.", ""));
+        }
         if (rows.Any(r => r.What == "Spots 1 and 2" && r.Status != "Known"))
         {
             todo.Add(new("Spots", "", "Drag spot 1 and 2 to where you want the lap calls (Track spots).", ""));
         }
         return todo;
     }
+
+    /// <summary>Fuel weight (12-19, the fuel plan): seconds a lap per kg, the median of his heavy-light-heavy sets here;
+    /// strength by how many he has done.</summary>
+    private static BriefingRow FuelWeightRow(BriefingFacts f) => f.FuelCosts.Count == 0
+        ? new("Fuel weight", "Missing", $"Not measured: {Num.F(f.FuelCostUsed, 3)} s a lap per kg is a guess", "The fuel plan in practice",
+            "No heavy-light-heavy runs of yours here")
+        : new("Fuel weight", f.FuelCosts.Count >= f.RunPlanKnown ? "Known" : "Thin",
+            $"{Num.F(f.FuelCostUsed, 3)} s a lap per kg · {Num.F(f.FuelCostUsed * 50, 1)} s a lap for 50 kg",
+            BriefingFacts.Count(f.FuelCosts.Count, "fuel plan"), "The light run against the heavy runs either side");
+
+    /// <summary>Tyre falloff (12-19, the tyre plan): seconds a lap lost per lap on the set, fuel taken out; Thin while the
+    /// fuel cost is the guess.</summary>
+    private static BriefingRow TyreFalloffRow(BriefingFacts f) => Briefing.Median(f.TyreFalloffs) is not { } slope
+        ? new("Tyre falloff", "Missing", "Not measured", "The tyre plan, or a race stint", "No long runs of yours here")
+        : new("Tyre falloff", f.TyreFalloffs.Count >= f.RunPlanKnown && f.FuelCostMeasured ? "Known" : "Thin",
+            $"{Num.F(slope, 3)} s a lap per lap on the set · {Num.F(slope * 20, 1)} s a lap after 20 laps",
+            BriefingFacts.Count(f.TyreFalloffs.Count, "long run"),
+            f.FuelCostMeasured ? "Fuel weight taken out at the measured cost" : $"Fuel weight taken out at the guess, {Num.F(f.FuelCostUsed, 3)} s a lap per kg");
 
     /// <summary>The fill rate: this car's only, fitted from his fuel-only stops in it (his call, 12-11).</summary>
     private static BriefingRow FillRow(BriefingFacts f) => f.Fill switch
