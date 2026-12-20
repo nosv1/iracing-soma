@@ -286,7 +286,9 @@
     $("bf-stints").innerHTML = lines.map(l => {
       let lap = 0;
       const segs = l.stintLaps.map((n, i) => { const from = lap + 1; lap += n;
-        return `<div class="sg-seg" style="flex:${n};background:${COLOURS[l.strategy]}" title="${esc(`${l.fuelL[i].toFixed(1)} L over ${n} laps`)}"><b>L${from}–${lap}</b>${l.fuelL[i].toFixed(1)} L</div>`; }).join("");
+        // Each stint's laps and its time at the strategy's lap (12-19, his: "stint durations in time as well as laps").
+        const time = clockText(n * l.lapS);
+        return `<div class="sg-seg" style="flex:${n};background:${COLOURS[l.strategy]}" title="${esc(`${n} laps, about ${time} at ${lapText(l.lapS)}, ${l.fuelL[i].toFixed(1)} L`)}"><b>L${from}–${lap}</b><span>${n} laps · ${time}</span><span>${l.fuelL[i].toFixed(1)} L</span></div>`; }).join("");
       let at = 0;
       const marks = l.stops.map((s, i) => { at += l.stintLaps[i];
         return `<span style="left:${(at / laps) * 100}%">${s.tyres ? "4 tyres" : "fuel"} · ${s.seconds.toFixed(0)} s</span>`; }).join("");
