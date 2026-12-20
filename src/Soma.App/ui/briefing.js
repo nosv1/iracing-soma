@@ -98,7 +98,10 @@
     return m ? (Number(m[1] || 0) * 60) + Number(m[2]) : 0;
   }
   const tankL = () => { const v = Number($("bf-tank").value); return Number.isFinite(v) && v >= 1 ? v : 0; };
-  const raceQuery = () => (lapS($("bf-lead").value) ? `&lead=${lapS($("bf-lead").value)}` : "") + (tankL() ? `&tank=${tankL()}` : "");
+  // Laps of fuel before the green as he types them (12-19, a full formation lap); null when blank or not a number.
+  const greenLaps = () => { const t = $("bf-green").value.trim(), v = Number(t); return t !== "" && Number.isFinite(v) && v >= 0 && v <= 5 ? v : null; };
+  const raceQuery = () => (lapS($("bf-lead").value) ? `&lead=${lapS($("bf-lead").value)}` : "") + (tankL() ? `&tank=${tankL()}` : "")
+    + (greenLaps() !== null ? `&green=${greenLaps()}` : "");
   // The window's end as he types it: m:ss, or whole minutes; 0 when blank or not a time.
   function clockS(text) {
     const m = /^\s*(\d{1,3})(?::([0-5]\d))?\s*$/.exec(text || "");
@@ -171,6 +174,7 @@
     $("bf-qend").value = p?.qualiWindowEndS ? clockText(p.qualiWindowEndS) : "";
     $("bf-lead").value = p?.overallLeaderLapS ? lapText(p.overallLeaderLapS) : "";
     $("bf-tank").value = p?.tankL ?? "";
+    $("bf-green").value = p?.beforeGreenLaps ?? "";
     $("bf-wet").checked = !!p?.wet; $("bf-dry").checked = !p?.wet;
     qrun = p?.qualiRun ?? null;
     dirty = false;
@@ -221,6 +225,7 @@
       if (!useTyped) showLength(b);
       showRun(b);
       $("bf-tank").placeholder = b.tankL ? String(+b.tankL.toFixed(1)) : "";
+      $("bf-green").placeholder = Number.isFinite(b.beforeGreenLaps) ? String(+b.beforeGreenLaps.toFixed(2)) : "";
       // The cards are information, not answers (12-14, his): one quiet line.
       $("bf-cards").innerHTML = b.cards.map(k => `<span>${esc(k.label)} <b>${esc(k.big)}</b> ${esc(k.small)}</span>`).join("");
       const open = new Set([...document.querySelectorAll(".bf-ev[open]")].map(d => d.dataset.what));
@@ -270,6 +275,8 @@
     const text = on ? "Racing this ✓" : mine ? "Confirm" : "Race this";
     return `<button type="button" class="sg-race${on ? " on" : mine ? " warn" : ""}" data-race="${s}" aria-pressed="${on}">${text}</button>`;
   }
+  // Litres as the strategies show them: one decimal; short (below zero) says so.
+  const litres = v => !Number.isFinite(v) ? "?" : v < 0 ? `${(-v).toFixed(1)} L short` : `${v.toFixed(1)} L`;
   function strategies(b) {
     const lines = b.strategies ?? [];
     chosen = { strategy: b.strategy || "fullTanks", confirmed: !!b.confirmed };
@@ -286,12 +293,15 @@
     $("bf-stints").innerHTML = lines.map(l => {
       let lap = 0;
       const segs = l.stintLaps.map((n, i) => { const from = lap + 1; lap += n;
-        return `<div class="sg-seg" style="flex:${n};background:${COLOURS[l.strategy]}" title="${esc(`${l.fuelL[i].toFixed(1)} L over ${n} laps`)}"><b>L${from}–${lap}</b>${l.fuelL[i].toFixed(1)} L</div>`; }).join("");
+        // Each stint's laps and its time at the strategy's lap (12-19, his: "stint durations in time as well as laps").
+        const time = clockText(n * l.lapS);
+        return `<div class="sg-seg" style="flex:${n};background:${COLOURS[l.strategy]}" title="${esc(`${n} laps, about ${time} at ${lapText(l.lapS)}, ${l.fuelL[i].toFixed(1)} L`)}"><b>L${from}–${lap} · ${l.fuelL[i].toFixed(1)} L</b><span>${n} laps · ${time}</span></div>`; }).join("");
       let at = 0;
       const marks = l.stops.map((s, i) => { at += l.stintLaps[i];
-        return `<span style="left:${(at / laps) * 100}%">${s.tyres ? "4 tyres" : "fuel"} · ${s.seconds.toFixed(0)} s</span>`; }).join("");
+        // The fuel he arrives in the box with (12-19, his: fuel at the milestones), then what the stop takes and costs.
+        return `<span style="left:${(at / laps) * 100}%">in with ${litres(l.arriveL?.[i])} · ${s.tyres ? "4 tyres" : "fuel"} · ${s.seconds.toFixed(0)} s</span>`; }).join("");
       const d = l.totalS - best;
-      return `<div class="sg-row${l.strategy === chosen.strategy ? " chosen" : ""}"><h3><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])} <em>${d < 0.5 ? "best" : `+${d.toFixed(0)} s`} · at ${lapText(l.lapS)}</em>${raceButton(l.strategy)}</h3>
+      return `<div class="sg-row${l.strategy === chosen.strategy ? " chosen" : ""}"><h3><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])} <em>${d < 0.5 ? "best" : `+${d.toFixed(0)} s`} · at ${lapText(l.lapS)} · green ${litres(l.greenL)} · flag ${litres(l.finishL)}</em>${raceButton(l.strategy)}</h3>
         <div class="sg-bar">${segs}</div><div class="sg-stops">${marks}</div></div>`;
     }).join("");
     $("bf-sg-legend").innerHTML = lines.map(l => `<span><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])}</span>`).join("");
@@ -404,10 +414,11 @@
   $("bf-qend").addEventListener("change", () => tidy("bf-qend", clockS, clockText));
   $("bf-lead").addEventListener("change", () => tidy("bf-lead", lapS, lapText));
   $("bf-tank").addEventListener("change", () => tidy("bf-tank", t => { const n = Number(t); return Number.isFinite(n) && n >= 1 ? n : 0; }, n => String(n)));
+  $("bf-green").addEventListener("change", () => tidy("bf-green", () => greenLaps() === null ? 0 : { v: greenLaps() }, g => String(g.v)));
   $("bf-save").addEventListener("click", () => void savePlan()); // savePlan shows its own failures in the note
   $("bf-del").addEventListener("click", () => void deletePlan()); // deletePlan shows its own failures in the note
   // Any input after a save: the plan on screen isn't the saved one.
-  for (const id of ["bf-len", "bf-qlen", "bf-qend", "bf-lead", "bf-tank", "bf-rlaps", "bf-timed", "bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag", "bf-dry", "bf-wet", "bf-qdn", "bf-qup"]) {
+  for (const id of ["bf-len", "bf-qlen", "bf-qend", "bf-lead", "bf-tank", "bf-green", "bf-rlaps", "bf-timed", "bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag", "bf-dry", "bf-wet", "bf-qdn", "bf-qup"]) {
     $(id).addEventListener(id.startsWith("bf-qdn") || id.startsWith("bf-qup") ? "click" : "input", () => { dirty = true; showSaved(); });
   }
   $("bf-live").addEventListener("click", () => { follow = true; if (liveIndex() >= 0) choose(liveIndex()); });
@@ -424,10 +435,10 @@
   $("bf-trace").addEventListener("pointerleave", () => { hover = -1; $("bf-tip").hidden = true; drawTrace(); });
   const traceSize = new ResizeObserver(drawTrace);
   traceSize.observe($("bf-trace"));
-  $("bf-tank").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
-  $("bf-lead").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
-  $("bf-qend").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
-  for (const id of ["bf-len", "bf-qlen"]) $(id).addEventListener("input", () => { if (id === "bf-qlen") qrun = null; clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
+  // Every box redraws as he types, once he pauses (a new qualifying length resets his run).
+  for (const id of ["bf-len", "bf-qlen", "bf-qend", "bf-tank", "bf-green", "bf-lead"]) {
+    $(id).addEventListener("input", () => { if (id === "bf-qlen") qrun = null; clearTimeout(typing); typing = setTimeout(() => draw(true), 400); });
+  }
   for (const id of ["bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag"]) $(id).addEventListener("change", () => { qrun = null; void draw(true); });
   $("bf-qdn").addEventListener("click", () => stepRun(-1));
   $("bf-qup").addEventListener("click", () => stepRun(1));

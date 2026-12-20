@@ -87,6 +87,30 @@ internal static class BriefingData
             """, trackId, carId).Select(r => ToLap(r) with { Session = r[10] as string ?? "" })];
     }
 
+    /// <summary>His laps at a track and car for the run plans (12-19), session by session, oldest first, not against AI;
+    /// read as the Debrief reads a session (<see cref="DebriefSource.LapOf"/>).</summary>
+    public static List<List<DebriefLap>> RunLaps(RaceDb db, int trackId, int carId)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        var sessions = new List<List<DebriefLap>>();
+        string session = "";
+        foreach (object?[] r in db.Rows($"""
+            SELECT l.lap, l.lap_time_s, l.pit_road, l.caution, l.stint_lap, l.fuel_l, l.incidents, l.recording || '/' || l.session_num
+            FROM laps l JOIN events e ON e.recording = l.recording AND e.subsession_id = l.subsession_id
+            WHERE e.track_id = $p0 AND e.car_id = $p1 AND l.car_idx = e.my_car_idx AND {NotAi}
+            ORDER BY e.started_utc, l.recording, l.session_num, l.lap
+            """, trackId, carId).Take(RunPlans.MaxRuns * 50))
+        {
+            if (r[7] as string != session || sessions.Count == 0)
+            {
+                session = r[7] as string ?? "";
+                sessions.Add([]);
+            }
+            sessions[^1].Add(DebriefSource.LapOf(r));
+        }
+        return sessions;
+    }
+
     /// <summary>Every car's laps in one race session.</summary>
     public static List<DbLap> RaceLaps(RaceDb db, string recording, int sessionNum)
     {

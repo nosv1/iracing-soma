@@ -221,12 +221,25 @@ His endurance sheet's strategies (his, 12-13; signed off the same night), picked
   reserve). Its time budget: the dropped stop (lane, box, launch, fill fixed) + the litres no longer added ÷ the fill
   rate, spread over the race's laps; target lap = his typical + that; target burn a minute = burn a lap ÷ target lap.
   The Glen: 3.07 L a lap, 1.78 L/min at 1:43.3 or faster (pushing: 1.99), a 10 % cut, 40 s to spend.
+- **Stints run as the box call does** (his, 12-19: the briefing stopped Ricard on lap 22, the box call would say 23):
+  the formation burns its laps (his Formation box, else Soma's), each stint runs the whole laps its fuel covers while
+  still reaching the box with the margin (road 1 L, ovals their laps), the last runs to the flag; a stop fills to the
+  tank at most. Was: the laps split in proportion to each stint's fuel, which spread the reserve over every stint.
+  Each strategy shows its fuel at the green, arriving at each stop, and at the flag.
 - **Sets the service** (his, 12-18 after Monza: "if it says box, it should set the services for me"): every box call
   with a service sets the stop's fuel and tyres in iRacing (the SDK's pit command, as DRE does); live only, logged. It
   used to wait for a confirmed strategy (a tick in the briefing, or a saved race plan, for that track and car); at
   Monza it said 40 L and iRacing's autofill put in 34.
 
 ## 10. Tyre cost per lap, in the Debrief (`Debrief.cs` Runs) **? awaiting his sign-off**
+
+**The run plans** (his, 12-19, `RunPlans.cs`) use these same runs, so a run means one thing everywhere. Fuel plan: in
+one session, heavy, light, heavy runs (2 used laps each, the light one 30 kg or more under both): fuel cost = (mean of
+the heavy runs' median laps − the light run's) ÷ (their kg difference); the heavy runs either side cancel steady drift.
+Its median over every set replaces the placeholder below, in the Debrief and the briefing. Tyre plan: the tyre cost of
+each run with 8 used laps or more, a race stint included. Each shows in the briefing's checklist, Thin after one, Known
+after two.
+
 
 His ask (12-18): a fuel placeholder so the tyres' cost can be tested. Per run (his laps between visits to pit road):
 

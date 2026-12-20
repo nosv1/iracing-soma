@@ -28,6 +28,8 @@ internal sealed class WebUi : IDisposable
         new("flags", "Flags", Ex(null, new FlagsChangedFact(SessionFlags.Green), new FlagsChangedFact(SessionFlags.YellowWaving, new YellowCause(4, false)),
             new YellowClearedFact(), new FlagsChangedFact(SessionFlags.Checkered), new FlagsChangedFact(SessionFlags.Meatball)), true, [Moment.OnChange]),
         new("spotIntro", "Where the spots are", Ex("as you pass spot 2, first lap of practice and qualifying", new SpotFact(2)), true, [Moment.OnChange]),
+        new("turnIntro", "Turn numbers", Ex("first out lap of practice: each of your saved turns (Track page), just before you reach it",
+            new TurnFact([3]), new TurnFact([8, 9])), true, [Moment.OnChange]),
         new("qualifyingResult", "Qualifying result", Ex("after each of your laps, each drop as results come in, and where you qualified when it ends",
             new QualifyingFact(6, 0.5, 4, 0.3, QualifyingCall.FirstLap), new QualifyingFact(6, 0.2, null, null, QualifyingCall.Improved) { Before = 6 },
             new QualifyingFact(6, null, null, null, QualifyingCall.Invalid) { Before = 6 },
@@ -43,9 +45,9 @@ internal sealed class WebUi : IDisposable
             new RejoinFact([RejoinPhrases.Safe])), true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", Ex("then a countdown",
             new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
-        new("racePlan", "Race plan on the grid", Ex("as gridding opens: the plan you saved in the briefing for this track, car and race length (else your pick)",
+        new("racePlan", "Race plan on the grid", Ex("as you get in the car on the grid: the plan you saved for this track, car and race length (else your pick); none saved, Full tanks from the fuel in the car",
             new RacePlanFact(Strategy.FullTanks, [24], [true]), new RacePlanFact(Strategy.Aggressive, [18, 36], [false, true])), true, [Moment.OnChange]),
-        new("qualiExit", "Leave the pits (qualifying)", Ex("timed qualifying, in the garage or the box: counting down to the briefing's leave-by time for this track and car",
+        new("qualiExit", "Leave the pits (qualifying)", Ex("timed qualifying, in the garage or the box: counting down to the leave-by time of the race plan picked for this race (its length, else your pick)",
             new QualiExitFact(60, First: true), new QualiExitFact(30, First: false), new QualiExitFact(0, First: false)), true, [Moment.OnChange]),
         new("pitLeave", "Leave or lose a lap", Ex("in the stall while repairing: the pace car (caution) or leader to pit exit, less your drive out",
             new LeaveFact(30, First: true), new LeaveFact(10, First: false), new LeaveFact(1, First: false), new LeaveFact(0, First: false)), true, [Moment.OnChange]),
@@ -315,8 +317,10 @@ internal sealed class WebUi : IDisposable
         {
             Strategy = choice.Strategy,
             StrategyConfirmed = new StrategyConfirmation(ask.TrackId, ask.CarId, now),
-            QualiExit = leaveBy is { } by ? new QualiExitSaved(ask.TrackId, ask.CarId, by, now) : current.QualiExit,
-            RacePlans = SavedRacePlan.Saving(current.RacePlans, SavedRacePlan.From(ask, now) with { Strategy = choice.Strategy, StopLaps = stopLaps, StopTyres = stopTyres }),
+            RacePlans = SavedRacePlan.Saving(current.RacePlans, SavedRacePlan.From(ask, now) with
+            {
+                Strategy = choice.Strategy, StopLaps = stopLaps, StopTyres = stopTyres, QualiLeaveByS = leaveBy,
+            }),
         });
         Log.Info($"race plan saved: track {ask.TrackId}, car {ask.CarId}, {choice.Strategy} confirmed, leave-by {(leaveBy is { } t ? Num.Clock(t) : "none")}");
         Respond(context, 200, "application/json", "{}");
@@ -348,7 +352,6 @@ internal sealed class WebUi : IDisposable
         {
             Strategy = current.Strategy,
             StrategyConfirmed = current.StrategyConfirmed,
-            QualiExit = current.QualiExit,
             RacePlans = current.RacePlans,
             TrackTurns = current.TrackTurns,
         };
@@ -374,7 +377,7 @@ internal sealed class WebUi : IDisposable
                 throw new ArgumentException("sub and num are needed");
             }
             DebriefReport? report = _debrief.Report(recording, sub, num, _settings.Current.FuelCostSPerKg,
-                _settings.Current.DebriefSlowPercent);
+                _settings.Current.DebriefSlowPercent, BriefingSource.RulesOf(_settings.Current));
             Respond(context, report is null ? 404 : 200, "application/json", JsonSerializer.Serialize(report, SettingsStore.Json));
         }
         catch (Microsoft.Data.Sqlite.SqliteException e)
@@ -452,9 +455,11 @@ internal sealed class WebUi : IDisposable
             Quali = qLaps is null && qMinutes is null ? null : new RaceLength(qLaps, qLaps is null ? qMinutes : null),
             QualiLastLapFinishes = request.QueryString["qfinish"] != "0",
             QualiRun = Number(request.QueryString["qrun"]) is { } qr and < 1000 ? (int)qr : null,
-            QualiWindowEndS = Number(request.QueryString["qend"]) is { } qe and < QualiExitSaved.MaxClockS ? qe : 0,
+            QualiWindowEndS = Number(request.QueryString["qend"]) is { } qe and < SavedRacePlan.MaxClockS ? qe : 0,
             OverallLeaderLapS = Number(request.QueryString["lead"]) is { } ld and >= 10 and < 1000 ? ld : null,
             TankL = Number(request.QueryString["tank"]) is { } tk and >= 1 and < 1000 ? tk : null,
+            BeforeGreenLaps = double.TryParse(request.QueryString["green"], System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out double g) && g is >= 0 and <= 5 ? g : null,
         };
     }
 

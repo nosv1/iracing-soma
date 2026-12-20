@@ -68,7 +68,20 @@ internal sealed record StopCost(double Litres, bool Tyres, double Seconds);
 /// <summary>One strategy for the briefing's charts (12-13, his): its lap, each stint's laps and fuel, each stop, and
 /// the race's time (laps × lap + the stops).</summary>
 internal sealed record StrategyLine(Strategy Strategy, double LapS, IReadOnlyList<int> StintLaps, IReadOnlyList<double> FuelL,
-    IReadOnlyList<StopCost> Stops, double TotalS);
+    IReadOnlyList<StopCost> Stops, double TotalS)
+{
+    /// <summary>Fuel in the tank at the milestones (his, 12-19): at the green, arriving in the box at each stop, and
+    /// across the finish line; negative is short.</summary>
+    public double GreenL { get; init; }
+
+    public IReadOnlyList<double> ArriveL { get; init; } = [];
+
+    public double FinishL { get; init; }
+}
+
+/// <summary>How a strategy's fuel turns into laps (12-19): laps of fuel burnt before the green, the litres to reach the
+/// box with (the box call's margin), and the burn a lap.</summary>
+internal sealed record FuelRun(double BeforeGreenLaps, double MarginL);
 
 /// <summary>What a stop costs here: lane, box, launch and the fill's fixed part; the fill rate; tyres (seconds, and
 /// whether this track takes them, over this share of the car's tank as built).</summary>
@@ -290,8 +303,10 @@ internal static class Briefing
 
     /// <summary>The strategies side by side (12-13, his: "graphs for each strategy"). Stints split the race's laps
     /// by their share of the fuel; one stop fewer runs at its break-even lap. No tyre wear or fuel weight yet.</summary>
-    public static List<StrategyLine> Compare(RacePlan plan, double tankL, double typicalS, double litresPerLap, StopModel stop)
+    public static List<StrategyLine> Compare(RacePlan plan, double tankL, double typicalS, double litresPerLap, StopModel stop,
+        FuelRun? run = null)
     {
+        FuelRun fuelRun = run ?? new FuelRun(0, 0);
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(stop);
         var lines = new List<StrategyLine>(4);
@@ -301,29 +316,43 @@ internal static class Briefing
         }
         foreach (Strategy strategy in Enum.GetValues<Strategy>())
         {
-            double lapS = strategy == Strategy.OneStopFewer
-                ? OneStopFewer(plan, tankL, litresPerLap, typicalS, stop.FixedS, stop.LitresPerS)?.LapS ?? 0
-                : typicalS;
-            if (lapS > 0 && Stints(plan, tankL, strategy) is { } stints)
+            SaveTarget? save = strategy == Strategy.OneStopFewer
+                ? OneStopFewer(plan, tankL, litresPerLap, typicalS, stop.FixedS, stop.LitresPerS) : null;
+            double lapS = strategy == Strategy.OneStopFewer ? save?.LapS ?? 0 : typicalS;
+            double burn = save?.LitresPerLap ?? litresPerLap;
+            if (lapS > 0 && burn > 0 && Stints(plan, tankL, strategy) is { } stints)
             {
-                lines.Add(Line(strategy, lapS, plan.Laps, stints, stop));
+                lines.Add(Line(strategy, lapS, plan.Laps, stints, stop, fuelRun, burn, tankL));
             }
         }
         return lines;
     }
 
-    private static StrategyLine Line(Strategy strategy, double lapS, int laps, StintPlan stints, StopModel stop)
+    /// <summary>A strategy run lap by lap (12-19, his: the briefing stopped a lap before the box call would): the formation
+    /// burns its laps, each stint runs the whole laps its fuel covers while still reaching the box with the margin (the
+    /// box call's rule), the last runs to the flag; each stop adds its litres to what's left. Fuel is noted at the green,
+    /// at each arrival in the box, and at the flag.</summary>
+    private static StrategyLine Line(Strategy strategy, double lapS, int laps, StintPlan stints, StopModel stop, FuelRun run, double burn,
+        double tankL)
     {
         List<double> fuel = [stints.StartL, .. stints.AddsL];
-        double total = fuel.Sum(), done = 0;
         var stintLaps = new List<int>(fuel.Count);
+        var arrive = new List<double>(stints.AddsL.Count);
+        double tank = stints.StartL - (Math.Max(0, run.BeforeGreenLaps) * burn), green = tank;
         int lapsSoFar = 0;
-        foreach (double f in fuel)
+        for (int i = 0; i < fuel.Count; i++)
         {
-            done += f;
-            int end = (int)Math.Floor(laps * Math.Round(done / total, 9));
-            stintLaps.Add(end - lapsSoFar);
-            lapsSoFar = end;
+            int left = laps - lapsSoFar, stintsAfter = fuel.Count - 1 - i;
+            int n = stintsAfter == 0 ? left
+                : Math.Clamp((int)Math.Floor((tank - Math.Max(0, run.MarginL)) / burn), 1, Math.Max(1, left - stintsAfter));
+            stintLaps.Add(n);
+            lapsSoFar += n;
+            tank -= n * burn;
+            if (stintsAfter > 0)
+            {
+                arrive.Add(tank);
+                tank = tankL > 0 ? Math.Min(tankL, tank + stints.AddsL[i]) : tank + stints.AddsL[i]; // no more than the tank holds
+            }
         }
         // Each stint burns its fuel; a set lasts 1.5 tanks (his, 12-14), changed at the last stop before it runs out.
         var stops = new List<StopCost>(stints.AddsL.Count);
@@ -334,7 +363,12 @@ internal static class Briefing
             age = tyres ? l : age + l;
             stops.Add(new StopCost(l, tyres, stop.FixedS + (l / stop.LitresPerS) + (tyres ? stop.TyresS : 0)));
         }
-        return new StrategyLine(strategy, lapS, stintLaps, fuel, stops, (laps * lapS) + stops.Sum(s => s.Seconds));
+        return new StrategyLine(strategy, lapS, stintLaps, fuel, stops, (laps * lapS) + stops.Sum(s => s.Seconds))
+        {
+            GreenL = green,
+            ArriveL = arrive,
+            FinishL = tank,
+        };
     }
 
     /// <summary>Rule 2: stops planned at most.</summary>

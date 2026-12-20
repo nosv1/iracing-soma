@@ -44,8 +44,12 @@ The view `track_sessions` is `sessions` with the track and car attached.
 
 ## The numbers that need his eye
 
-- **Loss** = the lap times of the laps a stop touched, minus that many of the car's median green laps. That
-  includes braking for pit entry and getting back up to speed. **Drive-through** = loss − time stopped.
+- **Loss** (his rule, 12-19, builder version 5) = the time through the **pit stretch**, from his last braking point
+  before pit road to his first braking point after it, minus the car's median green pass through the same stretch.
+  Braking points are where his brake goes on, used 3 times or more that session; the stretch always holds all of pit
+  road. Was: the laps a stop touched against median green laps, which a broken in or out lap ruined (Ricard read 150 s;
+  now 29 s of lane). That includes braking for pit entry and getting back up to speed. **Drive-through** = loss − time
+  stopped.
   - Green stops only. Under caution a stop costs places, not seconds.
   - Pocono 12-09, 9 green stops across the field: loss about 36 s, drive-through about 28 s. Does that match
     what he's seen?

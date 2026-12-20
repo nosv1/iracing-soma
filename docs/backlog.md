@@ -206,7 +206,7 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
      has none, so this needs a third choice, "don't touch the tyres". Full = the tank's capacity less what's in it.
 
   To check before building: that Box, box and the box call's gates fire in practice, and when the race's box call is
-  said now (the line or past pit entry). **Open, his:** the wording; the margin (the race's road 0.0, ovals 1.1 laps,
+  said now (the line or past pit entry). **Open, his:** the wording; the margin (the race's road 1 L left, a setting since 12-19; ovals 1.1 laps,
   or its own).
 
 - **Facts view after a session** (12-18, his: "need a post session view of the facts generated, then need to see what

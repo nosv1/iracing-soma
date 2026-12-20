@@ -30,6 +30,19 @@ internal sealed record BriefingFacts(
     /// <summary>His box in and launch times in this car (12-11: per car, his rule).</summary>
     public List<(string When, double BoxInS, double LaunchS)> Box { get; init; } = [];
 
+    /// <summary>Fuel plan measurements here, seconds a lap per kg (12-19); the tyre plan's, seconds a lap per lap on the set,
+    /// with the fuel cost they were figured at and whether that was measured or the placeholder setting.</summary>
+    public List<double> FuelCosts { get; init; } = [];
+
+    public List<double> TyreFalloffs { get; init; } = [];
+
+    public double FuelCostUsed { get; init; }
+
+    public bool FuelCostMeasured => FuelCosts.Count > 0;
+
+    /// <summary>Measurements for Known (a setting).</summary>
+    public int RunPlanKnown { get; init; } = 2;
+
     public double? BoxInS => Briefing.Median([.. Box.Select(b => b.BoxInS)]);
 
     public double? LaunchS => Briefing.Median([.. Box.Select(b => b.LaunchS)]);
@@ -59,11 +72,19 @@ internal sealed record BriefingFacts(
     public List<RaceStats> GreenRaces =>
         Here.Any(s => s.LapsBeforeGreen is not null) ? Here : [.. All.Where(s => s.Kind == Kind && s.LapsBeforeGreen is not null)];
 
-    /// <summary>Laps of fuel before the green: measured here, else his races on this kind of track, else the default.</summary>
+    /// <summary>Laps before the green as he typed them for this race (12-19, a full formation lap); null: Soma's.</summary>
+    public double? BeforeGreenAsked { get; init; }
+
+    /// <summary>Laps of fuel before the green: as he typed them, else measured here, else his races on this kind of
+    /// track, else the default.</summary>
     public (double Laps, string Source, bool Here) BeforeGreen
     {
         get
         {
+            if (BeforeGreenAsked is { } asked)
+            {
+                return (asked, "You set it for this race", true);
+            }
             List<double> here = [.. Here.Select(s => s.LapsBeforeGreen).OfType<double>()];
             if (Briefing.Median(here) is { } h)
             {
@@ -111,6 +132,9 @@ internal sealed record BriefingReport(
 
     /// <summary>The tank the plan uses (L): his typed one, else the event's; shown in the Race card's tank box.</summary>
     public double TankL { get; init; }
+
+    /// <summary>Laps of fuel before the green the plan uses (12-19): his typed ones, else Soma's; the Formation box's hint.</summary>
+    public double BeforeGreenLaps { get; init; }
 
     public double? QualiMinutes { get; init; }
 

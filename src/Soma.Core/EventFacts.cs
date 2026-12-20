@@ -334,6 +334,17 @@ internal sealed record SpotFact(int Number) : EventFact
     public override string ToSpeech() => $"Radio call {Number}"; // his words, 12-09
 }
 
+/// <summary>Turn numbers on the first out lap of practice (his, 12-19). Placeholder wording.</summary>
+internal sealed record TurnFact(IReadOnlyList<int> Numbers) : EventFact
+{
+    public override string ToSpeech() => Numbers.Count switch
+    {
+        0 => "",
+        1 => $"Turn {Numbers[0]}",
+        _ => $"Turns {string.Join(", ", Numbers.Take(Numbers.Count - 1))} and {Numbers[^1]}",
+    };
+}
+
 /// <summary>What the stop is for, said on entering pit road (Chris, 12-09, from DRE: "if tire change
 /// was ticked and fuel ... and windshield, it would say stopping for that"). Placeholder wording.</summary>
 internal sealed record PitServiceFact(PitService Service, double FuelL) : EventFact

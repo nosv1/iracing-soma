@@ -389,6 +389,10 @@ internal sealed class Pipeline(
 
     /// <summary>The panel's numbers into the parts that use them, on each change of settings. A setting copied
     /// nowhere would fail quietly (the page shows it, settings.json keeps it, the call keeps its default), so
+    /// <summary>His saved turns for a track (Track page), in lap order; none saved, none (12-19: turn numbers are his).</summary>
+    private double[] TurnsFor(int trackId) =>
+        settings?.Current.TrackTurns.LastOrDefault(t => t.TrackId == trackId)?.Pcts ?? [];
+
     /// SettingsReachTests changes each one and checks something here moved (12-18).</summary>
     internal static void ApplyTuning(SomaSettings current, Player player, WindowQueue queue, Spotter spotter)
     {
@@ -426,6 +430,7 @@ internal sealed class Pipeline(
         player.Fuel.BorderS = current.FuelBorderS;
         player.BoxAhead.OvalMarginLaps = current.FuelOvalMarginLaps;
         player.BoxAhead.RoadMarginL = current.FuelRoadMarginL;
+        player.Turns.LeadS = current.TurnLeadS;
         player.BlueFlags.WindowS = current.LappingWindowS;
         player.LappedAhead.MarkS = current.LappedAheadMarkS;
         player.LappedAhead.GroupGapS = current.PassGroupS;
@@ -466,9 +471,8 @@ internal sealed class Pipeline(
         UpdatePriorBurn(frame);
         SomaSettings? current = settings?.Current;
         LiveCombo? here = LiveCombo.From(frame.Info);
-        player.QualiExit.LeaveByS = current?.QualiExit is { } exit && here is not null
-            && exit.Holds(here.TrackId, here.CarId, DateTime.UtcNow) ? exit.LeaveByS : null;
         SavedRacePlan? saved = here is null || current is null ? null : SavedRacePlan.For(current.RacePlans, here.TrackId, here.CarId, here.Race);
+        player.QualiExit.LeaveByS = saved?.QualiLeaveByS; // the plan picked for this race gives its qualifying countdown (12-19)
         player.RacePlan = saved?.GridCall();
         // The live fill follows this track and car's saved strategy (12-14); none saved, Full tanks, as the grid plan from
         // the fuel in the car says (his, 12-19: not Save a stop unless he picked it, until its fuel saving is measured).
@@ -536,6 +540,10 @@ internal sealed class Pipeline(
             if (_spotIntro.Update(_session, spots) is { } spot)
             {
                 facts.Add(spot);
+            }
+            if (player.Turns.Update(_session, TurnsFor(frame.Info.Weekend.TrackId)) is { } turn)
+            {
+                facts.Add(turn);
             }
             while (_cut.TryDequeue(out EventFact? cut))
             {
