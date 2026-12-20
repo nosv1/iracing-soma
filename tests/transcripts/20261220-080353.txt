@@ -4,7 +4,7 @@ S0    181.27  engineer  session changed
 S0    181.47  engineer  Checkered flag
 S0    182.75  engineer  Consider setting to wet tyres, track is moderately wet
 S1      1.17  engineer  session changed
-S1     80.10  engineer  Rain starting, light. Track is moderately wet, it'll get wetter
+S1     72.00  engineer  Rain starting, drizzle. Track is moderately wet, it'll get wetter
 S1     89.50  engineer  Radio call 2
 S1    180.03  engineer  5 minutes left in qualifying
 S1    268.95  engineer  P6, 2.2 off P1
@@ -33,7 +33,6 @@ S2    117.03  engineer  2
 S2    118.03  engineer  1
 S2    120.13  engineer  Gridding has ended
 S2    340.53  engineer  Pace car in the pits
-S2    353.13  engineer  Rain getting heavier, now moderate. Track is moderately wet, it'll get wetter
 S2    367.13  engineer  Green
 S2    371.83  spotter   Car right
 S2    374.93  spotter   Two right
@@ -44,6 +43,7 @@ S2    389.33  engineer  Debris
 S2    400.83  spotter   Car right
 S2    404.83  spotter   Still there
 S2    406.33  spotter   Clear
+S2    456.03  engineer  Rain getting heavier, now light. Track is moderately wet, it'll get wetter
 S2    461.43  engineer  Prototype approaching, 5 seconds
 S2    504.53  engineer  3 seconds
 S2    508.13  engineer  Debris
@@ -57,12 +57,12 @@ S2    655.35  spotter   Still there
 S2    658.25  spotter   Clear
 S2    695.05  spotter   Car right
 S2    697.85  spotter   Clear
+S2    699.25  engineer  Rain easing, now drizzle
 S2    714.95  engineer  Yellow. P10 caused it
 S2    723.55  engineer  Yellow cleared
 S2    729.45  engineer  Plan: Full tanks, 2 stops, laps 31 and 63, tyres at each
 S2    740.85  spotter   Car left
 S2    742.35  spotter   Clear
-S2    769.65  engineer  Rain easing, now light
 S2    781.85  engineer  P30 behind is faster than you by 3.5 seconds a lap / They'll catch you in 3 laps
 S2    891.65  spotter   Car left
 S2    895.65  spotter   Still there
@@ -74,8 +74,8 @@ S2    907.65  spotter   Still there
 S2    910.25  spotter   Clear
 S2    911.25  engineer  3 seconds to approaching prototype
 S2    930.65  engineer  P13 to P14 group ahead, P14 is 1.4 a lap quicker, plus 16 iRating available
+S2    951.15  engineer  Rain stopped. Track is moderately wet, it'll start drying
 S2    951.15  engineer  1 second to approaching prototype
-S2    951.35  engineer  Rain stopped. Track is moderately wet, it'll start drying
 S2    954.15  engineer  Prototype approaching, 5 seconds
 S2    954.35  engineer  1 second
 S2    958.25  spotter   Car right
@@ -104,7 +104,7 @@ S2   1125.15  spotter   Car left
 S2   1127.05  engineer  P31 behind is faster than you by 2.3 seconds a lap / They'll catch you in 22 laps
 S2   1127.25  engineer  Debris
 S2   1128.55  spotter   Clear
-S2   1141.65  engineer  Rain starting, light. Track is moderately wet, it'll get wetter
+S2   1133.75  engineer  Rain starting, drizzle. Track is moderately wet, it'll get wetter
 S2   1202.65  spotter   Car left
 S2   1206.65  spotter   Still there
 S2   1210.65  spotter   Still there
@@ -162,8 +162,8 @@ S2   1768.85  engineer  Personal best, 1:54.38
 S2   1769.95  engineer  Personal best, 1:53.86
 S2   1799.25  engineer  1 second to approaching prototype
 S2   1811.95  engineer  Prototype approaching, 5 seconds
+S2   1814.75  engineer  Rain stopped. Track is lightly wet, it'll start drying
 S2   1818.65  engineer  P14 behind is faster than you by 0.8 seconds a lap / They'll catch you in 6 laps
-S2   1873.85  engineer  Rain stopped. Track is lightly wet, it'll start drying
 S2   1875.35  engineer  Prototype approaching, 1 second
 S2   1878.15  spotter   Car right
 S2   1879.85  spotter   Clear

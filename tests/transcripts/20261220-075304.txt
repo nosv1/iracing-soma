@@ -15,7 +15,6 @@ S0   1644.30  engineer  Fastest lap, P11, 1:54.74
 S0   1656.60  engineer  1 second to approaching prototypes
 S0   1673.30  spotter   Car right
 S0   1675.20  spotter   Clear
-S0   1689.40  engineer  Rain easing, now drizzle
 S0   1714.80  engineer  Prototype approaching, 1 second
 S0   1749.50  engineer  Fastest lap, P8, 1:53.99
 S0   1770.50  engineer  Off track, you're at 6x

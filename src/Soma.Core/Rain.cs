@@ -1,7 +1,7 @@
 namespace Soma;
 
-/// <summary>How hard it's raining, by iRacing's Precipitation (0 to 1). The bands are Claude's (12-20): his wettest race so
-/// far, the Glen IMSA, peaked at 0.17.</summary>
+/// <summary>How hard it's raining, by iRacing's Precipitation (0 to 1), in the overlays' tiers (his source, 12-20; see
+/// <see cref="RainWatch.DrizzleFrom"/>).</summary>
 internal enum RainBand
 {
     None,
@@ -35,8 +35,10 @@ internal sealed record RainFact(RainBand Band, RainBand Was, int Wetness) : Even
 /// smoothly: at the Glen it went 0.002 to 0 over 10 s); what it is when he gets in isn't news.</summary>
 internal sealed class RainWatch
 {
-    /// <summary>Band edges, Precipitation: drizzle above 0, light from 0.05, moderate from 0.15, heavy from 0.3.</summary>
-    public const double DrizzleFrom = 0.005, LightFrom = 0.05, ModerateFrom = 0.15, HeavyFrom = 0.3;
+    /// <summary>Band edges, Precipitation (his source, 12-20: the tiers overlays such as SimHub and RaceLab use): drizzle
+    /// 0.01 to 0.15, light 0.16 to 0.35, moderate 0.36 to 0.65, heavy from 0.66. The Glen's wettest, 0.168, is light; the
+    /// most in any of his recordings is 0.174.</summary>
+    public const double DrizzleFrom = 0.01, LightFrom = 0.16, ModerateFrom = 0.36, HeavyFrom = 0.66;
 
     public const double HoldS = 30;
 

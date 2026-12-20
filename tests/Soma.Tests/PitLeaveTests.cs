@@ -76,11 +76,12 @@ public class RainTests
 {
     [Theory]
     [InlineData(0.0, RainBand.None)]
-    [InlineData(0.002, RainBand.None)]
+    [InlineData(0.005, RainBand.None)]
     [InlineData(0.03, RainBand.Drizzle)]
-    [InlineData(0.08, RainBand.Light)]
-    [InlineData(0.17, RainBand.Moderate)] // the Glen's wettest
-    [InlineData(0.4, RainBand.Heavy)]
+    [InlineData(0.15, RainBand.Drizzle)]
+    [InlineData(0.168, RainBand.Light)] // the Glen's wettest
+    [InlineData(0.4, RainBand.Moderate)]
+    [InlineData(0.7, RainBand.Heavy)]
     internal void Bands(double precipitation, RainBand band) => Assert.Equal(band, RainWatch.BandOf(precipitation));
 
     [Theory]
@@ -90,7 +91,7 @@ public class RainTests
     [InlineData(RainBand.Drizzle, RainBand.Light, 4, "Rain easing, now drizzle")]
     internal void Said(RainBand band, RainBand was, int wetness, string said) => Assert.Equal(said, new RainFact(band, was, wetness).ToSpeech());
 
-    /// <summary>The Glen IMSA race: dry on laps 5 and 6, rain back on 7 (light from 1112 s). Said once it's held 30 s (at 1150 s); what it was
+    /// <summary>The Glen IMSA race: dry on laps 5 and 6, rain back on 7 (drizzle from 1112 s). Said once it's held 30 s (at 1150 s); what it was
     /// when he got in isn't news.</summary>
     [Fact]
     public void AChangeIsSaidOnceItHolds()
@@ -104,6 +105,6 @@ public class RainTests
         }
         string[] said = [.. new[] { (900.0, 0.066), (940, 0.0), (1000, 0.0), (1112, 0.057), (1122, 0.093), (1150, 0.088), (1153, 0.088) }
             .Select(f => watch.Update(At(f.Item1, f.Item2))?.ToSpeech() ?? "-")];
-        Assert.Equal(["-", "-", "Rain stopped. Track is moderately wet, it'll start drying", "-", "-", "Rain starting, light. Track is moderately wet, it'll get wetter", "-"], said);
+        Assert.Equal(["-", "-", "Rain stopped. Track is moderately wet, it'll start drying", "-", "-", "Rain starting, drizzle. Track is moderately wet, it'll get wetter", "-"], said);
     }
 }
