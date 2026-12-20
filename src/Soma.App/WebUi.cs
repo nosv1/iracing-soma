@@ -45,7 +45,7 @@ internal sealed class WebUi : IDisposable
             new RejoinFact([RejoinPhrases.Safe])), true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", Ex("then a countdown",
             new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
-        new("racePlan", "Race plan on the grid", Ex("as gridding opens: the plan you saved in the briefing for this track, car and race length (else your pick)",
+        new("racePlan", "Race plan on the grid", Ex("as you get in the car on the grid: the plan you saved for this track, car and race length (else your pick); none saved, Full tanks from the fuel in the car",
             new RacePlanFact(Strategy.FullTanks, [24], [true]), new RacePlanFact(Strategy.Aggressive, [18, 36], [false, true])), true, [Moment.OnChange]),
         new("qualiExit", "Leave the pits (qualifying)", Ex("timed qualifying, in the garage or the box: counting down to the briefing's leave-by time for this track and car",
             new QualiExitFact(60, First: true), new QualiExitFact(30, First: false), new QualiExitFact(0, First: false)), true, [Moment.OnChange]),
@@ -376,7 +376,7 @@ internal sealed class WebUi : IDisposable
                 throw new ArgumentException("sub and num are needed");
             }
             DebriefReport? report = _debrief.Report(recording, sub, num, _settings.Current.FuelCostSPerKg,
-                _settings.Current.DebriefSlowPercent);
+                _settings.Current.DebriefSlowPercent, BriefingSource.RulesOf(_settings.Current));
             Respond(context, report is null ? 404 : 200, "application/json", JsonSerializer.Serialize(report, SettingsStore.Json));
         }
         catch (Microsoft.Data.Sqlite.SqliteException e)

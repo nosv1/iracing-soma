@@ -88,11 +88,26 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         return combos;
     }
 
+    /// <summary>The run plans' rules from his settings.</summary>
+    public static RunPlanRules RulesOf(SomaSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return new RunPlanRules(settings.RunSettleLaps, settings.RunMinLaps, settings.FuelPlanGapKg, settings.TyrePlanMinLaps);
+    }
+
+    /// <summary>The fuel cost his fuel plans measured at a track and car (the median); null when none. The briefing and the
+    /// Debrief both use it over the placeholder setting (12-19: one number everywhere).</summary>
+    public static double? MeasuredFuelCost(RaceDb db, int trackId, int carId, RunPlanRules rules)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        return Briefing.Median(RunPlans.FuelCosts(RunPlans.Runs(BriefingData.RunLaps(db, trackId, carId), rules), rules));
+    }
+
     /// <summary>The run plans' measurements here (12-19): the fuel cost from his heavy-light-heavy runs, else the
     /// placeholder setting; the tyre falloff figured at that cost.</summary>
     private static BriefingFacts WithRunPlans(BriefingFacts facts, List<RunLap> laps, SomaSettings settings)
     {
-        var rules = new RunPlanRules(settings.RunSettleLaps, settings.RunMinLaps, settings.FuelPlanGapKg, settings.TyrePlanMinLaps);
+        RunPlanRules rules = RulesOf(settings);
         List<Run> runs = RunPlans.Runs(laps, rules);
         List<double> costs = RunPlans.FuelCosts(runs, rules);
         double cost = Briefing.Median(costs) ?? settings.FuelCostSPerKg;

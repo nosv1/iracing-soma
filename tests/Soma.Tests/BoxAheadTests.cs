@@ -28,7 +28,7 @@ public class BoxAheadTests
         Assert.Equal("Box this lap\n4 tyres, add 31 litres", new BoxAheadFact(BoxAheadCall.Fuel) { Service = new PitPlan(true, 31) }.ToSpeech());
 
     /// <summary>Just past pit entry, by distance (his, 12-18): short of the finish and the fuel won't reach his pit box the time
-    /// after next (road to 0.0; ovals a lap more). Was: under 2 laps of fuel won't reach the entry after next; a stop must be
+    /// after next (road: 0.0 then, 1 L left since 12-19, see MarginLaps; ovals a lap more). Was: under 2 laps of fuel won't reach the entry after next; a stop must be
     /// due (fuel short of the laps left).</summary>
     [Theory]
     [InlineData(1.6, 10.0, 2.06, true)]
