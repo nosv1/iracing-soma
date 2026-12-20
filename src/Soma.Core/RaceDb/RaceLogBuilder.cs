@@ -33,6 +33,8 @@ internal sealed class RaceLogBuilder(string recording)
     private int _myIncidents = -1;
     private StraightBins _straights = new();
     private BrakePoints _brakes = new();
+    private SectionFinder _sections = new();
+    private int _me = -1;
 
     public void Add(RawFrame frame)
     {
@@ -71,6 +73,8 @@ internal sealed class RaceLogBuilder(string recording)
             PlayerTick tick = MyTick(root, me, ctx.Caution);
             _straights.Add(tick);
             _brakes.Add(tick);
+            _sections.Add(tick, ctx.T);
+            _me = me;
         }
     }
 
@@ -103,6 +107,8 @@ internal sealed class RaceLogBuilder(string recording)
         _myIncidents = -1;
         _straights = new StraightBins();
         _brakes = new BrakePoints();
+        _sections = new SectionFinder();
+        _me = -1;
         if (_log.Events.Count < MaxEvents && !_log.Events.Any(e => e.SubSessionId == ev.SubSessionId))
         {
             DriverYaml? me = ev.Driver(ev.DriverCarIdx);
@@ -210,6 +216,13 @@ internal sealed class RaceLogBuilder(string recording)
             track.Finish(stretch);
             _log.Laps.AddRange(track.Laps);
             _log.Stops.AddRange(track.Stops);
+        }
+        // His sections and his times through them (12-19); other cars' later, if wanted.
+        List<double> cuts = _sections.Cuts();
+        _log.Sections.AddRange(cuts.Select((c, k) => new SectionRow(key.Sub, key.Num, k, c, cuts[(k + 1) % cuts.Count])));
+        if (_cars.TryGetValue(_me, out CarTrack? mine))
+        {
+            _log.LapSections.AddRange(mine.SectionTimes(cuts));
         }
         if (ev is null || ev.SubSessionId != key.Sub || ev.Session(key.Num) is not { } yaml
             || !_cars.Values.Any(c => c.Laps.Count > 0) || _log.Sessions.Count >= MaxSessions)

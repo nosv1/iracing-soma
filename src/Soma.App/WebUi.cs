@@ -377,7 +377,7 @@ internal sealed class WebUi : IDisposable
                 throw new ArgumentException("sub and num are needed");
             }
             DebriefReport? report = _debrief.Report(recording, sub, num, _settings.Current.FuelCostSPerKg,
-                _settings.Current.DebriefSlowPercent, BriefingSource.RulesOf(_settings.Current));
+                _settings.Current.DebriefSlowPercent, BriefingSource.RulesOf(_settings.Current), _settings.Current.TrackTurns);
             Respond(context, report is null ? 404 : 200, "application/json", JsonSerializer.Serialize(report, SettingsStore.Json));
         }
         catch (Microsoft.Data.Sqlite.SqliteException e)

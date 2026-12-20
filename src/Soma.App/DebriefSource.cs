@@ -17,6 +17,13 @@ internal sealed record DebriefReport(DebriefSession Session, double? TrackLength
     List<DebriefRun> Runs, List<DebriefStop> Stops, List<DebriefIncident> Incidents, DebriefPace Pace, double FuelCostSPerKg)
 {
     public double SlowPercent { get; init; } = Debrief.DefaultSlowPercent;
+
+    /// <summary>The session's sections, his times through them, and each run's windows (12-19); empty before builder 7.</summary>
+    public List<DebriefSection> Sections { get; init; } = [];
+
+    public List<DebriefSectionLap> SectionLaps { get; init; } = [];
+
+    public List<DebriefSectionRun> SectionRuns { get; init; } = [];
 }
 
 /// <summary>The Debrief tab's data from races.db (12-18, his: "a page that fills in from session data").</summary>
@@ -56,7 +63,7 @@ internal sealed class DebriefSource(string dbPath)
 
     /// <summary>One session's debrief; null when races.db doesn't have it.</summary>
     public DebriefReport? Report(string recording, long subsessionId, int sessionNum, double fuelCostSPerKg,
-        double slowPercent = Debrief.DefaultSlowPercent, RunPlanRules? rules = null)
+        double slowPercent = Debrief.DefaultSlowPercent, RunPlanRules? rules = null, IReadOnlyList<TrackTurnsSaved>? turns = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recording);
         ArgumentOutOfRangeException.ThrowIfNegative(sessionNum);
@@ -75,9 +82,22 @@ internal sealed class DebriefSource(string dbPath)
             fuelCostSPerKg = Math.Max(0, measured);
         }
         List<DebriefLap> laps = Laps(db, key, me);
-        return new DebriefReport(SessionOf(row), BriefingData.Dbl(ev[1]), BriefingData.Dbl(ev[2]), laps, Debrief.Runs(laps, fuelCostSPerKg, slowPercent),
+        int trackId = BriefingData.Int(ev[3]) ?? 0;
+        double[] turnPcts = turns?.LastOrDefault(t => t.TrackId == trackId)?.Pcts ?? [];
+        List<DebriefRun> runs = Debrief.Runs(laps, fuelCostSPerKg, slowPercent);
+        List<DebriefSection> sections = [.. db.Rows("""
+            SELECT from_pct, to_pct FROM sections WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 ORDER BY section
+            """, key).Take(SectionFinder.MaxSections).Select(r => (From: BriefingData.Dbl(r[0]) ?? 0, To: BriefingData.Dbl(r[1]) ?? 0))
+            .Select(c => new DebriefSection(DebriefSections.Name(c.From, c.To, turnPcts), c.From, c.To))];
+        List<DebriefSectionLap> sectionLaps = SectionLaps(db, key, me, sections.Count);
+        return new DebriefReport(SessionOf(row), BriefingData.Dbl(ev[1]), BriefingData.Dbl(ev[2]), laps, runs,
             Stops(db, key, me), Incidents(db, key), Pace(db, key, me, laps), fuelCostSPerKg)
-        { SlowPercent = slowPercent };
+        {
+            SlowPercent = slowPercent,
+            Sections = sections,
+            SectionLaps = sectionLaps,
+            SectionRuns = DebriefSections.Windows(runs, sectionLaps, sections.Count, slowPercent),
+        };
     }
 
     private static List<DebriefLap> Laps(RaceDb db, object[] key, int me) =>
@@ -93,6 +113,30 @@ internal sealed class DebriefSource(string dbPath)
         ArgumentNullException.ThrowIfNull(r);
         return new DebriefLap(BriefingData.Int(r[0]) ?? 0, BriefingData.Dbl(r[1]), BriefingData.Int(r[2]) == 1, BriefingData.Int(r[3]) == 1,
             BriefingData.Int(r[4]) ?? 0, BriefingData.Dbl(r[5]), BriefingData.Int(r[6]) ?? 0);
+    }
+
+    /// <summary>His clean time through each section, lap by lap (the lap a section starts in).</summary>
+    private static List<DebriefSectionLap> SectionLaps(RaceDb db, object[] key, int me, int sections)
+    {
+        var byLap = new SortedDictionary<int, double?[]>();
+        foreach (object?[] r in db.Rows("""
+            SELECT lap, section, time_s FROM lap_sections
+            WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3 AND clean = 1
+            """, [.. key, me]).Take(Debrief.MaxLaps * SectionFinder.MaxSections))
+        {
+            int lap = BriefingData.Int(r[0]) ?? -1, k = BriefingData.Int(r[1]) ?? -1;
+            if (lap < 1 || k < 0 || k >= sections)
+            {
+                continue; // the out lap, or a section the session no longer has
+            }
+            if (!byLap.TryGetValue(lap, out double?[]? times))
+            {
+                times = new double?[sections];
+                byLap[lap] = times;
+            }
+            times[k] = BriefingData.Dbl(r[2]);
+        }
+        return [.. byLap.Select(p => new DebriefSectionLap(p.Key, p.Value))];
     }
 
     private static List<DebriefStop> Stops(RaceDb db, object[] key, int me) =>

@@ -79,7 +79,7 @@
       view = { d, map, trackId: s.trackId, turns: turns.saved ?? turns.auto, mine: turns.saved != null };
       // A redraw of the same session keeps the tables' sideways scroll (the page's own scroll stays: same height or more).
       const scrolled = [...$("db-body").querySelectorAll(".db-scroll")].map(e => e.scrollLeft);
-      $("db-body").innerHTML = facts(d) + `<div class="db-board"><div class="db-col">${lapsTable(d)}</div><div class="db-col">${runsTable(d)}${stopsTable(d)}${paceStrip(d)}</div><div class="db-col"><section class="grp" id="db-mapbox">${trackMap(view)}</section>${incidentsTable(d)}</div></div>`;
+      $("db-body").innerHTML = facts(d) + `<div class="db-board"><div class="db-col">${lapsTable(d)}</div><div class="db-col">${runsTable(d)}${stopsTable(d)}${paceStrip(d)}</div><div class="db-col"><section class="grp" id="db-mapbox">${trackMap(view)}</section>${incidentsTable(d)}</div></div>${sectionsTable(d)}`;
       [...$("db-body").querySelectorAll(".db-scroll")].forEach((e, i) => { e.scrollLeft = scrolled[i] ?? 0; });
     } catch (e) { if (ask === asking) $("db-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; }
   }
@@ -110,6 +110,25 @@
         + `<td class="db-bar"><i style="width:${w}%"></i></td><td>${n(l.fuelL)}</td><td>${n(burn, 2)}</td><td class="db-inc">${up}</td></tr>`;
     }).join("");
     return `<section class="grp"><h3>Laps</h3><table class="db-t"><thead><tr><th>Lap</th><th>Time</th><th>to best + 4 %</th><th>Fuel L</th><th>Used</th><th>Inc</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+  }
+
+  // Sections (12-19, his): his time through each, lap by lap, under each run's windows: the run's median lap and each
+  // section's median, plus the slow margin. A time over its window is marked (a mistake, not pace).
+  function sectionsTable(d) {
+    if (!d.sections?.length || !d.sectionLaps?.length) return "";
+    const lapOf = new Map(d.laps.map(l => [l.lap, l])), secs = v => v == null ? "—" : v.toFixed(2);
+    const head = `<tr><th>Lap</th>${d.sections.map(s => `<th title="${esc(`${Math.round(s.fromPct * (d.trackLengthM || 0))} to ${Math.round(s.toPct * (d.trackLengthM || 0))} m`)}">${esc(s.name)}</th>`).join("")}<th>Lap</th></tr>`;
+    const body = d.sectionRuns.map(r => {
+      const win = `<tr class="win"><td>${r.firstLap}–${r.lastLap}</td>${r.limitsS.map(v => `<td>≤ ${secs(v)}</td>`).join("")}<td>≤ ${r.lapLimitS ? lapTime(r.lapLimitS) : "—"}</td></tr>`;
+      const rows = d.sectionLaps.filter(l => l.lap >= r.firstLap && l.lap <= r.lastLap).map(l => {
+        const lap = lapOf.get(l.lap), t = lap?.timeS;
+        return `<tr><td>${l.lap}</td>${l.timesS.map((v, k) => `<td class="${v != null && r.limitsS[k] != null && v > r.limitsS[k] ? "over" : ""}">${secs(v)}</td>`).join("")}`
+          + `<td class="${t > 0 && r.lapLimitS && t > r.lapLimitS ? "over" : ""}">${t > 0 ? lapTime(t) : "—"}</td></tr>`;
+      }).join("");
+      return win + rows;
+    }).join("");
+    return `<section class="grp db-sections"><h3>Sections <span class="bf-hint">cut where your long flat-out runs end, never at the line; each run's window is its median + ${d.slowPercent} %, and a time over it is marked</span></h3>`
+      + `<table class="db-t"><thead>${head}</thead><tbody>${body}</tbody></table></section>`;
   }
 
   function runsTable(d) {

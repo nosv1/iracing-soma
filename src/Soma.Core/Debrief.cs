@@ -125,3 +125,51 @@ internal static class Debrief
         return times.Count >= MinTypicalLaps ? Briefing.Median(times) : null;
     }
 }
+
+/// <summary>A section as the Debrief shows it: its name from his turns, and where it runs.</summary>
+internal sealed record DebriefSection(string Name, double FromPct, double ToPct);
+
+/// <summary>His time through each section on a lap (null: none, or not clean).</summary>
+internal sealed record DebriefSectionLap(int Lap, double?[] TimesS);
+
+/// <summary>A run's windows (his, 12-19: "the 2 % windows for lap times and for sector times"): the run's median lap and
+/// each section's median over its clean laps, plus the slow margin; slower is a mistake, not pace.</summary>
+internal sealed record DebriefSectionRun(int FirstLap, int LastLap, double? LapLimitS, double?[] LimitsS);
+
+/// <summary>The Debrief's sections (12-19).</summary>
+internal static class DebriefSections
+{
+    /// <summary>A section's name: the first and last of his turns in it ("T3–T7"), one turn alone, or "Straight".</summary>
+    public static string Name(double fromPct, double toPct, IReadOnlyList<double> turnPcts)
+    {
+        ArgumentNullException.ThrowIfNull(turnPcts);
+        bool wraps = toPct <= fromPct;
+        int[] inside = [.. turnPcts.Take(Corners.Max).Select((p, i) => (p, i))
+            .Where(t => wraps ? t.p >= fromPct || t.p < toPct : t.p >= fromPct && t.p < toPct)
+            .OrderBy(t => wraps && t.p < toPct ? t.p + 1 : t.p).Select(t => t.i + 1)];
+        return inside.Length switch
+        {
+            0 => "Straight",
+            1 => $"T{inside[0]}",
+            _ => $"T{inside[0]}–T{inside[^1]}",
+        };
+    }
+
+    /// <summary>Each run's lap window and section windows, from its median lap and each section's median over the run's
+    /// laps, plus <paramref name="slowPercent"/>.</summary>
+    public static List<DebriefSectionRun> Windows(IReadOnlyList<DebriefRun> runs, IReadOnlyList<DebriefSectionLap> laps, int sections,
+        double slowPercent)
+    {
+        ArgumentNullException.ThrowIfNull(runs);
+        ArgumentNullException.ThrowIfNull(laps);
+        ArgumentOutOfRangeException.ThrowIfNegative(sections);
+        double factor = 1 + (slowPercent / 100);
+        return [.. runs.Take(Debrief.MaxLaps).Select(r =>
+        {
+            DebriefSectionLap[] inRun = [.. laps.Where(l => l.Lap >= r.FirstLap && l.Lap <= r.LastLap)];
+            double?[] limits = [.. Enumerable.Range(0, sections).Select(k =>
+                Briefing.Median([.. inRun.Select(l => k < l.TimesS.Length ? l.TimesS[k] : null).OfType<double>()]) * factor)];
+            return new DebriefSectionRun(r.FirstLap, r.LastLap, r.MedianS * factor, limits);
+        })];
+    }
+}

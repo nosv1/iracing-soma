@@ -77,7 +77,7 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
         ClosedStop = null;
         NewFlags = car.Flags & ~_flags;
         _flags = car.Flags;
-        _lines.Update(car.Pct, ctx.T, ctx.Caution, car.OnPitRoad);
+        _lines.Update(car.Pct, ctx.T, ctx.Caution, car.OnPitRoad, car.LapCompleted + 1); // the lap being driven; the out lap is 0
         if (car.Pct < 0)
         {
             _stop = null; // not in the world: a tow or a disconnect, not a stop
@@ -272,6 +272,23 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx)
             bool timed = usual is not null && stop.FromTrack && !stop.Caution && through.ToT > 0;
             _stops[i] = stop with { LossS = timed ? through.ToT - through.FromT - usual : null };
         }
+    }
+
+    /// <summary>This car's time through each section (12-19), every pass from a section's start to the next's, listed
+    /// with the lap it starts in; the last section runs across the line to the first.</summary>
+    public List<LapSectionRow> SectionTimes(IReadOnlyList<double> cuts)
+    {
+        ArgumentNullException.ThrowIfNull(cuts);
+        var rows = new List<LapSectionRow>();
+        for (int k = 0; k < cuts.Count && cuts.Count >= 2 && k < SectionFinder.MaxSections; k++)
+        {
+            int from = TimingLines.LineAt(cuts[k]), to = TimingLines.LineAt(cuts[(k + 1) % cuts.Count]);
+            foreach (var p in _lines.LapPasses(from, to).Take(MaxLaps))
+            {
+                rows.Add(new LapSectionRow(subSessionId, sessionNum, carIdx, p.FromLap, k, p.ToT - p.FromT, Clean: !p.Pit && !p.Caution));
+            }
+        }
+        return rows;
     }
 
     private static double? Median(double[] values)

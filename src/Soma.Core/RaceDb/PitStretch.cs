@@ -18,13 +18,13 @@ internal sealed class TimingLines
     /// <summary>Further than this in one frame isn't driving (10 Hz: 5 % of a lap is 290 m at Ricard in 0.1 s).</summary>
     public const double MaxStepPct = 0.05;
 
-    private readonly List<(int Line, double T, bool Caution, bool Pit)> _crossings = [];
-    private (double Pct, double T)? _prev;
+    private readonly List<(int Line, double T, bool Caution, bool Pit, int Lap)> _crossings = [];
+    private (double Pct, double T, int Lap)? _prev;
     private bool _caution, _pit;
 
     /// <summary>A car's place this frame; <paramref name="caution"/> and <paramref name="onPitRoad"/> mark the crossings
     /// made since the last frame.</summary>
-    public void Update(double pct, double t, bool caution, bool onPitRoad)
+    public void Update(double pct, double t, bool caution, bool onPitRoad, int lap = 0)
     {
         _caution = caution;
         _pit = onPitRoad;
@@ -38,45 +38,49 @@ internal sealed class TimingLines
             double step = pct >= p.Pct ? pct - p.Pct : pct + 1 - p.Pct;
             if (step > 0 && step <= MaxStepPct)
             {
-                Record(p.Pct, p.T, step, t);
+                Record(p.Pct, p.T, step, t, p.Lap); // the lap as it stood before this frame (the count may tick in it)
             }
         }
-        _prev = (pct, t);
+        _prev = (pct, t, lap);
     }
 
     /// <summary>The line nearest a lap fraction.</summary>
     public static int LineAt(double pct) => (int)Math.Round(((pct % 1) + 1) % 1 * Lines) % Lines;
 
-    private void Record(double fromPct, double fromT, double step, double t)
+    private void Record(double fromPct, double fromT, double step, double t, int lap)
     {
         int first = (int)Math.Floor(fromPct * Lines) + 1;
         int last = (int)Math.Floor((fromPct + step) * Lines);
         for (int k = first; k <= last && _crossings.Count < MaxCrossings; k++) // at most MaxStepPct × Lines lines a frame
         {
             double at = fromT + ((t - fromT) * (((double)k / Lines) - fromPct) / step);
-            _crossings.Add((k % Lines, at, _caution, _pit));
+            _crossings.Add((k % Lines, at, _caution, _pit, k >= Lines ? lap + 1 : lap)); // past the line: the next lap
         }
     }
 
     /// <summary>Every pass from one line to the other, in order: its start and end times, and whether any of it was under
     /// caution or on pit road. A pass ends at the first crossing of <paramref name="to"/> after a crossing of
     /// <paramref name="from"/>; a later crossing of <paramref name="from"/> before it restarts the pass.</summary>
-    public List<(double FromT, double ToT, bool Caution, bool Pit)> Passes(int from, int to)
+    public List<(double FromT, double ToT, bool Caution, bool Pit)> Passes(int from, int to) =>
+        [.. LapPasses(from, to).Select(p => (p.FromT, p.ToT, p.Caution, p.Pit))];
+
+    /// <summary><see cref="Passes"/> with the lap each started in (the lap being driven, counted as iRacing completes them).</summary>
+    public List<(double FromT, double ToT, bool Caution, bool Pit, int FromLap)> LapPasses(int from, int to)
     {
-        var passes = new List<(double, double, bool, bool)>();
-        (double T, bool Caution, bool Pit)? start = null;
-        foreach ((int line, double t, bool caution, bool pit) in _crossings)
+        var passes = new List<(double, double, bool, bool, int)>();
+        (double T, bool Caution, bool Pit, int Lap)? start = null;
+        foreach ((int line, double t, bool caution, bool pit, int lap) in _crossings)
         {
             if (line == from)
             {
-                start = (t, caution, pit);
+                start = (t, caution, pit, lap);
             }
             else if (start is { } s)
             {
-                start = (s.T, s.Caution || caution, s.Pit || pit);
+                start = (s.T, s.Caution || caution, s.Pit || pit, s.Lap);
                 if (line == to)
                 {
-                    passes.Add((s.T, t, start.Value.Caution, start.Value.Pit));
+                    passes.Add((s.T, t, start.Value.Caution, start.Value.Pit, s.Lap));
                     start = null;
                 }
             }
