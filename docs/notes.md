@@ -1161,7 +1161,36 @@ Known: hovering the trace within its first second restarts the draw.
   before the import; he restarted Soma to get the numbers in), readable recordings, facts view, overtake threat before
   a long straight, desired incident rate on the grid, the strategist's field trend and out of reach.
 
+### 2026-12-19 (16:30 to 18:10): pages that follow races.db, reads on triggers, one dropdown (Claude builds, he designs)
+
+His ask: "make the race briefing, and debriefing a smoother experience, track spots as well, this stuff needs to feel
+like it's updating live". Merged to main (8655de2, his OK) and published 18:03. **He confirmed the pages update live.**
+
+- **Cause:** every page reads races.db, which took a recording only when it ended; the practice read (every 30 s, whole
+  recording) skipped qualifying, races and test drives (iRacing's "Offline Testing" is session type Unknown).
+- **Reads on triggers only (his rule, after lag in the car):** never a timer. Once when he settles after 10 s+ of
+  driving: stopped in his pit stall, or out of the car (`ReadMoment`); never at a race stop before the flag (my call);
+  plus the header's **Refresh** (any session). A read traces the track map first, then writes races.db.
+- **Pages:** the page's 2 s poll sends the status to every tab; each redraws in place when races.db's change count
+  moves. The Debrief follows the live session and lists it from the moment he joins ("no laps yet"); the Track tab
+  lists races.db's tracks at once. The fuel and stop priors are looked up again after every read (the Monza bug).
+- **One dropdown everywhere (his):** `picker.js`: an arrow that always opens the whole list, type to filter, first
+  click selects the text. Briefing, Debrief, Track. The voice picker in the popup stays a select (his "fine").
+- **His rule, saved:** a design change to one control goes to every similar control in the same change.
+- **Measured:** a Refresh of a 7 min test drive came back in well under a second; reads cost about 1 s per minute of
+  recording at worst (Monza 12-18 startup import). Not timed in a race.
+- **Lesson (mine):** I ran a 2 min build and test while he drove and stopped it; CPU work waits until he's out of the car.
+
 ## Next
+
+**Handoff, 12-19 18:10, live pages (read this one first):**
+- **State:** main 8655de2 = the release (published 18:03); his folder on main. 651 tests pass, 12 skipped, goldens unchanged.
+  The other session's worktree `soma-plans` (`claude/race-plan-picker`, uncommitted edits) is built on an earlier commit
+  of today's work: merge main into it before it lands.
+- **Next, his pick for another day:** a test audit. Why 12 tests skip on this PC (golden recordings archived?), coverage,
+  then mutation testing (Stryker.NET) on Soma.Core when he isn't driving; bring him the list of tests that catch nothing.
+- **Watch:** a race pit stop shouldn't read (no `recording read into races.db` in the log in the box); after the race,
+  getting out of the car should.
 
 **Handoff, 12-18 late, settings guards (read this one first, then the Monza one below):**
 - **State:** all merged to `main` (7c9bb04, his OK): incident rate, incident count, fuel short, settings guards. His

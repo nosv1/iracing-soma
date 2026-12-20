@@ -107,4 +107,6 @@ combination shows the most), then a race against AI (qualifying on, short).
 - **12-19, `20261219-173904`** (Paul Ricard test drive, Merc, on the 30 s timer build): lag felt; the session wasn't
   read (its type is "Unknown", the timer read only Practice); one Refresh at 17:45:48 got the event but no laps.
   Rebuilt on triggers (`claude/read-triggers`). Run again.
+- **12-19, `20261219-175749`** (Paul Ricard test drive, on the trigger build): passed, his word: "the pages do update
+  live". Not yet run: qualifying Refresh, a race stop, after the race.
 
