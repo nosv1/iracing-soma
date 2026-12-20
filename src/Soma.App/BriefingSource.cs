@@ -21,6 +21,10 @@ internal sealed record BriefingAsk(int TrackId, int CarId, int? Laps, double? Mi
 
     /// <summary>The tank this event allows, as he typed it (12-14); null: the session's or races.db's.</summary>
     public double? TankL { get; init; }
+
+    /// <summary>Laps of fuel burnt before the green, as he typed it (12-19: some races run a full formation lap); null:
+    /// measured from his races, else the default for the kind of track.</summary>
+    public double? BeforeGreenLaps { get; init; }
 }
 
 /// <summary>One race, read once: the leaders' (P1–P3) and winner's typical laps, his, and the laps of fuel he used
@@ -92,29 +96,33 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
     public static RunPlanRules RulesOf(SomaSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        return new RunPlanRules(settings.RunSettleLaps, settings.RunMinLaps, settings.FuelPlanGapKg, settings.TyrePlanMinLaps);
+        return new RunPlanRules(settings.RunMinLaps, settings.FuelPlanGapKg, settings.TyrePlanMinLaps);
     }
+
+    /// <summary>His runs at a track and car, session by session, as the Debrief splits them, at a fuel cost.</summary>
+    private static List<IReadOnlyList<DebriefRun>> RunsAt(List<List<DebriefLap>> sessions, double fuelCostSPerKg, double slowPercent) =>
+        [.. sessions.Select(s => (IReadOnlyList<DebriefRun>)Debrief.Runs(s, fuelCostSPerKg, slowPercent))];
 
     /// <summary>The fuel cost his fuel plans measured at a track and car (the median); null when none. The briefing and the
     /// Debrief both use it over the placeholder setting (12-19: one number everywhere).</summary>
-    public static double? MeasuredFuelCost(RaceDb db, int trackId, int carId, RunPlanRules rules)
+    public static double? MeasuredFuelCost(RaceDb db, int trackId, int carId, RunPlanRules rules, double slowPercent)
     {
         ArgumentNullException.ThrowIfNull(db);
-        return Briefing.Median(RunPlans.FuelCosts(RunPlans.Runs(BriefingData.RunLaps(db, trackId, carId), rules), rules));
+        // A run's median lap and fuel don't depend on the fuel cost, so any cost splits them the same.
+        return Briefing.Median(RunPlans.FuelCosts(RunsAt(BriefingData.RunLaps(db, trackId, carId), 0, slowPercent), rules));
     }
 
     /// <summary>The run plans' measurements here (12-19): the fuel cost from his heavy-light-heavy runs, else the
-    /// placeholder setting; the tyre falloff figured at that cost.</summary>
-    private static BriefingFacts WithRunPlans(BriefingFacts facts, List<RunLap> laps, SomaSettings settings)
+    /// placeholder setting; the tyre falloff, the Debrief's tyre cost at that fuel cost.</summary>
+    private static BriefingFacts WithRunPlans(BriefingFacts facts, List<List<DebriefLap>> sessions, SomaSettings settings)
     {
         RunPlanRules rules = RulesOf(settings);
-        List<Run> runs = RunPlans.Runs(laps, rules);
-        List<double> costs = RunPlans.FuelCosts(runs, rules);
-        double cost = Briefing.Median(costs) ?? settings.FuelCostSPerKg;
+        List<double> costs = RunPlans.FuelCosts(RunsAt(sessions, 0, settings.DebriefSlowPercent), rules);
+        double cost = Briefing.Median(costs) is { } measured ? Math.Max(0, measured) : settings.FuelCostSPerKg;
         return facts with
         {
             FuelCosts = costs,
-            TyreFalloffs = RunPlans.TyreFalloffs(runs, rules, cost),
+            TyreFalloffs = RunPlans.TyreFalloffs(RunsAt(sessions, cost, settings.DebriefSlowPercent), rules),
             FuelCostUsed = cost,
             RunPlanKnown = settings.RunPlanKnown,
         };
@@ -140,6 +148,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             now?.Kind ?? KindOf(combo), settings.TrackSpots.ContainsKey(ask.TrackId))
         {
             Wet = ask.Wet,
+            BeforeGreenAsked = ask.BeforeGreenLaps,
             OverallLeaderLapS = ask.OverallLeaderLapS,
             FillStops = fuelStops,
             Fill = Briefing.FitFill([.. fuelStops.Select(s => (s.Litres, s.StoppedS))]),
@@ -176,6 +185,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         return report with
         {
             TankL = facts.TankL,
+            BeforeGreenLaps = facts.BeforeGreen.Laps,
             QualiLaps = quali.Laps,
             QualiMinutes = quali.Minutes,
             QualiFuel = BriefingRows.QualiRow(facts, qPlan, qAsk),
@@ -201,7 +211,9 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         double box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
         var stop = new StopModel(lane + box + fill.FixedS, fill.LitresPerS, settings.BoxAheadTyresS, f.Kind == "road",
             fullTankL > 0 ? fullTankL : f.TankL, settings.TyreLifePercent);
-        return Briefing.Compare(plan, f.TankL, typical, perLap, stop);
+        // Stints run as the live box call would (12-19): the formation burnt first, each stint to the box with the margin.
+        double marginL = f.Kind == "road" ? settings.FuelRoadMarginL : settings.FuelOvalMarginLaps * perLap;
+        return Briefing.Compare(plan, f.TankL, typical, perLap, stop, new FuelRun(f.BeforeGreen.Laps, marginL));
     }
 
     /// <summary>A length that says something (laps or minutes); else null.</summary>

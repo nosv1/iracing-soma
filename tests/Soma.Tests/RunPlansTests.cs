@@ -1,67 +1,68 @@
 namespace Soma.Tests;
 
-/// <summary>The run plans (his, 12-19): the fuel plan (heavy, light, heavy) and the tyre plan (a long run).</summary>
+/// <summary>The run plans (his, 12-19) on the Debrief's runs: the fuel plan (heavy, light, heavy) and the tyre plan (a long
+/// run).</summary>
 public class RunPlansTests
 {
     private static readonly RunPlanRules Rules = new();
 
-    /// <summary>A run: an out lap on pit road, then laps with the given times and fuel.</summary>
-    private static IEnumerable<RunLap> Stint(string session, int from, double[] times, double fuelL, double burnL = 3.6, bool newTyres = false)
+    /// <summary>A run as races.db holds it: an out lap on pit road, then laps at the given times, the tank at each line.</summary>
+    private static IEnumerable<DebriefLap> Stint(int from, double[] times, double fuelL, double burnL)
     {
-        yield return new RunLap(session, from, 140, fuelL + burnL, Clean: false, PitRoad: true, NewTyres: newTyres);
+        yield return new DebriefLap(from, 140, PitRoad: true, Caution: false, StintLap: 1, fuelL, 0);
         for (int i = 0; i < times.Length; i++)
         {
-            yield return new RunLap(session, from + 1 + i, times[i], fuelL - (i * burnL), Clean: true, PitRoad: false, NewTyres: false);
+            yield return new DebriefLap(from + 1 + i, times[i], PitRoad: false, Caution: false, StintLap: i + 2, fuelL - ((i + 1) * burnL), 0);
         }
     }
 
+    private static List<IReadOnlyList<DebriefRun>> Sessions(double fuelCost, params DebriefLap[][] sessions) =>
+        [.. sessions.Select(s => (IReadOnlyList<DebriefRun>)Debrief.Runs(s, fuelCost))];
+
     /// <summary>Ricard's plan: 95 L, 22 L, 95 L; a true 0.03 s a kg, and he gets 0.1 s quicker each run. The heavy runs
-    /// either side cancel the drift: (123.1 + 122.9) / 2 - 121.36 over 54.75 kg.</summary>
+    /// either side cancel the drift. A warm-up lap 2 % slower than the run's median is left out, as the Debrief does.</summary>
     [Fact]
     public void HeavyLightHeavyCancelsDrift()
     {
         double kg = 73 * 0.75 * 0.03; // 1.64 s between the loads
-        RunLap[] laps =
+        DebriefLap[] laps =
         [
-            .. Stint("a", 0, [125, 123.1, 123.1, 123.1], 95, burnL: 0),
-            .. Stint("a", 10, [125, 123.0 - kg, 123.0 - kg, 123.0 - kg], 22, burnL: 0),
-            .. Stint("a", 20, [125, 122.9, 122.9, 122.9], 95, burnL: 0),
+            .. Stint(0, [127, 123.1, 123.1, 123.1], 95, burnL: 0),
+            .. Stint(10, [127, 123.0 - kg, 123.0 - kg, 123.0 - kg], 22, burnL: 0),
+            .. Stint(20, [127, 122.9, 122.9, 122.9], 95, burnL: 0),
         ];
-        List<Run> runs = RunPlans.Runs(laps, Rules);
-        Assert.Equal(3, runs.Count);
-        Assert.Equal(0.03, Assert.Single(RunPlans.FuelCosts(runs, Rules)), 4);
+        Assert.Equal(0.03, Assert.Single(RunPlans.FuelCosts(Sessions(0, laps), Rules)), 4);
     }
 
-    /// <summary>Loads closer than the gap, or the runs in different sessions, measure nothing.</summary>
+    /// <summary>Loads closer than the gap, or runs in different sessions, measure nothing.</summary>
     [Fact]
     public void TooCloseOrApartMeasuresNothing()
     {
-        RunLap[] close = [.. Stint("a", 0, [125, 123, 123], 60), .. Stint("a", 10, [125, 123, 123], 40), .. Stint("a", 20, [125, 123, 123], 60)];
-        Assert.Empty(RunPlans.FuelCosts(RunPlans.Runs(close, Rules), Rules));
-        RunLap[] apart = [.. Stint("a", 0, [125, 123, 123], 95), .. Stint("b", 10, [125, 122, 122], 22), .. Stint("b", 20, [125, 123, 123], 95)];
-        Assert.Empty(RunPlans.FuelCosts(RunPlans.Runs(apart, Rules), Rules));
+        DebriefLap[] close = [.. Stint(0, [123, 123, 123], 60, 0), .. Stint(10, [123, 123, 123], 40, 0), .. Stint(20, [123, 123, 123], 60, 0)];
+        Assert.Empty(RunPlans.FuelCosts(Sessions(0, close), Rules));
+        DebriefLap[] a = [.. Stint(0, [123, 123, 123], 95, 0)];
+        DebriefLap[] b = [.. Stint(10, [122, 122, 122], 22, 0), .. Stint(20, [123, 123, 123], 95, 0)];
+        Assert.Empty(RunPlans.FuelCosts(Sessions(0, a, b), Rules));
     }
 
-    /// <summary>A run needs its settle lap and 2 clean laps; an incident lap doesn't count.</summary>
+    /// <summary>An incident lap counts, as in the Debrief (his, 12-18: a track-limits lap is about as quick).</summary>
     [Fact]
-    public void SettleLapAndDirtyLapsAreLeftOut()
+    public void IncidentLapsCount()
     {
-        RunLap[] laps = [.. Stint("a", 0, [130, 123, 123.4], 50)];
-        Run run = Assert.Single(RunPlans.Runs(laps, Rules));
-        Assert.Equal(123.2, run.LapS, 6);
-        laps[^1] = laps[^1] with { Clean = false };
-        Assert.Empty(RunPlans.Runs(laps, Rules));
+        DebriefLap[] laps = [.. Stint(0, [123, 123.4], 50, 0)];
+        laps[^1] = laps[^1] with { Incidents = 1 };
+        Assert.Equal(2, Assert.Single(Sessions(0, laps)[0]).UsedLaps);
     }
 
-    /// <summary>A 12-lap run losing 0.05 s a lap to the tyres while 3.6 L a lap burns off at 0.03 s a kg (0.081 s a lap
-    /// quicker): the raw times barely move, the falloff is 0.05.</summary>
+    /// <summary>A 12-lap run losing 0.05 s a lap to the tyres while 3.6 L a lap burns off at 0.03 s a kg: the tyre plan is
+    /// the Debrief's tyre cost, 0.05, once the run is long enough.</summary>
     [Fact]
-    public void TyreFalloffTakesTheFuelOut()
+    public void TyreFalloffIsTheDebriefsTyreCost()
     {
         const double perLap = 3.6, cost = 0.03, wear = 0.05;
-        double[] times = [.. Enumerable.Range(0, 13).Select(i => 123 + (i * wear) - (i * perLap * 0.75 * cost))];
-        List<Run> runs = RunPlans.Runs([.. Stint("a", 0, times, 90, perLap, newTyres: true)], Rules);
-        Assert.Equal(wear, Assert.Single(RunPlans.TyreFalloffs(runs, Rules, cost)), 4);
-        Assert.Empty(RunPlans.TyreFalloffs(runs, Rules with { MinTyreLaps = 20 }, cost));
+        double[] times = [.. Enumerable.Range(0, 12).Select(i => 123 + (i * wear) - (i * perLap * 0.75 * cost))];
+        var sessions = Sessions(cost, [.. Stint(0, times, 90, perLap)]);
+        Assert.Equal(wear, Assert.Single(RunPlans.TyreFalloffs(sessions, Rules)), 3);
+        Assert.Empty(RunPlans.TyreFalloffs(sessions, Rules with { MinTyreLaps = 20 }));
     }
 }

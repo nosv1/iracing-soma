@@ -9,7 +9,12 @@ internal sealed record DebriefLap(int Lap, double? TimeS, bool PitRoad, bool Cau
 /// <paramref name="TyreCostS"/> is what each lap on the tyres cost once fuel weight is taken out (null under
 /// <see cref="Debrief.MinTyreLaps"/> used laps).</summary>
 internal sealed record DebriefRun(int FirstLap, int LastLap, int UsedLaps, int RaceLaps, double? MedianS, double? FuelPerLapL,
-    double? TyreCostS);
+    double? TyreCostS)
+{
+    /// <summary>The tank over the used laps, on average (each lap's start and end at the line); the fuel plan's load
+    /// (12-19).</summary>
+    public double? FuelL { get; init; }
+}
 
 /// <summary>The debrief's sums (12-18). A used lap: timed, off pit road, green, not the run's first, and within the
 /// slow margin of the run's median. Incidents don't drop a lap (his, 12-18: pushing for the limit in practice, a
@@ -83,7 +88,11 @@ internal static class Debrief
         runs.Add(new DebriefRun(laps[0].Lap.Lap, laps[^1].Lap.Lap, used.Count, used.Count(p => p.Lap.Incidents == p.Before!.Incidents),
             Briefing.Median([.. used.Select(p => p.Lap.TimeS!.Value)]),
             burns.Count > 0 ? burns.Average() : null,
-            used.Count >= MinTyreLaps ? TyreCostS(used, fuelCostSPerKg) : null));
+            used.Count >= MinTyreLaps ? TyreCostS(used, fuelCostSPerKg) : null)
+        {
+            FuelL = used.Where(p => p.Lap.FuelL is not null && p.Before?.FuelL is not null)
+                .Select(p => (p.Lap.FuelL!.Value + p.Before!.FuelL!.Value) / 2).DefaultIfEmpty(double.NaN).Average() is var f && double.IsFinite(f) ? f : null,
+        });
     }
 
     /// <summary>Seconds a lap the tyres cost: the slope of the fuel-corrected lap times over the run's laps.</summary>

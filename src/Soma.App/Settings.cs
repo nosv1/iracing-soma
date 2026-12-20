@@ -129,9 +129,7 @@ internal sealed record SomaSettings
     public double FuelCostSPerKg { get; init; } = Debrief.DefaultFuelCostSPerKg;
     /// <summary>The debrief drops a lap this much slower than its run's median as a mistake (12-18).</summary>
     public double DebriefSlowPercent { get; init; } = Debrief.DefaultSlowPercent;
-    /// <summary>Run plans (12-19): laps after the out lap that don't count.</summary>
-    public int RunSettleLaps { get; init; } = 1;
-    /// <summary>Run plans: counted laps a run needs.</summary>
+    /// <summary>Fuel plan (12-19): used laps a run needs (the Debrief's used laps).</summary>
     public int RunMinLaps { get; init; } = 2;
     /// <summary>Fuel plan: kg between the light run and each heavy run.</summary>
     public double FuelPlanGapKg { get; init; } = 30;
@@ -307,7 +305,6 @@ internal sealed record SomaSettings
         TrackTurns = [.. (TrackTurns ?? []).Where(t => t is { TrackId: > 0 }).TakeLast(TrackTurnsSaved.MaxTracks)
             .Select(t => t with { Pcts = TrackTurnsSaved.Clean(t.Pcts) })],
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
-        RunSettleLaps = Math.Clamp(RunSettleLaps, 0, 5),
         RunMinLaps = Math.Clamp(RunMinLaps, 1, 20),
         FuelPlanGapKg = Math.Clamp(double.IsFinite(FuelPlanGapKg) ? FuelPlanGapKg : 30, 5, 100),
         TyrePlanMinLaps = Math.Clamp(TyrePlanMinLaps, 3, 100),
@@ -459,6 +456,9 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
     public double QualiWindowEndS { get; init; }
     public double? OverallLeaderLapS { get; init; }
     public double? TankL { get; init; }
+
+    /// <summary>Laps of fuel before the green, as he typed it (12-19); null: Soma's.</summary>
+    public double? BeforeGreenLaps { get; init; }
     public bool Wet { get; init; }
 
     /// <summary>The strategy saved and its stops (12-14, for the plan on the grid): the laps it stops on and whether each
@@ -548,6 +548,7 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
             QualiWindowEndS = ask.QualiWindowEndS,
             OverallLeaderLapS = ask.OverallLeaderLapS,
             TankL = ask.TankL,
+            BeforeGreenLaps = ask.BeforeGreenLaps,
             Wet = ask.Wet,
         };
     }

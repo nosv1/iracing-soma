@@ -70,7 +70,7 @@ internal sealed class DebriefSource(string dbPath)
         }
         int me = BriefingData.Int(ev[0]) ?? -1;
         // His fuel plans' measured cost at this track and car over the placeholder (12-19), as the briefing does.
-        if (rules is not null && BriefingSource.MeasuredFuelCost(db, BriefingData.Int(ev[3]) ?? 0, BriefingData.Int(ev[4]) ?? 0, rules) is { } measured)
+        if (rules is not null && BriefingSource.MeasuredFuelCost(db, BriefingData.Int(ev[3]) ?? 0, BriefingData.Int(ev[4]) ?? 0, rules, slowPercent) is { } measured)
         {
             fuelCostSPerKg = Math.Max(0, measured);
         }
@@ -84,9 +84,16 @@ internal sealed class DebriefSource(string dbPath)
         [.. db.Rows("""
             SELECT lap, lap_time_s, pit_road, caution, stint_lap, fuel_l, incidents FROM laps
             WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3 ORDER BY lap
-            """, [.. key, me]).Take(Debrief.MaxLaps).Select(r => new DebriefLap(BriefingData.Int(r[0]) ?? 0, BriefingData.Dbl(r[1]),
-            BriefingData.Int(r[2]) == 1, BriefingData.Int(r[3]) == 1, BriefingData.Int(r[4]) ?? 0, BriefingData.Dbl(r[5]),
-            BriefingData.Int(r[6]) ?? 0))];
+            """, [.. key, me]).Take(Debrief.MaxLaps).Select(r => LapOf(r))];
+
+    /// <summary>A lap row (lap, lap_time_s, pit_road, caution, stint_lap, fuel_l, incidents) as the Debrief reads it; the
+    /// briefing's run plans read the same (12-19).</summary>
+    public static DebriefLap LapOf(object?[] r)
+    {
+        ArgumentNullException.ThrowIfNull(r);
+        return new DebriefLap(BriefingData.Int(r[0]) ?? 0, BriefingData.Dbl(r[1]), BriefingData.Int(r[2]) == 1, BriefingData.Int(r[3]) == 1,
+            BriefingData.Int(r[4]) ?? 0, BriefingData.Dbl(r[5]), BriefingData.Int(r[6]) ?? 0);
+    }
 
     private static List<DebriefStop> Stops(RaceDb db, object[] key, int me) =>
         [.. db.Rows("""

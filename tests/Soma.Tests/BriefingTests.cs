@@ -260,4 +260,25 @@ public class StrategyCompareTests
         Assert.InRange(agg.TotalS - full.TotalS, 8, 9.5);
         Assert.InRange(Math.Abs(fewer.TotalS - full.TotalS), 0, 2);
     }
+
+    /// <summary>Ricard 12-19 (his: the briefing stopped on lap 22 where the box call would say 23): 45 laps at 3.58 L a lap,
+    /// an 84.8 L tank, one stop. Stints run as the box call does: with 0.2 laps before the green, 84.08 L at the green
+    /// runs 23 laps and reaches the box with the 1 L margin (1.74 L in); with a full formation lap, 22 laps. The stop
+    /// fills to the tank at most, and the flag comes with what's left.</summary>
+    [Theory]
+    [InlineData(0.2, 23, 84.08, 1.74)]
+    [InlineData(1.0, 22, 81.22, 2.46)]
+    public void StintsRunAsTheBoxCall(double beforeGreen, int firstStint, double greenL, double arriveL)
+    {
+        double fuel = (beforeGreen + 45 + 1.1) * 3.58;
+        var plan = new RacePlan(45, null, false, 45, fuel, 1, 0, 45);
+        var stop = new StopModel(60, 2.1, 21, TyresHere: true, FullTankL: 106, TyreLifePercent: 160);
+        StrategyLine full = Briefing.Compare(plan, 84.8, 123.5, 3.58, stop, new FuelRun(beforeGreen, 1.0))
+            .Single(l => l.Strategy == Strategy.FullTanks);
+        Assert.Equal([firstStint, 45 - firstStint], full.StintLaps);
+        Assert.Equal(greenL, full.GreenL, 2);
+        Assert.Equal(arriveL, Assert.Single(full.ArriveL), 2);
+        Assert.Equal(Math.Min(84.8, full.ArriveL[0] + full.FuelL[1]) - ((45 - firstStint) * 3.58), full.FinishL, 2);
+        Assert.True(full.FinishL > 0);
+    }
 }

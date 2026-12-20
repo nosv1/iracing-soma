@@ -458,6 +458,8 @@ internal sealed class WebUi : IDisposable
             QualiWindowEndS = Number(request.QueryString["qend"]) is { } qe and < SavedRacePlan.MaxClockS ? qe : 0,
             OverallLeaderLapS = Number(request.QueryString["lead"]) is { } ld and >= 10 and < 1000 ? ld : null,
             TankL = Number(request.QueryString["tank"]) is { } tk and >= 1 and < 1000 ? tk : null,
+            BeforeGreenLaps = double.TryParse(request.QueryString["green"], System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out double g) && g is >= 0 and <= 5 ? g : null,
         };
     }
 
