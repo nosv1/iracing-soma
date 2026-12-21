@@ -144,6 +144,8 @@ internal sealed record SomaSettings
     /// <summary>Leave the pits (12-20): Soma's error on a car's arrival at pit exit, and his out lap's loss.</summary>
     public double PitLeaveCushionS { get; init; } = PitLeaveWatch.DefaultCushionS;
     public double PitLeaveOutLapPercent { get; init; } = PitLeaveWatch.DefaultOutLapPercent;
+    /// <summary>Cold tyres (12-21): said this many seconds before the pit exit line.</summary>
+    public double ColdTyresBeforeExitS { get; init; } = ColdTyresWatch.DefaultBeforeExitS;
     /// <summary>Lap time a kg of fuel costs (12-18, his placeholder from Gemini's 0.03–0.04 s, unverified): takes fuel out
     /// of the debrief's tyre wear cost.</summary>
     public double FuelCostSPerKg { get; init; } = Debrief.DefaultFuelCostSPerKg;
@@ -183,6 +185,7 @@ internal sealed record SomaSettings
         [FactKind.Flags] = [Moment.OnChange],
         [FactKind.Rain] = [Moment.OnChange],
         [FactKind.FuelWindow] = [Moment.OnChange],
+        [FactKind.ColdTyres] = [Moment.OnChange], // its own place: before pit exit, the reminder at the next spot (12-21)
         [FactKind.SessionChanged] = [Moment.OnChange],
         [FactKind.PaceCar] = [Moment.OnChange],
         [FactKind.SessionTiming] = [Moment.OnChange],
@@ -332,6 +335,7 @@ internal sealed record SomaSettings
         TrackSections = [.. (TrackSections ?? []).Where(t => t is { TrackId: > 0 }).TakeLast(TrackSectionsSaved.MaxTracks)
             .Select(t => t with { Pcts = TrackSectionsSaved.Clean(t.Pcts) })],
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
+        ColdTyresBeforeExitS = Math.Clamp(double.IsFinite(ColdTyresBeforeExitS) ? ColdTyresBeforeExitS : ColdTyresWatch.DefaultBeforeExitS, 0, 15),
         PitLeaveCushionS = Math.Clamp(double.IsFinite(PitLeaveCushionS) ? PitLeaveCushionS : PitLeaveWatch.DefaultCushionS, 0, 10),
         PitLeaveOutLapPercent = Math.Clamp(double.IsFinite(PitLeaveOutLapPercent) ? PitLeaveOutLapPercent : PitLeaveWatch.DefaultOutLapPercent, 0, 20),
         RunMinLaps = Math.Clamp(RunMinLaps, 1, 20),

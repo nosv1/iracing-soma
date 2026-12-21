@@ -43,6 +43,7 @@ internal enum FactKind
     BoxReminder,
     Rain,
     FuelWindow,
+    ColdTyres,
     QualiExit,
     RacePlan,
 }
@@ -107,6 +108,8 @@ internal sealed class CallScheduler
     private readonly List<EventFact> _cautionAfter = [];
     private readonly List<EventFact> _spot1 = [];
     private readonly List<EventFact> _spot2 = [];
+    /// <summary>Capped by <see cref="MaxHeldPerCautionMoment"/>, as the caution holds.</summary>
+    private readonly List<EventFact> _nextSpot = [];
     private double? _prevLapDist;
 
     public static FactKind KindOf(EventFact fact) => fact switch
@@ -119,7 +122,8 @@ internal sealed class CallScheduler
         SessionChangedFact => FactKind.SessionChanged,
         PaceCarFact => FactKind.PaceCar,
         GridUpFact or GriddingClosedFact or TimeLeftFact => FactKind.SessionTiming,
-        IncidentFact => FactKind.Incidents,
+        IncidentFact or IncidentRateBackFact => FactKind.Incidents,
+        ColdTyresFact => FactKind.ColdTyres,
         PassFact => FactKind.PositionGained,
         TyreFact => FactKind.Tyres,
         PitFact => FactKind.PitStop,
@@ -184,10 +188,18 @@ internal sealed class CallScheduler
             _spot1.Clear(); // not said by the next crossing (a tow, a reset): stale
             _spot2.Clear();
         }
+        ReleaseAtNextSpot(spots, lapDist, due);
         foreach (EventFact fact in newFacts.Where(fact => !IsLapFact(fact)))
         {
             IReadOnlyCollection<Moment> moments = momentsOf(KindOf(fact));
-            if (moments.Contains(IsJoinFact(fact) ? Moment.Joining : Moment.OnChange))
+            if (fact.AtNextSpot)
+            {
+                if (moments.Count > 0)
+                {
+                    Hold(_nextSpot, fact);
+                }
+            }
+            else if (moments.Contains(IsJoinFact(fact) ? Moment.Joining : Moment.OnChange))
             {
                 due.Add(fact);
             }
@@ -233,6 +245,21 @@ internal sealed class CallScheduler
             held.Clear();
         }
         return due;
+    }
+
+    /// <summary>Facts held for the next spot (<see cref="EventFact.AtNextSpot"/>) go out as he passes either spot; they
+    /// take no lap call's slot. Held on the frame they arrive, so the spot is one still to come.</summary>
+    private void ReleaseAtNextSpot(TrackSpots spots, double? lapDist, List<EventFact> due)
+    {
+        if (_nextSpot.Count == 0 || lapDist is not { } now || _prevLapDist is not { } prev)
+        {
+            return;
+        }
+        if (Passed(prev, now, spots.Spot1) || Passed(prev, now, spots.Spot2))
+        {
+            due.AddRange(_nextSpot);
+            _nextSpot.Clear();
+        }
     }
 
     private static void Hold(List<EventFact> held, EventFact fact)

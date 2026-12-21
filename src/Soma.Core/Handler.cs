@@ -50,6 +50,14 @@ internal static class Handler
             {
                 facts.Add(incidents);
             }
+            if (player.Incidents.Back is { } back)
+            {
+                facts.Add(back);
+            }
+            if (player.NewColdTyres is { } cold)
+            {
+                facts.Add(cold);
+            }
             if (player.NewTyres is { } tyres)
             {
                 facts.Insert(0, tyres); // first: it outranks everything (Chris, 12-09)

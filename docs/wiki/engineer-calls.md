@@ -67,6 +67,21 @@ His laps are stamped `Clean`. Other cars' counts are hidden live (`-1`); the 12-
 for everyone, so they may not arrive at all in hosted races. First heard live 12-18 at VIR (official, A 2.34: one 1x on
 lap 2, "1 lap to get it back"; his: "useful", "add 'clean'").
 
+**Back inside the rate** (D3, his, 12-21: "when I finish that clean stint, I want to be made aware that I'm back on
+budget"): after a call that said he was over, the crossing that brings him back holds "Incident rate is back on track"
+for the next spot he passes (spot 1 or 2, whichever comes first; it takes no lap call's slot). Once; a call that didn't
+say over leaves nothing to come back from. The Glen 12-20: over from lap 37, back on lap 49.
+
+## Cold tyres (D1, his, 12-21)
+
+After new tyres (iRacing's set count changing, or the last ticked tyre clearing in the box: the same rule the box-ahead
+call uses for a set's age) or getting in the car in the pits: "Cold tyres" right before the pit exit line, where the
+limiter comes off (his place), 3 s out at the pit speed limit (a setting in its tap panel); "Remember, cold tyres" as he
+leaves pit road, held for the next spot (spot 1 or 2, whichever comes first, outside the lap calls' slots). Until Soma has
+learned where pit road ends, the first line is said as he leaves it. Not after a stop without tyres (his call), and not
+getting in on the grid. Why (the Glen IMSA race, 12-20): all three pit exits were followed by an off within two minutes;
+iRacing gives no live tyre temperatures on track for his car, so it goes by the place.
+
 ## After a pass (12-09)
 
 When he takes a position and gets more than 0.5 s clear of the car he passed (a setting), the car

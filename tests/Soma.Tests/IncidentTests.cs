@@ -115,6 +115,37 @@ public class IncidentTests
         Assert.Null(IncidentWatch.LapsToGetBack(Race(4, 0), 4));
     }
 
+    /// <summary>D3 (his, 12-21; the Glen: over from lap 37, back on 49): told he's over, then once at the crossing that
+    /// brings him back, for the next spot. Hosted, 17 over 20 laps: 8 at 5.5 laps is over (4 clean laps); 7 laps in allows
+    /// 5.95, still over; 10 laps in allows 8.5, back. Not said again on later laps.</summary>
+    [Fact]
+    public void BackInsideTheRateIsSaidOnce()
+    {
+        var watch = new IncidentWatch();
+        watch.Update(Race(0, 100));
+        watch.Update(Race(8, 101));
+        Assert.True(watch.Update(Race(8, 104.5))!.Over);
+        watch.Update(Race(8, 200, distance: 7.0, crossing: true));
+        Assert.Null(watch.Back);
+        watch.Update(Race(8, 300, distance: 10.0, crossing: true));
+        Assert.Equal("Incident rate is back on track", watch.Back?.ToSpeech());
+        Assert.True(watch.Back!.AtNextSpot);
+        watch.Update(Race(8, 400, distance: 11.0, crossing: true));
+        Assert.Null(watch.Back);
+    }
+
+    /// <summary>Never told he was over: nothing to come back from.</summary>
+    [Fact]
+    public void NoBackCallWhenNeverOver()
+    {
+        var watch = new IncidentWatch();
+        watch.Update(Race(0, 100));
+        watch.Update(Race(1, 101));
+        Assert.False(watch.Update(Race(1, 104.5))!.Over);
+        watch.Update(Race(1, 200, distance: 7.0, crossing: true));
+        Assert.Null(watch.Back);
+    }
+
     /// <summary>Hosted: the first penalty over the race. 17 over 20 laps is 0.85 a lap; 5.5 laps in allows 4.675, so 8
     /// is 3.325 over: 3.9 laps, 4 clean laps get it back.</summary>
     [Fact]

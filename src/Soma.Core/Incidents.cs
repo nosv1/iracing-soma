@@ -61,10 +61,17 @@ internal sealed class IncidentWatch
     /// the crossing frame only).</summary>
     public bool? LastLapClean { get; private set; }
 
+    /// <summary>Back inside his rate this frame (D3, 12-21); null most frames.</summary>
+    public IncidentRateBackFact? Back { get; private set; }
+
+    /// <summary>He was told he's over his rate and hasn't heard he's back.</summary>
+    private bool _over;
+
     public IncidentFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
         LastLapClean = null;
+        Back = null;
         int count = session.PlayerIncidents;
         if (count < 0)
         {
@@ -73,9 +80,15 @@ internal sealed class IncidentWatch
         if (_said < 0 || count < _said || session.Events.OfType<SessionChanged>().Any())
         {
             _said = _seen = _atLapStart = count; // joined, or a new session: start from here
+            _over = false;
             return null;
         }
         TrackLap(session, count);
+        if (_over && LastLapClean is not null && LapsToGetBack(session, count) is null)
+        {
+            _over = false;
+            Back = new IncidentRateBackFact();
+        }
         if (count != _seen)
         {
             _seen = count;
@@ -88,6 +101,7 @@ internal sealed class IncidentWatch
         var fact = new IncidentFact(
             _seen - _said, _seen, session.IsRace ? session.IncidentLimits.NextLine(_seen) : null, LapsToGetBack(session, _seen));
         _said = _seen;
+        _over = fact.Over; // a call that didn't say over leaves nothing to come back from
         return fact;
     }
 

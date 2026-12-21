@@ -396,7 +396,7 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **A rebuild of races.db in about a minute** (12-19, his: "17 minutes is insane"): recordings now read in parallel
   (5.6 min for 91). Next: read only the fields the builder uses from each frame (UTF-8 bytes straight to the JSON reader,
   not a string per line), likely several times faster again.
-- **Cold tyres call** (12-19, his: "too often I forget, and it caused the crash last week"): leaving the pits on new
+- **Cold tyres call** (built 12-21, the Glen debrief's D1; engineer calls, Cold tyres) (12-19, his: "too often I forget, and it caused the crash last week"): leaving the pits on new
   tyres or from the garage. Open, his: said at pit exit and again before the first big braking zone?; until when (corners,
   laps, or warm if iRacing gives live tyre temperatures on track for his car: check a recording first); the wording.
 - **Setups over a race week** (12-19, his thought experiment): fuel cost is the car's (the ruler, measured first);

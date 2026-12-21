@@ -41,6 +41,9 @@ internal sealed class Player
     public IReadOnlyList<RaceDistanceMilestone> RaceMilestones => _raceMilestones;
     public List<ReachedRaceDistanceMilestone> Events { get; } = [];
     public IncidentWatch Incidents { get; } = new();
+    /// <summary>Cold tyres after new ones or the garage (12-21).</summary>
+    public ColdTyresWatch ColdTyres { get; } = new();
+    public ColdTyresFact? NewColdTyres { get; private set; }
     /// <summary>How pace is read for every comparison (12-10, his: settings).</summary>
     public PaceWindow PaceWindow { get; } = new();
     public PassWatch Passes { get; } = new();
@@ -277,6 +280,7 @@ internal sealed class Player
         NewPass = Passes.Update(session, Offs);
         NewTyres = Tyres.Update(session);
         NewRain = Rain.Update(session);
+        NewColdTyres = ColdTyres.Update(session);
         NewFuel = Fuel.Update(session);
         NewStrategy = null;
         if (NewFuel is { Caution: true } cautionFuel)

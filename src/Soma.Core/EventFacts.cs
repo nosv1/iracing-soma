@@ -7,6 +7,10 @@ internal abstract record EventFact
 {
     public abstract string ToSpeech();
 
+    /// <summary>Held for the next track spot he passes, whichever of the two, outside the lap calls' slots (12-21, his: the
+    /// cold tyres reminder, back inside the incident rate). Its kind's tick still turns it on or off.</summary>
+    public virtual bool AtNextSpot => false;
+
     protected static string OneDecimal(double value) =>
         value.ToString("0.0", CultureInfo.InvariantCulture);
 
@@ -127,6 +131,9 @@ internal sealed record TimeLeftFact(int Seconds, SessionType Type, bool Gridding
 /// minutes" (his, 12-18: he needs the calls, not the rate).</summary>
 internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? Next, int? LapsToGetBack) : EventFact
 {
+    /// <summary>He was told he's over his rate (the clean laps to get it back).</summary>
+    public bool Over => LapsToGetBack is > 0;
+
     /// <summary>This close to a line, say how close (Claude's number, 12-09).</summary>
     public const int CloseToLine = 4;
 
@@ -156,6 +163,15 @@ internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? N
         4 => "Contact",
         _ => "Incidents",
     };
+}
+
+/// <summary>Back inside his incident rate (D3, his, 12-21: "when I finish that clean stint, I want to be made aware that I'm
+/// back on budget"): once, after being told he was over, on the lap that brings him back; said at the next spot.</summary>
+internal sealed record IncidentRateBackFact : EventFact
+{
+    public override bool AtNextSpot => true;
+
+    public override string ToSpeech() => "Incident rate is back on track";
 }
 
 /// <summary>After a pass holds (Chris, 12-09): "Gap to P4 is 2.0 seconds, their last lap was a

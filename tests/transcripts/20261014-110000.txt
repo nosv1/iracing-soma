@@ -2,6 +2,8 @@ S0    139.02  engineer  Strength of field 2123. You're 8th of 12 by iRating
 S0    139.02  engineer  P7 or better gains iRating
 S0    181.30  engineer  Checkered flag
 S1      1.17  engineer  session changed
+S1     18.87  engineer  Cold tyres
+S1     50.87  engineer  Remember, cold tyres
 S1     50.87  engineer  Radio call 2
 S1    144.17  engineer  P4, 2.4 off P1
 S1    180.07  engineer  5 minutes left in qualifying
@@ -16,6 +18,7 @@ S1    481.18  engineer  Qualified P8, 1.7 off P1, on pace with P7 for iRating
 S2      1.13  engineer  session changed
 S2      1.13  engineer  Gridding has started
 S2     59.03  engineer  1 minute until gridding closes
+S2     61.42  engineer  Cold tyres
 S2     61.42  engineer  Strength of field 2123. You're 8th of 12 by iRating
 S2     61.42  engineer  P7 or better gains iRating
 S2     89.03  engineer  30 seconds
@@ -27,6 +30,7 @@ S2    117.03  engineer  2
 S2    118.03  engineer  1
 S2    120.13  engineer  Gridding has ended
 S2    129.03  engineer  Green
+S2    134.03  engineer  Remember, cold tyres
 S2    160.63  spotter   Car right
 S2    162.73  spotter   Clear
 S2    175.43  engineer  P1 to P7 group ahead, plus 12 iRating available

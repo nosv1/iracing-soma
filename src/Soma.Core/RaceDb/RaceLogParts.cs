@@ -11,6 +11,7 @@ internal sealed class PlayerStopWatch
     private static readonly string[] Corners = ["LF", "RF", "LR", "RR"];
 
     private bool _open;
+    private bool _onPitRoad;
     private double? _fuelIn;
     private readonly int[] _tyresIn = new int[4];
     private readonly double[] _odometerIn = new double[4];
@@ -22,21 +23,15 @@ internal sealed class PlayerStopWatch
 
     public void Update(JsonElement root, bool onPitRoad)
     {
+        bool entering = onPitRoad && !_onPitRoad;
+        _onPitRoad = onPitRoad;
         if (!onPitRoad)
         {
             return;
         }
-        if (!_open)
+        if (!_open || entering)
         {
-            _open = true;
-            _fuelIn = RawJson.Double(root, IrsdkVars.FuelLevel);
-            _repairS = _optRepairS = _optLeftS = 0;
-            for (int i = 0; i < Corners.Length; i++)
-            {
-                _tyresIn[i] = RawJson.Int(root, Corners[i] + "TiresUsed") ?? 0;
-                _odometerIn[i] = RawJson.Double(root, Corners[i] + "odometer") ?? 0;
-                _wear[i] = null;
-            }
+            Open(root);
         }
         _repairS = Math.Max(_repairS, RawJson.Double(root, IrsdkVars.PitRepairLeft) ?? 0);
         double optional = RawJson.Double(root, IrsdkVars.PitOptRepairLeft) ?? 0;
@@ -49,6 +44,21 @@ internal sealed class PlayerStopWatch
         for (int i = 0; i < Corners.Length; i++)
         {
             _wear[i] = Tread(root, Corners[i]) ?? _wear[i];
+        }
+    }
+
+    /// <summary>A visit to pit road starts here: what came in. Every visit reads afresh (C6, 12-21: a pre-race sit in the
+    /// stall is no stop, and the first stop of the 12-15 race read against it, 18 L and odometers at 0).</summary>
+    private void Open(JsonElement root)
+    {
+        _open = true;
+        _fuelIn = RawJson.Double(root, IrsdkVars.FuelLevel);
+        _repairS = _optRepairS = _optLeftS = 0;
+        for (int i = 0; i < Corners.Length; i++)
+        {
+            _tyresIn[i] = RawJson.Int(root, Corners[i] + "TiresUsed") ?? 0;
+            _odometerIn[i] = RawJson.Double(root, Corners[i] + "odometer") ?? 0;
+            _wear[i] = null;
         }
     }
 

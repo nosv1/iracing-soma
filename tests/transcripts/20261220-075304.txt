@@ -1,6 +1,12 @@
+S0   1282.98  engineer  Cold tyres
 S0   1288.28  engineer  Black flag
 S0   1293.68  engineer  Off track, you're at 3x
+S0   1309.00  engineer  Cold tyres
 S0   1355.60  engineer  Loss of control, you're at 5x
+S0   1362.08  engineer  Cold tyres
+S0   1414.40  engineer  Remember, cold tyres
+S0   1414.40  engineer  Remember, cold tyres
+S0   1414.40  engineer  Remember, cold tyres
 S0   1414.40  engineer  Radio call 2
 S0   1490.50  engineer  Prototype approaching, 5 seconds
 S0   1507.30  engineer  3 seconds

@@ -4,13 +4,18 @@ S0   3419.22  engineer  Fastest lap, P16, 53.47
 S0   3431.62  engineer  Fastest lap, P5, 53.27
 S0   3475.23  engineer  Fastest lap, P9, 53.15
 S0   3540.03  engineer  1 minute left in practice
+S0   3551.53  engineer  Cold tyres
 S0   3560.93  engineer  Hot lap behind, 1 second
 S0   3562.73  engineer  Hot lap behind, 5 seconds
 S0   3565.83  engineer  3 seconds
 S0   3574.13  engineer  Black flag
+S0   3581.03  engineer  Remember, cold tyres
 S0   3581.03  engineer  Radio call 2
 S0   3601.23  engineer  Checkered flag
 S1      1.18  engineer  session changed
+S1      8.87  engineer  Cold tyres
+S1      9.37  engineer  Cold tyres
+S1     42.58  engineer  Remember, cold tyres
 S1     42.58  engineer  Radio call 2
 S1    124.78  engineer  P5, 0.7 off P1
 S1    144.78  engineer  Down to P13
@@ -35,6 +40,8 @@ S2    117.07  engineer  2
 S2    118.07  engineer  1
 S2    120.07  engineer  Gridding has ended
 S2    143.47  engineer  Pace car is rolling, 4 seconds ahead
+S2    144.07  engineer  Cold tyres
+S2    191.17  engineer  Remember, cold tyres
 S2    238.57  engineer  Pace car in the pits
 S2    242.27  engineer  Green
 S2    244.47  spotter   Car alongside
@@ -318,6 +325,8 @@ S2   3456.78  engineer  3
 S2   3457.88  engineer  2
 S2   3459.08  engineer  1
 S2   3479.68  engineer  This stint will be 15 laps, box up to 3 laps early
+S2   3488.58  engineer  Cold tyres
+S2   3537.48  engineer  Remember, cold tyres
 S2   3607.08  engineer  Halfway home, 40 laps to go
 S2   3706.98  engineer  Pace car in the pits
 S2   3711.18  engineer  Green
@@ -499,6 +508,8 @@ S2   5842.30  engineer  2
 S2   5843.30  engineer  1
 S2   5844.30  engineer  Optional repairs done
 S2   5844.40  engineer  Fueled to the end
+S2   5852.50  engineer  Cold tyres
+S2   5882.00  engineer  Remember, cold tyres
 S2   5973.30  engineer  Pace car in the pits
 S2   5977.60  engineer  Green
 S2   5987.00  spotter   Car left

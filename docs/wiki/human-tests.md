@@ -42,6 +42,8 @@ The box calls are race-only, so this is a short **race against AI**, not a test 
 | In the box | pit service, then the stop | matches what iRacing did |
 | At the line, once a stint (12-20) | "Fuel window open, box by lap N" when stopping that lap adds no stop | said once; N at or before the plan's lap |
 | Pulling away from the box | the stint ("This stint will be N minutes, box up to N laps early", or "Fueled to the end") | said once |
+| Just before the pit exit line, after new tyres (12-21) | "Cold tyres" | said before the limiter comes off, not after |
+| The next track spot after pit exit | "Remember, cold tyres" | said once, at spot 1 or 2 |
 
 If the pit menu didn't change, note the lap and leave it until after the stop: the recording shows what Soma sent,
 and the log says `pit service set: …` or `NOT set (Windows refused)`.

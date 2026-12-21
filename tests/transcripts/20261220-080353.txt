@@ -4,7 +4,9 @@ S0    181.27  engineer  session changed
 S0    181.47  engineer  Checkered flag
 S0    182.75  engineer  Consider setting to wet tyres, track is moderately wet
 S1      1.17  engineer  session changed
+S1     34.68  engineer  Cold tyres
 S1     72.00  engineer  Rain starting, drizzle. Track is moderately wet, it'll get wetter
+S1     89.50  engineer  Remember, cold tyres
 S1     89.50  engineer  Radio call 2
 S1    180.03  engineer  5 minutes left in qualifying
 S1    268.95  engineer  P6, 2.2 off P1
@@ -22,6 +24,7 @@ S1    481.15  engineer  Qualified P16, 3.3 off P1
 S2      1.12  engineer  session changed
 S2      1.12  engineer  Gridding has started
 S2     59.02  engineer  1 minute until gridding closes
+S2     78.92  engineer  Cold tyres
 S2     78.92  engineer  Strength of field 1851. You're 4th of 33 by iRating
 S2     78.92  engineer  P16 or better gains iRating
 S2     89.03  engineer  30 seconds
@@ -32,6 +35,7 @@ S2    116.03  engineer  3
 S2    117.03  engineer  2
 S2    118.03  engineer  1
 S2    120.13  engineer  Gridding has ended
+S2    167.23  engineer  Remember, cold tyres
 S2    340.53  engineer  Pace car in the pits
 S2    367.13  engineer  Green
 S2    371.83  spotter   Car right
@@ -329,9 +333,11 @@ S2   3727.18  engineer  2
 S2   3728.18  engineer  1
 S2   3768.18  engineer  This stint will be 59 minutes, box up to 7 laps early
 S2   3774.48  engineer  Fastest lap, P1, 1:45.35
+S2   3783.88  engineer  Cold tyres
 S2   3795.78  spotter   Car left
 S2   3797.38  spotter   Clear
 S2   3816.08  engineer  Fastest lap, P17, 1:43.91
+S2   3834.68  engineer  Remember, cold tyres
 S2   3849.68  engineer  Prototype approaching, 5 seconds
 S2   3863.78  engineer  3 seconds
 S2   3893.88  spotter   Car right
@@ -549,6 +555,7 @@ S2   6162.38  engineer  3 seconds
 S2   6189.88  spotter   Car right
 S2   6190.48  spotter   Clear
 S2   6272.68  engineer  Blue flag car ahead, 3 seconds
+S2   6275.18  engineer  Incident rate is back on track
 S2   6279.28  engineer  Prototype approaching, 5 seconds
 S2   6290.38  engineer  3 seconds
 S2   6325.68  engineer  1 second
@@ -678,8 +685,10 @@ S2   8359.43  engineer  Let the leader by, 5 seconds
 S2   8360.83  engineer  15 seconds
 S2   8365.63  engineer  Fueled to the end
 S2   8371.73  engineer  The leader will lap you in 6 laps
+S2   8381.03  engineer  Cold tyres
 S2   8419.33  engineer  Prototype approaching, 5 seconds
-S2   8428.03  engineer  3 seconds
+S2   8427.83  engineer  Remember, cold tyres
+S2   8428.03  engineer  3 seconds to approaching prototype
 S2   8430.83  spotter   Car left
 S2   8432.73  spotter   Clear
 S2   8439.13  engineer  1 second to approaching prototype

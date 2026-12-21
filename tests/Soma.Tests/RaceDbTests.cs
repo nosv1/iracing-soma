@@ -305,4 +305,21 @@ public class RaceDbGlenTests
         StopRow stop = Stop(Frame(false, 59400, 0.96, 0), Frame(false, 59600, 0.96, 0), Frame(false, 59800, 0.96, 0));
         Assert.Equal((0, (double?)null, (double?)null), (stop.TyresChanged ?? -1, stop.WearLf, stop.OptRepairDoneS));
     }
+
+    /// <summary>C6 (12-21), BWRL at the Glen 12-15 (`20261215-193922`): he sat in the stall before the race with 18 L and the
+    /// odometers at 0, a pit road visit that's no stop. The lap 24 stop read against it: 67 L added (the tank went 5 to 85) and
+    /// no tyres (all four changed after the fuel), which put the car's fill at 1.32 L/s. Each visit to pit road reads afresh.</summary>
+    [Fact]
+    public void EachPitRoadVisitReadsAfresh()
+    {
+        var watch = new PlayerStopWatch();
+        watch.Update(Frame(true, 0, 0.94, 0, fuel: 18), onPitRoad: true);
+        watch.Update(Frame(false, 0, 0.94, 0, fuel: 18), onPitRoad: true);
+        watch.Update(Frame(false, 135900, 0.76, 0, fuel: 6), onPitRoad: false);
+        watch.Update(Frame(false, 135900, 0.76, 0, fuel: 5.12), onPitRoad: true);
+        watch.Update(Frame(true, 135900, 0.76, 0, fuel: 84.8), onPitRoad: true);
+        watch.Update(Frame(true, 0, 0.76, 0, fuel: 84.8), onPitRoad: true);
+        StopRow stop = watch.Amend(new StopRow(1, 2, 5, 24, 3050, 3120, 52.6, false, true, 0.95, 0.04), Frame(false, 0, 0.76, 0, fuel: 84.7));
+        Assert.Equal((4, 79.6), (stop.TyresChanged ?? -1, Math.Round(stop.FuelAddedL ?? 0, 1)));
+    }
 }

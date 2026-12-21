@@ -1,6 +1,7 @@
 S2     55.93  engineer  Strength of field 1903. You're 20th of 30 by iRating
 S2     55.93  engineer  P15 or better gains iRating
 S2     59.08  engineer  1 minute until gridding closes
+S2     86.97  engineer  Cold tyres
 S2     89.07  engineer  30 seconds
 S2    104.10  engineer  15 seconds
 S2    109.10  engineer  10 seconds
@@ -11,6 +12,7 @@ S2    118.10  engineer  1
 S2    120.10  engineer  Gridding has ended
 S2    219.30  engineer  Pace car in the pits
 S2    229.30  engineer  Green
+S2    231.00  engineer  Remember, cold tyres
 S2    232.60  spotter   Car alongside
 S2    234.90  spotter   Clear
 S2    240.20  spotter   Car alongside
