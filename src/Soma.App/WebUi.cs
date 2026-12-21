@@ -25,16 +25,22 @@ internal sealed class WebUi : IDisposable
             new MilestoneFact(new LapsRemainingMilestone(1), DurationType.Laps, null, 1)), true, [Moment.OnChange]),
         new("fastestBehind", "Fastest car behind", Ex("only a car that reaches you before the flag at that rate; once, until one of you pulls away", new BehindFact(5, 0.4, 1.8, Projection: new CatchProjection(6, 1)), new PullingAwayFact(5, 0)), true, [Moment.Spot1, Moment.Spot2]),
         new("gapAhead", "Gap to the car ahead", Ex("the fallback when Slowest car ahead is off", new GapFact(4, 0.9)), true, [Moment.Spot1, Moment.Spot2]),
+        new("rain", "Rain", Ex("in the car: rain starting, stopping, getting heavier or easing (held 30 s), with the track and which way it's headed",
+            new RainFact(RainBand.Light, RainBand.None, 4), new RainFact(RainBand.Moderate, RainBand.Light, 5), new RainFact(RainBand.Drizzle, RainBand.Light, 5),
+            new RainFact(RainBand.None, RainBand.Drizzle, 5)), true, [Moment.OnChange]),
         new("flags", "Flags", Ex(null, new FlagsChangedFact(SessionFlags.Green), new FlagsChangedFact(SessionFlags.YellowWaving, new YellowCause(4, false)),
             new YellowClearedFact(), new FlagsChangedFact(SessionFlags.Checkered), new FlagsChangedFact(SessionFlags.Meatball)), true, [Moment.OnChange]),
         new("spotIntro", "Where the spots are", Ex("as you pass spot 2, first lap of practice and qualifying", new SpotFact(2)), true, [Moment.OnChange]),
-        new("turnIntro", "Turn numbers", Ex("first out lap of practice: each of your saved turns (Track page), just before you reach it",
+        new("turnIntro", "Turn numbers", Ex("first out lap of practice: each turn on the Track tab (yours, else Soma's picks), just before you reach it",
             new TurnFact([3]), new TurnFact([8, 9])), true, [Moment.OnChange]),
         new("qualifyingResult", "Qualifying result", Ex("after each of your laps, each drop as results come in, and where you qualified when it ends",
             new QualifyingFact(6, 0.5, 4, 0.3, QualifyingCall.FirstLap), new QualifyingFact(6, 0.2, null, null, QualifyingCall.Improved) { Before = 6 },
             new QualifyingFact(6, null, null, null, QualifyingCall.Invalid) { Before = 6 },
             new QualifyingFact(7, null, null, null, QualifyingCall.Dropped), new QualifyingFact(7, 0.2, null, null, QualifyingCall.Final)), true, [Moment.OnChange]),
-        new("lappedComing", "Car lapping you", Ex("at the line when the leader will lap you at this pace, once; then a countdown as any lapping car arrives",
+        new("fasterApproaching", "Faster car approaching", Ex("race: cars of a faster class, lapping you or not; practice: anyone faster. Their typical lap against yours, once they'd reach you within a lap; cars close together are one call",
+            new ApproachFact(5, First: true, -1, 1, "prototype"), new ApproachFact(5, First: true, -1, 3, "prototype"), new ApproachFact(3, First: false, -1, 1, "prototype"),
+            new ApproachFact(3, First: false, -1, 1, "prototype") { Interrupted = true }, new ApproachFact(5, First: true, -1, 1, null)), true, [Moment.OnChange]),
+        new("lappedComing", "Car lapping you", Ex("at the line when the leader will lap you at this pace, once; then a countdown as any lapping car of your class arrives",
             new LappedFact(1, 0, 6), new BlueFact(1, 5, First: true), new BlueFact(1, 3, First: false), new BlueFact(1, 1, First: false)), true, [Moment.OnChange]),
         new("lappedAhead", "Lapped car ahead", Ex("once, as you close to 3 s of a car you're lapping; a clump of them within the group gap is one call",
             new LappedAheadFact(1, 3, []), new LappedAheadFact(3, 3, []), new LappedAheadFact(3, 3, [1])), true, [Moment.OnChange]),
@@ -51,7 +57,8 @@ internal sealed class WebUi : IDisposable
         new("qualiExit", "Leave the pits (qualifying)", Ex("timed qualifying, in the garage or the box: counting down to the leave-by time of the race plan picked for this race (its length, else your pick)",
             new QualiExitFact(60, First: true), new QualiExitFact(30, First: false), new QualiExitFact(0, First: false)), true, [Moment.OnChange]),
         new("pitLeave", "Leave or lose a lap", Ex("in the stall while repairing: the pace car (caution) or leader to pit exit, less your drive out",
-            new LeaveFact(30, First: true), new LeaveFact(10, First: false), new LeaveFact(1, First: false), new LeaveFact(0, First: false)), true, [Moment.OnChange]),
+            new LeaveFact(30, First: true), new LeaveFact(10, First: false), new LeaveFact(1, First: false), new LeaveFact(0, First: false),
+            new LeaveFact(30, First: true) { For = LeaveFor.Place, Position = 7 }, new LetByFact(12, 3)), true, [Moment.OnChange]),
         new("boxAhead", "Box ahead of the leader", Ex("at the line, races with a stop due: every lap once a stop would put you behind your class leader within a few laps; then once when it has",
             new BoxAheadFact(BoxAheadCall.Within, 3), new BoxAheadFact(BoxAheadCall.Within, 1), new BoxAheadFact(BoxAheadCall.Missed),
             new BoxAheadFact(BoxAheadCall.Catching)), true, [Moment.OnChange, Moment.Straight]),
@@ -62,6 +69,8 @@ internal sealed class WebUi : IDisposable
             new FuelFact(19.8, 20, true, false) { CloseLaps = 0.5, LitresPerLap = 3.65 },
             new FuelFact(20.7, 20, true, false) { CloseLaps = 0.5, LitresPerLap = 3.65, ExtraLapGainS = 0.3 },
             new FuelFact(17.2, 20, true, false)), true, [Moment.OnChange]),
+        new("fuelWindow", "Fuel window", Ex("races, at the line: once a stint, when boxing that lap adds no stop even at your highest burn of the last 5 laps; and the least laps you can stop early over the race (said on the grid and leaving the box) when they change by more than your burn's spread explains",
+            new FuelWindowFact(31), new SpareFact(9, 12, 61), new SpareFact(0, 2, 61), new SpareFact(30, 1, 40, 2)), true, [Moment.OnChange]),
         new("cautionStrategy", "Pit call under caution", Ex("fuel to the flag and the tyre sets shared over the green laps left; skipped once you've pitted",
             new StrategyFact(new FuelFact(17.2, 20, true, true), new TyreStintFact(1, 9, 12.4), 2.9),
             new StrategyFact(new FuelFact(9, 40, false, true), new TyreStintFact(2, 14, 12.1), 2.9),
@@ -383,7 +392,8 @@ internal sealed class WebUi : IDisposable
                 throw new ArgumentException("sub and num are needed");
             }
             DebriefReport? report = _debrief.Report(recording, sub, num, _settings.Current.FuelCostSPerKg,
-                _settings.Current.DebriefSlowPercent, BriefingSource.RulesOf(_settings.Current), _settings.Current.TrackTurns,
+                _settings.Current.DebriefSlowPercent, BriefingSource.RulesOf(_settings.Current),
+                track => TrackTurnsSaved.For(_settings.Current.TrackTurns, track, _maps.TurnPicks),
                 _settings.Current.TrackSections);
             Respond(context, report is null ? 404 : 200, "application/json", JsonSerializer.Serialize(report, SettingsStore.Json));
         }
@@ -416,8 +426,7 @@ internal sealed class WebUi : IDisposable
     {
         int id = int.TryParse(context.Request.QueryString["id"], System.Globalization.NumberStyles.Integer,
             System.Globalization.CultureInfo.InvariantCulture, out int t) ? t : 0;
-        TrackMap? map = id > 0 ? _maps.Get(id) : null;
-        List<double> auto = map is null ? [] : Corners.Find(map.Points, map.LengthM);
+        double[] auto = _maps.TurnPicks(id);
         double[]? saved = _settings.Current.TrackTurns.LastOrDefault(s => s.TrackId == id)?.Pcts;
         Respond(context, 200, "application/json", JsonSerializer.Serialize(new { auto, saved }, SettingsStore.Json));
     }

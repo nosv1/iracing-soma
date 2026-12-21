@@ -14,7 +14,8 @@ internal sealed record StopPrior(double FixedS, double LitresPerS);
 /// at the pit entry before the lap the leader catches him, "The leader will catch you this lap. Box this lap" (his: go as
 /// long as possible, and be in the pits as they come by); by sooner than the pace said: "Leader's by. Box this lap". Pit entry is learned from the
 /// cars that use it; until 3 have, the line stands in. Silent without the stop's numbers (no stops here), a burn, or a
-/// stop due; fuel short before the window closes is the fuel call's.</summary>
+/// stop due; fuel short before the window closes is the fuel call's. Silent too when boxing now would add a stop (his,
+/// 12-20: "we only pit ahead of someone if the number of stops does not increase"; <see cref="Now"/>).</summary>
 internal sealed class BoxAheadWatch
 {
     /// <summary>His defaults (12-13); set on the page.</summary>
@@ -110,7 +111,7 @@ internal sealed class BoxAheadWatch
         }
         // The leader first (an earlier stop to stay ahead); else, just past pit entry, the fuel (his, 12-14).
         BoxAheadFact? ahead = Due(session, me, fuel) is { } due && ClassLeader(session, me) is { } leader
-            ? AheadOfLeader(session, me, window, (due.StopS, due.LapsOfFuel, due.Service, leader, decide))
+            ? AheadOfLeader(session, me, fuel, window, (due.StopS, due.LapsOfFuel, due.Service, leader, decide))
             : null;
         return ahead ?? (decide ? ForFuel(session, me, fuel) : null);
     }
@@ -166,15 +167,60 @@ internal sealed class BoxAheadWatch
         return toEntry + entryToStall + 1;
     }
 
+    /// <summary>Boxing at the next pit entry against running this fuel out first (his, 12-20); null until the burn, the laps
+    /// left and the tank are known.</summary>
+    public BoxNow? Now(Session session, FuelWatch fuel)
+    {
+        ArgumentNullException.ThrowIfNull(fuel);
+        return Counts(session, fuel.LitresPerLap) is { } c ? Compare(c.BoxLaps, c.FuelLaps, c.TankLaps, c.LapsLeft) : null;
+    }
+
+    /// <summary>The whole laps the box call and the fuel window (<see cref="FuelWindowWatch"/>) weigh, all from the start of
+    /// the lap he's on: to the next stop he can make, the fuel in the car and a full tank each reaching the box with the
+    /// margin at <paramref name="litresPerLap"/>, and his laps left with <paramref name="extraLaps"/> more (the window's
+    /// worst case: the leader's extra lap). Null until the burn, the laps left and the tank are known.</summary>
+    public StintCounts? Counts(Session session, double? litresPerLap, int extraLaps = 0)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentOutOfRangeException.ThrowIfNegative(extraLaps);
+        if (litresPerLap is not { } perLap || perLap <= 0 || session.HisLapsLeft is not { } hisLapsLeft
+            || session.PlayerCar is not { } me || session.FuelLevelL < 0 || session.Info is not { FuelMaxL: > 0 } info)
+        {
+            return null;
+        }
+        // Before the start (the plan on the grid) he hasn't begun a lap: counted from the line, as the plan is.
+        bool beforeStart = session.State is SessionState.GetInCar or SessionState.Warmup or SessionState.ParadeLaps;
+        double here = beforeStart ? 0 : Math.Clamp(me.LapDist, 0, 1);
+        double marginL = MarginLaps(info.Weekend.IsOval, OvalMarginLaps, RoadMarginL, perLap) * perLap;
+        int tankLaps = GridPlan.StintLaps(info.FuelMaxL, perLap, marginL);
+        int fuelLaps = GridPlan.StintLaps(session.FuelLevelL + (here * perLap), perLap, marginL);
+        int boxLaps = session.PitEntryPct is { } entry && entry > 0.5 && here > entry ? 2 : 1; // past this lap's entry: the next lap's
+        return new StintCounts(boxLaps, fuelLaps, tankLaps, hisLapsLeft + extraLaps);
+    }
+
+    /// <summary>The stops from a first one after <paramref name="boxLaps"/> laps against a first one when the fuel runs out
+    /// (<paramref name="fuelLaps"/>), each then a full tank, over the laps left. All from the start of the lap he's on.</summary>
+    public static BoxNow Compare(int boxLaps, int fuelLaps, int tankLaps, int lapsLeft)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(tankLaps);
+        int Stops(int first) => first >= lapsLeft ? 0 : (lapsLeft - first + tankLaps - 1) / tankLaps;
+        return new BoxNow(Stops(Math.Min(boxLaps, fuelLaps)) > Stops(fuelLaps), fuelLaps >= lapsLeft ? null : fuelLaps);
+    }
+
     /// <summary>Laps from where he is in the lap, from laps counted from its start.</summary>
     private static double FromHere(double laps, Car me) => laps - Math.Clamp(me.LapDist, 0, 1);
 
     /// <summary>The stop due (its cost, his laps of fuel, its service), his class leader, and whether he's just past the
     /// decision point.</summary>
-    private BoxAheadFact? AheadOfLeader(Session session, Car me, PaceWindow window,
+    private BoxAheadFact? AheadOfLeader(Session session, Car me, FuelWatch fuel, PaceWindow window,
         (double StopS, double LapsOfFuel, PitPlan Service, Car Leader, bool Decide) at)
     {
         (double stopS, double lapsOfFuel, PitPlan service, Car leader, bool decide) = at;
+        if (Now(session, fuel) is { AddsAStop: true })
+        {
+            _missed = _done = false; // not a window he'd use: nothing to be too late for
+            return null;
+        }
         var due = (StopS: stopS, LapsOfFuel: lapsOfFuel, Service: service);
         bool by = leader.RaceDistance - me.RaceDistance >= 1;
         if (by || !decide)
@@ -263,7 +309,9 @@ internal sealed class BoxAheadWatch
         double toEntry = session.PitEntryPct is { } entry ? (((entry - me.LapDist) % 1) + 1) % 1 : 1 - Math.Max(0, me.LapDist);
         double atEntryL = Math.Max(0, session.FuelLevelL - (toEntry * perLap));
         double tankSpace = Math.Max(0, (session.Info?.FuelMaxL ?? 0) - atEntryL);
-        double needed = FuelWatch.FillLitres(plan, perLap, fuel.ReserveLaps);
+        // The laps after the stop: only the part every stop costs comes off (not the fill or the tyres), the safe side (12-20).
+        int lapsLeft = Prior is { FixedS: > 0 } prior ? session.HisLapsLeftAfterStop(prior.FixedS) ?? plan.LapsLeft : plan.LapsLeft;
+        double needed = FuelWatch.FillLitres(plan with { LapsLeft = lapsLeft }, perLap, fuel.ReserveLaps);
         double litres = Math.Ceiling(Math.Min(Fill(needed, session.Info?.FuelMaxL ?? 0, Strategy), tankSpace));
         // Ovals: fuel only (his, 12-13: tyres there go by green running, another strategy, not designed yet).
         double ageAtEntryL = SetAgeL + (session.FuelLevelL - atEntryL);

@@ -64,6 +64,6 @@ S2    695.67  engineer  Off track, you're at 9x. You're over your incident rate,
 S2    811.97  engineer  Last lap
 S2    848.87  engineer  Off track, you're at 10x. You're over your incident rate, 15 clean laps to get it back
 S2    866.77  engineer  Checkered flag
-S2    873.47  engineer  Yellow. P4 caused it
+S2    873.47  engineer  Yellow, 3 cars. P4 caused it
 S2    877.37  engineer  Yellow cleared
 frame errors: 0

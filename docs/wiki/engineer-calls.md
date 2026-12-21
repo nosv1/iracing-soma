@@ -45,7 +45,8 @@ compass) stepped by lap distance, the clean lap that closes best kept. Spa close
 - One phrase per flag (12-09): "Yellow", "Green", "Debris", "Meatball", "White flag"...
 - **Yellow cause and clear** (12-09): his yellow bit is local, on approaching the incident and off a
   few seconds past it. When it comes on, the nearest car ahead within 600 m that's off track or
-  under 15 m/s is named by on-track position ("Yellow. P20 caused it", ", lapped car" when lapped);
+  under 15 m/s is named by on-track position ("Yellow. P20 caused it", ", lapped car" when lapped); with more than one car
+  like that within the 600 m, how many (his, 12-20: "Yellow, 3 cars. P20 caused it", a best estimate);
   "Yellow cleared" when it goes off. Fixture `yellow_cause`. Wording is a placeholder.
 
 ## Session timing (12-09)
@@ -80,8 +81,10 @@ lap-1 wreck; replayed, three calls instead of twelve in the first lap and a half
 ## Tyres vs track (12-09)
 
 `TrackWetness` (1 dry ... 7 extremely wet) against `PlayerTireCompound`; which compounds are wets
-comes from the YAML `DriverTires` ("Wet"). Slicks from lightly wet (4), wets at mostly dry (2) or
-drier; very lightly wet (3) says nothing. Said when it starts, when he gets in the car, and each lap
+comes from the YAML `DriverTires` ("Wet"). His levels (12-20, the SDK's table): very lightly wet (3) and below is a
+dry track, lightly wet (4) the crossover where either tyre is right, so slicks are wrong from moderately wet (5) and
+wets at 3 or drier; both levels are settings in the call's panel. (Until 12-20 the code still had slicks wrong from 3,
+though this page said 4: the Glen called "box for wet tyres" 21 times on a dry-enough track.) Said when it starts, when he gets in the car, and each lap
 at the line until fixed, ahead of other calls. Out of the car it's what he's set to ("Set to dry
 tyres, track is moderately wet"): both his 12-09 warnings came in the garage, and he switched. Fixture `wet_on_slicks` (12-09 practice).
 
@@ -90,7 +93,8 @@ tyres, track is moderately wet"): both his 12-09 warnings came in the garage, an
 In the stall: "Repairs 6 minutes 33, optional 2 minutes 13" (`PitRepairLeft`, `PitOptRepairLeft`;
 iRacing counts the optional only after the required). The required time counts down (5..1 minutes,
 30, 15, 10, 5, 3, 2, 1), then "Required repairs done, optional ... left"; if he stays, the optional
-counts down to "Optional repairs done". Fixtures `pit_stop_in`, `pit_repairs_done`.
+counts down to "Optional repairs done". Only when it ran down in the stall: iRacing zeroes what's left as he pulls
+away (12-20, the Glen: "done" with 35 s to go). Fixtures `pit_stop_in`, `pit_repairs_done`, `glen_leaves_repairs`.
 
 ## Pit box countdown (12-09)
 
@@ -111,7 +115,8 @@ moving it.
 **Pit service** (12-09, as DRE did): on entering pit road from the track, what's ticked
 (`PitSvFlags`, `PitSvFuel`): "Stopping for 4 tyres, 76 litres of fuel and tearoff"; side / front /
 rear pairs by name; "No service ticked" when nothing is. Getting in the car at the stall or at pit
-exit says nothing. Bits checked in his stops: tyres 0x1-0x8, fuel 0x10, tearoff 0x20, fast repair 0x40.
+exit says nothing. Entering under 0.8 of the pit limit, it waits until he's back above that, or 2 s on pit road (12-20, the Glen: he
+touched pit road at 26 kph and drove on; fixture `glen_pit_road_touch`). Bits checked in his stops: tyres 0x1-0x8, fuel 0x10, tearoff 0x20, fast repair 0x40.
 
 ## Car lapping you (12-09)
 
@@ -119,6 +124,37 @@ His ask: a blue flag warning with the gap counting down. The nearest car behind 
 half a lap) that's at least half a lap ahead in the race: "P1 lapping you, 5 seconds back", "3
 seconds", "1 second" (the gap at the lapping car's pace). Each mark once per approach; a car counted
 in stays quiet for 60 s (after his long repair, P14 and he swapped places three times).
+
+Since 12-20 this is his own class only; another class is "approaching" (next). iRacing's "Blue flag" too: with more than one
+class it's said only when a car of his class, a lap up, is within 3 s behind (his: "only call blue flag when it's the same
+class"). iRacing waves it at 0.7 to 2 s.
+
+## Rain (12-20)
+
+His ask: "I want to know when rain starts and stops to give me a hint of where the wetness could go ... let's be specific.
+I know we don't have a forecast." From iRacing's Precipitation (0 to 1), in the tiers overlays use (SimHub,
+RaceLab; his source, 12-20, in the [brief](../brief.md)): drizzle 0.01 to 0.15, light 0.16 to 0.35, moderate 0.36 to 0.65, heavy
+from 0.66. His wettest race, the Glen, peaked at 0.168: light for three laps, drizzle after. A change holds 30 s before it's said; what it is when
+he gets in isn't. "Rain starting, light. Track is moderately wet, it'll get wetter", "Rain getting heavier, now moderate",
+"Rain easing, now drizzle", "Rain stopped. Track is moderately wet, it'll start drying". In the car, any session.
+`Rain.cs`. The Glen IMSA race: 7 calls in 2 h 40.
+
+## Faster car approaching (12-20)
+
+His ask after the Glen IMSA race: "just say faster class approaching (regardless if they're lapping)", "cluster the lapping
+cars", and in practice "in any case of a faster car approaching (same class or not) i need that heads up, use their typical
+paces against mine". `Approach.cs`.
+- **Race:** cars of other classes. **Practice:** any car.
+- **Faster:** its typical lap against his; before both have one, the classes' estimated laps, or in his class best against
+  best. Said only when it gains enough a lap to reach him within a lap (gap ≤ gain).
+- **Counted** at 5, 3 and 1 s (a setting): "Prototype approaching, 5 seconds", "3 seconds", "1 second". Several classes
+  together, or his own: "Faster car approaching".
+- **A string is one call:** cars each within 2 s of the next (his 1.5 to 2; a setting): "3 prototypes approaching, 5 seconds".
+  A car counted in stays quiet for 60 s.
+- **After another call** the count says what it's counting (his): "3 seconds to approaching prototype". The lapping car's and
+  the hot lap's countdown say their whole line again.
+- First seen inside the watch window (a start, off pit road): not counted in until it drops out, as the lapping car.
+- On his out lap in practice "Hot lap behind" speaks instead.
 
 ## Best laps (12-12)
 
@@ -204,6 +240,10 @@ races only.
   after Monza): short means short of the laps left (the 1.1-lap reserve only goes into a stop's fill), within half a
   lap is "cutting it close" in litres, and in a timed race the leader's extra lap is said when it would leave him
   short. The math: [Strategy math](strategy-math.md).
+- **Fuel window** (12-20, his): "Fuel window open, box by lap 30" once a stint, when boxing that lap adds no stop even at
+  his highest burn of the last 5 laps; the least laps he can stop early over the race ("You can box up to 11 laps early") with the
+  plan on the grid and leaving the box, and at the line when it changes by more than his burn's spread explains
+  ([strategy math](strategy-math.md), section 11).
 - **Cautions**: iRacing sets caution waving (0x8000) then caution (0x4000), never the yellow bits;
   the pace car rolling is a second trigger. Two grid moments: **Caution: first line** (his first
   crossing behind the pace car, pits closed) and **Caution: after the pits** (his first crossing after
@@ -211,7 +251,9 @@ races only.
 - **Under caution, nothing about pace**: lap calls skip a lap with a caution in it; after-pass and
   car-lapping-you are off; only green laps (no pit road, no caution, for both cars) are compared.
 - **Leave or lose a lap**: in the stall with repairs running, threat (pace car under caution, else
-  the leader on iRacing's estimated clock) to pit exit, less the drive out at the limit + 2.5 s launch.
+  the leader on iRacing's estimated clock) to pit exit, less the drive out at the limit + 2.5 s launch. Since 12-20 zero
+  keeps him ahead through his out lap, counts for the car behind him too, and "Let the leader by" when it's too late
+  ([strategy math](strategy-math.md), section 2).
   Pit exit is learned from cars leaving pit road.
 - **Car lapping you**: only cars Soma saw beyond the 8 s window first (restarts, pit exits).
 - **Close enough to see** (1 s): no caught, gap or fastest-behind call about such a car.

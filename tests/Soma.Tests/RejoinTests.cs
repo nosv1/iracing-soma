@@ -49,6 +49,20 @@ public class RejoinTests
         Assert.Empty(SaidIn(frames));
     }
 
+    /// <summary>glen_estimate_steps_back: the 12-20 IMSA race at the Glen, driving normally at 102 kph at 1051.4 s. iRacing's
+    /// estimated lap time stepped back 0.02 s between two frames while he drove on (its table, not his car), read as slow,
+    /// and the spotter said "Wait" (his: "twice I got a wait call for my normal driving"); again at 1531.4 s.</summary>
+    [Fact]
+    public void AnEstimateSteppingBackAtSpeedIsNotAStop()
+    {
+        List<Frame> frames = Recordings.Frames("glen_estimate_steps_back");
+        Assert.Contains(frames.Zip(frames.Skip(1)), p => Est(p.Second) < Est(p.First) && Dist(p.Second) > Dist(p.First)); // the step is in there
+        Assert.Empty(SaidIn(frames));
+
+        static double Est(Frame f) => f.CarIdxEstTime[f.PlayerCarIdx];
+        static double Dist(Frame f) => f.CarIdxLapDistPct[f.PlayerCarIdx];
+    }
+
     /// <summary>glen_spin: the 12-15 league race, spun at 4810 s and turning round until 4819 s. Live it said "Safe to
     /// rejoin" at 4811.7 s with P10 5.4 s back and took it back at 4813.3 s; again at 4818.2 and 4819.2 s (P12, 4.9 s).
     /// No gap of 6 s came before he went, so it's never "Safe".</summary>

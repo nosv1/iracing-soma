@@ -10,7 +10,8 @@ internal readonly record struct CarTick(
 internal readonly record struct TickContext(double T, bool Caution, double TrackLengthM, double PitLimitMps = 0);
 
 /// <summary>Conditions and (his car only) fuel and incidents at a line crossing.</summary>
-internal readonly record struct LapExtras(double? FuelL, int? Incidents, double? TrackTempC, double? AirTempC, int Wetness, double? Precipitation);
+internal readonly record struct LapExtras(double? FuelL, int? Incidents, double? TrackTempC, double? AirTempC, int Wetness, double? Precipitation,
+    bool? WetTyres = null);
 
 /// <summary>One car through one session (12-10): its laps from the line crossings, timed by iRacing
 /// where it posts a time, and its trips down pit road. Pure: frames in, rows out.</summary>
@@ -75,12 +76,15 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx, Lin
     public void Update(CarTick car, TickContext ctx, LapExtras extras)
     {
         ClosedStop = null;
+        // A hair under zero at the line is the line (12-20, the Glen: -0.00002 for one frame dropped his open stop); only -1
+        // is out of the world.
+        car = car.Pct is < 0 and > -0.5 ? car with { Pct = 0 } : car;
         NewFlags = car.Flags & ~_flags;
         _flags = car.Flags;
         _lines.Update(car.Pct, ctx.T, ctx.Caution, car.OnPitRoad, car.LapCompleted + 1); // the lap being driven; the out lap is 0
-        if (car.Pct < 0)
+        if (car.Pct < -0.5)
         {
-            _stop = null; // not in the world: a tow or a disconnect, not a stop
+            _stop = null; // not in the world (-1): a tow or a disconnect, not a stop
             _prev = null;
             return;
         }
@@ -117,7 +121,7 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx, Lin
             car.Position, _lapCaution, _lapPit, car.LapCompleted - _stintStart)
         {
             FuelL = extras.FuelL, Incidents = extras.Incidents, TrackTempC = extras.TrackTempC,
-            AirTempC = extras.AirTempC, Wetness = extras.Wetness, Precipitation = extras.Precipitation,
+            AirTempC = extras.AirTempC, Wetness = extras.Wetness, Precipitation = extras.Precipitation, WetTyres = extras.WetTyres,
         };
         _officialAtCross = car.LastLapS;
         _lastCrossT = crossT;

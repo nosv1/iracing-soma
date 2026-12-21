@@ -3,7 +3,9 @@ namespace Soma;
 /// <summary>Fuel to the end (Chris, 12-09, before an hour-long oval race with cautions). Burn per
 /// lap = median of his last clean green laps (no caution, no pit road). At the line: the first time
 /// it can tell, when it flips between enough and short, and every <see cref="EveryLaps"/> laps.
-/// When a caution comes out: whether a fill now gets him to the end (a stop under yellow is cheap).</summary>
+/// When a caution comes out: whether a fill now gets him to the end (a stop under yellow is cheap). Once a race plan has
+/// been said (his, 12-20): the first line is silent if the fuel keeps to the plan's next stop, else the stint as it stands;
+/// leaving the box, the stint (<see cref="Soma.Stint"/>).</summary>
 internal sealed class FuelWatch
 {
     /// <summary>Rule 3: green laps kept for the burn.</summary>
@@ -57,6 +59,10 @@ internal sealed class FuelWatch
     private (FuelBand Band, bool Border)? _lastSaid;
     private int _lapsSinceSaid;
 
+    /// <summary>The race laps the plan said on the grid stops on (as he gets in the car, or once his burn is known); null
+    /// when none was said this session. Set by the player.</summary>
+    public IReadOnlyList<int>? PlanSaidStops { get; set; }
+
     public FuelFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -75,7 +81,7 @@ internal sealed class FuelWatch
         {
             _lastSaid = (afterStop.Band, afterStop.ExtraLapGainS is not null);
             _lapsSinceSaid = 0;
-            return afterStop;
+            return PlanSaidStops is null ? afterStop : afterStop with { Stint = StintOf(session, me, afterStop) with { Leaving = true } };
         }
         // Two triggers (12-09): iRacing's caution bits (never seen in his recordings) and the pace
         // car leaving pit road (seen). Before the burn is known (the start) Plan says nothing.
@@ -134,6 +140,12 @@ internal sealed class FuelWatch
     public double? LitresPerLap => LitresPerMinute is { } perMin ? perMin / 60 * Median(_burns.Select(b => b.Seconds))
         : PriorLitresPerLap is > 0 ? PriorLitresPerLap : null;
 
+    /// <summary>The error bars on the burn (his, 12-20: "we're using burn from last 5 laps in a changing race ... need to put
+    /// error bars on the observed burn rate"): the most and the least he used on one of his last <see cref="GreenLapsKept"/>
+    /// clean green laps; null until he has that many (the Glen: 3.14 to 3.40 L against a 3.26 median).</summary>
+    public (double Lowest, double Highest)? BurnRange =>
+        _burns.Count < GreenLapsKept ? null : (_burns.Min(b => b.Litres), _burns.Max(b => b.Litres));
+
     /// <summary>Litres a minute over his clean green laps (Chris, 12-09: tied to lap time).</summary>
     public double? LitresPerMinute => _burns.Count < MinLaps ? null : _burns.Sum(b => b.Litres) / _burns.Sum(b => b.Seconds) * 60;
 
@@ -144,6 +156,16 @@ internal sealed class FuelWatch
             return null;
         }
         var now = (plan.Band, plan.ExtraLapGainS is not null);
+        if (_lastSaid is null && PlanSaidStops is { } stops && session.PlayerCar is { } me)
+        {
+            // The first line with a plan said: silent if the fuel keeps to it, the stint if it doesn't (his, 12-20).
+            (_lastSaid, _lapsSinceSaid) = (now, 0);
+            Stint stint = StintOf(session, me, plan);
+            int done = Math.Max(0, me.EventLapsCompleted);
+            int? planned = stops.Where(lap => lap > done).Select(lap => (int?)lap).FirstOrDefault();
+            bool keeps = stint.ToTheEnd ? planned is null : planned == done + StintLaps(session, me);
+            return keeps ? null : plan with { Stint = stint };
+        }
         bool say = _lastSaid != now || ++_lapsSinceSaid >= Math.Max(1, EveryLaps);
         _lastSaid = now;
         if (!say)
@@ -173,6 +195,36 @@ internal sealed class FuelWatch
         bool oneMoreIsShort = plan.LapsOfFuel >= lapsLeft && plan.LapsOfFuel < lapsLeft + 1;
         double? border = oneMoreIsShort && session.ExtraLapGainS() is { } gain && gain <= BorderS ? gain : null;
         return plan with { CloseLaps = CloseLaps, LitresPerLap = perLap, ExtraLapGainS = border };
+    }
+
+    /// <summary>Whole laps from the start of the lap he's on that the fuel runs and still reaches the box with the margin.</summary>
+    private int StintLaps(Session session, Car me)
+    {
+        double perLap = LitresPerLap ?? 0;
+        if (perLap <= 0)
+        {
+            return 0;
+        }
+        double marginL = BoxAheadWatch.MarginLaps(session.Info?.Weekend.IsOval == true, OvalMarginLaps, RoadMarginL, perLap) * perLap;
+        return GridPlan.StintLaps(session.FuelLevelL + (Math.Clamp(me.LapDist, 0, 1) * perLap), perLap, marginL);
+    }
+
+    /// <summary>The stint as it stands: to the end, or from where he is to the box, in minutes at his typical lap (a timed
+    /// race; before he has one, his best, else iRacing's estimate) or laps (a lap race).</summary>
+    private Stint StintOf(Session session, Car me, FuelFact plan)
+    {
+        if (plan.LapsOfFuel >= plan.LapsLeft)
+        {
+            return new Stint(ToTheEnd: true);
+        }
+        double laps = Math.Max(0, StintLaps(session, me) - Math.Clamp(me.LapDist, 0, 1));
+        if (session.DurationType != DurationType.Timed)
+        {
+            return new Stint(false, Laps: Math.Max(1, (int)Math.Round(laps, MidpointRounding.AwayFromZero)));
+        }
+        double lapS = session.PaceWindow.TypicalS(me, session.SessionNum) ?? me.BestLap(session.SessionNum)?.LapTimeS
+            ?? session.Info?.EstLapTimeS ?? 0;
+        return new Stint(false, Minutes: Math.Max(1, (int)Math.Round(laps * lapS / 60, MidpointRounding.AwayFromZero)));
     }
 
     /// <summary>The plan as it stands (green burn), for other calls: null until the burn and laps left are known.</summary>

@@ -44,14 +44,21 @@ internal sealed class Player
     public ClassStartWatch ClassStart { get; } = new();
     public OffWatch Offs { get; } = new();
     public TyreWatch Tyres { get; } = new();
+    /// <summary>Rain starting, stopping and changing (12-20).</summary>
+    public RainWatch Rain { get; } = new();
+    public RainFact? NewRain { get; private set; }
     public PitStopWatch PitStop { get; } = new();
     public PitBoxWatch PitBox { get; } = new();
     public FuelWatch Fuel { get; } = new();
+    /// <summary>The fuel window and how many laps early he can box (12-20).</summary>
+    public FuelWindowWatch FuelWindow { get; } = new();
+    /// <summary>The window opening or the spare changing, at the line; null most frames.</summary>
+    public EventFact? NewFuelWindow { get; private set; }
     public PitLeaveWatch PitLeave { get; } = new();
     /// <summary>Box ahead of the class leader (12-13).</summary>
     public BoxAheadWatch BoxAhead { get; } = new();
 
-    /// <summary>Turn numbers on the first out lap of practice (12-19); fed by the app with his saved turns.</summary>
+    /// <summary>Turn numbers on the first out lap of practice (12-19); fed by the app with the track's turns.</summary>
     public TurnIntro Turns { get; } = new();
     /// <summary>"Box, box" before pit entry on the lap he's coming in (12-13).</summary>
     public BoxReminder BoxReminder { get; } = new();
@@ -63,6 +70,8 @@ internal sealed class Player
     private bool _lapGreen = true;
     public PitServiceWatch PitService { get; } = new();
     public BlueFlagWatch BlueFlags { get; } = new();
+    /// <summary>Faster cars approaching: other classes in a race, anyone in practice (12-20).</summary>
+    public ApproachWatch Approach { get; } = new();
     public LappedAheadWatch LappedAhead { get; } = new();
     public GridWatch Grid { get; } = new();
 
@@ -78,6 +87,8 @@ internal sealed class Player
     public QualifyingFact? NewQualifying { get; private set; }
     /// <summary>A lapping car's countdown call this frame; null most frames.</summary>
     public BlueFact? NewBlue { get; private set; }
+    /// <summary>A faster car or a string of them, counted in, this frame; null most frames.</summary>
+    public ApproachFact? NewApproach { get; private set; }
     /// <summary>Catching a car he's lapping, this frame; null most frames.</summary>
     public LappedAheadFact? NewLappedAhead { get; private set; }
     public BoxAheadFact? NewBoxAhead { get; private set; }
@@ -122,7 +133,7 @@ internal sealed class Player
     /// <summary>Box or stay out, fuel and tyres, when a caution starts (said at its first line); null most frames.</summary>
     public StrategyFact? NewStrategy { get; private set; }
     /// <summary>Leave the pits or lose a lap, counting down in the stall; null most frames.</summary>
-    public LeaveFact? NewLeave { get; private set; }
+    public EventFact? NewLeave { get; private set; }
     /// <summary>Fuel to the end, at the line or a caution; null most frames.</summary>
     public FuelFact? NewFuel { get; private set; }
     /// <summary>What the stop is for, on entering pit road; null most frames.</summary>
@@ -194,6 +205,30 @@ internal sealed class Player
         return plan.StopLaps.Count == 0 ? null : plan with { StopLaps = [.. plan.StopLaps.Select(lap => lap + done)] };
     }
 
+    /// <summary>The plan with how many laps early he can box (his, 12-20), when its stops are the fewest the fuel needs; the
+    /// window's changes are counted from it.</summary>
+    private RacePlanFact WithSpare(Session session, RacePlanFact plan)
+    {
+        if (WindowCounts(session).Worst is not { } counts || FuelWindowWatch.Pot(counts) is not { } pot
+            || pot.Stops != plan.StopLaps.Count)
+        {
+            return plan;
+        }
+        FuelWindow.Said(pot.Spare, pot.Stops);
+        return plan with { SpareLaps = pot.Spare };
+    }
+
+    /// <summary>The fuel window's two ends (his, 12-20, error bars on the burn): at his highest burn of his last five laps
+    /// (until he has five, the burn), a timed race's leader's extra lap counted when it's within the fuel call's border;
+    /// and at his lowest burn, null until he has five.</summary>
+    private (StintCounts? Worst, StintCounts? Best) WindowCounts(Session session)
+    {
+        bool extraLap = session.DurationType == DurationType.Timed && session.ExtraLapGainS() is { } gain && gain <= Fuel.BorderS;
+        (double Lowest, double Highest)? range = Fuel.BurnRange;
+        return (BoxAhead.Counts(session, range?.Highest ?? Fuel.LitresPerLap, extraLap ? 1 : 0),
+            range is { } r ? BoxAhead.Counts(session, r.Lowest) : null);
+    }
+
     /// <summary>Full tanks from the fuel in the car now over his laps left (<see cref="GridPlan"/>), its laps counted from
     /// now; null while the burn, the laps left or the session info aren't known.</summary>
     private RacePlanFact? FromTheFuel(Session session)
@@ -218,6 +253,7 @@ internal sealed class Player
         {
             HandleSessionChange();
             _planSaid = false;
+            Fuel.PlanSaidStops = null;
         }
         session.ClassStarted = ClassStart.Update(session);
         CheckForLapMilestones(session);
@@ -236,6 +272,7 @@ internal sealed class Player
         NewWentOff = Offs.Update(session);
         NewPass = Passes.Update(session, Offs);
         NewTyres = Tyres.Update(session);
+        NewRain = Rain.Update(session);
         NewFuel = Fuel.Update(session);
         NewStrategy = null;
         if (NewFuel is { Caution: true } cautionFuel)
@@ -245,6 +282,12 @@ internal sealed class Player
             NewStrategy = session.Info?.Weekend.IsOval == true ? new StrategyFact(cautionFuel, TyreStints.Advice(session), Fuel.LitresPerLap, Fuel.ReserveLaps) : null;
             NewFuel = null;
         }
+        (StintCounts? worst, StintCounts? best) = WindowCounts(session);
+        NewFuelWindow = FuelWindow.Update(session, worst, best);
+        if (FuelWindow.LeftWithSpare is { } spare && NewFuel is { Stint: { Leaving: true } stint } leaving)
+        {
+            NewFuel = leaving with { Stint = stint with { SpareLaps = spare } };
+        }
         NewBoxAhead = BoxAhead.Update(session, Fuel, PaceWindow);
         ArmBoxReminder(NewBoxAhead);
         NewBoxReminder = BoxReminder.Update(session);
@@ -253,10 +296,17 @@ internal sealed class Player
         NewPitBox = PitBox.Update(session);
         NewPit = PitStop.Update(session);
         NewBlue = BlueFlags.Update(session);
+        NewApproach = Approach.Update(session);
         NewLappedAhead = LappedAhead.Update(session);
         (NewGridMark, NewGridAlarm) = Grid.Update(session);
         NewQualiExit = QualiExit.Update(session);
         NewRacePlan = PlanOnTheGrid(session) ?? PlanOnceBurnKnown(session);
+        if (NewRacePlan is { } said)
+        {
+            NewRacePlan = WithSpare(session, said);
+            Fuel.PlanSaidStops = said.StopLaps;
+            NewFuel = NewFuel is { Caution: false } ? null : NewFuel; // the plan just said is the fuel's line
+        }
         NewHotLap = HotLap.Update(session);
         NewRejoin = Rejoin.Update(session);
         NewBestLap = BestLaps.Update(session);

@@ -42,6 +42,17 @@ fuller list, with keeping and gaining places, is in [mission](mission.md#who-spe
   number is below the number we need."
 - **Reserve** (his, 12-11; 12-18: only in the fill): **1.1 laps**, a setting, the safety net in case the laps left are
   wrong by one. The litres to add at a stop are `(laps left − laps of fuel + reserve) × L/lap`, up to the tank's space.
+- **The fill counts the stop's own time** (12-20, his, the Glen: "not sure why I had > 1 lap spare"), timed races: his
+  laps left are counted with the stop's fixed part (drive-through, box, launch; races.db) taken off his driving time:
+  `ceil(progress this lap + (leader's time to finish − fixed part) ÷ his pace)`. Not the fill or the tyres: any error is
+  then extra fuel. There: 43.5 s off, 85 laps counted (86 without, 85 driven), 54 L instead of 57. A lap race takes nothing
+  off, as the leader's own stops move its end too. **Signed off, his, 12-20**, over his 12-11 "ignore the stop loss" (the
+  loop came from the fill's time, which stays out), as long as the 43.5 s is measured: it is, per track and car, from
+  races.db (the track's drive-through, his box-in, launch and fill start in that car); none there, nothing comes off.
+- **With a plan said** (his, 12-20, the Glen: "Short 53 laps on fuel" on lap 3 after the grid plan: "yeah no shit"): the
+  first line is silent if the fuel keeps to the plan's next stop, else "52 minutes to your stop" (laps in a lap race);
+  leaving the box, "This stint will be 55 minutes"; the last stint, "Fueled to the end". Minutes = the stint's laps (to the
+  box with the margin) × his typical lap. Without a plan, as below.
 - **Cutting it close** (his, 12-18): within **half a lap** of running out or not (a setting). Said in litres: "Fuel
   to the end, cutting it close, 1.1 litres spare"; short: "Cutting it close on fuel, 0.8 litres short, save 0.1
   litres a lap" (the litres over the laps left). Wording placeholder.
@@ -76,7 +87,16 @@ Parked (his, 12-11, until the proper strategy math):
 
 **Says:** a countdown in the stall while repairing: 30, 10, 5, 3, 2, 1, then "go".
 
-- `margin = threat to pit exit − drive out − launch`
+- `margin = threat to pit exit − drive out − launch`; under green (his, 12-20, the Glen: lapped at pit exit "when I
+  thought I left on time") also `− cushion (2 s, Soma's error) − out lap loss (4 % of his typical lap, his: "some percent of the lap time for the
+  moment" until it's measured per track) − the car's gain on him a lap`, so he
+  stays ahead through his out lap; just the cushion when the car is within 2 laps of its longest stint this race (it'll
+  pit behind him). Both are settings.
+- **Threats** (his order): the pace car under caution; otherwise his class leader, then the car behind him on his lap
+  ("Leave in 30 to stay ahead of P7"). The count runs to the earliest one he can still make. Too late (3 s past zero) with
+  repairs left: "Let the leader by, 5 seconds", the leader and any cars within 2 s behind it, once a stop. Once a count
+  has run out (his: "if I've let P1 go and the position ... I'm going to let everybody else go too. Until the leader or the
+  position comes back around"), only the cars he let go count, each lap they come round ("or lose a lap to P7").
 - **Threat:** the pace car under caution, otherwise the race leader.
   - Pace car: its speed is measured from its last two positions (laps per second). Time to pit exit =
     distance to exit ÷ that speed.
@@ -137,7 +157,8 @@ His design (12-10): the leader ends the race.
   done. Out of the Glen pits with 30 minutes left and laps down, taking them off said "Fuel to the end" on 15 laps of fuel
   with 19 to go.
 - Before he has a lap time: the leader's pace (more laps, the safe side).
-- Not yet counted: pit stops still to come, the leader's or anyone's (later, his call).
+- Not yet counted: pit stops still to come, the leader's or anyone's (later, his call), except the stop he's about to
+  make, in its own fill (12-20, section 1).
 - **The "+ 1" finish rule, measured 12-11:** in all 6 timed races whose recording covers the clock reaching zero
   (Tsukuba, Spa, Bugatti ×3, 12-08 night), the leader crossed the line once after zero and that crossing ended the
   race. The 5 older recordings stop short of it.
@@ -194,8 +215,12 @@ ahead of the leader on the road, so the stop doesn't drop him into the leader's 
   tank's space.
 - **Margin:** 3 s, as the blue-flag mark (setting).
 - **Leader:** his class leader (places are in class since 12-13); gaining at typical against typical pace.
+- **Only if it doesn't add a stop** (his, 12-20, the Glen: "we only pit ahead of someone if the number of stops does not
+  increase"): stops = `ceil((laps left − laps before the stop) ÷ a tank's laps)`, boxing at the next pit entry against
+  running this fuel out. More: none of the calls below, and no service set. With a stop still to make, the lapping call
+  answers instead: "The leader will lap you in 2 laps. Boxing now adds a stop, stay out, planned stop in 31 laps".
 - **Says** (at the line, at once: strategy can cut in any time before the pit, his 12-13; a call window is a setting): while a stop is due, every lap once the cushion runs out
-  within 3 laps (setting): "Box within 3 laps to stay ahead of the leader", "Box this lap…". Once it's gone: "Too
+  within 3 laps (setting): "Box within 3 laps to stay ahead of the leader, no extra stop", "Box this lap…". Once it's gone: "Too
   late to box ahead of the leader. Stay out till they're by", then, at the pit entry before the lap the leader
   catches him: "The leader will catch you this lap. Box this lap" (his: in the pits as they come by; "Leader's by. Box
   this lap" if they get by sooner than the pace said). Each "box this lap" arms "Box, box" in the call window before pit
@@ -254,6 +279,31 @@ His ask (12-18): a fuel placeholder so the tyres' cost can be tested. Per run (h
 - **The Glen practice, 12-15:** run 1 laps 1–14, 13 used (8 race laps), median 1:43.193; run 2 laps 16–19, 4 used.
   Paul Ricard test drive 12-18 (21x in 15 laps) is why incidents can't drop a lap.
 - **?** Whether a straight line is the shape (tyres often fall off late, not evenly); the 4-lap minimum; the 2 %.
+
+## 11. Fuel window and boxing early (`FuelWindow.cs`), his rules 12-20
+
+His ask after the Glen: "I need to know I'm now able to stop for fuel without increasing the number of total stops",
+and "i can technically stop a couple laps early every stint if the last stint still has enough fuel": the laps spare
+are one pot for the race, and "on the grid it could say how big that pot is".
+
+- **The pot**: from the start of the lap he's on, F = whole laps the fuel in the car runs (reaching the box with the
+  margin), T = the same for a full tank, L = his laps left. The fewest stops S = ⌈(L − F) ÷ T⌉; spare = F + S × T − L.
+  Nothing when F ≥ L. The Glen (106 L, 3.26 L a lap, 1 L margin: T = 32; 85 laps): on the grid 32 + 64 − 85 = 11; after
+  stop 1 on lap 29, 32 + 32 − 56 = 8; after the spin stop on 37 filled him again, 32 + 32 − 48 = 16.
+- **The window** opens on the first lap where boxing at its end adds no stop: spare ≥ F − 1 (the same rule as the box
+  call's "boxing now adds a stop", a test holds them together). Box by lap = laps done + F. Spending the pot early
+  moves the next window's close in, not its open: stop 1 at the Glen on lap 20 would have left none for stop 2.
+- **Error bars** ("we're using burn from last 5 laps in a changing race ... need to put error bars on the observed burn
+  rate"): the counts are made at his highest and lowest burn of his last 5 clean green laps (the Glen: 3.14 to 3.40 L
+  against a 3.26 median, 2 to 3 laps of spare). In a timed race the highest-burn end also counts the leader's extra lap
+  when it's within the fuel call's border. **Said is the least** ("read the minimum, can't hope there's more laps to
+  spare"), worded his way (12-20: "spare" sounded like too much fuel on board): "box up to 8 laps early". The window opens and "box by" counts at the highest burn.
+- **When it's said**: with the plan on the grid; leaving the box with the stint ("This stint will be 59 minutes, box up
+  to 7 laps early"); the window once a stint ("Fuel window open, box by lap 30"), not when the stint starts open; at the
+  line when the error bar no longer overlaps the last one he heard, a lap apart counting as overlap (whole laps,
+  rounded down: rounding alone moves one by a lap), "Box up to 9 laps early now, was 11"; when even the lowest burn needs
+  another stop count, "One stop now, box up to 5 laps early"; none left, "No room to box early, box on lap 61". No change is said
+  until he has 5 clean green laps of his own.
 
 ## Not modelled yet (strategy he might expect)
 

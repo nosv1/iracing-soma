@@ -85,7 +85,7 @@ public class RacePlanTests
     /// <summary>12-20, his: no burn on the grid, say nothing; "once it notices the burn ... lmk a new strat is avail if
     /// pitting is going to be needed". 40 laps on 50 L at 2 L a lap in a 60 L tank: at the line after lap 3 (two laps'
     /// burn, the first line only marks the fuel), 44 L for 37 laps; 21 laps on it with a 1 L margin, so a stop at the
-    /// end of race lap 24, said once.</summary>
+    /// end of race lap 24, said once; a 60 L tank is 29 laps, so 21 + 29 − 37 = 13 laps spare (12-20).</summary>
     [Fact]
     public void NoBurnOnTheGridSaysThePlanOnceItsMeasured()
     {
@@ -101,7 +101,7 @@ public class RacePlanTests
         player.HandleFrame(AtTheLine(2, 46));
         Assert.Null(player.NewRacePlan); // one lap's burn isn't enough either
         player.HandleFrame(AtTheLine(3, 44));
-        Assert.Equal("Your saved plan is for 90 minutes, not this race. Plan from the fuel in the car: Full tanks, one stop, lap 24, fuel only",
+        Assert.Equal("Your saved plan is for 90 minutes, not this race. Plan from the fuel in the car: Full tanks, one stop, lap 24, fuel only. You can box up to 13 laps early",
             player.NewRacePlan?.ToSpeech());
         player.HandleFrame(AtTheLine(4, 42));
         Assert.Null(player.NewRacePlan); // once

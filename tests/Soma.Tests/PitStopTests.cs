@@ -16,7 +16,43 @@ public class PitStopTests
     private static List<string> Said(params (bool InStall, double Required, double Optional)[] steps)
     {
         var watch = new PitStopWatch();
-        return steps.Select(s => watch.Update(At(s.InStall, s.Required, s.Optional))?.ToSpeech()).OfType<string>().ToList();
+        double now = 0, left = 0;
+        var said = new List<string>();
+        foreach ((bool inStall, double required, double optional) in steps)
+        {
+            now += Math.Max(0, left - required - optional); // repairs run down a second a second
+            left = required + optional;
+            Session session = At(inStall, required, optional);
+            session.SessionTime = now;
+            said.AddRange(new[] { watch.Update(session)?.ToSpeech() }.OfType<string>());
+        }
+        return said;
+    }
+
+    /// <summary>Two frames a tenth of a second apart, 34.6 s of optional repairs left and then none: iRacing zeroes them as
+    /// he pulls away (12-20, the Glen, stop 2).</summary>
+    [Fact]
+    public void LeavingEarlyIsNotDone()
+    {
+        var watch = new PitStopWatch();
+        var said = new List<string?>();
+        foreach ((double now, double optional) in new[] { (10.0, 34.7), (10.1, 34.6), (10.2, 0.0), (10.3, 0.0) })
+        {
+            Session session = At(true, 0, optional);
+            session.SessionTime = now;
+            said.Add(watch.Update(session)?.ToSpeech());
+        }
+        Assert.Equal(["Optional repairs 35 seconds"], said.OfType<string>());
+    }
+
+    /// <summary>glen_leaves_repairs: the 12-20 IMSA race, stop 3; he pulled away at 8365.5 s with 10.7 s of optional repairs
+    /// still to do, still in the stall for a few frames. Live: "Optional repairs done".</summary>
+    [Fact]
+    public void RealLeavingEarlyIsNotDone()
+    {
+        List<string> said = SaidOver("glen_leaves_repairs");
+        Assert.NotEmpty(said);
+        Assert.DoesNotContain("Optional repairs done", said);
     }
 
     [Fact]

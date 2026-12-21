@@ -13,7 +13,7 @@ namespace Soma.App;
 internal sealed class RaceDb : IDisposable
 {
     /// <summary>Raise when the builder changes what it writes: every recording is read again.</summary>
-    public const int BuilderVersion = 8; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights); 4: box in, launch; 5: loss over the pit stretch (braking point to braking point); 6: pit-road blips under 3 s aren't stops; 7: sections and his section times; 8: timing lines 25 m apart, section marks and his line crossings (sections per track)
+    public const int BuilderVersion = 9; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights); 4: box in, launch; 5: loss over the pit stretch (braking point to braking point); 6: pit-road blips under 3 s aren't stops; 7: sections and his section times; 8: timing lines 25 m apart, section marks and his line crossings (sections per track); 9: tyres by odometer, tread in the box, stops across the line, optional repair done, laps on wets
 
     /// <summary>Rule 2/3: recordings looked at in one pass.</summary>
     public const int MaxRecordings = 10_000;
@@ -42,6 +42,14 @@ internal sealed class RaceDb : IDisposable
         if (!HasColumn("stops", "out_est_s"))
         {
             Run(RaceDbSchema.AddOutEst);
+        }
+        if (!HasColumn("stops", "opt_repair_done_s"))
+        {
+            Run(RaceDbSchema.AddOptDone);
+        }
+        if (!HasColumn("laps", "wet_tyres"))
+        {
+            Run(RaceDbSchema.AddWetTyres);
         }
     }
 

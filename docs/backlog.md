@@ -121,8 +121,14 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   once ... unless we have proof that the wets are faster. In this case, it's not faster"). Today `TyreWatch` repeats it
   at the line every lap while the tyres don't match: 7 laps running, 09:17 to 09:27, track at "very lightly wet" (3).
   Wanted: once per tyre choice, then quiet; again only on proof, such as cars of his class on wets lapping quicker.
-  **His levels (12-20):** "very lightly wet was for dries. Lightly wet and above is for wets": wets from 4, so
-  `SlicksWetFrom` goes 3 to 4 (as `engineer-calls.md` already says), a setting in the call's panel. Today's 7 calls
+  **His levels (12-20):** "very lightly wet was for dries. Lightly wet and above is for wets"; later the same day, from
+  the SDK's table: "lightly wet could be a crossover". **Built 12-20:** slicks wrong from 5, wets at 3 or drier, 4 says
+  nothing; both settings in the call's panel. Still open: once per tyre choice instead of every lap.
+  **Open (his, 12-20, tired, parked):** the 12-09 Red Bull Ring F4 race says the other way: very lightly wet on the grid,
+  he was on wets, and "it was wets for that f4 race". With these levels Soma now says "box for dry tyres" there (and
+  "box" on the grid, where it should be "consider setting"). So 3 isn't always dry. Ideas to check against both
+  recordings: rain falling or not (the Glen at 3 was drying, no rain; the F4 recording predates the Precipitation
+  variable), the car, what the field ran (`CarIdxTireCompound`) and who was quicker. Today's 7 calls
   were all at 3: none would have been said. On wets, the dry tyre call moves up to 3 too (his "yes, exactly";
   `WetsDryUpTo` is 2). His to decide: does the call speak again when the track gets a step wetter? Test from this
   race's recording (`20261220-080353`).
@@ -131,11 +137,17 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   stayed on wets to the end of lap 29, at about 114 s a lap; on drys he then ran 104 to 106 s. At 3.19 L a lap on drys a
   tank runs 33 laps, so a stop at the end of lap 22 left one more just possible, lap 23 with a lap spare. So the dry
   tyre call is the strategist's too: the first lap the stop doesn't add one later.
-- **Faster class approaching, in practice** (12-20, his, Glen practice: "I need heads up in practice when there's a
+- **Equal stints when a stop is still to come** (12-20, his: "those two stints on either side should take minimal fuel, we're
+  splitting the tire stints equally"): right, fuel weight and tyre wear both grow with the square of a stint's length. It's
+  the Aggressive strategy; the default, Full tanks, loses about 20 s at the Glen with 36 laps left (32 + 4), 1.5 s with 56.
+  Minimal fuel fixes the stop's lap: Claude suggests 2 laps spare. His to decide: make it the default?
+- **Where his box is in the pit lane** (12-20, his: "dre would tell me before the race where the box was in the pit lane").
+  iRacing gives his stall, races.db pit entry and exit; e.g. "Your box is 10 seconds in". On his sheet first, then when it's said.
+- **Faster class approaching, in practice** (**built 12-20** on `claude/debrief-page`, his class too) (12-20, his, Glen practice: "I need heads up in practice when there's a
   faster class approaching me"). The blue flag call is race-only and counts lappers (`BlueFlags.Update`, `IsRace`);
   practice has no laps to be lapped on, so the trigger is a faster class's car closing behind him on track, by seconds.
   His to decide: the marks (the race's?), the wording, and whether his own class on a hot lap counts (the hot lap call).
-- **Turn numbers use Soma's picks too** (12-20, his: none heard on the Glen out lap): the Track tab shows his turns else
+- **Turn numbers use Soma's picks too** (**built 12-20** on `claude/debrief-page`) (12-20, his: none heard on the Glen out lap): the Track tab shows his turns else
   Soma's picks, but the call reads saved turns only (`Pipeline.TurnsFor`), and Edit then Done without a click saves
   nothing. One lookup for both, as sections have. Test from this morning's Glen practice recording.
 - **IMSA 2 h 40 at the Glen, 12-20: its own list**, his asks and what the recording shows, in
@@ -153,6 +165,12 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   pick: a key beside the map that switches each kind on and off, only turns and the line on at first, and spots that
   don't look like turn numbers. Also: Soma numbers 9 turns there, iRacing says 11, so from the first one it misses, its
   numbers won't match what everyone else calls the turn.
+  **Key built 12-20** on `claude/debrief-page` (his: "snuggle the legend in there"): "On the map" sits in the map's corner,
+  the inputs on the left, the map in the rest; marks keep one size on screen (they shrank on tall tracks); call windows a
+  soft halo; an arrow toward turn 1; zoom buttons. Not built: switching each kind on and off.
+- **Pit road on the track map** (12-20, his; skipped for now): the traced map leaves pit road out. Cheap: mark pit entry
+  and exit from races.db's stops (`PitPositions`). Fuller: trace the lane from his own stops (heading and speed), pinned
+  to the track at both ends; new tracing code, tests and a rescan of his recordings.
 - **Strategy stop labels overlap** (12-20, his: "still a lot of overlapping here, for after the race"): the stop labels
   under each strategy bar run into each other when stops are close (Even stints 47 and 71, Full, then even 52 and 74, in
   the Glen 2 h 40 briefing). Made worse the same morning: a stop past 75% now ends its label at its tick (so it stays in
@@ -225,6 +243,8 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   his phrasing. Check the named cars against what he saw.
 - **Flags through the spotter** (12-08): a setting for which voice says flags; does a flag cut the
   engineer off like a spotter call?
+- **Safety car window** (his, 12-20, next to the fuel window: "idk the science yet for safety car windows"): when a
+  stop under the safety car is worth taking (the field slowed, pit loss smaller, pits maybe closed). The science first.
 
 ## Calls to build
 
@@ -511,7 +531,7 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   track and car in races.db (no data: his best lap ÷ 1.012). If possible, fuel for N + 1 ("20 laps, 21 if the leader
   averages 1:29.9; the fastest here averaged 1:29.6. Fuel for 21").
   **Pit stops (his, 12-11):** a race that needs a fuel stop takes the stop time off the race time for the laps shown.
-  The fuel to take ignores the stop loss (his: fuel sets the stops, the stops set the laps, the laps set the fuel; a
+  (12-20, his: live, the fill now takes the stop's fixed part off; strategy math, section 1.) The fuel to take ignores the stop loss (his: fuel sets the stops, the stops set the laps, the laps set the fuel; a
   loop, and more laps is the safe side). Leader's stops = `ceil(race fuel ÷ tank) − 1`. A stop = `drive-through + braking into the box + service
   + launch out of the box`; service = litres ÷ fill rate (+ tyres). Drive-through per track from races.db (23–55 s);
   measured 12-11: into the box 1.8 s, out 2.1 s; fill ≈ 3.4 s + litres ÷ 7.8 L/s (ARCA, Pocono only; other cars

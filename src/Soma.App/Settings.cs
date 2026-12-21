@@ -102,6 +102,12 @@ internal sealed record SomaSettings
     public double FuelReserveLaps { get; init; } = FuelWatch.DefaultReserveLaps;
     /// <summary>Fuel within this many laps of running out or not is cutting it close (his, 12-18).</summary>
     public double FuelCloseLaps { get; init; } = FuelWatch.DefaultCloseLaps;
+
+    /// <summary>The tyre call's levels (his, 12-20): slicks wrong from this wetness, wets at the other or drier.</summary>
+    public int TyreSlicksWetFrom { get; init; } = TyreWatch.DefaultSlicksWetFrom;
+
+    /// <inheritdoc cref="TyreSlicksWetFrom"/>
+    public int TyreWetsDryUpTo { get; init; } = TyreWatch.DefaultWetsDryUpTo;
     /// <summary>The leader needing at most this much quicker a lap for one more lap: said with the fuel (his, 12-18).</summary>
     public double FuelBorderS { get; init; } = FuelWatch.DefaultBorderS;
     /// <summary>Ovals: box for fuel with this many laps more than reaching the box (his, 12-18: pits closed the first caution lap).</summary>
@@ -112,6 +118,9 @@ internal sealed record SomaSettings
     public double TurnLeadS { get; init; } = TurnIntro.DefaultLeadS;
     /// <summary>Car lapping you: cars first seen inside this window aren't counted in until they drop out.</summary>
     public double LappingWindowS { get; init; } = BlueFlagWatch.DefaultWindowS;
+    /// <summary>Faster cars approaching (12-20): marks, seconds behind, and how close each is to the next to be one call.</summary>
+    public int[] ApproachMarksS { get; init; } = [.. ApproachWatch.DefaultMarksS];
+    public double ApproachGroupS { get; init; } = ApproachWatch.DefaultGroupGapS;
     /// <summary>Lapped car ahead: said this many seconds ahead on the road (12-12).</summary>
     public int LappedAheadMarkS { get; init; } = LappedAheadWatch.DefaultMarkS;
     /// <summary>A slower class's start (12-13): its leader this far over the pace speed...</summary>
@@ -132,6 +141,9 @@ internal sealed record SomaSettings
     /// <summary>Leave the pits: marks (seconds left) and the launch allowance.</summary>
     public int[] PitLeaveMarksS { get; init; } = [.. PitLeaveWatch.DefaultMarksS];
     public double PitLaunchS { get; init; } = PitLeaveWatch.DefaultLaunchS;
+    /// <summary>Leave the pits (12-20): Soma's error on a car's arrival at pit exit, and his out lap's loss.</summary>
+    public double PitLeaveCushionS { get; init; } = PitLeaveWatch.DefaultCushionS;
+    public double PitLeaveOutLapPercent { get; init; } = PitLeaveWatch.DefaultOutLapPercent;
     /// <summary>Lap time a kg of fuel costs (12-18, his placeholder from Gemini's 0.03–0.04 s, unverified): takes fuel out
     /// of the debrief's tyre wear cost.</summary>
     public double FuelCostSPerKg { get; init; } = Debrief.DefaultFuelCostSPerKg;
@@ -169,6 +181,8 @@ internal sealed record SomaSettings
         [FactKind.GapAhead] = [Moment.Spot1],
         [FactKind.RaceMilestone] = [Moment.OnChange],
         [FactKind.Flags] = [Moment.OnChange],
+        [FactKind.Rain] = [Moment.OnChange],
+        [FactKind.FuelWindow] = [Moment.OnChange],
         [FactKind.SessionChanged] = [Moment.OnChange],
         [FactKind.PaceCar] = [Moment.OnChange],
         [FactKind.SessionTiming] = [Moment.OnChange],
@@ -182,6 +196,7 @@ internal sealed record SomaSettings
         [FactKind.CautionStrategy] = [Moment.CautionFirstLine],
         [FactKind.PitLeave] = [Moment.OnChange],
         [FactKind.LappedComing] = [Moment.OnChange],
+        [FactKind.FasterApproaching] = [Moment.OnChange],
         [FactKind.LappedAhead] = [Moment.OnChange],
         [FactKind.GridAlarm] = [Moment.OnChange],
         [FactKind.QualiExit] = [Moment.OnChange],
@@ -299,6 +314,8 @@ internal sealed record SomaSettings
         FuelEveryLaps = Math.Clamp(FuelEveryLaps, 1, 99),
         FuelReserveLaps = Math.Clamp(double.IsFinite(FuelReserveLaps) ? FuelReserveLaps : FuelWatch.DefaultReserveLaps, 0, 5),
         FuelCloseLaps = Math.Clamp(double.IsFinite(FuelCloseLaps) ? FuelCloseLaps : FuelWatch.DefaultCloseLaps, 0, 3),
+        TyreSlicksWetFrom = Math.Clamp(TyreSlicksWetFrom, 2, 7),
+        TyreWetsDryUpTo = Math.Clamp(TyreWetsDryUpTo, 1, Math.Clamp(TyreSlicksWetFrom, 2, 7) - 1),
         FuelBorderS = Math.Clamp(double.IsFinite(FuelBorderS) ? FuelBorderS : FuelWatch.DefaultBorderS, 0, 5),
         FuelOvalMarginLaps = Math.Clamp(double.IsFinite(FuelOvalMarginLaps) ? FuelOvalMarginLaps : BoxAheadWatch.DefaultOvalMarginLaps, 0, 5),
         TurnLeadS = Math.Clamp(double.IsFinite(TurnLeadS) ? TurnLeadS : TurnIntro.DefaultLeadS, 0, 10),
@@ -315,6 +332,8 @@ internal sealed record SomaSettings
         TrackSections = [.. (TrackSections ?? []).Where(t => t is { TrackId: > 0 }).TakeLast(TrackSectionsSaved.MaxTracks)
             .Select(t => t with { Pcts = TrackSectionsSaved.Clean(t.Pcts) })],
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
+        PitLeaveCushionS = Math.Clamp(double.IsFinite(PitLeaveCushionS) ? PitLeaveCushionS : PitLeaveWatch.DefaultCushionS, 0, 10),
+        PitLeaveOutLapPercent = Math.Clamp(double.IsFinite(PitLeaveOutLapPercent) ? PitLeaveOutLapPercent : PitLeaveWatch.DefaultOutLapPercent, 0, 20),
         RunMinLaps = Math.Clamp(RunMinLaps, 1, 20),
         FuelPlanGapKg = Math.Clamp(double.IsFinite(FuelPlanGapKg) ? FuelPlanGapKg : 30, 5, 100),
         TyrePlanMinLaps = Math.Clamp(TyrePlanMinLaps, 3, 100),
@@ -328,6 +347,8 @@ internal sealed record SomaSettings
         GridLengthS = Math.Clamp(double.IsFinite(GridLengthS) ? GridLengthS : GridWatch.DefaultLengthS, 10, 600),
         GridAlarmS = Math.Clamp(GridAlarmS, 1, 60),
         HotLapMarksS = CheckedMarks(HotLapMarksS, 1, 30),
+        ApproachMarksS = CheckedMarks(ApproachMarksS, 1, 30),
+        ApproachGroupS = Math.Clamp(double.IsFinite(ApproachGroupS) ? ApproachGroupS : ApproachWatch.DefaultGroupGapS, 0, 5),
         RejoinSafeGapS = Math.Clamp(double.IsFinite(RejoinSafeGapS) ? RejoinSafeGapS : RejoinWatch.DefaultSafeGapS, 1, 15),
         RejoinClearGapS = Math.Clamp(double.IsFinite(RejoinClearGapS) ? RejoinClearGapS : RejoinWatch.DefaultClearGapS, 1, 15),
         RejoinWaitEveryS = Math.Clamp(double.IsFinite(RejoinWaitEveryS) ? RejoinWaitEveryS : RejoinWatch.DefaultWaitEveryS, 1, 10),
@@ -444,6 +465,14 @@ internal sealed record TrackTurnsSaved(int TrackId, double[] Pcts)
 
     /// <summary>In range, finite, in lap order, at most <see cref="Corners.Max"/>.</summary>
     public static double[] Clean(double[]? pcts) => TrackPcts.Clean(pcts, Corners.Max);
+
+    /// <summary>The turns of a track, for every call and page (12-20): his edited ones (an empty list is his too), else Soma's
+    /// picks (<see cref="TrackMaps.TurnPicks"/>); none without either.</summary>
+    public static double[] For(IReadOnlyList<TrackTurnsSaved> saved, int trackId, Func<int, double[]>? picks)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        return saved.LastOrDefault(t => t.TrackId == trackId)?.Pcts ?? picks?.Invoke(trackId) ?? [];
+    }
 }
 
 /// <summary>A track's sections as he edited them (his, 12-20: "similar to turn numbers, these sections can be edited as

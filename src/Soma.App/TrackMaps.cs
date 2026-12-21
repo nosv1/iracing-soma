@@ -29,6 +29,8 @@ internal sealed class TrackMaps
     private readonly string _recordingsDir;
     private readonly string? _archiveDir;
     private readonly Dictionary<int, TrackMap> _maps = [];
+    /// <summary>Turn picks worked out so far; at most one per map.</summary>
+    private readonly Dictionary<int, double[]> _picks = [];
     /// <summary>1 while a background scan runs (startup, or "Look for new tracks").</summary>
     private int _scanning;
 
@@ -86,6 +88,19 @@ internal sealed class TrackMaps
         lock (_lock)
         {
             return _maps.GetValueOrDefault(trackId);
+        }
+    }
+
+    /// <summary>Soma's turns for a track, from its map (<see cref="Corners.Find"/>, once per map); none without a map.</summary>
+    public double[] TurnPicks(int trackId)
+    {
+        lock (_lock)
+        {
+            if (!_picks.TryGetValue(trackId, out double[]? picks) && _maps.TryGetValue(trackId, out TrackMap? map))
+            {
+                _picks[trackId] = picks = [.. Corners.Find(map.Points, map.LengthM)];
+            }
+            return picks ?? [];
         }
     }
 
@@ -331,6 +346,7 @@ internal sealed class TrackMaps
         lock (_lock)
         {
             _maps[map.TrackId] = map;
+            _picks.Remove(map.TrackId);
         }
         string path = Path.Combine(_cacheDir, map.TrackId.ToString(CultureInfo.InvariantCulture) + ".json");
         File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(map));

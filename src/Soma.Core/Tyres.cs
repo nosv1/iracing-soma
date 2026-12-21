@@ -2,12 +2,19 @@ namespace Soma;
 
 /// <summary>Tyres against the track (Chris, 12-09, a priority after practice on slicks in the wet):
 /// said when a mismatch starts, when he gets in the car with one, and once a lap at the line until
-/// it's fixed. Slicks from "very lightly wet" (3) up (12-09: the race went to 3 and he switched to
-/// wets, unwarned); wets at "mostly dry" (2) or drier (Claude's).</summary>
+/// it's fixed. His levels (12-20, after the Glen, where 3 on drys was called wrong 21 times; the SDK's wetness table):
+/// "very lightly wet and below should be dries, lightly wet could be a crossover". Slicks are wrong from "moderately wet"
+/// (5), wets at "very lightly wet" (3) or drier; at "lightly wet" (4) either is right.</summary>
 internal sealed class TyreWatch
 {
-    public const int SlicksWetFrom = 3;
-    public const int WetsDryUpTo = 2;
+    public const int DefaultSlicksWetFrom = 5;
+    public const int DefaultWetsDryUpTo = 3;
+
+    /// <summary>Slicks are the wrong tyre from this wetness up; set on the page.</summary>
+    public int SlicksWetFrom { get; set; } = DefaultSlicksWetFrom;
+
+    /// <summary>Wets are the wrong tyre at this wetness or drier; set on the page.</summary>
+    public int WetsDryUpTo { get; set; } = DefaultWetsDryUpTo;
 
     private TyreFact? _last;
     private bool _wasInCar;
@@ -28,7 +35,7 @@ internal sealed class TyreWatch
     private static bool InPits(Session session) => session.PlayerOnPitRoad || session.InPitStall;
 
     /// <summary>The mismatch now, or null (matched, unknown wetness or compound).</summary>
-    public static TyreFact? Mismatch(Session session)
+    public TyreFact? Mismatch(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
         if (session.TrackWetness <= 0 || session.PlayerTireCompound < 0 || session.WetCompounds.Count == 0)
@@ -36,11 +43,7 @@ internal sealed class TyreWatch
             return null;
         }
         bool onWets = session.WetCompounds.Contains(session.PlayerTireCompound);
-        return (onWets, session.TrackWetness) switch
-        {
-            (false, >= SlicksWetFrom) => new TyreFact(session.TrackWetness, OnWets: false, session.PlayerInCar, InPits(session)),
-            (true, <= WetsDryUpTo) => new TyreFact(session.TrackWetness, OnWets: true, session.PlayerInCar, InPits(session)),
-            _ => null,
-        };
+        bool wrong = onWets ? session.TrackWetness <= WetsDryUpTo : session.TrackWetness >= SlicksWetFrom;
+        return wrong ? new TyreFact(session.TrackWetness, onWets, session.PlayerInCar, InPits(session)) : null;
     }
 }

@@ -61,6 +61,9 @@ internal sealed record LapRow(
     public double? AirTempC { get; init; }
     public int Wetness { get; init; }
     public double? Precipitation { get; init; }
+    /// <summary>His car only: on wet tyres at the line (12-20: laps on wets on a track that counts as dry sat with the dry
+    /// laps); null for other cars.</summary>
+    public bool? WetTyres { get; init; }
 }
 
 /// <summary>One trip down pit road. <paramref name="FromTrack"/>: driven in (not a tow or reset).
@@ -82,7 +85,9 @@ internal sealed record StopRow(
     public int? TyresChanged { get; init; }
     public double? RepairS { get; init; }
     public double? OptRepairS { get; init; }
-    /// <summary>Tread left (%) on the tyres that came in: the lowest seen during the stop.</summary>
+    /// <summary>Optional repair done before he left (12-20); null without any on offer.</summary>
+    public double? OptRepairDoneS { get; init; }
+    /// <summary>Tread left (%) on the tyres that came in: as iRacing reports it in the box (null for a drive-through).</summary>
     public double? WearLf { get; init; }
     public double? WearRf { get; init; }
     public double? WearLr { get; init; }

@@ -34,6 +34,8 @@ internal sealed class Session
     /// <summary>The session YAML in effect (12-09: qualifying results and the field's ratings).</summary>
     public SessionInfo? Info { get; set; }
     public int TrackWetness { get; set; }
+    /// <summary>iRacing's Precipitation, 0 to 1; -1 unknown.</summary>
+    public double Precipitation { get; set; } = -1;
     public int PlayerTireCompound { get; set; } = -1;
     /// <summary>Compound indexes that are wets for his car (YAML DriverTires).</summary>
     public IReadOnlyList<int> WetCompounds { get; set; } = [];
@@ -77,25 +79,16 @@ internal sealed class Session
     public bool BeforeStart => State < SessionState.Racing || !ClassStarted;
 
     /// <summary>A GTP as said, so its lines can be rendered ahead.</summary>
-    public const string Prototype = "a prototype";
+    public const string Prototype = "prototype";
 
     /// <summary>Another class's car as said (12-13, his: "a GTP is lapping you"): iRacing's short class name without a
     /// trailing "Class" ("GT3 Class" is "GT3"), with "a" or "an"; "a car from another class" when iRacing gives none.
     /// A GTP is "a prototype" (12-15, his: "hard to hear difference between GT3 and GTP"; Claude's word).</summary>
     public string ClassNameOf(int carIdx)
     {
-        string name = Info?.Drivers.FirstOrDefault(d => d.CarIdx == carIdx)?.CarClassName.Trim() ?? "";
-        if (name.EndsWith(" Class", StringComparison.OrdinalIgnoreCase))
-        {
-            name = name[..^" Class".Length].TrimEnd();
-        }
-        if (name.Length == 0)
+        if (ClassNounOf(carIdx) is not { } name)
         {
             return "a car from another class";
-        }
-        if (name.Equals("GTP", StringComparison.OrdinalIgnoreCase))
-        {
-            return Prototype;
         }
         // "an" before a vowel, or before a letter said with one when it starts an abbreviation ("an LMP2", "an SF Lights").
         bool abbreviation = name.Length > 1 && char.IsUpper(name[0]) && (char.IsUpper(name[1]) || char.IsDigit(name[1]));
@@ -103,6 +96,27 @@ internal sealed class Session
             || (abbreviation && "FHLMNRSX".Contains(name[0], StringComparison.Ordinal));
         return (an ? "an " : "a ") + name;
     }
+
+    /// <summary>The class alone, as said ("prototype", "GT3"); null when iRacing gives none.</summary>
+    public string? ClassNounOf(int carIdx)
+    {
+        string name = Info?.Drivers.FirstOrDefault(d => d.CarIdx == carIdx)?.CarClassName.Trim() ?? "";
+        if (name.EndsWith(" Class", StringComparison.OrdinalIgnoreCase))
+        {
+            name = name[..^" Class".Length].TrimEnd();
+        }
+        return name.Length == 0 ? null : name.Equals("GTP", StringComparison.OrdinalIgnoreCase) ? Prototype : name;
+    }
+
+    /// <summary>iRacing's estimated lap for a car's class; null when it gives none.</summary>
+    public double? ClassLapS(Car car)
+    {
+        ArgumentNullException.ThrowIfNull(car);
+        return Info?.Drivers.FirstOrDefault(d => d.CarIdx == car.Idx)?.CarClassEstLapS is > 0 and { } lap ? lap : null;
+    }
+
+    /// <summary>More than one class on the grid (the pace car's isn't one).</summary>
+    public bool IsMulticlass => Cars.Values.Where(c => c.ClassId != Car.NoClass).Select(c => c.ClassId).Distinct().Take(2).Count() > 1;
 
     /// <summary>A caution is out: iRacing's caution bits (never seen in his recordings, 12-09) or the
     /// pace car out, from "Pace car is rolling" to "Pace car in the pits" (seen live). Not the pace
@@ -237,6 +251,17 @@ internal sealed class Session
         _ => null,
     };
 
+    /// <summary><see cref="HisLapsLeft"/> with <paramref name="stopS"/> of a stop he's about to make taken off his driving
+    /// time (his, 12-20, the Glen: "not sure why I had > 1 lap spare"; 86 laps counted, 85 driven). A timed race only: in a
+    /// lap race the leader's own stops move the end as well, and they aren't counted.</summary>
+    public int? HisLapsLeftAfterStop(double stopS)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(stopS);
+        return DurationType == DurationType.Timed && LeaderPace() is ({ } leader, { } lap)
+            ? HisLaps(leader, lap, LeaderLaps(leader, lap), stopS)
+            : HisLapsLeft;
+    }
+
     /// <summary>Timed race: his laps left (12-10, his). The leader ends the race: the leader's laps left at its
     /// typical lap (<see cref="PaceWindow"/>, the middle 3 of its last 5 green laps; its best lap before it has
     /// one), from where it is now; his are those he drives in that time (12-15: a GT3 was given the GTPs' laps, and
@@ -283,14 +308,14 @@ internal sealed class Session
 
     /// <summary>The laps he drives until the leader is done, the one he's on included: where he'll be on track when it
     /// finishes, at his pace (the leader's until he has a lap time: more laps, the safe side for fuel), then to the end of
-    /// that lap. Never past the leader's lap count.</summary>
-    private int HisLaps(Car leader, double leaderLapS, int leaderLaps)
+    /// that lap. Never past the leader's lap count. <paramref name="stopS"/>: time of it he spends in the pits.</summary>
+    private int HisLaps(Car leader, double leaderLapS, int leaderLaps, double stopS = 0)
     {
         if (PlayerCar is not { } me || me.Idx == leader.Idx)
         {
             return Math.Max(leaderLaps, 1);
         }
-        double endS = (leaderLaps - leader.LapDist) * leaderLapS;
+        double endS = Math.Max(0, ((leaderLaps - leader.LapDist) * leaderLapS) - stopS);
         double mine = PaceS(me) is { } pace && pace > 0 ? pace : leaderLapS;
         int laps = (int)Math.Ceiling(Math.Max(me.LapDist, 0) + (endS / mine) - 1e-9);
         int most = leaderLaps + Math.Max(0, leader.EventLapsCompleted - me.EventLapsCompleted);
@@ -343,6 +368,7 @@ internal sealed class Session
             TrackLengthM = frame.Info.Weekend.TrackLengthM,
             Info = frame.Info,
             TrackWetness = frame.TrackWetness,
+            Precipitation = frame.Precipitation,
             PlayerTireCompound = frame.PlayerTireCompound,
             WetCompounds = frame.Info.WetCompounds ?? [],
             InPitStall = frame.InPitStall,
@@ -420,6 +446,7 @@ internal sealed class Session
         TrackLengthM = newSession.TrackLengthM;
         Info = newSession.Info;
         TrackWetness = newSession.TrackWetness;
+        Precipitation = newSession.Precipitation;
         PlayerTireCompound = newSession.PlayerTireCompound;
         WetCompounds = newSession.WetCompounds;
         InPitStall = newSession.InPitStall;

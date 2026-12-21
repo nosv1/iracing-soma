@@ -27,4 +27,9 @@ public class YellowTests
     public void LappedCauseIsSaid() =>
         Assert.Equal("Yellow. P22 caused it, lapped car",
             new FlagsChangedFact(SessionFlags.YellowWaving, new YellowCause(22, Lapped: true)).ToSpeech());
+
+    /// <summary>His, 12-20: how many cars are in it, when it's more than one.</summary>
+    [Fact]
+    public void MoreThanOneCarIsCounted() =>
+        Assert.Equal("Yellow, 3 cars. P8 caused it", new FlagsChangedFact(SessionFlags.Yellow, new YellowCause(8, false) { Cars = 3 }).ToSpeech());
 }

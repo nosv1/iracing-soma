@@ -86,6 +86,52 @@ public class PitBoxTests
         Assert.InRange(said[^1].Time, 265.0, 266.0); // "1" as he starts braking
     }
 
+    /// <summary>glen_pit_road_touch: the 12-20 IMSA race at the Glen. At 26 kph he touched pit road at the entry for 1.2 s
+    /// and drove on; live "Stopping for 4 tyres, 51 litres of fuel and tearoff".</summary>
+    [Fact]
+    public void TouchingPitRoadIsNotAStop()
+    {
+        Session? session = null;
+        var player = new Player(new PlayerConstants([]));
+        var said = new List<string>();
+        bool pitRoad = false;
+        foreach (Frame frame in Recordings.Loader("glen_pit_road_touch").Frames())
+        {
+            FrameResult packet = Handler.OnFrame(session, frame, player);
+            session = packet.Session;
+            pitRoad |= session.PlayerOnPitRoad;
+            said.AddRange(packet.EventFacts.Where(f => f is PitBoxFact or PitServiceFact).Select(f => f.ToSpeech()));
+        }
+        Assert.True(pitRoad);
+        Assert.Empty(said);
+    }
+
+    /// <summary>Slow onto pit road but staying on it: said once he's back near the limit, or (a damaged car) has held it.</summary>
+    [Theory]
+    [InlineData(99, 1 + PitServiceWatch.SlowHoldS)]
+    [InlineData(1.4, 1.5)]
+    public void ASlowEntryThatStaysIsSaidLater(double fastFrom, double saidAt)
+    {
+        var watch = new PitServiceWatch();
+        var said = new List<double>();
+        Car me = new(0, 9, 0, 0, TrackSurface.OnTrack, 0.9, 5);
+        double metres = 0;
+        for (int i = 0; i <= 50; i++) // rule 2: 5 s at 10 Hz; 36 kph (the limit is 72), pit road from 1 s
+        {
+            double now = i / 10.0;
+            Session session = Driving(onPitRoad: now >= 1);
+            session.SessionTime = now;
+            metres += now > fastFrom + 0.05 ? 2 : 1; // 72 or 36 kph
+            me.UpdateCar(new Car(0, 9, 0, now, TrackSurface.OnTrack, 0.9 + (metres / 3600), 5));
+            session.Cars[0] = me;
+            if (watch.Update(session) is not null)
+            {
+                said.Add(now);
+            }
+        }
+        Assert.Equal([saidAt], said.Select(t => Math.Round(t, 1)));
+    }
+
     [Theory]
     [InlineData(0x3fu, 76, "Stopping for 4 tyres, 76 litres of fuel and tearoff")]
     [InlineData(0x6fu, 0, "Stopping for 4 tyres, tearoff and fast repair")]
@@ -138,6 +184,14 @@ public class PitBoxTests
     public void LeaveIsSaid(int seconds, bool first, string said) =>
         Assert.Equal(said, new LeaveFact(seconds, first).ToSpeech());
 
+    [Fact]
+    public void LeaveForAPlaceAndLetByAreSaid()
+    {
+        Assert.Equal("Leave in 30 to stay ahead of P7", new LeaveFact(30, First: true) { For = LeaveFor.Place, Position = 7 }.ToSpeech());
+        Assert.Equal("Let the leader by, 12 seconds", new LetByFact(12, 1).ToSpeech());
+        Assert.Equal("Let the leader and 2 more by, 1 second", new LetByFact(1, 3).ToSpeech());
+    }
+
     /// <summary>On stopping, the optional repair he'll leave behind (Chris, 12-11): required + optional - margin,
     /// at most the optional; nothing when it all fits.</summary>
     [Theory]
@@ -163,7 +217,7 @@ public class PitBoxTests
         Assert.All(PitLeaveWatch.DefaultMarksS, m => Assert.Contains(new LeaveFact(m, First: m >= 10).ToSpeech(), ready));
         Assert.All([5, 3, 2, 1], m => Assert.Contains(new PitBoxFact(m, First: m == 5).ToSpeech(), ready));
         Assert.Contains(new LeaveFact(0, First: false).ToSpeech(), ready);
-        Assert.All(["Box, box", "Blue flag", "Yellow cleared", "1 second", "3 seconds", "Blue flag car ahead, 3 seconds", "A prototype is lapping you, 5 seconds back"],
+        Assert.All(["Box, box", "Blue flag", "Yellow cleared", "1 second", "3 seconds", "Blue flag car ahead, 3 seconds", "Prototype approaching, 5 seconds", "3 seconds to approaching prototype"],
             line => Assert.Contains(line, ready)); // 12-15: the Glen's most repeated
         Assert.Equal(ready.Count, ready.Distinct().Count());
     }

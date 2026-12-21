@@ -147,9 +147,9 @@ public class ClassPositionTests
         Assert.Equal(said, session.ClassNameOf(carIdx));
     }
 
-    /// <summary>A GTP lapping him: its class, never its place (laps in 90 s, so 0.01 lap is 0.9 s).</summary>
+    /// <summary>A GTP lapping him isn't "lapping you": it's approaching (his, 12-20; <see cref="ApproachTests"/>).</summary>
     [Fact]
-    public void AnotherClassLappingHimIsSaidByClass()
+    public void AnotherClassIsNotLappingHim()
     {
         var watch = new BlueFlagWatch();
         List<string> said = [.. new[] { (-1.0, 0.1), (0, 0.07), (1, 0.055) }.Select(s =>
@@ -163,7 +163,7 @@ public class ClassPositionTests
             session.Cars[10] = gtp;
             return watch.Update(session)?.ToSpeech();
         }).OfType<string>()];
-        Assert.Equal(["A prototype is lapping you, 5 seconds back"], said);
+        Assert.Empty(said);
     }
 
     /// <summary>A car of another class ahead, closing past the 3 s mark, is said only when he's really catching it (12-15,

@@ -40,6 +40,8 @@ internal sealed record Frame
     public int PlayerIncidents { get; init; } = -1;
     /// <summary>irsdk_TrackWetness: 0 unknown, 1 dry ... 7 extremely wet; 0 in fixtures that lack it.</summary>
     public int TrackWetness { get; init; }
+    /// <summary>irsdk_Precipitation, 0 to 1; -1 in fixtures that lack it.</summary>
+    public double Precipitation { get; init; } = -1;
     /// <summary>The tyre compound he's on (an index into the YAML DriverTires); -1 unknown.</summary>
     public int PlayerTireCompound { get; init; } = -1;
     public bool InPitStall { get; init; }

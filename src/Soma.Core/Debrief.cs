@@ -2,7 +2,11 @@ namespace Soma;
 
 /// <summary>One of his laps in a session, as races.db holds it (12-18, his: a Debrief tab filled from session data).
 /// <paramref name="FuelL"/> is the tank at the line; <paramref name="Incidents"/> his count at the line.</summary>
-internal sealed record DebriefLap(int Lap, double? TimeS, bool PitRoad, bool Caution, int StintLap, double? FuelL, int Incidents);
+internal sealed record DebriefLap(int Lap, double? TimeS, bool PitRoad, bool Caution, int StintLap, double? FuelL, int Incidents)
+{
+    /// <summary>The track was wet at the line (12-20, his: very lightly wet is dry).</summary>
+    public bool Wet { get; init; }
+}
 
 /// <summary>A run: his laps between visits to pit road. <paramref name="UsedLaps"/> are the laps its sums use (see
 /// <see cref="Debrief"/>); <paramref name="RaceLaps"/> of them had no incident, laps that would do in a race.

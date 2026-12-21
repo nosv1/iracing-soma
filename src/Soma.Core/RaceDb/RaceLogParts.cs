@@ -3,7 +3,9 @@ using System.Text.Json;
 namespace Soma;
 
 /// <summary>What only his own car reports about a stop (12-10): fuel added, tyres changed, the repair
-/// time, and the tread left on the tyres that came in (iRacing updates wear only in the pit stall).</summary>
+/// time, and the tread left on the tyres that came in. 12-20, the Glen: a tyre changed resets its odometer (iRacing's set
+/// count stayed at 1 through two changes); tread is updated on reaching the box and held after (a drive-through has
+/// none); optional repair done is what ran down in the box.</summary>
 internal sealed class PlayerStopWatch
 {
     private static readonly string[] Corners = ["LF", "RF", "LR", "RR"];
@@ -11,8 +13,12 @@ internal sealed class PlayerStopWatch
     private bool _open;
     private double? _fuelIn;
     private readonly int[] _tyresIn = new int[4];
+    private readonly double[] _odometerIn = new double[4];
     private readonly double?[] _wear = new double?[4];
-    private double _repairS, _optRepairS;
+    private double _repairS, _optRepairS, _optLeftS;
+
+    /// <summary>An odometer this far under where it came in was reset: a new tyre, metres.</summary>
+    private const double ResetM = 500;
 
     public void Update(JsonElement root, bool onPitRoad)
     {
@@ -24,23 +30,32 @@ internal sealed class PlayerStopWatch
         {
             _open = true;
             _fuelIn = RawJson.Double(root, IrsdkVars.FuelLevel);
-            _repairS = _optRepairS = 0;
+            _repairS = _optRepairS = _optLeftS = 0;
             for (int i = 0; i < Corners.Length; i++)
             {
                 _tyresIn[i] = RawJson.Int(root, Corners[i] + "TiresUsed") ?? 0;
+                _odometerIn[i] = RawJson.Double(root, Corners[i] + "odometer") ?? 0;
                 _wear[i] = null;
             }
         }
         _repairS = Math.Max(_repairS, RawJson.Double(root, IrsdkVars.PitRepairLeft) ?? 0);
-        _optRepairS = Math.Max(_optRepairS, RawJson.Double(root, IrsdkVars.PitOptRepairLeft) ?? 0);
+        double optional = RawJson.Double(root, IrsdkVars.PitOptRepairLeft) ?? 0;
+        _optRepairS = Math.Max(_optRepairS, optional);
+        if (!RawJson.Bool(root, IrsdkVars.PlayerCarInPitStall))
+        {
+            return; // tread and repairs are only real in the box
+        }
+        _optLeftS = optional > 0 ? optional : _optLeftS;
         for (int i = 0; i < Corners.Length; i++)
         {
-            if (Tread(root, Corners[i]) is { } tread && (_wear[i] is not { } low || tread < low))
-            {
-                _wear[i] = tread;
-            }
+            _wear[i] = Tread(root, Corners[i]) ?? _wear[i];
         }
     }
+
+    /// <summary>A tyre changed: iRacing's set count went up, or its odometer was reset.</summary>
+    private bool Changed(JsonElement root, int i) =>
+        (RawJson.Int(root, Corners[i] + "TiresUsed") ?? 0) > _tyresIn[i]
+        || (RawJson.Double(root, Corners[i] + "odometer") is { } odometer && odometer < _odometerIn[i] - ResetM);
 
     /// <summary>The stop with his car's details, from the frame it left pit road.</summary>
     public StopRow Amend(StopRow stop, JsonElement root)
@@ -51,7 +66,7 @@ internal sealed class PlayerStopWatch
             return stop;
         }
         _open = false;
-        int changed = Enumerable.Range(0, Corners.Length).Count(i => (RawJson.Int(root, Corners[i] + "TiresUsed") ?? 0) > _tyresIn[i]);
+        int changed = Enumerable.Range(0, Corners.Length).Count(i => Changed(root, i));
         double? fuelOut = RawJson.Double(root, IrsdkVars.FuelLevel);
         return stop with
         {
@@ -59,6 +74,8 @@ internal sealed class PlayerStopWatch
             TyresChanged = changed,
             RepairS = _repairS,
             OptRepairS = _optRepairS,
+            // Ran down in the box; the rest was left when he pulled away (12-20: iRacing zeroes it as he goes).
+            OptRepairDoneS = _optRepairS > 0 ? _optRepairS - _optLeftS : null,
             WearLf = _wear[0], WearRf = _wear[1], WearLr = _wear[2], WearRr = _wear[3],
         };
     }
@@ -121,8 +138,9 @@ internal sealed class SessionConditions
         }
     }
 
-    public static LapExtras Extras(JsonElement root, bool mine, int? incidents) => new(
+    public static LapExtras Extras(JsonElement root, bool mine, int? incidents, IReadOnlyList<int> wetCompounds) => new(
         mine ? RawJson.Double(root, IrsdkVars.FuelLevel) : null, mine ? incidents : null,
         RawJson.Double(root, "TrackTempCrew"), RawJson.Double(root, "AirTemp"),
-        RawJson.Int(root, IrsdkVars.TrackWetness) ?? 0, RawJson.Double(root, "Precipitation"));
+        RawJson.Int(root, IrsdkVars.TrackWetness) ?? 0, RawJson.Double(root, "Precipitation"),
+        mine && RawJson.Int(root, IrsdkVars.PlayerTireCompound) is >= 0 and { } compound ? wetCompounds.Contains(compound) : null);
 }

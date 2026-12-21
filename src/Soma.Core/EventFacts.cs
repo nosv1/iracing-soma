@@ -28,12 +28,16 @@ internal sealed record SessionChangedFact : EventFact
 internal sealed record FlagsChangedFact(SessionFlags NewFlag, YellowCause? Cause = null) : EventFact
 {
     /// <summary>Placeholder wording for the cause (Chris, 12-09: phrasing later).</summary>
-    public override string ToSpeech() => Cause switch
+    public override string ToSpeech()
     {
-        { OtherClass: { } other } => $"{Phrase(NewFlag)}. {char.ToUpperInvariant(other[0])}{other[1..]} caused it",
-        { } cause => $"{Phrase(NewFlag)}. P{cause.Position} caused it{(cause.Lapped ? ", lapped car" : "")}",
-        null => Phrase(NewFlag),
-    };
+        string flag = Phrase(NewFlag) + (Cause is { Cars: > 1 } many ? $", {many.Cars} cars" : "");
+        return Cause switch
+        {
+            { OtherClass: { } other } => $"{flag}. {char.ToUpperInvariant(other[0])}{other[1..]} caused it",
+            { } cause => $"{flag}. P{cause.Position} caused it{(cause.Lapped ? ", lapped car" : "")}",
+            null => flag,
+        };
+    }
 
     public static string Phrase(SessionFlags flag) => flag switch
     {
@@ -310,22 +314,15 @@ internal sealed record HotLapFact(int SecondsBack, bool First, int CarIdx = -1) 
     }
 }
 
-/// <summary>A car lapping him, counted in (Chris, 12-09). Placeholder wording.</summary>
+/// <summary>A car of his class lapping him, counted in (Chris, 12-09). Placeholder wording.</summary>
 /// <paramref name="CarIdx"/>: the car, so a repeat can measure its gap again (12-13); -1 unknown.
 internal sealed record BlueFact(int Position, int SecondsBack, bool First, int CarIdx = -1) : EventFact
 {
-    /// <summary>Another class's car, as said ("a GTP"); null for his own class (12-13).</summary>
-    public string? OtherClass { get; init; }
-
     public override string ToSpeech()
     {
         string back = SecondsBack == 1 ? "1 second" : $"{SecondsBack} seconds";
-        return !First ? back
-            : OtherClass is { } other ? $"{Capital(other)} is lapping you, {back} back"
-            : $"P{Position} lapping you, {back} back";
+        return First ? $"P{Position} lapping you, {back} back" : back;
     }
-
-    private static string Capital(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 }
 
 /// <summary>A spot, said as he passes it on his first lap of practice or qualifying (Chris, 12-09).</summary>
@@ -447,13 +444,34 @@ internal sealed record LeaveFact(int SecondsLeft, bool First, int? SpareOptional
 {
     private const int MinutesOverS = 120;
 
-    public override string ToSpeech() => SpareOptionalS is { } spare ? $"To not get lapped, spare {SpareOf(spare, Math.Max(spare, OptionalS))}"
+    /// <summary>What leaving protects: a lap, or his place against <see cref="Position"/> (12-20).</summary>
+    public LeaveFor For { get; init; } = LeaveFor.Lap;
+
+    public int Position { get; init; }
+
+    public override string ToSpeech() => SpareOptionalS is { } spare
+            ? $"{(For == LeaveFor.Place ? $"To stay ahead of P{Position}" : "To not get lapped")}, spare {SpareOf(spare, Math.Max(spare, OptionalS))}"
         : SecondsLeft <= 0 ? "Go now"
-        : First ? $"Leave in {SecondsLeft} or lose a lap" : $"{SecondsLeft}";
+        : !First ? $"{SecondsLeft}"
+        : For == LeaveFor.Place ? $"Leave in {SecondsLeft} to stay ahead of P{Position}"
+        : Position > 1 ? $"Leave in {SecondsLeft} or lose a lap to P{Position}"
+        : $"Leave in {SecondsLeft} or lose a lap";
 
     private static string SpareOf(int spare, int optional) => optional > MinutesOverS
         ? $"{PitFact.Span(spare)} of {PitFact.Span(optional)} optional repair"
         : $"{spare} of {optional} seconds of optional repair";
+}
+
+/// <summary>Too late to leave ahead of the leader, repairs still running (his, 12-20: "perhaps it's faster to let the leader's
+/// by on out lap ... two birds one stone"): the seconds until it, and any cars close behind it, are past pit exit.
+/// Placeholder wording.</summary>
+internal sealed record LetByFact(int SecondsS, int Cars) : EventFact
+{
+    public override string ToSpeech()
+    {
+        string who = Cars <= 1 ? "the leader" : Cars == 2 ? "the leader and 1 more" : $"the leader and {Cars - 1} more";
+        return $"Let {who} by, {(SecondsS == 1 ? "1 second" : $"{SecondsS} seconds")}";
+    }
 }
 
 /// <summary>The engineer's countdown lines, said to the second, so rendered ahead (12-15, his: they came a second or two
@@ -463,6 +481,13 @@ internal static class CountdownPhrases
 {
     /// <summary>Seconds back a lapping car is counted in from, rendered ahead.</summary>
     private const int LappingSeconds = 5;
+
+    /// <summary>The marks a string of faster cars is named at, and for one or more the count after another call (12-20).</summary>
+    private static IEnumerable<string> Approaching(string? className, int cars) =>
+    [
+        .. ApproachWatch.DefaultMarksS.Select(s => new ApproachFact(s, First: true, -1, cars, className).ToSpeech()),
+        .. cars > 2 ? [] : ApproachWatch.DefaultMarksS.Select(s => new ApproachFact(s, First: false, -1, cars, className) { Interrupted = true }.ToSpeech()),
+    ];
 
     public static IReadOnlyList<string> All() =>
     [
@@ -476,7 +501,7 @@ internal static class CountdownPhrases
         new PaceCarFact(Rolling: false).ToSpeech(),
         new LappedAheadFact(1, LappedAheadWatch.DefaultMarkS, []).ToSpeech(),
         .. Enumerable.Range(1, LappingSeconds).Select(s => new BlueFact(0, s, First: false).ToSpeech()),
-        .. Enumerable.Range(1, LappingSeconds).Select(s => new BlueFact(0, s, First: true) { OtherClass = Session.Prototype }.ToSpeech()),
+        .. Approaching(Session.Prototype, 1), .. Approaching(Session.Prototype, 2), .. Approaching(Session.Prototype, 3), .. Approaching(null, 1),
     ];
 }
 
@@ -493,8 +518,13 @@ internal sealed record QualiExitFact(int SecondsLeft, bool First) : EventFact
 internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLaps, IReadOnlyList<bool> StopTyres,
     RaceLength? SavedFor = null) : EventFact
 {
+    /// <summary>The laps he can stop early over the race without adding a stop (his, 12-20: "on the grid it could say how
+    /// big that pot is"); null = not said (burn not known, or the plan's stops aren't the fewest the fuel needs).</summary>
+    public int? SpareLaps { get; init; }
+
     public override string ToSpeech() =>
-        SavedFor is null ? $"Plan: {Stops()}" : $"{SavedForText(SavedFor)} Plan from the fuel in the car: {Stops()}";
+        (SavedFor is null ? $"Plan: {Stops()}" : $"{SavedForText(SavedFor)} Plan from the fuel in the car: {Stops()}")
+        + (SpareLaps is { } n && StopLaps.Count > 0 ? $". {SpareFact.Sentence(n)}" : "");
 
     /// <summary>"Your saved plan is for 90 minutes, not this race."</summary>
     private static string SavedForText(RaceLength saved) => saved switch
@@ -560,9 +590,12 @@ internal sealed record FuelFact(double LapsOfFuel, int LapsLeft, bool FullTankMa
         _ => FuelBand.Short,
     };
 
+    /// <summary>With a plan said, the stint instead (his, 12-20); null = the laps against the flag.</summary>
+    public Stint? Stint { get; init; }
+
     public override string ToSpeech()
     {
-        string said = Said();
+        string said = Stint?.Say() ?? Said();
         return Caution ? $"Caution. {said}" : said;
     }
 
@@ -731,9 +764,45 @@ internal sealed record BehindFact(int Position, double GainedS, double GapS, int
 /// <summary>The leader will lap him at this pace (12-10, his: a heads-up laps in advance).</summary>
 internal sealed record LappedFact(int Position, int CarIdx, int Laps) : EventFact
 {
-    public override string ToSpeech() => Laps <= 1
-        ? "At this pace, the leader will lap you next lap"
-        : $"At this pace, the leader will lap you in {Laps} laps";
+    /// <summary>Whether boxing now would cost a stop, with one still to make (his, 12-20: told he's getting lapped, "I'm going
+    /// to wonder can we pit to avoid this? ... if we pit now we'd have to stop again, stay out until planned stop").</summary>
+    public BoxNow? Box { get; init; }
+
+    public override string ToSpeech()
+    {
+        string line = Laps <= 1 ? "The leader will lap you next lap" : $"The leader will lap you in {Laps} laps";
+        return Box is { AddsAStop: true, PlannedInLaps: { } planned }
+            ? $"{line}. Boxing now adds a stop, stay out, planned stop in {planned} laps"
+            : line;
+    }
+}
+
+/// <summary>Boxing at the next pit entry against running this fuel out first. <paramref name="PlannedInLaps"/>: the lap the
+/// fuel runs to, the one he's on included; null with fuel to the flag.</summary>
+internal sealed record BoxNow(bool AddsAStop, int? PlannedInLaps);
+
+/// <summary>Whole laps from the start of the lap he's on (<see cref="BoxAheadWatch.Counts"/>).</summary>
+internal sealed record StintCounts(int BoxLaps, int FuelLaps, int TankLaps, int LapsLeft);
+
+/// <summary>The stint he's on until the box (his, 12-20, the Glen: "Short 53 laps on fuel" on lap 3, with the plan already
+/// said on the grid: "yeah no shit"): minutes in a timed race, laps in a lap race; or fueled to the end. Leaving the box,
+/// the stint; mid-stint, what's left of it (his: "that wording feels weird if it's mid stint").</summary>
+internal sealed record Stint(bool ToTheEnd, int Minutes = 0, int Laps = 0, bool Leaving = false)
+{
+    /// <summary>Leaving the box: the laps he can still stop early over the rest of the race (<see cref="FuelWindowWatch"/>);
+    /// null = not said.</summary>
+    public int? SpareLaps { get; init; }
+
+    public string Say()
+    {
+        if (ToTheEnd)
+        {
+            return "Fueled to the end";
+        }
+        string length = Laps > 0 ? $"{Laps} {(Laps == 1 ? "lap" : "laps")}" : $"{Minutes} {(Minutes == 1 ? "minute" : "minutes")}";
+        string spare = Leaving && SpareLaps is { } n ? $", {SpareFact.Early(n)}" : "";
+        return Leaving ? $"This stint will be {length}{spare}" : $"{length} to your stop";
+    }
 }
 
 /// <summary>What the box-ahead call says (<see cref="BoxAheadWatch"/>).</summary>
@@ -766,8 +835,8 @@ internal sealed record BoxAheadFact(BoxAheadCall Call, int Laps = 0) : EventFact
 
     private string Line() => Call switch
     {
-        BoxAheadCall.Within when Laps <= 1 => "Box this lap to stay ahead of the leader",
-        BoxAheadCall.Within => $"Box within {Laps} laps to stay ahead of the leader",
+        BoxAheadCall.Within when Laps <= 1 => "Box this lap to stay ahead of the leader, no extra stop",
+        BoxAheadCall.Within => $"Box within {Laps} laps to stay ahead of the leader, no extra stop",
         BoxAheadCall.Missed => "Too late to box ahead of the leader. Stay out till they're by",
         BoxAheadCall.Catching => "The leader will catch you this lap. Box this lap",
         BoxAheadCall.Fuel => "Box this lap",

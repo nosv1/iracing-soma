@@ -44,6 +44,9 @@ internal sealed class Pipeline(
     private readonly List<(EventFact Said, EventFact Scheduled)> _said = [];
     private readonly Lock _saidLock = new();
 
+    /// <summary>The last call said, null after the spotter: a countdown it came in on says what it's counting (12-20).</summary>
+    private EventFact? _lastSaid;
+
     /// <summary>A lap call as said was cut off by the spotter (Chris, 12-09): it moves to the next
     /// spot instead of being said again straight away. Any thread.</summary>
     private void SayRepeat(EventFact cut, double now)
@@ -52,6 +55,8 @@ internal sealed class Pipeline(
         {
             return; // the car is past him: nothing left to warn of
         }
+        again = Handler.NamedIfInterrupted(again, _lastSaid);
+        _lastSaid = again;
         lock (_saidLock)
         {
             if (_repeats.Count >= MaxCut)
@@ -202,6 +207,9 @@ internal sealed class Pipeline(
 
     private readonly ReadMoment _readMoment = new();
 
+    /// <summary>Soma's turn picks for a track without his own (12-20), from its map. Set once at startup; null in a replay.</summary>
+    public Func<int, double[]>? TurnPicks { get; set; }
+
     /// <summary>iRacing's number of the session under way, -1 before one (the Debrief follows it, 12-19).</summary>
     public int SessionNum => Volatile.Read(ref _sessionNum);
 
@@ -309,7 +317,7 @@ internal sealed class Pipeline(
         {
             return;
         }
-        bool wet = frame.TrackWetness >= DbLap.FirstWet;
+        bool wet = DbLap.IsWet(frame.TrackWetness);
         string combination = $"{combo.TrackId}:{combo.CarId}:{wet}";
         string key = $"{combination}#{RaceDb.Changes.Count}";
         if (key != _burnKey)
@@ -389,10 +397,6 @@ internal sealed class Pipeline(
 
     /// <summary>The panel's numbers into the parts that use them, on each change of settings. A setting copied
     /// nowhere would fail quietly (the page shows it, settings.json keeps it, the call keeps its default), so
-    /// <summary>His saved turns for a track (Track page), in lap order; none saved, none (12-19: turn numbers are his).</summary>
-    private double[] TurnsFor(int trackId) =>
-        settings?.Current.TrackTurns.LastOrDefault(t => t.TrackId == trackId)?.Pcts ?? [];
-
     /// SettingsReachTests changes each one and checks something here moved (12-18).</summary>
     internal static void ApplyTuning(SomaSettings current, Player player, WindowQueue queue, Spotter spotter)
     {
@@ -427,6 +431,8 @@ internal sealed class Pipeline(
         player.Fuel.EveryLaps = current.FuelEveryLaps;
         player.Fuel.ReserveLaps = current.FuelReserveLaps;
         player.Fuel.CloseLaps = current.FuelCloseLaps;
+        player.Tyres.SlicksWetFrom = current.TyreSlicksWetFrom;
+        player.Tyres.WetsDryUpTo = current.TyreWetsDryUpTo;
         player.Fuel.BorderS = current.FuelBorderS;
         player.BoxAhead.OvalMarginLaps = current.FuelOvalMarginLaps;
         player.BoxAhead.RoadMarginL = current.FuelRoadMarginL;
@@ -434,6 +440,9 @@ internal sealed class Pipeline(
         player.Fuel.RoadMarginL = current.FuelRoadMarginL;
         player.Turns.LeadS = current.TurnLeadS;
         player.BlueFlags.WindowS = current.LappingWindowS;
+        player.Approach.WindowS = current.LappingWindowS;
+        player.Approach.MarksS = current.ApproachMarksS;
+        player.Approach.GroupGapS = current.ApproachGroupS;
         player.LappedAhead.MarkS = current.LappedAheadMarkS;
         player.LappedAhead.GroupGapS = current.PassGroupS;
         player.Grid.LengthS = current.GridLengthS;
@@ -448,6 +457,8 @@ internal sealed class Pipeline(
         player.PitLeave.MarksS = current.PitLeaveMarksS;
         player.QualiExit.MarksS = current.QualiExitMarksS;
         player.PitLeave.LaunchS = current.PitLaunchS;
+        player.PitLeave.CushionS = current.PitLeaveCushionS;
+        player.PitLeave.OutLapPercent = current.PitLeaveOutLapPercent;
         player.ClassStart.MarginKph = current.ClassStartMarginKph;
         player.ClassStart.HoldS = current.ClassStartHoldS;
         player.TyreStints.SetsToUse = current.TyreSetsToUse;
@@ -497,6 +508,7 @@ internal sealed class Pipeline(
         if (_spotter.Update((CarLeftRight)frame.CarLeftRight, frame.SessionTime, frame.IsOnTrack, level) is { } call)
         {
             onSpotter(call, frame.SessionTime);
+            _lastSaid = null;
         }
 
         // A bad frame costs the engineer one frame, never the spotter or the run.
@@ -548,7 +560,7 @@ internal sealed class Pipeline(
             {
                 facts.Add(spot);
             }
-            if (player.Turns.Update(_session, TurnsFor(frame.Info.Weekend.TrackId)) is { } turn)
+            if (player.Turns.Update(_session, TrackTurnsSaved.For(rules.TrackTurns, frame.Info.Weekend.TrackId, TurnPicks)) is { } turn)
             {
                 facts.Add(turn);
             }
@@ -580,7 +592,8 @@ internal sealed class Pipeline(
                 .Where(f => !(f is StrategyFact && _cautionClock.PittedThisCaution))); // already pitted: stale
             foreach (EventFact fact in due)
             {
-                EventFact said = Handler.AtSayTime(fact, _session);
+                EventFact said = Handler.NamedIfInterrupted(Handler.AtSayTime(fact, _session), _lastSaid);
+                _lastSaid = said;
                 lock (_saidLock)
                 {
                     if (_said.Count >= MaxCut)
@@ -594,6 +607,7 @@ internal sealed class Pipeline(
             }
             foreach (EventFact fact in raceStart)
             {
+                _lastSaid = fact;
                 onFact(fact, frame.SessionTime);
             }
         }

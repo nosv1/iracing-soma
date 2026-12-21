@@ -105,10 +105,11 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Call | Kind | What he hears | When |
 | --- | --- | --- | --- |
 | Fuel to the end | Both | Fuel to the end, 2 laps spare. Short 6 laps on fuel, one stop does it | Races, at the line once it can tell, and when it changes |
+| Fuel window | Action | Fuel window open, box by lap 30. Box up to 9 laps early now, was 11 | Races, at the line: once a stint when boxing that lap adds no stop at his highest burn; how many laps early he can box with the plan, leaving the box, and when it changes by more than his burn's spread (12-20) |
 | Box ahead of the leader | Both | The leader will catch you this lap. Box this lap / Fuel only, add 37 litres | Races with a stop due: once a stop would put him behind his class leader |
 | Pit call under caution | Both | Box. Fill it, another stop to come, 4 tyres. Stay out. Fuel to the end, 1 lap spare | Ovals, under caution: fuel to the flag and tyre sets over the green laps left |
-| Race plan on the grid | Proof | 2 stops, laps 24 and 48 | As he gets in the car on the grid: the saved plan of this race's length; none of its length, Full tanks from the fuel in the car, saying the saved plan's length (his, 12-20); no burn known on the grid, at the line once his burn is measured, only if a stop is needed |
-| Turn numbers | Proof, then teaching | Turns 8 and 9 | First out lap of practice, just before each of his saved turns |
+| Race plan on the grid | Proof | 2 stops, laps 24 and 48. You can box up to 11 laps early | As he gets in the car on the grid: the saved plan of this race's length; none of its length, Full tanks from the fuel in the car, saying the saved plan's length (his, 12-20); no burn known on the grid, at the line once his burn is measured, only if a stop is needed |
+| Turn numbers | Proof, then teaching | Turns 8 and 9 | First out lap of practice, just before each turn: his, else Soma's picks |
 | Page: Race briefing | Proof | (the plan, strategies, what's known for this track and car) | Before the race |
 
 **Engineer**
@@ -121,16 +122,18 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Fastest car behind | Proof | P5 behind is faster than you by 0.4 seconds a lap / They'll catch you in 6 laps. You're pulling away from P5 | A car that reaches him before the flag at that rate; once, until one of them pulls away |
 | After a pass | Proof | P4 ahead, you're 0.3 a lap quicker, plus 14 iRating available | 5 s after his last pass, once clear of the car passed |
 | Race milestones | Proof | Halfway home, 12 minutes left. 5 laps to go. Last lap | Always at the line |
-| Flags | Proof | Green. Yellow. P4 caused it. Yellow cleared. Debris. Meatball. Black flag. Checkered flag | When the flag changes |
+| Flags | Proof | Green. Yellow, 2 cars. P4 caused it. Yellow cleared. Debris. Meatball. Black flag. Checkered flag | When the flag changes |
 | Incidents | Action | Off track, you're at 2x. 1 a minute from here | Each incident: what it was and his count; the rate he can afford when close to a limit |
 | Car ahead went off | Proof | P4 towed (or his place once he's passed them) | A car ahead within 10 s: once it's back up to speed, towed, or passed |
-| Car lapping you | Proof | At this pace, the leader will lap you in 6 laps. P2 lapping you, 3 seconds back. A prototype is lapping you | At the line when the leader will lap him, once; then a countdown as any lapping car arrives |
+| Car lapping you | Proof | The leader will lap you in 6 laps (boxing now adds a stop, stay out, planned stop in 31 laps). P2 lapping you, 3 seconds back | At the line when the leader will lap him, once; then a countdown as a lapping car of his class arrives |
+| Faster car approaching | Both | Prototype approaching, 5 seconds. 3 prototypes approaching, 5 seconds. 3 seconds to approaching prototype | Races: a faster class, lapping him or not; practice: anyone faster. A countdown as they arrive |
 | Lapped car ahead | Proof | Blue flag car ahead, 3 seconds. Blue flag ahead of P12 to P14, 3 seconds | Once, as he closes to 3 s of a car he's lapping |
+| Rain | Both | Rain starting, light. Track is moderately wet, it'll get wetter. Rain stopped, it'll start drying | In the car: rain starting, stopping, heavier or easing |
 | Tyres vs track | Action | Consider setting to wet tyres, track is moderately wet. Track is very lightly wet, box for wet tyres | On change, getting in, each lap |
 | Box, box | Action | Box, box | On the lap he's coming in, before pit entry |
 | Pit service | Proof | Stopping for 4 tyres, 37 litres of fuel and tearoff | On entering pit road |
 | Pit repairs | Both | Repairs 1 minute 20, optional 2 minutes 10. Required repairs done | In the stall, then a countdown |
-| Leave or lose a lap | Both | Leave in 8 or lose a lap | In the stall while repairing: the pace car or leader to pit exit, less his drive out |
+| Leave or lose a lap | Both | Leave in 8 or lose a lap. Leave in 30 to stay ahead of P7. Let the leader by, 5 seconds | In the stall while repairing: the pace car, the leader or the car behind to pit exit, less his drive out and enough to stay ahead through his out lap |
 | Strength of field | Proof | Strength of field 2123. You're 8th of 12 by iRating | Races, on joining and at the start |
 | iRating line | Proof | P7 or better gains iRating | Races, on joining and at the start |
 | Drivers you've raced | Proof | (drivers in this race he's raced before) | On joining |

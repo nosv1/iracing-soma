@@ -99,7 +99,7 @@ S2    522.17  engineer  Slowest ahead is P8, 0.3 quicker
 S2    522.17  engineer  Fastest lap, P9, 1:34.09
 S2    522.27  engineer  P10 ahead, you're 1.6 a lap quicker, plus 47 iRating available
 S2    523.67  engineer  Personal best, 1:34.41
-S2    566.17  engineer  Yellow. P9 caused it
+S2    566.17  engineer  Yellow, 2 cars. P9 caused it
 S2    573.77  engineer  P9 ahead, you're 1.6 a lap quicker, plus 55 iRating available
 S2    574.87  engineer  Yellow cleared
 S2    585.47  engineer  P8 ahead, you're 1.6 a lap quicker, plus 63 iRating available
@@ -141,6 +141,6 @@ S2   1069.87  spotter   Still there
 S2   1070.97  spotter   Clear
 S2   1081.97  engineer  Checkered flag
 S2   1090.77  engineer  Fastest lap, P14, 1:33.02
-S2   1091.37  engineer  Yellow. P6 caused it
+S2   1091.37  engineer  Yellow, 2 cars. P6 caused it
 S2   1095.97  engineer  Yellow cleared
 frame errors: 0

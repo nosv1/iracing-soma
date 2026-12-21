@@ -5,7 +5,11 @@ internal sealed record DebriefSession(string Recording, long SubsessionId, int S
     string StartedUtc, bool TestDrive, int Laps, int TrackId);
 
 internal sealed record DebriefStop(int Lap, double? LaneS, double? StoppedS, double? FuelAddedL, int TyresChanged,
-    double?[] TreadLeft, double? RepairS);
+    double?[] TreadLeft, double? RepairS, double? OptRepairS)
+{
+    /// <summary>Optional repair done before he left (builder 9, 12-20); null before, or none on offer.</summary>
+    public double? OptRepairDoneS { get; init; }
+}
 
 internal sealed record DebriefIncident(int Lap, double LapPct, int Added, int Total);
 
@@ -16,6 +20,10 @@ internal sealed record DebriefPace(double? MyTypicalS, int? TypicalPlace, int Ty
 internal sealed record DebriefReport(DebriefSession Session, double? TrackLengthM, double? TankL, List<DebriefLap> Laps,
     List<DebriefRun> Runs, List<DebriefStop> Stops, List<DebriefIncident> Incidents, DebriefPace Pace, double FuelCostSPerKg)
 {
+    /// <summary>His pace in the wet laps, when the session had both (12-20, E7: <see cref="Pace"/> is then the dry laps');
+    /// null when it was all one or the other.</summary>
+    public DebriefPace? PaceWet { get; init; }
+
     public double SlowPercent { get; init; } = Debrief.DefaultSlowPercent;
 
     /// <summary>The track's sections (12-20: his, or Soma's picks from every session there), his times through them this
@@ -74,7 +82,7 @@ internal sealed class DebriefSource(string dbPath)
 
     /// <summary>One session's debrief; null when races.db doesn't have it.</summary>
     public DebriefReport? Report(string recording, long subsessionId, int sessionNum, double fuelCostSPerKg,
-        double slowPercent = Debrief.DefaultSlowPercent, RunPlanRules? rules = null, IReadOnlyList<TrackTurnsSaved>? turns = null, IReadOnlyList<TrackSectionsSaved>? sections = null)
+        double slowPercent = Debrief.DefaultSlowPercent, RunPlanRules? rules = null, Func<int, double[]>? turns = null, IReadOnlyList<TrackSectionsSaved>? sections = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recording);
         ArgumentOutOfRangeException.ThrowIfNegative(sessionNum);
@@ -94,7 +102,7 @@ internal sealed class DebriefSource(string dbPath)
         }
         List<DebriefLap> laps = Laps(db, key, me);
         int trackId = BriefingData.Int(ev[3]) ?? 0;
-        double[] turnPcts = turns?.LastOrDefault(t => t.TrackId == trackId)?.Pcts ?? [];
+        double[] turnPcts = turns?.Invoke(trackId) ?? [];
         List<DebriefRun> runs = Debrief.Runs(laps, fuelCostSPerKg, slowPercent);
         // The track's sections, his or Soma's (12-20), timed from his line crossings this session.
         (List<double> cuts, bool mine) = TrackSectionsSource.For(db, trackId, sections ?? []);
@@ -102,8 +110,9 @@ internal sealed class DebriefSource(string dbPath)
         List<DebriefSectionLap> sectionLaps = DebriefSections.Laps(Crossings(db, key, me),
             LineGrid.For(BriefingData.Dbl(ev[1]) ?? 0), trackSections);
         return new DebriefReport(SessionOf(row), BriefingData.Dbl(ev[1]), BriefingData.Dbl(ev[2]), laps, runs,
-            Stops(db, key, me), Incidents(db, key), Pace(db, key, me, laps), fuelCostSPerKg)
+            Stops(db, key, me), Incidents(db, key), Pace(db, key, me, laps, Both(laps) ? false : null), fuelCostSPerKg)
         {
+            PaceWet = Both(laps) ? Pace(db, key, me, laps, wet: true) : null,
             SlowPercent = slowPercent,
             Sections = trackSections,
             SectionsMine = mine,
@@ -114,9 +123,10 @@ internal sealed class DebriefSource(string dbPath)
 
     private static List<DebriefLap> Laps(RaceDb db, object[] key, int me) =>
         [.. db.Rows("""
-            SELECT lap, lap_time_s, pit_road, caution, stint_lap, fuel_l, incidents FROM laps
+            SELECT lap, lap_time_s, pit_road, caution, stint_lap, fuel_l, incidents, wetness, wet_tyres FROM laps
             WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3 ORDER BY lap
-            """, [.. key, me]).Take(Debrief.MaxLaps).Select(r => LapOf(r))];
+            """, [.. key, me]).Take(Debrief.MaxLaps)
+            .Select(r => LapOf(r) with { Wet = DbLap.IsWet(BriefingData.Int(r[7]) ?? 0) || BriefingData.Int(r[8]) == 1 })]; // or on wets (E4)
 
     /// <summary>A lap row (lap, lap_time_s, pit_road, caution, stint_lap, fuel_l, incidents) as the Debrief reads it; the
     /// briefing's run plans read the same (12-19).</summary>
@@ -137,11 +147,15 @@ internal sealed class DebriefSource(string dbPath)
 
     private static List<DebriefStop> Stops(RaceDb db, object[] key, int me) =>
         [.. db.Rows("""
-            SELECT lap, lane_s, stopped_s, fuel_added_l, tyres_changed, wear_lf, wear_rf, wear_lr, wear_rr, repair_s FROM stops
+            SELECT lap, lane_s, stopped_s, fuel_added_l, tyres_changed, wear_lf, wear_rf, wear_lr, wear_rr, repair_s, opt_repair_s,
+              opt_repair_done_s FROM stops
             WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3 ORDER BY in_at_s
             """, [.. key, me]).Take(Debrief.MaxLaps).Select(r => new DebriefStop(BriefingData.Int(r[0]) ?? 0, BriefingData.Dbl(r[1]),
             BriefingData.Dbl(r[2]), BriefingData.Dbl(r[3]), BriefingData.Int(r[4]) ?? 0,
-            [BriefingData.Dbl(r[5]), BriefingData.Dbl(r[6]), BriefingData.Dbl(r[7]), BriefingData.Dbl(r[8])], BriefingData.Dbl(r[9])))];
+            [BriefingData.Dbl(r[5]), BriefingData.Dbl(r[6]), BriefingData.Dbl(r[7]), BriefingData.Dbl(r[8])], BriefingData.Dbl(r[9]), BriefingData.Dbl(r[10]))
+            {
+                OptRepairDoneS = BriefingData.Dbl(r[11]),
+            })];
 
     private static List<DebriefIncident> Incidents(RaceDb db, object[] key) =>
         [.. db.Rows("""
@@ -150,25 +164,46 @@ internal sealed class DebriefSource(string dbPath)
             """, key).Take(Debrief.MaxLaps).Select(r => new DebriefIncident(BriefingData.Int(r[0]) ?? 0, BriefingData.Dbl(r[1]) ?? 0,
             BriefingData.Int(r[2]) ?? 0, BriefingData.Int(r[3]) ?? 0))];
 
-    /// <summary>His class only (12-13, his: other classes are awareness, never a place).</summary>
-    private static DebriefPace Pace(RaceDb db, object[] key, int me, List<DebriefLap> laps)
-    {
-        const string Class = """
-            (SELECT car_class_id FROM drivers WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3)
-            """;
-        List<(int Car, double Time)> times = [.. db.Rows($"""
+    /// <summary>The session had wet laps and dry ones.</summary>
+    private static bool Both(List<DebriefLap> laps) => laps.Any(l => l.Wet) && laps.Any(l => !l.Wet);
+
+    private const string Class = """
+        (SELECT car_class_id FROM drivers WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3)
+        """;
+
+    /// <summary>A lap in the asked condition ($p4: null any, 1 wet, 0 dry): the track wet, or (his) on wets (12-20, E7).</summary>
+    private static readonly string Condition = $"""
+        AND ($p4 IS NULL OR (l.wetness >= {DbLap.FirstWet} OR COALESCE(l.wet_tyres, 0) = 1) = $p4)
+        """;
+
+    /// <summary>His class's green laps in the condition: car and time.</summary>
+    private static List<(int Car, double Time)> ClassLaps(RaceDb db, object[] key, int me, bool? wet) =>
+        [.. db.Rows($"""
             SELECT l.car_idx, l.lap_time_s FROM laps l JOIN drivers d ON d.recording = l.recording AND d.subsession_id = l.subsession_id
               AND d.session_num = l.session_num AND d.car_idx = l.car_idx
             WHERE l.recording = $p0 AND l.subsession_id = $p1 AND l.session_num = $p2 AND l.pit_road = 0 AND l.caution = 0
-              AND l.lap_time_s > 0 AND d.car_class_id IS {Class}
-            """, [.. key, me]).Select(r => (BriefingData.Int(r[0]) ?? -1, BriefingData.Dbl(r[1]) ?? 0))];
+              AND l.lap_time_s > 0 AND d.car_class_id IS {Class} {Condition}
+            """, [.. key, me, wet is { } w ? (w ? 1 : 0) : DBNull.Value]).Select(r => (BriefingData.Int(r[0]) ?? -1, BriefingData.Dbl(r[1]) ?? 0))];
+
+    /// <summary>His class's best laps: iRacing's for the whole session, else each car's best green lap in the condition.</summary>
+    private static List<(int Car, double Best)> ClassBests(RaceDb db, object[] key, int me, bool? wet, List<(int Car, double Time)> times) =>
+        wet is null
+            ? [.. db.Rows($"""
+                SELECT car_idx, best_lap_s FROM drivers WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2
+                  AND best_lap_s > 0 AND car_class_id IS {Class} ORDER BY best_lap_s
+                """, [.. key, me]).Select(r => (BriefingData.Int(r[0]) ?? -1, BriefingData.Dbl(r[1]) ?? 0))]
+            : [.. times.GroupBy(t => t.Car).Select(g => (g.Key, g.Min(t => t.Time))).OrderBy(b => b.Item2)];
+
+    /// <summary>His class only (12-13, his: other classes are awareness, never a place). <paramref name="wet"/>: only wet or dry
+    /// laps (12-20), null all of them.</summary>
+    private static DebriefPace Pace(RaceDb db, object[] key, int me, List<DebriefLap> allLaps, bool? wet)
+    {
+        List<DebriefLap> laps = wet is { } w ? [.. allLaps.Where(l => l.Wet == w)] : allLaps;
+        List<(int Car, double Time)> times = ClassLaps(db, key, me, wet);
         Dictionary<int, double?> typical = times.GroupBy(t => t.Car)
             .ToDictionary(g => g.Key, g => Debrief.TypicalS([.. g.Select(t => t.Time)]));
         List<double> typicals = [.. typical.Values.OfType<double>().Order()];
-        List<(int Car, double Best)> bests = [.. db.Rows($"""
-            SELECT car_idx, best_lap_s FROM drivers WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2
-              AND best_lap_s > 0 AND car_class_id IS {Class} ORDER BY best_lap_s
-            """, [.. key, me]).Select(r => (BriefingData.Int(r[0]) ?? -1, BriefingData.Dbl(r[1]) ?? 0))];
+        List<(int Car, double Best)> bests = ClassBests(db, key, me, wet, times);
         // A test drive may list nobody in drivers: his own laps, the same rule.
         double? mine = typical.GetValueOrDefault(me)
             ?? Debrief.TypicalS([.. laps.Where(l => l is { TimeS: > 0, PitRoad: false, Caution: false }).Select(l => l.TimeS!.Value)]);

@@ -137,6 +137,38 @@ public class FuelTests
         Assert.Null(watch.Update(At(inStall: false, fuelL: 46)));
     }
 
+    /// <summary>His, 12-20: with a plan said, leaving the box says the stint. 2 L a lap, 1 L margin on a road course, out at
+    /// 0.3 into a lap: 46.6 L from the lap's start, 1 L kept for the box, runs 22 laps, 21.7 from here; at 100 s laps, 36
+    /// minutes.</summary>
+    [Theory]
+    [InlineData(DurationType.Timed, 46, "This stint will be 36 minutes")]
+    [InlineData(DurationType.Laps, 46, "This stint will be 22 laps")]
+    [InlineData(DurationType.Timed, 60, "Fueled to the end")]
+    internal void LeavingTheBoxWithAPlanSaysTheStint(DurationType duration, double fuelL, string said)
+    {
+        Session At(bool inStall)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+            (session.DurationType, session.SessionLapsRemain, session.SessionTimeRemain) = (duration, 26, 2600);
+            (session.FuelLevelL, session.InPitStall) = (fuelL, inStall);
+            Car me = PaceWindowTests.WithLaps(0, 100, 100, 100, 100, 100);
+            (me.LapDist, me.Position, me.TrackSurface) = (0.3, 1, TrackSurface.InPitStall);
+            session.Cars[0] = me;
+            session.Positions[1] = 0;
+            return session;
+        }
+        var watch = new FuelWatch { PriorLitresPerLap = 2, PlanSaidStops = [40] };
+        Assert.Null(watch.Update(At(inStall: true)));
+        Assert.Equal(said, watch.Update(At(inStall: false))?.ToSpeech());
+    }
+
+    [Theory]
+    [InlineData(52, 0, "52 minutes to your stop")]
+    [InlineData(0, 26, "26 laps to your stop")]
+    [InlineData(0, 1, "1 lap to your stop")]
+    internal void MidStintSaysWhatsLeft(int minutes, int laps, string said) =>
+        Assert.Equal(said, new Stint(false, minutes, laps).Say());
+
     /// <summary>One stop is the laps in the car and then a full tank, not a full tank alone (12-15, the Glen: 45.9 L at
     /// 3.39 L a lap, a 53 L tank: 12 whole laps, then 14.5). Under caution it's still a fill now.</summary>
     [Theory]
@@ -254,6 +286,26 @@ public class HisLapsLeftTests
         session.Positions[1] = 1;
         Assert.Equal(1, session.LapsRemaining);
         Assert.Equal(2, session.HisLapsLeft);
+    }
+
+    /// <summary>The 12-20 IMSA race at the Glen, his last fuel call (8205.0 s): 1743 s left, the leader on 92.53 s laps 0.434
+    /// into its lap, he 0.959 into his 68th on 104.05 s. Run straight to the flag that's 19 laps, 86 in all; he did 85, as
+    /// the stop he was about to make costs over half a lap (his: "not sure why I had > 1 lap spare").</summary>
+    [Theory]
+    [InlineData(DurationType.Timed, 0, 19)]
+    [InlineData(DurationType.Timed, 43.5, 18)]
+    [InlineData(DurationType.Laps, 43.5, 19)] // a lap race: the leader's stops move the end too, so nothing is taken off
+    internal void TheStopHesAboutToMakeComesOffTheLaps(DurationType duration, double stopS, int laps)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+        (session.DurationType, session.SessionTimeRemain, session.SessionLapsRemain) = (duration, 1743, 20);
+        Car leader = PaceWindowTests.WithLaps(1, 92.53, 92.53, 92.53, 92.53, 92.53);
+        (leader.Position, leader.LapDist, leader.EventLapsCompleted) = (1, 0.434, 78);
+        Car me = PaceWindowTests.WithLaps(0, 104.05, 104.05, 104.05, 104.05, 104.05);
+        (me.Position, me.LapDist, me.EventLapsCompleted) = (6, 0.959, 67);
+        (session.Cars[1], session.Cars[0], session.Positions[1]) = (leader, me, 1);
+        Assert.Equal(19, session.HisLapsLeft);
+        Assert.Equal(laps, session.HisLapsLeftAfterStop(stopS));
     }
 
     /// <summary>Timed: 600 s left, the leader at the line on 60 s laps does 11 (10 + 1); its 11th line comes at 660 s, after

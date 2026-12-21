@@ -1198,7 +1198,8 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
 **Handoff, 12-20 18:05, the Glen debrief, day's end (read this one first):** he went through the IMSA 2 h 40 at the Glen
 (P16 to P6) item by item. The work list is [debriefs/imsa-2h40-glen-2026-12-20.md](debriefs/imsa-2h40-glen-2026-12-20.md);
 the branch's copy has every built item ticked with notes.
-- **State:** all of it on `claude/debrief-page`, local, not merged (his call); 794 tests pass, 12 skipped. Done today:
+- **State:** `claude/debrief-page` merged to `main` 12-20 evening (his OK) and the release build published from it;
+  not pushed. 794 tests pass, 12 skipped. Done today:
   A1 to A5, B1 to B4, C0, C1, C2, C4 (levels only), C7, D6, D7, E1 to E8. Another session worked on the Track tab on
   the same branch the same evening (93d17ce). Untracked `dotnet-tools.json`, `no_tokens.md`, `scratch.gs`: leave them.
 - **races.db is builder 9:** rebuilt on a copy and swapped in (his old one kept as `history/races.db.before-v9`).
@@ -1212,13 +1213,12 @@ the branch's copy has every built item ticked with notes.
   the tyre call says "box" where it should say "consider setting".
 - **His notes on `main`'s debrief (7a74eb8, 14:27) aren't in the branch's copy:** under C7 (built since), D1 cold tyres
   ("just on pit exit, and maybe on the next two spot calls as well, so 3 times total") and D5 (race milestones, or
-  reminders for the next stop). Copied into the branch's copy word for word (2057ee8, his ask); when the branch goes to
-  `main`, keep the branch's version of the file.
+  reminders for the next stop). Copied into the branch's copy word for word (2057ee8, his ask), which the merge kept.
 - **Next:** C3 (drys at the right time; his add: the track goes dry before the fuel window, "stay out N more laps to the
   fuel window", needs the time lost on the wrong tyres), C4's once per tyre choice, C5, C6 (his notes, one at a time),
   C8, D1 to D5. D2 needs its math signed off.
 - **Before he relies on it:** human test "Pit stop, end to end" (the grid plan line, the window, leaving the box). The
-  release build wasn't published this session (still 12-20 07:40, 1434cc1).
+  release build is this merge.
 - **Still open from the morning:** the strategy stop labels (backlog; redo the mockup he liked), tyres by time lost;
   update this PC's .NET SDK (his call); CI not checked (no `gh` on this PC).
 - **Reading the recording:** it's compressed in the archive and no longer in `recordings/`. Unpack it to a scratch folder

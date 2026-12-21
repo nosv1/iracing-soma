@@ -85,6 +85,7 @@ internal sealed class OffWatch
         public int Position { get; set; } = position;
         public double? FastSince { get; set; }
         public double? LastEst { get; set; }
+        public double LastDist { get; set; } = -1;
         public double LastT { get; set; } = at;
     }
 
@@ -156,7 +157,7 @@ internal sealed class OffWatch
             {
                 continue;
             }
-            _offs.Add(new Off(car.Idx, now, gap, car.Position) { LastEst = car.EstTimeS });
+            _offs.Add(new Off(car.Idx, now, gap, car.Position) { LastEst = car.EstTimeS, LastDist = car.LapDist });
             _affected[car.Idx] = now + lapS;
         }
         Prune(_affected, now);
@@ -223,13 +224,14 @@ internal sealed class OffWatch
     }
 
     /// <summary>How fast its estimated lap time ran since the last frame (1.0 = a normal lap); null across
-    /// the line (the estimate restarts) or without an estimate.</summary>
+    /// the line (the estimate restarts), across a step in the estimate (12-20) or without one.</summary>
     private static double? Pace(Off off, Car car, double now)
     {
         double dt = now - off.LastT;
-        double? last = off.LastEst;
-        (off.LastEst, off.LastT) = (car.EstTimeS, now);
-        if (car.EstTimeS is not { } est || last is not { } prev || dt <= 0 || est < prev - 1)
+        (double? last, double lastDist) = (off.LastEst, off.LastDist);
+        (off.LastEst, off.LastDist, off.LastT) = (car.EstTimeS, car.LapDist, now);
+        if (car.EstTimeS is not { } est || last is not { } prev || dt <= 0 || est < prev - 1
+            || Gaps.EstimateSlipped(prev, est, lastDist, car.LapDist))
         {
             return null;
         }

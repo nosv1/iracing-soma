@@ -87,15 +87,12 @@ internal sealed class LappedAheadWatch
         {
             return its > mine;
         }
-        return ClassLapS(session, car) is { } theirs && ClassLapS(session, me) is { } ours && theirs > ours;
+        return session.ClassLapS(car) is { } theirs && session.ClassLapS(me) is { } ours && theirs > ours;
     }
 
     private static double? LastGreenLapS(Session session, Car car) =>
         car.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps)
             ? laps.Values.Where(l => l.Green && l.LapTimeS is > 0).MaxBy(l => l.LapNumber)?.LapTimeS : null;
-
-    private static double? ClassLapS(Session session, Car car) =>
-        session.Info?.Drivers.FirstOrDefault(d => d.CarIdx == car.Idx)?.CarClassEstLapS is > 0 and { } lap ? lap : null;
 
     /// <summary>The nearest car ahead on the road he's lapping, or of another class and slower (12-13, 12-15), and how far
     /// ahead (laps).</summary>

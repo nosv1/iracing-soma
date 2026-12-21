@@ -25,9 +25,9 @@ internal static class RaceDbWrite
         }
         foreach (LapRow l in log.Laps)
         {
-            db.Run("INSERT INTO laps VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10,$p11,$p12,$p13,$p14,$p15,$p16,$p17)",
+            db.Run("INSERT INTO laps VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10,$p11,$p12,$p13,$p14,$p15,$p16,$p17,$p18)",
                 recording, l.SubSessionId, l.SessionNum, l.CarIdx, l.Lap, l.CrossedAtS, l.LapTimeS, l.Official, l.Position,
-                l.Caution, l.PitRoad, l.StintLap, l.FuelL, l.Incidents, l.TrackTempC, l.AirTempC, l.Wetness, l.Precipitation);
+                l.Caution, l.PitRoad, l.StintLap, l.FuelL, l.Incidents, l.TrackTempC, l.AirTempC, l.Wetness, l.Precipitation, l.WetTyres);
         }
         foreach (StopRow s in log.Stops)
         {
@@ -74,9 +74,9 @@ internal static class RaceDbWrite
     private static void Stop(RaceDb db, string recording, StopRow s) =>
         db.Run("""
             INSERT INTO stops VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10,$p11,$p12,$p13,$p14,$p15,$p16,
-                $p17,$p18,$p19,$p20,$p21,$p22,$p23,$p24,$p25)
+                $p17,$p18,$p19,$p20,$p21,$p22,$p23,$p24,$p25,$p26)
             """,
             recording, s.SubSessionId, s.SessionNum, s.CarIdx, s.Lap, s.InAtS, s.OutAtS, s.LaneS, s.StoppedS, s.Caution,
             s.FromTrack, s.InPct, s.OutPct, s.LossS, s.DriveThroughS, s.FuelAddedL, s.TyresChanged, s.RepairS,
-            s.OptRepairS, s.WearLf, s.WearRf, s.WearLr, s.WearRr, s.BoxInS, s.LaunchS, s.OutEstS);
+            s.OptRepairS, s.WearLf, s.WearRf, s.WearLr, s.WearRr, s.BoxInS, s.LaunchS, s.OutEstS, s.OptRepairDoneS);
 }

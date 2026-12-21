@@ -21,6 +21,7 @@ internal enum FactKind
     CautionStrategy,
     PitLeave,
     LappedComing,
+    FasterApproaching,
     LappedAhead,
     GridAlarm,
     HotLapBehind,
@@ -40,6 +41,8 @@ internal enum FactKind
     Rejoin,
     BoxAhead,
     BoxReminder,
+    Rain,
+    FuelWindow,
     QualiExit,
     RacePlan,
 }
@@ -126,10 +129,11 @@ internal sealed class CallScheduler
         FuelFact { Caution: true } => FactKind.CautionStrategy,
         TyreStintFact => FactKind.CautionStrategy,
         FuelFact => FactKind.Fuel,
-        LeaveFact => FactKind.PitLeave,
+        LeaveFact or LetByFact => FactKind.PitLeave,
         QualiExitFact => FactKind.QualiExit,
         RacePlanFact => FactKind.RacePlan,
         BlueFact or LappedFact => FactKind.LappedComing,
+        ApproachFact => FactKind.FasterApproaching,
         LappedAheadFact => FactKind.LappedAhead,
         GridAlarmFact => FactKind.GridAlarm,
         HotLapFact => FactKind.HotLapBehind,
@@ -147,6 +151,8 @@ internal sealed class CallScheduler
         RejoinFact => FactKind.Rejoin,
         BoxAheadFact => FactKind.BoxAhead,
         BoxReminderFact => FactKind.BoxReminder,
+        RainFact => FactKind.Rain,
+        FuelWindowFact or SpareFact => FactKind.FuelWindow,
         _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
     };
 

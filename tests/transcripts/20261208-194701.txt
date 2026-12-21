@@ -71,7 +71,7 @@ S2    678.23  engineer  Personal best, 1:29.22
 S2    768.13  engineer  Halfway home, 9 minutes left
 S2    832.73  engineer  Yellow. P6 caused it
 S2    833.53  engineer  Yellow cleared
-S2    834.73  engineer  Yellow. P7 caused it
+S2    834.73  engineer  Yellow, 2 cars. P7 caused it
 S2    839.93  engineer  Yellow cleared
 S2    842.73  engineer  P5 ahead, they're 0.1 a lap quicker, plus 43 iRating available
 S2    850.33  engineer  Debris

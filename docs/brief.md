@@ -17,6 +17,7 @@ this page is the reading behind them.
 | [TUMFTM/race-simulation](https://github.com/TUMFTM/race-simulation) | The group's simulator code, F1 parameter files | Tyre function and Monza 2019 file checked by hand |
 | Heilmeier 2022, [dissertation](https://mediatum.ub.tum.de/doc/1647512/1647512.pdf), TUM | The whole line of work in one place | **Not read** (same host blocks fetches) |
 | iRacing Official Sporting Code, v2026.03.10 (his upload, 12-13) | The rules for every iRacing race: flags, starts, pits, tows, penalties, incidents. Per-series rules are left to supplementary regulations (1.2.5, 5.3.3.2, 14) and the session's settings (YAML `WeekendOptions`) | Read 12-13: sections 6, 7, 12 and 13 in full; the rest skimmed |
+| Rain and wetness tiers (his screenshots of a search summary, 12-20), citing SimHub, RaceLab, a Reddit thread and the iRacing SDK | Precipitation tiers overlays use; `TrackWetness` 0 to 7 with typical tyres | The tables as given; the sources behind them **not read** |
 
 All of it is **Formula 1** (2014–2019 seasons) except the Nordschleife paper (2020 NLS). The method carries over;
 the numbers don't.
@@ -64,6 +65,16 @@ sector-level model and the reminder that stop rules (minimum standing times) sha
 
 **iRacing:** fuel is reported in litres; the session data gives `DriverCarFuelKgPerLtr` per car (0.750 in his
 recordings, checked 12-11). Fuel in kg = litres × that.
+
+**Rain** (his source, 12-20): iRacing's `Precipitation` is 0 to 1. iRacing's own setup calls rain light, moderate or
+heavy; overlays (SimHub, RaceLab) map the scale to five tiers: none 0, drizzle 0.01 to 0.15 (little builds up, drying
+keeps pace), light 0.16 to 0.35 (the track dampens, slicks still work early), moderate 0.36 to 0.65 (water builds, wets
+needed), heavy 0.66 to 1 (puddles, spray, aquaplaning). Soma's rain call uses these since 12-20. His recordings: the
+most ever 0.174; the Glen IMSA race 0.168 on laps 1 to 3, drizzle after.
+
+**Track wetness** (same source, SDK `irsdk_TrackWetness`): 0 unknown, 1 dry, 2 mostly dry (slicks), 3 very lightly wet
+(slicks, careful off line), 4 lightly wet (the crossover, wets or slicks), 5 moderately wet, 6 very wet, 7 extremely wet
+(wets). His levels (12-20) agree: wets from 4, drys at 3 and below.
 
 ## His situation
 

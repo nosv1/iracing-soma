@@ -64,10 +64,23 @@ internal sealed class PitBoxWatch
 
 /// <summary>What the stop is for, said as he enters pit road (Chris, 12-09, as DRE did): every visit,
 /// a drive-through too ("No service ticked"). Only coming in from the track: getting in the car at
-/// the stall or at pit exit says nothing.</summary>
+/// the stall or at pit exit says nothing. Coming in well under the limit it waits until he's back near it, or <see cref="SlowHoldS"/>:
+/// at 26 kph, still slowing, he touched pit road at the entry for 1.2 s and drove on, and it said "Stopping for 4 tyres"
+/// (12-20, the Glen; at stop 1 he was at 50 kph there and back at the limit 0.5 s later).</summary>
 internal sealed class PitServiceWatch
 {
+    /// <summary>On pit road this long before a slow entry counts as coming in.</summary>
+    public const double SlowHoldS = 2;
+
+    /// <summary>Slow: under this share of the pit speed limit (the Glen: 0.62 and falling at the touch).</summary>
+    public const double SlowShare = 0.8;
+
+    private const double MpsToKph = 3.6;
+
     private bool _onPitRoad;
+
+    /// <summary>When a slow entry began; null when none is waiting.</summary>
+    private double? _slowSince;
 
     /// <summary>Driving on track since he last got in the car or left the stall.</summary>
     private bool _fromTrack;
@@ -90,6 +103,27 @@ internal sealed class PitServiceWatch
         {
             _fromTrack = false;
         }
-        return entered ? new PitServiceFact(session.PitService, session.PitFuelL) : null;
+        if (!session.PlayerOnPitRoad)
+        {
+            _slowSince = null;
+            return null;
+        }
+        if (entered && IsSlow(session))
+        {
+            _slowSince = session.SessionTime;
+            return null;
+        }
+        bool held = _slowSince is { } since && (session.InPitStall || !IsSlow(session) || session.SessionTime - since >= SlowHoldS);
+        if (!entered && !held)
+        {
+            return null;
+        }
+        _slowSince = null;
+        return new PitServiceFact(session.PitService, session.PitFuelL);
     }
+
+    /// <summary>Well under the pit speed limit; false when the speed or the limit isn't known.</summary>
+    private static bool IsSlow(Session session) =>
+        session.PlayerCar?.LapsPerS is { } lapsPerS && session.Info?.Weekend.PitSpeedLimitKph is > 0 and { } limitKph
+            && lapsPerS * session.TrackLengthM * MpsToKph < limitKph * SlowShare;
 }
