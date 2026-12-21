@@ -1195,6 +1195,18 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
 
 ## Next
 
+**Handoff, 12-20 21:15, another event starts Soma fresh (read this one first):** his Lime Rock F4 race (15 min) on lap 2:
+"Short 16 laps on fuel, one stop does it" with 15 L at 0.5 L a lap (12 spare); "3 laps spare" on lap 6; "Faster than P6 by
+17.0 seconds". Cause: one Soma ran the Nashville race at 19:17, then Lime Rock; the cars kept Nashville's race laps (laps
+filed by session number, 2 in both) and FuelWatch kept Nashville's 1.15 L burns over races.db's 0.511.
+- **Fixed, merged (his OK) and published 21:15, not pushed:** `Pipeline.StartEvent`, once a sub-session switch has held,
+  starts a new Player, Session and call queues; "session changed" still said. Tests: tonight's two recordings back to back
+  (this PC), two trimmed pairs (CI); golden 20261019-175649 has "Personal best" 0.7 s earlier. 798 pass, 12 skipped.
+- **First live check:** next time he races two events in one Soma, the log says "another event (sub-session ...):
+  starting fresh" and the second race's fuel call starts from races.db.
+- **Noted, not fixed:** the archiver's `Directory.Move` got "Access denied" once live (20:45:37, fine on the retry 30 s
+  later) and once in a test run; a retry on the rename would fix it.
+
 **Handoff, 12-20 18:05, the Glen debrief, day's end (read this one first):** he went through the IMSA 2 h 40 at the Glen
 (P16 to P6) item by item. The work list is [debriefs/imsa-2h40-glen-2026-12-20.md](debriefs/imsa-2h40-glen-2026-12-20.md);
 the branch's copy has every built item ticked with notes.
