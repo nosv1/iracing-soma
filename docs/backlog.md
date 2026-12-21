@@ -731,6 +731,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Voice personalities**: traits → voice, speed, and a wording set; wording is the bigger part.
 - **Tester warnings**: when Soma meets something it doesn't handle (an unknown session type),
   say it once, log it, list it at shutdown; switchable.
+- **Hide / show the track map's legend** (12-20, his: "a toggle to hide/show track legend (preferably on the legend)"):
+  the "On the map" key box over the Track tab's map (`mapkeybox`, settings.html) covers part of the track. A toggle on
+  the box itself folds it down to its heading and back; remembered between visits.
 
 ## Debt
 
