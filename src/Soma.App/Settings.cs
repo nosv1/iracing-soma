@@ -102,6 +102,12 @@ internal sealed record SomaSettings
     public double FuelReserveLaps { get; init; } = FuelWatch.DefaultReserveLaps;
     /// <summary>Fuel within this many laps of running out or not is cutting it close (his, 12-18).</summary>
     public double FuelCloseLaps { get; init; } = FuelWatch.DefaultCloseLaps;
+
+    /// <summary>The tyre call's levels (his, 12-20): slicks wrong from this wetness, wets at the other or drier.</summary>
+    public int TyreSlicksWetFrom { get; init; } = TyreWatch.DefaultSlicksWetFrom;
+
+    /// <inheritdoc cref="TyreSlicksWetFrom"/>
+    public int TyreWetsDryUpTo { get; init; } = TyreWatch.DefaultWetsDryUpTo;
     /// <summary>The leader needing at most this much quicker a lap for one more lap: said with the fuel (his, 12-18).</summary>
     public double FuelBorderS { get; init; } = FuelWatch.DefaultBorderS;
     /// <summary>Ovals: box for fuel with this many laps more than reaching the box (his, 12-18: pits closed the first caution lap).</summary>
@@ -308,6 +314,8 @@ internal sealed record SomaSettings
         FuelEveryLaps = Math.Clamp(FuelEveryLaps, 1, 99),
         FuelReserveLaps = Math.Clamp(double.IsFinite(FuelReserveLaps) ? FuelReserveLaps : FuelWatch.DefaultReserveLaps, 0, 5),
         FuelCloseLaps = Math.Clamp(double.IsFinite(FuelCloseLaps) ? FuelCloseLaps : FuelWatch.DefaultCloseLaps, 0, 3),
+        TyreSlicksWetFrom = Math.Clamp(TyreSlicksWetFrom, 2, 7),
+        TyreWetsDryUpTo = Math.Clamp(TyreWetsDryUpTo, 1, Math.Clamp(TyreSlicksWetFrom, 2, 7) - 1),
         FuelBorderS = Math.Clamp(double.IsFinite(FuelBorderS) ? FuelBorderS : FuelWatch.DefaultBorderS, 0, 5),
         FuelOvalMarginLaps = Math.Clamp(double.IsFinite(FuelOvalMarginLaps) ? FuelOvalMarginLaps : BoxAheadWatch.DefaultOvalMarginLaps, 0, 5),
         TurnLeadS = Math.Clamp(double.IsFinite(TurnLeadS) ? TurnLeadS : TurnIntro.DefaultLeadS, 0, 10),

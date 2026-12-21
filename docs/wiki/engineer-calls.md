@@ -81,8 +81,10 @@ lap-1 wreck; replayed, three calls instead of twelve in the first lap and a half
 ## Tyres vs track (12-09)
 
 `TrackWetness` (1 dry ... 7 extremely wet) against `PlayerTireCompound`; which compounds are wets
-comes from the YAML `DriverTires` ("Wet"). Slicks from lightly wet (4), wets at mostly dry (2) or
-drier; very lightly wet (3) says nothing. Said when it starts, when he gets in the car, and each lap
+comes from the YAML `DriverTires` ("Wet"). His levels (12-20, the SDK's table): very lightly wet (3) and below is a
+dry track, lightly wet (4) the crossover where either tyre is right, so slicks are wrong from moderately wet (5) and
+wets at 3 or drier; both levels are settings in the call's panel. (Until 12-20 the code still had slicks wrong from 3,
+though this page said 4: the Glen called "box for wet tyres" 21 times on a dry-enough track.) Said when it starts, when he gets in the car, and each lap
 at the line until fixed, ahead of other calls. Out of the car it's what he's set to ("Set to dry
 tyres, track is moderately wet"): both his 12-09 warnings came in the garage, and he switched. Fixture `wet_on_slicks` (12-09 practice).
 

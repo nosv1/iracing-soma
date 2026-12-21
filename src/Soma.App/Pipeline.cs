@@ -431,6 +431,8 @@ internal sealed class Pipeline(
         player.Fuel.EveryLaps = current.FuelEveryLaps;
         player.Fuel.ReserveLaps = current.FuelReserveLaps;
         player.Fuel.CloseLaps = current.FuelCloseLaps;
+        player.Tyres.SlicksWetFrom = current.TyreSlicksWetFrom;
+        player.Tyres.WetsDryUpTo = current.TyreWetsDryUpTo;
         player.Fuel.BorderS = current.FuelBorderS;
         player.BoxAhead.OvalMarginLaps = current.FuelOvalMarginLaps;
         player.BoxAhead.RoadMarginL = current.FuelRoadMarginL;

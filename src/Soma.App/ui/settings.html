@@ -719,6 +719,8 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
   // Every number on the panel (12-14, his): label = its full name (pop-up title, search); short, the value, then after
   // read as one phrase ("group cars within 1 s of each other"), so it's clear without the hint (12-14 evening, his).
   // unit after the number; pct = a 0..1 share shown as %; x = a speed; zero = the whole phrase at 0; list = numbers, comma-separated.
+  // iRacing's TrackWetness, 0 to 7, as its UI names them (the tyre call's levels, 12-20).
+  const WETNESS = ["Unknown", "Dry", "Mostly dry", "Very lightly wet", "Lightly wet", "Moderately wet", "Very wet", "Extremely wet"];
   const SETTINGS = [
     { key: "volume", label: "Volume", short: "volume", hint: "Both voices. Past 100% is louder than the game mix allowed before; very loud gets rounded off, not crackly.", min: 0, max: 2, step: 0.05, pct: true },
     { key: "engineerVoice", label: "Engineer voice", short: "voice", hint: "Caught calls, gaps, flags. First use of a voice takes ~6 s to render its calls; cached after.", voice: true },
@@ -771,6 +773,8 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
     { key: "boxReminderWindows", label: "Box, box: call windows before pit entry", short: "said", after: "call windows before entry", hint: "Said as you enter this call window, counting back from pit entry (1 = the last straight before it). No windows at a track yet: 10 s before pit entry.", min: 1, max: 5, step: 1 },
     { key: "fuelEveryLaps", label: "Fuel: every (laps)", short: "said every", hint: "Said again at the line this often; also when it flips between enough and short, and when a caution comes out.", min: 1, max: 99, step: 1, unit: "laps" },
     { key: "fuelReserveLaps", label: "Fuel: reserve (laps)", short: "add", after: "spare at a stop", hint: "The safety net in case the laps left are wrong: put in at a stop on top of the litres to the end. Short means short of the laps left, not of this.", min: 0, max: 5, step: 0.1, unit: "laps" },
+    { key: "tyreSlicksWetFrom", label: "Tyres: slicks wrong from", short: "slicks wrong from", hint: "iRacing's track wetness. Yours (12-20): very lightly wet and drier is a dry track, lightly wet the crossover where either tyre is right, so slicks are wrong from moderately wet.", min: 2, max: 7, step: 1, names: WETNESS },
+    { key: "tyreWetsDryUpTo", label: "Tyres: wets wrong at", short: "wets wrong at", after: "or drier", hint: "Wets are the wrong tyre at this wetness or drier. Yours (12-20): very lightly wet is a dry track.", min: 1, max: 6, step: 1, names: WETNESS },
     { key: "fuelCloseLaps", label: "Fuel: close (laps)", short: "close within", hint: "Within this many laps of running out or not, it's cutting it close: said in litres, and how much to save a lap when short.", min: 0, max: 3, step: 0.1, unit: "laps" },
     { key: "fuelBorderS", label: "Fuel: leader's extra lap (s a lap)", short: "extra lap if the leader's", after: "quicker", hint: "Timed races: when the leader needs at most this much quicker a lap to finish one more lap, and that lap would leave you short, it's said with the fuel.", min: 0, max: 5, step: 0.1, unit: "s" },
     { key: "tyreSetsToUse", label: "Tyre sets to use", short: "use", after: "sets", hint: "In a race with a set limit, the start included: 2 = one change. 0 = every set allowed.", min: 0, max: 20, step: 1, zero: "use all sets" },
@@ -809,7 +813,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
     ["Call windows", [{ name: "Straight", fields: ["straightFlatDegS"] }, { name: "Racing", fields: ["racingRangeS", "callMaxAgePercent"] }, { name: "Lap calls at the spots", order: true }]],
     ["Start & field", [{ call: "strengthOfField" }, { call: "iRatingLine" }, { call: "familiarDrivers" }, { call: "qualifyingResult", fields: ["qualifyingDropSettleS"] }, { call: "qualiExit", fields: ["qualiExitBufferS", "qualiExitMarksS"] }, { call: "spotIntro" }]],
     ["Practice", [{ call: "practiceProgress" }, { call: "turnIntro", fields: ["turnLeadS"] }, { name: "Run plans", fields: ["fuelCostSPerKg", "debriefSlowPercent", "runMinLaps", "fuelPlanGapKg", "tyrePlanMinLaps", "runPlanKnown"] }]],
-    ["You", [{ call: "incidents" }, { call: "tyres" }]],
+    ["You", [{ call: "incidents" }, { call: "tyres", fields: ["tyreSlicksWetFrom", "tyreWetsDryUpTo"] }]],
     ["Soma", [{ call: "somaReady" }, { call: "connected" }]],
   ];
   // Groups per column, in GROUPS order: each stays put when a row opens; a narrow window wraps whole columns.
@@ -826,6 +830,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
   function shown(f, v) {
     if (v === undefined || v === null) return "?";
     if (f.voice) return voiceName(v);
+    if (f.names) return f.names[v] ?? String(v);
     if (f.list) return v.length ? `${v.join(", ")}${f.unit ? ` ${f.unit}` : ""}` : "none";
     if (v === 0 && f.zero) return f.zero;
     if (f.pct) return `${Math.round(v * 100)}%`;
@@ -918,6 +923,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
     const v = state.settings[k], d = defaults()[k], pop = $("pop");
     const range = `min="${f.min}" max="${f.max}" step="${f.step}"`;
     const ctl = f.voice ? `<select id="pop-in" aria-label="${esc(f.label)}">${voiceGroups(state.voices).map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(x => `<option value="${esc(x.id)}"${x.id === v ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select><button type="button" data-prev="pop-in">Preview</button>`
+      : f.names ? `<select id="pop-in" aria-label="${esc(f.label)}">${f.names.map((n, i) => i < f.min || i > f.max ? "" : `<option value="${i}"${i === v ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`
       : f.list ? `<input type="text" id="pop-in" inputmode="numeric" aria-label="${esc(f.label)}" value="${esc((v || []).join(", "))}" autocomplete="off">`
       : `<input type="range" id="pop-range" aria-label="${esc(f.label)}" ${range} value="${v}"><input type="number" id="pop-in" aria-label="${esc(f.label)}" ${range} value="${v}">`;
     pop.innerHTML = `<h4 id="pop-h">${esc(f.label)}</h4><p id="pop-hint">${esc(hintOf(f))}</p><div class="ctl">${ctl}</div>`
@@ -926,7 +932,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
     const r = btn.getBoundingClientRect();
     pop.style.left = `${Math.max(scrollX + 8, Math.min(r.left + scrollX, scrollX + innerWidth - pop.offsetWidth - 8))}px`;
     pop.style.top = `${r.bottom + scrollY + 6}px`;
-    (f.list || f.voice ? $("pop-in") : $("pop-range")).focus();
+    (f.list || f.voice || f.names ? $("pop-in") : $("pop-range")).focus();
   }
   function closePop(refocus) {
     if (!popKey) return;
@@ -951,6 +957,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
       setValue(k, n, f.saveOnRelease ? (e.type === "change" ? true : null) : e.type === "change");
     } else if (e.target.id === "pop-in" && e.type === "change") {
       if (f.voice) { setValue(k, e.target.value, true); return; }
+      if (f.names) { setValue(k, +e.target.value, true); return; }
       if (f.list) { const list = numbers(e.target.value).filter(n => n >= f.min && n <= f.max); e.target.value = list.join(", "); setValue(k, list, true); return; }
       const n = Number(e.target.value);
       if (!Number.isFinite(n) || e.target.value === "") { e.target.value = state.settings[k]; return; }
@@ -959,7 +966,7 @@ section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation
   }
   function popReset() {
     const k = popKey, f = fieldOf(k), d = structuredClone(defaults()[k]);
-    if (f.list || f.voice) $("pop-in").value = f.list ? d.join(", ") : d; else { $("pop-in").value = d; $("pop-range").value = d; }
+    if (f.list || f.voice || f.names) $("pop-in").value = f.list ? d.join(", ") : d; else { $("pop-in").value = d; $("pop-range").value = d; }
     setValue(k, d, true);
   }
   function flipMoment(key, m) {

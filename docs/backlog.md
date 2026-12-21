@@ -121,8 +121,14 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   once ... unless we have proof that the wets are faster. In this case, it's not faster"). Today `TyreWatch` repeats it
   at the line every lap while the tyres don't match: 7 laps running, 09:17 to 09:27, track at "very lightly wet" (3).
   Wanted: once per tyre choice, then quiet; again only on proof, such as cars of his class on wets lapping quicker.
-  **His levels (12-20):** "very lightly wet was for dries. Lightly wet and above is for wets": wets from 4, so
-  `SlicksWetFrom` goes 3 to 4 (as `engineer-calls.md` already says), a setting in the call's panel. Today's 7 calls
+  **His levels (12-20):** "very lightly wet was for dries. Lightly wet and above is for wets"; later the same day, from
+  the SDK's table: "lightly wet could be a crossover". **Built 12-20:** slicks wrong from 5, wets at 3 or drier, 4 says
+  nothing; both settings in the call's panel. Still open: once per tyre choice instead of every lap.
+  **Open (his, 12-20, tired, parked):** the 12-09 Red Bull Ring F4 race says the other way: very lightly wet on the grid,
+  he was on wets, and "it was wets for that f4 race". With these levels Soma now says "box for dry tyres" there (and
+  "box" on the grid, where it should be "consider setting"). So 3 isn't always dry. Ideas to check against both
+  recordings: rain falling or not (the Glen at 3 was drying, no rain; the F4 recording predates the Precipitation
+  variable), the car, what the field ran (`CarIdxTireCompound`) and who was quicker. Today's 7 calls
   were all at 3: none would have been said. On wets, the dry tyre call moves up to 3 too (his "yes, exactly";
   `WetsDryUpTo` is 2). His to decide: does the call speak again when the track gets a step wetter? Test from this
   race's recording (`20261220-080353`).
