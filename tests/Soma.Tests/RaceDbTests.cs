@@ -274,9 +274,9 @@ public class RaceDbGlenTests
     private static readonly string[] Corners = ["LF", "RF", "LR", "RR"];
 
     private static System.Text.Json.JsonElement Frame(bool stall, double odometer, double wear, double optional, int used = 1, double fuel = 20) =>
-        System.Text.Json.JsonDocument.Parse(string.Join(",", Corners
+        System.Text.Json.JsonElement.Parse(string.Join(",", Corners
             .Select(c => $"\"{c}TiresUsed\":{used},\"{c}odometer\":{odometer},\"{c}wearL\":{wear},\"{c}wearM\":{wear},\"{c}wearR\":{wear}")
-            .Prepend("{\"PlayerCarInPitStall\":" + (stall ? "true" : "false") + $",\"PitOptRepairLeft\":{optional},\"PitRepairLeft\":0,\"FuelLevel\":{fuel}")) + "}").RootElement;
+            .Prepend("{\"PlayerCarInPitStall\":" + (stall ? "true" : "false") + $",\"PitOptRepairLeft\":{optional},\"PitRepairLeft\":0,\"FuelLevel\":{fuel}")) + "}");
 
     private static StopRow Stop(params System.Text.Json.JsonElement[] frames)
     {
