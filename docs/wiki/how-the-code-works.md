@@ -59,13 +59,17 @@ where iRacing says "clear" with cars alongside. Spotter calls go straight to aud
 engineer.
 
 **3. The session updates.** `Handler.OnFrame` builds a throwaway `Session` from the frame
-(`Session.FromFrame`) and merges it into the one that lives for the whole run (`Session.HandleFrame`).
+(`Session.FromFrame`) and merges it into the one that lives for the whole event (`Session.HandleFrame`):
+practice, qualifying and the race of one server share it, so the race opens on qualifying pace. Joining another
+event (another sub-session, once the switch has held a second) starts Soma fresh, as if just opened there: a new
+`Session`, `Player` and call queues (`Pipeline.StartEvent`, 12-20, after the Nashville race's laps and burn said
+"Short 16 laps on fuel" at Lime Rock). It still says "session changed".
 Merging is where *changes* are noticed and recorded as **session events** (`Events.cs`): the session
 changed, flags changed, the pace car moved, gridding opened or closed, a minute mark passed. In a race
 the session also ranks cars by distance on track (`RankOnTrack`), because iRacing's own position lags
 passes by seconds.
 
-**4. Cars update.** Each `Car` (`Car.cs`) lives for the run and is updated in place: lap distance,
+**4. Cars update.** Each `Car` (`Car.cs`) lives for the event and is updated in place: lap distance,
 laps completed, track surface, speed, iRacing's estimated time. When a car crosses the line,
 `HandleNewLap` records a `Lap` (`Lap.cs`) with Soma's own interpolated crossing time, which is what
 lap times and per-lap gains come from.

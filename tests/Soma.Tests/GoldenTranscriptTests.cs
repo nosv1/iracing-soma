@@ -52,6 +52,40 @@ public class GoldenTranscriptTests(ITestOutputHelper output)
         Assert.True(failures.IsEmpty, string.Join("\n\n", failures));
     }
 
+    /// <summary>Recordings he made one after another without closing Soma, each joining another event (12-20: the
+    /// Nashville race, then Lime Rock, where Nashville's laps and burn said "Short 16 laps on fuel" with 12 spare).</summary>
+    private static readonly string[][] BackToBack =
+    [
+        ["20261220-191710", "20261220-201622"],
+    ];
+
+    /// <summary>A recording says the same after another event as it says on its own: nothing of one event (laps, burn,
+    /// passes, plans) carries into the next. Golden transcripts each start a fresh Soma, so they can't see this.</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void NothingCarriesIntoTheNextEvent()
+    {
+        Dictionary<string, string> recordings = Recordings.Full();
+        var failures = new List<string>();
+        foreach (string[] run in BackToBack)
+        {
+            if (run.FirstOrDefault(name => !recordings.ContainsKey(name)) is { } missing)
+            {
+                output.WriteLine($"not on this machine, not checked: {missing}");
+                continue;
+            }
+            List<string> together = Transcript.OfRun([.. run.Select(name => recordings[name])], Program.Constants);
+            Frame start = new RecordingLoader(recordings[run[^1]]).Frames().First();
+            List<string> alone = NextEventTests.PastTheHold(start, Transcript.Of(recordings[run[^1]], Program.Constants));
+            List<string> after = NextEventTests.AfterTheSwitch(NextEventTests.PastTheHold(start, together), run[^1], alone.Count);
+            if (Diff([.. alone], after) is { } diff)
+            {
+                failures.Add($"{run[^1]} after {string.Join(", ", run[..^1])}:\n{diff}");
+            }
+        }
+        Assert.True(failures.Count == 0, string.Join("\n\n", failures));
+    }
+
     /// <summary>The first differing lines, or null if equal.</summary>
     private static string? Diff(string[] expected, List<string> actual)
     {

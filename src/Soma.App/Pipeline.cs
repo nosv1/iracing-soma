@@ -15,8 +15,13 @@ internal sealed class Pipeline(
     private const int ErrorLogEvery = 600;
 
     private readonly Spotter _spotter = new();
-    private readonly CallScheduler _scheduler = new();
-    private readonly WindowQueue _windowQueue = new();
+
+    /// <summary>Everything Soma knows of the event it's in; another event starts a new one (<see cref="StartEvent"/>).</summary>
+    private Player _player = player;
+
+    /// <summary>Calls held for a spot on track; another event drops them.</summary>
+    private CallScheduler _scheduler = new();
+    private WindowQueue _windowQueue = new();
     /// <summary>The call windows of the track in use, and which track and calm limit they're for.</summary>
     private (int TrackId, double FlatDegS, int LiveLaps, IReadOnlyList<StraightWindow> Windows) _windows = (0, 0, -1, []);
     /// <summary>The recorded counts for the track in use (read once per track and calm limit).</summary>
@@ -33,7 +38,7 @@ internal sealed class Pipeline(
 
     /// <summary>The recordings were read into races.db again: re-read the counts on the next frame (any thread).</summary>
     public void ForgetRecordedWindows() => Interlocked.Exchange(ref _forgetRecorded, 1);
-    private readonly CautionClock _cautionClock = new();
+    private CautionClock _cautionClock = new();
 
     /// <summary>Lap calls the spotter cut off, from the audio thread; moved to the next spot on the
     /// next frame. Rule 3: a few at most (one call plays at a time).</summary>
@@ -155,7 +160,7 @@ internal sealed class Pipeline(
             _cut.Enqueue(scheduled);
         }
     }
-    private readonly SpotIntro _spotIntro = new();
+    private SpotIntro _spotIntro = new();
     private readonly StartWindow _startWindow = new();
     private WeekendInfo? _weekend;
     /// <summary>The settings last applied to the player's milestones (swapped whole on a change).</summary>
@@ -205,7 +210,7 @@ internal sealed class Pipeline(
     /// a replay.</summary>
     public Action? Settled { get; set; }
 
-    private readonly ReadMoment _readMoment = new();
+    private ReadMoment _readMoment = new();
 
     /// <summary>Soma's turn picks for a track without his own (12-20), from its map. Set once at startup; null in a replay.</summary>
     public Func<int, double[]>? TurnPicks { get; set; }
@@ -324,8 +329,8 @@ internal sealed class Pipeline(
         {
             if (!_burnKey.StartsWith(combination + "#", StringComparison.Ordinal))
             {
-                player.Fuel.PriorLitresPerLap = null; // another track, car or dry / wet: the old numbers don't apply
-                player.BoxAhead.Prior = null;
+                _player.Fuel.PriorLitresPerLap = null; // another track, car or dry / wet: the old numbers don't apply
+                _player.BoxAhead.Prior = null;
             }
             _burnKey = key;
             // Fire and forget: the lookups log their own failures, and the calls wait (fuel for its own laps) meanwhile.
@@ -335,8 +340,8 @@ internal sealed class Pipeline(
         }
         if (Volatile.Read(ref _burnFound) is { } found && found.Key == _burnKey)
         {
-            player.Fuel.PriorLitresPerLap = found.Litres;
-            player.BoxAhead.Prior = found.Stop;
+            _player.Fuel.PriorLitresPerLap = found.Litres;
+            _player.BoxAhead.Prior = found.Stop;
         }
     }
 
@@ -467,6 +472,28 @@ internal sealed class Pipeline(
         spotter.CountDropHoldS = current.CountDropHoldS;
     }
 
+    /// <summary>Another event (sub-session) once the switch has held: Soma starts as if just opened there, so nothing of
+    /// the last one carries over (12-20: after the Nashville race, Lime Rock's cars kept Nashville's laps and the fuel call
+    /// Nashville's burn, "Short 16 laps on fuel, one stop does it" with fuel for 12 spare). Kept: the settings (applied
+    /// again on the next frame), the burn looked up for the track and car, the track's call windows.</summary>
+    private void StartEvent(int from, int to)
+    {
+        Log.Info($"another event (sub-session {from} to {to}): starting fresh, nothing of the last one carries over");
+        _player = _player.ForNextEvent();
+        _freshSession = true; // not _session = null: a cut-off repeat on the audio thread reads it
+        _scheduler = new CallScheduler();
+        _windowQueue = new WindowQueue();
+        _cautionClock = new CautionClock();
+        _spotIntro = new SpotIntro();
+        _readMoment = new ReadMoment();
+        _raceStartHeld = false;
+        _lastSaid = null;
+        _rulesSeen = null; // the new player, queue and spotter take the settings on this frame
+    }
+
+    /// <summary>The next frame starts a session of its own (<see cref="StartEvent"/>).</summary>
+    private bool _freshSession;
+
     /// <summary>Road or oval values (12-10, his: ovals run closer), by the track loaded now.</summary>
     internal static void ApplyRanges(SomaSettings ranges, bool oval, Player player)
     {
@@ -479,31 +506,35 @@ internal sealed class Pipeline(
     public void Handle(Frame frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
+        if (_session is { } was && frame.Info.Weekend.SubSessionId != was.SubSessionId && !was.SwitchPending(frame))
+        {
+            StartEvent(was.SubSessionId, frame.Info.Weekend.SubSessionId);
+        }
         Volatile.Write(ref _weekend, frame.Info.Weekend);
         Volatile.Write(ref _info, frame.Info);
         UpdatePriorBurn(frame);
         SomaSettings? current = settings?.Current;
         LiveCombo? here = LiveCombo.From(frame.Info);
         SavedRacePlan? saved = here is null || current is null ? null : SavedRacePlan.For(current.RacePlans, here.TrackId, here.CarId, here.Race);
-        player.QualiExit.LeaveByS = saved?.QualiLeaveByS; // the plan picked for this race gives its qualifying countdown (12-19)
+        _player.QualiExit.LeaveByS = saved?.QualiLeaveByS; // the plan picked for this race gives its qualifying countdown (12-19)
         // A saved plan of another length doesn't race this one: the grid plans from the fuel in the car and says so (his,
         // 12-20). Its qualifying countdown still stands.
         (SavedRacePlan? fits, RaceLength? savedFor) = SavedRacePlan.OnTheGrid(saved, here?.Race);
-        player.RacePlan = fits?.GridCall();
-        player.SavedPlanFor = savedFor;
+        _player.RacePlan = fits?.GridCall();
+        _player.SavedPlanFor = savedFor;
         // The live fill follows this track and car's saved strategy (12-14); none saved for this length, Full tanks, as the
         // grid plan from the fuel in the car says (his, 12-19: not Save a stop unless he picked it, until its fuel saving
         // is measured).
         if (current is not null)
         {
-            player.BoxAhead.Strategy = fits?.Strategy ?? Strategy.FullTanks;
+            _player.BoxAhead.Strategy = fits?.Strategy ?? Strategy.FullTanks;
         }
         if (current is not null && !ReferenceEquals(current, _rulesSeen))
         {
             _rulesSeen = current;
-            ApplyTuning(current, player, _windowQueue, _spotter);
+            ApplyTuning(current, _player, _windowQueue, _spotter);
         }
-        ApplyRanges(current ?? Defaults, frame.Info.Weekend.IsOval, player);
+        ApplyRanges(current ?? Defaults, frame.Info.Weekend.IsOval, _player);
         bool level = _startWindow.Update(frame, _session?.ClassStarted ?? true) && frame.CarLeftRight == (int)CarLeftRight.Clear && Proximity.CarLevel(frame);
         if (_spotter.Update((CarLeftRight)frame.CarLeftRight, frame.SessionTime, frame.IsOnTrack, level) is { } call)
         {
@@ -514,7 +545,9 @@ internal sealed class Pipeline(
         // A bad frame costs the engineer one frame, never the spotter or the run.
         try
         {
-            FrameResult packet = Handler.OnFrame(_session, frame, player);
+            bool newEvent = _freshSession;
+            FrameResult packet = Handler.OnFrame(newEvent ? null : _session, frame, _player);
+            _freshSession = false;
             _session = packet.Session;
             if (Volatile.Read(ref _burnFound) is { } priors && priors.Key == _burnKey)
             {
@@ -534,7 +567,12 @@ internal sealed class Pipeline(
             {
                 Log.Info($"session changed to {_session.SessionNum} ({_session.SessionType}), sub-session {_session.SubSessionId}, tick {frame.SessionTick}");
             }
+            // A server switch says "session changed" first, as a session change does (his sheet); a fresh session doesn't raise it.
             List<EventFact> facts = [.. packet.EventFacts, .. HistoryFacts(frame.Info)];
+            if (newEvent)
+            {
+                facts.Insert(0, new SessionChangedFact());
+            }
             for (int i = 0; i < MaxTold && _told.TryDequeue(out EventFact? told); i++)
             {
                 facts.Add(told);
@@ -560,7 +598,7 @@ internal sealed class Pipeline(
             {
                 facts.Add(spot);
             }
-            if (player.Turns.Update(_session, TrackTurnsSaved.For(rules.TrackTurns, frame.Info.Weekend.TrackId, TurnPicks)) is { } turn)
+            if (_player.Turns.Update(_session, TrackTurnsSaved.For(rules.TrackTurns, frame.Info.Weekend.TrackId, TurnPicks)) is { } turn)
             {
                 facts.Add(turn);
             }
@@ -581,7 +619,7 @@ internal sealed class Pipeline(
             List<EventFact> due = _scheduler.Due(facts, lapDist, rules.MomentsOf, spots, rules.LapPriority);
             // Every frame, so the map sees the windows grow as he drives (12-10); worked out again only after a clean lap.
             IReadOnlyList<StraightWindow> callWindows = WindowsFor(frame.Info.Weekend.TrackId, rules.StraightFlatDegS);
-            player.BoxReminder.Windows = callWindows; // "Box, box" goes in one before pit entry (next frame on)
+            _player.BoxReminder.Windows = callWindows; // "Box, box" goes in one before pit entry (next frame on)
             if (_windowQueue.Count > 0
                 && _windowQueue.Due(_session, callWindows, frame.CarLeftRight >= (int)CarLeftRight.CarLeft) is { } waited)
             {
