@@ -119,7 +119,7 @@ S2    798.07  engineer  Debris
 S2    803.97  engineer  Fastest lap, P5, 1:33.09
 S2    805.77  engineer  3 laps to go
 S2    805.77  engineer  Faster than P2 by 1.7 seconds / Gap to P2 ahead is 2.9 seconds / You'll catch them in 2 laps
-S2    806.47  engineer  Personal best, 1:34.23
+S2    805.77  engineer  Personal best, 1:34.23
 S2    868.87  engineer  P2 to P6 group ahead, you're 0.2 a lap quicker than P6, plus 80 iRating available
 S2    875.07  engineer  Blue flag ahead of P5 and P6, 3 seconds
 S2    900.17  engineer  Gap to P6 ahead is 1.5 seconds

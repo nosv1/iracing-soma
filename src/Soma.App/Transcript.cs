@@ -13,14 +13,28 @@ internal static class Transcript
     public static List<string> Of(string recordingDir, PlayerConstants constants)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recordingDir);
+        return OfRun([recordingDir], constants);
+    }
+
+    /// <summary>Most recordings one Soma run takes in, one after another (rule 2).</summary>
+    public const int MaxRunRecordings = 10;
+
+    /// <summary>Recordings one after another through one Soma, as live when he races one event and then joins another
+    /// without closing it (12-20: Nashville, then Lime Rock); each starts with a "recording: name" line when there are
+    /// more than one.</summary>
+    public static List<string> OfRun(IReadOnlyList<string> recordingDirs, PlayerConstants constants)
+    {
+        ArgumentNullException.ThrowIfNull(recordingDirs);
         ArgumentNullException.ThrowIfNull(constants);
+        ArgumentOutOfRangeException.ThrowIfZero(recordingDirs.Count);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(recordingDirs.Count, MaxRunRecordings);
         var lines = new List<string>();
         int sessionNum = 0;
         void Add(string who, string text, double t)
         {
             if (lines.Count >= MaxLines)
             {
-                throw new InvalidOperationException($"transcript over {MaxLines} lines: {recordingDir}");
+                throw new InvalidOperationException($"transcript over {MaxLines} lines: {string.Join(", ", recordingDirs)}");
             }
             lines.Add(Line(sessionNum, t, who, text));
         }
@@ -29,10 +43,18 @@ internal static class Transcript
             null,
             (call, t) => Add("spotter", Spotter.Phrase(call), t),
             (fact, t) => Add(fact is RejoinFact ? "spotter" : "engineer", fact.ToSpeech(), t));
-        foreach (Frame frame in new RecordingLoader(recordingDir).Frames())
+        foreach (string dir in recordingDirs)
         {
-            sessionNum = frame.SessionNum;
-            pipeline.Handle(frame);
+            ArgumentException.ThrowIfNullOrWhiteSpace(dir);
+            if (recordingDirs.Count > 1)
+            {
+                lines.Add($"recording: {Path.GetFileName(dir)}");
+            }
+            foreach (Frame frame in new RecordingLoader(dir).Frames())
+            {
+                sessionNum = frame.SessionNum;
+                pipeline.Handle(frame);
+            }
         }
         lines.Add($"frame errors: {pipeline.Errors}");
         return lines;

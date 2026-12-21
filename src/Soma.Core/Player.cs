@@ -34,6 +34,10 @@ internal sealed class Player
         ArgumentNullException.ThrowIfNull(constants);
         _next = constants;
     }
+
+    /// <summary>A new player for another event: only the milestones to arm carry over (12-20: Nashville's laps and burn
+    /// carried into Lime Rock).</summary>
+    public Player ForNextEvent() => new(_next);
     public IReadOnlyList<RaceDistanceMilestone> RaceMilestones => _raceMilestones;
     public List<ReachedRaceDistanceMilestone> Events { get; } = [];
     public IncidentWatch Incidents { get; } = new();

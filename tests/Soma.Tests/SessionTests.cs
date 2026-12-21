@@ -20,6 +20,19 @@ public class SessionTests
         Assert.Single(session.Events.OfType<SessionChanged>());
     }
 
+    /// <summary>Practice, qualifying and the race of one event keep the cars' laps: the race opens on qualifying pace
+    /// (12-14). Another event starts Soma fresh (Pipeline.StartEvent, 12-20).</summary>
+    [Fact]
+    public void SameSubSessionKeepsTheCars()
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 1, subSessionId: 7);
+        session.Cars[12] = PaceWindowTests.WithLaps(12, 48.7, 49.1, 48.9);
+        Session race = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2, subSessionId: 7);
+        race.Cars[12] = new Car(12, 16, 2, 0, TrackSurface.OnTrack, 0.5, 0);
+        session.HandleFrame(race);
+        Assert.Equal(3, session.Cars[12].Laps[2].Count);
+    }
+
     [Fact]
     public void SessionChangeFiresOnce()
     {
