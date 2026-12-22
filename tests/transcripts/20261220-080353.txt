@@ -24,7 +24,6 @@ S1    481.15  engineer  Qualified P16, 3.3 off P1
 S2      1.12  engineer  session changed
 S2      1.12  engineer  Gridding has started
 S2     59.02  engineer  1 minute until gridding closes
-S2     78.92  engineer  Cold tyres
 S2     78.92  engineer  Strength of field 1851. You're 4th of 33 by iRating
 S2     78.92  engineer  P16 or better gains iRating
 S2     89.03  engineer  30 seconds

@@ -18,7 +18,6 @@ S1    481.22  engineer  Qualified P7, 3.5 off P1
 S2      1.18  engineer  session changed
 S2      1.18  engineer  Gridding has started
 S2     59.08  engineer  1 minute until gridding closes
-S2     65.05  engineer  Cold tyres
 S2     65.05  engineer  Strength of field 2106. You're 12th of 21 by iRating
 S2     65.05  engineer  P11 or better gains iRating
 S2     89.05  engineer  30 seconds
@@ -29,8 +28,8 @@ S2    116.05  engineer  3
 S2    117.05  engineer  2
 S2    118.05  engineer  1
 S2    120.15  engineer  Gridding has ended
+S2    120.15  engineer  Remember, cold tyres
 S2    128.08  engineer  Green
-S2    129.28  engineer  Remember, cold tyres
 S2    141.17  spotter   Car alongside
 S2    142.47  spotter   Clear
 S2    143.17  spotter   Car right

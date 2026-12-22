@@ -24,7 +24,6 @@ S0    814.23  engineer  Down to P8
 S0    846.13  engineer  Qualified P8, 1.7 off P1
 S1      1.10  engineer  session changed
 S1      1.10  engineer  Gridding has started
-S1     44.08  engineer  Cold tyres
 S1     45.20  engineer  2
 S1     46.12  engineer  1
 S1     47.12  engineer  Gridding has ended

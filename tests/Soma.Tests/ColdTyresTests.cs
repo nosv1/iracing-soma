@@ -7,7 +7,7 @@ public class ColdTyresTests
 {
     private static Session At(double lapDist, bool onPitRoad = true, bool inStall = false, PitService service = PitService.None,
         bool inCar = true, double? exitPct = 0.2, SessionState state = SessionState.Racing, bool oval = false,
-        SessionEvent? happened = null, int sets = 1)
+        SessionEvent? happened = null, int sets = 1, bool paceCar = true)
     {
         Session session = SessionFlagTests.SessionWith(SessionFlags.None);
         session.State = state;
@@ -16,14 +16,16 @@ public class ColdTyresTests
             session.Events.Add(happened);
         }
         session.TrackLengthM = 3600;
-        session.Info = new SessionInfo(new WeekendInfo(0, 0, TrackLengthM: 3600, PitSpeedLimitKph: 72, IsOval: oval), [], [], 0,
-            PitStallPct: 0.1);
+        DriverEntry[] drivers = paceCar ? [new DriverEntry(1, "Pace Car", IsPaceCar: true)] : [];
+        session.Info = new SessionInfo(new WeekendInfo(0, 0, TrackLengthM: 3600, PitSpeedLimitKph: 72, IsOval: oval), [], drivers,
+            0, PitStallPct: 0.1);
         session.PriorPitExitPct = exitPct;
         session.PlayerOnPitRoad = onPitRoad;
         session.InPitStall = inStall;
         session.PitService = service;
         session.PlayerInCar = inCar;
         session.TireSetsUsed = sets;
+        session.PaceCarOnPitRoad = paceCar ? false : null;
         session.Cars[0] = new Car(0, 9, 0, 0, TrackSurface.OnTrack, lapDist, 5);
         return session;
     }
@@ -77,12 +79,12 @@ public class ColdTyresTests
     }
 
     /// <summary>The Glen (12-20): a race spawns him straight on the grid, on track, the set count going 0 to 1 as he appears.
-    /// Said then; the reminder with the pace car in.</summary>
+    /// His call (12-21): no "Cold tyres" on clicking to the grid, only the reminder with the start.</summary>
     [Fact]
-    public void SpawnedOnTheGridOnANewSet()
+    public void SpawnedOnTheGridOnlyTheReminder()
     {
         const SessionState grid = SessionState.GetInCar;
-        Assert.Equal(["Cold tyres", "Remember, cold tyres"], Said(
+        Assert.Equal(["Remember, cold tyres"], Said(
             At(0.9, onPitRoad: false, inCar: false, state: grid, sets: 0), At(0.9, onPitRoad: false, state: grid),
             At(0.9, onPitRoad: false, state: grid),
             At(0.5, onPitRoad: false, state: SessionState.ParadeLaps, happened: new PaceCarMoved(Rolling: false))));
@@ -111,16 +113,37 @@ public class ColdTyresTests
             At(0.6, onPitRoad: false, state: SessionState.ParadeLaps, oval: true, happened: new GriddingClosed()),
             At(0.9, onPitRoad: false, oval: true)));
 
-    /// <summary>No pace car (a standing start), or its cue gone before he left: the reminder at the green.</summary>
+    /// <summary>A standing start (10-14, 12-09): the pace car listed but kept on pit road. The reminder when gridding ends.</summary>
     [Fact]
-    public void ToTheGridWithNoCueTheReminderGoesAtTheGreen()
+    public void StandingStartTheReminderGoesWithGriddingEnded()
     {
-        List<string> said = Said(
+        Session ended = At(0.6, onPitRoad: false, state: SessionState.Warmup, happened: new GriddingClosed());
+        ended.PaceCarOnPitRoad = true;
+        Assert.Equal(["Cold tyres", "Remember, cold tyres"], Said(
             At(0.1, inStall: true, inCar: false, state: SessionState.GetInCar), At(0.1, inStall: true, state: SessionState.GetInCar),
-            At(0.21, onPitRoad: false, state: SessionState.GetInCar), At(0.5, onPitRoad: false, state: SessionState.Warmup),
-            At(0.6, onPitRoad: false));
-        Assert.Equal(["Cold tyres", "Remember, cold tyres"], said);
+            At(0.21, onPitRoad: false, state: SessionState.GetInCar), ended));
     }
+
+    /// <summary>No pace car on a road course (his, 12-21): the reminder when gridding ends, not at the green.</summary>
+    [Fact]
+    public void NoPaceCarTheReminderGoesWithGriddingEnded() =>
+        Assert.Equal(["Cold tyres", "Remember, cold tyres"], Said(
+            At(0.1, inStall: true, inCar: false, state: SessionState.GetInCar, paceCar: false),
+            At(0.1, inStall: true, state: SessionState.GetInCar, paceCar: false),
+            At(0.21, onPitRoad: false, state: SessionState.GetInCar, paceCar: false),
+            At(0.5, onPitRoad: false, state: SessionState.GetInCar, paceCar: false),
+            At(0.6, onPitRoad: false, state: SessionState.Warmup, paceCar: false, happened: new GriddingClosed()),
+            At(0.9, onPitRoad: false, paceCar: false)));
+
+    /// <summary>Out of the pits after its cue has gone (gridding over, no pace car): the reminder at the green.</summary>
+    [Fact]
+    public void CueGoneTheReminderGoesAtTheGreen() =>
+        Assert.Equal(["Cold tyres", "Remember, cold tyres"], Said(
+            At(0.1, inStall: true, inCar: false, state: SessionState.Warmup, paceCar: false),
+            At(0.1, inStall: true, state: SessionState.Warmup, paceCar: false),
+            At(0.21, onPitRoad: false, state: SessionState.Warmup, paceCar: false),
+            At(0.5, onPitRoad: false, state: SessionState.Warmup, paceCar: false),
+            At(0.6, onPitRoad: false, paceCar: false)));
 
     /// <summary>12-09: the set count changed just after he left pit road and "Cold tyres" was said twice. A set goes on
     /// only on pit road; a change out on track says nothing.</summary>

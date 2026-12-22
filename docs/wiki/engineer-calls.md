@@ -79,10 +79,12 @@ call uses for a set's age) or getting in the car in the pits: "Cold tyres" right
 limiter comes off (his place), 3 s out at the pit speed limit (a setting in its tap panel); "Remember, cold tyres" as he
 leaves pit road, held for the next spot (spot 1 or 2, whichever comes first, outside the lap calls' slots). Until Soma has
 learned where pit road ends, the first line is said as he leaves it. Not after a stop without tyres (his call). A race
-puts him straight on the grid on a new set (the Glen: set count 0 to 1 as he appears): "Cold tyres" then. Before a
-race's green, out of the pits or onto the grid, the reminder goes with the start instead of a spot (his, 12-21): after
-"Pace car in the pits" on a road course, after "Gridding has ended" on an oval, else at the green (a standing start, or
-the cue already gone). Nothing is said until the car is placed in the world (12-09: a frame in the car at surface -1
+puts him straight on the grid on a new set (the Glen: set count 0 to 1 as he appears): no "Cold tyres" for clicking to the
+grid (his, 12-21), only the reminder. Before a race's green, out of the pits or onto the grid, the reminder goes with the
+start instead of a spot (his, 12-21): after "Pace car in the pits" on a road course the pace car leads (out on track
+ahead of the grid as gridding ends: the Glen, 12-15, 12-18), else after "Gridding has ended" (ovals, and standing starts,
+where the pace car stays on pit road: 10-14, 12-09; iRacing's StandingStart option read 1 at the Glen too, so it can't
+tell); at the green if that cue had gone by. Nothing is said until the car is placed in the world (12-09: a frame in the car at surface -1
 had said it twice), and a set count changing out on track, unless he's just got in, is bookkeeping. Why (the Glen IMSA race, 12-20): all three pit exits were followed by an off within two minutes;
 iRacing gives no live tyre temperatures on track for his car, so it goes by the place.
 
