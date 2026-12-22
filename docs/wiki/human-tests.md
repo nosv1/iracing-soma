@@ -44,6 +44,8 @@ The box calls are race-only, so this is a short **race against AI**, not a test 
 | Pulling away from the box | the stint ("This stint will be N minutes, box up to N laps early", or "Fueled to the end") | said once |
 | Just before the pit exit line, after new tyres (12-21) | "Cold tyres" | said before the limiter comes off, not after |
 | The next track spot after pit exit | "Remember, cold tyres" | said once, at spot 1 or 2 |
+| Race: appearing on the grid (12-21) | "Cold tyres" | said once as he appears |
+| Race: the pace car into the pits (road course) | "Pace car in the pits", "Remember, cold tyres" | the reminder right after, not at a spot |
 
 If the pit menu didn't change, note the lap and leave it until after the stop: the recording shows what Soma sent,
 and the log says `pit service set: …` or `NOT set (Windows refused)`.

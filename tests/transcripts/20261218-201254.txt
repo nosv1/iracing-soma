@@ -11,8 +11,8 @@ S2    117.10  engineer  2
 S2    118.10  engineer  1
 S2    120.10  engineer  Gridding has ended
 S2    219.30  engineer  Pace car in the pits
+S2    219.30  engineer  Remember, cold tyres
 S2    229.30  engineer  Green
-S2    231.00  engineer  Remember, cold tyres
 S2    232.60  spotter   Car alongside
 S2    234.90  spotter   Clear
 S2    240.20  spotter   Car alongside

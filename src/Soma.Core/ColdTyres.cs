@@ -1,10 +1,11 @@
 namespace Soma;
 
 /// <summary>Cold tyres (D1, his, 12-21): "Cold tyres" right before the pit exit line, where the limiter comes off; then
-/// "Remember, cold tyres" at the next track spot (<see cref="EventFact.AtNextSpot"/>).</summary>
-internal sealed record ColdTyresFact(bool Reminder) : EventFact
+/// "Remember, cold tyres" at the next track spot (<see cref="EventFact.AtNextSpot"/>). <paramref name="AtStart"/>: out
+/// of the pits before a race's green, the reminder goes with the start cue instead (his, 12-21).</summary>
+internal sealed record ColdTyresFact(bool Reminder, bool AtStart = false) : EventFact
 {
-    public override bool AtNextSpot => Reminder;
+    public override bool AtNextSpot => Reminder && !AtStart;
 
     public override string ToSpeech() => Reminder ? "Remember, cold tyres" : "Cold tyres";
 }
@@ -33,7 +34,12 @@ internal sealed class TyreSetWatch
 /// The Glen IMSA race (12-20): all three pit exits were followed by an off within two minutes. iRacing gives no live
 /// tyre temperatures on track for his car, so it goes by the place: said once he's this many seconds from the pit exit
 /// line (where pit road ends), or as he leaves pit road when the exit isn't known yet; the reminder as he leaves it,
-/// held for the next spot. Getting in on the grid says nothing (no pit exit to come).</summary>
+/// held for the next spot. Getting in on the grid with no new set says nothing; a race spawns him on the grid on a new set
+/// (the Glen 12-20: set count 0 to 1 as he appears), said then. Not yet placed in the world (12-09: in the car, surface
+/// -1 for a frame) waits. Out of the pits, or onto the grid, before a race's
+/// green (his, 12-21: "gridding has ended", "remember, cold tyres"; "pace car in the pits", "remember, cold tyres" on
+/// road courses), the reminder waits for the start cue: the pace car into the pits on a road course, gridding ending on
+/// an oval, else the green itself (a standing start, or the cue already gone).</summary>
 internal sealed class ColdTyresWatch
 {
     /// <summary>His place (12-21: "right before I get off limiter"); the seconds are Claude's pick, a setting.</summary>
@@ -46,6 +52,7 @@ internal sealed class ColdTyresWatch
     private bool _wasInCar;
     private bool _fresh;
     private bool _exitSaid;
+    private bool _forStart;
 
     public ColdTyresFact? Update(Session session)
     {
@@ -54,31 +61,55 @@ internal sealed class ColdTyresWatch
         bool gotIn = _started && session.PlayerInCar && !_wasInCar; // the first frame only notes (Soma started mid-run)
         _wasInCar = session.PlayerInCar;
         _started = true;
-        if (newSet || (gotIn && session.PlayerOnPitRoad))
+        if (session.Events.OfType<SessionChanged>().Any())
+        {
+            _fresh = false;
+        }
+        if ((newSet && (gotIn || !OutOnTrack(session))) || (gotIn && session.PlayerOnPitRoad))
         {
             _fresh = true;
             _exitSaid = false;
         }
-        if (!_fresh || !session.PlayerInCar || session.PlayerCar is not { } me)
+        if (!_fresh || !session.PlayerInCar || session.PlayerCar is not { TrackSurface: not TrackSurface.NotInWorld } me)
         {
             return null;
         }
         if (session.PlayerOnPitRoad)
         {
-            return !_exitSaid && !session.InPitStall && NearExit(session, me) ? Said() : null;
+            return !_exitSaid && !session.InPitStall && NearExit(session, me) ? Said(session) : null;
         }
         if (!_exitSaid)
         {
-            return Said(); // the reminder on the next frame
+            return Said(session); // the reminder on the next frame
+        }
+        if (_forStart && !StartCue(session))
+        {
+            return null;
         }
         _fresh = false;
-        return new ColdTyresFact(Reminder: true);
+        return new ColdTyresFact(Reminder: true, AtStart: _forStart);
     }
 
-    private ColdTyresFact Said()
+    private ColdTyresFact Said(Session session)
     {
         _exitSaid = true;
+        _forStart = session.IsRace && session.State is SessionState.GetInCar or SessionState.Warmup or SessionState.ParadeLaps;
         return new ColdTyresFact(Reminder: false);
+    }
+
+    /// <summary>On the racing surface, off pit road: a set count changing there, unless he's just got in (a race puts him
+    /// straight on the grid, the Glen 12-20), is bookkeeping.</summary>
+    private static bool OutOnTrack(Session session) =>
+        !session.PlayerOnPitRoad && session.PlayerCar?.TrackSurface is TrackSurface.OnTrack or TrackSurface.OffTrack;
+
+    /// <summary>The race about to start (his, 12-21): the pace car into the pits on a road course, gridding ending on an
+    /// oval, or the green.</summary>
+    private static bool StartCue(Session session)
+    {
+        bool oval = session.Info?.Weekend.IsOval == true;
+        return session.State == SessionState.Racing
+            || (oval ? session.Events.OfType<GriddingClosed>().Any()
+                     : session.Events.OfType<PaceCarMoved>().Any(p => !p.Rolling));
     }
 
     /// <summary>Within <see cref="BeforeExitS"/> of the pit exit line at the pit speed limit (as the box countdown); false

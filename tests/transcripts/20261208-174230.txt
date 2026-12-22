@@ -9,7 +9,7 @@ S0    132.55  engineer  Off track, you're at 1x
 S0    157.35  engineer  Off track, you're at 2x
 S0    181.25  engineer  Checkered flag
 S1      1.10  engineer  session changed
-S1     38.58  engineer  Cold tyres
+S1     43.68  engineer  Cold tyres
 S1     69.80  engineer  Remember, cold tyres
 S1     69.80  engineer  Radio call 2
 S1    142.72  engineer  P5, 0.5 off P1
@@ -30,8 +30,8 @@ S2    104.08  engineer  15 seconds
 S2    108.18  engineer  1
 S2    109.88  engineer  Gridding has ended
 S2    118.08  engineer  Green
+S2    119.08  engineer  Remember, cold tyres
 S2    122.08  spotter   Car alongside
-S2    122.08  engineer  Remember, cold tyres
 S2    126.08  spotter   Still there
 S2    126.88  spotter   Clear
 S2    127.88  spotter   Car alongside

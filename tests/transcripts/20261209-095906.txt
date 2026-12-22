@@ -43,8 +43,7 @@ S2    116.03  engineer  3
 S2    116.93  engineer  1
 S2    118.93  engineer  Gridding has ended
 S2    127.03  engineer  Green
-S2    128.53  engineer  Remember, cold tyres
-S2    128.53  engineer  Remember, cold tyres
+S2    128.03  engineer  Remember, cold tyres
 S2    130.13  spotter   Car alongside
 S2    131.03  spotter   Clear
 S2    136.23  spotter   Car alongside

@@ -29,10 +29,10 @@ S1     45.20  engineer  2
 S1     46.12  engineer  1
 S1     47.12  engineer  Gridding has ended
 S1    103.12  engineer  Pace car in the pits
+S1    103.12  engineer  Remember, cold tyres
 S1    108.52  spotter   Car alongside
 S1    108.52  engineer  Green
 S1    108.92  spotter   Clear
-S1    112.02  engineer  Remember, cold tyres
 S1    119.82  spotter   Car right
 S1    122.52  spotter   Clear
 S1    174.02  spotter   Car right

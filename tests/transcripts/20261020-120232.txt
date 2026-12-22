@@ -26,7 +26,7 @@ S2     65.07  engineer  P6 or better gains iRating
 S2     72.98  engineer  1
 S2     74.88  engineer  Gridding has ended
 S2     83.88  engineer  Green
-S2     90.58  engineer  Remember, cold tyres
+S2     84.98  engineer  Remember, cold tyres
 S2     95.77  spotter   Car left
 S2     99.77  spotter   Still there
 S2    100.17  spotter   Clear

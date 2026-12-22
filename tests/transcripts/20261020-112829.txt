@@ -32,7 +32,7 @@ S2     89.07  engineer  30 seconds
 S2     99.17  engineer  1
 S2    101.07  engineer  Gridding has ended
 S2    109.77  engineer  Green
-S2    115.37  engineer  Remember, cold tyres
+S2    110.77  engineer  Remember, cold tyres
 S2    118.57  spotter   Car alongside
 S2    120.77  spotter   Car left
 S2    124.27  spotter   Clear

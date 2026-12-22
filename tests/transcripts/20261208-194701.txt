@@ -3,7 +3,7 @@ S0    100.58  engineer  P8 or better gains iRating
 S0    120.03  engineer  1 minute left in practice
 S0    181.25  engineer  Checkered flag
 S1      1.10  engineer  session changed
-S1      3.70  engineer  Cold tyres
+S1      9.33  engineer  Cold tyres
 S1     51.83  engineer  Remember, cold tyres
 S1     51.83  engineer  Radio call 2
 S1     77.13  engineer  Off track, you're at 1x
@@ -32,13 +32,13 @@ S2    117.03  engineer  2
 S2    118.03  engineer  1
 S2    120.13  engineer  Gridding has ended
 S2    129.53  engineer  Green
+S2    130.63  engineer  Remember, cold tyres
 S2    132.23  spotter   Car alongside
 S2    135.63  spotter   Clear
 S2    140.63  spotter   Car right
 S2    144.33  spotter   Clear
 S2    144.53  spotter   Car right
 S2    147.23  spotter   Clear
-S2    178.43  engineer  Remember, cold tyres
 S2    181.83  spotter   Car right
 S2    184.63  spotter   Clear
 S2    186.43  engineer  Off track, you're at 1x. You're over your incident rate, 3 clean laps to get it back

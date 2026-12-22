@@ -5,7 +5,6 @@ S0    120.03  engineer  1 minute left in practice
 S0    181.25  engineer  Checkered flag
 S1      1.20  engineer  session changed
 S1      6.20  engineer  Consider setting to wet tyres, track is moderately wet
-S1     42.90  engineer  Cold tyres
 S1    104.32  engineer  Cold tyres
 S1    154.82  engineer  Remember, cold tyres
 S1    154.82  engineer  Radio call 2
@@ -31,6 +30,7 @@ S2    117.05  engineer  2
 S2    118.05  engineer  1
 S2    120.15  engineer  Gridding has ended
 S2    128.08  engineer  Green
+S2    129.28  engineer  Remember, cold tyres
 S2    141.17  spotter   Car alongside
 S2    142.47  spotter   Clear
 S2    143.17  spotter   Car right
@@ -49,7 +49,6 @@ S2    171.47  spotter   Car right
 S2    175.47  spotter   Still there
 S2    179.47  spotter   Still there
 S2    183.47  spotter   Still there
-S2    184.27  engineer  Remember, cold tyres
 S2    186.87  spotter   Clear
 S2    191.67  spotter   Wait, After P20, 15 seconds
 S2    192.17  spotter   Car left

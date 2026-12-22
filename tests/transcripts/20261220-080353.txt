@@ -4,7 +4,7 @@ S0    181.27  engineer  session changed
 S0    181.47  engineer  Checkered flag
 S0    182.75  engineer  Consider setting to wet tyres, track is moderately wet
 S1      1.17  engineer  session changed
-S1     34.68  engineer  Cold tyres
+S1     40.80  engineer  Cold tyres
 S1     72.00  engineer  Rain starting, drizzle. Track is moderately wet, it'll get wetter
 S1     89.50  engineer  Remember, cold tyres
 S1     89.50  engineer  Radio call 2
@@ -35,8 +35,8 @@ S2    116.03  engineer  3
 S2    117.03  engineer  2
 S2    118.03  engineer  1
 S2    120.13  engineer  Gridding has ended
-S2    167.23  engineer  Remember, cold tyres
 S2    340.53  engineer  Pace car in the pits
+S2    340.53  engineer  Remember, cold tyres
 S2    367.13  engineer  Green
 S2    371.83  spotter   Car right
 S2    374.93  spotter   Two right

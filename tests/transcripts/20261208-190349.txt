@@ -2,7 +2,7 @@ S0    176.13  engineer  Strength of field 1893. You're 15th of 30 by iRating
 S0    176.13  engineer  P15 or better gains iRating
 S0    181.23  engineer  Checkered flag
 S1      1.08  engineer  session changed
-S1     11.50  engineer  Cold tyres
+S1     29.88  engineer  Cold tyres
 S1    100.32  engineer  Remember, cold tyres
 S1    100.32  engineer  Radio call 2
 S1    180.02  engineer  5 minutes left in qualifying
@@ -17,18 +17,18 @@ S1    450.92  engineer  Invalid lap, down to P23
 S1    481.12  engineer  Qualified P23, 2.4 off P1, 1.1 off P15 for iRating
 S2      1.17  engineer  session changed
 S2      1.17  engineer  Gridding has started
-S2     26.07  engineer  Cold tyres
 S2     26.07  engineer  Strength of field 1893. You're 15th of 30 by iRating
 S2     26.07  engineer  P15 or better gains iRating
+S2     26.17  engineer  Cold tyres
 S2     59.08  engineer  1 minute until gridding closes
 S2     89.08  engineer  30 seconds
 S2    103.38  engineer  1
 S2    105.18  engineer  Gridding has ended
 S2    225.98  engineer  Pace car in the pits
+S2    225.98  engineer  Remember, cold tyres
 S2    234.48  engineer  Green
 S2    236.48  spotter   Car alongside
 S2    238.98  spotter   Clear
-S2    240.98  engineer  Remember, cold tyres
 S2    243.58  spotter   Car alongside
 S2    244.38  spotter   Clear
 S2    246.48  spotter   Car left

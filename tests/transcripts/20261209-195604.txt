@@ -13,7 +13,6 @@ S0   3581.03  engineer  Remember, cold tyres
 S0   3581.03  engineer  Radio call 2
 S0   3601.23  engineer  Checkered flag
 S1      1.18  engineer  session changed
-S1      8.87  engineer  Cold tyres
 S1      9.37  engineer  Cold tyres
 S1     42.58  engineer  Remember, cold tyres
 S1     42.58  engineer  Radio call 2
@@ -41,9 +40,9 @@ S2    118.07  engineer  1
 S2    120.07  engineer  Gridding has ended
 S2    143.47  engineer  Pace car is rolling, 4 seconds ahead
 S2    144.07  engineer  Cold tyres
-S2    191.17  engineer  Remember, cold tyres
 S2    238.57  engineer  Pace car in the pits
 S2    242.27  engineer  Green
+S2    243.27  engineer  Remember, cold tyres
 S2    244.47  spotter   Car alongside
 S2    246.27  spotter   Clear
 S2    247.17  spotter   Car alongside
