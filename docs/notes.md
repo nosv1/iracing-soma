@@ -1195,6 +1195,20 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
 
 ## Next
 
+**Handoff, 12-22 22:30, after the Ricard league race (read this one first):** class P7 to P9 (P16 overall), 45 laps, 14x,
+recording `20261222-191902` (archived). The work list is [debriefs/league-ricard-2026-12-22.md](debriefs/league-ricard-2026-12-22.md)
+(on `claude/ricard-prep`, with the 12-22 pit test notes; not merged). He was fried: nothing below has his answers yet.
+- **His main ask (B1):** the fuel window sets the service every lap until the box-by lap, silently. Autofill had 71 L, about
+  1 L short; he set 73 himself. Open: the fill, and whether Soma stops once he changes it.
+- **Bug (A1):** "Box this lap, add 9 litres" on his last lap: the GTP leader's checkered made `SessionTimeRemain` jump 0 to
+  174.6 s. Four more places read that clock.
+- **Late off-track (A2):** 3.3 s = 2.0 s settle + 1.4 s render; render the lines ahead; the settle is his call.
+- **Built tonight, `claude/typical-board`** (on `claude/ricard-prep`): the Debrief's class typical laps as a leaderboard
+  under the strip (his ask, his screenshot); and YamlDotNet 18.1.2 (an advisory, GHSA-r5w3-c3gf-w53h, failed every build
+  as NU1903, CI too). 816 pass, 12 skipped. **Unseen by him; not merged, not published** (the release Soma was open).
+  His race typical was 14th of 26 in class (2:05.22) though he finished P9.
+- **Not pushed.**
+
 **Handoff, 12-20 21:15, another event starts Soma fresh (read this one first):** his Lime Rock F4 race (15 min) on lap 2:
 "Short 16 laps on fuel, one stop does it" with 15 L at 0.5 L a lap (12 spare); "3 laps spare" on lap 6; "Faster than P6 by
 17.0 seconds". Cause: one Soma ran the Nashville race at 19:17, then Lime Rock; the cars kept Nashville's race laps (laps
