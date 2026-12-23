@@ -30,6 +30,10 @@ internal sealed record DebriefReport(DebriefSession Session, double? TrackLength
     /// null when it was all one or the other.</summary>
     public DebriefPace? PaceWet { get; init; }
 
+    /// <summary><see cref="FuelCostSPerKg"/> is measured from his fuel plans at this track and car (12-19), not the panel's
+    /// placeholder; the page says which (12-22).</summary>
+    public bool FuelCostMeasured { get; init; }
+
     public double SlowPercent { get; init; } = Debrief.DefaultSlowPercent;
 
     /// <summary>The track's sections (12-20: his, or Soma's picks from every session there), his times through them this
@@ -104,10 +108,12 @@ internal sealed class DebriefSource(string dbPath)
             return null;
         }
         int me = BriefingData.Int(ev[0]) ?? -1;
+        bool fuelCostMeasured = false;
         // His fuel plans' measured cost at this track and car over the placeholder (12-19), as the briefing does.
         if (rules is not null && BriefingSource.MeasuredFuelCost(db, BriefingData.Int(ev[3]) ?? 0, BriefingData.Int(ev[4]) ?? 0, rules, slowPercent) is { } measured)
         {
             fuelCostSPerKg = Math.Max(0, measured);
+            fuelCostMeasured = true;
         }
         List<DebriefLap> laps = Laps(db, key, me);
         int trackId = BriefingData.Int(ev[3]) ?? 0;
@@ -122,6 +128,7 @@ internal sealed class DebriefSource(string dbPath)
             Stops(db, key, me), Incidents(db, key), Pace(db, key, me, laps, Both(laps) ? false : null), fuelCostSPerKg)
         {
             PaceWet = Both(laps) ? Pace(db, key, me, laps, wet: true) : null,
+            FuelCostMeasured = fuelCostMeasured,
             SlowPercent = slowPercent,
             Sections = trackSections,
             SectionsMine = mine,

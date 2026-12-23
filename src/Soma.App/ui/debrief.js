@@ -139,11 +139,14 @@
       + `<table class="db-t"><thead>${head}</thead><tbody>${body}</tbody></table></section>`;
   }
 
+  // Where the fuel weight's cost came from (12-22): his fuel plans here, or the panel's placeholder.
+  const fuelCostFrom = d => d.fuelCostMeasured ? "measured from your fuel plans here" : "placeholder, on the panel";
+
   function runsTable(d) {
     if (!d.runs.length) return "";
     const rows = d.runs.map(r => `<tr><td>${r.firstLap}–${r.lastLap}</td><td>${r.usedLaps}</td><td>${r.raceLaps}</td><td>${lapTime(r.medianS)}</td><td>${n(r.fuelPerLapL, 2)}</td><td>${signed(r.tyreCostS, 3)}</td></tr>`).join("");
-    return `<section class="grp"><h3>Runs</h3><table class="db-t"><thead><tr><th>Laps</th><th>Used</th><th>Race laps</th><th>Median</th><th>L a lap</th><th title="Seconds a lap the tyres cost, fuel weight taken out at the panel's ${d.fuelCostSPerKg} s per kg (a placeholder)">Tyres s/lap</th></tr></thead><tbody>${rows}</tbody></table>`
-      + `<p class="note">Used: timed, green, not the run's first lap, within ${d.slowPercent} % of the run's median; track limits stay in. Race laps: used, no incident. Tyres: fuel weight out at ${d.fuelCostSPerKg} s a lap per kg (placeholder, on the panel).</p></section>`;
+    return `<section class="grp"><h3>Runs</h3><table class="db-t"><thead><tr><th>Laps</th><th>Used</th><th>Race laps</th><th>Median</th><th>L a lap</th><th title="Seconds a lap the tyres cost, fuel weight taken out at ${n(d.fuelCostSPerKg, 3)} s per kg (${fuelCostFrom(d)})">Tyres s/lap</th></tr></thead><tbody>${rows}</tbody></table>`
+      + `<p class="note">Used: timed, green, not the run's first lap, within ${d.slowPercent} % of the run's median; track limits stay in. Race laps: used, no incident. Tyres: fuel weight out at ${n(d.fuelCostSPerKg, 3)} s a lap per kg (${fuelCostFrom(d)}).</p></section>`;
   }
 
   function stopsTable(d) {
