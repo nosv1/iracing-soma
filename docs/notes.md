@@ -1208,7 +1208,7 @@ Off day, double tokens. Done: the Ricard debrief's clear fixes, pit rules before
 - **races.db is builder 11**, rebuilt on a copy (111 recordings, 4.5 min at low priority) and swapped in; his half-rebuilt one
   is `history/races.db.before-v11` (Soma Dev started the rebuild in the app when he opened it: check what runs before saving
   a bump).
-- **Branch `claude/bugs-12-23` (9 commits on main), not merged, not published:** last-lap passes (after the leader's flag
+- **`claude/bugs-12-23`, merged and published (his OK):** last-lap passes (after the leader's flag
   iRacing's order, finished cars keep their place; went-off calls stop then too); no "Wait" for braking hard on track (the
   rejoin watch starts within 5 s of his own off, a spin over 1.0 rad/s, or an incident; both settings); shutdown errors (frame
   writer, page server, engineer queue); voice speed (Preview plays at the set speed, the speed sliders have one); an AI race
@@ -1222,9 +1222,8 @@ Off day, double tokens. Done: the Ricard debrief's clear fixes, pit rules before
 ## Next
 
 **Handoff, 12-23 09:45, after the bug run (read this one first):** he's taking a break, then the rest of the Ricard debrief.
-- **State:** `main` (local, 18 commits ahead of GitHub, **not pushed**) = the release, published 08:57. His folder is on
-  `claude/bugs-12-23` (9 commits, unmerged, unpublished; Soma Dev runs it). races.db builder 11 is in place.
-- **Merge and publish `claude/bugs-12-23`**: asked, no answer yet. Push: never asked today.
+- **State:** `claude/bugs-12-23` merged to `main` (his OK, 2861171) and published; his folder on `main`; `main` is local
+  only, **not pushed** (never asked today). 842 pass, 12 skipped. races.db builder 11 is in place.
 - **Decided, not built:** **B1** the fuel window sets the service every lap of the window, silently (his: "i can trust soma to
   put the correct fuel in"); my lean, stated, not objected to: once he changes the fuel himself Soma leaves it for the rest of
   the window (detect by `PitSvFuel` moving away from what iRacing showed after Soma's set, 2 s settle; autofill might look like
