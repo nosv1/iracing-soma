@@ -4,6 +4,144 @@ Bugs from the [backlog](backlog.md) once fixed (his, 12-23: "if bugs get fixed, 
 archive of some sort so backlog stays lean and relevant"). Newest first; each says when and how it was fixed, then the
 entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
+## Built, moved in the 12-23 cleanup
+
+Calls and ideas that were built before 12-23 and never left the backlog; each entry as it stood (its own text says
+when it was built).
+
+- **Built 12-23** (races.db builder 12, table `tread`; rebuilt, Ricard matches the debrief):
+  **Tread by strip in races.db** (12-23, his: "do we have outer middle inner readings?"): the recordings have all three
+    per tyre (the Ricard debrief's table), races.db keeps their mean. Add the strips at the next builder bump, not one of
+    their own (a bump re-reads every recording).
+- **Pit rules per race** (**built 12-23**: read live from `AltAssetTag`, a Pit stops switch in the briefing saved with the plan,
+  together = the longer of fill and tyres, free tyres taken; strategy math §8. Still open: NEC's fill and DTM's tyre time,
+  and fill rates and tyre times from races.db kept apart by rule) (his, 12-15, before an official IMSA race at the Glen): IMSA does fuel and tyres at the same
+  time; Soma assumes one after the other (the league's rule), so a tyre stop is priced too long there. It needs to be
+  possible to change: at the same time = the longer of the two, not the sum. Touches the strategies' stop cost, when
+  tyres are worth it, box ahead (`BoxAheadTyresS`), and the tyre time measured below. Saved with the race plan.
+  **Next up (his, 12-15: "need a pit rules option").** iRacing's [list](https://support.iracing.com/support/solutions/articles/31000179080-series-specific-sporting-regulations-branding)
+  (read 12-15) has four kinds of stop: **Default** (fuel, then tyres; also ROOKIE, PMNA, NOTC, NOABS), **IMSA** (at the
+  same time), **NEC** (same time, the Nürburgring's slow fuel rate), **DTM** (same time, much faster tyres). The session
+  YAML names it: `WeekendInfo: AltAssetTag` was `IMSA` in the 12-15 official race, blank in the 12-14 AI race (not yet
+  seen for NEC or DTM). So: read it live, a choice in the briefing for planning ahead. NEC's fill and DTM's tyre time need
+  measuring. Fill rates and tyre times from races.db must not mix rules.
+- **Faster class approaching, in practice** (**built 12-20** on `claude/debrief-page`, his class too) (12-20, his, Glen practice: "I need heads up in practice when there's a
+  faster class approaching me"). The blue flag call is race-only and counts lappers (`BlueFlags.Update`, `IsRace`);
+  practice has no laps to be lapped on, so the trigger is a faster class's car closing behind him on track, by seconds.
+  His to decide: the marks (the race's?), the wording, and whether his own class on a hot lap counts (the hot lap call).
+- **Turn numbers use Soma's picks too** (**built 12-20** on `claude/debrief-page`) (12-20, his: none heard on the Glen out lap): the Track tab shows his turns else
+  Soma's picks, but the call reads saved turns only (`Pipeline.TurnsFor`), and Edit then Done without a click saves
+  nothing. One lookup for both, as sections have. Test from this morning's Glen practice recording.
+- **Turn numbers on the first out lap of practice** (12-19, his). **Built 12-19 by another session** (5c56c8f, merged
+  140f1a6): his saved turns, each said 1.5 s before he reaches it (a setting), close turns as one line, pit exit to the
+  line, once a session. What's left is why it exists, in his order:
+  1. **Proof** (engineer; decision: does he trust that Soma knows where he is on track). Once trusted, calls can name
+     **places on track instead of ahead or behind** ("P5 off at T4"). That's the next step, not built.
+  2. **Teaching** (coach; decision: which turn is which), so the debrief's turn numbers mean something.
+
+  Not yet on his calls-by-hat sheet or in mission.md (sheet first, his rule).
+- **Desired incident rate on the grid** (12-18, his; engineer, proof; decision: how hard to push before the start): say
+  the rate he wants with the iRating line on the grid, not on joining, where it gets lost. Official: the corners per
+  incident that hold his safety rating (in laps: "1 every 4 laps"); hosted: the first penalty over the race. Wording his.
+  Also his (12-18), for the incident call on `claude/incident-rate`: official, once the laps to get back are more than
+  the laps left, "You're over budget this race, try to stay in the limits for the rest of the race", then a fresh budget
+  from there; hosted, past the first penalty a new budget for the next one.
+- **Say when the plan doesn't fit the race** (12-20, his: "notice how you're warning of app behavior, the app should make
+  this obvious ... HEY YOUR SAVED PLAN IS DIFFERENT THAN YOUR CURRENT SESSION"). Today: for a race with no plan of its
+  length, the grid quietly uses his last-picked plan of another length (the Glen 12-20: 2 h 40 race, only a 90 min plan
+  saved, stops 24 and 48). Wanted: the Briefing says it when the session's race is on screen, and the grid call says it
+  with its fix. **His call (12-20):** plan from the fuel in the car and say so. **Built 12-20:** the grid call ("Your
+  saved plan is for 90 minutes, not this race. Plan from the fuel in the car: ..."; placeholder wording). **Still to
+  build:** the Briefing's notice. **Fuel call vs plan (12-20):** the fuel call's "one stop does it" counts a full tank
+  to the litre; the plan holds back the margin and ends each stint in the box, so near the edge they disagree (golden
+  12-15: "Plan: 2 stops, laps 25 and 50" beside "Short 26 laps on fuel, one stop does it"). **His split:** "the engineer
+  is making sure the car finishes, the strategist is tryna optimize; engineer is watching that fuel number and makes a
+  fuel suggestion to strategist, strategist decides what the new strategy is". A stint ends in the pit box, or at the
+  line when the race ends. So the stop count is the strategist's alone. Open: does the engineer's fuel line still go on
+  air? No burn known on the grid (his, 12-20): silent there; once his own burn is measured
+  (the line after lap 3), the plan from the fuel, its stops as race laps, only if a stop is needed. Noted: that plan
+  counts tyre age from the lap it's made, not the start.
+- **Cold tyres call** (built 12-21, the Glen debrief's D1; engineer calls, Cold tyres) (12-19, his: "too often I forget, and it caused the crash last week"): leaving the pits on new
+  tyres or from the garage. Open, his: said at pit exit and again before the first big braking zone?; until when (corners,
+  laps, or warm if iRacing gives live tyre temperatures on track for his car: check a recording first); the wording.
+- **Safe to rejoin** (12-13, his, the same spin: facing backwards, he saw the pack and waited, but didn't know
+  the gap): the spotter says "Wait" (every 2 s) while a car is inside the safe gap at its normal pace, then "Safe
+  to rejoin" when none is. Only after he's dropped from racing speed (not pit road, not cautions). Safe gap a
+  setting, default open: 12-13 at 15.5 s laps with 12 cars, 5 s opened twice for half a second (446.5 s,
+  462.5 s), 6 s never in 25 s; he took ~9 s back to speed and P1 caught him from 4.1 s.
+- **Gridding countdown in lap races** (12-09): SessionTimeRemain holds 604800 there; gridding lasted
+  ~120 s in both 12-08 recordings. Count from GetInCar's start if that holds across more recordings.
+- **Fast car coming through** (12-08): a very fast car behind on the same lap working through the
+  field, or time until it catches him. Likely the caught call in reverse. (Cars lapping him: built
+  12-09.)
+- **Fuel** (Claude): "fuel to the end" / "short by 2 laps" (`FuelLevel`, use per lap measured);
+  practice reminder before qualifying.
+- **Session end** (Claude): finishing position, positions gained, best lap, iRating change.
+- **Weather** (Claude): rain starting, track wetter (`TrackWetness`, declared wet).
+- **Track and car memory** (12-10, his rule: "any data we get from a race, save it for future races"):
+  per track + car, kept across sessions: pit loss (drive-through, stop), pit exit, fuel L/min, lap times
+  with conditions (track temp, wetness, weather), incident spots. Every live run is already recorded, so
+  the store is built from recordings, and the old ones backfill it. Feeds pre-race readiness, the pit
+  margin and fuel from the first lap. **Built 12-10:** the race database ([wiki/race-database.md](wiki/race-database.md)),
+  read from every recording; left: practice burn into the race, pit exit kept, and the Prep page to see it.
+- **"Radio call 1" at the start of a qualifying lap (12-10, his, a note, nothing decided):** the spot intro says
+  "Radio call 1/2" as he passes each spot on the first lap of practice and qualifying; with spot 1 at the line (the
+  default) on a short track, it lands as he crosses to start a timed lap, the worst moment. Open: skip it on the
+  lap he starts a qualifying run, say it only on an out lap, or through the call-window queue.
+- **Race-start iRating calls wait for the grid (12-10, his, mid-race):** strength of field and the iRating line
+  are said when the race session opens (gridding starts), often before he's in the car. Say them **once he's on
+  the grid**: in his car in the world during gridding (iRacing's GetInCar / warmup). Claude's read; if he's never
+  in the car before gridding ends, at "Gridding has ended". Order unchanged (broadest to most specific).
+- **Learn the track live (12-10, his):** count calm stretches from his laps during the session and add them to
+  races.db's, so a new track's windows (map green, queue) come within a few clean laps; and **"Look for new
+  tracks" also reads new recordings into races.db** (today only a restart does, and Lanier showed no green).
+  **Built 12-10:** frames carry yaw rate, brake, throttle and speed; the pipeline counts this run's clean laps at the
+  track in use and adds them to races.db's, worked out again after each clean lap (map and queue); the scan button
+  also reads finished recordings into races.db and the counts are re-read.
+- **A car ahead goes off** (12-10, his design; answers the skipped `GainFromAnOffIsCalledAsAnOff`): say it
+  when it happens ("Heads up, P9 went off"), or at the next spot, only when that car is in a window ahead (or
+  will be after the off). Then the lap's caught call leaves that car out, so a gain from its off isn't called a
+  catch. Open, his: the window (Claude's default would match the fastest-behind range, 10 s, as a setting);
+  now vs next spot vs start of a straight. Off = `CarIdxTrackSurface` off track (the 7.4 s case: P9 off 4.8 s).
+  Not when the yellow call covers it (his, 12-10): only past the yellow range (600 m, `Yellows.cs`) but inside
+  the window, where the car matters to his race but he won't drive up on it.
+  **Decided 12-10 (his):** it goes through the call-window queue, the first call to use it. Every queued call
+  carries a relevance check, run each frame, and its line is written when a window opens, not when it's raised.
+  Went off: **said once that car is back up to speed**, with the time it lost ("P9 went off, lost 4 seconds, now
+  3.1 ahead"); a meatball before it's said adds "has damage". **If he passes the car while it's off or
+  recovering, it's not an overtake**: no pass call, and the went-off call says the gain ("P9 went off, you're
+  up to P8"). Dropped when the car leaves the 10 s window, or when it's old: **30 s or one of his laps,
+  whichever is first** (30 s is old news on a 15 s track; both settings).
+  **Built 12-10 (his calls through the evening):** said once the car is back up to speed (pace ≥ 0.9 for 1 s,
+  pace = how fast iRacing's estimated lap time runs for it), naming it by its place **when said** (in a wreck
+  two cars each went off as P9). Stale after 20 % of his lap (30 s before a lap time). **If he passes it first,
+  he saw it:** no overtake, no went-off call, just his place, merged over 5 s ("Up to P13"). **A tow ahead is
+  said** ("P9 towed": out of the world or into its stall without pit road). Through the call-window queue
+  with the racing rule. Checked on Daytona 12-09's lap-1 wreck ("P9 towed", "Up to P13"); the 10-20 P6 off was
+  inside 600 m, so the yellow had it (`went_off` fixture).
+- **Straights as call windows** (12-10, his): beside spot 1 and 2 (the lap calls), every straight on the track map
+  is a window for ad hoc calls (a car going off, pit margin, reminders), so nothing lands in a braking zone.
+  Found automatically from the traced lap (low yaw rate, notes 11-14), and he can mark or unmark them on the map.
+  Ties to Spot reminders and the 10-10 rule "hold non-urgent messages until a straight".
+  Timing (his, 12-10): not at full throttle (he's still sorting out the exit), but once he's straight. Claude's
+  plan: the window opens where the wheel straightens on the traced lap (yaw rate settles), not at the apex or the
+  throttle; the line is rendered ahead (Kokoro takes 0.2-0.7 s, notes 12-06) so it starts on time; a call that
+  won't finish before the next braking zone waits for the next straight. Opening point a setting per straight.
+  **Decided 12-10 (his, from the Spa and Daytona maps):** windows come from what the car does, not the wheel
+  (his wheel sits ~5.6° on Daytona's straights). **Calm** = off the brake, and turning under 2 °/s, or flat out
+  (throttle ≥ 95 %) and turning under **14 °/s** (a setting; rule A). Spa: sector 3's sweepers, Kemmel from
+  Raidillon and the run down to Eau Rouge open; Eau Rouge, the tight bend before sector 3, Blanchimont and the
+  chicanes stay closed. Daytona: the whole lap is open. A stretch is a window when he was calm there on half
+  his clean laps, summed over every recording at the track. **A call is said only if it finishes inside the
+  window** (its length is known: the line is rendered to a WAV before it plays). **Racing rule:** a call that
+  can wait holds while a car is within 0.5 s ahead or behind (the attacking range) or alongside. Spot 1 and
+  spot 2 calls keep their own timing; the windows and the racing rule are only for the ad hoc calls.
+  **Built 12-10 (step 1):** `StraightBins` counts calm per 1/400 of the lap into races.db (`track_bins`,
+  builder version 3), `StraightWindows` finds the windows, the settings map draws them in green with the
+  14 °/s slider. **Step 2 built 12-10:** `WindowQueue` holds "Call window" facts until a window with time left
+  for the line (0.36 s a word), not racing anyone; a track with no windows yet says them at once. First user:
+  the went-off call. Live, the window is checked against the estimate, not the rendered WAV (next step).
+
 ## Fixed 12-23
 
 - **Fixed 12-23:** sub-session 0 and the clock back more than 5 s in the same session starts fresh, as a new server does
