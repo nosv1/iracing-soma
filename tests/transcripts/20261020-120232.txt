@@ -6,6 +6,7 @@ S1      1.22  engineer  session changed
 S1     77.10  engineer  Cold tyres
 S1    112.20  engineer  Remember, cold tyres
 S1    112.20  engineer  Radio call 2
+S1    118.00  spotter   Safe to rejoin
 S1    118.10  engineer  Loss of control, you're at 2x
 S1    180.02  engineer  5 minutes left in qualifying
 S1    214.52  engineer  P5, 1.9 off P1
@@ -42,13 +43,10 @@ S2    168.18  engineer  Debris
 S2    196.18  engineer  Debris
 S2    216.68  engineer  10 laps to go
 S2    216.68  engineer  Even with P2, the slowest ahead
-S2    253.58  spotter   Wait, After P8, 5 seconds
+S2    253.98  spotter   Wait, After P8, 5 seconds
 S2    255.28  engineer  Off track, you're at 1x
-S2    255.58  spotter   Wait, 4 seconds
-S2    257.68  spotter   Wait, 3 seconds
-S2    259.78  spotter   Wait, 2 seconds
 S2    260.78  engineer  Meatball
-S2    261.88  spotter   Wait, 1 second
+S2    261.98  spotter   Wait, 1 second
 S2    262.38  spotter   Safe to rejoin
 S2    276.08  engineer  Fastest lap, P1, 1:00.28
 S2    278.58  engineer  Fastest lap, P2, 1:00.09

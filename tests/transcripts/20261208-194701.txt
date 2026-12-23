@@ -81,10 +81,9 @@ S2    850.33  engineer  Debris
 S2    868.33  engineer  P4 ahead, you're 0.2 a lap quicker, plus 55 iRating available
 S2    883.73  engineer  Debris
 S2    911.33  engineer  Off track, you're at 6x. You're over your incident rate, 8 clean laps to get it back
-S2    925.73  spotter   Wait, After P6, 4 seconds
 S2    927.33  engineer  Loss of control, you're at 8x. You're over your incident rate, 14 clean laps to get it back
-S2    927.83  spotter   Wait, 3 seconds
-S2    929.93  spotter   Wait, 1 second
+S2    927.73  spotter   Wait, After P6, 3 seconds
+S2    929.83  spotter   Wait, 1 second
 S2    931.13  spotter   Safe to rejoin
 S2    933.43  engineer  Loss of control, you're at 10x. You're over your incident rate, 19 clean laps to get it back
 S2    946.83  spotter   Car right

@@ -50,7 +50,6 @@ S2    443.38  spotter   Clear
 S2    445.78  spotter   Car right
 S2    449.78  spotter   Still there
 S2    451.08  spotter   Clear
-S2    476.98  spotter   Wait, After P30, 5 seconds
 S2    478.88  engineer  Contact, you're at 4x. You're over your incident rate, 8 clean laps to get it back
 S2    483.58  engineer  P18 to P20 group ahead, still minus 30 iRating there
 S2    491.18  spotter   Car right

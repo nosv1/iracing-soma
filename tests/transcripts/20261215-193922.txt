@@ -6,6 +6,7 @@ S1      1.10  engineer  session changed
 S1     71.62  engineer  Cold tyres
 S1    116.22  engineer  Remember, cold tyres
 S1    116.22  engineer  Radio call 2
+S1    168.12  spotter   Safe to rejoin
 S1    286.22  engineer  P21, 2.8 off P1
 S1    302.02  engineer  Down to P23
 S1    338.02  engineer  Down to P24
@@ -252,8 +253,6 @@ S2   3112.33  engineer  Cold tyres
 S2   3112.33  engineer  This stint will be 41 minutes, box up to 21 laps early
 S2   3118.63  spotter   Car left
 S2   3119.13  spotter   Clear
-S2   3122.63  spotter   Wait, After P14, 5 seconds
-S2   3123.33  spotter   Wait, 6 seconds
 S2   3124.53  engineer  Loss of control, you're at 4x
 S2   3142.83  engineer  Blue flag
 S2   3151.83  engineer  Prototype approaching, 5 seconds
@@ -396,12 +395,11 @@ S2   4799.93  engineer  1 second to approaching prototype
 S2   4801.83  spotter   Clear
 S2   4804.43  engineer  Gap to P19 ahead is 33.0 seconds, they're 0.3 a lap quicker, plus 27 iRating available
 S2   4808.73  engineer  Contact, you're at 12x
-S2   4809.03  spotter   Wait, After P12, 14 seconds
-S2   4811.13  spotter   Wait, 12 seconds
+S2   4811.03  spotter   Wait, After P12, 12 seconds
 S2   4811.53  engineer  P10 lapping you, 5 seconds back
-S2   4813.23  spotter   Wait, 10 seconds
+S2   4813.13  spotter   Wait, 10 seconds
 S2   4813.73  engineer  P10 lapping you, 3 seconds back
-S2   4815.33  spotter   Wait, 8 seconds
+S2   4815.23  spotter   Wait, 8 seconds
 S2   4816.33  engineer  P10 lapping you, 1 second back
 S2   4816.43  spotter   Wait, 9 seconds
 S2   4817.33  engineer  P11 lapping you, 1 second back

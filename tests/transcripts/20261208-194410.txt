@@ -1,5 +1,8 @@
 S0   3865.95  engineer  Cold tyres
+S0   3880.15  spotter   Wait, After P13, 6 seconds
 S0   3881.15  engineer  Loss of control, you're at 2x
+S0   3882.15  spotter   Wait, 4 seconds
+S0   3884.15  spotter   Wait, 3 seconds
 S0   3914.55  engineer  Remember, cold tyres
 S0   3914.55  engineer  Radio call 2
 S0   3922.15  engineer  Off track, you're at 3x

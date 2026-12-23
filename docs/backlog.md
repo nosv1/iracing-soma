@@ -77,6 +77,12 @@ the date and how they were fixed.
 
 ## Open design calls (his)
 
+- **Push or bring it home: iRating against safety rating** (12-23, his: "to gain irating one must push, but pushing
+  risks irating"). No official formula ties the two; the link is risk. At a level of push: expected iRating change =
+  Σ P(outcome | push) × the iRating change of that outcome (gain places, hold, lose places, crash out); the SR cost beside
+  it is his incidents per corner at that push. The piece only his data gives: how his incident rate rises as his laps
+  get closer to his best (races.db has laps and incidents by lap). The strategist's hat; his goal order (finish, then
+  the expected position) decides which wins. Measure first, then the call.
 - **A race view in the Debrief** (12-23, his: "this debrief page is mainly a personal view of the race, but im curious on a
   race view too, like what did everyone else do, when did they pit, time lost with traffic, anyone take tires? etc";
   thoughts for later). races.db already has every car's laps and stops; "did they take tyres" (below, Calls to build) is
@@ -738,6 +744,13 @@ the date and how they were fixed.
 - **Hide / show the track map's legend** (12-20, his: "a toggle to hide/show track legend (preferably on the legend)"):
   the "On the map" key box over the Track tab's map (`mapkeybox`, settings.html) covers part of the track. A toggle on
   the box itself folds it down to its heading and back; remembered between visits.
+
+## Thoughts for later (his: not to build, kept so they aren't lost)
+
+- **Last chance to pit in qualifying** (12-23, his; "an extravagant scenario"). Lap-count qualifying gets "safe by" too, or
+  instead: when he can no longer pit and still get a lap in. His case: out on track he finds it's wet; past some time it's
+  too late to come in and change tyres. That moment = the rest of the out lap + the stop + pit exit, before the last lap
+  must start; a lap-count qualifying must finish its lap before the clock ends, so the timed lap counts too.
 
 ## Debt
 

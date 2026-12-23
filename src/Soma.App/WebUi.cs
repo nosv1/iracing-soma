@@ -46,7 +46,7 @@ internal sealed class WebUi : IDisposable
             new LappedAheadFact(1, 3, []), new LappedAheadFact(3, 3, []), new LappedAheadFact(3, 3, [1])), true, [Moment.OnChange]),
         new("hotLapBehind", "Hot lap behind", Ex("practice and qualifying, on your out lap: a car on any later lap closing from behind, counted in; at once if it's already close when you come out",
             new HotLapFact(5, First: true), new HotLapFact(3, First: false), new HotLapFact(1, First: false)), true, [Moment.OnChange]),
-        new("rejoin", "Safe to rejoin", Ex("race, green: stopped or slow after being up to speed; the spotter, from clips rendered ahead",
+        new("rejoin", "Safe to rejoin", Ex("any session, green: after a spin or an off, once you can decide (slow, and stopped or off the track); the spotter, from clips rendered ahead",
             new RejoinFact([RejoinPhrases.Wait, RejoinPhrases.After(5), RejoinPhrases.Seconds(14)]), new RejoinFact([RejoinPhrases.Wait, RejoinPhrases.Seconds(12)]),
             new RejoinFact([RejoinPhrases.Safe])), true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", Ex("then a countdown",

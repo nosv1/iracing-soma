@@ -9,15 +9,16 @@ public class RejoinTests
     /// up to speed about 469 s. Gaps on iRacing's reference lap (15.74 s). At 448 s the first gap of 4 s or more was
     /// after car 11, stopped just up the road (a lap away, so its time held at 15 s), until it got going; from 451 s none
     /// was, so the biggest (2 s, after the car then P5) counted down to the 5 s that opened at 462.1 s. He went at
-    /// 463.5 s: quiet from there (before this rule: "Wait" at 463.7 s as he pulled away). 12-15: "Safe" needs 6 s, so the 5.6 s opening he took isn't called.</summary>
+    /// 463.5 s: quiet from there (before this rule: "Wait" at 463.7 s as he pulled away). 12-23: nothing until he can decide
+    /// (stopped at 445.4 s; it was 443.9 s, still spinning), and at 447.5 s car 11, stopped just up the road, reads a lap away. 12-15: "Safe" needs 6 s, so the 5.6 s opening he took isn't called.</summary>
     [Fact]
     public void TheSpinAtSouthernNational()
     {
         List<string> said = [.. Said("snmp_spin").Select(s => $"{s.Time:F1} {s.Fact.ToSpeech()}")];
 
         Assert.Equal([
-            "443.9 Wait, After P6, 3 seconds, 4 second gap",
-            "446.0 Wait, 1 second",
+            "445.4 Wait, After P6, 2 seconds, 4 second gap",
+            "447.5 Wait, 15 seconds",
             "447.7 Wait, After P10, 15 seconds, 4 second gap",
             "449.8 Wait, 15 seconds",
             "451.1 Wait, After P5, 12 seconds, 2 second gap",
@@ -80,14 +81,10 @@ public class RejoinTests
         Assert.DoesNotContain(Said("glen_spin"), s => s.Fact.ToSpeech().Contains("After P1,", StringComparison.Ordinal));
 
     /// <summary>glen_run_wide: the 12-15 league race, off at 3121 s, slowest 84 kph at 3123.2 s, never stopped. Live "Wait"
-    /// came 6 times, to 3131.3 s and 195 kph. Quiet once he's driving on.</summary>
+    /// came 6 times, to 3131.3 s and 195 kph. Quiet once he's driving on; since 12-23 quiet throughout (never under 50 kph,
+    /// so never a moment to decide).</summary>
     [Fact]
-    public void DrivingOnWithoutStoppingIsQuiet()
-    {
-        List<(double Time, EventFact Fact)> said = Said("glen_run_wide");
-        Assert.NotEmpty(said);
-        Assert.All(said, s => Assert.True(s.Time < 3124.5, $"{s.Time:F1} {s.Fact.ToSpeech()}"));
-    }
+    public void DrivingOnWithoutStoppingIsQuiet() => Assert.Empty(Said("glen_run_wide"));
 
     [Fact]
     public void EveryPhraseHasAClip()
@@ -106,6 +103,45 @@ public class RejoinTests
     /// "Wait, 7 seconds" at 401.4 s (backlog Bugs: "only watch when he's the one in trouble"). Nothing to say.</summary>
     [Fact]
     public void BrakingForAWreckAheadIsNoRejoin() => Assert.Empty(Said("glen_wreck_ahead"));
+
+    /// <summary>practice_spin: 12-23 Oschersleben practice (FF1600), 2640 s to the end. Off at turn 8 (incident 1 at
+    /// 2659.8 s), then a spin off the track (incident 2 at 2662.0 s, yaw to 2.4 rad/s, down to 6 m/s); a car on a hot lap
+    /// 3 to 5 s behind ("Hot lap behind, 3 seconds"). Practice had no rejoin watch (races only): nothing was said. His
+    /// call, 12-23: every session, "just in case I want to rejoin without going to the pits". Worked from iRacing's
+    /// estimated times at 2661.9 s: him 72.0; P8 66.2 (5.8 s back), P12 61.6 (10.4 s), the next over a minute back. P8 to
+    /// P12 is 4.6 s, under the 6 s clear gap; the first that big opens after P12. At 2663.9 s: 72.3 against 63.5, 8.8 s.
+    /// He reset to the pits at 2665.7 s: nothing more. Said from 2662.3 s, off the track and under 50 kph (12-23).</summary>
+    [Fact]
+    public void ASpinInPracticeSaysWait()
+    {
+        List<string> said = [.. Said("practice_spin").Select(s => $"{s.Time:F1} {s.Fact.ToSpeech()}")];
+
+        Assert.Equal([
+            "2662.3 Wait, After P12, 10 seconds",
+            "2664.3 Wait, 8 seconds",
+        ], said);
+    }
+
+    /// <summary>glen_quali_slide: 12-15 BWRL Glen qualifying (Merc GT3), 150-175 s. Braking from 55 m/s at 0.84 of the lap,
+    /// the car stepped out: yaw 1.13 rad/s at 164.3 s (over the 1.0 spin mark), 56° sideways at 165.3 s and 31 m/s; he
+    /// caught it, then ran off the track at 168.3 s at 32 kph and rolled back on at 170.4 s. With qualifying watched (12-23)
+    /// it first said "Safe to rejoin" at 165.8 s, mid-slide at 98 kph. His rule, 12-23: "I need to hear wait when I can
+    /// finally decide": under 50 kph, and stopped or off the track. So once, as he goes off at 32 kph.</summary>
+    [Fact]
+    public void ASlideIsSaidOnlyOnceHeCanDecide() =>
+        Assert.Equal(["168.1 Safe to rejoin"], [.. Said("glen_quali_slide").Select(s => $"{s.Time:F1} {s.Fact.ToSpeech()}")]);
+
+    /// <summary>glen_spin_pit_entry: 12-20 IMSA Glen race (Merc GT3), 9815-9850 s. Just before pit entry the car stepped
+    /// out at 108 kph (yaw -1.2 rad/s at 9832.0 s, 65° of slip), slid into the pit-entry lane (iRacing's surface
+    /// "approaching pits" from 9833.0 s) and stopped there at 9835 s; back on the track at 9842 s. The watch counted only
+    /// on or off track, so it ended in the pit-entry lane: nothing said while he sat there.</summary>
+    [Fact]
+    public void ASpinIntoThePitEntryLaneIsWatched()
+    {
+        List<(double Time, EventFact Fact)> said = Said("glen_spin_pit_entry");
+
+        Assert.Contains(said, s => s.Time is > 9833 and < 9842);
+    }
 
     private static List<(double Time, EventFact Fact)> Said(string fixture) => SaidIn(Recordings.Loader(fixture).Frames());
 

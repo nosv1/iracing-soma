@@ -3,6 +3,7 @@ S0     60.02  engineer  P13 or better gains iRating
 S0     61.02  engineer  session changed
 S0     99.52  engineer  Cold tyres
 S0    120.12  engineer  1 minute left in practice
+S0    127.22  spotter   Safe to rejoin
 S0    132.72  spotter   Car right
 S0    133.12  engineer  Off track, you're at 1x
 S0    136.72  spotter   Still there
@@ -62,15 +63,13 @@ S2    182.73  spotter   Clear
 S2    183.53  spotter   Car left
 S2    183.93  spotter   Two left
 S2    184.43  spotter   Clear
-S2    185.53  spotter   Wait, After P21, 5 seconds
 S2    186.63  engineer  Contact, you're at 4x. You're over your incident rate, 11 clean laps to get it back
 S2    186.93  spotter   Car right
-S2    187.53  spotter   Wait, 4 seconds
 S2    187.63  spotter   Three wide
 S2    188.43  spotter   Clear right
 S2    188.93  spotter   Clear
-S2    189.53  spotter   Wait, 3 seconds
-S2    191.53  spotter   Wait, 1 second
+S2    190.13  spotter   Wait, After P21, 2 seconds
+S2    192.13  spotter   Wait, 1 second
 S2    192.83  spotter   Wait, After P21, 1 second
 S2    200.15  engineer  Consider setting to dry tyres, track is very lightly wet
 frame errors: 0

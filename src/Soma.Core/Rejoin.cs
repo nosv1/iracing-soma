@@ -42,7 +42,8 @@ internal static class RejoinPhrases
 
 /// <summary>
 /// His rules (12-13). Armed once he's been up to speed (<see cref="OffWatch.DefaultUpToSpeed"/> of a normal lap for
-/// <see cref="OffWatch.SteadyS"/>) under green in a race, off pit road. Dropping below <see cref="SlowPace"/> starts
+/// <see cref="OffWatch.SteadyS"/>) under green, off pit road, in any session (his, 12-23: practice and qualifying too,
+/// to rejoin without going to the pits). Dropping below <see cref="SlowPace"/> starts
 /// the watch; getting back up to speed, a caution or pit road ends it, and once he's stopped and pulls away
 /// (<see cref="GoingPace"/>) it falls silent; if he never stopped, it's silent while he's that much over his slowest
 /// (12-15, the Glen: ran wide at 84 kph, and "Wait" came 6 times up to 195 kph). While it runs, the cars behind on track and when
@@ -83,6 +84,12 @@ internal sealed class RejoinWatch
     public double SpinYawRadS { get; set; } = DefaultSpinYawRadS;
 
     public double TroubleS { get; set; } = DefaultTroubleS;
+
+    /// <summary>Nothing is said at or above this (his, 12-23, from the Glen qualifying of 12-15: a 56° slide under braking,
+    /// saved on track at 98 kph, got "Safe to rejoin"). See <see cref="CanDecide"/>.</summary>
+    public const double DefaultMaxSpeedKph = 50;
+
+    public double MaxSpeedKph { get; set; } = DefaultMaxSpeedKph;
 
     private double? _troubleAt;
     private int _incidents = -1;
@@ -126,8 +133,8 @@ internal sealed class RejoinWatch
         double now = session.SessionTime;
         double? pace = me is null ? null : PaceNow(me, now);
         TrackTrouble(session, me, now);
-        if (me is null || !session.IsRace || session.State != SessionState.Racing || !session.ClassStarted || session.CautionOut || me.OnPitRoad
-            || me.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack))
+        if (me is null || session.State != SessionState.Racing || !session.ClassStarted || session.CautionOut || me.OnPitRoad
+            || !OnCircuit(me))
         {
             Reset();
             return null;
@@ -154,8 +161,16 @@ internal sealed class RejoinWatch
         _slowest = Math.Min(_slowest, p);
         // Not latched: a car that slows again (the slide becomes a spin) hears "Wait" again.
         bool drivingOn = !_stopped && p >= _slowest + GoingPace;
-        return _going || drivingOn ? null : Call(session, me, now);
+        return _going || drivingOn || !CanDecide(session, me) ? null : Call(session, me, now);
     }
+
+    /// <summary>His rule (12-23): "wait until I can actually act on the wait call ... mid-slide, I don't need to hear
+    /// wait. I need to hear wait when I can finally decide." Under <see cref="MaxSpeedKph"/> and stopped, or off the track
+    /// (the pit-entry lane is beside it). The watch runs from the trouble on, its clips rendered ahead, so the first call
+    /// comes the moment he can decide. The Glen qualifying save (12-15) rolled on through the corner on track: never.</summary>
+    private bool CanDecide(Session session, Car me) =>
+        session.SpeedMs * 3.6 < MaxSpeedKph
+        && (_stopped || me.TrackSurface is TrackSurface.OffTrack or TrackSurface.ApproachingPits);
 
     private void Reset()
     {
@@ -218,12 +233,14 @@ internal sealed class RejoinWatch
         }
         (_targetIdx, _saidAt) = (after.Idx, now);
         int seconds = Math.Max(1, (int)Math.Round(inS, MidpointRounding.AwayFromZero));
-        if (seconds > RejoinPhrases.MaxSeconds || after.Position is < 1 or > RejoinPhrases.MaxPosition)
+        if (seconds > RejoinPhrases.MaxSeconds)
         {
             return new RejoinFact([RejoinPhrases.Wait]);
         }
         List<string> parts = [RejoinPhrases.Wait];
-        if (newTarget && after.SameClass(me)) // another class's place means nothing to him (12-15: a GTP was "P1")
+        // Another class's place means nothing to him (12-15: a GTP was "P1"); in practice a car with no lap yet has no
+        // place (0), so only the seconds are said (12-23).
+        if (newTarget && after.SameClass(me) && after.Position is >= 1 and <= RejoinPhrases.MaxPosition)
         {
             parts.Add(RejoinPhrases.After(after.Position));
         }
@@ -258,6 +275,12 @@ internal sealed class RejoinWatch
         return biggest!.Value;
     }
 
+    /// <summary>On the track, off it, or in the pit-entry lane beside it (iRacing's "approaching pits"; pit road is
+    /// <see cref="Car.OnPitRoad"/>). 12-20, the Glen at 9833 s: he spun into the pit-entry lane and stopped there, and a
+    /// watch that took only on or off track ended. Other calls leave that lane out on purpose: a car there is pitting.</summary>
+    private static bool OnCircuit(Car car) =>
+        car.TrackSurface is TrackSurface.OnTrack or TrackSurface.OffTrack or TrackSurface.ApproachingPits;
+
     /// <summary>The cars on track behind him, soonest first, and the seconds until each reaches his spot.</summary>
     private static List<(Car Car, double AtS)> Coming(Session session, Car me)
     {
@@ -265,7 +288,7 @@ internal sealed class RejoinWatch
         foreach (Car car in session.Cars.Values.Take(MaxCars))
         {
             if (car.Idx == me.Idx || !car.InFrame(session) || car.LapDist < 0 || car.OnPitRoad
-                || car.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack)
+                || !OnCircuit(car)
                 || BehindS(session, me, car) is not { } atS)
             {
                 continue;

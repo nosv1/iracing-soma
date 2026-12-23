@@ -86,8 +86,12 @@ Session time in seconds, race session. Positions are class positions at the line
   on the line if it's changed from expected significantly". Builds on the 12-14 backlog item ("clear by 30 seconds": the
   time to spare to start his last lap, each lap of the run). Places: leaving the pits, at radio call 2, and at the line only
   when it moved.
-  **Open:** safe by what (time left at the line when his planned laps are done, or before the flag for his last lap), and
-  how much is "significantly" (a setting either way).
+  **His answers (12-23):** timed qualifying only: the spare to the briefing's window end (the 10:00 line), so he can build a
+  gap with confidence. Safe by = clock left − window end − the time to start his last planned lap (typical lap); with
+  "last lap finishes" off, to finish it. **No buffer** in safe by; leave-by keeps its buffer. Worked: lap 1:42.6, line
+  10:00, starting timed lap 3 of 5 at 14:00 left: lap 5 starts at 10:34.8, "Safe by 35 seconds". At the line only when
+  it moved more than a setting (5 s, Claude's default). Below zero, the fix: "One lap short: push, or drop a lap". All
+  his OK ("all sounds good").
 
 ## D. Later (his, not designed)
 
@@ -136,7 +140,8 @@ Session time in seconds, race session. Positions are class positions at the line
   (about 1.1 a lap) and 30 in stint 2 (about 1.3): wear sped up as the laps slowed.
 - **iRating in a league race.** The grid said "P16 or better gains iRating", and the passing calls said "plus 80 iRating
   available". iRacing doesn't change iRating in a hosted or league race. The expected-position goal (rank by iRating) still
-  means something there; the word "iRating" in the calls doesn't. **Open:** his call on wording for league races.
+  means something there; the word "iRating" in the calls doesn't. **His call (12-23):** keep it as is: "i still like
+  knowing the number regardless if no irating is at risk or to gain". No change.
 - **Three gap calls on the last lap** (21:41:38 to 21:41:59, "Gap to the P6 to P7 group ahead", then P5 to P6, then P4 to
   P5), after the leader's checkered. Probably A1's cause (the session's state changed); not looked into.
   **12-23, from the new golden (this race, replayed with A1 fixed):** still there, at 5852, 5860 and 5872 s, each one

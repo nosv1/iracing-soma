@@ -439,7 +439,6 @@ S2   4759.00  engineer  Box this lap / Fuel only, add 35 litres
 S2   4761.30  spotter   Still there
 S2   4765.30  spotter   Still there
 S2   4768.50  spotter   Clear
-S2   4797.40  spotter   Wait, After P20, 10 seconds
 S2   4797.50  engineer  Contact, you're at 21x
 S2   4812.60  engineer  Box, box
 S2   4814.90  engineer  Pace car is rolling, 21 seconds ahead
