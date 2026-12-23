@@ -39,16 +39,15 @@ S2    133.08  spotter   Still there
 S2    134.08  spotter   Clear
 S2    136.78  spotter   Car left
 S2    138.68  spotter   Two left
-S2    139.78  spotter   Wait, After P14, 3 seconds
 S2    139.98  spotter   Car left
 S2    140.38  spotter   Two left
+S2    140.98  spotter   Wait, After P14, 2 seconds
 S2    141.08  spotter   Wait, After P15, 8 seconds
 S2    141.98  engineer  Off track, you're at 1x. You're over your incident rate, 4 clean laps to get it back
 S2    142.78  spotter   Car left
 S2    143.28  spotter   Clear
 S2    156.68  engineer  Debris
 S2    157.18  spotter   Car left
-S2    157.88  spotter   Wait, After P15, 5 seconds
 S2    158.48  spotter   Clear
 S2    160.18  engineer  Off track, you're at 2x. You're over your incident rate, 8 clean laps to get it back
 S2    161.28  spotter   Car left

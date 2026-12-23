@@ -127,9 +127,9 @@ S2   1471.42  engineer  3 seconds
 S2   1526.62  engineer  1 second
 S2   1539.92  spotter   Car left
 S2   1544.12  spotter   Clear
-S2   1581.42  spotter   Wait
 S2   1582.12  engineer  Prototype approaching, 5 seconds
 S2   1582.82  engineer  Loss of control, you're at 3x
+S2   1583.02  spotter   Wait
 S2   1583.92  engineer  3 seconds to approaching prototype
 S2   1588.52  engineer  1 second
 S2   1599.32  engineer  Prototype approaching, 5 seconds
@@ -169,9 +169,7 @@ S2   2343.42  engineer  1 second to approaching prototypes
 S2   2346.52  spotter   Clear
 S2   2349.92  engineer  Off track, you're at 4x
 S2   2350.12  engineer  Gap to the P6 to P8 group ahead is 7.4 seconds, P8 is 0.2 a lap quicker, plus 58 iRating available
-S2   2352.02  spotter   Wait, 21 seconds
 S2   2352.32  spotter   Car right
-S2   2355.02  spotter   Wait, 20 seconds
 S2   2356.32  spotter   Still there
 S2   2358.32  spotter   Clear
 S2   2420.32  engineer  2 prototypes approaching, 5 seconds

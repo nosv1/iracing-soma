@@ -51,16 +51,13 @@ S2    424.83  engineer  Debris
 S2    469.83  engineer  Slowest ahead is P5, 0.1 quicker
 S2    470.63  engineer  Personal best, 1:23.27
 S2    553.23  engineer  Slowest ahead is P5, 0.2 quicker
-S2    565.43  spotter   Wait, After P17, 14 seconds
 S2    566.83  engineer  Off track, you're at 1x
-S2    567.53  spotter   Wait, 13 seconds
 S2    570.73  spotter   Car right
 S2    574.63  spotter   Clear
 S2    616.63  spotter   Car right
 S2    618.73  spotter   Clear
 S2    640.53  engineer  5 laps to go
 S2    662.93  engineer  Debris
-S2    682.43  spotter   Wait, After P17, 18 seconds
 S2    683.73  engineer  Off track, you're at 2x
 S2    809.33  engineer  3 laps to go
 S2    948.23  engineer  Off track, you're at 3x

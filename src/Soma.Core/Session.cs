@@ -46,6 +46,8 @@ internal sealed class Session
     public double PitFuelL { get; set; }
     /// <summary>His car's yaw rate, rad/s; NaN when the recording lacks it (12-23: a spin shows here before it counts).</summary>
     public double YawRateRadS { get; set; } = double.NaN;
+    /// <summary>His car's speed, m/s; 0 when the recording lacks it.</summary>
+    public double SpeedMs { get; set; }
     /// <summary>Litres in his tank; -1 unknown.</summary>
     public double FuelLevelL { get; set; } = -1;
     /// <summary>Full-course caution (irsdk caution / caution waving, 0x4000 / 0x8000): not spoken as a flag.</summary>
@@ -388,6 +390,7 @@ internal sealed class Session
             PitService = frame.PitService,
             PitFuelL = frame.PitFuelL,
             YawRateRadS = frame.YawRateRadS,
+            SpeedMs = frame.SpeedMs,
             FuelLevelL = frame.FuelLevelL,
             UnderCaution = (frame.SessionFlags & CautionBits) != 0,
             PitsOpen = frame.PitsOpen,
@@ -468,6 +471,7 @@ internal sealed class Session
         PitService = newSession.PitService;
         PitFuelL = newSession.PitFuelL;
         YawRateRadS = newSession.YawRateRadS;
+        SpeedMs = newSession.SpeedMs;
         FuelLevelL = newSession.FuelLevelL;
         UnderCaution = newSession.UnderCaution;
         PitsOpen = newSession.PitsOpen;

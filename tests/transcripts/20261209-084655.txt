@@ -10,6 +10,7 @@ S1    154.82  engineer  Remember, cold tyres
 S1    154.82  engineer  Radio call 2
 S1    163.82  engineer  Off track, you're at 1x
 S1    180.02  engineer  5 minutes left in qualifying
+S1    302.72  spotter   Safe to rejoin
 S1    302.82  engineer  Loss of control, you're at 3x
 S1    324.82  engineer  Invalid lap
 S1    420.02  engineer  1 minute left in qualifying
@@ -51,7 +52,7 @@ S2    183.47  spotter   Still there
 S2    186.87  spotter   Clear
 S2    192.17  spotter   Car left
 S2    192.67  spotter   Clear
-S2    193.47  spotter   Wait, After P20, 15 seconds
+S2    194.17  spotter   Wait, After P20, 14 seconds
 S2    195.77  engineer  Contact, you're at 4x. You're over your incident rate, 9 clean laps to get it back
 S2    196.27  spotter   Car right
 S2    197.47  spotter   Clear
@@ -115,7 +116,7 @@ S2    860.68  spotter   Clear
 S2    861.08  engineer  Blue flag
 S2    879.28  engineer  P1 lapping you, 5 seconds back
 S2    882.88  engineer  3 seconds
-S2    887.18  spotter   Wait, After P3, 13 seconds
+S2    887.88  spotter   Wait, After P3, 13 seconds
 S2    889.28  spotter   Wait, After P2, 6 seconds
 S2    890.08  engineer  P1 lapping you, 1 second back
 S2    890.68  engineer  Loss of control, you're at 6x. You're over your incident rate, 12 clean laps to get it back
@@ -132,10 +133,9 @@ S2    917.98  engineer  1 second
 S2    918.38  engineer  Off track, you're at 8x. You're over your incident rate, 16 clean laps to get it back
 S2    920.18  engineer  Blue flag
 S2    940.68  engineer  P14 lapping you, 1 second back
-S2    949.48  spotter   Wait, After P4, 9 seconds
+S2    951.18  spotter   Wait, After P4, 9 seconds
 S2    951.38  engineer  Blue flag
-S2    951.58  spotter   Wait, 8 seconds
 S2    951.98  engineer  Loss of control, you're at 10x. You're over your incident rate, 20 clean laps to get it back
-S2    953.68  spotter   Wait, 7 seconds
-S2    955.78  spotter   Wait, 5 seconds
+S2    953.28  spotter   Wait, 7 seconds
+S2    955.38  spotter   Wait, 5 seconds
 frame errors: 0
