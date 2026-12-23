@@ -258,6 +258,64 @@ public class IncidentTests
     [InlineData(6, "Incidents")]
     public void KindFromThePoints(int added, string kind) => Assert.Equal(kind, IncidentFact.Kind(added));
 
+    /// <summary>The allowance (his, 12-23), worked by hand for this morning's Oschersleben race: 14 turns, his formula licence
+    /// B 1.47, about 10 laps. Holding 1.47 in B needs 16 + 0.47 × (30 − 16) = 22.58 corners per incident: 10 × 14 ÷ 22.58 =
+    /// 6.2, so 6. His default 4.00 in B is the chart's 48 at once: 10 × 14 ÷ 48 = 2.9, so 2 (rounded down, never promised).</summary>
+    [Theory]
+    [InlineData(1.47, 10, 6)]
+    [InlineData(4.0, 10, 2)]
+    [InlineData(4.0, 0, 0)]
+    public void AllowanceIsTheLapsTurnsOverTheDesiredRatingsCpi(double desiredSr, int laps, int allowance)
+    {
+        var info = new SessionInfo(new WeekendInfo(449, 1, IsOfficial: true, Turns: 14), [],
+            [new DriverEntry(0, "Me", UserId: 1, LicString: "B 1.47")], DriverCarIdx: 0);
+        Assert.Equal(allowance, IncidentWatch.For(info, laps, desiredSr));
+    }
+
+    /// <summary>The desired rating in his licence's class: B 1.47 wanting 4.00 is the chart's B 4.00.</summary>
+    [Fact]
+    public void DesiredRatingKeepsHisClass() =>
+        Assert.Equal(SafetyRating.RequiredCpi(3, 4.0), SafetyRating.RequiredCpi("B 1.47", 4.0));
+
+    /// <summary>His words (12-23).</summary>
+    [Theory]
+    [InlineData(1, 1, 5, "Off track, you're at 1x, 5x left")]
+    [InlineData(2, 6, 0, "Loss of control, you're at 6x, allowance used, keep it clean")]
+    [InlineData(4, 10, -4, "Contact, you're at 10x, 4 over your allowance, keep it clean")]
+    public void AnIncidentSaysWhatsLeftOfTheAllowance(int added, int total, int left, string said) =>
+        Assert.Equal(said, new IncidentFact(added, total, null, null, left).ToSpeech());
+
+    [Fact]
+    public void TheAllowanceOnTheGrid() => Assert.Equal("Incident allowance, 6x", new IncidentAllowanceFact(6).ToSpeech());
+
+    /// <summary>12-23's Oschersleben official race (this PC only). In the car on the grid at 46.1 s, iRacing's time left is
+    /// the gridding countdown (73 s); the race is 720 s. His lap this event: qualifying's 93.48. 720 ÷ 93.48 = 7.7, so 7 + 1
+    /// (the finish rule) = 8 laps; × 14 turns ÷ 48 (B at his default 4.00) = 2.33: "Incident allowance, 2x". No P1 on the
+    /// grid, so the leader's estimate is empty there. Qualifying's incidents stay as they were (official races only).</summary>
+    [Fact]
+    public void OscherslebenAllowanceOnTheGrid()
+    {
+        if (!Recordings.Full().TryGetValue("20261223-101650", out string? dir))
+        {
+            return; // full recordings are local only
+        }
+        var player = new Player(new PlayerConstants([]));
+        Session? session = null;
+        var said = new List<string>();
+        foreach (Frame frame in new RecordingLoader(dir).Frames())
+        {
+            FrameResult packet = Handler.OnFrame(session, frame, player);
+            session = packet.Session;
+            said.AddRange(packet.EventFacts.Where(f => f is IncidentFact or IncidentAllowanceFact)
+                .Select(f => $"S{frame.SessionNum} {frame.SessionTime:F1} {f.ToSpeech()}"));
+        }
+        Assert.Equal([
+            "S1 369.0 Off track, you're at 1x",
+            "S1 384.2 Loss of control, you're at 3x",
+            "S2 46.1 Incident allowance, 2x",
+        ], said);
+    }
+
     /// <summary>12-18 (his, in qualifying): an off track there is said too.</summary>
     [Fact]
     public void QualifyingSaysTheCount() =>

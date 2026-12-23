@@ -122,7 +122,7 @@ internal sealed class CallScheduler
         SessionChangedFact => FactKind.SessionChanged,
         PaceCarFact => FactKind.PaceCar,
         GridUpFact or GriddingClosedFact or TimeLeftFact => FactKind.SessionTiming,
-        IncidentFact or IncidentRateBackFact => FactKind.Incidents,
+        IncidentFact or IncidentRateBackFact or IncidentAllowanceFact => FactKind.Incidents,
         ColdTyresFact => FactKind.ColdTyres,
         PassFact => FactKind.PositionGained,
         TyreFact => FactKind.Tyres,

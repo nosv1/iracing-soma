@@ -164,6 +164,9 @@ internal sealed class Player
     /// <summary>Incidents to say this frame, once settled; null most frames.</summary>
     public IncidentFact? NewIncidents { get; private set; }
 
+    /// <summary>The race's incident allowance, said once (official races, 12-23); null most frames.</summary>
+    public IncidentAllowanceFact? NewIncidentAllowance { get; private set; }
+
     /// <summary>Re-arms every milestone from the constants (the constants never change).</summary>
     public void HandleSessionChange()
     {
@@ -282,6 +285,7 @@ internal sealed class Player
         }
         TyreStints.Update(session, LastLapGreen);
         NewIncidents = Incidents.Update(session);
+        NewIncidentAllowance = Incidents.UpdateAllowance(session);
         MarkLapClean(session); // before the watches that read it (qualifying, 12-13)
         NewWentOff = Offs.Update(session);
         NewPass = Passes.Update(session, Offs);

@@ -144,6 +144,9 @@ internal sealed record SomaSettings
     public double RejoinSpinYawRadS { get; init; } = RejoinWatch.DefaultSpinYawRadS;
     public double RejoinMaxSpeedKph { get; init; } = RejoinWatch.DefaultMaxSpeedKph;
 
+    /// <summary>The safety rating he wants: official races' incident allowance (12-23).</summary>
+    public double DesiredSafetyRating { get; init; } = IncidentWatch.DefaultDesiredSr;
+
     /// <summary>The fuel window's service is his once the pit fuel moves more than this (B1, 12-23).</summary>
     public double WindowFuelMovedL { get; init; } = WindowServiceWatch.DefaultMovedL;
     public double RejoinGoingPace { get; init; } = RejoinWatch.DefaultGoingPace;
@@ -370,6 +373,7 @@ internal sealed record SomaSettings
         RejoinTroubleS = Math.Clamp(double.IsFinite(RejoinTroubleS) ? RejoinTroubleS : RejoinWatch.DefaultTroubleS, 1, 30),
         RejoinSpinYawRadS = Math.Clamp(double.IsFinite(RejoinSpinYawRadS) ? RejoinSpinYawRadS : RejoinWatch.DefaultSpinYawRadS, 0.3, 5),
         RejoinMaxSpeedKph = Math.Clamp(double.IsFinite(RejoinMaxSpeedKph) ? RejoinMaxSpeedKph : RejoinWatch.DefaultMaxSpeedKph, 10, 200),
+        DesiredSafetyRating = Math.Clamp(double.IsFinite(DesiredSafetyRating) ? DesiredSafetyRating : IncidentWatch.DefaultDesiredSr, 1, 4.99),
         WindowFuelMovedL = Math.Clamp(double.IsFinite(WindowFuelMovedL) ? WindowFuelMovedL : WindowServiceWatch.DefaultMovedL, 0.5, 10),
         RejoinGoingPace = Math.Clamp(double.IsFinite(RejoinGoingPace) ? RejoinGoingPace : RejoinWatch.DefaultGoingPace, 0.01, 0.5),
         TrackSpots = TrackSpots.Count > MaxTracks

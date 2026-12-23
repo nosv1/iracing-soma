@@ -21,6 +21,7 @@ S1    481.22  engineer  Qualified P8, 1.9 off P1, 1.0 off P6 for iRating
 S2      1.18  engineer  session changed
 S2      1.18  engineer  Gridding has started
 S2     59.08  engineer  1 minute until gridding closes
+S2     65.07  engineer  Incident allowance, 3x
 S2     65.07  engineer  Strength of field 1780. You're 7th of 12 by iRating
 S2     65.07  engineer  P6 or better gains iRating
 S2     72.98  engineer  1
@@ -44,7 +45,7 @@ S2    196.18  engineer  Debris
 S2    216.68  engineer  10 laps to go
 S2    216.68  engineer  Even with P2, the slowest ahead
 S2    253.98  spotter   Wait, After P8, 5 seconds
-S2    255.28  engineer  Off track, you're at 1x
+S2    255.28  engineer  Off track, you're at 1x, 2x left
 S2    260.78  engineer  Meatball
 S2    261.98  spotter   Wait, 1 second
 S2    262.38  spotter   Safe to rejoin

@@ -24,6 +24,7 @@ S1    481.15  engineer  Qualified P16, 3.3 off P1
 S2      1.12  engineer  session changed
 S2      1.12  engineer  Gridding has started
 S2     59.02  engineer  1 minute until gridding closes
+S2     78.92  engineer  Incident allowance, 13x
 S2     78.92  engineer  Strength of field 1851. You're 4th of 33 by iRating
 S2     78.92  engineer  P16 or better gains iRating
 S2     89.03  engineer  30 seconds
@@ -189,7 +190,7 @@ S2   2048.15  engineer  1 second to approaching prototype
 S2   2225.75  engineer  Personal best, 1:53.83
 S2   2266.45  engineer  Prototype approaching, 5 seconds
 S2   2276.85  engineer  3 seconds
-S2   2283.85  engineer  Loss of control, you're at 2x
+S2   2283.85  engineer  Loss of control, you're at 2x, 11x left
 S2   2283.85  engineer  1 second to approaching prototype
 S2   2284.35  spotter   Wait, After P12, 8 seconds
 S2   2286.35  spotter   Wait, 7 seconds
@@ -274,7 +275,7 @@ S2   3243.18  spotter   Still there
 S2   3245.68  spotter   Clear
 S2   3246.88  engineer  Gap to the P6 to P7 group ahead is 4.5 seconds, you're 0.3 a lap quicker than P7, plus 57 iRating available
 S2   3266.98  engineer  Track is very lightly wet, box for dry tyres
-S2   3277.78  engineer  Off track, you're at 3x
+S2   3277.78  engineer  Off track, you're at 3x, 10x left
 S2   3279.78  engineer  Fastest lap, P19, 1:50.30
 S2   3308.98  engineer  Prototype approaching, 5 seconds
 S2   3319.78  engineer  3 seconds
@@ -344,7 +345,7 @@ S2   3896.48  engineer  The leader will lap you in 2 laps. Boxing now adds a sto
 S2   3900.08  engineer  Blue flag car ahead, 3 seconds
 S2   3902.08  engineer  Gap to P5 ahead is 10.4 seconds, they're 1.0 a lap quicker, plus 70 iRating available
 S2   3904.38  engineer  Prototype approaching, 5 seconds
-S2   3907.08  engineer  Off track, you're at 4x
+S2   3907.08  engineer  Off track, you're at 4x, 9x left
 S2   3919.38  engineer  Fastest lap, P17, 1:43.46
 S2   3928.68  engineer  3 seconds to approaching prototype
 S2   3935.08  engineer  1 second
@@ -397,7 +398,7 @@ S2   4567.18  spotter   Car right
 S2   4571.18  spotter   Clear
 S2   4572.08  spotter   Car right
 S2   4573.38  spotter   Clear
-S2   4575.48  engineer  Loss of control, you're at 6x
+S2   4575.48  engineer  Loss of control, you're at 6x, 7x left
 S2   4579.38  engineer  Prototype approaching, 5 seconds
 S2   4579.68  spotter   Wait, 15 seconds
 S2   4581.48  engineer  3 seconds to approaching prototype
@@ -421,14 +422,14 @@ S2   4611.80  engineer  Blue flag
 S2   4612.00  engineer  P2 lapping you, 1 second back
 S2   4616.40  spotter   Car right
 S2   4616.90  spotter   Clear
-S2   4626.10  engineer  Off track, you're at 7x
+S2   4626.10  engineer  Off track, you're at 7x, 6x left
 S2   4633.10  engineer  Prototype approaching, 5 seconds
 S2   4635.60  engineer  3 seconds
 S2   4642.20  engineer  1 second
 S2   4644.90  spotter   Car left
 S2   4645.80  spotter   Clear
 S2   4673.30  engineer  Prototype approaching, 5 seconds
-S2   4674.40  engineer  Loss of control, you're at 9x. You're over your incident rate, 8 clean laps to get it back
+S2   4674.40  engineer  Loss of control, you're at 9x, 4x left
 S2   4675.30  engineer  3 seconds to approaching prototype
 S2   4677.30  engineer  1 second
 S2   4683.70  engineer  Prototype approaching, 1 second
@@ -469,7 +470,7 @@ S2   4991.03  engineer  3 seconds
 S2   5016.25  engineer  1 second
 S2   5032.95  spotter   Car left
 S2   5035.05  spotter   Clear
-S2   5038.45  engineer  Off track, you're at 10x. You're over your incident rate, 11 clean laps to get it back
+S2   5038.45  engineer  Off track, you're at 10x, 3x left
 S2   5040.85  engineer  Blue flag
 S2   5042.85  engineer  Prototype approaching, 5 seconds
 S2   5044.75  engineer  P11 lapping you, 5 seconds back
@@ -551,7 +552,6 @@ S2   6162.38  engineer  3 seconds
 S2   6189.88  spotter   Car right
 S2   6190.48  spotter   Clear
 S2   6272.68  engineer  Blue flag car ahead, 3 seconds
-S2   6275.18  engineer  Incident rate is back on track
 S2   6279.28  engineer  Prototype approaching, 5 seconds
 S2   6290.38  engineer  3 seconds
 S2   6325.68  engineer  1 second
@@ -688,7 +688,7 @@ S2   8428.03  engineer  3 seconds to approaching prototype
 S2   8430.83  spotter   Car left
 S2   8432.73  spotter   Clear
 S2   8439.13  engineer  1 second to approaching prototype
-S2   8478.63  engineer  Off track, you're at 11x
+S2   8478.63  engineer  Off track, you're at 11x, 2x left
 S2   8523.43  engineer  Prototype approaching, 5 seconds
 S2   8527.13  engineer  3 seconds
 S2   8541.63  engineer  1 second
@@ -714,7 +714,7 @@ S2   8775.03  spotter   Clear
 S2   8799.83  engineer  Prototype approaching, 5 seconds
 S2   8833.85  spotter   Car right
 S2   8837.65  spotter   Clear
-S2   8914.95  engineer  Off track, you're at 12x
+S2   8914.95  engineer  Off track, you're at 12x, 1x left
 S2   8950.35  engineer  Prototype approaching, 5 seconds
 S2   8963.15  engineer  3 seconds
 S2   8998.55  engineer  1 second
@@ -764,11 +764,11 @@ S2   9802.55  engineer  Blue flag car ahead, 3 seconds
 S2   9802.75  engineer  1 second to approaching prototypes
 S2   9818.25  spotter   Car left
 S2   9819.55  spotter   Clear
-S2   9826.15  engineer  Off track, you're at 13x
+S2   9826.15  engineer  Off track, you're at 13x, allowance used, keep it clean
 S2   9828.45  spotter   Car left
 S2   9829.25  spotter   Clear
 S2   9833.15  spotter   Safe to rejoin
-S2   9835.15  engineer  Off track, you're at 14x
+S2   9835.15  engineer  Off track, you're at 14x, 1 over your allowance, keep it clean
 S2   9839.65  spotter   Wait, After P13, 18 seconds
 S2   9841.75  spotter   Wait, 16 seconds
 S2   9843.85  spotter   Wait, 14 seconds

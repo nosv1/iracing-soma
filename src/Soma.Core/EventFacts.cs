@@ -129,7 +129,8 @@ internal sealed record TimeLeftFact(int Seconds, SessionType Type, bool Gridding
 /// rate is over the one he wants, the clean laps to get it back: "You're over your incident rate, 3 clean laps to get it back"
 /// (<see cref="IncidentWatch.LapsToGetBack"/>); close to a hard line, how close: "3 to the penalty". No "1 every N
 /// minutes" (his, 12-18: he needs the calls, not the rate).</summary>
-internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? Next, int? LapsToGetBack) : EventFact
+internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? Next, int? LapsToGetBack, int? AllowanceLeft = null)
+    : EventFact
 {
     /// <summary>He was told he's over his rate (the clean laps to get it back).</summary>
     public bool Over => LapsToGetBack is > 0;
@@ -149,10 +150,23 @@ internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? N
         {
             said += $". {line}";
         }
+        if (AllowanceLeft is { } left)
+        {
+            return said + Allowance(left);
+        }
         return LapsToGetBack is { } laps and > 0
             ? said + $". You're over your incident rate, {laps} clean {(laps == 1 ? "lap" : "laps")} to get it back"
             : said;
     }
+
+    /// <summary>Official races, against the race's allowance (his words, 12-23): ", 5x left"; ", allowance used, keep it
+    /// clean"; ", 4 over your allowance, keep it clean".</summary>
+    public static string Allowance(int left) => left switch
+    {
+        > 0 => $", {left}x left",
+        0 => ", allowance used, keep it clean",
+        _ => $", {-left} over your allowance, keep it clean",
+    };
 
     /// <summary>What the points say happened (Chris, 12-09: "off track, you're at 2x"): iRacing gives
     /// 1x for off track, 2x for loss of control, 4x for contact; anything else is several at once.</summary>
@@ -163,6 +177,14 @@ internal sealed record IncidentFact(int Added, int Total, (int At, bool IsDq)? N
         4 => "Contact",
         _ => "Incidents",
     };
+}
+
+/// <summary>The race's incident allowance, official races, on the grid (his, 12-23): the incidents that keep this race at
+/// the corners per incident his desired safety rating needs, over the laps he expects to drive. "Incident allowance, 6x".
+/// An estimate: iRacing's rating rides about 1000 corners, older races dropping off (his: "estimates not prophets").</summary>
+internal sealed record IncidentAllowanceFact(int Allowance) : EventFact
+{
+    public override string ToSpeech() => $"Incident allowance, {Allowance}x";
 }
 
 /// <summary>Back inside his incident rate (D3, his, 12-21: "when I finish that clean stint, I want to be made aware that I'm

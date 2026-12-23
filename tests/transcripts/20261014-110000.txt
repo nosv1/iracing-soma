@@ -18,6 +18,7 @@ S1    481.18  engineer  Qualified P8, 1.7 off P1, on pace with P7 for iRating
 S2      1.13  engineer  session changed
 S2      1.13  engineer  Gridding has started
 S2     59.03  engineer  1 minute until gridding closes
+S2     61.42  engineer  Incident allowance, 5x
 S2     61.42  engineer  Strength of field 2123. You're 8th of 12 by iRating
 S2     61.42  engineer  P7 or better gains iRating
 S2     89.03  engineer  30 seconds
@@ -41,7 +42,7 @@ S2    245.73  engineer  P3 to P6 group ahead, plus 28 iRating available
 S2    255.63  engineer  Slowest ahead is P6, 0.1 quicker
 S2    279.23  spotter   Car right
 S2    281.93  spotter   Clear
-S2    282.03  engineer  Contact, you're at 4x. You're over your incident rate, 6 clean laps to get it back
+S2    282.03  engineer  Contact, you're at 4x, 1x left
 S2    313.23  spotter   Car right
 S2    314.23  spotter   Clear
 S2    314.33  engineer  Fastest lap, P1, 58.39
@@ -55,7 +56,7 @@ S2    375.33  engineer  Personal best, 59.35
 S2    440.33  engineer  Personal best, 58.99
 S2    457.53  spotter   Car right
 S2    460.23  spotter   Clear
-S2    462.33  engineer  Contact, you're at 8x. You're over your incident rate, 11 clean laps to get it back
+S2    462.33  engineer  Contact, you're at 8x, 3 over your allowance, keep it clean
 S2    494.13  engineer  Halfway home, 6 minutes left
 S2    494.13  engineer  Fastest lap, P1, 58.10
 S2    504.23  spotter   Car left
