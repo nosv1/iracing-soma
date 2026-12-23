@@ -12,7 +12,7 @@ S1    246.58  engineer  Down to P7
 S1    301.12  engineer  Qualified P7, 0.3 off P1
 S2      1.08  engineer  session changed
 S2      1.08  engineer  Gridding has started
-S2     43.77  engineer  Incident allowance, 6x
+S2     43.77  engineer  Incident allowance, 10x
 S2     43.77  engineer  Strength of field 2076. You're 11th of 13 by iRating
 S2     43.77  engineer  P8 or better gains iRating
 S2     60.08  engineer  1 minute until gridding closes

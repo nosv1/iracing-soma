@@ -22,7 +22,7 @@ S1    481.12  engineer  Qualified P8, 0.8 off P1
 S2      1.08  engineer  session changed
 S2      1.08  engineer  Gridding has started
 S2     59.08  engineer  1 minute until gridding closes
-S2     63.97  engineer  Incident allowance, 6x
+S2     63.97  engineer  Incident allowance, 9x
 S2     63.97  engineer  Strength of field 2010. You're 11th of 15 by iRating
 S2     63.97  engineer  P8 or better gains iRating
 S2     89.08  engineer  30 seconds
@@ -44,13 +44,13 @@ S2    139.98  spotter   Car left
 S2    140.38  spotter   Two left
 S2    140.98  spotter   Wait, After P14, 2 seconds
 S2    141.08  spotter   Wait, After P15, 8 seconds
-S2    141.98  engineer  Off track, you're at 1x, 5x left
+S2    141.98  engineer  Off track, you're at 1x, 8x left
 S2    142.78  spotter   Car left
 S2    143.28  spotter   Clear
 S2    156.68  engineer  Debris
 S2    157.18  spotter   Car left
 S2    158.48  spotter   Clear
-S2    160.18  engineer  Off track, you're at 2x, 4x left
+S2    160.18  engineer  Off track, you're at 2x, 7x left
 S2    161.28  spotter   Car left
 S2    163.78  spotter   Clear
 S2    167.68  engineer  P6 ahead, plus 35 iRating available

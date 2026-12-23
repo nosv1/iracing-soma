@@ -52,8 +52,9 @@ internal sealed class IncidentWatch
     /// <summary>Seconds the count must hold before it's said.</summary>
     public const double SettleS = 2.0;
 
-    /// <summary>The safety rating he wants (his, 12-23, a setting; default his 11-11 goal, 4.00): the allowance's rate.</summary>
-    public const double DefaultDesiredSr = 4.0;
+    /// <summary>The safety rating he wants (his, 12-23, a setting; default 3.00, his: 4.00 left short races 0x): the
+    /// allowance's rate.</summary>
+    public const double DefaultDesiredSr = 3.0;
 
     public double DesiredSr { get; set; } = DefaultDesiredSr;
 
@@ -163,9 +164,7 @@ internal sealed class IncidentWatch
         {
             return left + Math.Max(0, me.EventLapsCompleted);
         }
-        // Before the green the time left is the gridding countdown (12-23: 73 s on the grid at Oschersleben); the race's
-        // own length is the total then.
-        double clockS = session.State == SessionState.Racing ? session.SessionTimeRemain : session.SessionTimeTotal;
+        double clockS = session.RaceClockS; // before the green, the race's length (not the gridding countdown)
         if (session.DurationType != DurationType.Timed || clockS <= 0)
         {
             return null;

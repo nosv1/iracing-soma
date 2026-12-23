@@ -290,7 +290,7 @@ public class IncidentTests
 
     /// <summary>12-23's Oschersleben official race (this PC only). In the car on the grid at 46.1 s, iRacing's time left is
     /// the gridding countdown (73 s); the race is 720 s. His lap this event: qualifying's 93.48. 720 ÷ 93.48 = 7.7, so 7 + 1
-    /// (the finish rule) = 8 laps; × 14 turns ÷ 48 (B at his default 4.00) = 2.33: "Incident allowance, 2x". No P1 on the
+    /// (the finish rule) = 8 laps; × 14 turns ÷ 33 (B at his default 3.00) = 3.39: "Incident allowance, 3x". No P1 on the
     /// grid, so the leader's estimate is empty there. Qualifying's incidents stay as they were (official races only).</summary>
     [Fact]
     public void OscherslebenAllowanceOnTheGrid()
@@ -312,7 +312,7 @@ public class IncidentTests
         Assert.Equal([
             "S1 369.0 Off track, you're at 1x",
             "S1 384.2 Loss of control, you're at 3x",
-            "S2 46.1 Incident allowance, 2x",
+            "S2 46.1 Incident allowance, 3x",
         ], said);
     }
 

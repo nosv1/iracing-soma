@@ -8,7 +8,7 @@ S1    288.02  engineer  P14, 0.9 off P1, 0.8 off P10 for iRating
 S1    301.12  engineer  Qualified P14, 0.9 off P1, 0.8 off P10 for iRating
 S2      1.08  engineer  session changed
 S2      1.08  engineer  Gridding has started
-S2     53.08  engineer  Incident allowance, 3x
+S2     53.08  engineer  Incident allowance, 5x
 S2     53.08  engineer  Strength of field 1284. You're 10th of 21 by iRating
 S2     53.08  engineer  P10 or better gains iRating
 S2     60.00  engineer  1 minute until gridding closes
@@ -29,7 +29,7 @@ S2    255.50  spotter   Car alongside
 S2    256.40  spotter   Clear
 S2    259.30  spotter   Two left
 S2    260.20  spotter   Clear
-S2    262.60  engineer  Contact, you're at 4x, 1 over your allowance, keep it clean
+S2    262.60  engineer  Contact, you're at 4x, 1x left
 S2    273.70  engineer  P11 to P15 group ahead, still minus 38 iRating there
 S2    330.90  engineer  P9 towed
 S2    344.10  engineer  Up to P13, still minus 10 iRating there

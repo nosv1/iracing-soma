@@ -19,7 +19,7 @@ S1    383.85  engineer  Meatball
 S1    481.17  engineer  Qualified P7, 1.0 off P1
 S2      1.12  engineer  session changed
 S2      1.12  engineer  Gridding has started
-S2     10.22  engineer  Incident allowance, 6x
+S2     10.22  engineer  Incident allowance, 9x
 S2     10.22  engineer  Strength of field 2039. You're 13th of 24 by iRating
 S2     10.22  engineer  P13 or better gains iRating
 S2     59.03  engineer  1 minute until gridding closes
@@ -52,16 +52,16 @@ S2    424.83  engineer  Debris
 S2    469.83  engineer  Slowest ahead is P5, 0.1 quicker
 S2    470.63  engineer  Personal best, 1:23.27
 S2    553.23  engineer  Slowest ahead is P5, 0.2 quicker
-S2    566.83  engineer  Off track, you're at 1x, 5x left
+S2    566.83  engineer  Off track, you're at 1x, 8x left
 S2    570.73  spotter   Car right
 S2    574.63  spotter   Clear
 S2    616.63  spotter   Car right
 S2    618.73  spotter   Clear
 S2    640.53  engineer  5 laps to go
 S2    662.93  engineer  Debris
-S2    683.73  engineer  Off track, you're at 2x, 4x left
+S2    683.73  engineer  Off track, you're at 2x, 7x left
 S2    809.33  engineer  3 laps to go
-S2    948.23  engineer  Off track, you're at 3x, 3x left
+S2    948.23  engineer  Off track, you're at 3x, 6x left
 S2    976.73  engineer  Last lap
 S2    987.93  spotter   Car right
 S2    988.53  spotter   Clear
@@ -72,7 +72,7 @@ S2   1004.43  spotter   Clear
 S2   1005.03  spotter   Car right
 S2   1009.03  spotter   Still there
 S2   1010.33  spotter   Clear
-S2   1032.33  engineer  Off track, you're at 4x, 2x left
+S2   1032.33  engineer  Off track, you're at 4x, 5x left
 S2   1052.03  engineer  Checkered flag
 S2   1059.83  engineer  Yellow, 2 cars. P5 caused it
 S2   1063.83  engineer  Yellow cleared

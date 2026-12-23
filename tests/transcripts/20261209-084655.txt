@@ -19,7 +19,7 @@ S1    481.22  engineer  Qualified P7, 3.5 off P1
 S2      1.18  engineer  session changed
 S2      1.18  engineer  Gridding has started
 S2     59.08  engineer  1 minute until gridding closes
-S2     65.05  engineer  Incident allowance, 5x
+S2     65.05  engineer  Incident allowance, 7x
 S2     65.05  engineer  Strength of field 2106. You're 12th of 21 by iRating
 S2     65.05  engineer  P11 or better gains iRating
 S2     89.05  engineer  30 seconds
@@ -54,7 +54,7 @@ S2    186.87  spotter   Clear
 S2    192.17  spotter   Car left
 S2    192.67  spotter   Clear
 S2    194.17  spotter   Wait, After P20, 14 seconds
-S2    195.77  engineer  Contact, you're at 4x, 1x left
+S2    195.77  engineer  Contact, you're at 4x, 3x left
 S2    196.27  spotter   Car right
 S2    197.47  spotter   Clear
 S2    202.17  engineer  P5 to P8 group ahead, plus 37 iRating available
@@ -120,23 +120,23 @@ S2    882.88  engineer  3 seconds
 S2    887.88  spotter   Wait, After P3, 13 seconds
 S2    889.28  spotter   Wait, After P2, 6 seconds
 S2    890.08  engineer  P1 lapping you, 1 second back
-S2    890.68  engineer  Loss of control, you're at 6x, 1 over your allowance, keep it clean
+S2    890.68  engineer  Loss of control, you're at 6x, 1x left
 S2    891.38  spotter   Wait, 5 seconds
 S2    892.68  engineer  Gap to P15 ahead is 232.8 seconds, still minus 29 iRating there
 S2    893.48  spotter   Wait, 3 seconds
 S2    895.58  spotter   Wait, 1 second
 S2    896.38  spotter   Safe to rejoin
-S2    907.68  engineer  Off track, you're at 7x, 2 over your allowance, keep it clean
+S2    907.68  engineer  Off track, you're at 7x, allowance used, keep it clean
 S2    907.78  engineer  P3 lapping you, 5 seconds back
 S2    908.08  engineer  Remember, cold tyres
 S2    914.38  engineer  P3 lapping you, 3 seconds back
 S2    917.98  engineer  1 second
-S2    918.38  engineer  Off track, you're at 8x, 3 over your allowance, keep it clean
+S2    918.38  engineer  Off track, you're at 8x, 1 over your allowance, keep it clean
 S2    920.18  engineer  Blue flag
 S2    940.68  engineer  P14 lapping you, 1 second back
 S2    951.18  spotter   Wait, After P4, 9 seconds
 S2    951.38  engineer  Blue flag
-S2    951.98  engineer  Loss of control, you're at 10x, 5 over your allowance, keep it clean
+S2    951.98  engineer  Loss of control, you're at 10x, 3 over your allowance, keep it clean
 S2    953.28  spotter   Wait, 7 seconds
 S2    955.38  spotter   Wait, 5 seconds
 frame errors: 0

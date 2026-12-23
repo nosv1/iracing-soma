@@ -24,7 +24,7 @@ S1    336.10  engineer  Down to P5
 S1    481.20  engineer  Qualified P5, 0.9 off P1
 S2      1.17  engineer  session changed
 S2      1.17  engineer  Gridding has started
-S2      6.95  engineer  Incident allowance, 3x
+S2      6.95  engineer  Incident allowance, 4x
 S2      6.95  engineer  Strength of field 1921. You're 12th of 12 by iRating
 S2      6.95  engineer  P6 or better gains iRating
 S2     59.07  engineer  1 minute until gridding closes
@@ -38,9 +38,9 @@ S2    120.77  spotter   Car left
 S2    124.27  spotter   Clear
 S2    127.77  spotter   Car left
 S2    128.27  spotter   Clear
-S2    130.67  engineer  Contact, you're at 4x, 1 over your allowance, keep it clean
+S2    130.67  engineer  Contact, you're at 4x, allowance used, keep it clean
 S2    140.97  engineer  Debris
-S2    182.07  engineer  Contact, you're at 8x, 5 over your allowance, keep it clean
+S2    182.07  engineer  Contact, you're at 8x, 4 over your allowance, keep it clean
 S2    184.47  engineer  P9 to P10 group ahead, still minus 53 iRating there
 S2    201.77  engineer  Debris
 S2    255.67  engineer  10 laps to go
@@ -63,9 +63,9 @@ S2    500.37  engineer  Halfway home, 5 minutes left
 S2    561.57  engineer  5 laps to go
 S2    561.57  engineer  Personal best, 1:00.62
 S2    683.87  engineer  3 laps to go
-S2    695.67  engineer  Off track, you're at 9x, 6 over your allowance, keep it clean
+S2    695.67  engineer  Off track, you're at 9x, 5 over your allowance, keep it clean
 S2    811.97  engineer  Last lap
-S2    848.87  engineer  Off track, you're at 10x, 7 over your allowance, keep it clean
+S2    848.87  engineer  Off track, you're at 10x, 6 over your allowance, keep it clean
 S2    866.77  engineer  Checkered flag
 S2    873.47  engineer  Yellow, 3 cars. P7 caused it
 S2    877.37  engineer  Yellow cleared

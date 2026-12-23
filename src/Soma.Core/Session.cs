@@ -286,7 +286,7 @@ internal sealed class Session
     /// the clock run out.</summary>
     public double? ExtraLapGainS()
     {
-        if (DurationType != DurationType.Timed || LeaderFinished || SessionTimeRemain <= 0 || LeaderPace() is not ({ } leader, { } lap))
+        if (DurationType != DurationType.Timed || LeaderFinished || RaceClockS <= 0 || LeaderPace() is not ({ } leader, { } lap))
         {
             return null;
         }
@@ -296,7 +296,7 @@ internal sealed class Session
         {
             return null;
         }
-        return lap - (SessionTimeRemain / toLastLine);
+        return lap - (RaceClockS / toLastLine);
     }
 
     /// <summary>The overall leader, who ends the race whatever its class (12-13, his: "need to use the overall leader"),
@@ -312,8 +312,15 @@ internal sealed class Session
     private int LeaderLaps(Car leader, double lapS)
     {
         double doneThisLap = leader.LapDist * lapS;
-        return SessionTimeRemain < lapS - doneThisLap ? 1 : (int)((SessionTimeRemain + doneThisLap) / lapS) + 1;
+        double clockS = RaceClockS;
+        return clockS < lapS - doneThisLap ? 1 : (int)((clockS + doneThisLap) / lapS) + 1;
     }
+
+    /// <summary>A timed race's clock: before the green its whole length (12-23: on the grid iRacing's time left is the
+    /// gridding countdown, so with a P1 there, from qualifying, the 12-09 F4 race at the Red Bull Ring counted about one lap
+    /// for the incident allowance and the grid's fuel plan); the time left after.</summary>
+    public double RaceClockS =>
+        IsRace && State is SessionState.GetInCar or SessionState.Warmup or SessionState.ParadeLaps ? SessionTimeTotal : SessionTimeRemain;
 
     private double? PaceS(Car car) => PaceWindow.TypicalS(car, SessionNum) ?? car.BestLap(SessionNum)?.LapTimeS;
 
