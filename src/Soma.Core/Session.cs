@@ -338,7 +338,11 @@ internal sealed class Session
         DurationType duration = DurationTypes.Parse(entry.SessionLaps);
         SessionType type = SessionTypes.Parse(entry.SessionType);
         Dictionary<int, Car> cars = Car.CarsFromFrame(frame, racersInWorld: type.IsRace());
-        if (type.IsRace())
+        if (type.IsRace() && frame.SessionState is SessionState.Checkered or SessionState.CoolDown)
+        {
+            RankOfficial(cars); // after the leader's flag (12-23): finished cars head for the garage and leave the track
+        }
+        else if (type.IsRace())
         {
             RankOnTrack(cars);
         }
@@ -612,6 +616,21 @@ internal sealed class Session
             int byDistance = aOn ? b.RaceDistance.CompareTo(a.RaceDistance) : 0;
             return byDistance != 0 ? byDistance : a.OfficialPosition.CompareTo(b.OfficialPosition);
         });
+        for (int i = 0; i < order.Count; i++)
+        {
+            order[i].Position = i + 1;
+            order[i].OverallPosition = i + 1;
+        }
+    }
+
+    /// <summary>After the leader's checkered, iRacing's order (12-23; the Glen 12-15, Ricard 12-22): the cars that finish
+    /// drive off to the garage and leave the track, and ranked on track each one dropped behind him, a place gained that
+    /// wasn't ("Gap to P19 ahead" as iRacing had him P21). iRacing keeps every finished car's place (Ricard, 5875 s: 16 cars
+    /// gone, all placed). Unplaced cars go last.</summary>
+    internal static void RankOfficial(Dictionary<int, Car> cars)
+    {
+        ArgumentNullException.ThrowIfNull(cars);
+        List<Car> order = [.. cars.Values.OrderBy(c => c.OfficialPosition > 0 ? c.OfficialPosition : int.MaxValue).ThenBy(c => c.Idx)];
         for (int i = 0; i < order.Count; i++)
         {
             order[i].Position = i + 1;

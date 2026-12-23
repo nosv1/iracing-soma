@@ -1,3 +1,5 @@
+using Soma.App;
+
 namespace Soma.Tests;
 
 /// <summary>After a pass (Chris, 12-09): every pass restarts a timer; the call waits for it to run
@@ -66,5 +68,24 @@ public class PassTests
         List<(double Time, PassFact Fact)> said = SaidOver("daytona_lap1_passes", PassWatch.DefaultSettleS);
         Assert.InRange(said.Count, 1, 4);
         Assert.All(said.Zip(said.Skip(1)), pair => Assert.True(pair.Second.Time - pair.First.Time >= PassWatch.DefaultSettleS));
+    }
+
+    /// <summary>Ricard 12-22 (league, GTP and GT3; debrief E) and the Glen 12-15 (backlog Bugs): after the leader's checkered
+    /// the cars that finish drive off to the garage and leave the track. Ranked on track they dropped behind him, each a place
+    /// gained: "Gap to the P6 to P7 group ahead" at 5852 s, then P5 to P6, P4 to P5, while he finished P9 in class. After
+    /// the flag a finished car keeps its place (iRacing's order: at 5875 s 16 cars had left the track, all still placed)
+    /// and nothing calls a pass.</summary>
+    [Fact]
+    public void FinishedCarsAreNoPlacesGained()
+    {
+        List<string> said = Transcript.Of(Path.Combine(Recordings.Root, "ricard_after_flag"), Program.Constants);
+        Assert.DoesNotContain(said, line => line.Contains("Gap to", StringComparison.Ordinal));
+        Session? session = null;
+        var player = new Player(Program.Constants);
+        foreach (Frame frame in Recordings.Loader("ricard_after_flag").Frames())
+        {
+            session = Handler.OnFrame(session, frame, player).Session;
+        }
+        Assert.Equal(9, session?.PlayerCar?.Position);
     }
 }
