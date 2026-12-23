@@ -139,5 +139,8 @@ Session time in seconds, race session. Positions are class positions at the line
   means something there; the word "iRating" in the calls doesn't. **Open:** his call on wording for league races.
 - **Three gap calls on the last lap** (21:41:38 to 21:41:59, "Gap to the P6 to P7 group ahead", then P5 to P6, then P4 to
   P5), after the leader's checkered. Probably A1's cause (the session's state changed); not looked into.
+  **12-23, from the new golden (this race, replayed with A1 fixed):** still there, at 5852, 5860 and 5872 s, each one
+  place higher, while he finished P9: Soma's order on track moves him up as the cars ahead take the flag, so they
+  likely drop out of it. Not A1's cause. A bug to fix: a finished car keeps its place.
 - **Practice and qualifying:** practice best 2:03.87, 5x; qualifying 2:02.88, P7, 1.5 s off P1, 4x and two invalid laps,
   down to P17 before his last run brought him back to P6, then P7. Race best 2:03.56.
