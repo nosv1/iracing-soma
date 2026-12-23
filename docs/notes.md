@@ -1193,7 +1193,51 @@ like it's updating live". Merged to main (8655de2, his OK) and published 18:03. 
 - **Turn numbers:** his two reasons are proof (then places on track instead of ahead or behind) and teaching. The
   call itself was built the same night by another session; the backlog item now says so.
 
+### 2026-12-23 (08:00 to 09:45): Ricard debrief A1/A2, tread after the flag, pit rules, the backlog's bugs (Claude builds, he designs)
+
+Off day, double tokens. Done: the Ricard debrief's clear fixes, pit rules before Motegi, then (his) the backlog's bugs first.
+
+- **Merged to `main` and published 08:57** (his "we can merge"), `claude/typical-board` (7cf49a6): Ricard **A1** (the leader's
+  checkered: iRacing's state goes to Checkered and `SessionTimeRemain` jumps to 174.6 s of its own clock; now
+  `Session.LeaderFinished`: his lap is the last, no fuel / window / box calls), **A2** (an incident line renders during its 2 s
+  settle, `VoiceBank.Prepare`), **tread after the flag** (builder **11**; iRacing updates tread in the stall and when the car
+  leaves the track; Debrief Stops gets an "End" row), **pit rules** (`AltAssetTag` IMSA / NEC / DTM = together: a stop is fixed
+  + the longer of fill and tyres, tyres 11.7 s a setting, free tyres taken; a Pit stops switch in the briefing, saved with the
+  plan; one stop price everywhere), notes no longer replay their entrance on redraw, incidents by turn ("T5", "exit of T3",
+  "entry to T4", his 12-19 rule), the Ricard race as a golden.
+- **races.db is builder 11**, rebuilt on a copy (111 recordings, 4.5 min at low priority) and swapped in; his half-rebuilt one
+  is `history/races.db.before-v11` (Soma Dev started the rebuild in the app when he opened it: check what runs before saving
+  a bump).
+- **Branch `claude/bugs-12-23` (9 commits on main), not merged, not published:** last-lap passes (after the leader's flag
+  iRacing's order, finished cars keep their place; went-off calls stop then too); no "Wait" for braking hard on track (the
+  rejoin watch starts within 5 s of his own off, a spin over 1.0 rad/s, or an incident; both settings); shutdown errors (frame
+  writer, page server, engineer queue); voice speed (Preview plays at the set speed, the speed sliders have one); an AI race
+  restarted (sub-session 0, clock back over 5 s) starts fresh. Goldens read line by line. 842 pass, 12 skipped.
+- **Backlog:** fixed bugs now move to [backlog-done.md](backlog-done.md) (his rule). His GT3 tank table, Gemini's pit-service
+  claims and the racedata.ai article are in the [brief](brief.md), checked against his recordings (Gemini's 20-25 s for tyres
+  under IMSA rules is wrong for the Merc: 11.7 s measured).
+- **Lesson (mine):** I skipped the sweep on several fixes; he asked. Doing it found two twins (went-off calls after the flag,
+  the engineer's queue at close). Every fix's commit now says what its sweep checked.
+
 ## Next
+
+**Handoff, 12-23 09:45, after the bug run (read this one first):** he's taking a break, then the rest of the Ricard debrief.
+- **State:** `main` (local, 18 commits ahead of GitHub, **not pushed**) = the release, published 08:57. His folder is on
+  `claude/bugs-12-23` (9 commits, unmerged, unpublished; Soma Dev runs it). races.db builder 11 is in place.
+- **Merge and publish `claude/bugs-12-23`**: asked, no answer yet. Push: never asked today.
+- **Decided, not built:** **B1** the fuel window sets the service every lap of the window, silently (his: "i can trust soma to
+  put the correct fuel in"); my lean, stated, not objected to: once he changes the fuel himself Soma leaves it for the rest of
+  the window (detect by `PitSvFuel` moving away from what iRacing showed after Soma's set, 2 s settle; autofill might look like
+  him: the human test with autofill on tells). **D2** faster class: at 1 s the spotter takes the approach call (RejoinFact's
+  path: spotter phrases); above that the engineer as now.
+- **Open, his:** the yellow as a spotter call, "Yellow in T5, 2 cars": a car alongside or the yellow first; on a straight,
+  "Yellow before T5"? (backlog, Bugs). The 0.4 s overtake threat on a long straight (his: the gap needed for a pass at some
+  speed difference) is in the backlog. Ricard debrief: C1 (quali "safe by"), D2 the talkative grid, E iRating wording in
+  league races, D1 who's pitting.
+- **Human tests before he relies on them:** "Pit stop, end to end" in an IMSA practice session (only official IMSA sessions
+  carry the tag): "4 tyres" whenever the fill is over about 30 L. Rejoin: an off or spin says "Wait" at once, braking hard on
+  track for something says nothing (no written test; offered).
+- **Built-not-moved:** about 13 backlog entries say "built" but never left; offered to move them to the archive, no answer.
 
 **Handoff, 12-22 22:30, after the Ricard league race (read this one first):** class P7 to P9 (P16 overall), 45 laps, 14x,
 recording `20261222-191902` (archived). The work list is [debriefs/league-ricard-2026-12-22.md](debriefs/league-ricard-2026-12-22.md)
