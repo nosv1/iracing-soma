@@ -32,6 +32,17 @@ internal static class SafetyRating
         return cls >= 0 && hasSr && double.IsFinite(sr) ? RequiredCpi(cls, sr) : null;
     }
 
+    /// <summary>The CPI that holds <paramref name="sr"/> in his licence class from iRacing's LicString ("B 1.47"): the
+    /// rate that pulls his rating toward the one he wants (his, 12-23: "the call needs to be based on desired safety
+    /// rating"); null when the class can't be read.</summary>
+    public static double? RequiredCpi(string licString, double sr)
+    {
+        ArgumentNullException.ThrowIfNull(licString);
+        string trimmed = licString.Trim();
+        int cls = trimmed.Length > 0 ? Classes.IndexOf(trimmed[0], StringComparison.Ordinal) : -1;
+        return cls >= 0 && double.IsFinite(sr) ? RequiredCpi(cls, sr) : null;
+    }
+
     /// <summary>CPI for class <paramref name="cls"/> (0 Rookie to 5 Pro) at <paramref name="sr"/>, clamped to 1.00-4.99.</summary>
     public static double RequiredCpi(int cls, double sr)
     {

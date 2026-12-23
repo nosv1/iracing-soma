@@ -68,7 +68,7 @@ Session time in seconds, race session. Positions are class positions at the line
 
 ## B. The fuel window sets the service (his)
 
-- [ ] **B1. Every lap of the window, the stop ready.** His: "when fuel window opens, every one of those laps needs to have
+- [x] **B1. Every lap of the window, the stop ready.** His: "when fuel window opens, every one of those laps needs to have
   the fuel service ready to go, expect driver to come in, do not have to say box tho, just fuel window open and set the
   fuel service as if i was going to pit". Recording: Soma set nothing at the window (only a box call sets the service,
   `Pipeline.SetService`). Autofill had 71 L set. With 9.8 L in the tank that's 80.8 L for the 23 laps he had left; at
@@ -79,10 +79,14 @@ Session time in seconds, race session. Positions are class positions at the line
   **Open:** (1) is that the fill he wants (the box call's: to the end plus his reserve, capped by the tank)? (2) If he
   changes the fuel himself in the window, does Soma leave it alone from then on (Claude's lean: yes, or it fights him every
   lap)? (3) A human test: autofill on, does Soma's fill win each lap (it did at a box call, 12-19)?
+  **Built 12-23** (`claude/fuel-window-service`, merged): (1) yes, the box call's fill; (2) yes, his once iRacing's pit fuel
+  moves more than 1.5 L (a setting) from what it showed 2 s after Soma's set, until his stop. This race's recording showed
+  autofill flickers 1 L on its own (67 / 68, 70 / 71); his change was 71 to 73. Replayed: set once, "Fuel only, add 74
+  litres" at 2826.1 s (worked by hand), his from 2927.9 s. (3) is two new rows in the human test "Pit stop, end to end".
 
 ## C. Qualifying: how much time he's safe by (his)
 
-- [ ] **C1.** His: "for qualifying need to know how much time im safe by when leaving the pits and on spot 2 call and maybe
+- [ ] **C1.** (designed 12-23, not built yet) His: "for qualifying need to know how much time im safe by when leaving the pits and on spot 2 call and maybe
   on the line if it's changed from expected significantly". Builds on the 12-14 backlog item ("clear by 30 seconds": the
   time to spare to start his last lap, each lap of the run). Places: leaving the pits, at radio call 2, and at the line only
   when it moved.
@@ -146,6 +150,7 @@ Session time in seconds, race session. Positions are class positions at the line
   P5), after the leader's checkered. Probably A1's cause (the session's state changed); not looked into.
   **12-23, from the new golden (this race, replayed with A1 fixed):** still there, at 5852, 5860 and 5872 s, each one
   place higher, while he finished P9: Soma's order on track moves him up as the cars ahead take the flag, so they
-  likely drop out of it. Not A1's cause. A bug to fix: a finished car keeps its place.
+  likely drop out of it. Not A1's cause. A bug to fix: a finished car keeps its place. **Fixed 12-23** (`claude/bugs-12-23`:
+  after the leader's flag, iRacing's order, finished cars keep their place).
 - **Practice and qualifying:** practice best 2:03.87, 5x; qualifying 2:02.88, P7, 1.5 s off P1, 4x and two invalid laps,
   down to P17 before his last run brought him back to P6, then P7. Race best 2:03.56.

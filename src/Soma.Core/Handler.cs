@@ -50,6 +50,10 @@ internal static class Handler
             {
                 facts.Add(incidents);
             }
+            if (player.NewIncidentAllowance is { } allowance)
+            {
+                facts.Add(allowance);
+            }
             if (player.Incidents.Back is { } back)
             {
                 facts.Add(back);

@@ -38,6 +38,7 @@ S1    481.12  engineer  Down to P15
 S1    481.22  engineer  Qualified P15, 2.2 off P1
 S2      1.15  engineer  session changed
 S2      1.15  engineer  Gridding has started
+S2     47.65  engineer  Incident allowance, 10x
 S2     47.65  engineer  Strength of field 2911. You're 19th of 24 by iRating
 S2     47.65  engineer  P15 or better gains iRating
 S2     59.05  engineer  1 minute until gridding closes
@@ -57,7 +58,7 @@ S2    144.77  spotter   Car left
 S2    148.77  spotter   Still there
 S2    152.77  spotter   Still there
 S2    153.47  spotter   Clear
-S2    156.67  engineer  Off track, you're at 1x. You're over your incident rate, 2 clean laps to get it back
+S2    156.67  engineer  Off track, you're at 1x, 9x left
 S2    193.07  spotter   Car left
 S2    197.07  spotter   Still there
 S2    197.57  spotter   Clear
@@ -79,9 +80,8 @@ S2    357.37  spotter   Clear
 S2    359.77  spotter   Car right
 S2    360.37  spotter   Clear
 S2    361.57  spotter   Car right
-S2    362.07  engineer  Contact, you're at 5x. You're over your incident rate, 6 clean laps to get it back
+S2    362.07  engineer  Contact, you're at 5x, 5x left
 S2    365.47  spotter   Clear
-S2    378.47  engineer  Incident rate is back on track
 S2    379.87  spotter   Car left
 S2    383.87  spotter   Still there
 S2    387.87  spotter   Still there
@@ -93,7 +93,7 @@ S2    427.77  engineer  Fuel to the end, 3 laps spare
 S2    427.77  engineer  Slowest ahead is P5, 0.2 quicker
 S2    427.77  engineer  Fastest lap, P21, 1:34.43
 S2    437.17  spotter   Car right
-S2    440.67  engineer  Off track, you're at 6x. You're over your incident rate, 6 clean laps to get it back
+S2    440.67  engineer  Off track, you're at 6x, 4x left
 S2    441.17  spotter   Still there
 S2    443.57  spotter   Clear
 S2    471.47  engineer  P12 ahead, plus 30 iRating available
@@ -129,7 +129,7 @@ S2    875.07  engineer  Blue flag ahead of P5 and P6, 3 seconds
 S2    900.17  engineer  Gap to P6 ahead is 1.5 seconds
 S2    932.17  spotter   Car left
 S2    933.47  spotter   Clear
-S2    948.17  engineer  Off track, you're at 7x. You're over your incident rate, 3 clean laps to get it back
+S2    948.17  engineer  Off track, you're at 7x, 3x left
 S2    995.17  engineer  Last lap
 S2    995.17  engineer  Even with P6, the slowest ahead
 S2    995.17  engineer  Fastest lap, P14, 1:33.09

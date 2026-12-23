@@ -52,6 +52,15 @@ internal sealed class IncidentWatch
     /// <summary>Seconds the count must hold before it's said.</summary>
     public const double SettleS = 2.0;
 
+    /// <summary>The safety rating he wants (his, 12-23, a setting; default 3.00, his: 4.00 left short races 0x): the
+    /// allowance's rate.</summary>
+    public const double DefaultDesiredSr = 3.0;
+
+    public double DesiredSr { get; set; } = DefaultDesiredSr;
+
+    /// <summary>This race's incident allowance, official races, once worked out (<see cref="UpdateAllowance"/>); null before.</summary>
+    public int? Allowance { get; private set; }
+
     private int _said = -1;
     private int _seen = -1;
     private int _atLapStart = -1;
@@ -87,6 +96,7 @@ internal sealed class IncidentWatch
         {
             _said = _seen = _atLapStart = count; // joined, or a new session: start from here
             _over = false;
+            Allowance = null;
             return null;
         }
         TrackLap(session, count);
@@ -111,9 +121,74 @@ internal sealed class IncidentWatch
         return fact;
     }
 
-    /// <summary>The count seen since the last one said.</summary>
-    private IncidentFact Fact(Session session) => new(
-        _seen - _said, _seen, session.IsRace ? session.IncidentLimits.NextLine(_seen) : null, LapsToGetBack(session, _seen));
+    /// <summary>The count seen since the last one said; official races with an allowance say what's left of it in place of
+    /// the clean laps to get the rate back (his, 12-23).</summary>
+    private IncidentFact Fact(Session session)
+    {
+        int? left = Allowance is { } allowance ? allowance - _seen : null;
+        return new(_seen - _said, _seen, session.IsRace ? session.IncidentLimits.NextLine(_seen) : null,
+            left is null ? LapsToGetBack(session, _seen) : null, left);
+    }
+
+    /// <summary>The race's allowance, official races (his, 12-23: "on the grid then we can have that incident allowance
+    /// spoken, based on number of turns expected and desired rate"): worked out once, in the car on the grid, from the laps
+    /// he expects to drive (his pace carried from practice and qualifying); when they aren't known there, at the first line
+    /// they are, his laps so far counted in. Kept all race. Said once.</summary>
+    public IncidentAllowanceFact? UpdateAllowance(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (Allowance is not null || !session.IsRace || session.Info is not { Weekend.IsOfficial: true } info
+            || session.PlayerCar is not { } me)
+        {
+            return null;
+        }
+        bool onGrid = session.PlayerInCar && session.State is SessionState.GetInCar or SessionState.Warmup or SessionState.ParadeLaps;
+        bool atLine = session.State == SessionState.Racing && me.NewLapDetected;
+        if ((!onGrid && !atLine) || ExpectedLaps(session, me) is not { } laps || For(info, laps, DesiredSr) is not { } allowance)
+        {
+            return null;
+        }
+        Allowance = allowance;
+        return new IncidentAllowanceFact(allowance);
+    }
+
+    /// <summary>Sessions back to look for his pace (Rule 2: a bound; an event is practice, qualifying, warm-up, race).</summary>
+    private const int MaxSessionsBack = 4;
+
+    /// <summary>The laps he'll drive in the race: his laps left with those done (the leader's pace, once there's a P1); on
+    /// the grid, where there's no P1 yet, a timed race's length over his own lap this event (practice, qualifying), + 1 for
+    /// the finish rule. Null when neither is known.</summary>
+    private static int? ExpectedLaps(Session session, Car me)
+    {
+        if (session.HisLapsLeft is { } left && left > 0)
+        {
+            return left + Math.Max(0, me.EventLapsCompleted);
+        }
+        double clockS = session.RaceClockS; // before the green, the race's length (not the gridding countdown)
+        if (session.DurationType != DurationType.Timed || clockS <= 0)
+        {
+            return null;
+        }
+        for (int n = session.SessionNum; n >= 0 && n >= session.SessionNum - MaxSessionsBack; n--)
+        {
+            if ((session.PaceWindow.TypicalS(me, n) ?? me.BestLap(n)?.LapTimeS) is { } lapS and > 0)
+            {
+                return (int)(clockS / lapS) + 1;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Laps × turns ÷ the corners per incident his desired rating needs, rounded down (never promise more); null
+    /// without the turns or his licence.</summary>
+    public static int? For(SessionInfo info, int laps, double desiredSr)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        ArgumentOutOfRangeException.ThrowIfNegative(laps);
+        return info.Weekend.Turns > 0 && info.Me is { } me && SafetyRating.RequiredCpi(me.LicString, desiredSr) is { } cpi and > 0
+            ? (int)Math.Floor(laps * info.Weekend.Turns / cpi)
+            : null;
+    }
 
     /// <summary>The count at each lap's start. The end of the out lap starts the first timed lap too (12-13: an off on
     /// the 10-20 qualifying out lap marked his first timed lap, which iRacing kept, as not clean).</summary>
