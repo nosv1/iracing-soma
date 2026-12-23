@@ -213,10 +213,10 @@ internal static class Program
     private static VoiceBank LoadVoice(Options options, SomaSettings start)
     {
         string model = ResolveFromRepo(options.Model ?? DefaultModel);
-        Log.Info($"loading Kokoro ({model}; spotter {start.SpotterVoice}, engineer {start.EngineerVoice})...");
+        Log.Info($"loading Kokoro ({model}; spotter {start.SpotterVoice}, engineer {start.EngineerVoice}, {start.VoiceThreads} threads)...");
         var timer = Stopwatch.StartNew();
         var voice = new VoiceBank(model, options.Voice ?? start.SpotterVoice, options.Voice ?? start.EngineerVoice,
-            start.SpotterSpeed, start.EngineerSpeed);
+            start.SpotterSpeed, start.EngineerSpeed, start.VoiceThreads);
         Log.Info($"voice ready in {timer.ElapsedMilliseconds} ms");
         return voice;
     }

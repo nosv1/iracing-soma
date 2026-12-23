@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using KokoroSharp;
 using KokoroSharp.Core;
+using Microsoft.ML.OnnxRuntime;
 using NAudio.Wave;
 
 namespace Soma.App;
@@ -16,6 +17,31 @@ internal sealed class VoiceBank : IDisposable
     private static readonly WaveFormat KokoroFormat = new(24000, 16, 1);
 
     private readonly KokoroWavSynthesizer _synth;
+    private readonly SessionOptions _options;
+
+    /// <summary>Kokoro's threads (Ricard debrief A3, 12-23): ONNX's default is every core, and the frame drops sat on the
+    /// renders (iRacing's main thread over budget, the GPU not full). Measured on this PC with iRacing open, one long line:
+    /// all 16 3.0 s, 8 2.8, 4 2.9, 2 3.1, 2 pinned 3.0. Two costs 5 % and leaves iRacing the rest; a setting.</summary>
+    public const int DefaultThreads = 2;
+
+    /// <summary>Rule 3's bound: no more threads than a desktop has cores.</summary>
+    public const int MaxThreads = 16;
+
+    /// <summary>ONNX's options: <paramref name="threads"/> for one render (the caller's thread is one of them), and its
+    /// workers kept on the last cores, away from where Windows puts iRacing first.</summary>
+    internal static SessionOptions OptionsFor(int threads)
+    {
+        int cores = Environment.ProcessorCount;
+        int n = Math.Clamp(threads, 1, Math.Min(MaxThreads, cores));
+        var options = new SessionOptions { IntraOpNumThreads = n, InterOpNumThreads = 1 };
+        if (n > 1)
+        {
+            // One group per worker (n - 1), 1-based logical processors: the last ones.
+            options.AddSessionConfigEntry("session.intra_op_thread_affinities",
+                string.Join(';', Enumerable.Range(0, n - 1).Select(i => (cores - i).ToString(System.Globalization.CultureInfo.InvariantCulture))));
+        }
+        return options;
+    }
     private readonly Lock _synthLock = new();
     private readonly string _cacheDir;
     private Dictionary<SpotterCall, byte[]> _spotterClips;
@@ -46,14 +72,16 @@ internal sealed class VoiceBank : IDisposable
     /// <summary>The speeds a voice can be set to (Kokoro sounds wrong much outside this).</summary>
     public const double MinSpeed = 0.7, MaxSpeed = 1.5;
 
-    public VoiceBank(string modelPath, string spotterVoice, string engineerVoice, double spotterSpeed = 1.0, double engineerSpeed = 1.0)
+    public VoiceBank(string modelPath, string spotterVoice, string engineerVoice, double spotterSpeed = 1.0, double engineerSpeed = 1.0,
+        int threads = DefaultThreads)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(modelPath);
         if (!File.Exists(modelPath))
         {
             throw new FileNotFoundException("Kokoro model not found", modelPath);
         }
-        _synth = KokoroWavSynthesizer.LoadModel(modelPath);
+        _options = OptionsFor(threads);
+        _synth = KokoroWavSynthesizer.LoadModel(modelPath, _options);
         _cacheDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "soma", "clips");
         _spotterClips = RenderSpotterClips(Voice(spotterVoice), spotterSpeed);
@@ -243,7 +271,11 @@ internal sealed class VoiceBank : IDisposable
         RenderCountdownsInBackground();
     }
 
-    public void Dispose() => _synth.Dispose();
+    public void Dispose()
+    {
+        _synth.Dispose();
+        _options.Dispose();
+    }
 
     private static KokoroVoice Voice(string name)
     {

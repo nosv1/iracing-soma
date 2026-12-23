@@ -21,6 +21,7 @@ public class SettingsReachTests
         ["engineerVoice"] = "Program.OnSettingsChanged (the voices)",
         ["spotterSpeed"] = "Program.OnSettingsChanged (the voices)",
         ["engineerSpeed"] = "Program.OnSettingsChanged (the voices)",
+        ["voiceThreads"] = "Program.LoadVoice (Kokoro's threads, when Soma starts; A3, 12-23)",
         ["radioEffect"] = "Program.ApplySound",
         ["squelch"] = "Program.ApplySound",
         ["volume"] = "Program.ApplySound",

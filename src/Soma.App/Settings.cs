@@ -16,6 +16,9 @@ internal sealed record SomaSettings
     /// <summary>Voice pace, times Kokoro's normal (12-09).</summary>
     public double SpotterSpeed { get; init; } = 1.0;
     public double EngineerSpeed { get; init; } = 1.0;
+
+    /// <summary>Kokoro's threads (A3, 12-23); read when Soma starts.</summary>
+    public int VoiceThreads { get; init; } = VoiceBank.DefaultThreads;
     public double ClearHoldS { get; init; } = Spotter.DefaultClearHoldS;
     public double StillThereS { get; init; } = Spotter.DefaultStillThereIntervalS;
     public double CountDropHoldS { get; init; } = Spotter.DefaultCountDropHoldS;
@@ -298,6 +301,7 @@ internal sealed record SomaSettings
         Squelch = Math.Clamp(double.IsFinite(Squelch) ? Squelch : 0.5, 0, 1),
         SpotterSpeed = Math.Clamp(double.IsFinite(SpotterSpeed) ? SpotterSpeed : 1.0, VoiceBank.MinSpeed, VoiceBank.MaxSpeed),
         EngineerSpeed = Math.Clamp(double.IsFinite(EngineerSpeed) ? EngineerSpeed : 1.0, VoiceBank.MinSpeed, VoiceBank.MaxSpeed),
+        VoiceThreads = Math.Clamp(VoiceThreads, 1, VoiceBank.MaxThreads),
         Volume = Math.Clamp(double.IsFinite(Volume) ? Volume : 1, 0, 2),
         Facts = MilestonesAtTheLine(Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts)),
         LapPriority = CheckedPriority(LapPriority),
