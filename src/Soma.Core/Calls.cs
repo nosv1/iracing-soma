@@ -45,6 +45,7 @@ internal enum FactKind
     FuelWindow,
     ColdTyres,
     QualiExit,
+    QualiSafe,
     RacePlan,
 }
 
@@ -135,6 +136,7 @@ internal sealed class CallScheduler
         FuelFact => FactKind.Fuel,
         LeaveFact or LetByFact => FactKind.PitLeave,
         QualiExitFact => FactKind.QualiExit,
+        QualiSafeFact => FactKind.QualiSafe,
         RacePlanFact => FactKind.RacePlan,
         BlueFact or LappedFact => FactKind.LappedComing,
         ApproachFact => FactKind.FasterApproaching,

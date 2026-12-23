@@ -488,6 +488,7 @@ internal sealed class Pipeline(
         player.Rejoin.MaxSpeedKph = current.RejoinMaxSpeedKph;
         player.WindowService.MovedL = current.WindowFuelMovedL;
         player.Incidents.DesiredSr = current.DesiredSafetyRating;
+        player.QualiSafe.MovedS = current.QualiSafeMovedS;
         player.Rejoin.GoingPace = current.RejoinGoingPace;
         player.BestLaps.GroupGapS = current.PassGroupS;
         player.PitLeave.MarksS = current.PitLeaveMarksS;
@@ -554,6 +555,9 @@ internal sealed class Pipeline(
         LiveCombo? here = LiveCombo.From(frame.Info);
         SavedRacePlan? saved = here is null || current is null ? null : SavedRacePlan.For(current.RacePlans, here.TrackId, here.CarId, here.Race);
         _player.QualiExit.LeaveByS = saved?.QualiLeaveByS; // the plan picked for this race gives its qualifying countdown (12-19)
+        _player.QualiSafe.Plan = saved is { QualiRunLaps: > 0 and { } run }
+            ? new QualiSafePlan(saved.QualiWindowEndS, run, saved.QualiLastLapFinishes, saved.QualiLapS)
+            : null;
         // A saved plan of another length doesn't race this one: the grid plans from the fuel in the car and says so (his,
         // 12-20). Its qualifying countdown still stands.
         (SavedRacePlan? fits, RaceLength? savedFor) = SavedRacePlan.OnTheGrid(saved, here?.Race);
@@ -639,6 +643,10 @@ internal sealed class Pipeline(
             if (_spotIntro.Update(_session, spots) is { } spot)
             {
                 facts.Add(spot);
+            }
+            if (_player.QualiSafe.Update(_session, spots) is { } safe)
+            {
+                facts.Add(safe);
             }
             if (_player.Turns.Update(_session, TrackTurnsSaved.For(rules.TrackTurns, frame.Info.Weekend.TrackId, TurnPicks)) is { } turn)
             {

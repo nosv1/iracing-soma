@@ -86,7 +86,7 @@ Session time in seconds, race session. Positions are class positions at the line
 
 ## C. Qualifying: how much time he's safe by (his)
 
-- [ ] **C1.** (designed 12-23, not built yet) His: "for qualifying need to know how much time im safe by when leaving the pits and on spot 2 call and maybe
+- [x] **C1.** (built 12-23, `claude/quali-safe-by`) His: "for qualifying need to know how much time im safe by when leaving the pits and on spot 2 call and maybe
   on the line if it's changed from expected significantly". Builds on the 12-14 backlog item ("clear by 30 seconds": the
   time to spare to start his last lap, each lap of the run). Places: leaving the pits, at radio call 2, and at the line only
   when it moved.

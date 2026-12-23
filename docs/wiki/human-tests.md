@@ -89,7 +89,10 @@ it's the session's end), the last-lap rule, Run; **Save race plan**. It shows "L
 | In the garage or the box, 60 s before the leave-by time | "Leave the pits in 60 seconds" | the session clock reads leave-by + 1:00 |
 | 30 and 10 s before | "30", "10" | |
 | At the leave-by time | "Go now" | leaving then, the laps planned fit before the flag |
-| Out on track | nothing more | |
+| Off pit road (C1, 12-23; **re-save the plan first**: plans saved before 12-23 have no run or lap for it) | "Safe by N seconds" | N ≈ the time you left before leave-by + the buffer |
+| Spot 2 of the out lap | "Safe by N seconds" again | |
+| At the line, only when it moved more than 5 s (a setting) | "Safe by N seconds", or "One lap short: push, or drop a lap" | back off for a gap: the number drops by what you gave |
+| On the last lap | nothing | |
 
 **Runs**
 
