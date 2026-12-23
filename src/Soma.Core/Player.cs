@@ -61,6 +61,12 @@ internal sealed class Player
     public FuelWindowWatch FuelWindow { get; } = new();
     /// <summary>The window opening or the spare changing, at the line; null most frames.</summary>
     public EventFact? NewFuelWindow { get; private set; }
+
+    /// <summary>The fuel window's silent service (B1, 12-23).</summary>
+    public WindowServiceWatch WindowService { get; } = new();
+
+    /// <summary>A service to set this frame, silently: a line in the fuel window with no box call setting one; else null.</summary>
+    public PitPlan? NewWindowService { get; private set; }
     public PitLeaveWatch PitLeave { get; } = new();
     /// <summary>Box ahead of the class leader (12-13).</summary>
     public BoxAheadWatch BoxAhead { get; } = new();
@@ -298,6 +304,9 @@ internal sealed class Player
             NewFuel = leaving with { Stint = stint with { SpareLaps = spare } };
         }
         NewBoxAhead = BoxAhead.Update(session, Fuel, PaceWindow);
+        bool boxCallSets = NewBoxAhead is { Service: not null };
+        NewWindowService = WindowService.Update(session,
+            FuelWindow.OpenAtLine && !boxCallSets && session.PlayerCar is { } car ? BoxAhead.ServiceFor(session, car, Fuel) : null);
         ArmBoxReminder(NewBoxAhead);
         NewBoxReminder = BoxReminder.Update(session);
         NewLeave = PitLeave.Update(session);

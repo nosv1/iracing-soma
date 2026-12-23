@@ -314,7 +314,7 @@ internal sealed class BoxAheadWatch
     }
 
     /// <summary>The stop's service, without its cost (12-14: the fuel call needs no stop measured). Null with no stop due.</summary>
-    private PitPlan? ServiceFor(Session session, Car me, FuelWatch fuel)
+    public PitPlan? ServiceFor(Session session, Car me, FuelWatch fuel)
     {
         if (fuel.LitresPerLap is not { } perLap || fuel.Now(session) is not { } plan || plan.LapsOfFuel >= plan.LapsLeft)
         {

@@ -41,6 +41,8 @@ The box calls are race-only, so this is a short **race against AI**, not a test 
 | On pit road | the pit box countdown, 5, 3, 2, 1 | in time with the box |
 | In the box | pit service, then the stop | matches what iRacing did |
 | At the line, once a stint (12-20) | "Fuel window open, box by lap N" when stopping that lap adds no stop | said once; N at or before the plan's lap |
+| Every line while the window is open (B1, 12-23) | nothing (silent) | **F4 menu: fuel to add and tyres set each lap** (log: `pit service set (fuel window, silent)`); with autofill on, still Soma's litres a few seconds later |
+| In the window, change the fuel yourself by 2 L or more | nothing | log: `he changed the fuel`; your number stands at the next line |
 | Pulling away from the box | the stint ("This stint will be N minutes, box up to N laps early", or "Fueled to the end") | said once |
 | Just before the pit exit line, after new tyres (12-21) | "Cold tyres" | said before the limiter comes off, not after |
 | The next track spot after pit exit | "Remember, cold tyres" | said once, at spot 1 or 2 |

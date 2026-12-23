@@ -304,6 +304,27 @@ internal sealed class Pipeline(
         Log.Info($"pit service {(sent ? "set" : "NOT set (Windows refused)")}: {service.Say()}");
     }
 
+    private bool _windowHis;
+
+    /// <summary>The fuel window's service, set silently each line of the window (B1, 12-23); logged when he takes it over.</summary>
+    private void SetWindowService()
+    {
+        if (_player.WindowService.His != _windowHis)
+        {
+            _windowHis = _player.WindowService.His;
+            if (_windowHis)
+            {
+                Log.Info($"pit service: he changed the fuel ({_session?.PitFuelL:F1} L), left to him until his stop");
+            }
+        }
+        if (_player.NewWindowService is not { } service || SetPitService is not { } set)
+        {
+            return;
+        }
+        bool sent = set(service);
+        Log.Info($"pit service {(sent ? "set" : "NOT set (Windows refused)")} (fuel window, silent): {service.Say()}");
+    }
+
     /// <summary>His stop at a track in a car from races.db (the box-ahead call, 12-13); null when not known.</summary>
     public Func<int, int, StopPrior?>? StopCost { get; init; }
 
@@ -465,6 +486,7 @@ internal sealed class Pipeline(
         player.Rejoin.TroubleS = current.RejoinTroubleS;
         player.Rejoin.SpinYawRadS = current.RejoinSpinYawRadS;
         player.Rejoin.MaxSpeedKph = current.RejoinMaxSpeedKph;
+        player.WindowService.MovedL = current.WindowFuelMovedL;
         player.Rejoin.GoingPace = current.RejoinGoingPace;
         player.BestLaps.GroupGapS = current.PassGroupS;
         player.PitLeave.MarksS = current.PitLeaveMarksS;
@@ -568,6 +590,7 @@ internal sealed class Pipeline(
                 (_session.PriorPitEntryPct, _session.PriorPitExitPct, _session.PriorPitExitEstS) =
                     (priors.Pits?.EntryPct, priors.Pits?.ExitPct, priors.Pits?.ExitEstS); // for the next frame's calls
             }
+            SetWindowService();
             Volatile.Write(ref _clock, RaceClock.Of(_session));
             Volatile.Write(ref _sessionType, (int)_session.SessionType);
             Volatile.Write(ref _sessionState, (int)_session.State);

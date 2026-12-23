@@ -48,6 +48,10 @@ internal sealed class FuelWindowWatch
     private bool _fresh = true;
     private bool _wasInStall;
 
+    /// <summary>At a line this frame with the window open (his, the Ricard debrief B1, 12-22: "every one of those laps needs
+    /// to have the fuel service ready to go"); else false.</summary>
+    public bool OpenAtLine { get; private set; }
+
     /// <summary>Leaving the box this frame, the pot to say with the stint (the player puts it on the fuel line); else null.</summary>
     public int? LeftWithSpare { get; private set; }
 
@@ -88,6 +92,7 @@ internal sealed class FuelWindowWatch
     {
         ArgumentNullException.ThrowIfNull(session);
         LeftWithSpare = null;
+        OpenAtLine = false;
         if (!session.IsRace || session.PlayerCar is not { } me || session.Flags.HasFlag(SessionFlags.Checkered)
             || session.LeaderFinished || session.Events.OfType<SessionChanged>().Any())
         {
@@ -116,6 +121,7 @@ internal sealed class FuelWindowWatch
         }
         int boxBy = done + worst.FuelLaps;
         bool open = worst.FuelLaps >= 2 && now.Low >= worst.FuelLaps - 1;
+        OpenAtLine = open;
         if (_fresh)
         {
             // The stint's first line: a window already open isn't news, and changes count from here if nothing was said.
