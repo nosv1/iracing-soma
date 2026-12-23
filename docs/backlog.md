@@ -58,6 +58,14 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Bugs (his flags)
 
+- **A restarted AI race carries the last one over** (12-22, his flag from the Ricard pit test: "on the grid, it didn't say
+  the plan"; `20261222-182234` then `20261222-182728`, one Soma): an AI race is sub-session 0, session 0 every time, so
+  a restart reads as the same session going on: no `StartEvent`, no session change. The plan stayed said (no plan on the
+  second grid), and the first plan's stops (laps 3 and 6) stayed armed, so the fuel call kept silent ("the fuel keeps to
+  the plan"). Also carried, unchecked: laps, burns, incidents. Hosted sessions have real ids, so not tonight's race.
+  **His call:** what marks a new run (the reconnect itself while the id is 0? the session clock going back?). A rejoin
+  to a hosted race mid-race must keep its state. Test from the two recordings back to back first.
+
 - **Stop cost from broken test-drive laps** (12-19, Claude's flag from the Ricard pit test): **fixed on
   `claude/race-plan-picker`** by his rule, the loss timed from his last braking point before pit road to his first after
   it (Ricard 150 s became 29 s of lane, the Glen about 23 s). Left: two oval stops read 0.0 s (Daytona 12-08, Southern

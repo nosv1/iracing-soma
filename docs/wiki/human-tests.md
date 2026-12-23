@@ -64,6 +64,15 @@ and the log says `pit service set: …` or `NOT set (Windows refused)`.
   active), four tyres, 31.0 s in the stall. He reached the stall with 0.43 L (road: to 0.0, his rule), after iRacing's
   own estimate said under a lap. Not heard: the plan on the grid (saved 5 s before gridding ended). For Ricard use a set
   lasts 30 %: at 50 % (53 L) a 20 min race burns about 38 L, so the stop would be fuel only.
+- **12-22, `20261222-182234` then `20261222-182728`** (Ricard GP, Merc, AI, 20 min, a set lasts 30 %; one Soma, the
+  release 12-21 20:09): the first start had too much fuel for a stop and he left after a lap; the restart had 15 L.
+  **Passed:** "Pace car in the pits / Remember, cold tyres" both starts; "Box this lap / 4 tyres, add 26 litres" with
+  `pit service set: 4 tyres, add 26 litres`; "Box, box"; the service line; the box countdown; "Cold tyres" before the
+  exit, "Fueled to the end", "Remember, cold tyres" at the next spot. **Failed:** no plan on the second grid and no
+  fuel call: the restart carried the first race over (an AI race is always sub-session 0, session 0; backlog, Bugs).
+  **Not a fair check:** the first grid's plan ("2 stops, laps 3 and 6") came from Claude's setup step, Tank 15 (the
+  briefing's Tank is the tank size, not the fuel at the start), so no "box up to N laps early" (the plan's stops weren't
+  the fewest). "Fuel window open" can't come in a 3-lap first stint (already open at the stint's first line isn't news).
 
 ## Leave the pits in qualifying
 
