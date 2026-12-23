@@ -727,6 +727,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     { key: "volume", label: "Volume", short: "volume", hint: "Both voices. Past 100% is louder than the game mix allowed before; very loud gets rounded off, not crackly.", min: 0, max: 2, step: 0.05, pct: true },
     { key: "engineerVoice", label: "Engineer voice", short: "voice", hint: "Caught calls, gaps, flags. First use of a voice takes ~6 s to render its calls; cached after.", voice: true },
     { key: "spotterVoice", label: "Spotter voice", short: "voice", hint: "Car left, clear, still there. First use of a voice takes ~6 s to render its calls; cached after.", voice: true },
+    { key: "voiceThreads", label: "Voice: CPU threads", short: "render on", after: "threads", hint: v => `Kokoro renders each line on ${v} thread${v === 1 ? "" : "s"}, kept on your CPU's last cores so iRacing keeps the rest (12-23: 2 renders within 5 % of all 16). Takes effect when Soma starts.`, min: 1, max: 16, step: 1, unit: "" },
     { key: "engineerSpeed", label: "Engineer speed", short: "speed", hint: "How fast the engineer talks. Preview to hear it.", min: 0.7, max: 1.5, step: 0.05, x: true },
     { key: "spotterSpeed", label: "Spotter speed", short: "speed", hint: "How fast the spotter talks. A new speed renders its calls once (~6 s), cached after.", min: 0.7, max: 1.5, step: 0.05, x: true, saveOnRelease: true },
     { key: "radioEffect", label: "Radio effect", short: "effect", hint: "Both voices. Thin band and a little grit. 0 = clean. Preview to hear it.", min: 0, max: 1, step: 0.05, pct: true, zero: "no effect" },
@@ -812,7 +813,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   // The panel (12-14, his): every setting and call on one screen, by topic; the columns flow to the window's width.
   // An item is a call (its key: where it's said, then its own numbers) or a row of settings by name.
   const GROUPS = [
-    ["Voices & sound", [{ name: "Engineer", fields: ["engineerVoice", "engineerSpeed"] }, { name: "Spotter", fields: ["spotterVoice", "spotterSpeed"] }, { name: "Radio", fields: ["radioEffect", "squelch", "volume"] }]],
+    ["Voices & sound", [{ name: "Engineer", fields: ["engineerVoice", "engineerSpeed"] }, { name: "Spotter", fields: ["spotterVoice", "spotterSpeed"] }, { name: "Radio", fields: ["radioEffect", "squelch", "volume"] }, { name: "Voice engine", fields: ["voiceThreads"] }]],
     ["Spotter timing", [{ name: "Clear", fields: ["clearHoldS"] }, { name: "Still there", fields: ["stillThereS"] }, { name: "Fewer cars", fields: ["countDropHoldS"] }]],
     ["Pace, shared", [{ name: "Typical lap", fields: ["paceLaps", "paceTrim"] }, { name: "Road", fields: ["seeS", "catchWithinS"] }, { name: "Ovals", fields: ["seeOvalS", "catchWithinOvalS"] }, { name: "Quiet after", fields: ["quietAfterLaps"] }]],
     ["Cars ahead", [{ call: "caughtCall" }, { call: "slowestAhead", fields: ["slowestAheadPercent"] }, { call: "gapAhead" }, { call: "wentOff", fields: ["wentOffWindowS", "wentOffUpToSpeed", "wentOffSettleS"] }, { call: "lappedAhead", fields: ["lappedAheadMarkS"] }]],

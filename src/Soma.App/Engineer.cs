@@ -22,7 +22,8 @@ internal sealed class Engineer : IDisposable
     {
         _voice = voice ?? throw new ArgumentNullException(nameof(voice));
         _audio = audio ?? throw new ArgumentNullException(nameof(audio));
-        _thread = new Thread(Run) { IsBackground = true, Name = "engineer" };
+        // Below normal (A3, 12-23): a line rendered when it's said must not take a core from iRacing's main thread.
+        _thread = new Thread(Run) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "engineer" };
         _thread.Start();
     }
 
