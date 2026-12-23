@@ -749,6 +749,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Voice and app
 
+- **Render ahead the other lines known before their moment** (12-23, the sweep after the Ricard debrief's A2): the incident
+  line now renders during its 2 s settle; the after-pass gap waits 5 s and the went-off call waits for the car to be back
+  up to speed, so both could render while they wait. Measure each one's render time in a log first.
+
 - **Hold and repeat** (12-09): Soma steps on him in voice chat. A wheel or Stream Deck button holds
   the engineer (calls queue, stale ones dropped); another repeats the last or the held calls. Then
   automatic: wait while anyone transmits on iRacing radio (`RadioTransmitCarIdx`), or on his mic

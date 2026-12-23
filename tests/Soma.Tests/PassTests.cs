@@ -79,7 +79,9 @@ public class PassTests
     public void FinishedCarsAreNoPlacesGained()
     {
         List<string> said = Transcript.Of(Path.Combine(Recordings.Root, "ricard_after_flag"), Program.Constants);
-        Assert.DoesNotContain(said, line => line.Contains("Gap to", StringComparison.Ordinal));
+        // No place gained of any kind (12-23 sweep: the went-off watch had no flag guard either): passes, gains, tows.
+        Assert.DoesNotContain(said, line => line.Contains("Gap to", StringComparison.Ordinal)
+            || line.Contains("Up to P", StringComparison.Ordinal) || line.Contains("towed", StringComparison.Ordinal));
         Session? session = null;
         var player = new Player(Program.Constants);
         foreach (Frame frame in Recordings.Loader("ricard_after_flag").Frames())
