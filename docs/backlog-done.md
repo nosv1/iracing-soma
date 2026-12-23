@@ -6,6 +6,20 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Fixed 12-23
 
+- **Fixed 12-23:** sub-session 0 and the clock back more than 5 s in the same session starts fresh, as a new server does
+  (his OK); tests in SessionTests. **A restarted AI race carries the last one over** (12-22, his flag from the Ricard pit test: "on the grid, it didn't say
+  the plan"; `20261222-182234` then `20261222-182728`, one Soma): an AI race is sub-session 0, session 0 every time, so
+  a restart reads as the same session going on: no `StartEvent`, no session change. The plan stayed said (no plan on the
+  second grid), and the first plan's stops (laps 3 and 6) stayed armed, so the fuel call kept silent ("the fuel keeps to
+  the plan"). Also carried, unchecked: laps, burns, incidents. Hosted sessions have real ids, so not tonight's race.
+  **His call:** what marks a new run (the reconnect itself while the id is 0? the session clock going back?). A rejoin
+  to a hosted race mid-race must keep its state. Test from the two recordings back to back first.
+
+- **Fixed 12-23:** Preview plays at the set speed, and the speed pop-ups have their own Preview (his: "i can set the
+  speed, but can't preview the change": the only Preview, on the voice picker, always played at 1.0). **Voice speed sliders don't seem to work** (12-11, live at Langley): changing a voice's speed on the page made no
+  audible difference. Unchecked: whether the setting reaches the synthesizer, and when (new calls only, or after a
+  restart).
+
 - **Fixed 12-23:** after the leader's flag iRacing's order (finished cars keep their place) and no pass calls; fixture
   `ricard_after_flag` (Ricard 12-22 had three more). **Passes that aren't, on the last lap** (12-15, his: "what was the influx of calls at the end of the race?"): from 5775 to
   5837 s, "Gap to P19 / P18 / P13 / P12 ahead" while iRacing had him P21 to the line. Cars that had taken the flag left the

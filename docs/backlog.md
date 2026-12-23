@@ -63,14 +63,6 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 Fixed bugs move to [backlog-done.md](backlog-done.md) (his, 12-23: "so backlog stays lean and relevant"), with
 the date and how they were fixed.
 
-- **A restarted AI race carries the last one over** (12-22, his flag from the Ricard pit test: "on the grid, it didn't say
-  the plan"; `20261222-182234` then `20261222-182728`, one Soma): an AI race is sub-session 0, session 0 every time, so
-  a restart reads as the same session going on: no `StartEvent`, no session change. The plan stayed said (no plan on the
-  second grid), and the first plan's stops (laps 3 and 6) stayed armed, so the fuel call kept silent ("the fuel keeps to
-  the plan"). Also carried, unchecked: laps, burns, incidents. Hosted sessions have real ids, so not tonight's race.
-  **His call:** what marks a new run (the reconnect itself while the id is 0? the session clock going back?). A rejoin
-  to a hosted race mid-race must keep its state. Test from the two recordings back to back first.
-
 - **Stop cost leftovers** (12-19, Claude's flag from the Ricard pit test; the main fix, timing the loss between braking
   points, is in the [archive](backlog-done.md)): stops he sat in for minutes in practice read short (the Glen 12-15, 189 s
   stopped, 4.8 s lane). Check whether it still happens and whether it moves the briefing's lane time. (The two oval stops
@@ -79,12 +71,9 @@ the date and how they were fixed.
 - **A wreck ahead, part 2** (12-15, the Glen's lap 1: two GT3s stopped in the esses, he had to stop to miss one, P28 to
   P35): nothing said the track was blocked. iRacing's caution waving flag came at 403.8 s as he was slowing, and "Pace car
   is rolling, 46 seconds behind you" 40 s later. A short spotter call, "cars stopped ahead"; wording and distance are his.
-  **Open, his (12-23):** does the yellow call's car count ("Yellow, 2 cars", 12-20) cover it? Test: 20261215-193922,
-  395-450 s. Part 1 is in the [archive](backlog-done.md).
-
-- **Voice speed sliders don't seem to work** (12-11, live at Langley): changing a voice's speed on the page made no
-  audible difference. Unchecked: whether the setting reaches the synthesizer, and when (new calls only, or after a
-  restart).
+  **His (12-23):** a spotter call, as it's an emergency: "Yellow in T5, 2 cars" (his turn numbers). **Open, his:** which
+  goes first, a car alongside or the yellow; and the wording on a straight (Claude's: "Yellow before T5", the turn he's
+  heading into). Test: 20261215-193922, 395-450 s. Part 1 is in the [archive](backlog-done.md).
 
 ## Open design calls (his)
 
