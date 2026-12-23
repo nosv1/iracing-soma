@@ -24,8 +24,10 @@ Every call, with its wording and the numbers behind it: [Engineer calls](docs/wi
 
 ## Running it
 
-Windows only (iRacing telemetry is Windows shared memory). Needs the .NET 10 SDK and the Kokoro voice model at
-`voices/kokoro-v1.0.int8.onnx` (`voices/` is gitignored).
+Windows only (iRacing telemetry is Windows shared memory). Needs the .NET 10 SDK and the Kokoro voice model
+[`kokoro-v1.0.int8.onnx`](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx)
+(from [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)) saved in `voices/`,
+which is gitignored.
 
 | What | Command, from the repo root |
 | --- | --- |

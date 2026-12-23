@@ -5,7 +5,7 @@ __pycache__/
 # Virtual environments
 .venv/
 
-# Piper voice models (download with: python -m piper.download_voices --download-dir voices <voice>)
+# Voice models: Kokoro (kokoro-v1.0.int8.onnx, see README), plus the old Python version's Piper voices
 voices/
 
 # Telemetry dumps (irsdk.exe --dump)
