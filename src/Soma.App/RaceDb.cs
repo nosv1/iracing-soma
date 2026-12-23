@@ -13,7 +13,7 @@ namespace Soma.App;
 internal sealed class RaceDb : IDisposable
 {
     /// <summary>Raise when the builder changes what it writes: every recording is read again.</summary>
-    public const int BuilderVersion = 10; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights); 4: box in, launch; 5: loss over the pit stretch (braking point to braking point); 6: pit-road blips under 3 s aren't stops; 7: sections and his section times; 8: timing lines 25 m apart, section marks and his line crossings (sections per track); 9: tyres by odometer, tread in the box, stops across the line, optional repair done, laps on wets; 10: each pit road visit reads its own stop (a pre-race sit in the stall had carried into the first stop)
+    public const int BuilderVersion = 11; // 2: out-laps untimed, loss for green stops only; 3: track_bins (straights); 4: box in, launch; 5: loss over the pit stretch (braking point to braking point); 6: pit-road blips under 3 s aren't stops; 7: sections and his section times; 8: timing lines 25 m apart, section marks and his line crossings (sections per track); 9: tyres by odometer, tread in the box, stops across the line, optional repair done, laps on wets; 10: each pit road visit reads its own stop (a pre-race sit in the stall had carried into the first stop); 11: his tread at each session's end (after the flag)
 
     /// <summary>Rule 2/3: recordings looked at in one pass.</summary>
     public const int MaxRecordings = 10_000;
@@ -50,6 +50,13 @@ internal sealed class RaceDb : IDisposable
         if (!HasColumn("laps", "wet_tyres"))
         {
             Run(RaceDbSchema.AddWetTyres);
+        }
+        if (!HasColumn("sessions", "tread_end_lf"))
+        {
+            foreach (string add in RaceDbSchema.AddTreadEnd)
+            {
+                Run(add);
+            }
         }
     }
 

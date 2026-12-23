@@ -28,6 +28,8 @@ internal static class RaceLogSummary
             DeclaredWet = conditions.DeclaredWet,
             FuelStartL = conditions.FuelStartL,
             FuelEndL = conditions.FuelEndL,
+            TreadEndLf = conditions.TreadEnd[0], TreadEndRf = conditions.TreadEnd[1],
+            TreadEndLr = conditions.TreadEnd[2], TreadEndRr = conditions.TreadEnd[3],
             StartPosition = conditions.Grid.TryGetValue(ev.DriverCarIdx, out int grid) ? grid : null,
             FinishPosition = mine?.Position,
             FinishClassPosition = mine?.ClassPosition,

@@ -34,6 +34,10 @@ internal sealed record DebriefReport(DebriefSession Session, double? TrackLength
     /// placeholder; the page says which (12-22).</summary>
     public bool FuelCostMeasured { get; init; }
 
+    /// <summary>His tread at the session's last reading, % (LF, RF, LR, RR; builder 11, 12-23): after the flag in a race, the
+    /// set as it finished. Null before builder 11.</summary>
+    public double?[]? TreadEnd { get; init; }
+
     public double SlowPercent { get; init; } = Debrief.DefaultSlowPercent;
 
     /// <summary>The track's sections (12-20: his, or Soma's picks from every session there), his times through them this
@@ -129,6 +133,7 @@ internal sealed class DebriefSource(string dbPath)
         {
             PaceWet = Both(laps) ? Pace(db, key, me, laps, wet: true) : null,
             FuelCostMeasured = fuelCostMeasured,
+            TreadEnd = TreadEnd(db, key),
             SlowPercent = slowPercent,
             Sections = trackSections,
             SectionsMine = mine,
@@ -172,6 +177,14 @@ internal sealed class DebriefSource(string dbPath)
             {
                 OptRepairDoneS = BriefingData.Dbl(r[11]),
             })];
+
+    private static double?[]? TreadEnd(RaceDb db, object[] key) =>
+        db.Rows("""
+            SELECT tread_end_lf, tread_end_rf, tread_end_lr, tread_end_rr FROM sessions
+            WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2
+            """, key).FirstOrDefault() is { } r && BriefingData.Dbl(r[0]) is not null
+            ? [BriefingData.Dbl(r[0]), BriefingData.Dbl(r[1]), BriefingData.Dbl(r[2]), BriefingData.Dbl(r[3])]
+            : null;
 
     private static List<DebriefIncident> Incidents(RaceDb db, object[] key) =>
         [.. db.Rows("""

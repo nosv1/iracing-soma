@@ -29,20 +29,28 @@ Session time in seconds, race session. Positions are class positions at the line
 
 ## A. Bugs: the fix is clear
 
-- [ ] **A1. "Box this lap" on the last lap.** Recording: he started lap 44 with 6.3 L, and a lap burns 3.55 L; he finished
+- [x] **A1. "Box this lap" on the last lap.** Recording: he started lap 44 with 6.3 L, and a lap burns 3.55 L; he finished
   with 2.8 L. When the overall leader took the checkered (5826 s), iRacing's `SessionState` went to Checkered and
   `SessionTimeRemain` jumped from 0 to 174.6 s, then counted down: iRacing's own clock for the end of the race, not race
   time. `Session.LeaderLaps` read it as 174 s of racing still to go, so "Short, box" with 9 L. `BoxAhead` only checks his own
   checkered flag (`SessionFlags.Checkered`), which came 0.3 s after the call. Fix: once the session's state is Checkered,
   the lap he's on is his last, and `SessionTimeRemain` isn't race time. Where else: four more places read that clock
   (`Session.cs:232`, `Incidents.cs:188`, `GridWatch`, the race milestones in `Player`); check each.
-- [ ] **A2. "Off track" late.** His: "off track needs to be cached? idk sometimes seems delayed". Recording: 3.3 s from
+  **Built 12-23:** `Session.LeaderFinished` (the state Checkered or CoolDown in a race): his laps left are 1, the percent
+  left 0; the box, fuel window and fuel calls stop; the incident budget counts the race done; What Soma said shows 0:00.
+  Checked in the recording first: his own checkered flag came at 5891.1 s, so every guard on it was 65 s late. Untouched:
+  `GridWatch` (gridding only); the milestones fire at his line, and the line in that window is already under his flag.
+  Not looked into yet: the three gap calls on the last lap (E).
+- [x] **A2. "Off track" late.** His: "off track needs to be cached? idk sometimes seems delayed". Recording: 3.3 s from
   iRacing's count to the voice, every one checked (laps 6, 17, 24, 31). iRacing isn't slow: the count moves within 0.5 s
   of the wheels leaving the track. Soma waits 2.0 s for the count to settle (`IncidentWatch.SettleS`: a 4x can arrive as 1,
   then 2, then 4; 12-08), then takes 1.4 s to render the line, which isn't rendered ahead like the countdowns and rejoin
   lines. Fix: render "Off track / Loss of control / Contact, you're at Nx" ahead (about 1.4 s back).
   **Open:** the 2.0 s wait. Shorter risks "Off track" and then "Loss of control" for one moment. Tonight's 3x came in one
   step; the recordings could say how far apart the steps of one incident come. If it changes, it's a setting.
+  **Built 12-23:** the line renders from the moment the count moves, during the 2.0 s settle (`VoiceBank.Prepare`, below
+  normal priority), so it's ready when the settle ends: about 2.0 s from the count to the voice, was 3.3. The settle is
+  unchanged. **To hear:** the log's "rendered in" for an incident line should be near 0 ms.
 
 - [ ] **A3. Frame drops: mostly Soma's voice rendering.** His: "some laggy moments during the race, mainly start/finish and
   back straight ... def got down to 30 frames a couple times, from 72 expected". Recording (iRacing's own `FrameRate`,
@@ -113,6 +121,19 @@ Session time in seconds, race session. Positions are class positions at the line
   123.9 to 124.4 s, laps 26 to 28 (71 to 63 L) 125.0 to 126.0 s. The stop was fuel only, so the tyres were 22 laps old at
   the stop and 45 at the flag; 10 of his 14x came in that stint. Whether 4 tyres would have paid (23 laps at about 1.5 s
   against the tyre change) is open; tyre falloff isn't measured yet (backlog).
+  **Tread, one set all race** (his question, 12-23: "do we not have the tire wear data from end of race?"; iRacing updates
+  it only in the stall and when the car leaves the track, so twice: his lap 21 stop and 5912 s, after the flag). Percent
+  left, inner / middle / outer:
+
+  | | Lap 21 stop (22 laps on the set) | Flag (45 laps) |
+  | --- | --- | --- |
+  | LF | 76 / 77 / 84 | **46** / 48 / 65 |
+  | RF | 79 / 81 / 87 | 53 / 57 / 75 |
+  | LR | 79 / 79 / 84 | 59 / 59 / 68 |
+  | RR | 81 / 81 / 89 | 64 / 64 / 78 |
+
+  The fronts wore faster than the rears, inner edges first (front camber). The worst, LF inner, lost 24 points in stint 1
+  (about 1.1 a lap) and 30 in stint 2 (about 1.3): wear sped up as the laps slowed.
 - **iRating in a league race.** The grid said "P16 or better gains iRating", and the passing calls said "plus 80 iRating
   available". iRacing doesn't change iRating in a hosted or league race. The expected-position goal (rank by iRating) still
   means something there; the word "iRating" in the calls doesn't. **Open:** his call on wording for league races.

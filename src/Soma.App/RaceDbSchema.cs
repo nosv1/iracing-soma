@@ -20,6 +20,10 @@ internal static class RaceDbSchema
     public const string AddOptDone = "ALTER TABLE stops ADD COLUMN opt_repair_done_s REAL";
     public const string AddWetTyres = "ALTER TABLE laps ADD COLUMN wet_tyres INTEGER";
 
+    /// <summary>Builder version 11 (12-23): his tread at the session's last reading (after the flag in a race).</summary>
+    public static readonly IReadOnlyList<string> AddTreadEnd =
+        [.. new[] { "lf", "rf", "lr", "rr" }.Select(t => $"ALTER TABLE sessions ADD COLUMN tread_end_{t} REAL")];
+
     public const string AddOffline =
         "ALTER TABLE events ADD COLUMN offline INTEGER GENERATED ALWAYS AS (subsession_id = 0) VIRTUAL";
 
@@ -38,7 +42,8 @@ internal static class RaceDbSchema
             fuel_start_l REAL, fuel_end_l REAL, start_position INTEGER, finish_position INTEGER,
             finish_class_position INTEGER, laps_complete INTEGER, best_lap_s REAL, class_best_lap_s REAL,
             incidents INTEGER, reason_out TEXT, green_laps INTEGER, caution_laps INTEGER, field_size INTEGER,
-            strength_of_field INTEGER, my_irating INTEGER, irating_line INTEGER, irating_change_est REAL);
+            strength_of_field INTEGER, my_irating INTEGER, irating_line INTEGER, irating_change_est REAL,
+            tread_end_lf REAL, tread_end_rf REAL, tread_end_lr REAL, tread_end_rr REAL);
         CREATE TABLE IF NOT EXISTS drivers (
             recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
             car_idx INTEGER NOT NULL, user_id INTEGER, name TEXT, irating INTEGER, car_class_id INTEGER, car TEXT,

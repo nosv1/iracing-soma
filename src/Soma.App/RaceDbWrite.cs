@@ -63,13 +63,13 @@ internal static class RaceDbWrite
     private static void Session(RaceDb db, string recording, SessionRow s) =>
         db.Run("""
             INSERT INTO sessions VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10,$p11,$p12,$p13,$p14,$p15,$p16,
-                $p17,$p18,$p19,$p20,$p21,$p22,$p23,$p24,$p25,$p26,$p27,$p28,$p29)
+                $p17,$p18,$p19,$p20,$p21,$p22,$p23,$p24,$p25,$p26,$p27,$p28,$p29,$p30,$p31,$p32,$p33)
             """,
             recording, s.SubSessionId, s.SessionNum, s.Type, s.LapsTotal, s.TimeTotalS, s.WeatherType, s.Skies,
             s.AirTempStartC, s.TrackTempStartC, s.TrackTempEndC, s.WetnessMax, s.DeclaredWet, s.FuelStartL, s.FuelEndL,
             s.StartPosition, s.FinishPosition, s.FinishClassPosition, s.LapsComplete, s.BestLapS, s.ClassBestLapS,
             s.Incidents, s.ReasonOut, s.GreenLaps, s.CautionLaps, s.FieldSize, s.StrengthOfField, s.MyIRating,
-            s.IRatingLine, s.IRatingChangeEst);
+            s.IRatingLine, s.IRatingChangeEst, s.TreadEndLf, s.TreadEndRf, s.TreadEndLr, s.TreadEndRr);
 
     private static void Stop(RaceDb db, string recording, StopRow s) =>
         db.Run("""
