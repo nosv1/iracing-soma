@@ -144,6 +144,9 @@ internal sealed record SomaSettings
     public double RejoinSpinYawRadS { get; init; } = RejoinWatch.DefaultSpinYawRadS;
     public double RejoinMaxSpeedKph { get; init; } = RejoinWatch.DefaultMaxSpeedKph;
 
+    /// <summary>"Safe by" is said again at a line when it moved more than this (C1, 12-23).</summary>
+    public double QualiSafeMovedS { get; init; } = QualiSafeWatch.DefaultMovedS;
+
     /// <summary>The safety rating he wants: official races' incident allowance (12-23).</summary>
     public double DesiredSafetyRating { get; init; } = IncidentWatch.DefaultDesiredSr;
 
@@ -215,6 +218,7 @@ internal sealed record SomaSettings
         [FactKind.LappedAhead] = [Moment.OnChange],
         [FactKind.GridAlarm] = [Moment.OnChange],
         [FactKind.QualiExit] = [Moment.OnChange],
+        [FactKind.QualiSafe] = [Moment.OnChange],
         [FactKind.RacePlan] = [Moment.OnChange],
         [FactKind.HotLapBehind] = [Moment.OnChange],
         [FactKind.Rejoin] = [Moment.OnChange],
@@ -341,7 +345,9 @@ internal sealed record SomaSettings
         QualiExitBufferS = Math.Clamp(double.IsFinite(QualiExitBufferS) ? QualiExitBufferS : DefaultQualiExitBufferS, 0, 120),
         RacePlans = [.. (RacePlans ?? []).Where(p => p is { TrackId: > 0, CarId: > 0 }).TakeLast(SavedRacePlan.Max)
             .Select(p => p with { StopLaps = [.. (p.StopLaps ?? []).Take(Briefing.MaxStints)], StopTyres = [.. (p.StopTyres ?? []).Take(Briefing.MaxStints)],
-                QualiLeaveByS = p.QualiLeaveByS is >= 0 and < SavedRacePlan.MaxClockS ? p.QualiLeaveByS : null })],
+                QualiLeaveByS = p.QualiLeaveByS is >= 0 and < SavedRacePlan.MaxClockS ? p.QualiLeaveByS : null,
+                QualiRunLaps = p.QualiRunLaps is > 0 and <= SavedRacePlan.MaxQualiRun ? p.QualiRunLaps : null,
+                QualiLapS = p.QualiLapS is > 0 and < SavedRacePlan.MaxClockS ? p.QualiLapS : null })],
         TyreSetsToUse = Math.Clamp(TyreSetsToUse, 0, 20),
         TrackTurns = [.. (TrackTurns ?? []).Where(t => t is { TrackId: > 0 }).TakeLast(TrackTurnsSaved.MaxTracks)
             .Select(t => t with { Pcts = TrackTurnsSaved.Clean(t.Pcts) })],
@@ -373,6 +379,7 @@ internal sealed record SomaSettings
         RejoinTroubleS = Math.Clamp(double.IsFinite(RejoinTroubleS) ? RejoinTroubleS : RejoinWatch.DefaultTroubleS, 1, 30),
         RejoinSpinYawRadS = Math.Clamp(double.IsFinite(RejoinSpinYawRadS) ? RejoinSpinYawRadS : RejoinWatch.DefaultSpinYawRadS, 0.3, 5),
         RejoinMaxSpeedKph = Math.Clamp(double.IsFinite(RejoinMaxSpeedKph) ? RejoinMaxSpeedKph : RejoinWatch.DefaultMaxSpeedKph, 10, 200),
+        QualiSafeMovedS = Math.Clamp(double.IsFinite(QualiSafeMovedS) ? QualiSafeMovedS : QualiSafeWatch.DefaultMovedS, 1, 60),
         DesiredSafetyRating = Math.Clamp(double.IsFinite(DesiredSafetyRating) ? DesiredSafetyRating : IncidentWatch.DefaultDesiredSr, 1, 4.99),
         WindowFuelMovedL = Math.Clamp(double.IsFinite(WindowFuelMovedL) ? WindowFuelMovedL : WindowServiceWatch.DefaultMovedL, 0.5, 10),
         RejoinGoingPace = Math.Clamp(double.IsFinite(RejoinGoingPace) ? RejoinGoingPace : RejoinWatch.DefaultGoingPace, 0.01, 0.5),
@@ -551,6 +558,15 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
     /// <summary>The briefing's leave-by time for qualifying with this plan, session clock seconds left (12-14; on the plan
     /// since 12-19, so the plan picked for the race gives its countdown and it doesn't expire); null: none.</summary>
     public double? QualiLeaveByS { get; init; }
+
+    /// <summary>The run's laps the leave-by counted (his Run, else as many as fit) and the lap it was worked at: "safe by"
+    /// counts from them (C1, 12-23), the lap until he has one of his own this event. Null on plans saved before.</summary>
+    public int? QualiRunLaps { get; init; }
+
+    public double? QualiLapS { get; init; }
+
+    /// <summary>Rule 3's bound on a run's laps.</summary>
+    public const int MaxQualiRun = 100;
 
     /// <summary>A day on the session clock: longer is not a qualifying time.</summary>
     public const double MaxClockS = 86_400;

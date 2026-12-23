@@ -62,6 +62,9 @@ internal sealed class Player
     /// <summary>The window opening or the spare changing, at the line; null most frames.</summary>
     public EventFact? NewFuelWindow { get; private set; }
 
+    /// <summary>"Safe by" in timed qualifying (C1, 12-23); updated by the pipeline, which has the track's spots.</summary>
+    public QualiSafeWatch QualiSafe { get; } = new();
+
     /// <summary>The fuel window's silent service (B1, 12-23).</summary>
     public WindowServiceWatch WindowService { get; } = new();
 

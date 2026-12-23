@@ -56,6 +56,8 @@ internal sealed class WebUi : IDisposable
             new RacePlanFact(Strategy.FullTanks, [24, 48], [false, true], new RaceLength(null, 90))), true, [Moment.OnChange]),
         new("qualiExit", "Leave the pits (qualifying)", Ex("timed qualifying, in the garage or the box: counting down to the leave-by time of the race plan picked for this race (its length, else your pick)",
             new QualiExitFact(60, First: true), new QualiExitFact(30, First: false), new QualiExitFact(0, First: false)), true, [Moment.OnChange]),
+        new("qualiSafe", "Safe by (qualifying)", Ex("timed qualifying with a saved plan: the time you can give away and still start your last planned lap before your window ends (no buffer); leaving the pits, at spot 2 of the out lap, and at the line when it moved",
+            new QualiSafeFact(34), new QualiSafeFact(150), new QualiSafeFact(0, 1)), true, [Moment.OnChange]),
         new("pitLeave", "Leave or lose a lap", Ex("in the stall while repairing: the pace car (caution) or leader to pit exit, less your drive out",
             new LeaveFact(30, First: true), new LeaveFact(10, First: false), new LeaveFact(1, First: false), new LeaveFact(0, First: false),
             new LeaveFact(30, First: true) { For = LeaveFor.Place, Position = 7 }, new LetByFact(12, 3)), true, [Moment.OnChange]),
@@ -340,6 +342,7 @@ internal sealed class WebUi : IDisposable
             RacePlans = SavedRacePlan.Saving(current.RacePlans, SavedRacePlan.From(ask, now) with
             {
                 Strategy = choice.Strategy, StopLaps = stopLaps, StopTyres = stopTyres, QualiLeaveByS = leaveBy,
+                QualiRunLaps = report.QualiRun, QualiLapS = report.TypicalLapS,
             }),
         });
         Log.Info($"race plan saved: track {ask.TrackId}, car {ask.CarId}, {choice.Strategy} confirmed, leave-by {(leaveBy is { } t ? Num.Clock(t) : "none")}");
