@@ -44,6 +44,20 @@ Session time in seconds, race session. Positions are class positions at the line
   **Open:** the 2.0 s wait. Shorter risks "Off track" and then "Loss of control" for one moment. Tonight's 3x came in one
   step; the recordings could say how far apart the steps of one incident come. If it changes, it's a setting.
 
+- [ ] **A3. Frame drops: mostly Soma's voice rendering.** His: "some laggy moments during the race, mainly start/finish and
+  back straight ... def got down to 30 frames a couple times, from 72 expected". Recording (iRacing's own `FrameRate`,
+  `CpuUsageFG`, `GpuUsage`, race on track): median 72 fps, under 50 for 6.7 % of the race. The drops sit at 36 (VR
+  reprojection at half rate), with iRacing's main thread over its frame budget (`CpuUsageFG` about 1.66, median 0.83) and
+  the GPU not full (0.55 to 0.85): CPU-bound, not GPU, and the network was clean (channel quality 1.00 throughout).
+  **56 % of Soma's renders over 300 ms came with a drop under 50 fps** (during, or 1.5 s after), against 6.4 % of random
+  moments the same length. 31 of 48 drops under 45 fps after the green overlap a Soma line; most of the other 17 are laps 1
+  to 3 (the field bunched up) and laps 9 to 12. They cluster just after the line (a lap's calls are rendered there) and
+  around 25 % and 50 % of the lap. Kokoro runs on the CPU (`KokoroSharp.CPU`) at ONNX's default threads, which is every
+  physical core (16 logical here); the clip threads are BelowNormal, the live render isn't.
+  Fix to try: cap Kokoro's threads (the library references `IntraOpNumThreads`; check it takes `SessionOptions`), render at
+  below-normal priority, and render more lines ahead when nothing's being said. Renders get slower, so measure both: fps
+  from a recording, render times from the log. Not his call unless the renders get too slow; a human test after.
+
 ## B. The fuel window sets the service (his)
 
 - [ ] **B1. Every lap of the window, the stop ready.** His: "when fuel window opens, every one of those laps needs to have
