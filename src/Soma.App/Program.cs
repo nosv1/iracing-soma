@@ -108,7 +108,7 @@ internal static class Program
         using WebUi? ui = TryStartUi(
             settings,
             () => Status(live, recorder, started, pipeline, said, refresh, watch),
-            name => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 ahead is 0.9 seconds.", name)),
+            (name, speed) => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 ahead is 0.9 seconds.", name, speed)),
             stop.Cancel,
             maps,
             id => pipeline.CallWindows is var (track, windows) && track == id
@@ -267,7 +267,7 @@ internal static class Program
     /// <summary>Starts the settings page; null (reason logged) when its port is taken,
     /// which in practice means another Soma is running.</summary>
     private static WebUi? TryStartUi(
-        SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
+        SettingsStore settings, Func<object> status, Action<string, double> preview, Action stop, TrackMaps maps,
         Func<int, List<StraightWindow>> straights, Func<bool> refresh, Func<LiveCombo?> live)
     {
         try

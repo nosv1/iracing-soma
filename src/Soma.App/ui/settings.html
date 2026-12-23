@@ -922,6 +922,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     closePop(); saidOpen = null; drawPanel(); drawValues(); save(true);
   }
 
+  const VOICE_SPEED = /^(engineer|spotter)Speed$/; // speed sliders with a voice to preview them in
   // Tap a value: a pop-up with its slider (or list, or voice), what it does, and its default (12-14, his).
   function openPop(btn) {
     const k = btn.dataset.val, f = fieldOf(k); if (!f) return;
@@ -931,7 +932,8 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const ctl = f.voice ? `<select id="pop-in" aria-label="${esc(f.label)}">${voiceGroups(state.voices).map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(x => `<option value="${esc(x.id)}"${x.id === v ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select><button type="button" data-prev="pop-in">Preview</button>`
       : f.names ? `<select id="pop-in" aria-label="${esc(f.label)}">${f.names.map((n, i) => i < f.min || i > f.max ? "" : `<option value="${i}"${i === v ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`
       : f.list ? `<input type="text" id="pop-in" inputmode="numeric" aria-label="${esc(f.label)}" value="${esc((v || []).join(", "))}" autocomplete="off">`
-      : `<input type="range" id="pop-range" aria-label="${esc(f.label)}" ${range} value="${v}"><input type="number" id="pop-in" aria-label="${esc(f.label)}" ${range} value="${v}">`;
+      : `<input type="range" id="pop-range" aria-label="${esc(f.label)}" ${range} value="${v}"><input type="number" id="pop-in" aria-label="${esc(f.label)}" ${range} value="${v}">`
+        + (VOICE_SPEED.test(k) ? `<button type="button" data-prev="pop-in">Preview</button>` : "");
     pop.innerHTML = `<h4 id="pop-h">${esc(f.label)}</h4><p id="pop-hint">${esc(hintOf(f))}</p><div class="ctl">${ctl}</div>`
       + `<div class="ft"><span>Default ${esc(shown(f, d))}</span><span><button type="button" id="pop-reset"${same(v, d) ? " disabled" : ""}>Default</button><button type="button" id="pop-close">Done</button></span></div>`;
     pop.hidden = false;
@@ -1105,7 +1107,12 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       const go = e.target.closest("button[data-go]"); if (go) { showPage(go.dataset.go); return; }
       const b = e.target.closest("button[data-prev]"); if (!b) return;
       if (!live) { toast("Preview plays through Soma when it's running"); return; }
-      try { await fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voice: $(b.dataset.prev).value }) }); toast("Playing"); }
+      // A voice plays at its role's speed; a speed at the value on the slider, in its role's voice (12-23, his: "can't preview
+      // the change").
+      const k = popKey || "", speedField = VOICE_SPEED.test(k);
+      const voice = speedField ? state.settings[k.replace("Speed", "Voice")] : $(b.dataset.prev).value;
+      const speed = speedField ? Number($(b.dataset.prev).value) : (state.settings[k.replace("Voice", "Speed")] ?? 1);
+      try { await fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voice, speed }) }); toast("Playing"); }
       catch (e2) { banner("Preview failed: is Soma running?"); }
     });
   }
