@@ -16,6 +16,7 @@ internal static class RaceDbWrite
         foreach (SessionRow s in log.Sessions)
         {
             Session(db, recording, s);
+            Tread(db, recording, (s.SubSessionId, s.SessionNum, "end", s.LapsComplete, null), s.TreadEndStrips);
         }
         foreach (DriverRow d in log.Drivers)
         {
@@ -32,6 +33,7 @@ internal static class RaceDbWrite
         foreach (StopRow s in log.Stops)
         {
             Stop(db, recording, s);
+            Tread(db, recording, (s.SubSessionId, s.SessionNum, "stop", s.Lap, s.InAtS), s.Strips);
         }
         foreach (IncidentRow i in log.Incidents)
         {
@@ -57,6 +59,20 @@ internal static class RaceDbWrite
         {
             db.Run("INSERT INTO flags VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6)",
                 recording, f.SubSessionId, f.SessionNum, f.CarIdx, f.AtS, f.Lap, f.Flag);
+        }
+    }
+
+    /// <summary>One row per tyre read: a stop's (in the box) or the session's end (builder 12, his, 12-23).</summary>
+    private static void Tread(RaceDb db, string recording, (int Sub, int Session, string Reading, int? Lap, double? AtS) at,
+        IReadOnlyList<TreadStrips?> strips)
+    {
+        for (int i = 0; i < strips.Count && i < TreadStrips.Tyres.Count; i++)
+        {
+            if (strips[i] is { } t)
+            {
+                db.Run("INSERT INTO tread VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9)",
+                    recording, at.Sub, at.Session, at.Reading, at.Lap, at.AtS, TreadStrips.Tyres[i], t.Inner, t.Middle, t.Outer);
+            }
         }
     }
 

@@ -5,7 +5,7 @@ namespace Soma.App;
 internal static class RaceDbSchema
 {
     /// <summary>Every table whose rows come from a recording (all carry <c>recording</c>).</summary>
-    public static readonly IReadOnlyList<string> Tables = ["events", "sessions", "drivers", "laps", "stops", "incidents", "flags", "track_bins", "section_marks", "lap_lines"];
+    public static readonly IReadOnlyList<string> Tables = ["events", "sessions", "drivers", "laps", "stops", "incidents", "flags", "track_bins", "section_marks", "lap_lines", "tread"];
 
     /// <summary>An offline test drive has no server: SubSessionID 0 (12-10: a minute of GT3 on Daytona's oval
     /// read as a race). Computed from the row, so a database from before gets it without a rebuild.</summary>
@@ -61,6 +61,9 @@ internal static class RaceDbSchema
             fuel_added_l REAL, tyres_changed INTEGER, repair_s REAL, opt_repair_s REAL,
             wear_lf REAL, wear_rf REAL, wear_lr REAL, wear_rr REAL, box_in_s REAL, launch_s REAL, out_est_s REAL,
             opt_repair_done_s REAL);
+        CREATE TABLE IF NOT EXISTS tread (
+            recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL, reading TEXT NOT NULL,
+            lap INTEGER, at_s REAL, tyre TEXT NOT NULL, inner REAL, middle REAL, outer REAL);
         CREATE TABLE IF NOT EXISTS incidents (
             recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
             at_s REAL, lap INTEGER, lap_pct REAL, added INTEGER, total INTEGER);

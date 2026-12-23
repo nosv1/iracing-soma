@@ -313,6 +313,26 @@ public class RaceDbGlenTests
         Assert.Equal(79.0, Math.Round(conditions.TreadEnd[1]!.Value));
     }
 
+    /// <summary>Builder 12 (his, 12-23: "inner middle and outer wear"): iRacing's strips run left to right across the car.
+    /// Ricard 12-22 at the flag: LF left 65, middle 48, right 46 is outer 65, inner 46 (the debrief's 46 / 48 / 65, front
+    /// camber wearing the inside); RF left 53, right 75 is inner 53, outer 75 (the debrief's 53 / 57 / 75).</summary>
+    [Fact]
+    public void TreadStripsAreInnerMiddleOuterBySide()
+    {
+        var root = System.Text.Json.JsonElement.Parse(
+            """{"LFwearL":0.65,"LFwearM":0.48,"LFwearR":0.46,"RFwearL":0.53,"RFwearM":0.57,"RFwearR":0.75}""");
+        Assert.Equal(new TreadStrips(46, 48, 65), Rounded(TreadStrips.Read(root, "LF")));
+        Assert.Equal(new TreadStrips(53, 57, 75), Rounded(TreadStrips.Read(root, "RF")));
+        Assert.Null(TreadStrips.Read(root, "LR"));
+        var conditions = new SessionConditions();
+        conditions.Update(root, isRace: true);
+        conditions.Update(System.Text.Json.JsonElement.Parse("{}"), isRace: true); // the last reading stands
+        Assert.Equal(new TreadStrips(46, 48, 65), Rounded(conditions.TreadEndStrips[0]));
+    }
+
+    private static TreadStrips? Rounded(TreadStrips? t) =>
+        t is null ? null : new TreadStrips(Math.Round(t.Inner), Math.Round(t.Middle), Math.Round(t.Outer));
+
     /// <summary>E3: a drive-through never reaches the box, so no tread (it used to show the last stop's).</summary>
     [Fact]
     public void ADriveThroughHasNoTread()
