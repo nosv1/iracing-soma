@@ -462,6 +462,8 @@ internal sealed class Pipeline(
         player.Rejoin.ClearGapS = current.RejoinClearGapS;
         player.Rejoin.WaitEveryS = current.RejoinWaitEveryS;
         player.Rejoin.SlowPace = current.RejoinSlowPace;
+        player.Rejoin.TroubleS = current.RejoinTroubleS;
+        player.Rejoin.SpinYawRadS = current.RejoinSpinYawRadS;
         player.Rejoin.GoingPace = current.RejoinGoingPace;
         player.BestLaps.GroupGapS = current.PassGroupS;
         player.PitLeave.MarksS = current.PitLeaveMarksS;

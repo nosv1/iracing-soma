@@ -139,6 +139,9 @@ internal sealed record SomaSettings
     public double RejoinClearGapS { get; init; } = RejoinWatch.DefaultClearGapS;
     public double RejoinWaitEveryS { get; init; } = RejoinWatch.DefaultWaitEveryS;
     public double RejoinSlowPace { get; init; } = RejoinWatch.DefaultSlowPace;
+    /// <summary>The rejoin call starts only this soon after his own off or incident (12-23).</summary>
+    public double RejoinTroubleS { get; init; } = RejoinWatch.DefaultTroubleS;
+    public double RejoinSpinYawRadS { get; init; } = RejoinWatch.DefaultSpinYawRadS;
     public double RejoinGoingPace { get; init; } = RejoinWatch.DefaultGoingPace;
     /// <summary>Leave the pits: marks (seconds left) and the launch allowance.</summary>
     public int[] PitLeaveMarksS { get; init; } = [.. PitLeaveWatch.DefaultMarksS];
@@ -360,6 +363,8 @@ internal sealed record SomaSettings
         RejoinClearGapS = Math.Clamp(double.IsFinite(RejoinClearGapS) ? RejoinClearGapS : RejoinWatch.DefaultClearGapS, 1, 15),
         RejoinWaitEveryS = Math.Clamp(double.IsFinite(RejoinWaitEveryS) ? RejoinWaitEveryS : RejoinWatch.DefaultWaitEveryS, 1, 10),
         RejoinSlowPace = Math.Clamp(double.IsFinite(RejoinSlowPace) ? RejoinSlowPace : RejoinWatch.DefaultSlowPace, 0.1, 0.8),
+        RejoinTroubleS = Math.Clamp(double.IsFinite(RejoinTroubleS) ? RejoinTroubleS : RejoinWatch.DefaultTroubleS, 1, 30),
+        RejoinSpinYawRadS = Math.Clamp(double.IsFinite(RejoinSpinYawRadS) ? RejoinSpinYawRadS : RejoinWatch.DefaultSpinYawRadS, 0.3, 5),
         RejoinGoingPace = Math.Clamp(double.IsFinite(RejoinGoingPace) ? RejoinGoingPace : RejoinWatch.DefaultGoingPace, 0.01, 0.5),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []
