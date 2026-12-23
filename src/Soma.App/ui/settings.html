@@ -248,7 +248,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
 @keyframes drop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes draw{from{stroke-dashoffset:1}}
-section[data-page],.banner,.needs,.note,#bf-sg,#bf-runbox,.bf-strategy{animation:rise .24s ease-out backwards}
+/* A note eases in with its page only (12-23, his: the Debrief's notes replayed on every redraw while races.db filled) */
+section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{animation:rise .24s ease-out backwards}
 #pop,#found,.pick ul{animation:drop .14s ease-out backwards;transform-origin:top}
 .enter .grp{animation:rise .3s ease-out backwards}
 .enter :is(#board,.bf-board)>:nth-child(2) .grp{animation-delay:.05s}
