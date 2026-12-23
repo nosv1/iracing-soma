@@ -76,6 +76,23 @@ Session time in seconds, race session. Positions are class positions at the line
   then also soma, not sure yet how to handle that". Tonight on the grid Soma said the plan, the field, the iRating line and
   the gridding countdown (14 lines in 2 minutes). **Open:** how to handle it (his "not sure yet").
 
+## D2. Faster class approaching, near spotter level (his)
+
+- [ ] **D2.** His (reading this debrief): "faster class approaching needs to be a priority call, like almost spotter level".
+  Today it's an engineer call said on change (`FactKind.FasterApproaching`, `Moment.OnChange`), in the engineer's queue: it
+  waits behind his other lines, and when the spotter cuts it off it's said again at the next spot. Tonight's log:
+  - 20:30:22.952 "Prototype approaching, 5 seconds" cut off by the spotter's "Wait"; "Loss of control, you're at 3x" went
+    first, and the approach came 4.8 s later as "4 seconds".
+  - 20:41:40.867 cut off by "Still there"; said again 2.6 s later as "4 seconds".
+  - Said again after a cut-off, the line takes the gap at that moment ("4 seconds"), which isn't one of the marks rendered
+    ahead (5, 3, 1): 1.6 to 1.7 s to render each time.
+  - It does work when nothing's in the way: 20:25:28.987 cut off, said again 0.7 s later.
+
+  What "priority" could mean (each his call): (1) ahead of any other engineer line waiting; (2) cut off by the spotter, said
+  straight after it, before anything else; (3) every count rendered ahead, 1 to 5 seconds and the cluster lines; (4) it
+  interrupts a long engineer line the way the spotter does; (5) in the spotter's voice. Claude's lean: (1) to (3) together.
+  (4) and (5) change who talks when.
+
 ## E. From the recording (Claude's read, for him to look at)
 
 - **The second stint.** At the same fuel, his laps were about 1.5 s slower after the stop: laps 4 to 6 (72 to 65 L)
