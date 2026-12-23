@@ -158,7 +158,10 @@ internal sealed class VoiceBank : IDisposable
     }
 
     /// <summary>A line in any voice (the settings page's preview).</summary>
-    public byte[] Preview(string text, string voiceName) => Render(text, Voice(voiceName));
+    /// <summary>A line in any voice at a speed (the settings page's preview; 12-23, his: "i can set the speed, but can't
+    /// preview the change": it played at normal speed only).</summary>
+    public byte[] Preview(string text, string voiceName, double speed = 1.0) =>
+        Render(text, Voice(voiceName), Math.Clamp(double.IsFinite(speed) ? speed : 1.0, MinSpeed, MaxSpeed));
 
     public void SetSpotterVoice(string voiceName, double speed = 1.0)
     {

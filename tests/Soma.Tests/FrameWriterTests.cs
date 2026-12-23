@@ -51,4 +51,15 @@ public sealed class FrameWriterTests : IDisposable
     }
 
     private string Folder(string name) => Directory.CreateDirectory(Path.Combine(_root, name)).FullName;
+
+    /// <summary>12-13, 12-19: the iRacing loop's last frame came after the writer closed, an ObjectDisposedException in the
+    /// log at shutdown. A closed writer drops it.</summary>
+    [Fact]
+    public void AFrameAfterClosingIsDroppedNotAnError()
+    {
+        var writer = new FrameWriter(_ => { });
+        writer.Start(Folder("20261223-090000"));
+        writer.Dispose();
+        Assert.False(writer.TryWrite("{}"));
+    }
 }

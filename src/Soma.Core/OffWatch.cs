@@ -110,6 +110,7 @@ internal sealed class OffWatch
         ArgumentNullException.ThrowIfNull(session);
         Car? me = session.PlayerCar;
         if (!session.IsRace || me is null || me.LapDist < 0 || session.CautionOut || session.BeforeStart
+            || session.LeaderFinished // 12-23: finished cars head for the garage; none of it is a place gained or a tow
             || session.Events.OfType<SessionChanged>().Any())
         {
             _offs.Clear();

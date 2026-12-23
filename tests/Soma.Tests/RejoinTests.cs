@@ -101,6 +101,12 @@ public class RejoinTests
         Assert.Equal("Wait, After P5, 14 seconds", new RejoinFact([RejoinPhrases.Wait, RejoinPhrases.After(5), RejoinPhrases.Seconds(14)]).ToSpeech());
     }
 
+    /// <summary>glen_wreck_ahead: the BWRL Glen race 12-15, lap 1, 390-415 s. Two GT3s stopped in the esses; he braked on track
+    /// from 213 to 20 kph to miss them, no incident, never off, the car straight (yaw under 0.35 rad/s), and the spotter said
+    /// "Wait, 7 seconds" at 401.4 s (backlog Bugs: "only watch when he's the one in trouble"). Nothing to say.</summary>
+    [Fact]
+    public void BrakingForAWreckAheadIsNoRejoin() => Assert.Empty(Said("glen_wreck_ahead"));
+
     private static List<(double Time, EventFact Fact)> Said(string fixture) => SaidIn(Recordings.Loader(fixture).Frames());
 
     private static List<(double Time, EventFact Fact)> SaidIn(IEnumerable<Frame> frames)

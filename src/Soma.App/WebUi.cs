@@ -116,7 +116,7 @@ internal sealed class WebUi : IDisposable
     private readonly HttpListener _listener = new();
     private readonly SettingsStore _settings;
     private readonly Func<object> _status;
-    private readonly Action<string> _preview;
+    private readonly Action<string, double> _preview;
     private readonly Action _requestStop;
     private readonly TrackMaps _maps;
     /// <summary>A track's call windows at the current setting, from the race database.</summary>
@@ -142,7 +142,7 @@ internal sealed class WebUi : IDisposable
     private readonly Task _loop;
     private readonly CancellationTokenSource _stop = new();
 
-    public WebUi(SettingsStore settings, Func<object> status, Action<string> preview, Action stop, TrackMaps maps,
+    public WebUi(SettingsStore settings, Func<object> status, Action<string, double> preview, Action stop, TrackMaps maps,
         Func<int, List<StraightWindow>> straights, Func<bool> refresh, BriefingSource briefing, DebriefSource debrief)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
@@ -192,6 +192,10 @@ internal sealed class WebUi : IDisposable
             try
             {
                 Handle(context);
+            }
+            catch (ObjectDisposedException) when (stop.IsCancellationRequested)
+            {
+                return; // a request that landed as Soma stopped (12-23: logged as an error at every close); nothing to answer
             }
             catch (Exception e) when (e is JsonException or ArgumentException or IOException or HttpListenerException
                 or KeyNotFoundException or InvalidOperationException)
@@ -568,7 +572,8 @@ internal sealed class WebUi : IDisposable
             case "/api/preview":
                 using (JsonDocument doc = JsonDocument.Parse(ReadBody(context)))
                 {
-                    _preview(doc.RootElement.GetProperty("voice").GetString() ?? throw new ArgumentException("no voice"));
+                    double speed = doc.RootElement.TryGetProperty("speed", out JsonElement sp) && sp.TryGetDouble(out double s) ? s : 1.0;
+                    _preview(doc.RootElement.GetProperty("voice").GetString() ?? throw new ArgumentException("no voice"), speed);
                 }
                 Respond(context, 200, "application/json", "{}");
                 break;

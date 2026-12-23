@@ -57,6 +57,7 @@ public class GoldenTranscriptTests(ITestOutputHelper output)
     private static readonly string[][] BackToBack =
     [
         ["20261220-191710", "20261220-201622"],
+        ["20261222-182234", "20261222-182728"], // the Ricard pit test 12-22: an AI race restarted, sub-session 0 both times
     ];
 
     /// <summary>A recording says the same after another event as it says on its own: nothing of one event (laps, burn,

@@ -42,18 +42,33 @@ internal sealed class FrameWriter : IDisposable
         _items.Add((null, frames, folder)); // blocks if full: a new folder must not be dropped
     }
 
-    /// <summary>False when the disk is too far behind and the line was dropped.</summary>
+    /// <summary>False when the disk is too far behind and the line was dropped, or the writer is closing.</summary>
     public bool TryWrite(string line)
     {
         ArgumentNullException.ThrowIfNull(line);
-        return _items.TryAdd((line, null, null));
+        if (Volatile.Read(ref _closing))
+        {
+            return false;
+        }
+        try
+        {
+            return _items.TryAdd((line, null, null));
+        }
+        catch (InvalidOperationException)
+        {
+            return false; // closed between the check and the add (12-13, 12-19: the iRacing loop's last frame at shutdown)
+        }
     }
+
+    /// <summary>Set as it closes: frames after that are dropped, not an error.</summary>
+    private bool _closing;
 
     /// <summary>The recording is over: its last lines are written, then it's marked finished.</summary>
     public void End() => _items.Add((null, null, null)); // blocks if full, as Start does
 
     public void Dispose()
     {
+        Volatile.Write(ref _closing, true);
         _items.CompleteAdding();
         if (!_thread.Join(TimeSpan.FromSeconds(10)))
         {

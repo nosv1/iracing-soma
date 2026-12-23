@@ -53,5 +53,4 @@ S1    445.13  engineer  3
 S1    446.13  engineer  2
 S1    447.13  engineer  1
 S1    515.93  engineer  Cold tyres
-S1    539.83  spotter   Safe to rejoin
 frame errors: 0

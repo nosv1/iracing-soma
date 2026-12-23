@@ -37,7 +37,7 @@ internal sealed class PassWatch
     {
         ArgumentNullException.ThrowIfNull(session);
         Car? me = session.PlayerCar;
-        if (!session.IsRace || me is null || me.LapDist < 0 || session.Flags.HasFlag(SessionFlags.Checkered)
+        if (!session.IsRace || me is null || me.LapDist < 0 || session.Flags.HasFlag(SessionFlags.Checkered) || session.LeaderFinished // 12-23, his
             || session.Events.OfType<SessionChanged>().Any() || session.CautionOut // positions reshuffle under yellow and on the pace laps (12-09)
             || session.BeforeStart) // and before the green (his class's, 12-13): a rolling start's parade laps (12-10 Lanier: "Gap to P1" under the pace car)
         {

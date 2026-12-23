@@ -60,56 +60,20 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 
 ## Bugs (his flags)
 
-- **A restarted AI race carries the last one over** (12-22, his flag from the Ricard pit test: "on the grid, it didn't say
-  the plan"; `20261222-182234` then `20261222-182728`, one Soma): an AI race is sub-session 0, session 0 every time, so
-  a restart reads as the same session going on: no `StartEvent`, no session change. The plan stayed said (no plan on the
-  second grid), and the first plan's stops (laps 3 and 6) stayed armed, so the fuel call kept silent ("the fuel keeps to
-  the plan"). Also carried, unchecked: laps, burns, incidents. Hosted sessions have real ids, so not tonight's race.
-  **His call:** what marks a new run (the reconnect itself while the id is 0? the session clock going back?). A rejoin
-  to a hosted race mid-race must keep its state. Test from the two recordings back to back first.
+Fixed bugs move to [backlog-done.md](backlog-done.md) (his, 12-23: "so backlog stays lean and relevant"), with
+the date and how they were fixed.
 
-- **Stop cost from broken test-drive laps** (12-19, Claude's flag from the Ricard pit test): **fixed on
-  `claude/race-plan-picker`** by his rule, the loss timed from his last braking point before pit road to his first after
-  it (Ricard 150 s became 29 s of lane, the Glen about 23 s). Left: two oval stops read 0.0 s (Daytona 12-08, Southern
-  National 12-13), and stops he sat in for minutes in practice read short (the Glen 12-15, 189 s stopped, 4.8 s lane).
-- **The box call asks a lap too much fuel when said late in a lap** (12-18 Monza, `20261218-201254`, 1533 s): "Box this
-  lap, add 40 litres" was said just before the line (Monza's pit entry is before it). The fill counts the lap he's on as a
-  whole lap when he's 98% through it: 4 L too many. Right: 36 L (10 laps after the stop at 3.65 L, the 1.1-lap reserve, less
-  the 4.76 L he arrived with). The laps left were right at every line (replayed), and so was the burn. Fix: count from
-  where he is in the lap (the fuel as if at the line), for the fuel call too. Test first from this recording.
-- **Short means short, not under the reserve** (12-18, his, after Monza: "the reserve is just for the safety net of if
-  we're wrong by a whole lap, mainly how many laps we think are in the race; we're short when that number is below the
-  number we need"). Today the 1.1-lap reserve comes off his fuel before every comparison, so Monza said "Short 1 lap" after
-  the stop (38.6 L: 10.6 laps for 10) and "Box this lap, add 6 litres" with 3 to go (9.3 L: 2.6 laps for 2); he took the
-  flag with 2.05 L. Fix: short, one stop, and box-for-fuel compare his laps of fuel without the reserve against the laps
-  he needs; the reserve goes only into the fill at a stop. Monza replayed that way: "Fuel to the end, just" after the stop,
-  nothing near the end, 36 L at the box.
-- **A box call sets the service** (12-18, his, after Monza: "if it says box, it should set the services for me"). It
-  only sets them once a race plan is saved or the briefing confirms the strategy (12-13), so at Monza it said 40 L and
-  iRacing's autofill put in 34. His new rule: every box call with a service sets it. Check with autofill on: which one
-  wins.
+- **Stop cost leftovers** (12-19, Claude's flag from the Ricard pit test; the main fix, timing the loss between braking
+  points, is in the [archive](backlog-done.md)): stops he sat in for minutes in practice read short (the Glen 12-15, 189 s
+  stopped, 4.8 s lane). Check whether it still happens and whether it moves the briefing's lane time. (The two oval stops
+  that read 0.0 s are gone, checked 12-23.)
 
-- **A wreck ahead** (12-15, the Glen's lap 1: two GT3s stopped in the esses, he had to stop to miss one, P28 to P35).
-  (1) "Wait, After P37" was said while he braked for it: the rejoin watch took slowing for a wreck as an off of his own. Only
-  watch when he's the one in trouble, not when cars just ahead are stopped or slow. (2) Nothing said the track was blocked:
-  iRacing's caution waving flag came at 403.8 s as he was slowing, and "Pace car is rolling, 46 seconds behind you" 40 s
-  later. A short spotter call, "cars stopped ahead"; wording and distance are his. Test: 20261215-193922, 395-450 s.
-
-- **Passes that aren't, on the last lap** (12-15, his: "what was the influx of calls at the end of the race?"): from 5775 to
-  5837 s, "Gap to P19 / P18 / P13 / P12 ahead" while iRacing had him P21 to the line. Cars that had taken the flag left the
-  session, dropped out of `Session.PositionsOf`, and each looked like a place gained. Also wrong then: any position or iRating said.
-  Fix: a car that has finished keeps its place, and no pass calls once the class leader has the flag. Test first: the
-  recording 20261215-193922, 5735-5850 s.
-
-- **Voice speed sliders don't seem to work** (12-11, live at Langley): changing a voice's speed on the page made no
-  audible difference. Unchecked: whether the setting reaches the synthesizer, and when (new calls only, or after a
-  restart).
-- **Tyre stops in a test drive count as no tyres** (12-13, his OK to fix): the race database reads `TiresUsed`, which
-  never moved in the 12-13 Glen test drive (`20261213-141941`, laps 8 and 9: 4 tyres + tearoff, `tyres_changed` 0).
-  Races are fine (11 four-tyre stops on record). Fix: read the tyre bits of `PitSvFlags` at service start, and
-  `PlayerCarPitSvStatus` reaching done (2).
-- **Shutdown error** (12-13): closing Soma logged `ObjectDisposedException` on the recorder's BlockingCollection after
-  "recording saved". The recording was fine; shutdown order.
+- **A wreck ahead, part 2** (12-15, the Glen's lap 1: two GT3s stopped in the esses, he had to stop to miss one, P28 to
+  P35): nothing said the track was blocked. iRacing's caution waving flag came at 403.8 s as he was slowing, and "Pace car
+  is rolling, 46 seconds behind you" 40 s later. A short spotter call, "cars stopped ahead"; wording and distance are his.
+  **His (12-23):** a spotter call, as it's an emergency: "Yellow in T5, 2 cars" (his turn numbers). **Open, his:** which
+  goes first, a car alongside or the yellow; and the wording on a straight (Claude's: "Yellow before T5", the turn he's
+  heading into). Test: 20261215-193922, 395-450 s. Part 1 is in the [archive](backlog-done.md).
 
 ## Open design calls (his)
 
@@ -128,7 +92,8 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   apart the cars with far fewer laps; his call which.
 - **Tyres when they're cheap, not only free** (12-23, his: "change tires when they're free (or minimally expensive - need to
   know tire wear cost for that tho)"). Free (the fill outlasts the change) is being built with pit rules; cheap needs the
-  tyre cost per lap (falloff, below) against the seconds they add.
+  tyre cost per lap (falloff, below) against the seconds they add. The rule, from his link (the [brief](brief.md)): tyres pay
+  when the drop-off over the stint is more than the change costs (24 s over 40 laps: 0.6 s a lap).
 - **Other cars' tyre times and tanks** (12-23, his): 11.7 s for 4 tyres under IMSA rules is one car (the Merc, the Glen
   12-20), "i honestly don't know if that's the same for every car"; other cars' tank sizes aren't in the session info
   either, but are in iRacing's car manuals. Both matter once Soma models other cars' stops. **The GT3 tanks, his, 12-23:** in
@@ -744,6 +709,10 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
 - **Track maps for tracks not yet raced**: today a map exists once a lap is recorded there.
 
 ## Voice and app
+
+- **Render ahead the other lines known before their moment** (12-23, the sweep after the Ricard debrief's A2): the incident
+  line now renders during its 2 s settle; the after-pass gap waits 5 s and the went-off call waits for the car to be back
+  up to speed, so both could render while they wait. Measure each one's render time in a log first.
 
 - **Hold and repeat** (12-09): Soma steps on him in voice chat. A wheel or Stream Deck button holds
   the engineer (calls queue, stale ones dropped); another repeats the last or the held calls. Then

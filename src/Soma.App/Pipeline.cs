@@ -462,6 +462,8 @@ internal sealed class Pipeline(
         player.Rejoin.ClearGapS = current.RejoinClearGapS;
         player.Rejoin.WaitEveryS = current.RejoinWaitEveryS;
         player.Rejoin.SlowPace = current.RejoinSlowPace;
+        player.Rejoin.TroubleS = current.RejoinTroubleS;
+        player.Rejoin.SpinYawRadS = current.RejoinSpinYawRadS;
         player.Rejoin.GoingPace = current.RejoinGoingPace;
         player.BestLaps.GroupGapS = current.PassGroupS;
         player.PitLeave.MarksS = current.PitLeaveMarksS;
@@ -515,6 +517,11 @@ internal sealed class Pipeline(
         if (_session is { } was && frame.Info.Weekend.SubSessionId != was.SubSessionId && !was.SwitchPending(frame))
         {
             StartEvent(was.SubSessionId, frame.Info.Weekend.SubSessionId);
+        }
+        else if (_session is { } before && before.Restarted(frame))
+        {
+            Log.Info("the session clock went back with no server: a restarted AI race or offline session");
+            StartEvent(0, 0); // the same AI race or offline session, run again (12-23)
         }
         Volatile.Write(ref _weekend, frame.Info.Weekend);
         Volatile.Write(ref _info, frame.Info);

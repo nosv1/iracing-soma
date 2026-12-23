@@ -44,6 +44,8 @@ internal sealed class Session
     public bool PlayerOnPitRoad { get; set; }
     public PitService PitService { get; set; }
     public double PitFuelL { get; set; }
+    /// <summary>His car's yaw rate, rad/s; NaN when the recording lacks it (12-23: a spin shows here before it counts).</summary>
+    public double YawRateRadS { get; set; } = double.NaN;
     /// <summary>Litres in his tank; -1 unknown.</summary>
     public double FuelLevelL { get; set; } = -1;
     /// <summary>Full-course caution (irsdk caution / caution waving, 0x4000 / 0x8000): not spoken as a flag.</summary>
@@ -338,7 +340,11 @@ internal sealed class Session
         DurationType duration = DurationTypes.Parse(entry.SessionLaps);
         SessionType type = SessionTypes.Parse(entry.SessionType);
         Dictionary<int, Car> cars = Car.CarsFromFrame(frame, racersInWorld: type.IsRace());
-        if (type.IsRace())
+        if (type.IsRace() && frame.SessionState is SessionState.Checkered or SessionState.CoolDown)
+        {
+            RankOfficial(cars); // after the leader's flag (12-23): finished cars head for the garage and leave the track
+        }
+        else if (type.IsRace())
         {
             RankOnTrack(cars);
         }
@@ -381,6 +387,7 @@ internal sealed class Session
             InPitStall = frame.InPitStall,
             PitService = frame.PitService,
             PitFuelL = frame.PitFuelL,
+            YawRateRadS = frame.YawRateRadS,
             FuelLevelL = frame.FuelLevelL,
             UnderCaution = (frame.SessionFlags & CautionBits) != 0,
             PitsOpen = frame.PitsOpen,
@@ -460,6 +467,7 @@ internal sealed class Session
         PlayerOnPitRoad = newSession.PlayerOnPitRoad;
         PitService = newSession.PitService;
         PitFuelL = newSession.PitFuelL;
+        YawRateRadS = newSession.YawRateRadS;
         FuelLevelL = newSession.FuelLevelL;
         UnderCaution = newSession.UnderCaution;
         PitsOpen = newSession.PitsOpen;
@@ -485,6 +493,19 @@ internal sealed class Session
 
     /// <summary>The session and server a frame switched to, and the tick it was first seen.</summary>
     private (int Num, int Sub, int SinceTick)? _pendingSwitch;
+
+    /// <summary>The clock going back this far in a session with no server (sub-session 0) is a new run.</summary>
+    public const double RestartBackS = 5;
+
+    /// <summary>A restarted AI race or offline session (his OK, 12-23; the Ricard pit test 12-22: one Soma, the race restarted,
+    /// and the plan and its stops carried over): sub-session 0 and session 0 every time, so only the session clock going back
+    /// tells (259.5 s, then 69.3). A hosted or official race has a real sub-session id, so a rejoin keeps its state.</summary>
+    public bool Restarted(Frame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        return SubSessionId == 0 && frame.Info.Weekend.SubSessionId == 0 && frame.SessionNum == SessionNum
+            && frame.SessionTime < SessionTime - RestartBackS;
+    }
 
     /// <summary>True while a frame names another session or server that hasn't held for
     /// <see cref="SwitchHoldTicks"/>: the frame is skipped. A glitch that flips back clears it.</summary>
@@ -612,6 +633,21 @@ internal sealed class Session
             int byDistance = aOn ? b.RaceDistance.CompareTo(a.RaceDistance) : 0;
             return byDistance != 0 ? byDistance : a.OfficialPosition.CompareTo(b.OfficialPosition);
         });
+        for (int i = 0; i < order.Count; i++)
+        {
+            order[i].Position = i + 1;
+            order[i].OverallPosition = i + 1;
+        }
+    }
+
+    /// <summary>After the leader's checkered, iRacing's order (12-23; the Glen 12-15, Ricard 12-22): the cars that finish
+    /// drive off to the garage and leave the track, and ranked on track each one dropped behind him, a place gained that
+    /// wasn't ("Gap to P19 ahead" as iRacing had him P21). iRacing keeps every finished car's place (Ricard, 5875 s: 16 cars
+    /// gone, all placed). Unplaced cars go last.</summary>
+    internal static void RankOfficial(Dictionary<int, Car> cars)
+    {
+        ArgumentNullException.ThrowIfNull(cars);
+        List<Car> order = [.. cars.Values.OrderBy(c => c.OfficialPosition > 0 ? c.OfficialPosition : int.MaxValue).ThenBy(c => c.Idx)];
         for (int i = 0; i < order.Count; i++)
         {
             order[i].Position = i + 1;

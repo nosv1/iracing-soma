@@ -96,7 +96,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | --- | --- | --- | --- |
 | Car left / right / clear | Action | Car left. Still there. Clear. (also Three wide, Two left) | Any overlap iRacing reports; a clear after every called overlap |
 | Car alongside at starts | Action | Car alongside | On the start, side by side on the grid or rolling |
-| Safe to rejoin | Action | Wait, after P5, 3 seconds. Safe to rejoin | Race, green: stopped or slow after being up to speed |
+| Safe to rejoin | Action | Wait, after P5, 3 seconds. Safe to rejoin | Race, green: stopped or slow after being up to speed, within 5 s of his own off, spin or incident (12-23) |
 | Pace car | Proof | Pace car is rolling, 4 seconds ahead. Pace car in the pits | When the pace car goes out or comes in |
 | Pit box countdown | Action | Box in 5 ... 3 seconds ... 1 second | Seconds to his stall at the pit speed limit |
 

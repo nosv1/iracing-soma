@@ -73,6 +73,34 @@ internal sealed class RejoinWatch
     /// "Wait" at 463.7 s as he pulled away at 0.06; turning round in reverse ran negative, shuffling at 0.04).</summary>
     public double GoingPace { get; set; } = DefaultGoingPace;
 
+    /// <summary>He's the one in trouble (his, 12-15, the Glen's lap 1: "Wait, After P37" as he braked on track for two
+    /// stopped GT3s, 213 to 20 kph, no incident, never off, the car straight): the watch starts only within this long of a
+    /// wheel off the track, the car rotating faster than <see cref="SpinYawRadS"/>, or his incident count moving (it can
+    /// lag: a contact spin counted 2.1 s after the slow-down, 12-09). Claude's numbers, 12-23.</summary>
+    public const double DefaultTroubleS = 5, DefaultSpinYawRadS = 1.0;
+
+    /// <summary>A spin, rad/s: his cornering at the Glen ran to about 0.6, the wreck stop under 0.35.</summary>
+    public double SpinYawRadS { get; set; } = DefaultSpinYawRadS;
+
+    public double TroubleS { get; set; } = DefaultTroubleS;
+
+    private double? _troubleAt;
+    private int _incidents = -1;
+
+    /// <summary>When he was last in trouble of his own: his incident count went up, or he's off the track.</summary>
+    private void TrackTrouble(Session session, Car? me, double now)
+    {
+        int count = session.PlayerIncidents;
+        if ((_incidents >= 0 && count > _incidents) || me?.TrackSurface == TrackSurface.OffTrack
+            || Math.Abs(session.YawRateRadS) >= SpinYawRadS) // NaN (no yaw recorded) is never a spin
+        {
+            _troubleAt = now;
+        }
+        _incidents = count;
+    }
+
+    private bool InTrouble(double now) => _troubleAt is { } at && now >= at && now - at <= TroubleS;
+
     /// <summary>Rule 3: cars looked at (the field, at most).</summary>
     public const int MaxCars = 64;
 
@@ -97,6 +125,7 @@ internal sealed class RejoinWatch
         Car? me = session.PlayerCar;
         double now = session.SessionTime;
         double? pace = me is null ? null : PaceNow(me, now);
+        TrackTrouble(session, me, now);
         if (me is null || !session.IsRace || session.State != SessionState.Racing || !session.ClassStarted || session.CautionOut || me.OnPitRoad
             || me.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack))
         {
@@ -111,7 +140,7 @@ internal sealed class RejoinWatch
         if (!_watching)
         {
             _armed |= upToSpeed;
-            _watching = _armed && p < SlowPace;
+            _watching = _armed && p < SlowPace && InTrouble(now);
             return null;
         }
         if (upToSpeed)

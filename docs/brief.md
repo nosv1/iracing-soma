@@ -95,6 +95,27 @@ recordings; the rest unchecked.
 | BMW M4 GT3 EVO | 100.0 |
 | Porsche 911 GT3 R (992) | 100.0 |
 
+**Pit service by rule, GT3** (his, 12-23, pasted from Gemini: an AI answer, no source behind it; each claim checked against
+his recordings where they can be):
+- Fill rate the same for every GT3, about 2.5 to 2.6 L/s under the default rules. **Agrees** with his Merc: 2.59 L/s + 1.3 s
+  (fuel-only stops, builder 10) and 2.6 L/s at the Glen IMSA race. Other cars unchecked.
+- Rules: default fuels then changes tyres; IMSA and DTM at once; NEC at once with a much slower fill (no number yet, his:
+  "haven't got the numbers yet"). **Agrees** with iRacing's own list (12-15). It also names GTWC as at once, which iRacing's
+  list doesn't: unchecked.
+- Four tyres the same for every GT3, about 20 to 25 s. **Agrees** for one after the other (his league stops: about 20 s,
+  the 21 s setting). **Disagrees** for at once: his two IMSA stops at the Glen 12-20 took 11.7 s for four (the tyre ticks
+  clearing in the frames). His recordings stand: 11.7 s is the default under IMSA rules.
+
+**"Tires after fuel"** (his link, 12-23: [racedata.ai](https://www.racedata.ai/blogposts/iracing-endurance-pit-strategy-tires-after-fuel),
+Josef Karaburun, published 2025-03-01, updated 2026-12-05; cites nothing, says nothing of how it measured):
+- Rules as iRacing's list: default (and Rookie, NoTC, NoABS) fuel "before tyre service starts"; IMSA, DTM and NEC "at the
+  same time"; NEC "the slower Nürburgring fuel pumps", DTM "extra crew for faster tyre changes". No figures for either.
+- Default rules, GT3: four tyres "typically adds more than 20 seconds stationary". Agrees with his stops.
+- Under the at-once rules tyres "can cost little or no extra time": the free tyres Soma takes since 12-23.
+- **When tyres pay:** "Fresh tyres pay off only when the lap-time drop-off… is bigger than the time a tyre change costs":
+  a 24 s change over a 40-lap stint needs 0.6 s a lap. That is the rule for his "cheap, not only free" tyres (backlog),
+  once Soma has the tyre cost per lap.
+
 ## His situation
 
 - **Race goals, in order** (12-10): finish, beat the iRating line, then race time. The iRating line is a

@@ -32,7 +32,17 @@ internal sealed class Engineer : IDisposable
     public void Say(string line, double speed = 1.0, Action? onCut = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(line);
-        if (!_lines.TryAdd((line, speed, false, onCut)))
+        bool queued;
+        try
+        {
+            queued = _lines.TryAdd((line, speed, false, onCut));
+        }
+        catch (InvalidOperationException)
+        {
+            Log.Info($"engineer stopping, not said: {line}"); // a line from the frame loop as Soma closes (12-23, as Retry)
+            return;
+        }
+        if (!queued)
         {
             Log.Info($"engineer queue full, dropped: {line}");
         }

@@ -755,6 +755,8 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     { key: "rejoinSafeGapS", label: "Rejoin: wait gap (s)", short: "back to \"Wait\" with a car within", hint: "After \"Safe to rejoin\", a car this close behind, at its pace, turns it back to \"Wait\".", min: 1, max: 15, step: 0.5, unit: "s" },
     { key: "rejoinClearGapS", label: "Rejoin: safe gap (s)", short: "safe with nobody within", hint: "No car this close behind, at its pace: \"Safe to rejoin\". Otherwise \"Wait\", after which car the first gap this big opens and in how long (the biggest gap and its size when none is this big). Never less than the wait gap.", min: 1, max: 15, step: 0.5, unit: "s" },
     { key: "rejoinWaitEveryS", label: "Rejoin: wait every (s)", short: "\"Wait\" every", hint: "How often \"Wait\" repeats, with the seconds left.", min: 1, max: 10, step: 0.5, unit: "s" },
+    { key: "rejoinTroubleS", label: "Rejoin: only after your own off (s)", short: "only within", after: "of your own off or incident", hint: v => `The call starts only within ${v} s of a wheel off the track, a spin, or your incident count going up, so braking hard for a wreck ahead isn't a rejoin.`, min: 1, max: 30, step: 1, unit: "s" },
+    { key: "rejoinSpinYawRadS", label: "Rejoin: a spin is turning faster than (rad/s)", short: "a spin turns faster than", after: "rad/s", hint: v => `Your car rotating faster than ${v} rad/s (${Math.round(v * 57.3)}° a second) counts as trouble at once; the incident count can lag a spin by 2 s. Your cornering at the Glen ran to about 0.6.`, min: 0.3, max: 5, step: 0.1, unit: "rad/s" },
     { key: "rejoinSlowPace", label: "Rejoin: starts below (of normal pace)", short: "starts below", after: "pace", hint: "After being up to speed under green, dropping below this much of a normal lap's pace starts the call; back to 0.9 for a second ends it.", min: 0.1, max: 0.8, step: 0.05, pct: true },
     { key: "rejoinGoingPace", label: "Rejoin: quiet once going (of normal pace)", short: "quiet once over", after: "pace", hint: "Stopped, then moving forward faster than this: you're rejoining, so no more calls. Turning round in reverse doesn't count.", min: 0.01, max: 0.5, step: 0.01, pct: true },
     { key: "passClearS", label: "After a pass: clear of the car passed (s)", short: "said once", after: "clear", hint: "Said once you're this far ahead of it; a pass undone before then isn't said.", min: 0.1, max: 5, step: 0.1, unit: "s" },
@@ -810,7 +812,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     ["Spotter timing", [{ name: "Clear", fields: ["clearHoldS"] }, { name: "Still there", fields: ["stillThereS"] }, { name: "Fewer cars", fields: ["countDropHoldS"] }]],
     ["Pace, shared", [{ name: "Typical lap", fields: ["paceLaps", "paceTrim"] }, { name: "Road", fields: ["seeS", "catchWithinS"] }, { name: "Ovals", fields: ["seeOvalS", "catchWithinOvalS"] }, { name: "Quiet after", fields: ["quietAfterLaps"] }]],
     ["Cars ahead", [{ call: "caughtCall" }, { call: "slowestAhead", fields: ["slowestAheadPercent"] }, { call: "gapAhead" }, { call: "wentOff", fields: ["wentOffWindowS", "wentOffUpToSpeed", "wentOffSettleS"] }, { call: "lappedAhead", fields: ["lappedAheadMarkS"] }]],
-    ["Cars behind", [{ call: "fastestBehind", fields: ["behindRangeS"] }, { call: "fasterApproaching", fields: ["approachMarksS", "approachGroupS"] }, { call: "lappedComing", fields: ["lappedWithinLaps", "lappingWindowS"] }, { call: "hotLapBehind", fields: ["hotLapMarksS"] }, { call: "rejoin", fields: ["rejoinClearGapS", "rejoinSafeGapS", "rejoinWaitEveryS", "rejoinSlowPace", "rejoinGoingPace"] }]],
+    ["Cars behind", [{ call: "fastestBehind", fields: ["behindRangeS"] }, { call: "fasterApproaching", fields: ["approachMarksS", "approachGroupS"] }, { call: "lappedComing", fields: ["lappedWithinLaps", "lappingWindowS"] }, { call: "hotLapBehind", fields: ["hotLapMarksS"] }, { call: "rejoin", fields: ["rejoinClearGapS", "rejoinSafeGapS", "rejoinWaitEveryS", "rejoinSlowPace", "rejoinTroubleS", "rejoinSpinYawRadS", "rejoinGoingPace"] }]],
     ["Passes", [{ call: "positionGained", fields: ["passClearS", "passVisibleS", "passGroupS", "passSettleS"] }]],
     ["Pits & fuel", [{ name: "Strategy", strategy: true }, { call: "racePlan" }, { name: "Tyres", fields: ["tyreLifePercent", "boxAheadTyresS", "togetherTyresS"] }, { call: "boxAhead", fields: ["boxAheadWithinLaps", "boxAheadMarginS", "fuelRoadMarginL", "fuelOvalMarginLaps"] }, { call: "boxReminder", fields: ["boxReminderWindows"] }, { call: "fuel", fields: ["fuelEveryLaps", "fuelReserveLaps", "fuelCloseLaps", "fuelBorderS"] }, { call: "fuelWindow" }, { call: "cautionStrategy", fields: ["tyreSetsToUse"] }, { call: "pitService" }, { call: "pitBox", fields: ["pitBoxMarksS"] }, { call: "pitLeave", fields: ["pitLeaveMarksS", "pitLaunchS", "pitLeaveCushionS", "pitLeaveOutLapPercent"] }, { call: "coldTyres", fields: ["coldTyresBeforeExitS"] }, { call: "pitStop" }]],
     ["Race & flags", [{ call: "rain" }, { call: "flags", fields: ["classStartMarginKph", "classStartHoldS"] }, { call: "raceMilestone", fields: ["milestoneLaps", "milestonePercents"] }, { call: "paceCar" }, { call: "sessionTiming" }, { call: "gridAlarm", fields: ["gridAlarmS", "gridLengthS"] }, { call: "sessionBest" }, { call: "personalBest" }, { call: "sessionChanged" }]],
@@ -920,6 +922,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     closePop(); saidOpen = null; drawPanel(); drawValues(); save(true);
   }
 
+  const VOICE_SPEED = /^(engineer|spotter)Speed$/; // speed sliders with a voice to preview them in
   // Tap a value: a pop-up with its slider (or list, or voice), what it does, and its default (12-14, his).
   function openPop(btn) {
     const k = btn.dataset.val, f = fieldOf(k); if (!f) return;
@@ -929,7 +932,8 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const ctl = f.voice ? `<select id="pop-in" aria-label="${esc(f.label)}">${voiceGroups(state.voices).map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(x => `<option value="${esc(x.id)}"${x.id === v ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select><button type="button" data-prev="pop-in">Preview</button>`
       : f.names ? `<select id="pop-in" aria-label="${esc(f.label)}">${f.names.map((n, i) => i < f.min || i > f.max ? "" : `<option value="${i}"${i === v ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`
       : f.list ? `<input type="text" id="pop-in" inputmode="numeric" aria-label="${esc(f.label)}" value="${esc((v || []).join(", "))}" autocomplete="off">`
-      : `<input type="range" id="pop-range" aria-label="${esc(f.label)}" ${range} value="${v}"><input type="number" id="pop-in" aria-label="${esc(f.label)}" ${range} value="${v}">`;
+      : `<input type="range" id="pop-range" aria-label="${esc(f.label)}" ${range} value="${v}"><input type="number" id="pop-in" aria-label="${esc(f.label)}" ${range} value="${v}">`
+        + (VOICE_SPEED.test(k) ? `<button type="button" data-prev="pop-in">Preview</button>` : "");
     pop.innerHTML = `<h4 id="pop-h">${esc(f.label)}</h4><p id="pop-hint">${esc(hintOf(f))}</p><div class="ctl">${ctl}</div>`
       + `<div class="ft"><span>Default ${esc(shown(f, d))}</span><span><button type="button" id="pop-reset"${same(v, d) ? " disabled" : ""}>Default</button><button type="button" id="pop-close">Done</button></span></div>`;
     pop.hidden = false;
@@ -1103,7 +1107,12 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       const go = e.target.closest("button[data-go]"); if (go) { showPage(go.dataset.go); return; }
       const b = e.target.closest("button[data-prev]"); if (!b) return;
       if (!live) { toast("Preview plays through Soma when it's running"); return; }
-      try { await fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voice: $(b.dataset.prev).value }) }); toast("Playing"); }
+      // A voice plays at its role's speed; a speed at the value on the slider, in its role's voice (12-23, his: "can't preview
+      // the change").
+      const k = popKey || "", speedField = VOICE_SPEED.test(k);
+      const voice = speedField ? state.settings[k.replace("Speed", "Voice")] : $(b.dataset.prev).value;
+      const speed = speedField ? Number($(b.dataset.prev).value) : (state.settings[k.replace("Voice", "Speed")] ?? 1);
+      try { await fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voice, speed }) }); toast("Playing"); }
       catch (e2) { banner("Preview failed: is Soma running?"); }
     });
   }
