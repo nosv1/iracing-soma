@@ -131,7 +131,8 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   tyre cost per lap (falloff, below) against the seconds they add.
 - **Other cars' tyre times and tanks** (12-23, his): 11.7 s for 4 tyres under IMSA rules is one car (the Merc, the Glen
   12-20), "i honestly don't know if that's the same for every car"; other cars' tank sizes aren't in the session info
-  either, but are in iRacing's car manuals. Both matter once Soma models other cars' stops.
+  either, but are in iRacing's car manuals. Both matter once Soma models other cars' stops. **The GT3 tanks, his, 12-23:** in
+  the [brief](brief.md) (Facts).
 - **Tread by strip in races.db** (12-23, his: "do we have outer middle inner readings?"): the recordings have all three
   per tyre (the Ricard debrief's table), races.db keeps their mean. Add the strips at the next builder bump, not one of
   their own (a bump re-reads every recording).

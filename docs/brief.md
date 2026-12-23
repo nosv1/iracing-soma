@@ -76,6 +76,25 @@ most ever 0.174; the Glen IMSA race 0.168 on laps 1 to 3, drizzle after.
 (slicks, careful off line), 4 lightly wet (the crossover, wets or slicks), 5 moderately wet, 6 very wet, 7 extremely wet
 (wets). His levels (12-20) agree: wets from 4, drys at 3 and below.
 
+**GT3 tanks as built** (his, 12-23, pasted from a source online, not named; for other cars' stops, which the session info
+doesn't give: it has only his own car's). Litres, before any series cap (`DriverCarMaxFuelPct`, 0.8 at Ricard and the Glen
+leagues, so the Merc's 106 runs as 84.8). Checked: the Merc's 106.0 matches iRacing's own `DriverCarFuelMaxLtr` in his
+recordings; the rest unchecked.
+
+| Car | L |
+| --- | --- |
+| Audi R8 LMS EVO II GT3 | 121.1 |
+| Lamborghini Huracán GT3 EVO | 120.0 |
+| Acura NSX GT3 EVO 22 | 112.1 |
+| Ford Mustang GT3 | 110.2 |
+| McLaren 720S GT3 EVO | 110.2 |
+| Aston Martin Vantage GT3 EVO | 106.0 |
+| Mercedes-AMG GT3 2020 | 106.0 |
+| Chevrolet Corvette Z06 GT3.R | 104.1 |
+| Ferrari 296 GT3 | 104.1 |
+| BMW M4 GT3 EVO | 100.0 |
+| Porsche 911 GT3 R (992) | 100.0 |
+
 ## His situation
 
 - **Race goals, in order** (12-10): finish, beat the iRating line, then race time. The iRating line is a
