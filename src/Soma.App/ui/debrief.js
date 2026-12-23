@@ -204,8 +204,8 @@
       + `<path d="${path}" class="db-road" style="stroke-width:${(r * 1.2).toFixed(1)}"/><rect x="${(s0[0] - r).toFixed(1)}" y="${(s0[1] - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" class="db-sf"><title>Start/finish</title></rect><g>${labels}</g><g class="db-incs">${dots}</g></svg>`;
   }
 
-  // A place by its turns (12-23, his: "showing meters instead of turn or straights"): within 100 m of a turn's marker it's
-  // that turn, else the straight after the last one passed ("after T15" runs over the line). Metres from the line without
+  // A place by its turns (his, 12-19 and 12-23: "showing meters instead of turn or straights"): within 100 m of a turn's
+  // marker it's that turn; on a straight, by the nearer end, "exit of T3" or "entry to T4". Metres from the line without
   // turns or a length.
   const NEAR_TURN_M = 100;
   function placeName(pct, turns, lengthM) {
@@ -215,7 +215,9 @@
     const near = order.reduce((best, x) => gapM(x.t) < gapM(best.t) ? x : best, order[0]);
     if (gapM(near.t) <= NEAR_TURN_M) return `T${near.k + 1}`;
     const behind = [...order].reverse().find(x => x.t <= pct) ?? order[order.length - 1];
-    return `after T${behind.k + 1}`;
+    const ahead = order.find(x => x.t > pct) ?? order[0];
+    const span = t => (((t % 1) + 1) % 1) * lengthM; // metres forward from pct to t, over the line
+    return span(ahead.t - pct) <= span(pct - behind.t) ? `entry to T${ahead.k + 1}` : `exit of T${behind.k + 1}`;
   }
 
   function incidentsTable(d, turns) {
@@ -231,7 +233,7 @@
     const mid = g => g.at[Math.floor(g.at.length / 2)].lapPct;
     const rows = places.map(g => `<tr><td>${m(mid(g))}</td><td>${g.at.length}</td><td>${g.at.reduce((a, i) => a + i.added, 0)}x</td><td>${[...g.at].sort((a, b) => a.lap - b.lap).map(i => i.lap).join(", ")}</td></tr>`).join("");
     return `<section class="grp"><h3>Incidents</h3><div class="db-lap">${d.incidents.map(i => `<i style="left:${(i.lapPct * 100).toFixed(1)}%" title="lap ${i.lap}, ${m(i.lapPct)}"></i>`).join("")}</div>`
-      + `<table class="db-t"><thead><tr><th title="within 100 m of a turn's marker: that turn; else the straight after it">Where</th><th>Times</th><th>Added</th><th>Laps</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+      + `<table class="db-t"><thead><tr><th title="within 100 m of a turn's marker: that turn; on a straight, its nearer end">Where</th><th>Times</th><th>Added</th><th>Laps</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }
 
   document.addEventListener("soma:status", e => onStatus(e.detail));
