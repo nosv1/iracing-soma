@@ -1255,7 +1255,9 @@ confirmed live (his). All merged to `main` (his OK each) and published; last pub
 
 ## Next
 
-**Handoff, 12-23 16:15 (read this one first):** all of today is on `main` and published (16:13); **not pushed** (not asked).
+**Handoff, 12-23 16:15 (read this one first):** all of today is on `main`, published (16:13) and pushed (his OK); CI green
+(run 51454030329). `gh` is installed now (`C:\Program Files\GitHub CLI\gh.exe`). CI warns Node 20 is retired for
+`actions/checkout@v4` and `actions/setup-dotnet@v4`: bump both to v5 (tooling, mine).
 - **First thing in his next race:** check the frame rate. Replay the recording's `FrameRate` against Ricard's (under 50
   fps for 6.7 % of the race) and the log's render times (2 threads: about 5 % slower).
 - **He must re-save his race plans** in the Briefing, or "safe by" stays silent (old plans lack the run and lap).
