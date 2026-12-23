@@ -28,6 +28,9 @@ internal sealed record SessionRow(int SubSessionId, int SessionNum, string Type)
     public double? TreadEndRf { get; init; }
     public double? TreadEndLr { get; init; }
     public double? TreadEndRr { get; init; }
+
+    /// <summary>The same reading by strip (LF, RF, LR, RR), builder 12.</summary>
+    public IReadOnlyList<TreadStrips?> TreadEndStrips { get; init; } = [];
     public int? StartPosition { get; init; }
     public int? FinishPosition { get; init; }
     public int? FinishClassPosition { get; init; }
@@ -98,12 +101,35 @@ internal sealed record StopRow(
     public double? WearLr { get; init; }
     public double? WearRr { get; init; }
 
+    /// <summary>The same tread by strip (LF, RF, LR, RR), builder 12; empty for a drive-through.</summary>
+    public IReadOnlyList<TreadStrips?> Strips { get; init; } = [];
+
     /// <summary>Pit entry to the halt in the box, beyond that distance at the limit; null when he reversed or halted
     /// twice (12-11, per car: his rule, no other car's numbers).</summary>
     public double? BoxInS { get; init; }
 
     /// <summary>Moving off to pit exit, beyond that distance at the limit; null as <see cref="BoxInS"/>.</summary>
     public double? LaunchS { get; init; }
+}
+
+/// <summary>Tread left on one tyre, % by strip (his, 12-23: "inner middle and outer wear"). iRacing's strips run left,
+/// middle, right across the car, so a left-side tyre's outer edge is its left strip, a right-side tyre's its right.</summary>
+internal sealed record TreadStrips(double Inner, double Middle, double Outer)
+{
+    public static readonly IReadOnlyList<string> Tyres = ["LF", "RF", "LR", "RR"];
+
+    /// <summary>Read from a frame; null when iRacing doesn't report it.</summary>
+    public static TreadStrips? Read(System.Text.Json.JsonElement root, string corner)
+    {
+        ArgumentNullException.ThrowIfNull(corner);
+        if (RawJson.Double(root, corner + "wearL") is not { } l || RawJson.Double(root, corner + "wearM") is not { } m
+            || RawJson.Double(root, corner + "wearR") is not { } r)
+        {
+            return null;
+        }
+        bool leftSide = corner.Length > 0 && corner[0] == 'L';
+        return leftSide ? new TreadStrips(r * 100, m * 100, l * 100) : new TreadStrips(l * 100, m * 100, r * 100);
+    }
 }
 
 /// <summary>His incident count going up: where and how much.</summary>

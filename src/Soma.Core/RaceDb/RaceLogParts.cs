@@ -16,6 +16,7 @@ internal sealed class PlayerStopWatch
     private readonly int[] _tyresIn = new int[4];
     private readonly double[] _odometerIn = new double[4];
     private readonly double?[] _wear = new double?[4];
+    private readonly TreadStrips?[] _strips = new TreadStrips?[4];
     private double _repairS, _optRepairS, _optLeftS;
 
     /// <summary>An odometer this far under where it came in was reset: a new tyre, metres.</summary>
@@ -44,6 +45,7 @@ internal sealed class PlayerStopWatch
         for (int i = 0; i < Corners.Length; i++)
         {
             _wear[i] = Tread(root, Corners[i]) ?? _wear[i];
+            _strips[i] = TreadStrips.Read(root, Corners[i]) ?? _strips[i];
         }
     }
 
@@ -59,6 +61,7 @@ internal sealed class PlayerStopWatch
             _tyresIn[i] = RawJson.Int(root, Corners[i] + "TiresUsed") ?? 0;
             _odometerIn[i] = RawJson.Double(root, Corners[i] + "odometer") ?? 0;
             _wear[i] = null;
+            _strips[i] = null;
         }
     }
 
@@ -87,6 +90,7 @@ internal sealed class PlayerStopWatch
             // Ran down in the box; the rest was left when he pulled away (12-20: iRacing zeroes it as he goes).
             OptRepairDoneS = _optRepairS > 0 ? _optRepairS - _optLeftS : null,
             WearLf = _wear[0], WearRf = _wear[1], WearLr = _wear[2], WearRr = _wear[3],
+            Strips = _strips.Any(s => s is not null) ? [.. _strips] : [],
         };
     }
 
@@ -115,6 +119,9 @@ internal sealed class SessionConditions
     /// of race?"; Ricard 12-22, read at 5912 s, after the flag).</summary>
     public double?[] TreadEnd { get; } = new double?[4];
 
+    /// <summary>The same reading by strip (builder 12).</summary>
+    public TreadStrips?[] TreadEndStrips { get; } = new TreadStrips?[4];
+
     private static readonly string[] Corners = ["LF", "RF", "LR", "RR"];
 
     /// <summary>Overall position per car at the first racing frame (races only); empty before.</summary>
@@ -135,6 +142,7 @@ internal sealed class SessionConditions
         for (int i = 0; i < Corners.Length; i++)
         {
             TreadEnd[i] = PlayerStopWatch.Tread(root, Corners[i]) ?? TreadEnd[i];
+            TreadEndStrips[i] = TreadStrips.Read(root, Corners[i]) ?? TreadEndStrips[i];
         }
         if (RawJson.Bool(root, IrsdkVars.IsOnTrack) && RawJson.Double(root, IrsdkVars.FuelLevel) is > 0 and { } fuel)
         {
