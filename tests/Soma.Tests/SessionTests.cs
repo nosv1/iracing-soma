@@ -107,4 +107,21 @@ public class SessionTests
         session.HandleFrame(raceServer);
         Assert.Equal(18, session.PlayerCarIdx);
     }
+
+    /// <summary>The Ricard pit test 12-22 (his flag: "on the grid, it didn't say the plan"): one Soma, an AI race restarted.
+    /// An AI race is sub-session 0 and session 0 every time, so nothing started fresh and the first run's plan and stops
+    /// carried over; only the clock going back tells (259.5 s, then 69.3). A jitter isn't a restart, and a hosted race
+    /// (a real sub-session id) keeps its state through a rejoin. Replays can't show the plan itself: it comes from his saved
+    /// plan and races.db, which a replay doesn't have.</summary>
+    [Theory]
+    [InlineData(0, 259.5, 69.3, true)]
+    [InlineData(0, 259.5, 256.0, false)]
+    [InlineData(0, 259.5, 260.0, false)]
+    [InlineData(89493421, 259.5, 69.3, false)]
+    public void ARestartedAiRaceIsTheClockGoingBack(int subSession, double wasS, double nowS, bool restarted)
+    {
+        Frame first = Recordings.Loader("rolling_start").Frames().First();
+        Frame At(double t) => first with { SessionTime = t, Info = first.Info with { Weekend = first.Info.Weekend with { SubSessionId = subSession } } };
+        Assert.Equal(restarted, Session.FromFrame(At(wasS)).Restarted(At(nowS)));
+    }
 }

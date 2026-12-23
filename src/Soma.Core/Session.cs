@@ -494,6 +494,19 @@ internal sealed class Session
     /// <summary>The session and server a frame switched to, and the tick it was first seen.</summary>
     private (int Num, int Sub, int SinceTick)? _pendingSwitch;
 
+    /// <summary>The clock going back this far in a session with no server (sub-session 0) is a new run.</summary>
+    public const double RestartBackS = 5;
+
+    /// <summary>A restarted AI race or offline session (his OK, 12-23; the Ricard pit test 12-22: one Soma, the race restarted,
+    /// and the plan and its stops carried over): sub-session 0 and session 0 every time, so only the session clock going back
+    /// tells (259.5 s, then 69.3). A hosted or official race has a real sub-session id, so a rejoin keeps its state.</summary>
+    public bool Restarted(Frame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        return SubSessionId == 0 && frame.Info.Weekend.SubSessionId == 0 && frame.SessionNum == SessionNum
+            && frame.SessionTime < SessionTime - RestartBackS;
+    }
+
     /// <summary>True while a frame names another session or server that hasn't held for
     /// <see cref="SwitchHoldTicks"/>: the frame is skipped. A glitch that flips back clears it.</summary>
     public bool SwitchPending(Frame frame)

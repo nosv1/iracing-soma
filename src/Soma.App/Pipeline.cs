@@ -518,6 +518,11 @@ internal sealed class Pipeline(
         {
             StartEvent(was.SubSessionId, frame.Info.Weekend.SubSessionId);
         }
+        else if (_session is { } before && before.Restarted(frame))
+        {
+            Log.Info("the session clock went back with no server: a restarted AI race or offline session");
+            StartEvent(0, 0); // the same AI race or offline session, run again (12-23)
+        }
         Volatile.Write(ref _weekend, frame.Info.Weekend);
         Volatile.Write(ref _info, frame.Info);
         UpdatePriorBurn(frame);
