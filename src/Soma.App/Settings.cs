@@ -44,6 +44,8 @@ internal sealed record SomaSettings
     public double BoxAheadMarginS { get; init; } = BoxAheadWatch.DefaultMarginS;
     /// <summary>Tyres in the stop it counts (sequential service); 0 = fuel only.</summary>
     public double BoxAheadTyresS { get; init; } = BoxAheadWatch.DefaultTyresS;
+    /// <summary>Tyres when they go on with the fuel (IMSA rules, 12-23); 0 = fuel only.</summary>
+    public double TogetherTyresS { get; init; } = BoxAheadWatch.DefaultTogetherTyresS;
     /// <summary>Tyres when the fill is over this share of the tank, percent (12-13, his: 50).</summary>
     /// <summary>A set lasts this share of the car's tank as built (his, 12-14: 150 %, the Merc's 159 L).</summary>
     public double TyreLifePercent { get; init; } = BoxAheadWatch.DefaultTyreLifePercent;
@@ -294,6 +296,7 @@ internal sealed record SomaSettings
         TyreLifePercent = Math.Clamp(double.IsFinite(TyreLifePercent) ? TyreLifePercent : BoxAheadWatch.DefaultTyreLifePercent, 10, 500),
         BoxAheadMarginS = Math.Clamp(double.IsFinite(BoxAheadMarginS) ? BoxAheadMarginS : BoxAheadWatch.DefaultMarginS, 0, 30),
         BoxAheadTyresS = Math.Clamp(double.IsFinite(BoxAheadTyresS) ? BoxAheadTyresS : BoxAheadWatch.DefaultTyresS, 0, 120),
+        TogetherTyresS = Math.Clamp(double.IsFinite(TogetherTyresS) ? TogetherTyresS : BoxAheadWatch.DefaultTogetherTyresS, 0, 120),
         PaceTrim = Math.Clamp(PaceTrim, 0, (Math.Clamp(PaceLaps, PaceWindow.MinLaps, PaceWindow.MaxLaps) - 1) / 2),
         PassVisibleS = Math.Clamp(double.IsFinite(PassVisibleS) ? PassVisibleS : PassWatch.DefaultVisibleS, 0, 20),
         PassClearS = Math.Clamp(double.IsFinite(PassClearS) ? PassClearS : PassWatch.DefaultClearOfPassedS, 0.1, 5),
@@ -517,6 +520,9 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
     public int? QualiRun { get; init; }
     public double QualiWindowEndS { get; init; }
     public double? OverallLeaderLapS { get; init; }
+
+    /// <summary>The pit rules the plan was made for (12-23); null: the session's, else fuel then tyres.</summary>
+    public PitRule? PitRule { get; init; }
     public double? TankL { get; init; }
 
     /// <summary>Laps of fuel before the green, as he typed it (12-19); null: Soma's.</summary>
@@ -626,6 +632,7 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
             QualiRun = ask.QualiRun,
             QualiWindowEndS = ask.QualiWindowEndS,
             OverallLeaderLapS = ask.OverallLeaderLapS,
+            PitRule = ask.PitRule,
             TankL = ask.TankL,
             BeforeGreenLaps = ask.BeforeGreenLaps,
             Wet = ask.Wet,

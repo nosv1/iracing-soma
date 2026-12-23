@@ -85,7 +85,8 @@ internal sealed record FuelRun(double BeforeGreenLaps, double MarginL);
 
 /// <summary>What a stop costs here: lane, box, launch and the fill's fixed part; the fill rate; tyres (seconds, and
 /// whether this track takes them, over this share of the car's tank as built).</summary>
-internal sealed record StopModel(double FixedS, double LitresPerS, double TyresS, bool TyresHere, double FullTankL, double TyreLifePercent);
+internal sealed record StopModel(double FixedS, double LitresPerS, double TyresS, bool TyresHere, double FullTankL, double TyreLifePercent,
+    PitRule Rule = PitRule.FuelThenTyres);
 
 /// <summary>The fuel at the start and what each stop adds, litres.</summary>
 internal sealed record StintPlan(double StartL, IReadOnlyList<double> AddsL);
@@ -359,9 +360,11 @@ internal static class Briefing
         double age = stints.StartL;
         foreach (double l in stints.AddsL)
         {
-            bool tyres = stop.TyresHere && BoxAheadWatch.Tyres(age, l, stop.FullTankL, stop.TyreLifePercent, stop.TyresS);
+            bool tyres = stop.TyresHere && (BoxAheadWatch.Free(stop.Rule, l / stop.LitresPerS, stop.TyresS)
+                || BoxAheadWatch.Tyres(age, l, stop.FullTankL, stop.TyreLifePercent, stop.TyresS));
             age = tyres ? l : age + l;
-            stops.Add(new StopCost(l, tyres, stop.FixedS + (l / stop.LitresPerS) + (tyres ? stop.TyresS : 0)));
+            stops.Add(new StopCost(l, tyres,
+                BoxAheadWatch.StopSeconds(new StopPrior(stop.FixedS, stop.LitresPerS), l, tyres ? stop.TyresS : 0, stop.Rule)));
         }
         return new StrategyLine(strategy, lapS, stintLaps, fuel, stops, (laps * lapS) + stops.Sum(s => s.Seconds))
         {

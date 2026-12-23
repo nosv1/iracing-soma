@@ -76,7 +76,8 @@ internal static class SessionInfoYaml
             TrackType: OptionalText(weekend, IrsdkVars.TrackType) ?? "",
             EventType: OptionalText(weekend, IrsdkVars.EventType) ?? "",
             IsOfficial: OptionalText(weekend, IrsdkVars.Official) == "1",
-            Turns: OptionalInt(weekend, IrsdkVars.TrackNumTurns) ?? 0);
+            Turns: OptionalInt(weekend, IrsdkVars.TrackNumTurns) ?? 0,
+            AltAssetTag: OptionalText(weekend, "AltAssetTag") ?? "");
 
         int driverCarIdx = Mapping(root, IrsdkVars.DriverInfo) is { } driverInfo
             ? OptionalInt(driverInfo, IrsdkVars.DriverCarIdx) ?? -1

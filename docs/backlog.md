@@ -22,7 +22,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   "Hot lap behind" on his out lap (`HotLap.cs`); "A GTP is lapping you" is races only (`BlueFlags.cs`). Suggested, not yet
   agreed: practice, any lap, a faster class or a quicker car of his class that's really closing (by lap pace, as "Next car
   is a GTP" since 12-15): "A GTP behind, 5 seconds", 3, 1.
-- **Pit rules per race** (his, 12-15, before an official IMSA race at the Glen): IMSA does fuel and tyres at the same
+- **Pit rules per race** (**built 12-23**: read live from `AltAssetTag`, a Pit stops switch in the briefing saved with the plan,
+  together = the longer of fill and tyres, free tyres taken; strategy math §8. Still open: NEC's fill and DTM's tyre time,
+  and fill rates and tyre times from races.db kept apart by rule) (his, 12-15, before an official IMSA race at the Glen): IMSA does fuel and tyres at the same
   time; Soma assumes one after the other (the league's rule), so a tyre stop is priced too long there. It needs to be
   possible to change: at the same time = the longer of the two, not the sum. Touches the strategies' stop cost, when
   tyres are worth it, box ahead (`BoxAheadTyresS`), and the tyre time measured below. Saved with the race plan.

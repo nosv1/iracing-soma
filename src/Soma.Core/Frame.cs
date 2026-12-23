@@ -102,11 +102,32 @@ internal sealed record SessionInfo(
 /// speed limit is 0 when missing. <paramref name="IsOval"/>: iRacing's category is an oval (Oval, DirtOval).
 /// <paramref name="TrackType"/> ("road course", "short oval", "super speedway" ...) and <paramref name="EventType"/>
 /// ("Race", "Practice", "Test") place an archived recording (12-13). <paramref name="IsOfficial"/>: an official
-/// race, safety rating at stake (YAML Official); <paramref name="Turns"/>: iRacing's corners per lap (TrackNumTurns), 0 unknown.</summary>
+/// race, safety rating at stake (YAML Official); <paramref name="Turns"/>: iRacing's corners per lap (TrackNumTurns), 0 unknown.
+/// <paramref name="AltAssetTag"/>: the series' pit rules (12-15: "IMSA" in the official IMSA race, blank in league and
+/// hosted races), <see cref="PitRule"/>.</summary>
 internal sealed record WeekendInfo(
     int SessionId, int SubSessionId, int TrackId = 0, string TrackName = "", double TrackLengthM = 0, int SeriesId = 0,
     IncidentLimits? Incidents = null, double PitSpeedLimitKph = 0, bool IsOval = false, string TrackType = "",
-    string EventType = "", double PaceSpeedKph = 0, bool IsOfficial = false, int Turns = 0);
+    string EventType = "", double PaceSpeedKph = 0, bool IsOfficial = false, int Turns = 0, string AltAssetTag = "")
+{
+    /// <summary>How a stop's fuel and tyres go, from the series' tag.</summary>
+    public PitRule PitRule => PitRules.From(AltAssetTag);
+}
+
+/// <summary>iRacing's pit rules (its series regulations, read 12-15): Default fuels, then changes tyres; IMSA, NEC and DTM do
+/// both at once. NEC's slower fill and DTM's faster tyres come from the stops measured, not the rule.</summary>
+internal enum PitRule
+{
+    FuelThenTyres,
+    Together,
+}
+
+internal static class PitRules
+{
+    /// <summary>The rule a series' tag names; anything else (blank in league and hosted races) is iRacing's default.</summary>
+    public static PitRule From(string? tag) =>
+        tag?.Trim().ToUpperInvariant() is "IMSA" or "NEC" or "DTM" ? PitRule.Together : PitRule.FuelThenTyres;
+}
 
 /// <summary><paramref name="SessionLaps"/> is "unlimited" for timed sessions, else a count. <paramref name="TimeS"/>:
 /// the session's clock in seconds (YAML SessionTime), 0 when "unlimited" or missing.</summary>

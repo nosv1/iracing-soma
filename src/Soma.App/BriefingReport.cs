@@ -160,6 +160,9 @@ internal sealed record BriefingReport(
 
     public bool Confirmed { get; init; }
 
+    /// <summary>The pit rules the plan uses (12-23): his pick, else the loaded session's, else fuel then tyres.</summary>
+    public PitRule PitRule { get; init; }
+
     /// <summary>The strategies side by side, for the charts (12-13); empty without a stop or the stop's numbers.</summary>
     public List<StrategyLine> Strategies { get; init; } = [];
 

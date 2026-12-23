@@ -432,6 +432,7 @@ internal sealed class Pipeline(
         player.BoxAhead.WithinLaps = current.BoxAheadWithinLaps;
         player.BoxAhead.MarginS = current.BoxAheadMarginS;
         player.BoxAhead.TyresS = current.BoxAheadTyresS;
+        player.BoxAhead.TogetherTyresS = current.TogetherTyresS;
         player.BoxAhead.TyreLifePercent = current.TyreLifePercent;
         player.BoxReminder.WindowsBefore = current.BoxReminderWindows;
         player.PaceWindow.Trim = current.PaceTrim;

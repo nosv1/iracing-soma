@@ -185,6 +185,7 @@
     $("bf-tank").value = p?.tankL ?? "";
     $("bf-green").value = p?.beforeGreenLaps ?? "";
     $("bf-wet").checked = !!p?.wet; $("bf-dry").checked = !p?.wet;
+    pitsPicked = p?.pitRule ? (p.pitRule === "together" ? "together" : "fuel") : null;
     qrun = p?.qualiRun ?? null;
     dirty = false;
     return !!p;
@@ -194,7 +195,7 @@
     if (!c) return;
     const wet = $("bf-wet").checked ? "&wet=1" : "";
     try {
-      const r = await fetch(`/api/raceplan?track=${c.trackId}&car=${c.carId}${wet}${lengthQuery()}${qualiQuery()}${raceQuery()}`, {
+      const r = await fetch(`/api/raceplan?track=${c.trackId}&car=${c.carId}${wet}${lengthQuery()}${qualiQuery()}${raceQuery()}${pitsQuery()}`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ strategy: chosen.strategy, confirmed: true }),
         signal: AbortSignal.timeout(10000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -219,6 +220,10 @@
     void draw(true); // draw shows its own failures in the note
   }
   const lengthQuery = () => part("bf-len", "bf-timed", "laps", "minutes") + part("bf-qlen", "bf-qtimed", "qlaps", "qminutes");
+  // Pit rules (12-23): his pick, or the saved plan's; null follows the session (the switch shows what the briefing used).
+  let pitsPicked = null;
+  const pitsQuery = () => pitsPicked ? `&pits=${pitsPicked}` : "";
+  const showPits = rule => { $("bf-together").checked = rule === "together"; $("bf-seq").checked = rule !== "together"; };
 
   // A newer request wins: an answer for an older pick is dropped.
   async function draw(useTyped) {
@@ -227,9 +232,10 @@
     const ask = ++asked;
     try {
       const wet = $("bf-wet").checked ? "&wet=1" : "";
-      const b = await getJson(`/api/briefing?track=${c.trackId}&car=${c.carId}${wet}${useTyped ? lengthQuery() : ""}${qualiQuery()}${raceQuery()}`);
+      const b = await getJson(`/api/briefing?track=${c.trackId}&car=${c.carId}${wet}${useTyped ? lengthQuery() : ""}${qualiQuery()}${raceQuery()}${pitsQuery()}`);
       if (ask !== asked) return;
       note("");
+      showPits(b.pitRule);
       $("bf-ready").textContent = b.ready;
       if (!useTyped) showLength(b);
       showRun(b);
@@ -429,13 +435,14 @@
   $("bf-save").addEventListener("click", () => void savePlan()); // savePlan shows its own failures in the note
   $("bf-del").addEventListener("click", () => void deletePlan()); // deletePlan shows its own failures in the note
   // Any input after a save: the plan on screen isn't the saved one.
-  for (const id of ["bf-len", "bf-qlen", "bf-qend", "bf-lead", "bf-tank", "bf-green", "bf-rlaps", "bf-timed", "bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag", "bf-dry", "bf-wet", "bf-qdn", "bf-qup"]) {
+  for (const id of ["bf-len", "bf-qlen", "bf-qend", "bf-lead", "bf-tank", "bf-green", "bf-rlaps", "bf-timed", "bf-qlaps", "bf-qtimed", "bf-qfin", "bf-qflag", "bf-dry", "bf-wet", "bf-seq", "bf-together", "bf-qdn", "bf-qup"]) {
     $(id).addEventListener(id.startsWith("bf-qdn") || id.startsWith("bf-qup") ? "click" : "input", () => { dirty = true; showSaved(); });
   }
   $("bf-live").addEventListener("click", () => { follow = true; if (liveIndex() >= 0) choose(liveIndex()); });
   document.addEventListener("soma:status", e => void watch(e.detail)); // watch shows its own failures in the note
 
   for (const id of ["bf-rlaps", "bf-timed", "bf-dry", "bf-wet"]) $(id).addEventListener("change", () => draw(true));
+  for (const id of ["bf-seq", "bf-together"]) $(id).addEventListener("change", () => { pitsPicked = $("bf-together").checked ? "together" : "fuel"; void draw(true); });
   for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.addEventListener("change", () => { $("bf-confirm").checked = false; saveStrategy(el.value, false); });
   $("bf-confirm").addEventListener("change", () => saveStrategy(document.querySelector('input[name="bf-sg"]:checked')?.value ?? "fullTanks", $("bf-confirm").checked));
   $("bf-stints").addEventListener("click", e => {

@@ -217,6 +217,13 @@ ahead of the leader on the road, so the stop doesn't drop him into the leader's 
   car) + fill (fixed + litres ÷ rate, his fuel-only stops in the car) + **tyres** (a setting, 21 s from his one Glen
   tyre stop; the league's service is sequential). Litres: what's still needed to the end with the reserve, up to the
   tank's space.
+- **Pit rules** (his, 12-15; built 12-23): iRacing's default fuels, then changes tyres (fill + tyres, above). IMSA, NEC
+  and DTM do both at once (the series' `AltAssetTag` in the session info, read live; a switch in the briefing): the
+  stop is fixed + **the longer of the fill and the tyres**, tyres 11.7 s by default (a setting: the Merc's two IMSA
+  stops at the Glen, 12-20). Under those rules **tyres are taken whenever the fill outlasts them** (his, 12-23: "change
+  tires when they're free"; at 2.6 L/s that's from 30.4 L), else by the set's life as below. Cheap but not free waits
+  for the tyres' cost per lap. Every stop's cost and tyre choice goes through these (box call, briefing strategies,
+  Stints row, box-ahead row, grid plan).
 - **Margin:** 3 s, as the blue-flag mark (setting).
 - **Leader:** his class leader (places are in class since 12-13); gaining at typical against typical pace.
 - **Only if it doesn't add a stop** (his, 12-20, the Glen: "we only pit ahead of someone if the number of stops does not
