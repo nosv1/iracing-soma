@@ -28,6 +28,11 @@ isn't built yet is in [docs/backlog.md](docs/backlog.md); how it works is in the
 (start with [How the code works](docs/wiki/how-the-code-works.md); the strategy formulas he signs off
 are in [Strategy math](docs/wiki/strategy-math.md)).
 
+- **Backlog flow** (his, 12-23): an idea (his or Claude's) gets one line in `docs/backlog.md` and its full text in
+  `docs/backlog-ideas.md`, same title. He designs; Claude builds on a branch, the test from a recording first; every error
+  found is fixed and swept for twins (the commit says what the sweep checked). **The merge that builds an entry moves it**:
+  its text to `docs/backlog-done.md` with the date and commit, its line out of `backlog.md` (an open remainder stays as a
+  smaller entry). A human test to run goes under Next until he has. `BacklogTests` fails when the two files drift apart.
 - **Stack:** C# / .NET 10. `src/Soma.Core` is pure logic (no audio, network or SDK), `src/Soma.App` is the
   thin shell (iRacing, voice, settings page), `tests/Soma.Tests` is xUnit. `src/soma` (Python) is the
   old version, reference only.
