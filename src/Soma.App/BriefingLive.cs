@@ -11,6 +11,9 @@ internal sealed record LiveCombo(int TrackId, string Track, int CarId, string Ca
     /// <summary>The car's tank as built, before any balance-of-performance cap; 0 unknown.</summary>
     public double FullTankL { get; init; }
 
+    /// <summary>The series' pit rules (12-23).</summary>
+    public PitRule PitRule { get; init; }
+
     /// <summary>Null until a session with a track and his car is loaded.</summary>
     public static LiveCombo? From(SessionInfo? info)
     {
@@ -25,6 +28,7 @@ internal sealed record LiveCombo(int TrackId, string Track, int CarId, string Ca
             LengthOf(info.Sessions.LastOrDefault(s => s.SessionType.Contains("Qualify", StringComparison.Ordinal))))
         {
             FullTankL = info.FullTankL,
+            PitRule = w.PitRule,
         };
     }
 

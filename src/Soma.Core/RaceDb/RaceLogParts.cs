@@ -91,7 +91,7 @@ internal sealed class PlayerStopWatch
     }
 
     /// <summary>Tread left, % (iRacing gives 0..1 per strip): the mean of the three strips.</summary>
-    private static double? Tread(JsonElement root, string corner) =>
+    internal static double? Tread(JsonElement root, string corner) =>
         RawJson.Double(root, corner + "wearL") is { } l && RawJson.Double(root, corner + "wearM") is { } m
             && RawJson.Double(root, corner + "wearR") is { } r
             ? (l + m + r) / 3 * 100 : null;
@@ -110,6 +110,13 @@ internal sealed class SessionConditions
     public double? FuelStartL { get; private set; }
     public double? FuelEndL { get; private set; }
 
+    /// <summary>His tread at the session's last reading, % (LF, RF, LR, RR): iRacing updates it in the box and when the car
+    /// leaves the track, so after the flag it's the set as it finished (12-23, his: "do we not have the tire wear data from end
+    /// of race?"; Ricard 12-22, read at 5912 s, after the flag).</summary>
+    public double?[] TreadEnd { get; } = new double?[4];
+
+    private static readonly string[] Corners = ["LF", "RF", "LR", "RR"];
+
     /// <summary>Overall position per car at the first racing frame (races only); empty before.</summary>
     public Dictionary<int, int> Grid { get; } = [];
 
@@ -125,6 +132,10 @@ internal sealed class SessionConditions
         TrackTempEndC = track ?? TrackTempEndC;
         WetnessMax = Math.Max(WetnessMax, RawJson.Int(root, IrsdkVars.TrackWetness) ?? 0);
         DeclaredWet |= RawJson.Bool(root, "WeatherDeclaredWet");
+        for (int i = 0; i < Corners.Length; i++)
+        {
+            TreadEnd[i] = PlayerStopWatch.Tread(root, Corners[i]) ?? TreadEnd[i];
+        }
         if (RawJson.Bool(root, IrsdkVars.IsOnTrack) && RawJson.Double(root, IrsdkVars.FuelLevel) is > 0 and { } fuel)
         {
             FuelStartL ??= fuel;

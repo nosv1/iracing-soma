@@ -79,7 +79,7 @@
       view = { d, map, trackId: s.trackId, turns: turns.saved ?? turns.auto, mine: turns.saved != null };
       // A redraw of the same session keeps the tables' sideways scroll (the page's own scroll stays: same height or more).
       const scrolled = [...$("db-body").querySelectorAll(".db-scroll")].map(e => e.scrollLeft);
-      $("db-body").innerHTML = facts(d) + `<div class="db-board"><div class="db-col">${lapsTable(d)}</div><div class="db-col">${runsTable(d)}${stopsTable(d)}${paceStrip(d)}</div><div class="db-col"><section class="grp" id="db-mapbox">${trackMap(view)}</section>${incidentsTable(d)}</div></div>${sectionsTable(d)}`;
+      $("db-body").innerHTML = facts(d) + `<div class="db-board"><div class="db-col">${lapsTable(d)}</div><div class="db-col">${runsTable(d)}${stopsTable(d)}${paceStrip(d)}</div><div class="db-col"><section class="grp" id="db-mapbox">${trackMap(view)}</section>${incidentsTable(d, view.turns)}</div></div>${sectionsTable(d)}`;
       [...$("db-body").querySelectorAll(".db-scroll")].forEach((e, i) => { e.scrollLeft = scrolled[i] ?? 0; });
     } catch (e) { if (ask === asking) $("db-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; }
   }
@@ -139,17 +139,30 @@
       + `<table class="db-t"><thead>${head}</thead><tbody>${body}</tbody></table></section>`;
   }
 
+  // Where the fuel weight's cost came from (12-22): his fuel plans here, or the panel's placeholder.
+  const fuelCostFrom = d => d.fuelCostMeasured ? "measured from your fuel plans here" : "placeholder, on the panel";
+
   function runsTable(d) {
     if (!d.runs.length) return "";
     const rows = d.runs.map(r => `<tr><td>${r.firstLap}–${r.lastLap}</td><td>${r.usedLaps}</td><td>${r.raceLaps}</td><td>${lapTime(r.medianS)}</td><td>${n(r.fuelPerLapL, 2)}</td><td>${signed(r.tyreCostS, 3)}</td></tr>`).join("");
-    return `<section class="grp"><h3>Runs</h3><table class="db-t"><thead><tr><th>Laps</th><th>Used</th><th>Race laps</th><th>Median</th><th>L a lap</th><th title="Seconds a lap the tyres cost, fuel weight taken out at the panel's ${d.fuelCostSPerKg} s per kg (a placeholder)">Tyres s/lap</th></tr></thead><tbody>${rows}</tbody></table>`
-      + `<p class="note">Used: timed, green, not the run's first lap, within ${d.slowPercent} % of the run's median; track limits stay in. Race laps: used, no incident. Tyres: fuel weight out at ${d.fuelCostSPerKg} s a lap per kg (placeholder, on the panel).</p></section>`;
+    return `<section class="grp"><h3>Runs</h3><table class="db-t"><thead><tr><th>Laps</th><th>Used</th><th>Race laps</th><th>Median</th><th>L a lap</th><th title="Seconds a lap the tyres cost, fuel weight taken out at ${n(d.fuelCostSPerKg, 3)} s per kg (${fuelCostFrom(d)})">Tyres s/lap</th></tr></thead><tbody>${rows}</tbody></table>`
+      + `<p class="note">Used: timed, green, not the run's first lap, within ${d.slowPercent} % of the run's median; track limits stay in. Race laps: used, no incident. Tyres: fuel weight out at ${n(d.fuelCostSPerKg, 3)} s a lap per kg (${fuelCostFrom(d)}).</p></section>`;
+  }
+
+  // The tread at the session's last reading (12-23, his): a last row when it isn't the last stop's. In a race, the set as it
+  // finished; iRacing updates it in the box and when the car leaves the track.
+  function treadEndRow(d, pct) {
+    const end = d.treadEnd;
+    const last = d.stops.length ? d.stops[d.stops.length - 1].treadLeft : null;
+    if (!end || (last && end.every((v, i) => pct(v) === pct(last[i])))) return "";
+    return `<tr><td title="tread at the session's last reading: after the flag in a race">End</td><td></td><td></td><td></td><td></td>${end.map(v => `<td>${pct(v)}</td>`).join("")}<td></td><td></td></tr>`;
   }
 
   function stopsTable(d) {
-    if (!d.stops.length) return "";
     const pct = v => v == null ? "–" : Math.round(v);
-    const rows = d.stops.map(s => `<tr><td>${s.lap}</td><td>${n(s.laneS)}</td><td>${n(s.stoppedS)}</td><td>${n(s.fuelAddedL)}</td><td>${s.tyresChanged}</td>${s.treadLeft.map(v => `<td>${pct(v)}</td>`).join("")}<td>${s.repairS > 0 ? n(s.repairS) : ""}</td><td>${s.optRepairS > 0 ? (s.optRepairDoneS != null ? `${n(s.optRepairDoneS)} of ${n(s.optRepairS)}` : n(s.optRepairS)) : ""}</td></tr>`).join("");
+    const end = treadEndRow(d, pct);
+    if (!d.stops.length && !end) return "";
+    const rows = d.stops.map(s => `<tr><td>${s.lap}</td><td>${n(s.laneS)}</td><td>${n(s.stoppedS)}</td><td>${n(s.fuelAddedL)}</td><td>${s.tyresChanged}</td>${s.treadLeft.map(v => `<td>${pct(v)}</td>`).join("")}<td>${s.repairS > 0 ? n(s.repairS) : ""}</td><td>${s.optRepairS > 0 ? (s.optRepairDoneS != null ? `${n(s.optRepairDoneS)} of ${n(s.optRepairS)}` : n(s.optRepairS)) : ""}</td></tr>`).join("") + end;
     return `<section class="grp"><h3>Stops</h3><div class="db-scroll"><table class="db-t"><thead><tr><th>Lap</th><th title="seconds on pit road">Lane s</th><th title="seconds stopped in the box">Stop s</th><th>Fuel L</th><th>Tyres</th><th title="tread left, %">LF %</th><th>RF %</th><th>LR %</th><th>RR %</th><th title="required repairs">Repair s</th><th title="optional repairs done of those on offer (iRacing keeps what's done for the next stop)">Optional s</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
   }
 
@@ -157,13 +170,23 @@
     return strip(d.pace, d.paceWet ? "Class typical laps, dry" : "Class typical laps") + (d.paceWet ? strip(d.paceWet, "Class typical laps, wet") : "");
   }
 
+  // The strip and the board read the same rows (12-22, his: "show it as a leaderboard, i do like the graph display too").
   function strip(p, title) {
-    const t = p.classTypicals;
+    const t = p.board.map(r => r.typicalS);
     if (t.length < 2 || p.myTypicalS == null) return "";
     const lo = Math.min(t[0], p.myTypicalS), hi = Math.max(t[t.length - 1], p.myTypicalS), x = v => ((v - lo) / (hi - lo || 1) * 100).toFixed(2);
-    return `<section class="grp"><h3>${esc(title)}</h3><div class="db-strip">${t.map(v => `<i style="left:${x(v)}%"></i>`).join("")}`
+    return `<section class="grp"><h3>${esc(title)}</h3><div class="db-strip">${p.board.map(r => `<i style="left:${x(r.typicalS)}%" title="${esc(r.name)} ${lapTime(r.typicalS)}"></i>`).join("")}`
       + `<i class="mid" style="left:${x(p.classMiddleS)}%"></i><i class="me" style="left:${x(p.myTypicalS)}%"></i></div>`
-      + `<div class="db-ax"><span>${lapTime(lo)}</span><span>you ${lapTime(p.myTypicalS)} (${signed(p.myTypicalS - p.classMiddleS)} to the middle)</span><span>${lapTime(hi)}</span></div></section>`;
+      + `<div class="db-ax"><span>${lapTime(lo)}</span><span>you ${lapTime(p.myTypicalS)} (${signed(p.myTypicalS - p.classMiddleS)} to the middle)</span><span>${lapTime(hi)}</span></div>${board(p)}</section>`;
+  }
+
+  // Quickest typical first; the gap is to the top's typical; his row marked.
+  function board(p) {
+    const top = p.board[0].typicalS;
+    const rows = p.board.map((r, i) => `<tr${r.me ? ` class="best"` : ""}><td>${i + 1}</td><td>${esc(r.name)}</td><td>${lapTime(r.typicalS)}</td>`
+      + `<td>${i ? signed(r.typicalS - top, 3) : ""}</td><td>${lapTime(r.bestS)}</td><td>${r.laps}</td></tr>`).join("");
+    return `<div class="db-scroll"><table class="db-t"><thead><tr><th>#</th><th>Driver</th><th title="the median of their green laps">Typical</th>`
+      + `<th title="to the quickest typical">Gap</th><th>Best</th><th title="green laps counted">Laps</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   // The track (12-18, his): Soma's traced outline, the line marked, every incident a red dot where it happened.
@@ -181,9 +204,25 @@
       + `<path d="${path}" class="db-road" style="stroke-width:${(r * 1.2).toFixed(1)}"/><rect x="${(s0[0] - r).toFixed(1)}" y="${(s0[1] - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" class="db-sf"><title>Start/finish</title></rect><g>${labels}</g><g class="db-incs">${dots}</g></svg>`;
   }
 
-  function incidentsTable(d) {
+  // A place by its turns (his, 12-19 and 12-23: "showing meters instead of turn or straights"): within 100 m of a turn's
+  // marker it's that turn; on a straight, by the nearer end, "exit of T3" or "entry to T4". Metres from the line without
+  // turns or a length.
+  const NEAR_TURN_M = 100;
+  function placeName(pct, turns, lengthM) {
+    if (!lengthM || !turns || !turns.length) return lengthM ? `${Math.round(pct * lengthM / 10) * 10} m` : `${Math.round(pct * 100)} %`;
+    const order = turns.map((t, k) => ({ t, k })).sort((a, b) => a.t - b.t);
+    const gapM = t => Math.min(Math.abs(pct - t), 1 - Math.abs(pct - t)) * lengthM;
+    const near = order.reduce((best, x) => gapM(x.t) < gapM(best.t) ? x : best, order[0]);
+    if (gapM(near.t) <= NEAR_TURN_M) return `T${near.k + 1}`;
+    const behind = [...order].reverse().find(x => x.t <= pct) ?? order[order.length - 1];
+    const ahead = order.find(x => x.t > pct) ?? order[0];
+    const span = t => (((t % 1) + 1) % 1) * lengthM; // metres forward from pct to t, over the line
+    return span(ahead.t - pct) <= span(pct - behind.t) ? `entry to T${ahead.k + 1}` : `exit of T${behind.k + 1}`;
+  }
+
+  function incidentsTable(d, turns) {
     if (!d.incidents.length) return "";
-    const m = pct => d.trackLengthM ? `${Math.round(pct * d.trackLengthM / 10) * 10} m` : `${Math.round(pct * 100)} %`;
+    const m = pct => placeName(pct, turns, d.trackLengthM);
     // Grouped by place (his, 12-18: where to look on track): incidents within 2 % of the lap of each other, most first.
     const places = [];
     for (const i of [...d.incidents].sort((a, b) => a.lapPct - b.lapPct)) {
@@ -194,7 +233,7 @@
     const mid = g => g.at[Math.floor(g.at.length / 2)].lapPct;
     const rows = places.map(g => `<tr><td>${m(mid(g))}</td><td>${g.at.length}</td><td>${g.at.reduce((a, i) => a + i.added, 0)}x</td><td>${[...g.at].sort((a, b) => a.lap - b.lap).map(i => i.lap).join(", ")}</td></tr>`).join("");
     return `<section class="grp"><h3>Incidents</h3><div class="db-lap">${d.incidents.map(i => `<i style="left:${(i.lapPct * 100).toFixed(1)}%" title="lap ${i.lap}, ${m(i.lapPct)}"></i>`).join("")}</div>`
-      + `<table class="db-t"><thead><tr><th>From the line</th><th>Times</th><th>Added</th><th>Laps</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+      + `<table class="db-t"><thead><tr><th title="within 100 m of a turn's marker: that turn; on a straight, its nearer end">Where</th><th>Times</th><th>Added</th><th>Laps</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }
 
   document.addEventListener("soma:status", e => onStatus(e.detail));

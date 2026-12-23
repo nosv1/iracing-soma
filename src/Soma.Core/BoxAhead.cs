@@ -31,6 +31,20 @@ internal sealed class BoxAheadWatch
     /// <summary>Tyres take this long (sequential service); 0 = never tyres.</summary>
     public double TyresS { get; set; } = DefaultTyresS;
 
+    /// <summary>Four tyres with fuel and tyres together (IMSA rules): 11.7 s at the Glen 12-20 in the Merc, both stops that took
+    /// them (his OK as the default, 12-23; one car, so not yet known for others).</summary>
+    public const double DefaultTogetherTyresS = 11.7;
+
+    /// <summary>Tyres take this long when they go on with the fuel (<see cref="PitRule.Together"/>); 0 = never tyres.</summary>
+    public double TogetherTyresS { get; set; } = DefaultTogetherTyresS;
+
+    /// <summary>The tyre change's time under a rule.</summary>
+    public double TyresFor(PitRule rule) => rule == PitRule.Together ? TogetherTyresS : TyresS;
+
+    /// <summary>Tyres cost nothing (his, 12-20 at the Glen and 12-23: "change tires when they're free"): they go on with the
+    /// fuel, and the fill takes at least as long.</summary>
+    public static bool Free(PitRule rule, double fillS, double tyresS) => rule == PitRule.Together && tyresS > 0 && fillS >= tyresS;
+
     /// <summary>His rule (12-14, replacing 12-13's "over half a tank"): a set lasts this share of the car's tank as built
     /// (not the capped one), percent: 1.5 tanks, the Merc's 159 L.</summary>
     public const double DefaultTyreLifePercent = 150;
@@ -96,7 +110,8 @@ internal sealed class BoxAheadWatch
             _lastDist = -1;
             return null;
         }
-        if (session.PlayerCar is not { IsPastLapOne: true } me || session.CautionOut || session.Flags.HasFlag(SessionFlags.Checkered))
+        if (session.PlayerCar is not { IsPastLapOne: true } me || session.CautionOut || session.Flags.HasFlag(SessionFlags.Checkered)
+            || session.LeaderFinished)
         {
             return null;
         }
@@ -294,7 +309,8 @@ internal sealed class BoxAheadWatch
         {
             return null;
         }
-        return (StopSeconds(prior, service.Litres, service.Tyres ? TyresS : 0), FromHere(plan.LapsOfFuel, me), service);
+        PitRule rule = session.Info?.Weekend.PitRule ?? PitRule.FuelThenTyres;
+        return (StopSeconds(prior, service.Litres, service.Tyres ? TyresFor(rule) : 0, rule), FromHere(plan.LapsOfFuel, me), service);
     }
 
     /// <summary>The stop's service, without its cost (12-14: the fuel call needs no stop measured). Null with no stop due.</summary>
@@ -313,8 +329,10 @@ internal sealed class BoxAheadWatch
         double litres = Math.Ceiling(Math.Min(Fill(needed, session.Info?.FuelMaxL ?? 0, Strategy), tankSpace));
         // Ovals: fuel only (his, 12-13: tyres there go by green running, another strategy, not designed yet).
         double ageAtEntryL = SetAgeL + (session.FuelLevelL - atEntryL);
-        bool tyres = session.Info?.Weekend.IsOval != true
-            && Tyres(ageAtEntryL, atEntryL + litres, session.Info?.FullTankL ?? 0, TyreLifePercent, TyresS);
+        PitRule rule = session.Info?.Weekend.PitRule ?? PitRule.FuelThenTyres;
+        double fillS = Prior is { LitresPerS: > 0 } rate ? litres / rate.LitresPerS : 0;
+        bool tyres = session.Info?.Weekend.IsOval != true && (Free(rule, fillS, TyresFor(rule))
+            || Tyres(ageAtEntryL, atEntryL + litres, session.Info?.FullTankL ?? 0, TyreLifePercent, TyresFor(rule)));
         return new PitPlan(tyres, litres);
     }
 
@@ -329,11 +347,17 @@ internal sealed class BoxAheadWatch
         return neededL / Math.Ceiling(neededL / tankL);
     }
 
-    /// <summary>A stop's cost: the fixed part, the fill, the tyres.</summary>
-    public static double StopSeconds(StopPrior prior, double litres, double tyresS)
+    /// <summary>A stop's cost: the fixed part, then the fill and the tyres, one after the other or, under <see cref="PitRule.Together"/>,
+    /// the longer of the two (12-15, his: "at the same time = the longer of the two, not the sum").</summary>
+    public static double StopSeconds(StopPrior prior, double litres, double tyresS, PitRule rule = PitRule.FuelThenTyres)
     {
         ArgumentNullException.ThrowIfNull(prior);
-        return prior.LitresPerS > 0 ? prior.FixedS + (Math.Max(0, litres) / prior.LitresPerS) + Math.Max(0, tyresS) : double.NaN;
+        if (prior.LitresPerS <= 0)
+        {
+            return double.NaN;
+        }
+        double fillS = Math.Max(0, litres) / prior.LitresPerS, tyres = Math.Max(0, tyresS);
+        return prior.FixedS + (rule == PitRule.Together ? Math.Max(fillS, tyres) : fillS + tyres);
     }
 
     /// <summary>His class leader (places are in class, 12-13), on track; null when he leads.</summary>

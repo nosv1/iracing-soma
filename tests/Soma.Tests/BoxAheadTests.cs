@@ -66,6 +66,34 @@ public class BoxAheadTests
         Assert.Equal((BoxAheadCall.Fuel, litres), (box.Call, box.Service!.Litres));
     }
 
+    /// <summary>Ricard 12-22 (league, GTP and GT3; Ricard debrief A1), his last lap. The GTP leader took the checkered at 5826.4
+    /// s: iRacing's state went to Checkered and its clock jumped from 0 to 174.6 s, counting down its own end of the session.
+    /// At 5891 s, just past pit entry (0.9305, the median of 55 cars entering that race) with 3.10 L at 3.55 L a lap, Soma
+    /// read 110 s of racing left and said "Box this lap, fuel only, add 9 litres"; his own checkered flag came 0.3 s later,
+    /// and he finished with 2.8 L. Once the state is Checkered the lap he's on is his last: nothing to box for.</summary>
+    [Fact]
+    public void NoBoxCallOnTheLastLap()
+    {
+        Session Frame(double lapDist)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.White, sessionNum: 2);
+            (session.State, session.SessionTimeRemain, session.FuelLevelL, session.TrackLengthM, session.PriorPitEntryPct) =
+                (SessionState.Checkered, 110.26, 3.10, 5741, 0.9305);
+            session.Info = new SessionInfo(new WeekendInfo(0, 0, TrackLengthM: 5741), [], [], 0, PitStallPct: 0.006) { FuelMaxL = 84.8 };
+            Car leader = PaceWindowTests.WithLaps(7, 112.65, 114.30, 117.95, 115.40, 114.30);
+            (leader.Position, leader.LapDist, leader.EventLapsCompleted) = (1, 0.168, 48);
+            Car me = PaceWindowTests.WithLaps(18, 126.17, 126.26, 126.50, 126.42, 126.50);
+            (me.Position, me.LapDist, me.EventLapsCompleted, me.SessionNum) = (16, lapDist, 43, 2);
+            (session.Cars[7], session.Cars[18], session.Positions[1], session.PlayerCarIdx) = (leader, me, 7, 18);
+            return session;
+        }
+        var watch = new BoxAheadWatch();
+        var fuel = new FuelWatch { PriorLitresPerLap = 3.55 };
+        Assert.Equal(1, Frame(0.9366).HisLapsLeft);
+        watch.Update(Frame(0.934), fuel, new PaceWindow());
+        Assert.Null(watch.Update(Frame(0.9366), fuel, new PaceWindow()));
+    }
+
     /// <summary>Road courses keep litres (his, 12-19, Ricard: he reached the box with 0.43 L; it stutters at 0.3 to 0.4):
     /// 1 L at 3.58 L a lap is 0.28 laps more. Ovals keep their laps.</summary>
     [Theory]

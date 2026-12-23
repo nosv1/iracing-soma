@@ -162,6 +162,10 @@ His design (12-10): the leader ends the race.
 - **The "+ 1" finish rule, measured 12-11:** in all 6 timed races whose recording covers the clock reaching zero
   (Tsukuba, Spa, Bugatti ×3, 12-08 night), the leader crossed the line once after zero and that crossing ended the
   race. The 5 older recordings stop short of it.
+- **Once the leader takes the checkered** (12-22, Ricard): the lap he's on is his last, in a timed race or a lap race.
+  iRacing's state goes to Checkered and its clock jumps to the time it gives the rest to finish (0 to 174.6 s there),
+  counting that down; it isn't race time, so nothing reads it from then on. No fuel, fuel window or box calls either: his
+  own checkered flag only comes near his line (65 s later there), and Soma read 110 s left and said "Box this lap".
 - Everything above that says "laps left" in a timed race inherits this.
 
 ## 5. Incidents (`Incidents.cs`, `SafetyRating.cs`, `EventFacts.cs`)
@@ -213,6 +217,13 @@ ahead of the leader on the road, so the stop doesn't drop him into the leader's 
   car) + fill (fixed + litres ÷ rate, his fuel-only stops in the car) + **tyres** (a setting, 21 s from his one Glen
   tyre stop; the league's service is sequential). Litres: what's still needed to the end with the reserve, up to the
   tank's space.
+- **Pit rules** (his, 12-15; built 12-23): iRacing's default fuels, then changes tyres (fill + tyres, above). IMSA, NEC
+  and DTM do both at once (the series' `AltAssetTag` in the session info, read live; a switch in the briefing): the
+  stop is fixed + **the longer of the fill and the tyres**, tyres 11.7 s by default (a setting: the Merc's two IMSA
+  stops at the Glen, 12-20). Under those rules **tyres are taken whenever the fill outlasts them** (his, 12-23: "change
+  tires when they're free"; at 2.6 L/s that's from 30.4 L), else by the set's life as below. Cheap but not free waits
+  for the tyres' cost per lap. Every stop's cost and tyre choice goes through these (box call, briefing strategies,
+  Stints row, box-ahead row, grid plan).
 - **Margin:** 3 s, as the blue-flag mark (setting).
 - **Leader:** his class leader (places are in class since 12-13); gaining at typical against typical pace.
 - **Only if it doesn't add a stop** (his, 12-20, the Glen: "we only pit ahead of someone if the number of stops does not

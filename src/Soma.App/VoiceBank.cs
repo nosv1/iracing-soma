@@ -28,6 +28,12 @@ internal sealed class VoiceBank : IDisposable
     /// <summary>The engineer's countdown lines, rendered ahead like the spotter's phrases (12-15); one voice and speed.</summary>
     private ConcurrentDictionary<string, byte[]> _countdownClips = new();
 
+    /// <summary>Engineer lines rendered ahead of their moment (<see cref="Prepare"/>), by text; one voice and speed.</summary>
+    private ConcurrentDictionary<string, TaskCompletionSource<byte[]?>> _prepared = new();
+
+    /// <summary>Rule 3: lines rendered ahead and not said yet; past it the old ones go.</summary>
+    public const int MaxPrepared = 8;
+
     /// <summary>Silence between the phrases of one call.</summary>
     private const int PhraseGapMs = 120;
 
@@ -72,8 +78,49 @@ internal sealed class VoiceBank : IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
         double pace = Math.Clamp(speed * (double)Volatile.Read(ref _engineerSpeed), 0.5, 2.0);
         bool normal = Math.Abs(speed - 1.0) < 0.001; // the clips are at the voice's own pace
-        return normal && Volatile.Read(ref _countdownClips).TryGetValue(text, out byte[]? clip) ? clip
+        if (normal && Volatile.Read(ref _countdownClips).TryGetValue(text, out byte[]? clip))
+        {
+            return clip;
+        }
+        // Rendered ahead: wait for it (it started earlier than a render now would); failed, render now.
+        return normal && Volatile.Read(ref _prepared).TryRemove(text, out TaskCompletionSource<byte[]?>? ahead)
+            && ahead.Task.GetAwaiter().GetResult() is { } ready ? ready
             : Render(text, Volatile.Read(ref _engineerVoice), pace);
+    }
+
+    /// <summary>Starts rendering an engineer line that's about to be said (Ricard debrief A2, 12-22: an incident line, during
+    /// the 2 s its count settles), below normal priority; <see cref="Synthesize"/> takes it when it's said.</summary>
+    public void Prepare(string text)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        ConcurrentDictionary<string, TaskCompletionSource<byte[]?>> prepared = Volatile.Read(ref _prepared);
+        if (prepared.ContainsKey(text) || Volatile.Read(ref _countdownClips).ContainsKey(text))
+        {
+            return;
+        }
+        if (prepared.Count >= MaxPrepared)
+        {
+            prepared.Clear(); // lines rendered ahead and never said
+        }
+        var done = new TaskCompletionSource<byte[]?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!prepared.TryAdd(text, done))
+        {
+            return;
+        }
+        (KokoroVoice voice, double speed) = (Volatile.Read(ref _engineerVoice), (double)Volatile.Read(ref _engineerSpeed));
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                done.SetResult(Render(text, voice, speed));
+            }
+            catch (Exception e) when (e is InvalidOperationException or ArgumentException or OutOfMemoryException)
+            {
+                Log.Error($"line not rendered ahead; rendered when said: {text}", e);
+                done.SetResult(null);
+            }
+        }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "line ahead" };
+        thread.Start();
     }
 
     public void SetEngineerSpeed(double speed)
@@ -86,6 +133,7 @@ internal sealed class VoiceBank : IDisposable
     {
         var clips = new ConcurrentDictionary<string, byte[]>();
         Volatile.Write(ref _countdownClips, clips); // the old voice's clips go at once
+        Volatile.Write(ref _prepared, new ConcurrentDictionary<string, TaskCompletionSource<byte[]?>>()); // and its lines ahead
         (KokoroVoice voice, double speed) = (Volatile.Read(ref _engineerVoice), (double)Volatile.Read(ref _engineerSpeed));
         var thread = new Thread(() =>
         {

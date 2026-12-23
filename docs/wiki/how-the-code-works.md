@@ -114,7 +114,8 @@ ticked moments decide when it's said:
 times (`Gaps.LiveS`, the same thing the relative uses).
 
 **9. The voice.** `Engineer` (`Engineer.cs`) queues lines and speaks them on its own thread, never
-over the spotter. `VoiceBank` renders text with Kokoro (spotter clips are rendered once and cached),
+over the spotter. `VoiceBank` renders text with Kokoro (spotter clips are rendered once and cached; countdowns and repeated lines are
+rendered ahead, and an incident line from the moment its count moves, `VoiceBank.Prepare`),
 `Loudness` evens them out, `RadioEffect` adds the team-radio sound, `AudioOut` plays them. `CallLog`
 keeps the last 200 calls for the page's "What Soma said" tab.
 

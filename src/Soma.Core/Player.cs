@@ -247,7 +247,8 @@ internal sealed class Player
         bool oval = info.Weekend.IsOval;
         double marginL = oval ? BoxAhead.OvalMarginLaps * perLap : BoxAhead.RoadMarginL;
         RacePlanFact? plan = GridPlan.FullTanks(session.FuelLevelL, info.FuelMaxL, perLap, lapsLeft, marginL,
-            new TyreRule(oval, info.FullTankL, BoxAhead.TyreLifePercent, BoxAhead.TyresS));
+            new TyreRule(oval, info.FullTankL, BoxAhead.TyreLifePercent, BoxAhead.TyresFor(info.Weekend.PitRule), info.Weekend.PitRule,
+                BoxAhead.Prior?.LitresPerS ?? 0));
         return plan is null ? null : plan with { SavedFor = SavedPlanFor };
     }
 

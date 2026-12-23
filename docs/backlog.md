@@ -22,7 +22,9 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   "Hot lap behind" on his out lap (`HotLap.cs`); "A GTP is lapping you" is races only (`BlueFlags.cs`). Suggested, not yet
   agreed: practice, any lap, a faster class or a quicker car of his class that's really closing (by lap pace, as "Next car
   is a GTP" since 12-15): "A GTP behind, 5 seconds", 3, 1.
-- **Pit rules per race** (his, 12-15, before an official IMSA race at the Glen): IMSA does fuel and tyres at the same
+- **Pit rules per race** (**built 12-23**: read live from `AltAssetTag`, a Pit stops switch in the briefing saved with the plan,
+  together = the longer of fill and tyres, free tyres taken; strategy math §8. Still open: NEC's fill and DTM's tyre time,
+  and fill rates and tyre times from races.db kept apart by rule) (his, 12-15, before an official IMSA race at the Glen): IMSA does fuel and tyres at the same
   time; Soma assumes one after the other (the league's rule), so a tyre stop is priced too long there. It needs to be
   possible to change: at the same time = the longer of the two, not the sum. Touches the strategies' stop cost, when
   tyres are worth it, box ahead (`BoxAheadTyresS`), and the tyre time measured below. Saved with the race plan.
@@ -57,6 +59,14 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   size from the session live.
 
 ## Bugs (his flags)
+
+- **A restarted AI race carries the last one over** (12-22, his flag from the Ricard pit test: "on the grid, it didn't say
+  the plan"; `20261222-182234` then `20261222-182728`, one Soma): an AI race is sub-session 0, session 0 every time, so
+  a restart reads as the same session going on: no `StartEvent`, no session change. The plan stayed said (no plan on the
+  second grid), and the first plan's stops (laps 3 and 6) stayed armed, so the fuel call kept silent ("the fuel keeps to
+  the plan"). Also carried, unchecked: laps, burns, incidents. Hosted sessions have real ids, so not tonight's race.
+  **His call:** what marks a new run (the reconnect itself while the id is 0? the session clock going back?). A rejoin
+  to a hosted race mid-race must keep its state. Test from the two recordings back to back first.
 
 - **Stop cost from broken test-drive laps** (12-19, Claude's flag from the Ricard pit test): **fixed on
   `claude/race-plan-picker`** by his rule, the loss timed from his last braking point before pit road to his first after
@@ -102,6 +112,30 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   "recording saved". The recording was fine; shutdown order.
 
 ## Open design calls (his)
+
+- **A race view in the Debrief** (12-23, his: "this debrief page is mainly a personal view of the race, but im curious on a
+  race view too, like what did everyone else do, when did they pit, time lost with traffic, anyone take tires? etc";
+  thoughts for later). races.db already has every car's laps and stops; "did they take tyres" (below, Calls to build) is
+  worked out on the 12-15 Glen race, and positions in a pit cycle is in the same place. Time lost in traffic needs a rule
+  (a lap within some gap of the car ahead against the car's own clear laps). Content and layout his.
+- **Where the time goes, across the week** (12-23, his: "visualize where im slowest and what to focus on driving and setup
+  wise as we go through the week and notice what's losing me the most time"). His thought: the slowest corners likely
+  have the most spread, since the time through them is large. The Debrief has sections per track and his time in each;
+  this is the same sections across every session at the track, his best and typical in each, and which one gives the
+  most back. Pairs with the practice debrief's corner line (Calls to build).
+- **Class leaderboard and cars that didn't run the race** (12-23, his: "my pace was P14 based on this, but minus 4 for the
+  folks that didn't do the whole race"): his typical ranks among every car with laps, retirements included. Mark or set
+  apart the cars with far fewer laps; his call which.
+- **Tyres when they're cheap, not only free** (12-23, his: "change tires when they're free (or minimally expensive - need to
+  know tire wear cost for that tho)"). Free (the fill outlasts the change) is being built with pit rules; cheap needs the
+  tyre cost per lap (falloff, below) against the seconds they add.
+- **Other cars' tyre times and tanks** (12-23, his): 11.7 s for 4 tyres under IMSA rules is one car (the Merc, the Glen
+  12-20), "i honestly don't know if that's the same for every car"; other cars' tank sizes aren't in the session info
+  either, but are in iRacing's car manuals. Both matter once Soma models other cars' stops. **The GT3 tanks, his, 12-23:** in
+  the [brief](brief.md) (Facts).
+- **Tread by strip in races.db** (12-23, his: "do we have outer middle inner readings?"): the recordings have all three
+  per tyre (the Ricard debrief's table), races.db keeps their mean. Add the strips at the next builder bump, not one of
+  their own (a bump re-reads every recording).
 
 - **Strategy dial** (12-13, his): the Moza KS's unused engine-map encoder (a click per turn, turns forever) picks the
   strategy. Each click steps to the next (wrapping), and Soma says it ("Aggressive"); 3 s with no click (a setting) and
@@ -374,7 +408,8 @@ Chris's ideas, captured raw, grouped. Not specced; expand when picked up. Built 
   theoretical best from the sections.
   **12-19, his:** the Debrief's Incidents panel names where each place is by turn number or straight (his saved turns),
   not metres from the line (`incidentsTable` in `debrief.js`, the "From the line" column and the strip's tooltips).
-  In a turn: "T3". On a straight, by the nearer end (his): "exit of T3" if closer to T3, else "entry to T4".
+  In a turn: "T3". On a straight, by the nearer end (his): "exit of T3" if closer to T3, else "entry to T4". **Built 12-23:** a
+  turn is within 100 m of its marker (Claude's number).
 - **Say when the plan doesn't fit the race** (12-20, his: "notice how you're warning of app behavior, the app should make
   this obvious ... HEY YOUR SAVED PLAN IS DIFFERENT THAN YOUR CURRENT SESSION"). Today: for a race with no plan of its
   length, the grid quietly uses his last-picked plan of another length (the Glen 12-20: 2 h 40 race, only a 90 min plan

@@ -23,6 +23,11 @@ internal sealed record SessionRow(int SubSessionId, int SessionNum, string Type)
     public bool DeclaredWet { get; init; }
     public double? FuelStartL { get; init; }
     public double? FuelEndL { get; init; }
+    /// <summary>His tread at the session's last reading, % (builder 11, 12-23).</summary>
+    public double? TreadEndLf { get; init; }
+    public double? TreadEndRf { get; init; }
+    public double? TreadEndLr { get; init; }
+    public double? TreadEndRr { get; init; }
     public int? StartPosition { get; init; }
     public int? FinishPosition { get; init; }
     public int? FinishClassPosition { get; init; }

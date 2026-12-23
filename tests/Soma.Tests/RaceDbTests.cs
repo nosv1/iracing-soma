@@ -298,6 +298,21 @@ public class RaceDbGlenTests
         Assert.Equal((4, 73.0, 34.4, 23.7), (stop.TyresChanged ?? -1, Math.Round(stop.WearLf!.Value), stop.OptRepairS ?? 0, Math.Round(stop.OptRepairDoneS!.Value, 1)));
     }
 
+    /// <summary>His, 12-23 ("do we not have the tire wear data from end of race?"): iRacing updates the tread in the box and
+    /// when the car leaves the track, never on it. Ricard 12-22: 79 % at the lap 21 stop, 53 % (the LF's three strips 65, 48,
+    /// 46) read at 5912 s as his car left the track after the flag. The session keeps the last reading.</summary>
+    [Fact]
+    public void TheSessionKeepsTheTreadAfterTheFlag()
+    {
+        var conditions = new SessionConditions();
+        conditions.Update(Frame(true, 0, 0.79, 0), isRace: true);
+        conditions.Update(Frame(false, 0, 0.79, 0), isRace: true);
+        conditions.Update(System.Text.Json.JsonElement.Parse("""{"LFwearL":0.65,"LFwearM":0.48,"LFwearR":0.46}"""), isRace: true);
+        conditions.Update(System.Text.Json.JsonElement.Parse("{}"), isRace: true); // no tread in the frame: the last one stands
+        Assert.Equal(53.0, Math.Round(conditions.TreadEnd[0]!.Value));
+        Assert.Equal(79.0, Math.Round(conditions.TreadEnd[1]!.Value));
+    }
+
     /// <summary>E3: a drive-through never reaches the box, so no tread (it used to show the last stop's).</summary>
     [Fact]
     public void ADriveThroughHasNoTread()

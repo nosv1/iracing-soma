@@ -71,6 +71,12 @@ internal sealed class Session
     public double? PaceCarLapDist { get; set; }
     public bool IsRace => SessionType.IsRace();
 
+    /// <summary>The overall leader has taken the checkered (12-22, Ricard, debrief A1): iRacing's state goes to Checkered and
+    /// its clock jumps to the time it gives the rest to finish (174.6 s there), counting that down; it isn't race time. Every
+    /// car finishes at its next line, so the lap he's on is his last. His own checkered flag comes only near his line
+    /// (65 s later there).</summary>
+    public bool LeaderFinished => IsRace && State is SessionState.Checkered or SessionState.CoolDown;
+
     /// <summary>His class has started racing (<see cref="ClassStartWatch"/>, 12-13): iRacing's green in the fastest
     /// class; its own leader going in a slower one. Set by the player each frame; true outside races.</summary>
     public bool ClassStarted { get; set; } = true;
@@ -229,7 +235,7 @@ internal sealed class Session
         {
             if (DurationType == DurationType.Timed && SessionTimeTotal > 0)
             {
-                return SessionTimeRemain / SessionTimeTotal;
+                return LeaderFinished ? 0 : SessionTimeRemain / SessionTimeTotal;
             }
             if (DurationType == DurationType.Laps && SessionLapsTotal > 0 && LapsRemaining is { } laps)
             {
@@ -245,6 +251,7 @@ internal sealed class Session
     /// leader finishes, as in a timed race. Without the leader's pace, the count as it is.</summary>
     public int? HisLapsLeft => DurationType switch
     {
+        _ when LeaderFinished => 1,
         DurationType.Timed => EstimateLapsLeft(),
         DurationType.Laps when SessionLapsRemain >= 1 && LeaderPace() is ({ } leader, { } lap) => HisLaps(leader, lap, SessionLapsRemain),
         DurationType.Laps => SessionLapsRemain,
@@ -257,7 +264,7 @@ internal sealed class Session
     public int? HisLapsLeftAfterStop(double stopS)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(stopS);
-        return DurationType == DurationType.Timed && LeaderPace() is ({ } leader, { } lap)
+        return DurationType == DurationType.Timed && !LeaderFinished && LeaderPace() is ({ } leader, { } lap)
             ? HisLaps(leader, lap, LeaderLaps(leader, lap), stopS)
             : HisLapsLeft;
     }
@@ -267,7 +274,7 @@ internal sealed class Session
     /// one), from where it is now; his are those he drives in that time (12-15: a GT3 was given the GTPs' laps, and
     /// laps down were taken off though they don't shorten his race). The "+ 1" is the finish rule. Pit stops still to come aren't counted yet (backlog). Null without P1 or a lap time.</summary>
     public int? EstimateLapsLeft() =>
-        LeaderPace() is ({ } leader, { } lap) ? HisLaps(leader, lap, LeaderLaps(leader, lap)) : null;
+        LeaderFinished ? 1 : LeaderPace() is ({ } leader, { } lap) ? HisLaps(leader, lap, LeaderLaps(leader, lap)) : null;
 
     /// <summary>Timed race on a border (his, 12-18 after Monza: "how unlikely it is that the leader causes another lap"):
     /// how much quicker a lap than its typical the leader must be to finish one more lap before the clock runs out,
@@ -275,7 +282,7 @@ internal sealed class Session
     /// the clock run out.</summary>
     public double? ExtraLapGainS()
     {
-        if (DurationType != DurationType.Timed || SessionTimeRemain <= 0 || LeaderPace() is not ({ } leader, { } lap))
+        if (DurationType != DurationType.Timed || LeaderFinished || SessionTimeRemain <= 0 || LeaderPace() is not ({ } leader, { } lap))
         {
             return null;
         }

@@ -73,6 +73,25 @@ public class IncidentTests
         Assert.Null(watch.Update(Race(8, 110)));
     }
 
+    /// <summary>Ricard debrief A2 (12-22): "Off track" came 3.3 s after the count, 2.0 s of settle and 1.4 s of render. The
+    /// line is known on the frame the count moves, so it renders during the settle; a count that moves on is a new line, and
+    /// what's said is the last one.</summary>
+    [Fact]
+    public void TheLineIsKnownWhenTheCountMoves()
+    {
+        var watch = new IncidentWatch();
+        watch.Update(Race(0, 100));
+        Assert.Null(watch.Pending);
+        watch.Update(Race(1, 101));
+        Assert.Equal("Off track, you're at 1x", watch.Pending?.ToSpeech());
+        watch.Update(Race(1, 102));
+        Assert.Null(watch.Pending); // once per step
+        watch.Update(Race(2, 102.5));
+        string? pending = watch.Pending?.ToSpeech();
+        Assert.Equal("Loss of control, you're at 2x", pending);
+        Assert.Equal(pending, watch.Update(Race(2, 104.6))?.ToSpeech());
+    }
+
     [Fact]
     public void CountAtJoiningIsNotSaid()
     {

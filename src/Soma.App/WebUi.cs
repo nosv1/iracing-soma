@@ -509,6 +509,7 @@ internal sealed class WebUi : IDisposable
         {
             Quali = qLaps is null && qMinutes is null ? null : new RaceLength(qLaps, qLaps is null ? qMinutes : null),
             QualiLastLapFinishes = request.QueryString["qfinish"] != "0",
+            PitRule = request.QueryString["pits"] switch { "together" => PitRule.Together, "fuel" => PitRule.FuelThenTyres, _ => null },
             QualiRun = Number(request.QueryString["qrun"]) is { } qr and < 1000 ? (int)qr : null,
             QualiWindowEndS = Number(request.QueryString["qend"]) is { } qe and < SavedRacePlan.MaxClockS ? qe : 0,
             OverallLeaderLapS = Number(request.QueryString["lead"]) is { } ld and >= 10 and < 1000 ? ld : null,

@@ -127,7 +127,7 @@ public class DebriefTests(ITestOutputHelper output)
         {
             output.WriteLine($"{r}");
         }
-        output.WriteLine($"{report.Pace with { ClassTypicals = [] }}");
+        output.WriteLine($"{report.Pace with { Board = [] }}");
 
         Assert.Equal(19, report.Laps.Count);
         Assert.Equal([(1, 14, 13, 8), (16, 19, 4, 4)], report.Runs.Select(r => (r.FirstLap, r.LastLap, r.UsedLaps, r.RaceLaps)));
@@ -138,5 +138,31 @@ public class DebriefTests(ITestOutputHelper output)
         Assert.Equal(7, report.Incidents.Count);
         Assert.Equal(3, report.Stops.Count);
         Assert.Equal(102.434, report.Pace.MyBestS!.Value, 0.002);
+    }
+
+    /// <summary>The class board (12-22, his: "show it as a leaderboard"), on the Ricard league race: every car with a typical
+    /// lap by name, quickest first, his row where his place says.</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void RicardRaceBoardListsHisClassByName()
+    {
+        if (Recordings.RaceDb() is not { } path)
+        {
+            output.WriteLine("races.db not on this machine, not checked");
+            return;
+        }
+        DebriefPace pace = new DebriefSource(path).Report("20261222-191902", 90945313, 2, 0.035)!.Pace;
+        foreach (DebriefTypical r in pace.Board)
+        {
+            output.WriteLine($"{r}");
+        }
+
+        Assert.Equal(pace.TypicalOf, pace.Board.Count);
+        Assert.Equal(pace.Board.OrderBy(r => r.TypicalS).Select(r => r.TypicalS), pace.Board.Select(r => r.TypicalS));
+        DebriefTypical me = Assert.Single(pace.Board, r => r.Me);
+        Assert.Equal(pace.MyTypicalS, me.TypicalS);
+        Assert.Equal(pace.TypicalPlace, pace.Board.IndexOf(me) + 1);
+        Assert.All(pace.Board, r => Assert.False(r.Name.StartsWith("Car ", StringComparison.Ordinal)));
+        Assert.All(pace.Board, r => Assert.True(r.Laps >= 1));
     }
 }
