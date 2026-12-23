@@ -157,13 +157,23 @@
     return strip(d.pace, d.paceWet ? "Class typical laps, dry" : "Class typical laps") + (d.paceWet ? strip(d.paceWet, "Class typical laps, wet") : "");
   }
 
+  // The strip and the board read the same rows (12-22, his: "show it as a leaderboard, i do like the graph display too").
   function strip(p, title) {
-    const t = p.classTypicals;
+    const t = p.board.map(r => r.typicalS);
     if (t.length < 2 || p.myTypicalS == null) return "";
     const lo = Math.min(t[0], p.myTypicalS), hi = Math.max(t[t.length - 1], p.myTypicalS), x = v => ((v - lo) / (hi - lo || 1) * 100).toFixed(2);
-    return `<section class="grp"><h3>${esc(title)}</h3><div class="db-strip">${t.map(v => `<i style="left:${x(v)}%"></i>`).join("")}`
+    return `<section class="grp"><h3>${esc(title)}</h3><div class="db-strip">${p.board.map(r => `<i style="left:${x(r.typicalS)}%" title="${esc(r.name)} ${lapTime(r.typicalS)}"></i>`).join("")}`
       + `<i class="mid" style="left:${x(p.classMiddleS)}%"></i><i class="me" style="left:${x(p.myTypicalS)}%"></i></div>`
-      + `<div class="db-ax"><span>${lapTime(lo)}</span><span>you ${lapTime(p.myTypicalS)} (${signed(p.myTypicalS - p.classMiddleS)} to the middle)</span><span>${lapTime(hi)}</span></div></section>`;
+      + `<div class="db-ax"><span>${lapTime(lo)}</span><span>you ${lapTime(p.myTypicalS)} (${signed(p.myTypicalS - p.classMiddleS)} to the middle)</span><span>${lapTime(hi)}</span></div>${board(p)}</section>`;
+  }
+
+  // Quickest typical first; the gap is to the top's typical; his row marked.
+  function board(p) {
+    const top = p.board[0].typicalS;
+    const rows = p.board.map((r, i) => `<tr${r.me ? ` class="best"` : ""}><td>${i + 1}</td><td>${esc(r.name)}</td><td>${lapTime(r.typicalS)}</td>`
+      + `<td>${i ? signed(r.typicalS - top, 3) : ""}</td><td>${lapTime(r.bestS)}</td><td>${r.laps}</td></tr>`).join("");
+    return `<div class="db-scroll"><table class="db-t"><thead><tr><th>#</th><th>Driver</th><th title="the median of their green laps">Typical</th>`
+      + `<th title="to the quickest typical">Gap</th><th>Best</th><th title="green laps counted">Laps</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   // The track (12-18, his): Soma's traced outline, the line marked, every incident a red dot where it happened.

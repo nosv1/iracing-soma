@@ -15,7 +15,13 @@ internal sealed record DebriefIncident(int Lap, double LapPct, int Added, int To
 
 /// <summary>His pace against his class: typical (the median of timed green laps off pit road) and best, with places.</summary>
 internal sealed record DebriefPace(double? MyTypicalS, int? TypicalPlace, int TypicalOf, double? ClassMiddleS, double? ClassTopS,
-    double? MyBestS, int? BestPlace, int BestOf, double? ClassBestS, List<double> ClassTypicals);
+    double? MyBestS, int? BestPlace, int BestOf, double? ClassBestS, List<DebriefTypical> Board);
+
+/// <summary>A car on his class's board of typical laps, quickest first (12-22, his: "this should show it as a leaderboard, i
+/// do like the graph display too"): the strip and the table read the same rows. <paramref name="BestS"/>: its best lap in the
+/// same laps (iRacing's session best when wet and dry aren't apart); <paramref name="Laps"/>: the green laps the typical
+/// is the median of.</summary>
+internal sealed record DebriefTypical(string Name, double TypicalS, double? BestS, int Laps, bool Me);
 
 internal sealed record DebriefReport(DebriefSession Session, double? TrackLengthM, double? TankL, List<DebriefLap> Laps,
     List<DebriefRun> Runs, List<DebriefStop> Stops, List<DebriefIncident> Incidents, DebriefPace Pace, double FuelCostSPerKg)
@@ -43,6 +49,9 @@ internal sealed class DebriefSource(string dbPath)
 {
     /// <summary>Rule 3: sessions the picker lists, newest first.</summary>
     public const int MaxSessions = 500;
+
+    /// <summary>Rule 3: drivers read for one session's board (iRacing's grids stay under 64).</summary>
+    public const int MaxDrivers = 64;
 
     private const string SessionsSql = """
         SELECT s.recording, s.subsession_id, s.session_num, s.type, e.track, e.track_config, e.car, e.started_utc,
@@ -209,9 +218,37 @@ internal sealed class DebriefSource(string dbPath)
             ?? Debrief.TypicalS([.. laps.Where(l => l is { TimeS: > 0, PitRoad: false, Caution: false }).Select(l => l.TimeS!.Value)]);
         double? myBest = bests.FirstOrDefault(b => b.Car == me) is { Best: > 0 } b0 ? b0.Best
             : laps.Where(l => l is { TimeS: > 0, PitRoad: false }).Select(l => l.TimeS).Min();
+        List<DebriefTypical> board = Board(typical, times, bests, Names(db, key), me);
+        if (mine is { } mt && !board.Any(r => r.Me))
+        {
+            // A test drive may list nobody in drivers: his row from his own laps.
+            board.Add(new DebriefTypical("You", mt, myBest, laps.Count(l => l is { TimeS: > 0, PitRoad: false, Caution: false }), Me: true));
+            board.Sort((a, b) => a.TypicalS.CompareTo(b.TypicalS));
+        }
         return new DebriefPace(mine, mine is { } m ? typicals.Count(t => t < m) + 1 : null, typicals.Count,
             Briefing.Median(typicals), typicals.Count > 0 ? typicals[0] : null,
             myBest, myBest is { } mb ? bests.Count(b => b.Best < mb) + 1 : null, bests.Count,
-            bests.Count > 0 ? bests[0].Best : null, typicals);
+            bests.Count > 0 ? bests[0].Best : null, board);
+    }
+
+    /// <summary>The session's drivers by car, for the board's names.</summary>
+    private static Dictionary<int, string> Names(RaceDb db, object[] key) =>
+        db.Rows("""
+            SELECT car_idx, name FROM drivers WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2
+            """, key).Take(MaxDrivers).Select(r => (Car: BriefingData.Int(r[0]) ?? -1, Name: r[1] as string))
+            .Where(d => d.Name is { Length: > 0 }).GroupBy(d => d.Car).ToDictionary(g => g.Key, g => g.First().Name!);
+
+    /// <summary>Every car of his class with a typical lap, quickest first, with its best and the laps counted.</summary>
+    private static List<DebriefTypical> Board(Dictionary<int, double?> typical, List<(int Car, double Time)> times,
+        List<(int Car, double Best)> bests, Dictionary<int, string> names, int me)
+    {
+        ArgumentNullException.ThrowIfNull(typical);
+        ArgumentNullException.ThrowIfNull(names);
+        Dictionary<int, double> best = bests.GroupBy(b => b.Car).ToDictionary(g => g.Key, g => g.Min(b => b.Best));
+        Dictionary<int, int> counted = times.GroupBy(t => t.Car).ToDictionary(g => g.Key, g => g.Count());
+        return [.. typical.Where(t => t.Value is not null).Select(t => new DebriefTypical(
+                names.GetValueOrDefault(t.Key) ?? $"Car {t.Key}", t.Value!.Value,
+                best.TryGetValue(t.Key, out double b) ? b : null, counted.GetValueOrDefault(t.Key), t.Key == me))
+            .OrderBy(r => r.TypicalS)];
     }
 }
