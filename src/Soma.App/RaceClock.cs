@@ -13,6 +13,10 @@ internal sealed record RaceClock(int? Lap, double? TimeLeftS, int? LapsLeft)
     {
         ArgumentNullException.ThrowIfNull(session);
         int? lap = session.PlayerCar is { EventLapsCompleted: >= 0 } me ? me.EventLapsCompleted + 1 : null;
+        if (session.LeaderFinished && session.DurationType != DurationType.Laps)
+        {
+            return new RaceClock(lap, 0, null); // the clock after the leader's checkered isn't race time (12-22)
+        }
         return session.DurationType == DurationType.Laps
             ? new RaceClock(lap, null, session.SessionLapsRemain is >= 0 and < 32767 ? session.SessionLapsRemain : null)
             : new RaceClock(lap, session.SessionTimeRemain is >= 0 and < MaxTimeLeftS ? session.SessionTimeRemain : null, null);

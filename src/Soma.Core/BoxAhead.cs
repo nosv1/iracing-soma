@@ -96,7 +96,8 @@ internal sealed class BoxAheadWatch
             _lastDist = -1;
             return null;
         }
-        if (session.PlayerCar is not { IsPastLapOne: true } me || session.CautionOut || session.Flags.HasFlag(SessionFlags.Checkered))
+        if (session.PlayerCar is not { IsPastLapOne: true } me || session.CautionOut || session.Flags.HasFlag(SessionFlags.Checkered)
+            || session.LeaderFinished)
         {
             return null;
         }

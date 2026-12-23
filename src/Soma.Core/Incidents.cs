@@ -185,6 +185,7 @@ internal sealed class IncidentWatch
         double? done = session.DurationType switch
         {
             DurationType.Laps when session.SessionLapsTotal > 0 => car.RaceDistance / session.SessionLapsTotal,
+            DurationType.Timed when session.LeaderFinished => 1, // the clock after the leader's checkered isn't race time
             DurationType.Timed when session.SessionTimeTotal > 0 && session.SessionTimeRemain >= 0 =>
                 (session.SessionTimeTotal - session.SessionTimeRemain) / session.SessionTimeTotal,
             _ => null,

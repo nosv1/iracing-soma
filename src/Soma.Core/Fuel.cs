@@ -67,7 +67,7 @@ internal sealed class FuelWatch
     {
         ArgumentNullException.ThrowIfNull(session);
         if (!session.IsRace || session.PlayerCar is not { } me || session.FuelLevelL < 0
-            || session.Flags.HasFlag(SessionFlags.Checkered) || session.Events.OfType<SessionChanged>().Any())
+            || session.Flags.HasFlag(SessionFlags.Checkered) || session.LeaderFinished || session.Events.OfType<SessionChanged>().Any())
         {
             _fuelAtLine = null;
             _wasCaution = session.UnderCaution;

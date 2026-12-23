@@ -89,7 +89,7 @@ internal sealed class FuelWindowWatch
         ArgumentNullException.ThrowIfNull(session);
         LeftWithSpare = null;
         if (!session.IsRace || session.PlayerCar is not { } me || session.Flags.HasFlag(SessionFlags.Checkered)
-            || session.Events.OfType<SessionChanged>().Any())
+            || session.LeaderFinished || session.Events.OfType<SessionChanged>().Any())
         {
             (_said, _openSaid, _fresh) = (null, false, true);
             return null;

@@ -162,6 +162,10 @@ His design (12-10): the leader ends the race.
 - **The "+ 1" finish rule, measured 12-11:** in all 6 timed races whose recording covers the clock reaching zero
   (Tsukuba, Spa, Bugatti ×3, 12-08 night), the leader crossed the line once after zero and that crossing ended the
   race. The 5 older recordings stop short of it.
+- **Once the leader takes the checkered** (12-22, Ricard): the lap he's on is his last, in a timed race or a lap race.
+  iRacing's state goes to Checkered and its clock jumps to the time it gives the rest to finish (0 to 174.6 s there),
+  counting that down; it isn't race time, so nothing reads it from then on. No fuel, fuel window or box calls either: his
+  own checkered flag only comes near his line (65 s later there), and Soma read 110 s left and said "Box this lap".
 - Everything above that says "laps left" in a timed race inherits this.
 
 ## 5. Incidents (`Incidents.cs`, `SafetyRating.cs`, `EventFacts.cs`)
