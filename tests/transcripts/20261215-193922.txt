@@ -50,8 +50,6 @@ S2    373.30  spotter   Car right
 S2    373.70  spotter   Clear
 S2    386.00  spotter   Car right
 S2    389.30  spotter   Clear
-S2    401.40  spotter   Wait, 7 seconds
-S2    403.50  spotter   Wait, 6 seconds
 S2    443.20  engineer  Pace car is rolling, 46 seconds behind you
 S2    546.50  engineer  Debris
 S2    774.30  engineer  Yellow, 3 cars. P26 caused it
@@ -332,8 +330,7 @@ S2   4157.13  engineer  Prototype approaching, 5 seconds
 S2   4185.13  engineer  3 seconds
 S2   4201.53  engineer  1 second
 S2   4217.23  engineer  P8 lapping you, 5 seconds back
-S2   4233.83  spotter   Wait
-S2   4235.03  engineer  P8 lapping you, 3 seconds back
+S2   4235.03  engineer  3 seconds
 S2   4261.53  engineer  1 second
 S2   4262.83  engineer  Blue flag
 S2   4273.83  engineer  Blue flag
@@ -483,11 +480,7 @@ S2   5507.23  spotter   Clear
 S2   5537.93  engineer  3 laps to go
 S2   5614.53  engineer  Off track, you're at 16x
 S2   5742.73  engineer  Last lap
-S2   5775.43  engineer  Gap to P19 ahead is 5.4 seconds, you're 0.3 a lap quicker, plus 27 iRating available
-S2   5792.93  engineer  Gap to P18 ahead is 5.7 seconds, you're 0.3 a lap quicker, plus 33 iRating available
-S2   5816.13  engineer  Gap to P13 ahead is 5.8 seconds, you're 0.3 a lap quicker, plus 59 iRating available
-S2   5837.13  engineer  Gap to P12 ahead is 5.9 seconds, you're 0.3 a lap quicker, plus 64 iRating available
 S2   5839.93  engineer  Checkered flag
-S2   5845.23  engineer  Yellow, 2 cars. P5 caused it
+S2   5845.23  engineer  Yellow, 2 cars. P10 caused it
 S2   5847.43  engineer  Yellow cleared
 frame errors: 0

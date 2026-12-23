@@ -145,6 +145,6 @@ S2   1069.87  spotter   Still there
 S2   1070.97  spotter   Clear
 S2   1081.97  engineer  Checkered flag
 S2   1090.77  engineer  Fastest lap, P14, 1:33.02
-S2   1091.37  engineer  Yellow, 2 cars. P6 caused it
+S2   1091.37  engineer  Yellow, 2 cars. P4 caused it
 S2   1095.97  engineer  Yellow cleared
 frame errors: 0

@@ -302,8 +302,5 @@ S2   5520.43  spotter   Clear
 S2   5522.13  engineer  3 laps to go
 S2   5774.83  engineer  Last lap
 S2   5839.83  engineer  Prototype approaching, 5 seconds
-S2   5852.43  engineer  Gap to the P6 to P7 group ahead is 9.4 seconds, P7 is 0.9 a lap quicker, plus 64 iRating available
-S2   5860.63  engineer  Gap to the P5 to P6 group ahead is 8.8 seconds, P6 is 0.9 a lap quicker, plus 71 iRating available
-S2   5872.23  engineer  Gap to the P4 to P5 group ahead is 9.3 seconds, P5 is 0.9 a lap quicker, plus 78 iRating available
 S2   5891.13  engineer  Checkered flag
 frame errors: 0

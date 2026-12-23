@@ -49,10 +49,9 @@ S2    175.47  spotter   Still there
 S2    179.47  spotter   Still there
 S2    183.47  spotter   Still there
 S2    186.87  spotter   Clear
-S2    191.67  spotter   Wait, After P20, 15 seconds
 S2    192.17  spotter   Car left
 S2    192.67  spotter   Clear
-S2    193.87  spotter   Wait, 15 seconds
+S2    193.47  spotter   Wait, After P20, 15 seconds
 S2    195.77  engineer  Contact, you're at 4x. You're over your incident rate, 9 clean laps to get it back
 S2    196.27  spotter   Car right
 S2    197.47  spotter   Clear
