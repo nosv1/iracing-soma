@@ -57,7 +57,7 @@ then 1 minute, 30, 15, 10, 5 seconds, 3, 2, 1; "Gridding has ended" in or out of
 
 ## Incidents (12-09; the rate since 12-18)
 
-`PlayerCarMyIncidentCount` (resets every session), said 2 s after it stops climbing, in every session: what it was and
+`PlayerCarMyIncidentCount` (resets every session), said 2 s after it stops climbing (rendered during those 2 s, 12-23), in every session: what it was and
 his count, "Off track, you're at 2x". In races, when his rate is over the one he wants (his, 12-18), the clean laps to
 get it back: "...You're over your incident rate, 1 clean lap to get it back". Official races go by the corners per
 incident that hold his safety rating, hosted races by the first penalty spread over the race

@@ -288,6 +288,10 @@ internal sealed class Pipeline(
     /// <summary>Sets the stop's fuel and tyres in iRacing (live only, 12-13); null in a replay.</summary>
     public Func<PitPlan, bool>? SetPitService { get; init; }
 
+    /// <summary>Starts rendering a line that's about to be said (Ricard debrief A2, 12-22: an incident, during its settle);
+    /// null without a voice.</summary>
+    public Action<string>? Prepare { get; init; }
+
     /// <summary>A box call with a service sets it in iRacing (his, 12-18 after Monza: "if it says box, it should set the
     /// services for me"; before, only once a strategy was confirmed for the track and car). He can change them after.</summary>
     private void SetService(EventFact fact)
@@ -579,6 +583,10 @@ internal sealed class Pipeline(
                 facts.Add(told);
             }
             SomaSettings rules = current ?? Defaults;
+            if (_player.Incidents.Pending is { } pending && rules.MomentsOf(FactKind.Incidents).Count > 0)
+            {
+                Prepare?.Invoke(pending.ToSpeech());
+            }
             // Race start (Chris, 12-09: again at the grid, the field is final): held from the race session opening
             // until he's in his car on the grid (12-10, his), or gridding ends without him; said after that frame's
             // other calls, broadest to most specific (session changed, gridding, then the iRating calls).

@@ -67,11 +67,17 @@ internal sealed class IncidentWatch
     /// <summary>He was told he's over his rate and hasn't heard he's back.</summary>
     private bool _over;
 
+    /// <summary>The line as it'd be said if the count holds, on the frame the count moves; null most frames. Rendered during
+    /// the settle, so it's ready when said (Ricard debrief A2, 12-22: "Off track" came 3.3 s after the count, 2.0 s of
+    /// settle and 1.4 s of render).</summary>
+    public IncidentFact? Pending { get; private set; }
+
     public IncidentFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
         LastLapClean = null;
         Back = null;
+        Pending = null;
         int count = session.PlayerIncidents;
         if (count < 0)
         {
@@ -93,17 +99,21 @@ internal sealed class IncidentWatch
         {
             _seen = count;
             _changedAt = session.SessionTime;
+            Pending = _seen == _said ? null : Fact(session);
         }
         if (_seen == _said || session.SessionTime - _changedAt < SettleS)
         {
             return null;
         }
-        var fact = new IncidentFact(
-            _seen - _said, _seen, session.IsRace ? session.IncidentLimits.NextLine(_seen) : null, LapsToGetBack(session, _seen));
+        IncidentFact fact = Fact(session);
         _said = _seen;
         _over = fact.Over; // a call that didn't say over leaves nothing to come back from
         return fact;
     }
+
+    /// <summary>The count seen since the last one said.</summary>
+    private IncidentFact Fact(Session session) => new(
+        _seen - _said, _seen, session.IsRace ? session.IncidentLimits.NextLine(_seen) : null, LapsToGetBack(session, _seen));
 
     /// <summary>The count at each lap's start. The end of the out lap starts the first timed lap too (12-13: an off on
     /// the 10-20 qualifying out lap marked his first timed lap, which iRacing kept, as not clean).</summary>
