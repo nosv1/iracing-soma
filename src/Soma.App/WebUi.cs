@@ -193,6 +193,10 @@ internal sealed class WebUi : IDisposable
             {
                 Handle(context);
             }
+            catch (ObjectDisposedException) when (stop.IsCancellationRequested)
+            {
+                return; // a request that landed as Soma stopped (12-23: logged as an error at every close); nothing to answer
+            }
             catch (Exception e) when (e is JsonException or ArgumentException or IOException or HttpListenerException
                 or KeyNotFoundException or InvalidOperationException)
             {
