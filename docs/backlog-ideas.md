@@ -156,8 +156,15 @@ the date and how they were fixed.
     the pit window, he's on track at a known pace.
   - **Measured, Glen 12-15 (32 stops against fuel only):** 14 within 4 s of it, 7 were 8 to 15 s longer, 8 were 19 to 23 s
     longer (four tyres, as his own stop there), 3 longer still. So "longer than fuel" isn't always the full 20 s.
-  - **Claude's, open (?):** if he still has to stop himself, the place isn't settled, so the call says so or stays quiet;
-    which cars count (class, position within reach); a second line only when the answer changes.
+  - **His rules (12-24):** only once he has stopped himself ("less relevant if I have not pit yet"). A car enters the pits: said
+    only if its **fuel-only** exit lands around him: "Smith has entered pits. He will exit 2 seconds ahead of you if he doesn't
+    take tires". **Four tyres** only once it's confirmed (still stopped when the fuel is done), and only if that exit lands
+    around him. **Two tyres: ignored.** Why so few: "I'm afraid of getting a lot of calls".
+  - **How many he'd have heard** (scratch count, within 5 s either side / within 10): Glen 12-15 2 / 3, Monza 2 / 3, Glen 12-20
+    0 / 0, Ricard 5 / 6, all of Ricard's within three laps. The cars that did take only fuel (5) came out within 2.5 s of
+    what the call would have said.
+  - **Open (?):** how close is "around me" (Claude: 5 s either side); after a fuel call, a car that then takes tyres and is no
+    longer near him: silence, or "Smith's taking tyres, you're clear" (Claude: say it, only when the first call was made).
 - **Pit to get out from behind a slower car** (12-24, his; strategist; decision: box now or stay behind). From Ricard 12-22:
   he caught a McLaren, couldn't pass, heard "Fuel window open" (2828 s) and pitted that lap (2941 s) "to get around him without
   risking tires". Draft rules, "looks pretty good" (his); all four true, Soma suggests it:
