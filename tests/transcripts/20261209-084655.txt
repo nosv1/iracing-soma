@@ -101,7 +101,7 @@ S2    794.28  engineer  2
 S2    795.28  engineer  1
 S2    796.28  engineer  Optional repairs done
 S2    801.78  engineer  Cold tyres
-S2    808.48  spotter   Car coming, just behind you at turn 1
+S2    801.78  spotter   Car coming, just behind you at turn 1
 S2    832.88  engineer  P13 lapping you, 5 seconds back
 S2    834.38  engineer  3 seconds
 S2    835.88  engineer  1 second

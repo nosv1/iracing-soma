@@ -9,7 +9,7 @@ internal sealed record WentOffFact(int Position, int CarIdx, double LostS, doubl
     public override string ToSpeech()
     {
         long lost = (long)Math.Round(LostS, MidpointRounding.AwayFromZero);
-        string said = $"P{Position} went off{(Damage ? " with damage" : "")}";
+        string said = $"{Who(Position)} went off{(Damage ? " with damage" : "")}";
         said += lost >= 1 ? $", lost {lost} second{(lost == 1 ? "" : "s")}" : "";
         return $"{said}, now {OneDecimal(GapS)} ahead";
     }
@@ -30,7 +30,7 @@ internal sealed record TowedFact(int Position, int CarIdx, int? MyPosition = nul
 {
     public override string ToSpeech()
     {
-        string said = $"P{Position} towed";
+        string said = $"{Who(Position)} towed";
         if (MyPosition is { } mine)
         {
             said += $". Up to P{mine}";

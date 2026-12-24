@@ -32,6 +32,17 @@ internal static class Gaps
         return Pace(session) is { } pace ? laps * pace : null;
     }
 
+    /// <summary>A car's place on iRacing's estimated clock as a share of its lap, corners and all. The clock runs to the
+    /// car's own class's lap (the Glen, 12-15: a prototype's went from 87.9 s to 0 at the line, his car's from over 100), so
+    /// seconds of two classes don't compare; shares do. Null without the clock or a lap.</summary>
+    public static double? ClockShare(Session session, Car car)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(car);
+        double lapS = session.ClassLapS(car) ?? session.Info?.EstLapTimeS ?? 0;
+        return car.EstTimeS is { } est && lapS > 0 ? est / lapS : null;
+    }
+
     /// <summary>His last lap, else his best: the fallback pace.</summary>
     public static double? Pace(Session session)
     {

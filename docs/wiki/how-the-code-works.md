@@ -208,6 +208,7 @@ the unit tests and fixtures).
 | `BlueFlags.cs` | Car of his class lapping him, counted in at 5 / 3 / 1 s |
 | `Approach.cs` | Faster cars approaching: other classes in a race, anyone in practice; a string is one call |
 | `Around.cs` | Who is around him on the road after a stop |
+| `DriverNames.cs` | Drivers by name in every call about a car |
 | `LappedAhead.cs` | Lapped car ahead, once at 3 s; a clump is one call |
 | `GridWatch.cs` | Grid alarm from 10 s left out of the car; lap-race gridding taken as 120 s |
 | `HotLap.cs` | Hot lap behind on his out lap, counted at 5 / 3 / 1 s |

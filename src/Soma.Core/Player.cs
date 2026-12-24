@@ -152,7 +152,7 @@ internal sealed class Player
     public RejoinFact? NewRejoin { get; private set; }
     /// <summary>A car leaving the pits as he gets there, this frame; null most frames.</summary>
     public PitExitFact? NewPitExit { get; private set; }
-    public PitOutFact? NewPitOut { get; private set; }
+    public EventFact? NewPitOut { get; private set; }
     public AroundFact? NewAround { get; private set; }
     /// <summary>A session or personal best this frame; null most frames.</summary>
     public BestLapFact? NewBestLap { get; private set; }

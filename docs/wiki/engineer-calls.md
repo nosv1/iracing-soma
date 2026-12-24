@@ -16,6 +16,18 @@ Facts are worked out when their data is ready; a scheduler says them at the mome
 | Drivers raced before, SoF, iRating line | Joining | [people and iRating](people-and-irating.md) |
 | Soma ready, Connected | On change | switchable |
 
+## Drivers by name (12-24, his)
+
+A call about a car names its driver, not its position ("I don't know who the hell P8 is"); quotes on these pages with a "P5" for
+another car are from before. Code: `Soma.Core/DriverNames.cs`, applied in `Pipeline` as a line is said or rendered ahead.
+
+- **The name:** without the first name, digits, initials, Jr / I / II; accents off for the voice. Two here with one name: in full.
+- **The car, the first time in an event**, when his class has more than one: "Smith in the McLaren", then "Smith".
+- **Whose name** is fixed when the call is made, so a place changed while it waits doesn't change the driver.
+- **Still by position:** a run of cars ("the P2 to P4 group"), qualifying (P1, the iRating line), his own place, "After P5" in Safe
+  to rejoin (clips rendered ahead), and any car iRacing gives no name for. Another class is "a prototype", a lapped car that.
+- **Replays for the golden transcripts** say positions: they're in a public repo.
+
 ## Track spots (12-08)
 
 Two places per track (fractions of the lap, saved per iRacing TrackID; default the line and
@@ -278,8 +290,8 @@ races only.
   Pit exit is learned from cars leaving pit road.
 - **Who's around you after a stop** (12-24, his: "after that's all handled, saying, here's the situation, with the cars on track at
   least"): races, road courses. Armed as he passes the first turn after pit exit, said in the next call window with nobody
-  alongside: "You're P13, a prototype 1 second ahead, P9, 2 laps up, 2 seconds behind". The nearest car each way **on the road**
-  within 10 s (a setting), not by position; gaps measured as it's said. Dropped if no window fits in 20 % of a lap. By
-  position until Drivers by name is built. Code: `Soma.Core/Around.cs`.
+  alongside: "You're P13, a prototype 1 second ahead, Smith, 2 laps up, 2 seconds behind". The nearest car each way **on the road**
+  within 10 s (a setting), not by position; gaps measured as it's said. Dropped if no window fits in 20 % of a lap.
+  Code: `Soma.Core/Around.cs`.
 - **Car lapping you**: only cars Soma saw beyond the 8 s window first (restarts, pit exits).
 - **Close enough to see** (1 s): no caught, gap or fastest-behind call about such a car.

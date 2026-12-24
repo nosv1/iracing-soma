@@ -26,6 +26,7 @@ S0   3900.02  engineer  5 minutes left in practice
 S0   4140.02  engineer  1 minute left in practice
 S0   4201.32  engineer  Checkered flag
 S1      1.12  engineer  session changed
+S1     22.22  engineer  Pit exit clear
 S1     24.22  engineer  Cold tyres
 S1     85.92  engineer  Remember, cold tyres
 S1     85.92  engineer  Radio call 2
@@ -200,7 +201,8 @@ S2   2959.32  engineer  3
 S2   2960.32  engineer  2
 S2   2961.32  engineer  1
 S2   2992.62  engineer  Fueled to the end
-S2   3020.72  engineer  You're P19, a prototype 8 seconds ahead, clear behind
+S2   3006.62  engineer  Pit exit clear
+S2   3020.72  engineer  You're P19, a prototype 9 seconds ahead, clear behind
 S2   3069.12  engineer  P15 behind is faster than you by 0.3 seconds a lap / They'll catch you in 12 laps
 S2   3102.32  engineer  Yellow. P18 caused it
 S2   3107.92  engineer  Yellow cleared

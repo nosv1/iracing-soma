@@ -52,7 +52,7 @@ public class CutOffTests
     {
         var said = new List<(double Time, EventFact Fact)>();
         Pipeline? pipeline = null;
-        pipeline = new Pipeline(new Player(new PlayerConstants([])), null, (_, _) => { }, (fact, t) => said.Add((t, fact)));
+        pipeline = new Pipeline(new Player(new PlayerConstants([])), null, (_, _) => { }, (fact, t) => said.Add((t, fact))) { NameDrivers = false };
         EventFact? cut = null;
         foreach (Frame frame in Recordings.Loader("blue_behind_p1").Frames())
         {

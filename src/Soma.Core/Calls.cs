@@ -162,7 +162,7 @@ internal sealed class CallScheduler
         WentOffFact or OffGainFact or TowedFact => FactKind.WentOff,
         RejoinFact => FactKind.Rejoin,
         PitExitFact => FactKind.PitExit,
-        PitOutFact => FactKind.PitOut,
+        PitOutFact or PitClearFact => FactKind.PitOut,
         AroundFact => FactKind.AroundHim,
         BoxAheadFact => FactKind.BoxAhead,
         BoxReminderFact => FactKind.BoxReminder,
@@ -207,6 +207,7 @@ internal sealed class CallScheduler
             {
                 if (moments.Count > 0)
                 {
+                    _nextSpot.Remove(fact); // once a spot, not once a pit exit since the last (12-20, the Glen: three times in a row)
                     Hold(_nextSpot, fact);
                 }
             }

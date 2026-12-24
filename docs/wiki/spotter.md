@@ -53,6 +53,9 @@ you" / "just ahead of you"; several are "2 cars coming, at turn 1 with you". Cod
 - **When:** once a stop, from 3 s before pit exit (a setting), for cars that reach the turn up to 1 s before him or 2 s after
   (a setting). Road courses; races, practice and open qualifying, not lone (nobody else is on his track), not under a caution.
 - **How it's timed:** him by the rest of pit road at the limit, then what cars leaving here have taken to the turn; the others by
-  iRacing's estimated clock at their own typical lap.
+  iRacing's estimated clock at their own typical lap (their class's, when theirs is more than 15 % off it). That clock runs to each class's own lap, so it's compared as a share of the lap.
+- **Nobody there: the engineer says "Pit exit clear"** (his: the spotter talking "means there's danger"). 5 s before pit exit, ahead of
+  "Cold tyres", when nobody is within a second of being called; a closer one waits for the spotter's 3 s. A car that turns up
+  after it is still called.
 - **Not counted:** cars just out of the pits themselves, and more than a second gone by.
 - **Then the engineer** says who he has come out with: [engineer calls](engineer-calls.md), Who's around you after a stop.

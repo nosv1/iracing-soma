@@ -6,6 +6,10 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-24
 
+- **Drivers by name** (12-24, his; every call about another car). Positions change and he loses track: "I don't know who the hell P8
+  is". His rule: the name without the first name, numbers, initials and Jr / I / II; mixed cars, the car the first time; two with
+  one name (11 of 54 races), the full name; no car numbers. "yeh lets use names" (12-24). How it works in the wiki, Engineer
+  calls. The other half, how a catch ended, is still in the backlog: The story finished.
 - **What's around him as he leaves the pits** (12-24, his; spotter, then engineer). "For when I pit exit, that can be useful too.
   Like if there are cars approaching, which is similar to the faster cars approaching call. But we could work out this in reverse
   for when I leave the pit lane, saying I'm going to have traffic, or an immediate update of who's around me now."
@@ -24,7 +28,7 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
     3.1); at Bugatti he took 42 s to reach the turn, so there's nothing to score. 4 exits with a car there were silent: first
     minutes of a recording, pit exit not learned yet (live it comes from the race database). The engineer spoke after 10 race
     stops; in the 9 checked, gaps, cars and laps match the raw telemetry.
-  - **Open, his:** "Clear behind" when nobody's coming, or silence (built silent); names instead of positions (Drivers by name).
+  - **Nobody coming** (his, 12-24): not silent, and from the engineer, since the spotter talking "means there's danger". "Pit exit clear".
 - **A car leaving the pits as he gets there** (12-24, his; spotter; safety, not strategy). "Then there's an emergency state where
   a driver is simply exiting the pits. We need to be aware of that too. That's like practice qualifying race situation. Any car
   exiting the pits needs to be made aware of." So: any session, any class, any lap. Nothing says it today; the pieces exist

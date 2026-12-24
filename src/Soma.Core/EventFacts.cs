@@ -11,6 +11,14 @@ internal abstract record EventFact
     /// cold tyres reminder, back inside the incident rate). Its kind's tick still turns it on or off.</summary>
     public virtual bool AtNextSpot => false;
 
+    /// <summary>The car the call is about, noted as it's made (<see cref="DriverNames.About"/>); -1 none, or not known.</summary>
+    public int CarAbout { get; init; } = -1;
+
+    /// <summary>That car's driver as said (<see cref="DriverNames"/>); null: by position.</summary>
+    public string? Name { get; init; }
+
+    protected string Who(int position) => Name ?? $"P{position}";
+
     protected static string OneDecimal(double value) =>
         value.ToString("0.0", CultureInfo.InvariantCulture);
 
@@ -38,7 +46,7 @@ internal sealed record FlagsChangedFact(SessionFlags NewFlag, YellowCause? Cause
         return Cause switch
         {
             { OtherClass: { } other } => $"{flag}. {char.ToUpperInvariant(other[0])}{other[1..]} caused it",
-            { } cause => $"{flag}. P{cause.Position} caused it{(cause.Lapped ? ", lapped car" : "")}",
+            { } cause => $"{flag}. {Who(cause.Position)} caused it{(cause.Lapped ? ", lapped car" : "")}",
             null => flag,
         };
     }
@@ -211,20 +219,20 @@ internal sealed record PassFact(int Position, int GroupFront, double? GapS, doub
         string said = (GapS, group) switch
         {
             ({ } gap, true) => $"Gap to the P{GroupFront} to P{Position} group ahead is {OneDecimal(gap)} seconds",
-            ({ } gap, false) => $"Gap to P{Position} ahead is {OneDecimal(gap)} seconds",
+            ({ } gap, false) => $"Gap to {Who(Position)} ahead is {OneDecimal(gap)} seconds",
             (null, true) => $"P{GroupFront} to P{Position} group ahead",
-            (null, false) => $"P{Position} ahead",
+            (null, false) => $"{Who(Position)} ahead",
         };
         if (PaceDeltaS is { } d)
         {
             string x = OneDecimal(Math.Abs(d));
             said += (Math.Abs(d) < 0.05, d > 0, group) switch
             {
-                (true, _, true) => $", even pace with P{Position}",
+                (true, _, true) => $", even pace with {Who(Position)}",
                 (true, _, false) => ", even pace",
-                (false, true, true) => $", you're {x} a lap quicker than P{Position}",
+                (false, true, true) => $", you're {x} a lap quicker than {Who(Position)}",
                 (false, true, false) => $", you're {x} a lap quicker",
-                (false, false, true) => $", P{Position} is {x} a lap quicker",
+                (false, false, true) => $", {Who(Position)} is {x} a lap quicker",
                 (false, false, false) => $", they're {x} a lap quicker",
             };
         }
@@ -313,8 +321,8 @@ internal sealed record LappedAheadFact(int Cars, int SecondsAhead, IReadOnlyList
             // Cars he's racing behind a blue flag car, which it may hold up (12-12, his: "blue flag ahead of P3 to P5").
             string names = Racing.Count switch
             {
-                1 => $"P{Racing[0]}",
-                2 => $"P{Racing[0]} and P{Racing[1]}",
+                1 => Who(Racing[0]),
+                2 => Name ?? $"P{Racing[0]} and P{Racing[1]}",
                 _ => $"P{Racing[0]} to P{Racing[^1]}",
             };
             return $"{(Cars == 1 ? "Blue flag" : $"{Cars} blue flags")} ahead of {names}, {ahead}";
@@ -334,7 +342,7 @@ internal sealed record BestLapFact(double LapS, int? Position, bool Mine, bool S
         return (SessionBest, Mine, Position) switch
         {
             (true, true, _) => $"Fastest lap of the session, {time}",
-            (true, false, { } p) => $"Fastest lap, P{p}, {time}",
+            (true, false, { } p) => $"Fastest lap, {Who(p)}, {time}",
             (true, false, null) => $"Fastest lap, {time}",
             _ => $"Personal best, {time}",
         };
@@ -359,7 +367,7 @@ internal sealed record BlueFact(int Position, int SecondsBack, bool First, int C
     public override string ToSpeech()
     {
         string back = SecondsBack == 1 ? "1 second" : $"{SecondsBack} seconds";
-        return First ? $"P{Position} lapping you, {back} back" : back;
+        return First ? $"{Who(Position)} lapping you, {back} back" : back;
     }
 }
 
@@ -488,11 +496,11 @@ internal sealed record LeaveFact(int SecondsLeft, bool First, int? SpareOptional
     public int Position { get; init; }
 
     public override string ToSpeech() => SpareOptionalS is { } spare
-            ? $"{(For == LeaveFor.Place ? $"To stay ahead of P{Position}" : "To not get lapped")}, spare {SpareOf(spare, Math.Max(spare, OptionalS))}"
+            ? $"{(For == LeaveFor.Place ? $"To stay ahead of {Who(Position)}" : "To not get lapped")}, spare {SpareOf(spare, Math.Max(spare, OptionalS))}"
         : SecondsLeft <= 0 ? "Go now"
         : !First ? $"{SecondsLeft}"
-        : For == LeaveFor.Place ? $"Leave in {SecondsLeft} to stay ahead of P{Position}"
-        : Position > 1 ? $"Leave in {SecondsLeft} or lose a lap to P{Position}"
+        : For == LeaveFor.Place ? $"Leave in {SecondsLeft} to stay ahead of {Who(Position)}"
+        : Position > 1 ? $"Leave in {SecondsLeft} or lose a lap to {Who(Position)}"
         : $"Leave in {SecondsLeft} or lose a lap";
 
     private static string SpareOf(int spare, int optional) => optional > MinutesOverS
@@ -544,7 +552,7 @@ internal static class CountdownPhrases
     [
         .. Session.GriddingMarksS.Select(m => new TimeLeftFact(m, SessionType.Race, Gridding: true).ToSpeech()),
         .. QualiExitWatch.DefaultMarksS.Select(m => new QualiExitFact(m, First: true).ToSpeech()),
-        new GridUpFact().ToSpeech(), new GriddingClosedFact().ToSpeech(),
+        new GridUpFact().ToSpeech(), new GriddingClosedFact().ToSpeech(), new PitClearFact().ToSpeech(),
         .. new[] { SessionType.Practice, SessionType.OpenQualify }
             .SelectMany(type => Session.SessionMarksS.Select(m => new TimeLeftFact(m, type, Gridding: false).ToSpeech())),
     ];
@@ -822,7 +830,7 @@ internal sealed record IRatingLineFact(int BreakEven, int Field) : EventFact
 /// "ahead" in the words (his, 12-13): a clue to where P4 is when he's lost track of his own position.</summary>
 internal sealed record GapFact(int Position, double GapSAsPositive, int CarIdx = -1) : EventFact
 {
-    public override string ToSpeech() => $"Gap to P{Position} ahead is {OneDecimal(GapSAsPositive)} seconds";
+    public override string ToSpeech() => $"Gap to {Who(Position)} ahead is {OneDecimal(GapSAsPositive)} seconds";
 }
 
 /// <summary>The fastest car behind (Chris, 12-09): "P5 gained 0.4, 1.8 behind", or when nobody
@@ -833,8 +841,8 @@ internal sealed record GapFact(int Position, double GapSAsPositive, int CarIdx =
 internal sealed record BehindFact(int Position, double GainedS, double GapS, int CarIdx = -1, CatchProjection? Projection = null, double? RateS = null) : EventFact
 {
     public override string ToSpeech() => (GainedS >= PaceWatch.GainedS
-        ? $"P{Position} behind is faster than you by {OneDecimal(GainedS)} seconds a lap"
-        : $"Fastest behind is P{Position}, {OneDecimal(Math.Abs(GainedS))} slower")
+        ? $"{Who(Position)} behind is faster than you by {OneDecimal(GainedS)} seconds a lap"
+        : $"Fastest behind is {Who(Position)}, {OneDecimal(Math.Abs(GainedS))} slower")
         + (Projection is { } p ? $"\n{p.Say(ahead: false)}" : "");
 }
 
@@ -936,7 +944,7 @@ internal sealed record BoxReminderFact : EventFact
 /// <summary>The car that was catching him has stopped gaining (12-10, his: "hey, good job").</summary>
 internal sealed record PullingAwayFact(int Position, int CarIdx) : EventFact
 {
-    public override string ToSpeech() => $"You're pulling away from P{Position}";
+    public override string ToSpeech() => $"You're pulling away from {Who(Position)}";
 }
 
 /// <summary>No car ahead was caught: the slowest of them was still this much quicker.</summary>
@@ -946,8 +954,8 @@ internal sealed record SlowestAheadFact(int Position, double QuickerSAsPositive)
     public const double TieS = 0.05;
 
     public override string ToSpeech() => QuickerSAsPositive < TieS
-        ? $"Even with P{Position}, the slowest ahead"
-        : $"Slowest ahead is P{Position}, {OneDecimal(QuickerSAsPositive)} quicker";
+        ? $"Even with {Who(Position)}, the slowest ahead"
+        : $"Slowest ahead is {Who(Position)}, {OneDecimal(QuickerSAsPositive)} quicker";
 }
 
 /// <summary>A race milestone reached at the player's crossing (Program.Constants: half and a
@@ -994,7 +1002,7 @@ internal sealed record MilestoneFact(
 internal sealed record CaughtFact(int Position, double GainSAsPositive, GapFact Gap, CatchProjection? Projection = null, double? RateSAsPositive = null) : EventFact
 {
     public override string ToSpeech() =>
-        $"Faster than P{Position} by {OneDecimal(GainSAsPositive)} seconds\n{Gap.ToSpeech()}" // his last lap against their typical (12-10, his wording)
+        $"Faster than {Who(Position)} by {OneDecimal(GainSAsPositive)} seconds\n{Gap.ToSpeech()}" // his last lap against their typical (12-10, his wording)
         + (Projection is { } p ? $"\n{p.Say(ahead: true)}" : "");
 }
 

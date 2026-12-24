@@ -1,7 +1,17 @@
 namespace Soma;
 
 /// <summary>A car next to him on the road, as said ("P7", "a prototype", "a lapped car"), and how far.</summary>
-internal sealed record Neighbour(string Who, double GapS);
+/// <paramref name="LapsUp"/>: on him, for his class. <paramref name="CarIdx"/>: to say its driver's name; -1: not by name.
+internal sealed record Neighbour(string Who, double GapS, int LapsUp = 0, int CarIdx = -1)
+{
+    /// <summary>"P9, 2 laps up, 2 seconds".</summary>
+    public string Say()
+    {
+        int s = Math.Max(1, (int)Math.Round(GapS, MidpointRounding.AwayFromZero));
+        string up = LapsUp switch { <= 0 => "", 1 => ", a lap up,", _ => $", {LapsUp} laps up," };
+        return $"{Who}{up} {(s == 1 ? "1 second" : $"{s} seconds")}";
+    }
+}
 
 /// <summary>Who he has come out with, after a stop (his, 12-24: the engineer "after that's all handled, saying, here's the
 /// situation, with the cars on track at least"): the nearest car each way on the road, not by position. Measured again as
@@ -22,15 +32,9 @@ internal sealed record AroundFact(int Position, Neighbour? Ahead, Neighbour? Beh
         {
             return $"{me}, nobody around you";
         }
-        string ahead = Ahead is { } a ? $"{a.Who} {Seconds(a.GapS)} ahead" : "clear ahead";
-        string behind = Behind is { } b ? $"{b.Who} {Seconds(b.GapS)} behind" : "clear behind";
+        string ahead = Ahead is { } a ? $"{a.Say()} ahead" : "clear ahead";
+        string behind = Behind is { } b ? $"{b.Say()} behind" : "clear behind";
         return $"{me}, {ahead}, {behind}";
-    }
-
-    private static string Seconds(double gapS)
-    {
-        int s = Math.Max(1, (int)Math.Round(gapS, MidpointRounding.AwayFromZero));
-        return s == 1 ? "1 second" : $"{s} seconds";
     }
 
     /// <summary>As it stands this frame; null without him on track.</summary>
@@ -53,37 +57,27 @@ internal sealed record AroundFact(int Position, Neighbour? Ahead, Neighbour? Beh
     private static Neighbour? Nearest(Session session, Car me, IEnumerable<(Car Car, double S)> side)
     {
         (Car? car, double s) = side.OrderBy(x => Math.Abs(x.S)).FirstOrDefault();
-        return car is null ? null : new Neighbour(Who(session, me, car), Math.Abs(s));
+        return car is null ? null : Of(session, me, car, Math.Abs(s));
     }
 
     /// <summary>Another class by its name; his own by position, with the laps it's up on him, or as a lapped car.</summary>
-    private static string Who(Session session, Car me, Car car)
+    private static Neighbour Of(Session session, Car me, Car car, double gapS)
     {
         if (!car.SameClass(me))
         {
-            return session.ClassNameOf(car.Idx);
+            return new Neighbour(session.ClassNameOf(car.Idx), gapS);
         }
         double apart = ((car.LapDist - me.LapDist + 1.5) % 1) - 0.5;
-        return (int)Math.Round(car.RaceDistance - me.RaceDistance - apart) switch
-        {
-            < 0 => "a lapped car",
-            0 => $"P{car.Position}",
-            1 => $"P{car.Position}, a lap up,",
-            int laps => $"P{car.Position}, {laps} laps up,", // P9 behind him when he's P13 (the Glen, 12-20)
-        };
+        int laps = (int)Math.Round(car.RaceDistance - me.RaceDistance - apart); // P9 behind him when he's P13 (the Glen, 12-20)
+        return laps < 0 ? new Neighbour("a lapped car", gapS, laps) : new Neighbour($"P{car.Position}", gapS, laps, car.Idx);
     }
 
-    /// <summary>Seconds a car is ahead of him on the road, minus behind: iRacing's estimated clock, else distance at his
-    /// class's lap.</summary>
+    /// <summary>Seconds a car is ahead of him on the road, minus behind: by iRacing's estimated clock, else by distance, at its
+    /// lap: how long ago it was where he is, or how soon it will be.</summary>
     private static double AheadS(Session session, Car me, Car car)
     {
-        double laps = ((car.LapDist - me.LapDist + 1.5) % 1) - 0.5;
-        double refLap = session.Info?.EstLapTimeS ?? 0;
-        if (car.EstTimeS is { } its && me.EstTimeS is { } mine && refLap > 0)
-        {
-            double s = its - mine;
-            return s - (refLap * Math.Round(s / refLap));
-        }
-        return laps * (session.ClassLapS(me) ?? Gaps.Pace(session) ?? refLap);
+        double from = Gaps.ClockShare(session, me) ?? me.LapDist, to = Gaps.ClockShare(session, car) ?? car.LapDist;
+        double laps = ((to - from + 1.5) % 1) - 0.5;
+        return laps * (session.ClassLapS(car) ?? session.Info?.EstLapTimeS ?? 0);
     }
 }

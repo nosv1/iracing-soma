@@ -17,6 +17,7 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 
 ## Bugs (his flags)
 
+- **Cars with no timed lap are missing in practice and qualifying** (12-24, Claude): "Safe to rejoin" can't see them
 - **Stop cost leftovers** (12-19, Claude)
 - **A wreck ahead, part 2** (12-15)
 
@@ -41,7 +42,7 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 
 - **Race outlook for every car** (12-24, his): the whole, in three pieces; the next two lines are the first two
 - **Pit window traffic** (12-24, his): piece 1, who's in his pit window and the gaps, fuel only against tyres
-- **Drivers by name, and the story finished** (12-24, his)
+- **The story finished** (12-24, his): how a "catching you" ended
 - **The car ahead pits: where he comes out** (12-24, his): push now or not; likely the first of these to be said
 - **Pit to get out from behind a slower car** (12-24, his): piece 2, draft rules
 - **Push or bring it home: iRating against safety rating** (12-23, his)

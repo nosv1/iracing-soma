@@ -62,6 +62,10 @@ internal sealed class Session
     public Dictionary<int, Driver> Drivers { get; init; } = [];
     /// <summary>{position: car idx}, his class only in a multiclass session (12-13).</summary>
     public Dictionary<int, int> Positions { get; private set; } = [];
+
+    /// <summary>Practice and qualifying: racers in the world that iRacing hasn't placed (no timed lap yet), as this frame has
+    /// them, with no history. They aren't in <see cref="Cars"/> (12-24, the Glen practice: one came by at turn 1).</summary>
+    public IReadOnlyList<Car> Unplaced { get; set; } = [];
     /// <summary>The overall leader on track this frame, any class (races only; null otherwise).</summary>
     public int? OverallLeaderIdx { get; private set; }
     /// <summary>Events noticed on the latest frame; cleared every frame.</summary>
@@ -377,6 +381,7 @@ internal sealed class Session
             PlayerCarIdx = frame.PlayerCarIdx,
             Flags = SessionFlagsExtensions.FromRaw(frame.SessionFlags),
             Cars = cars,
+            Unplaced = [.. Car.CarsFromFrame(frame, racersInWorld: true).Values.Where(c => !cars.ContainsKey(c.Idx))],
             Drivers = Driver.FromInfo(frame.Info),
             Positions = PositionsOf(cars, frame.PlayerCarIdx),
             OverallLeaderIdx = cars.Values.FirstOrDefault(c => c.OverallPosition == 1)?.Idx,
@@ -488,6 +493,7 @@ internal sealed class Session
         PitRepairLeftS = newSession.PitRepairLeftS;
         PitOptRepairLeftS = newSession.PitOptRepairLeftS;
         Positions = PositionsOf(newSession.Cars, newSession.PlayerCarIdx);
+        Unplaced = newSession.Unplaced;
         OverallLeaderIdx = newSession.Cars.Values.FirstOrDefault(c => c.OverallPosition == 1)?.Idx;
         PaceCarOnPitRoad = newSession.PaceCarOnPitRoad;
         PaceCarLapDist = newSession.PaceCarLapDist;

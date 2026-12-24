@@ -50,6 +50,11 @@ Every open idea, word for word, under the same section and title as its one line
 Fixed bugs move to [backlog-done.md](backlog-done.md) (his, 12-23: "so backlog stays lean and relevant"), with
 the date and how they were fixed.
 
+- **Cars with no timed lap are missing in practice and qualifying** (12-24, Claude, from the Glen practice of 12-20). iRacing gives a car
+  no position there until it has a timed lap, and Soma only takes in cars with one (`Car.CarsFromFrame`; races were fixed 12-09).
+  So Safe to rejoin, Hot lap behind, Faster car approaching and Car exiting the pits don't know about a car on its first laps.
+  "Safe to rejoin" is the one that matters. The calls as he leaves the pits do see them (`Session.Unplaced`). The fix: take them
+  in everywhere, with every call checked for a "P0"; the transcripts will show what changes.
 - **Stop cost leftovers** (12-19, Claude's flag from the Ricard pit test; the main fix, timing the loss between braking
   points, is in the [archive](backlog-done.md)): stops he sat in for minutes in practice read short (the Glen 12-15, 189 s
   stopped, 4.8 s lane). Check whether it still happens and whether it moves the briefing's lane time. (The two oval stops
@@ -149,12 +154,8 @@ the date and how they were fixed.
   - **Next:** his OK on the ? items, then the scoring built into the repo's tests. The old ACC Soma's call (cars within 5 s of the pit gap, and how
     much faster or slower the first is: strategist `Car.py`, `villans_in_pit_gap`) gave the gap, not a verdict. The scoring
     was a scratch script, not in the repo; it comes in with the build.
-- **Drivers by name, and the story finished** (12-24, his; engineer and strategist; every call about another car).
-  Positions change and he loses track: "I don't know who the hell P8 is, and I don't know if they actually did ever catch me".
-  His rule: the name without the first name (and, for his "Chris Ryan I", without the I): numbers, initials and Jr / I / II
-  go too. Mixed cars: "Smith, in the McLaren" first, then "Smith"; a one-car race: "Smith". Two with one name (11 of 54
-  races): the full name. Car numbers are out ("pretty hard to follow"). **Finish the story** (Claude's, ?): a "catching you" is
-  followed by how it ended, "Smith's on you" or "Smith dropped back".
+- **The story finished** (12-24, his; engineer and strategist). "I don't know if they actually did ever catch me": a "catching you" is
+  followed by how it ended, "Smith's on you" or "Smith dropped back" (Claude's words, ?). Names themselves are built (12-24).
 - **The car ahead pits: where he comes out** (12-24, his; strategist; decision: push now or not). A car ahead goes in, whether
   he has stopped yet or not: "hey, this car is pitting. You're in his pit window. If he takes tires, you're safe. If he takes
   fuel, he'll come out seconds ahead or behind you". Then watch him: "if he's sitting for longer than fuel time, then we know

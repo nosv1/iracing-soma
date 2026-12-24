@@ -45,6 +45,7 @@ internal static class Transcript
             (fact, t) => Add(fact is RejoinFact or PitExitFact or PitOutFact ? "spotter" : "engineer", fact.ToSpeech(), t))
         {
             PitExitTurns = pitExitTurns,
+            NameDrivers = false,
         };
         foreach (string dir in recordingDirs)
         {

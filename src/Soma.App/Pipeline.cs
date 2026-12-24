@@ -52,6 +52,14 @@ internal sealed class Pipeline(
     /// <summary>The last call said, null after the spotter: a countdown it came in on says what it's counting (12-20).</summary>
     private EventFact? _lastSaid;
 
+    private readonly DriverNames _names = new();
+
+    /// <summary>Drivers by name (his, 12-24); false in a replay for the golden transcripts, which are public: by position.</summary>
+    public bool NameDrivers { get; init; } = true;
+
+    private EventFact Named(EventFact fact, bool said) =>
+        NameDrivers && _session is { } session ? _names.Name(DriverNames.About(fact, session), session, said) : fact;
+
     /// <summary>A lap call as said was cut off by the spotter (Chris, 12-09): it moves to the next
     /// spot instead of being said again straight away. Any thread.</summary>
     private void SayRepeat(EventFact cut, double now)
@@ -60,7 +68,7 @@ internal sealed class Pipeline(
         {
             return; // the car is past him: nothing left to warn of
         }
-        again = Handler.NamedIfInterrupted(again, _lastSaid);
+        again = Named(Handler.NamedIfInterrupted(again, _lastSaid), said: true);
         _lastSaid = again;
         lock (_saidLock)
         {
@@ -316,7 +324,7 @@ internal sealed class Pipeline(
         foreach (EventFact fact in waiting.Where(fact => !_ahead.Contains(fact)).ToList())
         {
             _ahead.Add(fact);
-            prepare(Handler.AtSayTime(fact, session).ToSpeech());
+            prepare(Named(Handler.AtSayTime(fact, session), said: false).ToSpeech());
         }
     }
 
@@ -702,6 +710,7 @@ internal sealed class Pipeline(
             {
                 SayRepeat(again, frame.SessionTime);
             }
+            facts = facts.ConvertAll(f => DriverNames.About(f, _session)); // the car, before its place changes
             // Calls that can wait go to the call windows (12-10); the rest to the spots and moments as before.
             foreach (EventFact fact in facts.Where(f => !CallScheduler.IsLapFact(f) && rules.MomentsOf(CallScheduler.KindOf(f)).Contains(Moment.Straight)))
             {
@@ -722,7 +731,7 @@ internal sealed class Pipeline(
                 .Where(f => !(f is StrategyFact && _cautionClock.PittedThisCaution))); // already pitted: stale
             foreach (EventFact fact in due)
             {
-                EventFact said = Handler.NamedIfInterrupted(Handler.AtSayTime(fact, _session), _lastSaid);
+                EventFact said = Named(Handler.NamedIfInterrupted(Handler.AtSayTime(fact, _session), _lastSaid), said: true);
                 _lastSaid = said;
                 lock (_saidLock)
                 {

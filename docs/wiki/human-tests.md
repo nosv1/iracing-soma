@@ -114,8 +114,8 @@ Whether it's early enough to look, and true when he does: the recordings can't s
 | Level with you at pit exit | "Car exiting pits, beside you" | then the spotter's own car left / right |
 | A car leaving that you never see | nothing | tell Claude the lap if it spoke |
 | Leaving the pits yourself, a car coming down the straight | "Car coming, just behind you at turn 1" (or "at turn 1 with you") | soon enough to use, and it was there |
-| Leaving with nobody near | nothing | |
-| In a race, a few seconds after turn 1 | the engineer: "You're P13, P12 4 seconds ahead, a prototype 2 seconds behind" | true, and not while the spotter is busy |
+| Leaving with nobody near | the engineer: "Pit exit clear" | nobody was, and it came before "Cold tyres" |
+| In a race, a few seconds after turn 1 | the engineer: "You're P13, Smith 4 seconds ahead, a prototype 2 seconds behind" | true, and not while the spotter is busy |
 
 **Runs:** none yet.
 

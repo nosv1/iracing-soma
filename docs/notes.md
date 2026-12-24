@@ -1281,14 +1281,17 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 ### 2026-12-24 (afternoon): cars in the pits, and a car exiting the pits (his design, by voice)
 
 - **Merged (his OK):** the pit window places cars that are in the pits by the fuel they need, no tyres.
-- **Built on `claude/pit-exit-call`, his to merge:** "Car exiting pits, ahead of you", the spotter's, timed to the first turn (his
+- **Merged, his OK (both pit exit pieces, afternoon):** "Car exiting pits, ahead of you", the spotter's, timed to the first turn (his
   idea). road courses only (his); 13 calls over every recording, 11 right in full; the rest listed in backlog-done.
 - **Pit exit, his question:** iRacing has a second fixed line after the limiter line; it's the blend line (his: "that confirmed it",
   Pocono's 300 m). Calls are timed to the first turn or the blend line, whichever is later.
-- **Built on `claude/his-pit-exit`** (on top of `claude/pit-exit-call`), his to merge: leaving the pits himself, the spotter says
-  who'll be at turn 1 with him, then the engineer who's around him. Results in backlog-done. His to say: "Clear behind" or silence.
+- **Merged with it:** leaving the pits himself, the spotter says
+  who'll be at turn 1 with him, then the engineer who's around him. Results in backlog-done.
 - **My misses:** 22 calls at first; the frames showed cars driving into their boxes, him leaving the pits himself, and his slow out
   lap used as his pace. All fixed before he saw it.
+- **Built on `claude/names`, his to merge:** drivers by name in every call about a car; "Pit exit clear", the engineer's. Fixed on the
+  way: iRacing's estimated clock runs to each class's own lap, so other classes were mistimed near the line; "Remember, cold tyres"
+  three times in a row. Found: in practice, cars with no timed lap are invisible to most calls (Bugs).
 - **Next, his design is in the backlog:** The car ahead pits: where he comes out.
 
 ## Next

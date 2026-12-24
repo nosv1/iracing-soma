@@ -17,6 +17,13 @@ internal sealed record PitOutFact(int Cars, PitOutPlace Place, bool TurnOne) : E
     public override string ToSpeech() => PitOutPhrases.Of(Cars, Place, TurnOne);
 }
 
+/// <summary>Nobody at the first turn with him. The engineer's, not the spotter's (his, 12-24: when the spotter talks "means
+/// there's danger"). Placeholder wording.</summary>
+internal sealed record PitClearFact : EventFact
+{
+    public override string ToSpeech() => "Pit exit clear";
+}
+
 /// <summary>Every phrase the call uses, each rendered once per voice and kept.</summary>
 internal static class PitOutPhrases
 {
@@ -48,7 +55,9 @@ internal static class PitOutPhrases
 /// He's leaving the pits and cars on track will be at the first turn when he is (his design, 12-24; road courses, as
 /// <see cref="PitExitWatch"/>, and to the same place on the road). Said once a stop, from <see cref="LeadS"/> before pit
 /// exit until he's at the turn. His time: pit road at the limit, then what cars leaving here take. Theirs: iRacing's
-/// estimated clock, at their own lap. Cars just out of the pits themselves aren't coming at him
+/// estimated clock, at their own lap. Nobody there, the engineer says so (<see cref="PitClearFact"/>): from
+/// <see cref="ClearAheadS"/> earlier, before "Cold tyres", when nobody is close to it either; else once it's decided. A car
+/// that turns up after that is still the spotter's to call. Cars just out of the pits themselves aren't coming at him
 /// (Monza, 12-18: two of the four at the turn with him). Not in lone qualifying (the others aren't on his track) nor under a caution.
 /// </summary>
 internal sealed class PitOutWatch
@@ -59,6 +68,9 @@ internal sealed class PitOutWatch
     /// <summary>A car this much in front of him at the turn has gone.</summary>
     public const double AheadS = 1;
 
+    /// <summary>"Clear" comes this much before the spotter would speak, if nobody is within this much of being called.</summary>
+    public const double ClearAheadS = 2, ClearSpareS = 1;
+
     /// <summary>Rule 3: cars looked at, and readings of the clock at the turn kept.</summary>
     private const int MaxCars = 64, MaxReadings = 32;
 
@@ -66,6 +78,9 @@ internal sealed class PitOutWatch
     private const double AtTurnLap = 0.003;
 
     private const double MovingMps = 2;
+
+    /// <summary>A typical lap further than this from its class's, as a share, isn't how fast the car is going now.</summary>
+    private const double FarOffLap = 0.15;
 
     /// <summary>This much longer to the turn than cars take: he has stopped or gone off, and the spotter's own calls take over.</summary>
     private const double LateS = 3;
@@ -77,19 +92,19 @@ internal sealed class PitOutWatch
     private readonly Queue<double> _clockAtTurn = [];
     private double _turn = -1;
     private double? _leftAt;
-    private bool _onPitRoad, _said;
+    private bool _onPitRoad, _said, _clearSaid;
 
     /// <summary>He has left the pits and is past the first turn, for the frame it happens on: the engineer's cue.</summary>
     public bool JustOut { get; private set; }
 
-    public PitOutFact? Update(Session session, PitExitSpot? spot)
+    public EventFact? Update(Session session, PitExitSpot? spot)
     {
         ArgumentNullException.ThrowIfNull(session);
         JustOut = false;
         if (spot is not { } here || session.PlayerCar is not { LapDist: >= 0 } me || !session.PlayerInCar
             || (session.IsRace && session.BeforeStart) || session.Events.OfType<SessionChanged>().Any())
         {
-            (_leftAt, _onPitRoad, _said) = (null, false, false);
+            (_leftAt, _onPitRoad, _said, _clearSaid) = (null, false, false, false);
             return null;
         }
         ReadClock(session, here);
@@ -97,11 +112,15 @@ internal sealed class PitOutWatch
         {
             return null;
         }
-        double[] meets = [.. session.Cars.Values.Where(c => c.Idx != me.Idx && !c.OnOutLap && OnTrack(session, c)).Take(MaxCars)
-            .Select(c => TheirS(session, c, here) - his).OfType<double>().Where(d => d >= -AheadS && d <= WithinS)];
-        if (meets.Length == 0)
+        double[] near = [.. session.Cars.Values.Concat(session.Unplaced.Where(c => !JustLeft(c, here))).Where(c => c.Idx != me.Idx && !c.OnOutLap && OnTrack(session, c)).Take(MaxCars)
+            .Select(c => TheirS(session, c, here) - his).OfType<double>().Where(d => d >= -AheadS - ClearSpareS && d <= WithinS + ClearSpareS)];
+        double[] meets = [.. near.Where(d => d >= -AheadS && d <= WithinS)];
+        bool early = his - here.CarS > LeadS;
+        if (early || meets.Length == 0)
         {
-            return null;
+            bool clear = !_clearSaid && me.OnPitRoad && (early ? near.Length == 0 : meets.Length == 0);
+            _clearSaid |= clear;
+            return clear ? new PitClearFact() : null;
         }
         _said = true;
         double nearest = meets.MinBy(Math.Abs);
@@ -109,21 +128,27 @@ internal sealed class PitOutWatch
         return new PitOutFact(meets.Length, place, here.TurnOne);
     }
 
+    /// <summary>Between pit exit and the turn: with no history of the car, taken as out of the pits itself (Ricard's open
+    /// qualifying, 12-22). One coming down the track was seen before it got there.</summary>
+    private static bool JustLeft(Car car, PitExitSpot spot) =>
+        LapClock.Ahead(spot.Exit, car.LapDist) <= LapClock.Ahead(spot.Exit, spot.Turn);
+
     private static bool OnTrack(Session session, Car car) =>
         car.InFrame(session) && car is { OnPitRoad: false, LapDist: >= 0, TrackSurface: TrackSurface.OnTrack or TrackSurface.OffTrack };
 
-    /// <summary>His seconds to the turn, from <see cref="LeadS"/> before pit exit; null when he isn't on his way out.</summary>
+    /// <summary>His seconds to the turn, from <see cref="ClearAheadS"/> before the spotter's <see cref="LeadS"/>; null when he isn't on his way out.</summary>
     private double? HisS(Session session, Car me, PitExitSpot spot)
     {
         if (me.OnPitRoad)
         {
             (_onPitRoad, _leftAt) = (true, null);
             _said &= me.TrackSurface != TrackSurface.InPitStall;
+            _clearSaid &= me.TrackSurface != TrackSurface.InPitStall;
             double toExitM = LapClock.Ahead(me.LapDist, spot.Exit) * session.TrackLengthM;
             bool pastBox = me.TrackSurface != TrackSurface.InPitStall && session.Info is { PitStallPct: >= 0 } info
                 && LapClock.Ahead(info.PitStallPct, me.LapDist) <= LapClock.Ahead(info.PitStallPct, spot.Exit);
             return pastBox && me.LapsPerS * session.TrackLengthM is >= MovingMps and { } speed
-                && PitExitWatch.DriveS(toExitM, speed, spot.LimitMps) is { } toExit && toExit <= LeadS
+                && PitExitWatch.DriveS(toExitM, speed, spot.LimitMps) is { } toExit && toExit <= LeadS + ClearAheadS
                 ? toExit + spot.CarS
                 : null;
         }
@@ -137,14 +162,14 @@ internal sealed class PitOutWatch
         }
         if (LapClock.Ahead(spot.Exit, me.LapDist) is < 0.5 and { } gone && gone >= LapClock.Ahead(spot.Exit, spot.Turn))
         {
-            (_leftAt, _said, JustOut) = (null, false, true);
+            (_leftAt, _said, _clearSaid, JustOut) = (null, false, false, true);
             return null;
         }
         double toTurn = spot.CarS - (session.SessionTime - left);
         return toTurn < -LateS ? null : Math.Max(0, toTurn);
     }
 
-    /// <summary>iRacing's estimated clock at the turn, from cars passing it; a moved turn starts over.</summary>
+    /// <summary>iRacing's estimated clock at the turn, as a share of the lap, from cars passing it; a moved turn starts over.</summary>
     private void ReadClock(Session session, PitExitSpot spot)
     {
         if (Math.Abs(spot.Turn - _turn) > AtTurnLap)
@@ -154,23 +179,30 @@ internal sealed class PitOutWatch
         }
         foreach (Car car in session.Cars.Values.Where(c => OnTrack(session, c) && LapClock.Ahead(c.LapDist, _turn) <= AtTurnLap).Take(MaxCars))
         {
-            if (car.EstTimeS is { } est)
+            if (Gaps.ClockShare(session, car) is { } share)
             {
                 if (_clockAtTurn.Count >= MaxReadings)
                 {
                     _clockAtTurn.Dequeue();
                 }
-                _clockAtTurn.Enqueue(est);
+                _clockAtTurn.Enqueue(share);
             }
         }
+    }
+
+    /// <summary>A car's typical lap, or its class's when that's far off it: a practice car's only lap can be one it crawled round
+    /// (the Glen, 12-20).</summary>
+    private static double? LapS(Session session, Car car)
+    {
+        double? typical = session.PaceWindow.TypicalS(car, session.SessionNum), usual = session.ClassLapS(car) ?? session.Info?.EstLapTimeS;
+        return typical is { } t && !(usual is > 0 and { } u && Math.Abs(t - u) > u * FarOffLap) ? t : usual;
     }
 
     /// <summary>A car's seconds to the turn at its own lap; null when it's past it (over half a lap to go) or has no lap.</summary>
     private double? TheirS(Session session, Car car, PitExitSpot spot)
     {
         double laps = LapClock.Ahead(car.LapDist, spot.Turn);
-        double? lapS = session.PaceWindow.TypicalS(car, session.SessionNum) ?? session.ClassLapS(car) ?? session.Info?.EstLapTimeS;
-        if (lapS is not (> 0 and { } lap))
+        if (LapS(session, car) is not (> 0 and { } lap))
         {
             return null;
         }
@@ -178,8 +210,8 @@ internal sealed class PitOutWatch
         {
             return -(1 - laps) * lap;
         }
-        return _clockAtTurn.Count > 0 && car.EstTimeS is { } est && session.Info?.EstLapTimeS is > 0 and { } refLap
-            ? ((((PitLane.Median(_clockAtTurn) - est) % refLap) + refLap) % refLap) * lap / refLap
-            : laps * lap;
+        return lap * (_clockAtTurn.Count > 0 && Gaps.ClockShare(session, car) is { } share
+            ? LapClock.Ahead(share, PitLane.Median(_clockAtTurn))
+            : laps);
     }
 }

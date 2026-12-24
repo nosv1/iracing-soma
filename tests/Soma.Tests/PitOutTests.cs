@@ -25,6 +25,9 @@ public class PitOutTests
 
         /// <summary>The other cars are on pit road on the first frame, so on their out lap.</summary>
         public bool TheirOutLap { get; init; }
+
+        /// <summary>iRacing hasn't placed them: no timed lap.</summary>
+        public bool Unplaced { get; init; }
     }
 
     private static Car Moved(Car? before, int idx, double t, double dist, bool pitRoad, TrackSurface surface)
@@ -64,7 +67,15 @@ public class PitOutTests
             for (int c = 1; c <= scene.AfterHimS.Length; c++)
             {
                 double at = (((Turn + ((t - AtTurnS - scene.AfterHimS[c - 1]) / 60)) % 1) + 1) % 1;
-                session.Cars[c] = cars[c] = Moved(cars.GetValueOrDefault(c), c, t, at, scene.TheirOutLap && i == 1, TrackSurface.OnTrack);
+                cars[c] = Moved(cars.GetValueOrDefault(c), c, t, at, scene.TheirOutLap && i == 1, TrackSurface.OnTrack);
+                if (scene.Unplaced)
+                {
+                    session.Unplaced = [cars[c]];
+                }
+                else
+                {
+                    session.Cars[c] = cars[c];
+                }
             }
             if (watch.Update(session, UpdateExit(exits, session)) is { } fact)
             {
@@ -96,10 +107,10 @@ public class PitOutTests
     }
 
     [Theory]
-    [InlineData(-1.5)]
-    [InlineData(3)]
+    [InlineData(-1.5)] // close: decided 3 s out
+    [InlineData(2.8)]
     [InlineData(30)]
-    public void ACarHeWontMeetIsnt(double afterHimS) => Assert.Empty(Run(new Scene(afterHimS)).Said);
+    public void NobodyAtTheTurnIsClear(double afterHimS) => Assert.Equal("Pit exit clear", Assert.Single(Run(new Scene(afterHimS)).Said).Said);
 
     [Fact]
     public void SeveralAreOneCall() =>
@@ -120,7 +131,19 @@ public class PitOutTests
     }
 
     [Fact]
-    public void ACarOutOfThePitsItselfIsntComing() => Assert.Empty(Run(new Scene(0.2) { TheirOutLap = true }).Said);
+    public void ACarOutOfThePitsItselfIsntComing() =>
+        Assert.Equal("Pit exit clear", Assert.Single(Run(new Scene(0.2) { TheirOutLap = true }).Said).Said);
+
+    [Fact]
+    public void ClearIsSaidBeforeTheSpotterWouldSpeakUnlessACarIsClose()
+    {
+        Assert.InRange(Run(new Scene()).Said[0].T, 4.8, 5.2); // 5 s before pit exit
+        Assert.InRange(Run(new Scene(2.8)).Said[0].T, 6.8, 7.2);
+    }
+
+    [Fact]
+    public void ACarWithNoTimedLapYetIsStillThere() =>
+        Assert.Equal("Car coming, at turn 1 with you", Assert.Single(Run(new Scene(0.2) { Unplaced = true }).Said).Said);
 
     [Fact]
     public void TheEngineersCueIsHimThroughTheTurn() => Assert.InRange(Assert.Single(Run(new Scene()).Out), 19.4, 19.7);
@@ -150,6 +173,18 @@ public class PitOutTests
             };
         }
         return AroundFact.Now(session, AroundFact.DefaultRangeS)?.ToSpeech();
+    }
+
+    [Fact]
+    public void AnotherClassIsOnItsOwnClock()
+    {
+        // The line is behind him: him at 2 % of a 60 s lap (1.2 s on the clock), a prototype 40 s round, at 98 % (39.2 s).
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None, type: SessionType.Race);
+        DriverEntry Entry(int idx, int cls, double lapS) => new(idx, "", UserId: idx + 1, CarClassId: cls, CarClassName: cls == 1 ? "GT3" : "GTP", CarClassEstLapS: lapS);
+        session.Info = new SessionInfo(new WeekendInfo(0, 0, TrackLengthM: LengthM), [], [Entry(0, 1, 60), Entry(1, 2, 40)], 0, EstLapTimeS: 60);
+        session.Cars[0] = new Car(0, 8, 0, session.SessionTime, TrackSurface.OnTrack, 0.02, 10) { ClassId = 1, EstTimeS = 1.2 };
+        session.Cars[1] = new Car(1, 1, 0, session.SessionTime, TrackSurface.OnTrack, 0.98, 12) { ClassId = 2, EstTimeS = 39.2 };
+        Assert.Equal("You're P8, clear ahead, a prototype 2 seconds behind", AroundFact.Now(session, AroundFact.DefaultRangeS)?.ToSpeech());
     }
 
     [Fact]
