@@ -140,21 +140,16 @@ public class RenderAheadTests
     private static List<EventFact> Talladega(Action<string> prepare, Action<EventFact> onFact)
     {
         var said = new List<EventFact>();
-        using var looked = new ManualResetEventSlim();
         var pipeline = new Pipeline(new Player(new PlayerConstants([])), null, (_, _) => { }, (fact, _) => { said.Add(fact); onFact(fact); })
         {
             Prepare = prepare,
             GreenBurn = (_, _, _) => null,
-            PitPositions = _ => { looked.Set(); return new PitPrior(0.861, 0.978, 53.2); }, // as races.db had it that night
+            PitPositions = _ => new PitPrior(0.861, 0.978, 53.2), // as races.db had it that night
         };
         foreach (Frame frame in Recordings.Loader("talladega_leaves_caution").Frames())
         {
             pipeline.Handle(frame);
-            if (!looked.IsSet)
-            {
-                Assert.True(looked.Wait(Soon));
-                Thread.Sleep(200); // looked up off the frame thread: let it land
-            }
+            Assert.True(SpinWait.SpinUntil(() => pipeline.PriorsFound, Soon)); // looked up off the frame thread
         }
         return said;
     }
