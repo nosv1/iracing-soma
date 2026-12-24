@@ -42,6 +42,7 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 - **Pit window traffic** (12-24, his): piece 1, who's in his pit window and the gaps, fuel only against tyres
 - **Drivers by name, and the story finished** (12-24, his)
 - **The car ahead pits: where he comes out** (12-24, his): push now or not; likely the first of these to be said
+- **A car leaving the pits as he gets there** (12-24, his): safety, any session, any class
 - **Pit to get out from behind a slower car** (12-24, his): piece 2, draft rules
 - **Push or bring it home: iRating against safety rating** (12-23, his)
 - **A race view in the Debrief** (12-23, his)

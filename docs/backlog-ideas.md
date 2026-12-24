@@ -168,8 +168,17 @@ the date and how they were fixed.
   - **How many he'd have heard** (scratch count, within 5 s either side / within 10): Glen 12-15 2 / 3, Monza 2 / 3, Glen 12-20
     0 / 0, Ricard 5 / 6, all of Ricard's within three laps. The cars that did take only fuel (5) came out within 2.5 s of
     what the call would have said.
-  - **Open (?):** how close is "around me" (Claude: 5 s either side); after a fuel call, a car that then takes tyres and is no
-    longer near him: silence, or "Smith's taking tyres, you're clear" (Claude: say it, only when the first call was made).
+  - **Open (?):** how close is "around me" (Claude: 5 s either side); how it's worded when a car he was
+    warned about won't come out near him any more. Decided that it's said (his, 12-24): "we can say pit exit looks clear.
+    Something like that". Claude's: name the car ("Smith's taking tyres, he'll come out behind you"), as "pit exit looks clear"
+    could be heard as nobody coming out at all, and another class may be.
+- **A car leaving the pits as he gets there** (12-24, his; spotter; safety, not strategy). "Then there's an emergency state where
+  a driver is simply exiting the pits. We need to be aware of that too. That's like practice qualifying race situation. Any car
+  exiting the pits needs to be made aware of." So: any session, any class, any lap. Nothing says it today; the pieces exist
+  (pit exit learned per track, a car's time to pit exit: `PitLeave.cs`, his own exit's mirror image).
+  - **Claude's (?):** only when the two would reach pit exit within about 3 s of each other; said early enough to act, before
+    the corner; the spotter's voice, ahead of any strategy line; several cars at once are one call. If it's also the car the
+    strategy call is about, this goes first.
 - **Pit to get out from behind a slower car** (12-24, his; strategist; decision: box now or stay behind). From Ricard 12-22:
   he caught a McLaren, couldn't pass, heard "Fuel window open" (2828 s) and pitted that lap (2941 s) "to get around him without
   risking tires". Draft rules, "looks pretty good" (his); all four true, Soma suggests it:
