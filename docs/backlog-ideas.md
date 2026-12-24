@@ -109,6 +109,11 @@ the date and how they were fixed.
     Claude's reading (?): near equal, Soma gives the options and what each costs; clearly better, it says which; the last lap
     of the window, "Box this lap". He answers by driving: past pit entry, it works the next lap out again. Ricard had three
     chances (laps 21 to 23).
+  - **Steady over chaotic** (his, 12-24): a pack that's fighting, its lap times up and down, against following one car at even
+    laps: he'd stay out a couple more laps for safety. **The recordings don't show the risk** (22 dry road races, from lap 5, at
+    the line only): a lap 3 % slow or a car gone in the next 3 laps came 10 % of the time alone, 10 % behind one car, 7 to 11 %
+    behind a pack, swapping places or not (40 cases of 3 swaps or more). Not tested: joining one out of the pits on cold tyres,
+    prototypes arriving, how bad the trouble was. So it's his preference, said as a fact ("they're fighting"), not a cost.
   - **Next:** his OK on the ? items, then the scoring built into the repo's tests. The old ACC Soma's call (cars within 5 s of the pit gap, and how
     much faster or slower the first is: strategist `Car.py`, `villans_in_pit_gap`) gave the gap, not a verdict. The scoring
     was a scratch script, not in the repo; it comes in with the build.
