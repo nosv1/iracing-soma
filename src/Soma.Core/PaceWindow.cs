@@ -58,8 +58,15 @@ internal sealed class PaceWindow
         {
             return null;
         }
-        List<double> recent = [.. laps.Values.Where(l => l.Green && l.LapTimeS is > 0).OrderByDescending(l => l.LapNumber)
-            .Take(Laps).Select(l => l.LapTimeS!.Value).Order()];
+        return Typical(laps.Values.Where(l => l.Green && l.LapTimeS is > 0).OrderByDescending(l => l.LapNumber)
+            .Select(l => l.LapTimeS!.Value));
+    }
+
+    /// <summary>The typical lap of green lap times, newest first; null with fewer than <see cref="MinLaps"/>.</summary>
+    public double? Typical(IEnumerable<double> greenLapsNewestFirst)
+    {
+        ArgumentNullException.ThrowIfNull(greenLapsNewestFirst);
+        List<double> recent = [.. greenLapsNewestFirst.Take(Laps).Order()];
         if (recent.Count < MinLaps)
         {
             return null;

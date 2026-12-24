@@ -24,6 +24,14 @@ Every live run records to `recordings/<start>/` (gitignored): `frames.txt` (ever
   recording (session, time, who, words, frame errors). A test replays them all and fails with the
   differing lines. Recordings not on the machine are listed, not failed (CI). To accept a change
   on purpose: `SOMA_GOLDEN=update`, review `git diff`, commit.
+- **Scores** `tests/scores/pit-window.txt` (12-24): the pit window's predictions against his finished races in races.db.
+  - **How:** at the line before each green stop of 10 to 60 s by a car of his class, `PitWindow` predicts from only what was
+    known then (earlier sessions at the track, this race so far), and `PitWindowScore` looks up who was really at pit exit.
+  - **Given, not predicted:** how long the stop took and the race's number of laps.
+  - **"There"** is within 2 s of the window (2 s ahead to 10 s behind); how far off the gap was is its own line. The simple
+    guess (today's gaps less the stop) is what the math has to beat.
+  - Same rules as the goldens: only the races in the file, none on CI, `SOMA_GOLDEN=update` to accept or to add new races.
+    Cars are listed by iRacing's car index, never a name: the repo is public.
 - **Test first**: a reported problem becomes a fixture and a failing test, then the fix. For a
   change in what's said, the golden is edited to the wanted transcript first.
 - **CI** (GitHub, Windows runner): strict build + all tests on every push. The Python check was

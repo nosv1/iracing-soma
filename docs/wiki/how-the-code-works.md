@@ -170,6 +170,7 @@ keeps the last 200 calls for the page's "What Soma said" tab.
 | Unit tests | `tests/Soma.Tests/*Tests.cs` | One file per area; small hand-built sessions |
 | Fixtures | `tests/recordings/<name>/` | Moments trimmed from real recordings (`trim_recording.py`); listed in its README |
 | Golden transcripts | `tests/transcripts/<recording>.txt` | Everything Soma says over each full recording; a test replays them all and diffs |
+| Scores | `tests/scores/*.txt` | How often a prediction was right on his finished races; a change to the math shows as a diff |
 
 Run: `dotnet test Soma.slnx -c Release`. After an intended change in what's said:
 `SOMA_GOLDEN=update` and the same command, then read the `git diff` of `tests/transcripts/` line by
@@ -226,6 +227,7 @@ the unit tests and fixtures).
 | `Passes.cs` | After a pass: the car or group ahead |
 | `PitBox.cs` | Countdown to his pit box on pit road (5, 3, 2, 1 s at the limit) |
 | `PitStop.cs` | Repair countdown in the stall |
+| `PitWindow.cs` | Who is around him at pit exit if he boxes this lap; scored against finished races, not said yet |
 | `Player.cs` | Your milestones and all the watches |
 | `Proximity.cs` | A car level with you from lap distance (start window) |
 | `Qualifying.cs` | Qualifying result and drops |

@@ -1269,11 +1269,20 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
   was nearer 25; trouble in packs when he meant predictability). The other cars' stops first left out the correction his had.
 - **Scratch scripts only**, in the session scratchpad, will be lost: the scoring is to be rebuilt in the repo's tests.
 
+### 2026-12-24 (from 09:12): the pit window scoring, built (branch `claude/pit-window-score`, his go-ahead)
+
+- **What:** `PitWindow.cs` (pure, nothing says it) and its score on his 4 road races, kept like a golden. Numbers in the backlog,
+  how it's marked in the wiki.
+- **Found by reading the misses against races.db:** cars that had stopped were marked "on track, 60 s away" (the score's error);
+  before anyone has finished an out lap the math took it as free (its error, 8 s at Ricard; now 5 % until measured).
+- **For the live call later:** the 5 % came from the same races it's scored on, so the next road race is the first fair test.
+  `SOMA_GOLDEN=update` adds it.
+
 ## Next
 
-**Handoff, 12-24 09:08, race outlook designed (read this one first; the 12-23 one below is still the code state):**
-- **Not started, ask him:** build the pit window scoring on a branch (races.db in, a score out), nothing spoken. First find why
-  some Ricard cars that didn't stop were missed by many seconds.
+**Handoff, 12-24, race outlook designed, pit window scored (read this one first; the 12-23 one below is still the code state):**
+- **Built on `claude/pit-window-score`, his to merge:** the pit window math and its score; nothing spoken, nothing to test in the car.
+- **His:** what score is good enough to say it in the car (73 % of the sure names are right now; Claude suggests 90).
 - **He owes, no hurry:** the **?** items in Pit window traffic (window from 2 s ahead of his exit, who catches him on the out
   lap, "if he stays out" for cars due to stop).
 - **The number everything waits on:** a tyre model. The fuel and tyre test (backlog) gives it; Ricard's 12 fuel-only cars against

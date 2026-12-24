@@ -108,8 +108,19 @@ the date and how they were fixed.
     tank's range: Ricard 80 %, Monza 61 %, Glen 12-15 53 %, the wet Glen 12-20 12 %. **It didn't improve the names** (3 dry
     races, 40 % right with or without): a lap out is a minute out. Split by where each car is in its stops: due within 3 laps
     19 % right of 109; not due yet or done stopping about 72 % of 72. Of the wrong names, 77 of 108 stopped in the meantime.
-    So (?): name the settled cars with their gaps, and the ones due as "if they stay out". The scoring script still misses
-    badly on some Ricard cars that didn't stop: check it against the recording before trusting it further.
+    So (?): name the settled cars with their gaps, and the ones due as "if they stay out". The bad Ricard
+    misses were cars just out of the pits (placed from the wrong moment, and their slow out lap left out), retired cars, and
+    cars stopping as he came out: all handled in the scoring below.
+  - **Built: the math and its score, nothing spoken** (12-24, `PitWindow.cs`, `tests/scores/pit-window.txt`; how it's marked is
+    in the wiki, recordings-and-tests). 101 stops in 4 races, the stop's length given:
+    - pit exit 1.2 s off (median), 2.1 s at 80 %; the gap to a car that's there 1.3 s off, 3.0 s at 80 %;
+    - named without an "if": right 73 % of 154. By race: Monza 83, Glen 12-15 79, Glen 12-20 71 (wet, then dry), Ricard 53 (15 names);
+    - named "if he stays out": 77 of 106 stopped; of the 29 that didn't, 25 were there;
+    - of the cars really there, 60 % were named. The 69 missed: 32 never stopped, their gap was just further off than the window allows
+      (17 of them at Glen 12-20, wet then dry); 22 were in the pits when asked, so not placed at all (next to fix: they come out
+      about a known time later); 13 stopped after; 2 had just left the pits;
+    - the simple guess (today's gaps less the stop): right 32 %, found 48 %. At Monza alone it found as many (17 of 35 against 18).
+    - **What's "good enough" to say in the car is his (?)**; Claude's suggestion: 9 in 10 of the names said without an "if".
   - **Options, and he picks** (his, 12-24): "that's the point of the driver, is what do they want to feel when they're in
     their car too. Would you rather? ... both near optimal strategies. What would make me feel better? And sometimes you
     don't know that until the day of". Unsure who will pit, staying put is his safe option: a couple more laps behind a car
