@@ -154,8 +154,8 @@ the date and how they were fixed.
   position on track". Nothing says a rival is pitting today (Ricard D1 asked for it).
   - **The math is mostly there** (`PitWindow.cs`: a car in the pits placed by the fuel it needs); his own side is easier than in
     the pit window, he's on track at a known pace.
-  - **Measured, Glen 12-15 (32 stops against fuel only):** 14 within 4 s of it, 6 about 10 to 12 s longer, 9 about 18 to 23 s
-    longer (four tyres, as his own stop there). So "longer than fuel" isn't always the full 20 s.
+  - **Measured, Glen 12-15 (32 stops against fuel only):** 14 within 4 s of it, 7 were 8 to 15 s longer, 8 were 19 to 23 s
+    longer (four tyres, as his own stop there), 3 longer still. So "longer than fuel" isn't always the full 20 s.
   - **Claude's, open (?):** if he still has to stop himself, the place isn't settled, so the call says so or stays quiet;
     which cars count (class, position within reach); a second line only when the answer changes.
 - **Pit to get out from behind a slower car** (12-24, his; strategist; decision: box now or stay behind). From Ricard 12-22:
