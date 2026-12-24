@@ -102,6 +102,13 @@ the date and how they were fixed.
     19 % right of 109; not due yet or done stopping about 72 % of 72. Of the wrong names, 77 of 108 stopped in the meantime.
     So (?): name the settled cars with their gaps, and the ones due as "if they stay out". The scoring script still misses
     badly on some Ricard cars that didn't stop: check it against the recording before trusting it further.
+  - **Options, and he picks** (his, 12-24): "that's the point of the driver, is what do they want to feel when they're in
+    their car too. Would you rather? ... both near optimal strategies. What would make me feel better? And sometimes you
+    don't know that until the day of". Unsure who will pit, staying put is his safe option: a couple more laps behind a car
+    he knows beats a pack he doesn't, more so with prototypes about to reach that pack. "If he stays out" stays in the call.
+    Claude's reading (?): near equal, Soma gives the options and what each costs; clearly better, it says which; the last lap
+    of the window, "Box this lap". He answers by driving: past pit entry, it works the next lap out again. Ricard had three
+    chances (laps 21 to 23).
   - **Next:** his OK on the ? items, then the scoring built into the repo's tests. The old ACC Soma's call (cars within 5 s of the pit gap, and how
     much faster or slower the first is: strategist `Car.py`, `villans_in_pit_gap`) gave the gap, not a verdict. The scoring
     was a scratch script, not in the repo; it comes in with the build.
