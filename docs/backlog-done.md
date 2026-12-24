@@ -10,8 +10,9 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
   changes." In the 12-24 Okayama race it was said 8 times in 9 minutes, the same at the Glen 12-20 (9 times). Now once: again only
   after the track has gone the other way and back, after he changes tyres, or in a new session; a change must hold 30 s.
   **At very lightly wet the rain decides** (his, 12-24): raining, wets; not raining, dry tyres. This also settles the 12-09 Red Bull
-  Ring F4 race left open on 12-20 ("it was wets for that f4 race"): very lightly wet, with rain. Still open, in the backlog: Wets
-  or drys, proved by lap times.
+  Ring F4 race left open on 12-20 ("it was wets for that f4 race"): very lightly wet, with rain. **No "box" on track** (his, 12-24: "it's giving
+  me an action without the proof behind it"): it states the track and the weather. Still open, in the backlog: Wets or drys, proved
+  by lap times.
 - **Drivers by name** (12-24, his; every call about another car). Positions change and he loses track: "I don't know who the hell P8
   is". His rule: the name without the first name, numbers, initials and Jr / I / II; mixed cars, the car the first time; two with
   one name (11 of 54 races), the full name; no car numbers. "yeh lets use names" (12-24). How it works in the wiki, Engineer

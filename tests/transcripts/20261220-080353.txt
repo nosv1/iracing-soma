@@ -2,7 +2,7 @@ S0    180.28  engineer  Strength of field 1882. You're 6th of 33 by iRating
 S0    180.28  engineer  P16 or better gains iRating
 S0    181.27  engineer  session changed
 S0    181.47  engineer  Checkered flag
-S0    182.75  engineer  Consider setting to wet tyres, track is moderately wet
+S0    182.75  engineer  Consider setting to wet tyres, track is moderately wet, no rain
 S1      1.17  engineer  session changed
 S1     40.80  engineer  Cold tyres
 S1     72.00  engineer  Rain starting, drizzle. Track is moderately wet, it'll get wetter
@@ -235,7 +235,7 @@ S2   2744.28  engineer  1 second
 S2   2754.08  engineer  Blue flag ahead of P8 to P10, 3 seconds
 S2   2766.58  spotter   Car right
 S2   2767.48  spotter   Clear
-S2   2767.58  engineer  Track is very lightly wet, box for dry tyres
+S2   2767.58  engineer  Track is very lightly wet, no rain
 S2   2790.98  spotter   Car left
 S2   2793.88  spotter   Clear
 S2   2808.08  spotter   Car left

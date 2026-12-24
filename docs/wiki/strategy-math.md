@@ -182,7 +182,10 @@ penalty or the DQ: "3 to the penalty". No "1 every N minutes" (his, 12-18: he ne
 - **The rate he wants:**
   - **Official races** (YAML `WeekendInfo.Official`): the corners per incident (CPI) that hold his safety rating,
     from his chart (12-18, "iRacing: Required CPI For License Level", a community estimate; iRacing doesn't publish
-    the formula) at his licence and SR (`LicString` of his driver entry, for this car's category). A lap allows
+    the formula) at the licence he holds now (`LicString` of his driver entry, for this car's category). The race's
+    allowance takes his licence class and the rating he wants (his setting, 3.00 by default): `laps × turns ÷ CPI`,
+    rounded down. A 3.00 takes 23 on a C, 33 on a B, 48 on an A. The rate line below, used until there's an
+    allowance, takes his licence and the rating he has. A lap allows
     `corners per lap (TrackNumTurns) ÷ CPI` incidents. Example: A 3.00 needs 48, so at the Glen (11) 0.23 a lap.
   - **Hosted races:** the first penalty spread over the race: `line ÷ race laps` a lap, or in a timed race
     `line × his typical lap ÷ race clock` (his best before he has a typical lap).

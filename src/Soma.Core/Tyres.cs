@@ -114,12 +114,11 @@ internal sealed class TyreWatch
 
     private static bool OnWets(Session session) => session.WetCompounds.Contains(session.PlayerTireCompound);
 
-    /// <summary>On pit road or in the stall the fix is the pit menu, not a stop (his, 12-18). The rain is said when it's what
-    /// makes it wets.</summary>
-    private TyreFact Fact(Session session, bool onWets)
+    /// <summary>On pit road or in the stall the fix is the pit menu, not a stop (his, 12-18).</summary>
+    private static TyreFact Fact(Session session, bool onWets)
     {
         bool inPits = session.PlayerOnPitRoad || session.InPitStall;
-        bool rain = !onWets && session.TrackWetness < SlicksWetFrom && Raining(session);
+        RainBand? rain = session.Precipitation < 0 ? null : RainWatch.BandOf(session.Precipitation);
         return new TyreFact(session.TrackWetness, onWets, session.PlayerInCar, inPits) { Rain = rain };
     }
 }

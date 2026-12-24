@@ -26,6 +26,10 @@ session: a strategist working from a wrong tyre rate is worse than none, and onl
 wrong number, because he remembers how the session went. Trust calls cost radio time that action calls
 also need, so they get a budget (open, his).
 
+**An order needs proof** (his, 12-24, on "box for dry tyres"): "we can't say to box if we don't have the backing behind it. We
+can state the fact so that it can prove that it's aware". Without the numbers that show an action pays, the call states what
+Soma sees and he decides.
+
 ## The test
 
 Before anything is built: **"What decision does this change, who makes it, and when?"**
@@ -129,7 +133,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Faster car approaching | Both | Prototype approaching, 5 seconds. 3 prototypes approaching, 5 seconds. 3 seconds to approaching prototype | Races: a faster class, lapping him or not; practice: anyone faster. A countdown as they arrive |
 | Lapped car ahead | Proof | Blue flag car ahead, 3 seconds. Blue flag ahead of P12 to P14, 3 seconds | Once, as he closes to 3 s of a car he's lapping |
 | Rain | Both | Rain starting, light. Track is moderately wet, it'll get wetter. Rain stopped, it'll start drying | In the car: rain starting, stopping, heavier or easing |
-| Tyres vs track | Action | Consider setting to wet tyres, track is moderately wet. Track is very lightly wet, box for dry tyres | Once, when the right tyre changes |
+| Tyres vs track | Both | Track is very lightly wet, no rain. In the pits: consider setting to wet tyres, track is moderately wet, light rain | Once, when the right tyre changes |
 | Box, box | Action | Box, box | On the lap he's coming in, before pit entry |
 | Pit service | Proof | Stopping for 4 tyres, 37 litres of fuel and tearoff | On entering pit road |
 | Pit repairs | Both | Repairs 1 minute 20, optional 2 minutes 10. Required repairs done | In the stall, then a countdown |

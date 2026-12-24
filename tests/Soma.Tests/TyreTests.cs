@@ -37,18 +37,19 @@ public class TyreTests
     public void MismatchIsFound(int wetness, int compound, bool onWets) =>
         Assert.Equal(new TyreFact(wetness, onWets, InCar: false), new TyreWatch().Mismatch(With(wetness, compound)));
 
-    /// <summary>Every fact says the fix (his rule, 10-11; 12-18: his Tsukuba "Set to dry tyres" sounded like an order
-    /// to fit drys). On track: box. In the pits or out of the car: set them.</summary>
+    /// <summary>On track it only states the track: no "box" without proof that a stop is faster (his, 12-24). In the pits or
+    /// out of the car it suggests the fix (12-18: his Tsukuba "Set to dry tyres" sounded like an order to fit drys).</summary>
     [Theory]
-    [InlineData(true, false, false, "Track is moderately wet, box for wet tyres")]
+    [InlineData(true, false, false, "Track is moderately wet")]
     [InlineData(true, true, false, "Consider setting to wet tyres, track is moderately wet")]
     [InlineData(false, false, false, "Consider setting to wet tyres, track is moderately wet")]
-    public void SlicksInTheWetSayTheFix(bool inCar, bool inPits, bool onWets, string line) =>
+    public void OnlyThePitsAndGarageSuggestTyres(bool inCar, bool inPits, bool onWets, string line) =>
         Assert.Equal(line, new TyreFact(5, onWets, inCar, inPits).ToSpeech());
 
     [Fact]
-    public void WetsInTheDrySayBoxForDrys() =>
-        Assert.Equal("Track is mostly dry, box for dry tyres", new TyreFact(2, OnWets: true).ToSpeech());
+    public void WetsInTheGarageOnADryTrackSuggestDrys() =>
+        Assert.Equal("Consider setting to dry tyres, track is mostly dry, no rain",
+            new TyreFact(2, OnWets: true, InCar: false) { Rain = RainBand.None }.ToSpeech());
 
     [Theory]
     [InlineData(4, 0)] // lightly wet, the crossover: slicks are right (his, 12-20)
@@ -68,14 +69,15 @@ public class TyreTests
     /// f4 race"); not raining, drys (the Glen 12-20, Okayama 12-24). Drier than that, rain changes nothing.</summary>
     [Theory]
     [InlineData(3, Wets, Rain, null)]
-    [InlineData(3, Drys, Rain, "Track is very lightly wet with rain, box for wet tyres")]
-    [InlineData(3, Wets, Dry, "Track is very lightly wet, box for dry tyres")]
+    [InlineData(3, Drys, Rain, "Track is very lightly wet, drizzle")]
+    [InlineData(3, Wets, Dry, "Track is very lightly wet, no rain")]
     [InlineData(3, Drys, Dry, null)]
     [InlineData(2, Drys, Rain, null)]
-    [InlineData(2, Wets, Rain, "Track is mostly dry, box for dry tyres")]
+    [InlineData(2, Wets, Rain, "Track is mostly dry, drizzle")]
     [InlineData(4, Drys, Rain, null)]
-    [InlineData(5, Drys, Rain, "Track is moderately wet, box for wet tyres")]
-    [InlineData(3, Wets, -1, "Track is very lightly wet, box for dry tyres")] // rain unknown: the level alone
+    [InlineData(5, Drys, Rain, "Track is moderately wet, drizzle")]
+    [InlineData(5, Drys, 0.2, "Track is moderately wet, light rain")]
+    [InlineData(3, Wets, -1, "Track is very lightly wet")] // rain unknown: the level alone
     public void TheRainDecidesAtVeryLightlyWet(int wetness, int compound, double rain, string? line)
     {
         Session session = With(wetness, compound);

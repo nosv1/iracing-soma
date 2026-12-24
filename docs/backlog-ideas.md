@@ -200,6 +200,11 @@ the date and how they were fixed.
     84 to 100 %, qualifying's best lap 80 to 91 %, the two averaged no better. So race pace, and qualifying until about 5
     race laps. Pace counts only from a track about as wet as now (the Glen 12-20 ran wet, then dried: qualifying 65 %).
   - **Other cars' speed:** from their track position, 0.5 kph off (median) checked on his own car.
+- **The allowance when he's below the rating he wants** (12-24): the allowance holds the wanted rating once he has it, which isn't always
+  enough to climb to it. The chart's need climbs through each whole step and drops at the next: on an A, 2.85 takes 59 corners per
+  incident, just under 3.00 takes 64, 3.00 itself 48. So with an A 2.85 wanting 3.00 (Okayama 12-24), 48 allowed 4x where 64
+  allows 3x (18 to 21 laps of 11 turns); by the chart, racing at 48 lets the rating slip toward 2.48. Claude's (?): below the
+  wanted rating, use the highest need on the way there; at or above it, as now. The chart is a community estimate. His to decide.
 - **Push or bring it home: iRating against safety rating** (12-23, his: "to gain irating one must push, but pushing
   risks irating"). No official formula ties the two; the link is risk. At a level of push: expected iRating change =
   Σ P(outcome | push) × the iRating change of that outcome (gain places, hold, lose places, crash out); the SR cost beside

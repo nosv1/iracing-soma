@@ -760,20 +760,28 @@ internal sealed record PitFact(PitMoment Moment, double RequiredS, double Option
     }
 }
 
-/// <summary>Tyres against the track (Chris, 12-09), said only on a mismatch, with the fix (his rule, 12-18): on track,
-/// box for the other tyres; in the pits or out of the car, set them (his words). <paramref name="OnWets"/> is what's on
+/// <summary>Tyres against the track (Chris, 12-09), said only on a mismatch. On track it states the track and
+/// the weather and orders nothing: no "box" without proof that a stop is faster (his, 12-24: "it needs to not command me to
+/// box"). In the pits or out of the car, where changing them costs no stop, it suggests the fix (his words, 12-18). <paramref name="OnWets"/> is what's on
 /// the car, so the fix is the other kind. When it's said: <see cref="TyreWatch"/>.</summary>
 internal sealed record TyreFact(int Wetness, bool OnWets, bool InCar = true, bool InPits = false) : EventFact
 {
-    /// <summary>The rain is what makes it wets (very lightly wet; his, 12-24), so it's said.</summary>
-    public bool Rain { get; init; }
+    /// <summary>The weather now; null unknown (old recordings), and then it isn't said.</summary>
+    public RainBand? Rain { get; init; }
 
     public override string ToSpeech()
     {
-        string fix = OnWets ? "dry tyres" : "wet tyres";
-        string track = $"rack is {Wet(Wetness)}{(Rain ? " with rain" : "")}";
-        return InCar && !InPits ? $"T{track}, box for {fix}" : $"Consider setting to {fix}, t{track}";
+        string track = $"rack is {Wet(Wetness)}{Weather()}";
+        return InCar && !InPits ? $"T{track}" : $"Consider setting to {(OnWets ? "dry" : "wet")} tyres, t{track}";
     }
+
+    private string Weather() => Rain switch
+    {
+        null => "",
+        RainBand.None => ", no rain",
+        RainBand.Drizzle => ", drizzle",
+        { } band => $", {band.ToString().ToLowerInvariant()} rain",
+    };
 
     /// <summary>irsdk_TrackWetness in words.</summary>
     public static string Wet(int wetness) => wetness switch
