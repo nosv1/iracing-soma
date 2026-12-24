@@ -63,6 +63,52 @@ the date and how they were fixed.
 
 ## Open design calls (his)
 
+- **Race outlook for every car** (12-24, his, by voice on the road; strategist). Every car's race to the flag, which gives
+  him his own: who he's really racing, and where he finishes. His order: (1) pit window traffic, (2) the reason to pit, (3)
+  the outlook: every car's pace and the stops it still has to make, as a projected finishing position (his, the Glen
+  debrief D2). **How it's checked** (his worry: "I can't figure out a way to verify our math"): races.db has every car's laps
+  and stops, so predict from lap N of a finished race and compare with what happened. First try, 54 races, gap now + 5 laps
+  of typical-lap difference, cars within 30 s: ovals with no stop or caution 0.8 s off (median), road 3.4 s (assuming the
+  gap stays the same: 4.2 s); with a stop by either car, 30 to 45 s off. Stops are the part to solve.
+- **Pit window traffic** (12-24, his; strategist; decision: box this lap or wait). Each lap of the fuel window: if he boxes
+  now, who is around him on the out lap?
+  - **His definition of clear:** racing for position, 1 second ahead. A car ahead that's as quick or quicker doesn't count
+    ("they're going to be faster than me"), though clean air is still preferred. It only has to hold for the out lap.
+    **Units:** a gap to a driver is in seconds; time lost or gained per lap is a percent of the lap, as tracks differ.
+  - **Claude's additions, not signed off (?):** the 1 s is measured at the end of the out lap, not at pit exit (a car
+    already up to speed takes the out lap loss out of him; one that still has to stop has its own slow out lap); a slower
+    car within 1 s ahead by then is traffic; within 2 s of the mark it's "tight", neither clear nor traffic; the percent is of
+    his typical lap.
+  - **Measured, 167 green road stops:** the lap from pit exit to the line is 4.7 % slower than typical (Glen 3.7 and 3.5,
+    Monza 5.4, Ricard 5.6), so learned per track; the next lap about 0.5 s. The pit exit time is 1.0 s off (median), 79 %
+    within 2 s, once corrected from the race's other stops. Warm against cold tyres: not measurable yet (tyres are known
+    only for his own stops, six).
+  - **Score, the stop's length given:** corrected from the race's other stops (160 stops, 77 % of them really clear):
+    "clear" right 87 % of 83, "tight" clear 62 % of 47, "traffic" wrong 73 % of 30. Corrected from other races at the track
+    only, as it would be live (105 stops, 77 % clear): "clear" right 81 % of 53, "traffic" wrong 55 % of 20. **Barely better
+    than always saying clear: not to be said in the car.** About half the wrong clears were cars that stopped too.
+  - **Next:** guess the other cars' stops; then score again. The old ACC Soma's call (cars within 5 s of the pit gap, and how
+    much faster or slower the first is: strategist `Car.py`, `villans_in_pit_gap`) gave the gap, not a verdict. The scoring
+    was a scratch script, not in the repo; it comes in with the build.
+- **Pit to get out from behind a slower car** (12-24, his; strategist; decision: box now or stay behind). From Ricard 12-22:
+  he caught a McLaren, couldn't pass, heard "Fuel window open" (2828 s) and pitted that lap (2941 s) "to get around him without
+  risking tires". Draft rules, "looks pretty good" (his); all four true, Soma suggests it:
+  1. He's shown he's faster than the car ahead, in clear track or in qualifying (his: dropped into a pack there's no
+     catching to go by). 0.2 % a lap to start (?).
+  2. He's been on its bumper about a lap without getting by.
+  3. The fuel window is open, so the stop adds none.
+  4. He comes out clear (the entry above), counting where that car comes out after its own stop.
+  - **Stuck, not following:** pace while behind says nothing (both do the same laps), so each car's pace is kept from laps
+    with clear track ahead. Behind another car on laps 4 to 7 he did his quickest laps (123.9 s): following. Behind the
+    McLaren, 125.1 s after 124.2 s while catching it: stuck. His: a car alongside (the spotter's data) that doesn't end in a
+    place gained is a fight he's not winning; same class, he came from behind, judged a few seconds after it's clear. Also
+    his run out of T7: 5 to 8 kph quicker than it at the same spot with room (laps 18, 19), 6 to 10 slower on its bumper (20, 21).
+  - **Not stuck:** a lap with an incident or a slowdown (lap 17: a missed braking point at T3, 1x, furled, about 7 s lost).
+    That's also the price of forcing a pass, against under 1 s a lap behind it.
+  - **Which pace to trust** (12 road races, same-class pairs, who is quicker over the next 12 laps): race pace so far right
+    84 to 100 %, qualifying's best lap 80 to 91 %, the two averaged no better. So race pace, and qualifying until about 5
+    race laps. Pace counts only from a track about as wet as now (the Glen 12-20 ran wet, then dried: qualifying 65 %).
+  - **Other cars' speed:** from their track position, 0.5 kph off (median) checked on his own car.
 - **Push or bring it home: iRating against safety rating** (12-23, his: "to gain irating one must push, but pushing
   risks irating"). No official formula ties the two; the link is risk. At a level of push: expected iRating change =
   Σ P(outcome | push) × the iRating change of that outcome (gain places, hold, lose places, crash out); the SR cost beside
