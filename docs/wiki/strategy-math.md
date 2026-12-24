@@ -187,9 +187,14 @@ penalty or the DQ: "3 to the penalty". No "1 every N minutes" (his, 12-18: he ne
     on a B, 48 on an A. **Below that rating, the stricter of that and what holds the rating he has** (his, 12-24: "if I'm
     below target, I should have went up"): the need climbs through a step and drops at the next, so an A 2.85 takes 59. The
     rate line below goes by the same number.
-    **Checked 12-24** on his official races since 12-08, the rating before and after each: the chart called up or down
-    right on all 33 changes it could be checked on (races only, same licence class; incidents as Soma counted them), and
-    Okayama 12-24 (209 corners, 4x = 52 each, 59 needed) went down as it says.
+    **Why 3.00 takes less than 2.85** (his question, 12-24): iRacing moves the rating about 0.4 extra when it crosses a whole number,
+    up or down, so 3.00 is where a rating falls to from above, not where a climb lands. Climbing past it takes 64 on an A and
+    lands near 3.40, which needs 66. In his races: D 2.77 to 3.36 and A 1.98 to 2.59 in one race each, where a clean oval race
+    without a crossing gave 0.1 to 0.25.
+    **Checked 12-24** on his official races since 12-08, the rating before and after each: the chart called up or down right on
+    all 33 changes it could be checked on (races only, same licence class; incidents as Soma counted them). A chart without
+    the drop at each whole number gets the same 33, so they don't prove the drop; Okayama 12-24 does (209 corners, 4x = 52
+    each: 59 needed with the drop, 46 without; his rating went down), one race.
     A lap allows
     `corners per lap (TrackNumTurns) ÷ CPI` incidents. Example: A 3.00 needs 48, so at the Glen (11) 0.23 a lap.
   - **Hosted races:** the first penalty spread over the race: `line ÷ race laps` a lap, or in a timed race
