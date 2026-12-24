@@ -175,6 +175,9 @@ internal static class Program
         built = Built.ToString("MM-dd HH:mm", CultureInfo.InvariantCulture),
         track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
         session = LiveCombo.From(pipeline.Info) is { } now ? new { trackId = now.TrackId, carId = now.CarId } : null, // the briefing follows it (12-11)
+        licence = pipeline.Licence is { } lic
+            ? new { text = lic.Text, wanted = lic.Wanted, climbing = lic.Climbing, cpi = lic.Cpi, holds = lic.Holds, laps = lic.LapsPerIncident }
+            : null, // the safety rating setting's note (12-24)
         raceDbChanges = RaceDb.Changes.Count, // every tab draws again after anything is read into races.db (12-11)
         calls = said.Recent(),
         // The header's Refresh (12-19): under way, when races.db last had this session, and how the last one went.

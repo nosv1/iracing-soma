@@ -723,6 +723,16 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   // unit after the number; pct = a 0..1 share shown as %; x = a speed; zero = the whole phrase at 0; list = numbers, comma-separated.
   // iRacing's TrackWetness, 0 to 7, as its UI names them (the tyre call's levels, 12-20).
   const WETNESS = ["Unknown", "Dry", "Mostly dry", "Very lightly wet", "Lightly wet", "Moderately wet", "Very wet", "Extremely wet"];
+  // The safety rating's note, with the licence he's on now (12-24, his: "so that I know, you know, and it all makes sense").
+  function srHint(v) {
+    const want = v.toFixed(2), l = (state.status || {}).licence;
+    const now = !l || l.wanted !== v ? "In an official session this shows the licence you're on there. "
+      : `You're ${l.text} here. ${l.climbing ? `That's under ${want}, so the goal is ${Math.round(l.cpi)} corners per incident, what it takes to get there. Once you have it, ${Math.round(l.holds)} keeps it.`
+        : `That's ${want} or better, so the goal is ${Math.round(l.cpi)} corners per incident, what keeps you from dropping under it.`}${l.laps ? ` At this track, 1x every ${+l.laps.toFixed(1)} laps.` : ""} `;
+    return `Official races: how many incidents Soma allows you, for a ${want} on the licence you hold. ${now}`
+      + "Getting past a whole number takes more than staying over it, because iRacing moves your rating about 0.4 extra when it crosses one: on an A, 64 to get past 3.00 and 48 to stay over it; on a B, 44 and 33; on a C, 30 and 23. "
+      + "From a community chart, as iRacing doesn't publish it, so an estimate.";
+  }
   const SETTINGS = [
     { key: "volume", label: "Volume", short: "volume", hint: "Both voices. Past 100% is louder than the game mix allowed before; very loud gets rounded off, not crackly.", min: 0, max: 2, step: 0.05, pct: true },
     { key: "engineerVoice", label: "Engineer voice", short: "voice", hint: "Caught calls, gaps, flags. First use of a voice takes ~6 s to render its calls; cached after.", voice: true },
@@ -763,7 +773,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     { key: "rejoinWaitEveryS", label: "Rejoin: wait every (s)", short: "\"Wait\" every", hint: "How often \"Wait\" repeats, with the seconds left.", min: 1, max: 10, step: 0.5, unit: "s" },
     { key: "rejoinTroubleS", label: "Rejoin: only after your own off (s)", short: "only within", after: "of your own off or incident", hint: v => `The call starts only within ${v} s of a wheel off the track, a spin, or your incident count going up, so braking hard for a wreck ahead isn't a rejoin.`, min: 1, max: 30, step: 1, unit: "s" },
     { key: "rejoinSpinYawRadS", label: "Rejoin: a spin is turning faster than (rad/s)", short: "a spin turns faster than", after: "rad/s", hint: v => `Your car rotating faster than ${v} rad/s (${Math.round(v * 57.3)}° a second) counts as trouble at once; the incident count can lag a spin by 2 s. Your cornering at the Glen ran to about 0.6.`, min: 0.3, max: 5, step: 0.1, unit: "rad/s" },
-    { key: "desiredSafetyRating", label: "Incidents: the safety rating you want", short: "allowance for a safety rating of", after: "", hint: v => `Official races: the incident allowance holds the corners per incident a ${v.toFixed(2)} needs on the licence you hold now, read from iRacing each session, so the same rating allows fewer incidents on a higher licence: a 3.00 takes 23 corners per incident on a C, 33 on a B, 48 on an A (a community chart; iRacing doesn't publish it). While you're below it, the allowance is never looser than what holds the rating you have, so keeping to it should move you up. Your rating rides about 1000 corners, so it's an estimate.`, min: 1, max: 4.99, step: 0.01, unit: "" },
+    { key: "desiredSafetyRating", label: "Incidents: the safety rating you want", short: "allowance for a safety rating of", after: "", hint: srHint, min: 1, max: 4.99, step: 0.01, unit: "" },
     { key: "qualiSafeMovedS", label: "Safe by: said again when it moves (s)", short: "said again at the line when it moves over", after: "s", hint: v => `"Safe by" is said leaving the pits and at spot 2 of the out lap; at the line only when it moved more than ${v} s since you last heard it.`, min: 1, max: 60, step: 1, unit: "s" },
     { key: "windowFuelMovedL", label: "Fuel window: your change (L)", short: "yours once the pit fuel moves over", after: "L", hint: v => `Each lap of the fuel window Soma sets the stop's fuel and tyres, silently. Once the pit fuel moves more than ${v} L from what Soma set, it's yours until your stop. Autofill flickers by 1 L on its own.`, min: 0.5, max: 10, step: 0.5, unit: "L" },
     { key: "rejoinMaxSpeedKph", label: "Rejoin: said under (kph)", short: "said once you can decide: under", after: "kph", hint: v => `Said once you can act on it: under ${v} kph, and stopped or off the track. Mid-slide it waits, already counting the cars (the Glen, 12-15: 56° sideways at 98 kph, then off at 32).`, min: 10, max: 200, step: 5, unit: "kph" },
@@ -958,12 +968,14 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const k = popKey; popKey = null; $("pop").hidden = true;
     const b = document.querySelector(`[data-val="${k}"]`); if (b) { b.setAttribute("aria-expanded", "false"); if (refocus) b.focus(); }
   }
-  function setValue(k, v, now) {
-    const f = fieldOf(k); state.settings[k] = v;
+  // Redrawn whole: the words around the value change at 0, and a hint can depend on the value or the session.
+  function redrawField(k) {
     const b = document.querySelector(`[data-val="${k}"]`);
-    // Redrawn whole: the words around the value change at 0, and a hint can depend on the value.
     if (b) b.closest(".fd").outerHTML = fieldHtml(k);
-    if ($("pop-hint") && popKey === k) { $("pop-hint").textContent = hintOf(f); $("pop-reset").disabled = !mine(k); }
+    if ($("pop-hint") && popKey === k) { $("pop-hint").textContent = hintOf(fieldOf(k)); $("pop-reset").disabled = !mine(k); }
+  }
+  function setValue(k, v, now) {
+    state.settings[k] = v; redrawField(k);
     if (k === "straightFlatDegS") { drawValues(); onSaved = async () => { await loadStraights(); drawSpots(); }; }
     drawCount();
     if (now !== null) save(now);
@@ -1160,6 +1172,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       }
       const before = state.status || {};
       state.status = next.status; drawStatus(); drawCalls();
+      if (!same(before.licence, next.status.licence)) redrawField("desiredSafetyRating"); // its note names the licence
       refreshDone(next.status.refresh || {});
       // races.db changed (a practice read, a Refresh, a finished recording) or the session moved: the tracks list again,
       // and the briefing and debrief redraw where he is (they listen for this).

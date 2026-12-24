@@ -184,9 +184,9 @@ penalty or the DQ: "3 to the penalty". No "1 every N minutes" (his, 12-18: he ne
     from his chart (12-18, "iRacing: Required CPI For License Level", a community estimate; iRacing doesn't publish
     the formula) at the licence he holds now (`LicString` of his driver entry, for this car's category). The race's
     allowance is `laps × turns ÷ CPI`, rounded down, for the rating he wants (his setting, 3.00 by default): 23 on a C, 33
-    on a B, 48 on an A. **Below that rating, the stricter of that and what holds the rating he has** (his, 12-24: "if I'm
-    below target, I should have went up"): the need climbs through a step and drops at the next, so an A 2.85 takes 59. The
-    rate line below goes by the same number.
+    on a B, 48 on an A. **Below that rating, what gets him there** (his, 12-24: "the goal safety rating is a 3, but the
+    goal corners per incident is about 65"): the need just under the last whole number on the way, 64 on an A for 3.00, or
+    what holds the wanted rating if that's more. The rate line below goes by the same number.
     **Why 3.00 takes less than 2.85** (his question, 12-24): iRacing moves the rating about 0.4 extra when it crosses a whole number,
     up or down, so 3.00 is where a rating falls to from above, not where a climb lands. Climbing past it takes 64 on an A and
     lands near 3.40, which needs 66. In his races: D 2.77 to 3.36 and A 1.98 to 2.59 in one race each, where a clean oval race

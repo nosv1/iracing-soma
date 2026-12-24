@@ -233,6 +233,9 @@ internal sealed class Pipeline(
     /// <summary>The session YAML of the latest frame (the briefing follows its track and car, 12-11); null before one.</summary>
     public SessionInfo? Info => Volatile.Read(ref _info);
 
+    /// <summary>His licence now and what the incident allowance goes by, for the settings page; null outside an official session.</summary>
+    public LicenceNow? Licence => LicenceNow.From(Info, _player.Incidents.DesiredSr);
+
     private RaceClock? _clock;
 
     /// <summary>His lap and what's left of the session as of the latest frame, for "What Soma said"

@@ -8,7 +8,8 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 - **The allowance when he's below the rating he wants** (12-24, his). At Okayama, A 2.85 wanting 3.00, Soma allowed 4x, he kept to it
   and the rating still fell: "that should not happen ... if I'm below target, I should have went up". The 4x was what holds a 3.00
-  once there; 2.85 takes more. Now the stricter of the two, 3x there; still one allowance, below the target or above it. How it
+  once there; getting past 3.00 takes 64 on an A. Now that below the target, 3x there, and the 48 at or above it; still one allowance, below the target or above it. The setting's
+  note names his licence in an official session and the corners per incident it means ("let's put those notes in the tooltip"). How it
   works, and the check of the chart on 33 rating changes: the wiki, Strategy math, Incidents.
 - **The wet tyre call says it once** (12-20 and 12-24, his). "I don't need to hear that every lap. I only need to hear it when it
   changes." In the 12-24 Okayama race it was said 8 times in 9 minutes, the same at the Glen 12-20 (9 times). Now once: again only

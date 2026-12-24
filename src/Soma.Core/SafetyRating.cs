@@ -24,7 +24,7 @@ internal static class SafetyRating
     }
 
     /// <summary>His rating from iRacing's LicString ("A 3.45" is 3.45); null when it can't be read.</summary>
-    private static double? Rating(string licString)
+    public static double? Rating(string licString)
     {
         ArgumentNullException.ThrowIfNull(licString);
         string[] parts = licString.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -49,17 +49,22 @@ internal static class SafetyRating
     }
 
     /// <summary>The CPI to race at with a rating he wants (his, 12-24, after an A 2.85 kept to the 4x that holds 3.00 and still
-    /// went down: "that should not happen ... if I'm below target, I should have went up"). At or above it, what holds the wanted
-    /// rating. Below it, the stricter of that and what holds the rating he has: the need climbs through each step and drops at
-    /// the next, so on an A 2.85 takes 59 and 3.00 only 48. Null when the licence can't be read.</summary>
+    /// went down). At or above it, what holds it: an A 3.00 takes 48. Below it, what gets him there: "the goal safety rating is a
+    /// 3, but the goal corners per incident is about 65", as the need climbs to 64 just under 3.00 and only then drops. Null when
+    /// the licence can't be read.</summary>
     public static double? CpiToward(string licString, double wantedSr)
     {
-        if (RequiredCpi(licString, wantedSr) is not { } wanted)
+        if (RequiredCpi(licString, wantedSr) is not { } holds)
         {
             return null;
         }
-        return Rating(licString) is { } has && has < wantedSr && RequiredCpi(licString) is { } holds ? Math.Max(wanted, holds) : wanted;
+        double wholeBelow = Math.Floor(wantedSr); // the last whole number to cross on the way up
+        bool crosses = Rating(licString) is { } has && has < wholeBelow && wholeBelow > 1;
+        return crosses && RequiredCpi(licString, wholeBelow - JustUnder) is { } climbs ? Math.Max(holds, climbs) : holds;
     }
+
+    /// <summary>A rating's smallest step: 2.99 is just under 3.00.</summary>
+    private const double JustUnder = 0.01;
 
     /// <summary>CPI for class <paramref name="cls"/> (0 Rookie to 5 Pro) at <paramref name="sr"/>, clamped to 1.00-4.99.</summary>
     public static double RequiredCpi(int cls, double sr)

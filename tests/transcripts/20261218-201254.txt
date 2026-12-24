@@ -26,7 +26,7 @@ S2    284.60  engineer  P10 to P12 group ahead, plus 25 iRating available
 S2    360.10  engineer  Debris
 S2    401.40  engineer  Debris
 S2    444.20  engineer  Fastest lap, P2, 1:47.22
-S2    453.10  engineer  Incident allowance, 5x
+S2    453.10  engineer  Incident allowance, 3x
 S2    453.10  engineer  Faster than P6 by 3.3 seconds / Gap to P6 ahead is 3.3 seconds / You'll catch them next lap
 S2    467.73  engineer  Fastest lap, P23, 1:47.21
 S2    561.43  engineer  Plan: Full tanks, one stop, lap 14, fuel only. You can box up to 5 laps early
@@ -54,7 +54,7 @@ S2    832.45  engineer  P10 ahead, you're 0.3 a lap quicker, plus 38 iRating ava
 S2    833.05  engineer  Debris
 S2    833.65  engineer  You're pulling away from P14
 S2    876.95  spotter   Car right
-S2    878.65  engineer  Off track, you're at 1x, 4x left
+S2    878.65  engineer  Off track, you're at 1x, 2x left
 S2    878.75  spotter   Clear
 S2    882.05  engineer  P9 to P10 group ahead, you're 0.4 a lap quicker than P10, plus 38 iRating available
 S2    888.85  spotter   Car right
@@ -101,7 +101,7 @@ S2   1716.35  spotter   Car right
 S2   1719.45  spotter   Clear
 S2   1787.75  spotter   Car exiting pits, you're closing fast
 S2   1799.35  engineer  P8 ahead, you're 1.2 a lap quicker, plus 51 iRating available
-S2   1866.15  engineer  Off track, you're at 2x, 3x left
+S2   1866.15  engineer  Off track, you're at 2x, 1x left
 S2   2001.15  engineer  Personal best, 1:46.77
 S2   2108.05  engineer  9 minutes left
 S2   2215.25  engineer  5 laps to go

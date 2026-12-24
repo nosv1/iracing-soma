@@ -273,17 +273,45 @@ public class IncidentTests
     }
 
     /// <summary>Okayama, 12-24: A 2.85 wanting 3.00, 19 laps of 11 turns. The 4x that holds a 3.00 (48 corners each) took him
-    /// down, as holding 2.85 takes 59: so 3x. At or above the wanted rating, and well below it (1.45 takes 32), the 48.</summary>
+    /// down: getting past 3.00 takes 64, so 3x, from anywhere below it. At or above it, the 48 that holds it.</summary>
     [Theory]
     [InlineData("A 2.85", 3)]
     [InlineData("A 3.00", 4)]
     [InlineData("A 3.10", 4)]
-    [InlineData("A 1.45", 4)]
-    public void BelowTheWantedRatingTheAllowanceNeverLetsItDrop(string licString, int allowance)
+    [InlineData("A 1.45", 3)]
+    public void BelowTheWantedRatingTheAllowanceIsWhatGetsHimThere(string licString, int allowance)
     {
         var info = new SessionInfo(new WeekendInfo(166, 1, IsOfficial: true, Turns: 11), [],
             [new DriverEntry(0, "Me", UserId: 1, LicString: licString)], DriverCarIdx: 0);
         Assert.Equal(allowance, IncidentWatch.For(info, 19, desiredSr: 3.0));
+    }
+
+    /// <summary>Corners per incident to race at: the climb past the last whole number on the way, or what holds the wanted
+    /// rating when that's more, or when there's none to cross.</summary>
+    [Theory]
+    [InlineData("A 2.85", 3.0, 63.69)]
+    [InlineData("A 3.00", 3.0, 48)]
+    [InlineData("A 3.10", 3.0, 48)]
+    [InlineData("A 2.85", 3.5, 70.5)] // holding 3.50 takes more than the climb past 3.00
+    [InlineData("A 3.20", 3.5, 70.5)]
+    [InlineData("A 0.80", 1.5, 33.5)] // no step under 1.00 on the chart
+    public void TheCpiToRaceAt(string licString, double wanted, double cpi) =>
+        Assert.Equal(cpi, SafetyRating.CpiToward(licString, wanted)!.Value, 2);
+
+    /// <summary>The settings page's note: his licence and what the allowance goes by, official sessions only.</summary>
+    [Fact]
+    public void TheSettingsNoteKnowsHisLicence()
+    {
+        static SessionInfo Info(bool official, string lic) => new(new WeekendInfo(166, 1, IsOfficial: official, Turns: 11), [],
+            [new DriverEntry(0, "Me", UserId: 1, LicString: lic)], DriverCarIdx: 0);
+        var now = Soma.App.LicenceNow.From(Info(true, "A 2.85"), 3.0);
+        Assert.NotNull(now);
+        Assert.Equal(("A 2.85", true, 48.0), (now.Text, now.Climbing, now.Holds));
+        Assert.Equal(63.69, now.Cpi, 2);
+        Assert.Equal(5.79, now.LapsPerIncident!.Value, 2);
+        Assert.False(Soma.App.LicenceNow.From(Info(true, "A 3.10"), 3.0)!.Climbing);
+        Assert.Null(Soma.App.LicenceNow.From(Info(false, "R 0.01"), 3.0));
+        Assert.Null(Soma.App.LicenceNow.From(Info(true, ""), 3.0));
     }
 
     /// <summary>The desired rating in his licence's class: B 1.47 wanting 4.00 is the chart's B 4.00.</summary>
@@ -304,7 +332,7 @@ public class IncidentTests
 
     /// <summary>12-23's Oschersleben official race (this PC only). In the car on the grid at 46.1 s, iRacing's time left is
     /// the gridding countdown (73 s); the race is 720 s. His lap this event: qualifying's 93.48. 720 ÷ 93.48 = 7.7, so 7 + 1
-    /// (the finish rule) = 8 laps; × 14 turns ÷ 33 (B at his default 3.00) = 3.39: "Incident allowance, 3x". No P1 on the
+    /// (the finish rule) = 8 laps; × 14 turns ÷ 43.9 (from B 1.47 up past his default 3.00) = 2.55: "Incident allowance, 2x". No P1 on the
     /// grid, so the leader's estimate is empty there. Qualifying's incidents stay as they were (official races only).</summary>
     [Fact]
     public void OscherslebenAllowanceOnTheGrid()
@@ -326,7 +354,7 @@ public class IncidentTests
         Assert.Equal([
             "S1 369.0 Off track, you're at 1x",
             "S1 384.2 Loss of control, you're at 3x",
-            "S2 46.1 Incident allowance, 3x",
+            "S2 46.1 Incident allowance, 2x",
         ], said);
     }
 
