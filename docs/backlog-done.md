@@ -20,10 +20,10 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
   - **The rule** (Claude's, "sounds good", his): say it when the car leaves in front of him (or up to half a second behind) and he'd be past it, level or
     within 2 s of it at the first turn: 12 calls in the four events. Say where: "Car exiting pits, ahead of you". The spotter's
     voice, before any strategy line; several cars at once are one call.
-  - **Built** (`claude/pit-exit-call`, `PitExit.cs`; how it works in the wiki, Spotter). Every recording replayed: 15 calls. Against
-    the frames, 12 right in car and words; Ricard's second practice call was 2.5 s off it at the turn, not within 2; the Glen
-    12-20 one at 2112 s said "ahead" of a car that came out level; Daytona 12-09's was wrong (he was 1.5 s past, a track with no
-    turn soon after pit exit). Of the 12 measured before building, it says 9: the other three were under caution (quiet on
+  - **Built** (`claude/pit-exit-call`, `PitExit.cs`; how it works in the wiki, Spotter). **Road courses only** (his, after
+    Daytona: "we don't have to worry about pit exits on oval tracks for now"). Every recording replayed: 13 calls. Against the
+    frames, 11 right in car and words; Ricard's second practice call was 2.5 s off it at the turn, not within 2; the Glen
+    12-20 one at 2112 s said "ahead" of a car that came out level. Of the 12 measured before building, it says 9: the other three were under caution (quiet on
     purpose), 0.5 s behind him and 1.9 s ahead at the turn, both on the edge.
   - **Added:** "Car exiting pits, beside you" (his OK was for the other two wordings).
 

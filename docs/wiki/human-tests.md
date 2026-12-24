@@ -104,7 +104,7 @@ it's the session's end), the last-lap rule, Run; **Save race plan**. It shows "L
 
 ## Car exiting the pits
 
-Whether it's early enough to look, and true when he does: the recordings can't say. Any busy practice at a track with a map
+Whether it's early enough to look, and true when he does: the recordings can't say. Any busy practice at a road course with a map
 (Track tab), 15 minutes; pits are busiest just after a session opens.
 
 | When | Soma says | Check |
@@ -114,6 +114,7 @@ Whether it's early enough to look, and true when he does: the recordings can't s
 | Level with you at pit exit | "Car exiting pits, beside you" | then the spotter's own car left / right |
 | A car leaving that you never see | nothing | tell Claude the lap if it spoke |
 | Leaving the pits yourself | nothing | |
+| Monza or the Glen: from the limiter line to the cone | | roughly how many car lengths? iRacing's second line is 72 m on at Monza, 40 at the Glen |
 
 **Runs:** none yet.
 

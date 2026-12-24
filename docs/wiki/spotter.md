@@ -26,7 +26,7 @@ side ("I can guess the side"). Then iRacing's own calls take over.
 
 ## Car exiting the pits (12-24, his)
 
-A car leaving the pits that he'd meet, in any session, of any class: "Car exiting pits, ahead of you" / "you're closing fast" /
+Road courses only (his: on ovals pit exit "varies by track"). A car leaving the pits that he'd meet, in any session, of any class: "Car exiting pits, ahead of you" / "you're closing fast" /
 "beside you"; several at once are one call ("2 cars exiting pits, ..."). Safety, so the spotter says it, from clips rendered
 ahead. Code: `Soma.Core/PitExit.cs`.
 
@@ -35,6 +35,11 @@ ahead. Code: `Soma.Core/PitExit.cs`.
   (a setting). At most 5 s before he reaches pit exit (a setting), later when the car sets off later.
 - **How it's timed:** the car by the pit limit, pulling out of its box included, then what cars leaving here have taken to the turn
   (3 needed; before that, a steady pull from the limit). Him by how long he took over each bit of track last time.
+- **Where pit exit is** (his question, 12-24): iRacing gives no place for it, so Soma learns two. The one it uses everywhere is the
+  **limiter line**, where a car's `OnPitRoad` goes off (the middle of the last 32 cars). A second fixed line comes after it, where
+  the car's surface goes from "approaching pits" to "on track", the same for every car within a few metres: Ricard 6 m on, Tsukuba
+  25, the Glen 40, Monza 72; ovals: Daytona 38, Pocono 300. Whether that's where the painted line and its cone end isn't known
+  (Ricard's 6 m says perhaps not); nothing uses it. Timing to the first turn is why the call doesn't need it.
 - **Quiet:** under a caution, on his own out lap, for a car still on its way to its box (a drive-through is said once it's out),
   and once a car.
 - **Turns** are the Track tab's (his, else Soma's picks). No map yet: within 2 s in front of him at the exit line.

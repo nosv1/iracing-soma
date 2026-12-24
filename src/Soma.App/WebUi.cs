@@ -49,7 +49,7 @@ internal sealed class WebUi : IDisposable
         new("rejoin", "Safe to rejoin", Ex("any session, green: after a spin or an off, once you can decide (slow, and stopped or off the track); the spotter, from clips rendered ahead",
             new RejoinFact([RejoinPhrases.Wait, RejoinPhrases.After(5), RejoinPhrases.Seconds(14)]), new RejoinFact([RejoinPhrases.Wait, RejoinPhrases.Seconds(12)]),
             new RejoinFact([RejoinPhrases.Safe])), true, [Moment.OnChange]),
-        new("pitExit", "Car exiting the pits", Ex("any session, any class, green: a car leaving the pits that you'd meet before or at the first turn after pit exit; the spotter",
+        new("pitExit", "Car exiting the pits", Ex("road courses, any session, any class, green: a car leaving the pits that you'd meet before or at the first turn after pit exit; the spotter",
             new PitExitFact(1, PitExitPlace.Ahead), new PitExitFact(1, PitExitPlace.Closing), new PitExitFact(2, PitExitPlace.Beside)), true, [Moment.OnChange]),
         new("pitStop", "Pit repairs", Ex("then a countdown",
             new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),

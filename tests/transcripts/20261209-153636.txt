@@ -31,7 +31,6 @@ S2    259.30  spotter   Two left
 S2    260.20  spotter   Clear
 S2    262.60  engineer  Contact, you're at 4x, 1x left
 S2    273.70  engineer  P11 to P15 group ahead, still minus 38 iRating there
-S2    324.30  spotter   Car exiting pits, ahead of you
 S2    330.90  engineer  P9 towed
 S2    344.10  engineer  Up to P13, still minus 10 iRating there
 S2    373.50  engineer  Faster than P5 by 4.0 seconds / Gap to P5 ahead is 7.1 seconds / You'll catch them in 2 laps

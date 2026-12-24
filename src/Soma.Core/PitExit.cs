@@ -132,6 +132,7 @@ internal sealed class LapClock
 /// On pit road a car is timed at the speed limit once it has been in its box (12-20, the Glen: two were on their way into
 /// it); from the exit to the turn by what cars leaving here have taken. Without the
 /// track's turns, by the exit line alone. Not on his own out lap: he's leaving the pits with them.
+/// Road courses only (his, 12-24: on an oval pit exit "varies by track", into turn one or halfway round).
 /// </summary>
 internal sealed class PitExitWatch
 {
@@ -260,7 +261,7 @@ internal sealed class PitExitWatch
 
     private Spot? Find(Session session)
     {
-        if (session.PitExitPct is not { } exit || session.TrackLengthM <= 0 || session.Info is not { Weekend.PitSpeedLimitKph: > 0 } info)
+        if (session.PitExitPct is not { } exit || session.TrackLengthM <= 0 || session.Info is not { Weekend: { PitSpeedLimitKph: > 0, IsOval: false } } info)
         {
             return null;
         }

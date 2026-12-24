@@ -22,6 +22,7 @@ public class PitExitTests
         public bool Boxed { get; init; } = true;
         public bool Caution { get; init; }
         public bool HisOutLap { get; init; }
+        public bool Oval { get; init; }
         public double[] Turns { get; init; } = [Turn, 0.4];
 
         /// <summary>Not sent by iRacing between these times.</summary>
@@ -54,7 +55,7 @@ public class PitExitTests
             session.PlayerInCar = true;
             session.PriorPitExitPct = Exit;
             session.UnderCaution = scene.Caution;
-            session.Info = new SessionInfo(new WeekendInfo(0, 0, TrackLengthM: LengthM, PitSpeedLimitKph: 72), [], [], 0, EstLapTimeS: 60);
+            session.Info = new SessionInfo(new WeekendInfo(0, 0, TrackLengthM: LengthM, PitSpeedLimitKph: 72, IsOval: scene.Oval), [], [], 0, EstLapTimeS: 60);
             double his = (((Exit + ((t - scene.HeIsThereAtS) / 60)) % 1) + 1) % 1;
             // His out lap: on pit road for the first frame.
             session.Cars[0] = cars[0] = Moved(cars.GetValueOrDefault(0), 0, t, his, scene.HisOutLap && i == 1, TrackSurface.OnTrack);
@@ -116,8 +117,9 @@ public class PitExitTests
     }
 
     [Fact]
-    public void NotUnderCautionNorOnHisOwnOutLap()
+    public void NotOnOvalsUnderCautionNorOnHisOwnOutLap()
     {
+        Assert.Empty(Said(new Scene(12) { Oval = true }));
         Assert.Empty(Said(new Scene(12) { Caution = true }));
         Assert.Empty(Said(new Scene(12) { HisOutLap = true }));
     }

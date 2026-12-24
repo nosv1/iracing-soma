@@ -1282,7 +1282,8 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 - **Merged (his OK):** the pit window places cars that are in the pits by the fuel they need, no tyres.
 - **Built on `claude/pit-exit-call`, his to merge:** "Car exiting pits, ahead of you", the spotter's, timed to the first turn (his
-  idea). 15 calls over every recording, 12 right in full; the rest listed in backlog-done.
+  idea). road courses only (his); 13 calls over every recording, 11 right in full; the rest listed in backlog-done.
+- **Pit exit, his question:** iRacing has a second fixed line after the limiter line (wiki, Spotter). His eyes needed: is it the cone?
 - **My misses:** 22 calls at first; the frames showed cars driving into their boxes, him leaving the pits himself, and his slow out
   lap used as his pace. All fixed before he saw it.
 - **Next, his design is in the backlog:** The car ahead pits: where he comes out.
