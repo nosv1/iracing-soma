@@ -129,7 +129,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Faster car approaching | Both | Prototype approaching, 5 seconds. 3 prototypes approaching, 5 seconds. 3 seconds to approaching prototype | Races: a faster class, lapping him or not; practice: anyone faster. A countdown as they arrive |
 | Lapped car ahead | Proof | Blue flag car ahead, 3 seconds. Blue flag ahead of P12 to P14, 3 seconds | Once, as he closes to 3 s of a car he's lapping |
 | Rain | Both | Rain starting, light. Track is moderately wet, it'll get wetter. Rain stopped, it'll start drying | In the car: rain starting, stopping, heavier or easing |
-| Tyres vs track | Action | Consider setting to wet tyres, track is moderately wet. Track is very lightly wet, box for wet tyres | On change, getting in, each lap |
+| Tyres vs track | Action | Consider setting to wet tyres, track is moderately wet. Track is very lightly wet, box for dry tyres | Once, when the right tyre changes |
 | Box, box | Action | Box, box | On the lap he's coming in, before pit entry |
 | Pit service | Proof | Stopping for 4 tyres, 37 litres of fuel and tearoff | On entering pit road |
 | Pit repairs | Both | Repairs 1 minute 20, optional 2 minutes 10. Required repairs done | In the stall, then a countdown |

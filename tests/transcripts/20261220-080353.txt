@@ -231,16 +231,15 @@ S2   2692.28  spotter   Clear
 S2   2693.48  engineer  Faster than P7 by 1.2 seconds / Gap to P7 ahead is 17.9 seconds / You'll catch them in 23 laps
 S2   2723.38  engineer  2 prototypes approaching, 5 seconds
 S2   2731.48  engineer  3 seconds
-S2   2737.58  engineer  Track is very lightly wet, box for dry tyres
-S2   2744.28  engineer  1 second to approaching prototypes
+S2   2744.28  engineer  1 second
 S2   2754.08  engineer  Blue flag ahead of P8 to P10, 3 seconds
 S2   2766.58  spotter   Car right
 S2   2767.48  spotter   Clear
+S2   2767.58  engineer  Track is very lightly wet, box for dry tyres
 S2   2790.98  spotter   Car left
 S2   2793.88  spotter   Clear
 S2   2808.08  spotter   Car left
 S2   2808.98  spotter   Clear
-S2   2808.98  engineer  Track is very lightly wet, box for dry tyres
 S2   2808.98  engineer  Slowest ahead is P7, 0.3 quicker
 S2   2816.18  engineer  Prototype approaching, 5 seconds
 S2   2843.38  spotter   Car right
@@ -250,7 +249,6 @@ S2   2858.08  engineer  2 prototypes approaching, 5 seconds
 S2   2858.58  engineer  1 second
 S2   2869.48  engineer  Blue flag ahead of P8 and P9, 3 seconds
 S2   2898.18  engineer  P9 ahead, you're 0.1 a lap quicker, plus 45 iRating available
-S2   2923.18  engineer  Track is very lightly wet, box for dry tyres
 S2   2923.18  engineer  Fuel window open, box by lap 30
 S2   2923.18  engineer  Faster than P8 by 0.8 seconds / Gap to P8 ahead is 2.6 seconds / You'll catch them in 4 laps
 S2   2934.18  spotter   Car right
@@ -258,14 +256,12 @@ S2   2934.98  engineer  Prototype approaching, 3 seconds
 S2   2935.98  spotter   Clear
 S2   2950.48  engineer  1 second to approaching prototype
 S2   2960.28  engineer  Blue flag ahead of P9, 3 seconds
-S2   3037.88  engineer  Track is very lightly wet, box for dry tyres
 S2   3037.88  engineer  Faster than P4 by 1.4 seconds / Gap to P4 ahead is 39.8 seconds / You'll catch them in 31 laps
 S2   3076.18  engineer  Prototype approaching, 5 seconds
 S2   3087.88  engineer  3 seconds
 S2   3114.58  engineer  1 second
 S2   3133.18  spotter   Car left
 S2   3135.08  spotter   Clear
-S2   3152.18  engineer  Track is very lightly wet, box for dry tyres
 S2   3152.18  engineer  Faster than P4 by 2.2 seconds / Gap to P4 ahead is 18.3 seconds / You'll catch them in 8 laps
 S2   3157.38  engineer  P8 ahead, you're 0.7 a lap quicker, plus 51 iRating available
 S2   3213.68  spotter   Car left
@@ -276,13 +272,11 @@ S2   3239.18  spotter   Car left
 S2   3243.18  spotter   Still there
 S2   3245.68  spotter   Clear
 S2   3246.88  engineer  Gap to the P6 to P7 group ahead is 4.5 seconds, you're 0.3 a lap quicker than P7, plus 57 iRating available
-S2   3266.98  engineer  Track is very lightly wet, box for dry tyres
 S2   3277.78  engineer  Off track, you're at 3x, 16x left
 S2   3279.78  engineer  Fastest lap, P19, 1:50.30
 S2   3308.98  engineer  Prototype approaching, 5 seconds
 S2   3319.78  engineer  3 seconds
 S2   3371.78  engineer  Fastest lap, P5, 1:49.51
-S2   3380.68  engineer  Track is very lightly wet, box for dry tyres
 S2   3380.68  engineer  Personal best, 1:53.72
 S2   3384.38  engineer  1 second to approaching prototype
 S2   3384.68  engineer  Gap to P5 ahead is 7.9 seconds, you're 0.3 a lap quicker, plus 69 iRating available
@@ -298,7 +292,6 @@ S2   3462.08  engineer  Prototype approaching, 5 seconds
 S2   3464.88  engineer  Yellow. P19 caused it, lapped car
 S2   3476.28  engineer  Yellow cleared
 S2   3478.38  engineer  Fastest lap, P3, 1:46.62
-S2   3493.68  engineer  Track is very lightly wet, box for dry tyres
 S2   3493.68  engineer  Faster than P4 by 2.1 seconds / Gap to P4 ahead is 0.5 seconds / You'll catch them next lap
 S2   3493.68  engineer  Personal best, 1:53.03
 S2   3495.38  engineer  Next 3 cars are blue flags, 3 seconds
@@ -308,7 +301,6 @@ S2   3524.48  engineer  1 second
 S2   3558.98  engineer  Prototype approaching, 5 seconds
 S2   3590.48  spotter   Car left
 S2   3592.98  spotter   Clear
-S2   3607.48  engineer  Track is very lightly wet, box for dry tyres
 S2   3607.48  engineer  Gap to P1 ahead is 19.2 seconds
 S2   3612.38  engineer  Gap to P1 ahead is 19.3 seconds, they're 3.0 a lap quicker, plus 93 iRating available
 S2   3619.68  engineer  Prototype approaching, 5 seconds

@@ -55,7 +55,7 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 - **Tyres on ovals** (12-13)
 - **Road-course cautions** (12-13, his)
 - **Safety cars in the strategy** (12-13)
-- **The wet tyre call says it once** (12-20, his)
+- **Wets or drys, proved by lap times** (12-24, his)
 - **Equal stints when a stop is still to come** (12-20, his)
 - **Where his box is in the pit lane** (12-20, his)
 - **IMSA 2 h 40 at the Glen, 12-20: its own list** (12-20, his)

@@ -762,15 +762,17 @@ internal sealed record PitFact(PitMoment Moment, double RequiredS, double Option
 
 /// <summary>Tyres against the track (Chris, 12-09), said only on a mismatch, with the fix (his rule, 12-18): on track,
 /// box for the other tyres; in the pits or out of the car, set them (his words). <paramref name="OnWets"/> is what's on
-/// the car, so the fix is the other kind.</summary>
+/// the car, so the fix is the other kind. When it's said: <see cref="TyreWatch"/>.</summary>
 internal sealed record TyreFact(int Wetness, bool OnWets, bool InCar = true, bool InPits = false) : EventFact
 {
+    /// <summary>The rain is what makes it wets (very lightly wet; his, 12-24), so it's said.</summary>
+    public bool Rain { get; init; }
+
     public override string ToSpeech()
     {
         string fix = OnWets ? "dry tyres" : "wet tyres";
-        return InCar && !InPits
-            ? $"Track is {Wet(Wetness)}, box for {fix}"
-            : $"Consider setting to {fix}, track is {Wet(Wetness)}";
+        string track = $"rack is {Wet(Wetness)}{(Rain ? " with rain" : "")}";
+        return InCar && !InPits ? $"T{track}, box for {fix}" : $"Consider setting to {fix}, t{track}";
     }
 
     /// <summary>irsdk_TrackWetness in words.</summary>

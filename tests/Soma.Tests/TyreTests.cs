@@ -60,4 +60,74 @@ public class TyreTests
     [InlineData(5, -1)] // compound unknown (not in the car)
     public void NoMismatch(int wetness, int compound) =>
         Assert.Null(new TyreWatch().Mismatch(With(wetness, compound)));
+
+    private const int Drys = 0, Wets = 1;
+    private const double Dry = 0, Rain = 0.03;
+
+    /// <summary>At very lightly wet the rain decides (his, 12-24): raining, wets (the Red Bull Ring 12-09, "it was wets for that
+    /// f4 race"); not raining, drys (the Glen 12-20, Okayama 12-24). Drier than that, rain changes nothing.</summary>
+    [Theory]
+    [InlineData(3, Wets, Rain, null)]
+    [InlineData(3, Drys, Rain, "Track is very lightly wet with rain, box for wet tyres")]
+    [InlineData(3, Wets, Dry, "Track is very lightly wet, box for dry tyres")]
+    [InlineData(3, Drys, Dry, null)]
+    [InlineData(2, Drys, Rain, null)]
+    [InlineData(2, Wets, Rain, "Track is mostly dry, box for dry tyres")]
+    [InlineData(4, Drys, Rain, null)]
+    [InlineData(5, Drys, Rain, "Track is moderately wet, box for wet tyres")]
+    [InlineData(3, Wets, -1, "Track is very lightly wet, box for dry tyres")] // rain unknown: the level alone
+    public void TheRainDecidesAtVeryLightlyWet(int wetness, int compound, double rain, string? line)
+    {
+        Session session = With(wetness, compound);
+        (session.Precipitation, session.PlayerInCar) = (rain, true);
+        Assert.Equal(line, new TyreWatch().Mismatch(session)?.ToSpeech());
+    }
+
+    /// <summary>One frame each: the time, wetness, rain and tyre; the times a line came out.</summary>
+    private static List<double> SaidAt(params (double T, int Wetness, double Rain, int Compound)[] frames)
+    {
+        var watch = new TyreWatch();
+        var said = new List<double>();
+        foreach ((double t, int wetness, double rain, int compound) in frames)
+        {
+            Session session = With(wetness, compound);
+            (session.Precipitation, session.PlayerInCar, session.SessionTime) = (rain, compound >= 0, t);
+            if (watch.Update(session) is not null)
+            {
+                said.Add(t);
+            }
+        }
+        return said;
+    }
+
+    /// <summary>Okayama, 12-24: on wets as it dried, said 8 times in 9 minutes. Once now, when it has held.</summary>
+    [Fact]
+    public void ADryingTrackIsSaidOnce() =>
+        Assert.Equal([130], SaidAt((0, 4, Dry, Wets), (100, 3, Dry, Wets), (120, 3, Dry, Wets), (130, 3, Dry, Wets),
+            (200, 3, Dry, Wets), (300, 3, Dry, Wets), (400, 2, Dry, Wets)));
+
+    /// <summary>Heard in the garage, then he got in and drove off on the same tyres: he has decided (his, 12-24).</summary>
+    [Fact]
+    public void GettingInDoesNotSayItAgain() =>
+        Assert.Equal([5], SaidAt((0, 0, Dry, -1), (5, 5, Dry, Drys), (20, 5, Dry, -1), (25, 5, Dry, Drys), (90, 5, Dry, Drys)));
+
+    /// <summary>The crossover isn't the other answer: 3, 4 and back to 3 on wets is still the one he heard.</summary>
+    [Fact]
+    public void TheCrossoverAndBackIsNotNews() =>
+        Assert.Equal([0], SaidAt((0, 3, Dry, Wets), (50, 4, Dry, Wets), (100, 4, Dry, Wets), (150, 3, Dry, Wets), (200, 3, Dry, Wets)));
+
+    /// <summary>The rain comes back (wets are right again), then stops: that's a change.</summary>
+    [Fact]
+    public void RainThatComesAndGoesIsSaidAgain() =>
+        Assert.Equal([0, 240], SaidAt((0, 3, Dry, Wets), (50, 3, Rain, Wets), (100, 3, Rain, Wets), (200, 3, Dry, Wets), (240, 3, Dry, Wets)));
+
+    /// <summary>Rain round the edge of a drizzle for less than the hold says nothing.</summary>
+    [Fact]
+    public void AShortShowerSaysNothing() =>
+        Assert.Empty(SaidAt((0, 3, Dry, Drys), (50, 3, Rain, Drys), (70, 3, Rain, Drys), (75, 3, Dry, Drys), (120, 3, Dry, Drys)));
+
+    /// <summary>A new choice of tyres that's wrong too is said: back on drys in the wet.</summary>
+    [Fact]
+    public void ANewWrongTyreIsSaid() =>
+        Assert.Equal([0, 60], SaidAt((0, 5, Dry, Drys), (30, 5, Dry, Wets), (60, 5, Dry, Drys), (90, 5, Dry, Drys)));
 }
