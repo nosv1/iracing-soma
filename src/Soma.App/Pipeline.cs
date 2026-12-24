@@ -361,6 +361,9 @@ internal sealed class Pipeline(
     private string _burnKey = "";
     private PriorBurn? _burnFound;
 
+    /// <summary>The numbers from races.db for this track, car and dry / wet are back (looked up off the frame thread).</summary>
+    internal bool PriorsFound => Volatile.Read(ref _burnFound) is { } found && found.Key == _burnKey;
+
     /// <summary>The fuel call starts from his burn in earlier races here (12-12, his): looked up when the track, car or
     /// dry / wet changes, applied once it's back. Looked up again after anything is read into races.db (12-18 Monza: the
     /// startup lookup ran 10 s before the startup import, so the race ran without his practice burn); the old numbers
