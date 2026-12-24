@@ -87,7 +87,10 @@ internal static class PitWindowScore
         }
         PitLane? lane = PitLane.Learn(earlier.Concat(race.Cars.Select(c => c.Until(line.AtS))), window);
         int raceLaps = race.Cars.First(c => c.CarIdx == race.MyCarIdx).Lines.Max(l => l.Lap);
-        var plan = new BoxPlan(car.CarIdx, line.AtS, stop.StoppedS, TankLaps(race, line.Lap), raceLaps);
+        double? burn = Burn(race, line.Lap);
+        int? tankLaps = burn is { } b && race.TankL > 0 ? (int)(race.TankL / b) : null;
+        FuelStop? fuel = burn is { } perLap && race.MyFill is { } fill ? new FuelStop(fill.FixedS, perLap / fill.LitresPerS) : null;
+        var plan = new BoxPlan(car.CarIdx, line.AtS, stop.StoppedS, tankLaps, raceLaps, fuel);
         if (lane is null || PitWindow.Predict(race.Cars, plan, lane, window) is not { } call)
         {
             return null;
@@ -146,12 +149,12 @@ internal static class PitWindowScore
         return new SimpleGuess(named.Count, named.Count(There), named.Count(InWindow));
     }
 
-    /// <summary>The laps a full tank runs at his burn so far; null before it's known.</summary>
-    private static int? TankLaps(ScoredSession race, int lap)
+    /// <summary>His litres a lap so far; null before it's known.</summary>
+    private static double? Burn(ScoredSession race, int lap)
     {
         List<double> burns = [.. race.MyFuelByLap.Where(f => f.Key <= lap && race.MyFuelByLap.TryGetValue(f.Key - 1, out double was) && was > f.Value)
             .Select(f => race.MyFuelByLap[f.Key - 1] - f.Value)];
-        return burns.Count < MinBurnLaps || race.TankL <= 0 ? null : (int)(race.TankL / PitLane.Median(burns));
+        return burns.Count < MinBurnLaps ? null : PitLane.Median(burns);
     }
 
     private static string F(double v) => v.ToString("0.0", CultureInfo.InvariantCulture);

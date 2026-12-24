@@ -116,13 +116,17 @@ the date and how they were fixed.
     - pit exit 1.2 s off (median), 2.1 s at 80 %; the gap to a car that's there 1.3 s off, 3.0 s at 80 %;
     - named without an "if": right 73 % of 154. By race: Monza 83, Glen 12-15 79, Glen 12-20 71 (wet, then dry), Ricard 53 (15 names);
     - named "if he stays out": 77 of 106 stopped; of the 29 that didn't, 25 were there;
-    - of the cars really there, 67 % were named. First 60 %: of the 69 missed, 32 never stopped, their gap was just further off than the
+    - of the cars really there, 66 % were named. First 60 %: of the 69 missed, 32 never stopped, their gap was just further off than the
       window allows (17 of them at Glen 12-20, wet then dry); 22 were in the pits when asked; 13 stopped after; 2 had just left;
     - **cars in the pits when asked** (his, 12-24: "we need an estimate for where that car is going to end up"): placed by when
-      they went in, the lane, a usual stop for the class this race, and a slow out lap. There 24 times of 43 (Monza 10 of 11,
-      Glen 12-15 7 of 17, Ricard 5 of 12). The misses are the stop's length (33 s where the class took 51); with that known the
-      gap is 1.5 s off (median). So never a sure name: "if it's a usual stop" (?). Claude's idea, not measured (?): say it again
-      just before pit entry, when most of these cars are back out;
+      they went in, the lane, the least fuel they need (to the flag or a full tank; his own car's fill rate and burn) and a slow
+      out lap. There 19 times of 28. **No tyres assumed** (his: "it's okay if our strategy expects optimal to be no tire
+      changes"); first tried with the class's middle stop time, 24 of 43, dropped (his: "irrelevant": it falls between fuel only
+      and tyres). Eight of the 9 misses are longer stops: tyres (+20 s at Glen 12-15) or repairs. No fuel numbers for his car: not
+      placed, and that's fine (his: the math is for high-stakes races, where the numbers are in).
+    - **Known gaps, his:** in the middle of a race a rival's tyre stop doesn't cancel out yet; "1 out of the 3 stops or 2 stops is
+      going to be a tire change", so with several stops each needs both, fuel only and tyres. Claude's (?): once a car has
+      stood longer than its fuel takes, it's on tyres; ask again just before pit entry, not measured;
     - the simple guess (today's gaps less the stop): right 32 %, found 48 %. At Monza alone it found as many (17 of 35 against 18).
     - **Good enough to say in the car: 8 in 10** of the names said without an "if" (his, 12-24, down from Claude's 9: "just so
       we have some awareness of what might happen and we'll firm up the wording as we get more confident"). So the first

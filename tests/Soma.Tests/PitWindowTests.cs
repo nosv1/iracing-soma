@@ -10,6 +10,7 @@ public class PitWindowTests
 
     private static readonly PitLane Lane = new(CostS: 20, DriveS: 30, OutLapShare: 0.04, ExitPct: 0.05, Stops: 5);
     private static readonly PaceWindow Window = new();
+    private static readonly FuelStop Fuel = new(FixedS: 5, PerLapS: 2.5);
 
     /// <summary>A car lapping in <paramref name="lapS"/>, crossing the line <paramref name="offsetS"/> after the leader.</summary>
     private static CarRace Running(int idx, double offsetS, int laps = 10, double lapS = 100, int classId = GtClass) =>
@@ -17,7 +18,7 @@ public class PitWindowTests
 
     /// <summary>He's at the line of lap 10 at 1000 s; boxing this lap for 30 s: out at 1000 + 105 + 20 + 30 = 1155.</summary>
     private static PitWindowCall? Box(CarRace other, int? tankLaps = 50, int raceLaps = 40) =>
-        PitWindow.Predict([Running(Me, 0), other], new BoxPlan(Me, 1000, 30, tankLaps, raceLaps), Lane, Window);
+        PitWindow.Predict([Running(Me, 0), other], new BoxPlan(Me, 1000, 30, tankLaps, raceLaps, Fuel), Lane, Window);
 
     [Fact]
     public void HeComesOutBetweenTheCarsHalfAMinuteBack()
@@ -97,39 +98,33 @@ public class PitWindowTests
         Running(Other, 55, laps: 9) with { Stops = [new CarStop(inAtS, 1130, 0.05, 80, fromTrack, false)] };
 
     [Fact]
-    public void ACarInThePitsIsPlacedByAUsualStop()
+    public void ACarInThePitsIsPlacedByTheFuelItNeeds()
     {
-        // In at 996, 30 s of lane and 30 s stopped (as his, no other stops yet): out at 1056, a 104 s out lap: 1160, 5 s back.
-        // What it really did (out at 1130) isn't known yet.
+        // In at 996 on lap 10, 30 laps to go: 10 laps of fuel, 5 + 25 = 30 s, after 30 s of lane: out at 1056, a 104 s out
+        // lap: 1160, 5 s back. What it really did (out at 1130) isn't known yet.
         WindowCar car = Assert.Single(Box(Inside(996))!.Cars);
         Assert.Equal(5, car.GapS, 3);
         Assert.Equal(WindowCarState.InThePits, car.State);
-    }
-
-    [Fact]
-    public void AUsualStopIsWhatHisClassHasTaken()
-    {
-        // Three rivals stopped for 34 s this race, not his 30: 4 s later.
-        IEnumerable<CarRace> stopped = Enumerable.Range(3, 3).Select(i => Running(i, 0) with { Stops = [new CarStop(500, 564, 0.05, 34, true, false)] });
-        PitWindowCall call = PitWindow.Predict([Running(Me, 0), Inside(996), .. stopped], new BoxPlan(Me, 1000, 30, 50, 40), Lane, Window)!;
-        Assert.Equal(9, call.Cars.Single(c => c.CarIdx == Other).GapS, 3);
+        // Only 8 laps to go: 20 s of fuel is all it needs, 5 s sooner.
+        Assert.Equal(0, Assert.Single(Box(Inside(996), raceLaps: 18)!.Cars).GapS, 3);
+        Assert.Empty(PitWindow.Predict([Running(Me, 0), Inside(996)], new BoxPlan(Me, 1000, 30, 50, 40, null), Lane, Window)!.Cars);
     }
 
     [Fact]
     public void AnOverdueCarIsOutAnyMomentThenNotPlaced()
     {
-        // Everyone stops for 75 s: he's out at 1200. In at 880, due out at 985 and still there: out now at the earliest, past
+        // His own stop is 75 s: he's out at 1200. In at 925, due out at 985 and still there: out now at the earliest, past
         // pit exit at 1104 and 1204.
-        var plan = new BoxPlan(Me, 1000, 75, 50, 40);
-        Assert.Equal(4, Assert.Single(PitWindow.Predict([Running(Me, 0), Inside(880)], plan, Lane, Window)!.Cars).GapS, 3);
-        // 25 s late, or towed there: not placed.
-        Assert.Empty(PitWindow.Predict([Running(Me, 0), Inside(870)], plan, Lane, Window)!.Cars);
+        var plan = new BoxPlan(Me, 1000, 75, 50, 40, Fuel);
+        Assert.Equal(4, Assert.Single(PitWindow.Predict([Running(Me, 0), Inside(925)], plan, Lane, Window)!.Cars).GapS, 3);
+        // Over 20 s late, or towed there: not placed.
+        Assert.Empty(PitWindow.Predict([Running(Me, 0), Inside(910)], plan, Lane, Window)!.Cars);
         Assert.Empty(Box(Inside(996, fromTrack: false))!.Cars);
     }
 
     [Fact]
     public void WithoutHisPaceThereIsNoCall() =>
-        Assert.Null(PitWindow.Predict([Running(Me, 0, laps: 2), Running(Other, 55)], new BoxPlan(Me, 200, 30, 50, 40), Lane, Window));
+        Assert.Null(PitWindow.Predict([Running(Me, 0, laps: 2), Running(Other, 55)], new BoxPlan(Me, 200, 30, 50, 40, Fuel), Lane, Window));
 
     /// <summary>A car that stopped once: in on lap 6, pit exit 20 s plus the stop late, then a 4 s slow out lap.</summary>
     private static CarRace Stopped(int idx, double stoppedS, bool caution = false)

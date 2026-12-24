@@ -110,7 +110,7 @@ internal enum WindowCarState
     /// <summary>A full tank runs out soon: there "if he stays out" (his, 12-24).</summary>
     IfItStaysOut,
 
-    /// <summary>On pit road when asked: placed by a usual stop, so there if its stop is one (his, 12-24).</summary>
+    /// <summary>On pit road when asked: there if it only takes fuel (his, 12-24: the optimal stop, no tyres).</summary>
     InThePits,
 }
 
@@ -118,8 +118,12 @@ internal enum WindowCarState
 internal sealed record WindowCar(int CarIdx, double GapS, WindowCarState State);
 
 /// <summary>His stop: which car, asked when, how long stopped, the laps a full tank runs (null: not known) and the race's
-/// laps.</summary>
-internal sealed record BoxPlan(int CarIdx, double AskedAtS, double StoppedS, int? TankLaps, int RaceLaps);
+/// laps. <paramref name="Fuel"/>: what a rival's fuel takes (null: not known, a car in the pits isn't placed).</summary>
+internal sealed record BoxPlan(int CarIdx, double AskedAtS, double StoppedS, int? TankLaps, int RaceLaps, FuelStop? Fuel);
+
+/// <summary>A fuel-only stop: the fixed part, and the seconds of filling for each lap of fuel. From his own car's fill
+/// (<see cref="Briefing.FitFill"/>) and burn; his class's fuel-only stops ran within 3 s of it (12-24).</summary>
+internal sealed record FuelStop(double FixedS, double PerLapS);
 
 /// <summary>
 /// Who is around him if he boxes this lap (his design, 12-24; <see href="../../docs/backlog-ideas.md">backlog</see>, Pit
@@ -138,11 +142,15 @@ internal static class PitWindow
     /// <summary>No sign of a car for this many of its laps: it isn't running.</summary>
     public const double GoneAfterLaps = 1.5;
 
-    /// <summary>In the pits this much longer than a usual stop: repairs or retired, not placed.</summary>
+    /// <summary>In the pits this much longer than fuel takes: past four tyres too (about 20 s), so repairs or retired: not
+    /// placed.</summary>
     public const double OverdueS = 20;
 
-    /// <summary>What a car is placed with: the pit lane, how pace is read, when asked, how long a rival's stop takes.</summary>
-    private sealed record Known(PitLane Lane, PaceWindow Window, double NowS, double StopS);
+    /// <summary>What a car is placed with: the pit lane, how pace is read, his plan.</summary>
+    private sealed record Known(PitLane Lane, PaceWindow Window, BoxPlan Plan)
+    {
+        public double NowS => Plan.AskedAtS;
+    }
 
     /// <summary>A car's passes of pit exit: the first, the lap after it (an out lap is slower), then every lap.</summary>
     private readonly record struct Passes(double FirstS, double NextLapS, double LapS)
@@ -170,7 +178,7 @@ internal static class PitWindow
         }
         double exitS = me.Lines[^1].AtS + (typical * (1 + lane.ExitPct)) + lane.CostS + plan.StoppedS;
         List<CarRace> rivals = [.. field.Where(c => c.CarIdx != me.CarIdx && c.ClassId == me.ClassId).Select(c => c.Until(nowS))];
-        var known = new Known(lane, window, nowS, UsualStopS(rivals) ?? plan.StoppedS);
+        var known = new Known(lane, window, plan);
         List<WindowCar> cars = [];
         foreach (CarRace car in rivals)
         {
@@ -187,15 +195,20 @@ internal static class PitWindow
         return new PitWindowCall(exitS, [.. cars.OrderBy(c => c.GapS)]);
     }
 
-    /// <summary>How long his class has been stopping this race; null before enough stops (then: as long as his own).</summary>
-    private static double? UsualStopS(List<CarRace> rivals)
+    /// <summary>The lap the car last filled up on; 0 before its first stop.</summary>
+    private static int FilledAt(CarRace car) =>
+        car.Stops.LastOrDefault(s => s.Service) is { } last ? car.Lines.LastOrDefault(l => l.AtS < last.OutAtS)?.Lap ?? 0 : 0;
+
+    /// <summary>The least a car on pit road since <paramref name="inAtS"/> has to stop: fuel only, to the flag or to a full
+    /// tank, whichever is less (his, 12-24: "minimum fuel needed").</summary>
+    private static double LeastStopS(CarRace car, double inAtS, BoxPlan plan, FuelStop fuel)
     {
-        List<double> stops = [.. rivals.SelectMany(c => c.Stops).Where(s => s is { Service: true, FromTrack: true, Caution: false }).Select(s => s.StoppedS)];
-        return stops.Count < PitLane.MinStops ? null : PitLane.Median(stops);
+        int lap = (car.Lines.LastOrDefault(l => l.AtS <= inAtS)?.Lap ?? 0) + 1;
+        return fuel.FixedS + (Math.Max(0, Math.Min(lap - FilledAt(car), plan.RaceLaps - lap)) * fuel.PerLapS);
     }
 
-    /// <summary>When the car passes pit exit; null when it has no pace yet, isn't running, or is in the pits for more than a
-    /// stop.</summary>
+    /// <summary>When the car passes pit exit; null when it has no pace yet, isn't running, or is in the pits and
+    /// can't be placed.</summary>
     private static Passes? PassesOf(CarRace car, Known known)
     {
         if (car.Lines.Count == 0 || car.TypicalS(known.Window) is not { } typical)
@@ -206,9 +219,13 @@ internal static class PitWindow
         CarStop? last = car.Stops.Count > 0 ? car.Stops[^1] : null;
         if (last is { OutAtS: null })
         {
-            // On pit road now: out after a usual stop, or any moment when that's past.
-            double due = last.InAtS + known.Lane.DriveS + known.StopS;
-            return !last.FromTrack || known.NowS - due > OverdueS ? null : new Passes(Math.Max(due, known.NowS), outLap, typical);
+            // On pit road now: out once it has its fuel, or any moment when that's past.
+            if (!last.FromTrack || known.Plan.Fuel is not { } fuel)
+            {
+                return null;
+            }
+            double due = last.InAtS + known.Lane.DriveS + LeastStopS(car, last.InAtS, known.Plan, fuel);
+            return known.NowS - due > OverdueS ? null : new Passes(Math.Max(due, known.NowS), outLap, typical);
         }
         // From its last line, or from pit exit when that came later (its line was in the pit lane).
         CarLine line = car.Lines[^1];
@@ -231,8 +248,7 @@ internal static class PitWindow
         {
             return WindowCarState.IfItStaysOut;
         }
-        CarStop? last = car.Stops.LastOrDefault(s => s.Service);
-        int filledAt = last is null ? 0 : car.Lines.LastOrDefault(l => l.AtS < last.OutAtS)?.Lap ?? 0;
+        int filledAt = FilledAt(car);
         bool stopsAgain = plan.RaceLaps - filledAt > tank;
         return stopsAgain && filledAt + tank - car.Lines[^1].Lap <= DueWithinLaps ? WindowCarState.IfItStaysOut : WindowCarState.Sure;
     }

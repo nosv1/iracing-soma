@@ -4,7 +4,7 @@ namespace Soma.Tests;
 
 /// <summary>A session of races.db as <see cref="PitWindow"/> sees one, with what the score needs around it.</summary>
 internal sealed record ScoredSession(string Recording, int SessionNum, string Track, bool Race, int MyCarIdx, double TankL,
-    IReadOnlyList<CarRace> Cars, IReadOnlyDictionary<int, double> MyFuelByLap);
+    IReadOnlyList<CarRace> Cars, IReadOnlyDictionary<int, double> MyFuelByLap, FillRate? MyFill);
 
 /// <summary>Reads the road sessions of races.db (the test copy).</summary>
 internal static class PitWindowRaces
@@ -31,6 +31,17 @@ internal static class PitWindowRaces
 
     private const string DriversSql = """
         SELECT car_idx, car_class_id FROM drivers WHERE recording = $r AND subsession_id = $s AND session_num = $n
+        """;
+
+    /// <summary>His fuel-only stops in this car in earlier recordings, no repairs: what the briefing fits its fill from.</summary>
+    private const string FillsSql = """
+        SELECT s.fuel_added_l, s.stopped_s FROM stops s
+        JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id AND e.my_car_idx = s.car_idx
+        JOIN drivers d ON d.recording = s.recording AND d.subsession_id = s.subsession_id AND d.session_num = s.session_num AND d.car_idx = s.car_idx
+        WHERE s.recording < $r AND s.fuel_added_l > 0 AND s.tyres_changed = 0 AND COALESCE(s.repair_s, 0) = 0 AND COALESCE(s.opt_repair_s, 0) = 0
+            AND d.car = (SELECT m.car FROM drivers m JOIN events f ON f.recording = m.recording AND f.subsession_id = m.subsession_id AND f.my_car_idx = m.car_idx
+                WHERE m.recording = $r AND m.subsession_id = $s AND m.session_num = $n)
+        ORDER BY s.recording DESC, s.in_at_s DESC
         """;
 
     private sealed record Key(string Recording, long SubSession, int Num);
@@ -72,7 +83,8 @@ internal static class PitWindowRaces
             .Select(g => new CarRace(g.Key, classes.GetValueOrDefault(g.Key), [.. g.Select(x => x.Line)], [.. stops[g.Key]]))];
         Dictionary<int, double> fuel = lines.Where(l => l.Car == me && l.Line.Green && l.Fuel is not null)
             .GroupBy(l => l.Line.Lap).ToDictionary(g => g.Key, g => g.Last().Fuel!.Value);
-        return new ScoredSession(key.Recording, key.Num, track, race, me, tankL, cars, fuel);
+        FillRate? fill = race ? Briefing.FitFill(Rows(db, FillsSql, key, r => (r.GetDouble(0), r.GetDouble(1)))) : null;
+        return new ScoredSession(key.Recording, key.Num, track, race, me, tankL, cars, fuel, fill);
     }
 
     private static List<T> Rows<T>(SqliteConnection db, string sql, Key key, Func<SqliteDataReader, T> read)
