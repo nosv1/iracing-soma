@@ -114,8 +114,12 @@ ticked moments decide when it's said:
 times (`Gaps.LiveS`, the same thing the relative uses).
 
 **9. The voice.** `Engineer` (`Engineer.cs`) queues lines and speaks them on its own thread, never
-over the spotter. `VoiceBank` renders text with Kokoro (spotter clips are rendered once and cached; countdowns and repeated lines are
-rendered ahead, and an incident line from the moment its count moves, `VoiceBank.Prepare`),
+over the spotter. `VoiceBank` renders text with Kokoro. A line takes 1 to 5 s to make, so
+whatever is known before it's due is rendered ahead (12-23): **fixed lines** (`CountdownPhrases`: countdowns, repairs, flags,
+"Down to P8", "Turn 5", "12 laps to go") once per voice and speed, kept on disk with the spotter clips; **held lines** from the moment
+they're held for a spot, a window or a caution moment (`Pipeline.RenderAhead`, `LinesAhead`), and an incident line from the
+moment its count moves. A line is rendered sentence by sentence, so a gap measured again when it's said costs that sentence
+only. A line due now goes before anything rendering ahead.
 `Loudness` evens them out, `RadioEffect` adds the team-radio sound, `AudioOut` plays them. `CallLog`
 keeps the last 200 calls for the page's "What Soma said" tab.
 

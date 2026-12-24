@@ -113,6 +113,9 @@ internal sealed class CallScheduler
     private readonly List<EventFact> _nextSpot = [];
     private double? _prevLapDist;
 
+    /// <summary>The calls waiting for a spot or a caution moment, to render ahead.</summary>
+    public IEnumerable<EventFact> Waiting => [.. _spot1, .. _spot2, .. _nextSpot, .. _cautionFirst, .. _cautionAfter];
+
     public static FactKind KindOf(EventFact fact) => fact switch
     {
         CaughtFact => FactKind.CaughtCall,

@@ -32,6 +32,11 @@ internal sealed class PitLeaveWatch
     /// <summary>Soma's error on when a car reaches pit exit (the Glen 12-20: 2 s late); set on the page.</summary>
     public const double DefaultCushionS = 2;
 
+    /// <summary>The same against the pace car (his, 12-23, Talladega: "add a small little cushion"): there was none, and "Go
+    /// now" would have put him out 0.7 s behind it, his getaway slower than <see cref="DefaultLaunchS"/>. Covers that and his
+    /// reaction; set on the page.</summary>
+    public const double DefaultCautionCushionS = 3;
+
     /// <summary>What his out lap costs against his typical lap, the limiter taken out, percent (the Glen 12-20: 4 to 5 s of
     /// a 104 s lap; his: "some percent of the lap time for the moment", until it's measured per track); set on the page.</summary>
     public const double DefaultOutLapPercent = 4;
@@ -53,6 +58,7 @@ internal sealed class PitLeaveWatch
     public IReadOnlyList<int> MarksS { get; set; } = DefaultMarksS;
     public double LaunchS { get; set; } = DefaultLaunchS;
     public double CushionS { get; set; } = DefaultCushionS;
+    public double CautionCushionS { get; set; } = DefaultCautionCushionS;
     public double OutLapPercent { get; set; } = DefaultOutLapPercent;
 
     /// <summary>A car about to pass pit exit: when, and how much margin he has against it.</summary>
@@ -60,6 +66,7 @@ internal sealed class PitLeaveWatch
 
     private double? _marginS;
     private int? _targetIdx;
+    private Threat? _target;
     private int _lowestSaid = int.MaxValue;
     private (double Dist, double Time)? _pacePrev;
     private double? _paceLapsPerS;
@@ -71,7 +78,24 @@ internal sealed class PitLeaveWatch
     /// <summary>Each car's laps done when it drove onto pit road, this session.</summary>
     private readonly Dictionary<int, List<int>> _pitLaps = [];
 
+    /// <summary>The count is being said: from its first mark until "Go now", or until it no longer applies. The repair
+    /// countdown is quiet meanwhile (his, 12-23: "prioritize the leave before pace car time, and then when that expires,
+    /// resume the count for the repair time").</summary>
+    public bool Counting => _marginS is > 0 && _lowestSaid is > 0 and < int.MaxValue;
+
+    /// <summary>The next mark's line while a count runs, to render ahead ("Leave in 30 to stay ahead of P7"); null without one.</summary>
+    public EventFact? Next { get; private set; }
+
     public EventFact? Update(Session session)
+    {
+        EventFact? said = Watch(session);
+        Next = _marginS is { } left && _target is { } target && MarksS.Where(m => m < left && m < _lowestSaid).Select(m => (int?)m).Max() is { } mark
+            ? new LeaveFact(mark, First: _lowestSaid == int.MaxValue) { For = target.For, Position = target.Position }
+            : null;
+        return said;
+    }
+
+    private EventFact? Watch(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
         TrackPaceCar(session);
@@ -97,6 +121,7 @@ internal sealed class PitLeaveWatch
             (_marginS, _targetIdx, _lowestSaid) = (null, target.CarIdx, int.MaxValue);
         }
         double? before = _marginS;
+        _target = target;
         _marginS = target.MarginS;
         if (before is { } was && target.MarginS > was + LapAroundS)
         {
@@ -256,7 +281,7 @@ internal sealed class PitLeaveWatch
         if (session.CautionOut)
         {
             return session.PaceCarLapDist is { } d && _paceLapsPerS is > 0 and { } v
-                ? [new Threat(-1, (((exit - d) % 1) + 1) % 1 / v, ((((exit - d) % 1) + 1) % 1 / v) - out0, LeaveFor.Lap, 0)]
+                ? [new Threat(-1, (((exit - d) % 1) + 1) % 1 / v, ((((exit - d) % 1) + 1) % 1 / v) - out0 - CautionCushionS, LeaveFor.Lap, 0)]
                 : [];
         }
         if (_missed.Count > 0)

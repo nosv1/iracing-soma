@@ -4,6 +4,18 @@ Bugs from the [backlog](backlog.md) once fixed (his, 12-23: "if bugs get fixed, 
 archive of some sort so backlog stays lean and relevant"). Newest first; each says when and how it was fixed, then the
 entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
+## Built 12-23, evening
+
+- **Lines rendered ahead** (his, after Talladega: "things that could be pre-rendered"; `claude/render-ahead`): the repair countdown
+  was 0.7 to 1.1 s late, its long marks rendered as they were due. Fixed lines have clips, held lines render as they're held,
+  sentence by sentence.
+- **A cushion under caution** (his, same race; `claude/render-ahead`): "Go now" was the last possible moment to beat the pace car, and 0.7 s
+  too late at Talladega; now 3 s earlier, a setting. Test from the recording (`talladega_leaves_caution`).
+- **Two pit countdowns at once** (his, 12-23, Talladega: "it can be confusing"; `claude/render-ahead`): the leave count first; the
+  repair count is quiet from its first mark to "Go now", then back. "Repairs done" is still said.
+- **Turn numbers rendered ahead** (12-19, his first out lap): each line took about 1 s to render, most of its 1.5 s
+  lead; render the 15 lines on joining, like the countdowns.
+
 ## Built, moved in the 12-23 cleanup
 
 Calls and ideas that were built before 12-23 and never left the backlog; each entry as it stood (its own text says

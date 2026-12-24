@@ -67,6 +67,40 @@ public class PitLeaveTests
             At(5, 29 + extra, 8 + extra)), s => s.Contains("ahead of P4", StringComparison.Ordinal) && s.StartsWith("Leave in 30", StringComparison.Ordinal));
     }
 
+    /// <summary>talladega_leaves_caution (12-23): he left at 711.1 s, before "Go now", and was out 4.7 s ahead of the pace car
+    /// (719.8 against 724.45 s), 8.7 s from the stall. "Go now" was due at 716.6 s: out at 725.3, behind it. Said now, the
+    /// same getaway has him out ahead with time to react.</summary>
+    [Fact]
+    public void UnderCautionGoNowIsInTimeForThePaceCar()
+    {
+        const double PaceCarAtExitS = 724.45, HisDriveOutS = 8.7, ReactionS = 1;
+        var watch = new PitLeaveWatch();
+        Session? session = null;
+        double? thirtyAt = null;
+        foreach (Frame frame in Recordings.Loader("talladega_leaves_caution").Frames())
+        {
+            session = Handler.OnFrame(session, frame, null).Session;
+            session.PriorPitExitPct = 0.978;
+            if (watch.Update(session) is LeaveFact { SecondsLeft: 30, SpareOptionalS: null })
+            {
+                thirtyAt = session.SessionTime;
+            }
+        }
+        double goAt = Assert.NotNull(thirtyAt) + 30;
+        Assert.InRange(PaceCarAtExitS - (goAt + HisDriveOutS + ReactionS), 0.5, 3);
+    }
+
+    /// <summary>Counting from the first mark to "Go now", so the repair countdown is back after it.</summary>
+    [Fact]
+    public void TheCountRunsFromItsFirstMarkToGoNow()
+    {
+        double extra = Out + Cushion + OutLap;
+        var watch = new PitLeaveWatch();
+        bool[] counting = [.. new[] { At(0, 40 + extra), At(1, 29.5 + extra), At(2, 9.5 + extra), At(3, -0.5 + extra), At(4, -1.5 + extra) }
+            .Select(f => { watch.Update(f); return watch.Counting; })];
+        Assert.Equal([false, true, true, false, false], counting);
+    }
+
     [Fact]
     public void NoRepairsNoCount() => Assert.Empty(Said(At(0, 60, optional: 0), At(1, 25, optional: 0)));
 }

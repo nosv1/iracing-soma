@@ -20,7 +20,7 @@ internal sealed class LiveSource : IDisposable
         _onFrame = onFrame ?? throw new ArgumentNullException(nameof(onFrame));
         _say = say ?? throw new ArgumentNullException(nameof(say));
         _sdk.UpdateInterval = 1; // every frame: the spotter can't wait
-        _sdk.OnConnected += () => { Log.Info("connected to iRacing"); _recorder?.Connected(); _say("Connected"); };
+        _sdk.OnConnected += () => { Log.Info("connected to iRacing"); _recorder?.Connected(); _say(CountdownPhrases.Connected); };
         _sdk.OnDisconnected += OnDisconnected;
         _sdk.OnException += e => Log.Error("iRacing SDK", e);
         _sdk.OnSessionInfo += OnSessionInfo;

@@ -161,6 +161,8 @@ internal sealed record SomaSettings
     public double PitLaunchS { get; init; } = PitLeaveWatch.DefaultLaunchS;
     /// <summary>Leave the pits (12-20): Soma's error on a car's arrival at pit exit, and his out lap's loss.</summary>
     public double PitLeaveCushionS { get; init; } = PitLeaveWatch.DefaultCushionS;
+    /// <summary>The same against the pace car, his reaction in it (12-23).</summary>
+    public double PitLeaveCautionCushionS { get; init; } = PitLeaveWatch.DefaultCautionCushionS;
     public double PitLeaveOutLapPercent { get; init; } = PitLeaveWatch.DefaultOutLapPercent;
     /// <summary>Cold tyres (12-21): said this many seconds before the pit exit line.</summary>
     public double ColdTyresBeforeExitS { get; init; } = ColdTyresWatch.DefaultBeforeExitS;
@@ -359,6 +361,7 @@ internal sealed record SomaSettings
             .Select(t => t with { Pcts = TrackSectionsSaved.Clean(t.Pcts) })],
         PitLaunchS = Math.Clamp(double.IsFinite(PitLaunchS) ? PitLaunchS : PitLeaveWatch.DefaultLaunchS, 0, 10),
         ColdTyresBeforeExitS = Math.Clamp(double.IsFinite(ColdTyresBeforeExitS) ? ColdTyresBeforeExitS : ColdTyresWatch.DefaultBeforeExitS, 0, 15),
+        PitLeaveCautionCushionS = Math.Clamp(double.IsFinite(PitLeaveCautionCushionS) ? PitLeaveCautionCushionS : PitLeaveWatch.DefaultCautionCushionS, 0, 10),
         PitLeaveCushionS = Math.Clamp(double.IsFinite(PitLeaveCushionS) ? PitLeaveCushionS : PitLeaveWatch.DefaultCushionS, 0, 10),
         PitLeaveOutLapPercent = Math.Clamp(double.IsFinite(PitLeaveOutLapPercent) ? PitLeaveOutLapPercent : PitLeaveWatch.DefaultOutLapPercent, 0, 20),
         RunMinLaps = Math.Clamp(RunMinLaps, 1, 20),
