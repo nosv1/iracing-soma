@@ -8,7 +8,7 @@ public class PitWindowTests
     private const int Other = 2;
     private const int GtClass = 7;
 
-    private static readonly PitLane Lane = new(CostS: 20, OutLapShare: 0.04, ExitPct: 0.05, Stops: 5);
+    private static readonly PitLane Lane = new(CostS: 20, DriveS: 30, OutLapShare: 0.04, ExitPct: 0.05, Stops: 5);
     private static readonly PaceWindow Window = new();
 
     /// <summary>A car lapping in <paramref name="lapS"/>, crossing the line <paramref name="offsetS"/> after the leader.</summary>
@@ -89,12 +89,42 @@ public class PitWindowTests
     }
 
     [Fact]
-    public void ACarInThePitsOrGoneIsntPlaced()
+    public void AGoneCarIsntPlaced() =>
+        Assert.Empty(Box(Running(Other, 55, laps: 7))!.Cars); // last seen at 755, over a lap and a half ago
+
+    /// <summary>A car that went in at <paramref name="inAtS"/> and is still there at 1000 s.</summary>
+    private static CarRace Inside(double inAtS, bool fromTrack = true) =>
+        Running(Other, 55, laps: 9) with { Stops = [new CarStop(inAtS, 1130, 0.05, 80, fromTrack, false)] };
+
+    [Fact]
+    public void ACarInThePitsIsPlacedByAUsualStop()
     {
-        CarRace inside = Running(Other, 55, laps: 9) with { Stops = [new CarStop(990, 1040, 0.05, 30, true, false)] };
-        Assert.Empty(Box(inside)!.Cars);
-        // Last seen at 755, over a lap and a half ago.
-        Assert.Empty(Box(Running(Other, 55, laps: 7))!.Cars);
+        // In at 996, 30 s of lane and 30 s stopped (as his, no other stops yet): out at 1056, a 104 s out lap: 1160, 5 s back.
+        // What it really did (out at 1130) isn't known yet.
+        WindowCar car = Assert.Single(Box(Inside(996))!.Cars);
+        Assert.Equal(5, car.GapS, 3);
+        Assert.Equal(WindowCarState.InThePits, car.State);
+    }
+
+    [Fact]
+    public void AUsualStopIsWhatHisClassHasTaken()
+    {
+        // Three rivals stopped for 34 s this race, not his 30: 4 s later.
+        IEnumerable<CarRace> stopped = Enumerable.Range(3, 3).Select(i => Running(i, 0) with { Stops = [new CarStop(500, 564, 0.05, 34, true, false)] });
+        PitWindowCall call = PitWindow.Predict([Running(Me, 0), Inside(996), .. stopped], new BoxPlan(Me, 1000, 30, 50, 40), Lane, Window)!;
+        Assert.Equal(9, call.Cars.Single(c => c.CarIdx == Other).GapS, 3);
+    }
+
+    [Fact]
+    public void AnOverdueCarIsOutAnyMomentThenNotPlaced()
+    {
+        // Everyone stops for 75 s: he's out at 1200. In at 880, due out at 985 and still there: out now at the earliest, past
+        // pit exit at 1104 and 1204.
+        var plan = new BoxPlan(Me, 1000, 75, 50, 40);
+        Assert.Equal(4, Assert.Single(PitWindow.Predict([Running(Me, 0), Inside(880)], plan, Lane, Window)!.Cars).GapS, 3);
+        // 25 s late, or towed there: not placed.
+        Assert.Empty(PitWindow.Predict([Running(Me, 0), Inside(870)], plan, Lane, Window)!.Cars);
+        Assert.Empty(Box(Inside(996, fromTrack: false))!.Cars);
     }
 
     [Fact]
@@ -121,6 +151,7 @@ public class PitWindowTests
         PitLane lane = PitLane.Learn([Stopped(1, 30), Stopped(2, 25), Stopped(3, 40), Stopped(4, 30, caution: true)], Window)!;
         Assert.Equal(3, lane.Stops);
         Assert.Equal(20, lane.CostS, 3);
+        Assert.Equal(30, lane.DriveS, 3);
         Assert.Equal(0.04, lane.OutLapShare, 3);
         Assert.Equal(0.05, lane.ExitPct, 3);
         Assert.Null(PitLane.Learn([Stopped(1, 30), Stopped(2, 25)], Window));

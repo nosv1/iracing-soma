@@ -179,6 +179,7 @@ internal static class PitWindowScore
         List<MarkedCar> named = [.. stops.SelectMany(s => s.Named)];
         List<MarkedCar> sure = [.. named.Where(n => n.Said!.State == WindowCarState.Sure)];
         List<MarkedCar> ifs = [.. named.Where(n => n.Said!.State == WindowCarState.IfItStaysOut)];
+        List<MarkedCar> inPits = [.. named.Where(n => n.Said!.State == WindowCarState.InThePits)];
         int found = named.Count(n => InWindow(n.Was));
         int window = found + stops.Sum(s => s.Missed.Count);
         return
@@ -186,6 +187,7 @@ internal static class PitWindowScore
             $"  pit exit off by         {Miss(stops.Select(s => s.ExitMissS))}",
             $"  sure names right        {Of(sure.Count(n => There(n.Was)), sure.Count)}, {Wrong(sure)}",
             $"  'if he stays out'       {Of(ifs.Count(n => There(n.Was)), ifs.Count)} there, {Wrong(ifs)}",
+            $"  in the pits when asked  {Of(inPits.Count(n => There(n.Was)), inPits.Count)} there, {Wrong(inPits)}",
             $"  gap off by              {Miss(named.Where(n => There(n.Was)).Select(n => n.Said!.GapS - n.Was.GapS))}",
             $"  really there, named     {Of(found, window)}",
             $"  simple guess            {Of(stops.Sum(s => s.Simple.NamedThere), stops.Sum(s => s.Simple.Named))} right, named {Of(stops.Sum(s => s.Simple.Found), window)} of those there",
@@ -197,10 +199,17 @@ internal static class PitWindowScore
     {
         ArgumentNullException.ThrowIfNull(stop);
         string named = string.Join(", ", stop.Named.Select(n =>
-            $"car {n.CarIdx} {F(n.Said!.GapS)}{(n.Said.State == WindowCarState.Sure ? "" : " if it stays out")} [{Was(n.Was)}]"));
+            $"car {n.CarIdx} {F(n.Said!.GapS)}{Says(n.Said.State)} [{Was(n.Was)}]"));
         string missed = string.Join(", ", stop.Missed.Select(m => $"car {m.CarIdx} {F(m.Was.GapS)}"));
         return $"  lap {stop.Lap}: exit off {F(stop.ExitMissS)} s; said {(named.Length == 0 ? "clear" : named)}{(missed.Length == 0 ? "" : $"; missed {missed}")}";
     }
+
+    private static string Says(WindowCarState state) => state switch
+    {
+        WindowCarState.IfItStaysOut => " if it stays out",
+        WindowCarState.InThePits => " in the pits now",
+        _ => "",
+    };
 
     private static string Was(Outcome was) => was.Found switch
     {

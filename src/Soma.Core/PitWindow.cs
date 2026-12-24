@@ -34,8 +34,8 @@ internal sealed record CarRace(int CarIdx, int ClassId, IReadOnlyList<CarLine> L
 /// <summary>What a stop costs at a track, measured from stops there. <paramref name="CostS"/>: seconds a stop adds up to
 /// pit exit, less the time stopped (seconds: his, 12-24, pit lane doesn't scale with the lap).
 /// <paramref name="OutLapShare"/>: how much slower the rest of the out lap is, a share of the car's typical lap (his, 12-24:
-/// time lost a lap is a percent, tracks differ).</summary>
-internal sealed record PitLane(double CostS, double OutLapShare, double ExitPct, int Stops)
+/// time lost a lap is a percent, tracks differ). <paramref name="DriveS"/>: pit entry to pit exit, less the time stopped.</summary>
+internal sealed record PitLane(double CostS, double DriveS, double OutLapShare, double ExitPct, int Stops)
 {
     /// <summary>Fewer stops than this: not known.</summary>
     public const int MinStops = 3;
@@ -52,14 +52,14 @@ internal sealed record PitLane(double CostS, double OutLapShare, double ExitPct,
     public static PitLane? Learn(IEnumerable<CarRace> cars, PaceWindow window)
     {
         ArgumentNullException.ThrowIfNull(cars);
-        List<(double Cost, double? OutLap, double Pct)> seen = [.. cars.SelectMany(c => c.Stops.Select(s => Measure(c, s, window)))
+        List<(double Cost, double Drive, double? OutLap, double Pct)> seen = [.. cars.SelectMany(c => c.Stops.Select(s => Measure(c, s, window)))
             .Where(m => m is not null).Select(m => m!.Value)];
         if (seen.Count < MinStops)
         {
             return null;
         }
         List<double> outLaps = [.. seen.Where(m => m.OutLap is not null).Select(m => m.OutLap!.Value)];
-        return new PitLane(Median(seen.Select(m => m.Cost)), outLaps.Count == 0 ? UsualOutLapShare : Median(outLaps), Median(seen.Select(m => m.Pct)), seen.Count);
+        return new PitLane(Median(seen.Select(m => m.Cost)), Median(seen.Select(m => m.Drive)), outLaps.Count == 0 ? UsualOutLapShare : Median(outLaps), Median(seen.Select(m => m.Pct)), seen.Count);
     }
 
     /// <summary>The line he decides at: the last one crossed on track before pit entry, when pit exit comes on the next
@@ -72,7 +72,7 @@ internal sealed record PitLane(double CostS, double OutLapShare, double ExitPct,
         return line is not null && stop.OutAtS is { } outAt && car.Lines.Count(l => l.AtS > line.AtS && l.AtS <= outAt) == 1 ? line : null;
     }
 
-    private static (double Cost, double? OutLap, double Pct)? Measure(CarRace car, CarStop stop, PaceWindow window)
+    private static (double Cost, double Drive, double? OutLap, double Pct)? Measure(CarRace car, CarStop stop, PaceWindow window)
     {
         if (!stop.FromTrack || stop.Caution || stop.OutAtS is not { } outAt || stop.OutPct is < 0 or > 0.5
             || DecisionLine(car, stop) is not { } line || car.Until(line.AtS).TypicalS(window) is not { } typical)
@@ -87,7 +87,7 @@ internal sealed record PitLane(double CostS, double OutLapShare, double ExitPct,
         double? outLap = car.Lines.FirstOrDefault(l => l.AtS > outAt) is { PitRoad: false } next
             ? (next.AtS - outAt - (typical * (1 - stop.OutPct))) / typical
             : null;
-        return (cost, outLap, stop.OutPct);
+        return (cost, outAt - stop.InAtS - stop.StoppedS, outLap, stop.OutPct);
     }
 
     internal static double Median(IEnumerable<double> values)
@@ -109,6 +109,9 @@ internal enum WindowCarState
 
     /// <summary>A full tank runs out soon: there "if he stays out" (his, 12-24).</summary>
     IfItStaysOut,
+
+    /// <summary>On pit road when asked: placed by a usual stop, so there if its stop is one (his, 12-24).</summary>
+    InThePits,
 }
 
 /// <summary>A car around him at pit exit; <paramref name="GapS"/> + = behind him.</summary>
@@ -135,6 +138,24 @@ internal static class PitWindow
     /// <summary>No sign of a car for this many of its laps: it isn't running.</summary>
     public const double GoneAfterLaps = 1.5;
 
+    /// <summary>In the pits this much longer than a usual stop: repairs or retired, not placed.</summary>
+    public const double OverdueS = 20;
+
+    /// <summary>What a car is placed with: the pit lane, how pace is read, when asked, how long a rival's stop takes.</summary>
+    private sealed record Known(PitLane Lane, PaceWindow Window, double NowS, double StopS);
+
+    /// <summary>A car's passes of pit exit: the first, the lap after it (an out lap is slower), then every lap.</summary>
+    private readonly record struct Passes(double FirstS, double NextLapS, double LapS)
+    {
+        /// <summary>The pass nearest to <paramref name="atS"/>.</summary>
+        public double Nearest(double atS)
+        {
+            double second = FirstS + NextLapS;
+            double later = second + (Math.Max(0, Math.Round((atS - second) / LapS)) * LapS);
+            return Math.Abs(FirstS - atS) <= Math.Abs(later - atS) ? FirstS : later;
+        }
+    }
+
     /// <summary>Null when he, or the pit lane, isn't known well enough.</summary>
     public static PitWindowCall? Predict(IReadOnlyList<CarRace> field, BoxPlan plan, PitLane lane, PaceWindow window)
     {
@@ -148,15 +169,16 @@ internal static class PitWindow
             return null;
         }
         double exitS = me.Lines[^1].AtS + (typical * (1 + lane.ExitPct)) + lane.CostS + plan.StoppedS;
+        List<CarRace> rivals = [.. field.Where(c => c.CarIdx != me.CarIdx && c.ClassId == me.ClassId).Select(c => c.Until(nowS))];
+        var known = new Known(lane, window, nowS, UsualStopS(rivals) ?? plan.StoppedS);
         List<WindowCar> cars = [];
-        foreach (CarRace car in field.Where(c => c.CarIdx != me.CarIdx && c.ClassId == me.ClassId).Select(c => c.Until(nowS)))
+        foreach (CarRace car in rivals)
         {
-            if (NextPass(car, lane, window, nowS) is not { } next)
+            if (PassesOf(car, known) is not { } passes)
             {
                 continue;
             }
-            // Its pass nearest to his exit.
-            double gap = next.FirstS + (Math.Max(0, Math.Round((exitS - next.FirstS) / next.LapS)) * next.LapS) - exitS;
+            double gap = passes.Nearest(exitS) - exitS;
             if (gap is >= -AheadS and <= BehindS)
             {
                 cars.Add(new WindowCar(car.CarIdx, gap, State(car, plan)));
@@ -165,28 +187,46 @@ internal static class PitWindow
         return new PitWindowCall(exitS, [.. cars.OrderBy(c => c.GapS)]);
     }
 
-    /// <summary>When the car next passes pit exit on track, and every how long after that; null when it's on pit road, has
-    /// no pace yet, or isn't running.</summary>
-    private static (double FirstS, double LapS)? NextPass(CarRace car, PitLane lane, PaceWindow window, double nowS)
+    /// <summary>How long his class has been stopping this race; null before enough stops (then: as long as his own).</summary>
+    private static double? UsualStopS(List<CarRace> rivals)
     {
-        if (car.Lines.Count == 0 || car.Stops.Any(s => s.OutAtS is null) || car.TypicalS(window) is not { } typical)
+        List<double> stops = [.. rivals.SelectMany(c => c.Stops).Where(s => s is { Service: true, FromTrack: true, Caution: false }).Select(s => s.StoppedS)];
+        return stops.Count < PitLane.MinStops ? null : PitLane.Median(stops);
+    }
+
+    /// <summary>When the car passes pit exit; null when it has no pace yet, isn't running, or is in the pits for more than a
+    /// stop.</summary>
+    private static Passes? PassesOf(CarRace car, Known known)
+    {
+        if (car.Lines.Count == 0 || car.TypicalS(known.Window) is not { } typical)
         {
             return null;
         }
-        // From its last line, or from pit exit when that came later (its line was in the pit lane), with a slow out lap to come.
-        CarLine line = car.Lines[^1];
-        double firstPass = line.AtS + (typical * lane.ExitPct);
-        double seen = line.AtS;
-        if (car.Stops.Count > 0 && car.Stops[^1].OutAtS is { } outAt && outAt > line.AtS)
+        double outLap = typical * (1 + known.Lane.OutLapShare);
+        CarStop? last = car.Stops.Count > 0 ? car.Stops[^1] : null;
+        if (last is { OutAtS: null })
         {
-            firstPass = outAt + (typical * (1 + lane.OutLapShare));
-            seen = outAt;
+            // On pit road now: out after a usual stop, or any moment when that's past.
+            double due = last.InAtS + known.Lane.DriveS + known.StopS;
+            return !last.FromTrack || known.NowS - due > OverdueS ? null : new Passes(Math.Max(due, known.NowS), outLap, typical);
         }
-        return nowS - seen > GoneAfterLaps * typical ? null : (firstPass, typical);
+        // From its last line, or from pit exit when that came later (its line was in the pit lane).
+        CarLine line = car.Lines[^1];
+        bool justOut = last?.OutAtS > line.AtS;
+        double seen = justOut ? last!.OutAtS!.Value : line.AtS;
+        if (known.NowS - seen > GoneAfterLaps * typical)
+        {
+            return null;
+        }
+        return justOut ? new Passes(seen, outLap, typical) : new Passes(line.AtS + (typical * known.Lane.ExitPct), typical, typical);
     }
 
     private static WindowCarState State(CarRace car, BoxPlan plan)
     {
+        if (car.Stops.Count > 0 && car.Stops[^1].OutAtS is null)
+        {
+            return WindowCarState.InThePits;
+        }
         if (plan.TankLaps is not { } tank)
         {
             return WindowCarState.IfItStaysOut;

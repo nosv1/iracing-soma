@@ -1283,7 +1283,8 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 **Handoff, 12-24, race outlook designed, pit window scored (read this one first; the 12-23 one below is still the code state):**
 - **On `main` (his OK, 12-24):** the pit window math and its score; nothing spoken, nothing to test in the car.
 - **Said in the car from 8 in 10** of the sure names right (his; 73 % now), with careful wording that firms up as it improves.
-- **Next on it:** place the cars that are in the pits when asked (22 of the 69 missed).
+- **Branch `claude/pit-window-in-pits`, his to merge:** cars in the pits when asked are placed by a usual stop; found 60 to 67 %.
+- **Next on it (?):** ask again just before pit entry; most of the cars in the pits, or about to stop, have shown their hand by then.
 - **He owes, no hurry:** the **?** items in Pit window traffic (window from 2 s ahead of his exit, who catches him on the out
   lap, "if he stays out" for cars due to stop).
 - **The number everything waits on:** a tyre model. The fuel and tyre test (backlog) gives it; Ricard's 12 fuel-only cars against
