@@ -70,6 +70,14 @@ the date and how they were fixed.
   and stops, so predict from lap N of a finished race and compare with what happened. First try, 54 races, gap now + 5 laps
   of typical-lap difference, cars within 30 s: ovals with no stop or caution 0.8 s off (median), road 3.4 s (assuming the
   gap stays the same: 4.2 s); with a stop by either car, 30 to 45 s off. Stops are the part to solve.
+  **Net position, the base for piece 3** (his, from the ACC Soma): every car's gap with the pit time it still owes baked in, so
+  the position doesn't jump as cars stop. The ACC league's stop was fixed; here he sees the flexible fuel and tyres as the
+  hard part. Claude's answer (?): dry, the fuel a car still needs doesn't depend on when or in how many stops, so what it owes
+  is its stops left x the lane + that fuel; tyres (about 20 s) are the unknown. Keep the best guess and give a range that
+  narrows as cars stop. Tried on cars with one stop, during the stops, against the order once all had stopped: off by 1.3
+  places at Ricard (road order 1.6), 1.4 at Monza (2.2), 2.2 at the Glen 12-15 (2.4). His own at Ricard, of 21 one-stop cars:
+  lap 22 18th on the road, 10th net, 10th in the end; the range 6 to 16 on lap 20, 9 to 11 on lap 22, 10 on lap 23. Fix: a
+  car that crosses the line in pit lane owes less than a whole stop (his lap 21 jumped to 13th).
 - **Pit window traffic** (12-24, his; strategist; decision: box this lap or wait). Each lap of the fuel window: if he boxes
   now, who is around him on the out lap?
   - **His definition of clear:** racing for position, 1 second ahead. A car ahead that's as quick or quicker doesn't count
@@ -114,6 +122,9 @@ the date and how they were fixed.
     the line only): a lap 3 % slow or a car gone in the next 3 laps came 10 % of the time alone, 10 % behind one car, 7 to 11 %
     behind a pack, swapping places or not (40 cases of 3 swaps or more). Not tested: joining one out of the pits on cold tyres,
     prototypes arriving, how bad the trouble was. So it's his preference, said as a fact ("they're fighting"), not a cost.
+  - **Predictability** (his, 12-24): "it's not necessarily trouble or trust. It's the predictability of a situation." Over 3
+    laps, time against expected spread the same behind a swapping pack as behind one steady car; places changed 68 % against 56 %.
+    Judging each option by its bad end (Claude's) **waits for a tyre model** (his: "surely you'll gain from new tires").
   - **Next:** his OK on the ? items, then the scoring built into the repo's tests. The old ACC Soma's call (cars within 5 s of the pit gap, and how
     much faster or slower the first is: strategist `Car.py`, `villans_in_pit_gap`) gave the gap, not a verdict. The scoring
     was a scratch script, not in the repo; it comes in with the build.

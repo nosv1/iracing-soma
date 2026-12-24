@@ -1253,9 +1253,33 @@ confirmed live (his). All merged to `main` (his OK each) and published; last pub
   dialogs from `cmd //c "start \"\" ..."` in Git Bash; told him the Glen qualifying save stayed on track (it went off
   at 32 kph); claimed "every real case under 50 kph" before checking the race goldens.
 
+### 2026-12-24 (07:31 to 09:08): race outlook designed by voice, no code (Claude builds, he designs)
+
+From a hub session, on his phone in the car. **Docs only**; the design, his words and every number are in the backlog: Race outlook
+for every car, Pit window traffic, Pit to get out from behind a slower car, Drivers by name.
+
+- **The answer to "how do we check the math":** races.db holds every car's laps and stops, so predict from a lap of a
+  finished race and score it against what happened.
+- **His calls:** pit window first, then the reason to pit, then the outlook. Gaps, not a clear / traffic verdict. Gaps in
+  seconds, time lost or gained per lap in percent. Only the out lap matters. Fuel only against tyres side by side. Names, not
+  positions. Options, and he picks; close or unsure, he stays out.
+- **What the scores say:** a car that will stop in the next 3 laps is the hard part (19 % right, about 72 % for the others);
+  assuming full tanks doesn't fix it. The out lap is about 5 % slow. Net position beats road position a little during stops.
+- **My misses:** three numbers given before I'd checked what they measured (the "late pit exit" was the out lap; 35 s from tyres
+  was nearer 25; trouble in packs when he meant predictability). The other cars' stops first left out the correction his had.
+- **Scratch scripts only**, in the session scratchpad, will be lost: the scoring is to be rebuilt in the repo's tests.
+
 ## Next
 
-**Handoff, 12-23 16:15 (read this one first):** all of today is on `main`, published (16:13) and pushed (his OK); CI green
+**Handoff, 12-24 09:08, race outlook designed (read this one first; the 12-23 one below is still the code state):**
+- **Not started, ask him:** build the pit window scoring on a branch (races.db in, a score out), nothing spoken. First find why
+  some Ricard cars that didn't stop were missed by many seconds.
+- **He owes, no hurry:** the **?** items in Pit window traffic (window from 2 s ahead of his exit, who catches him on the out
+  lap, "if he stays out" for cars due to stop).
+- **The number everything waits on:** a tyre model. The fuel and tyre test (backlog) gives it; Ricard's 12 fuel-only cars against
+  2 with tyres suggests about 1 s a lap, thin.
+
+**Handoff, 12-23 16:15:** all of today is on `main`, published (16:13) and pushed (his OK); CI green
 (run 51454030329). `gh` is installed now (`C:\Program Files\GitHub CLI\gh.exe`). CI warns Node 20 is retired for
 `actions/checkout@v4` and `actions/setup-dotnet@v4`: bump both to v5 (tooling, mine).
 - **First thing in his next race:** check the frame rate. Replay the recording's `FrameRate` against Ricard's (under 50
