@@ -147,6 +147,17 @@ the date and how they were fixed.
   go too. Mixed cars: "Smith, in the McLaren" first, then "Smith"; a one-car race: "Smith". Two with one name (11 of 54
   races): the full name. Car numbers are out ("pretty hard to follow"). **Finish the story** (Claude's, ?): a "catching you" is
   followed by how it ended, "Smith's on you" or "Smith dropped back".
+- **The car ahead pits: where he comes out** (12-24, his; strategist; decision: push now or not). A car ahead goes in, whether
+  he has stopped yet or not: "hey, this car is pitting. You're in his pit window. If he takes tires, you're safe. If he takes
+  fuel, he'll come out seconds ahead or behind you". Then watch him: "if he's sitting for longer than fuel time, then we know
+  he's taking tires. So then we can push that time back even more". **Why:** "then I can push a little harder if I need to for
+  position on track". Nothing says a rival is pitting today (Ricard D1 asked for it).
+  - **The math is mostly there** (`PitWindow.cs`: a car in the pits placed by the fuel it needs); his own side is easier than in
+    the pit window, he's on track at a known pace.
+  - **Measured, Glen 12-15 (32 stops against fuel only):** 14 within 4 s of it, 6 about 10 to 12 s longer, 9 about 18 to 23 s
+    longer (four tyres, as his own stop there). So "longer than fuel" isn't always the full 20 s.
+  - **Claude's, open (?):** if he still has to stop himself, the place isn't settled, so the call says so or stays quiet;
+    which cars count (class, position within reach); a second line only when the answer changes.
 - **Pit to get out from behind a slower car** (12-24, his; strategist; decision: box now or stay behind). From Ricard 12-22:
   he caught a McLaren, couldn't pass, heard "Fuel window open" (2828 s) and pitted that lap (2941 s) "to get around him without
   risking tires". Draft rules, "looks pretty good" (his); all four true, Soma suggests it:
