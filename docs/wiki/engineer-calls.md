@@ -18,11 +18,14 @@ Facts are worked out when their data is ready; a scheduler says them at the mome
 
 ## Drivers by name (12-24, his)
 
-A call about a car names its driver, not its position ("I don't know who the hell P8 is"); quotes on these pages with a "P5" for
+A call about a car names its driver, not just its position ("I don't know who the hell P8 is"); quotes on these pages with a "P5" for
 another car are from before. Code: `Soma.Core/DriverNames.cs`, applied in `Pipeline` as a line is said or rendered ahead.
 
 - **The name:** without the first name, digits, initials, Jr / I / II; accents off for the voice. Two here with one name: in full.
 - **The car, the first time in an event**, when his class has more than one: "Smith in the McLaren", then "Smith".
+- **The place with the name** ("Gap to P8 Smith ahead is 2.0 seconds") the first time, and again whenever it isn't the one he last
+  heard (his, 12-24: "I don't know what position that name is in, so there's no reference"); otherwise the name alone. After a call
+  the spotter cuts off, the place and car come again, as he may not have heard them.
 - **Whose name** is fixed when the call is made, so a place changed while it waits doesn't change the driver.
 - **Still by position:** a run of cars ("the P2 to P4 group"), qualifying (P1, the iRating line), his own place, "After P5" in Safe
   to rejoin (clips rendered ahead), and any car iRacing gives no name for. Another class is "a prototype", a lapped car that.

@@ -6,6 +6,9 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-24
 
+- **The place with a driver's name** (12-24, his, after racing with names). "If we just say Smith is 0.8 seconds quicker, well, I don't
+  know what that means and how relevant that is to me, unless I get a position with that name, for the first call at least." "P8
+  Smith" the first time and when his place has changed, then "Smith". Rules: the wiki, Engineer calls.
 - **The allowance when he's below the rating he wants** (12-24, his). At Okayama, A 2.85 wanting 3.00, Soma allowed 4x, he kept to it
   and the rating still fell: "that should not happen ... if I'm below target, I should have went up". The 4x was what holds a 3.00
   once there; getting past 3.00 takes 64 on an A. Now that below the target, 3x there, and the 48 at or above it; still one allowance, below the target or above it. The setting's

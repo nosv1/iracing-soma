@@ -4,7 +4,9 @@ namespace Soma;
 
 /// <summary>Drivers by name instead of position (his, 12-24: "I don't know who the hell P8 is"). His rule: the name without
 /// the first name; numbers, initials and Jr / I / II go too; two with one name are said in full. In a class of several
-/// cars the first call about a driver has the car, "Smith in the McLaren", then "Smith". Without a name: the position.</summary>
+/// cars the first call about a driver has the car, "Smith in the McLaren", then "Smith". The place comes with the
+/// name the first time, and again when it isn't the one he last heard ("P8 Smith"; his, 12-24: "I don't know what position that
+/// name is in, so there's no reference"). Without a name: the position.</summary>
 internal sealed class DriverNames
 {
     /// <summary>Rule 3: drivers remembered as met (the field), and words of a name looked at.</summary>
@@ -31,7 +33,8 @@ internal sealed class DriverNames
     /// <summary>Letters said as two.</summary>
     private static readonly Dictionary<char, string> Pairs = new() { ['ß'] = "ss", ['æ'] = "ae", ['Æ'] = "Ae", ['œ'] = "oe", ['Œ'] = "Oe", ['þ'] = "th", ['Þ'] = "Th" };
 
-    private readonly HashSet<int> _met = [];
+    /// <summary>The drivers named to him, each with the place last said (0: none was).</summary>
+    private readonly Dictionary<int, int> _met = [];
     private int _event = -1;
 
     /// <summary>Notes the car a call is about as it's made, before it waits for its moment: positions change.</summary>
@@ -91,20 +94,28 @@ internal sealed class DriverNames
     private Neighbour? Named(Neighbour? car, Session session, bool said) =>
         car is { LapsUp: >= 0, CarIdx: >= 0 } && Of(session, car.CarIdx, said) is { } name ? car with { Who = name } : car;
 
-    /// <summary>The driver as said now, the car with it the first time; null without a name.</summary>
+    /// <summary>A call about this car was cut off: he may not have heard its place or make, so they're said again.</summary>
+    public void Forget(int carIdx) => _met.Remove(carIdx);
+
+    /// <summary>The driver as said now: the car with it the first time, the place when it's news; null without a name.</summary>
     private string? Of(Session session, int carIdx, bool said)
     {
         if (Spoken(session, carIdx) is not { } name)
         {
             return null;
         }
-        string? make = _met.Contains(carIdx) ? null : MakeOf(session, carIdx);
-        if (said && _met.Count < MaxDrivers)
+        bool met = _met.TryGetValue(carIdx, out int heard);
+        int place = PlaceOf(session, carIdx);
+        if (said && (met || _met.Count < MaxDrivers))
         {
-            _met.Add(carIdx);
+            _met[carIdx] = place > 0 ? place : heard;
         }
-        return make is null ? name : $"{name} in the {make}";
+        string placed = place > 0 && place != heard ? $"P{place} {name}" : name;
+        return !met && MakeOf(session, carIdx) is { } make ? $"{placed} in the {make}" : placed;
     }
+
+    /// <summary>The car's place in his class now, as the calls count it; 0 for another class's car or with none known.</summary>
+    private static int PlaceOf(Session session, int carIdx) => session.Positions.FirstOrDefault(p => p.Value == carIdx).Key;
 
     /// <summary>The car's make when its class has more than one car.</summary>
     private static string? MakeOf(Session session, int carIdx)

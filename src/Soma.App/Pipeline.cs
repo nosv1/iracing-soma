@@ -707,10 +707,12 @@ internal sealed class Pipeline(
             }
             while (_cut.TryDequeue(out EventFact? cut))
             {
+                _names.Forget(cut.CarAbout);
                 _scheduler.CutOff(cut, lapDist, spots);
             }
             while (_again.TryDequeue(out EventFact? again))
             {
+                _names.Forget(again.CarAbout);
                 SayRepeat(again, frame.SessionTime);
             }
             facts = facts.ConvertAll(f => DriverNames.About(f, _session)); // the car, before its place changes

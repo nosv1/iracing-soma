@@ -39,28 +39,59 @@ public class DriverNamesTests
     }
 
     [Fact]
-    public void TheCarOnlyTheFirstTime()
+    public void TheCarAndPlaceOnlyTheFirstTime()
     {
         var names = new DriverNames();
         Session session = Field();
         EventFact gap = DriverNames.About(new GapFact(2, 2, CarIdx: 2), session);
-        Assert.Equal("Gap to Jones in the Aston Martin ahead is 2.0 seconds", names.Name(gap, session, said: false).ToSpeech());
-        Assert.Equal("Gap to Jones in the Aston Martin ahead is 2.0 seconds", names.Name(gap, session, said: true).ToSpeech());
+        Assert.Equal("Gap to P2 Jones in the Aston Martin ahead is 2.0 seconds", names.Name(gap, session, said: false).ToSpeech());
+        Assert.Equal("Gap to P2 Jones in the Aston Martin ahead is 2.0 seconds", names.Name(gap, session, said: true).ToSpeech());
         Assert.Equal("Gap to Jones ahead is 2.0 seconds", names.Name(gap, session, said: true).ToSpeech());
-        Assert.Equal("Gap to Jones in the Aston Martin ahead is 2.0 seconds", names.Name(gap, Field(subSession: 2), said: true).ToSpeech());
+        Assert.Equal("Gap to P2 Jones in the Aston Martin ahead is 2.0 seconds", names.Name(gap, Field(subSession: 2), said: true).ToSpeech());
     }
+
+    /// <summary>The place again when it isn't the one he last heard (his, 12-24: "there's no reference").</summary>
+    [Fact]
+    public void TheNewPlaceWhenItHasChanged()
+    {
+        var names = new DriverNames();
+        Session session = Field(mixed: false);
+        string Gap() => names.Name(new GapFact(1, 2, CarIdx: 1) { CarAbout = 1 }, session, said: true).ToSpeech();
+        Assert.Equal("Gap to P1 Smith ahead is 2.0 seconds", Gap());
+        Assert.Equal("Gap to Smith ahead is 2.0 seconds", Gap());
+        (session.Positions[1], session.Positions[3]) = (3, 1);
+        Assert.Equal("Gap to P3 Smith ahead is 2.0 seconds", Gap());
+        Assert.Equal("Gap to Smith ahead is 2.0 seconds", Gap());
+    }
+
+    /// <summary>Cut off by the spotter: he may not have heard it, so the place and car come again.</summary>
+    [Fact]
+    public void ACallCutOffSaysThePlaceAgain()
+    {
+        var names = new DriverNames();
+        Session session = Field();
+        EventFact gap = DriverNames.About(new GapFact(2, 2, CarIdx: 2), session);
+        string first = names.Name(gap, session, said: true).ToSpeech();
+        names.Forget(gap.CarAbout);
+        Assert.Equal(first, names.Name(gap, session, said: true).ToSpeech());
+    }
+
+    /// <summary>A car with no place in his class (another class's, or before there are any) is the name alone.</summary>
+    [Fact]
+    public void WithoutAPlaceItIsTheName() =>
+        Assert.Equal("Stone lapping you, 3 seconds back", Said(new BlueFact(1, 3, First: true, CarIdx: 5), Field()));
 
     [Fact]
     public void AOneCarClassHasNoCars() =>
-        Assert.Equal("Smith lapping you, 3 seconds back", Said(new BlueFact(1, 3, First: true, CarIdx: 1), Field(mixed: false)));
+        Assert.Equal("P1 Smith lapping you, 3 seconds back", Said(new BlueFact(1, 3, First: true, CarIdx: 1), Field(mixed: false)));
 
     [Fact]
     public void TwoWithOneNameAreSaidInFull() =>
-        Assert.Equal("You're pulling away from Carl Lee", Said(new PullingAwayFact(3, 3), Field(mixed: false)));
+        Assert.Equal("You're pulling away from P3 Carl Lee", Said(new PullingAwayFact(3, 3), Field(mixed: false)));
 
     [Fact]
     public void ACaughtCallNamesTheCarOnce() =>
-        Assert.Equal("Faster than Smith in the McLaren by 0.4 seconds\nGap to Smith ahead is 1.5 seconds",
+        Assert.Equal("Faster than P1 Smith in the McLaren by 0.4 seconds\nGap to Smith ahead is 1.5 seconds",
             Said(new CaughtFact(1, 0.4, new GapFact(1, 1.5, 1)), Field()));
 
     [Fact]
@@ -69,7 +100,7 @@ public class DriverNamesTests
         Session session = Field(mixed: false);
         EventFact made = DriverNames.About(new SlowestAheadFact(1, 0.3), session);
         (session.Positions[1], session.Positions[2]) = (2, 1); // they swap before it's said
-        Assert.Equal("Slowest ahead is Smith, 0.3 quicker", new DriverNames().Name(DriverNames.About(made, session), session, said: true).ToSpeech());
+        Assert.Equal("Slowest ahead is P2 Smith, 0.3 quicker", new DriverNames().Name(DriverNames.About(made, session), session, said: true).ToSpeech());
     }
 
     [Fact]
@@ -77,15 +108,15 @@ public class DriverNamesTests
     {
         Session session = Field(mixed: false);
         var around = new AroundFact(6, new Neighbour("P2", 4, LapsUp: 1, CarIdx: 2), new Neighbour("a lapped car", 2, LapsUp: -1, CarIdx: 3), 10);
-        Assert.Equal("You're P6, Jones, a lap up, 4 seconds ahead, a lapped car 2 seconds behind", Said(around, session));
+        Assert.Equal("You're P6, P2 Jones, a lap up, 4 seconds ahead, a lapped car 2 seconds behind", Said(around, session));
     }
 
     [Fact]
     public void GroupsStayByPosition()
     {
         Session session = Field(mixed: false);
-        Assert.Equal("Gap to the P1 to P2 group ahead is 2.0 seconds, you're 0.3 a lap quicker than Jones", Said(new PassFact(2, 1, 2, 0.3), session));
-        Assert.Equal("Blue flag ahead of Smith and Jones, 3 seconds", Said(new LappedAheadFact(1, 3, [1, 2]), session));
+        Assert.Equal("Gap to the P1 to P2 group ahead is 2.0 seconds, you're 0.3 a lap quicker than P2 Jones", Said(new PassFact(2, 1, 2, 0.3), session));
+        Assert.Equal("Blue flag ahead of P1 Smith and P2 Jones, 3 seconds", Said(new LappedAheadFact(1, 3, [1, 2]), session));
         Assert.Equal("Blue flag ahead of P1 to P3, 3 seconds", Said(new LappedAheadFact(1, 3, [1, 2, 3]), session));
     }
 
