@@ -10,6 +10,7 @@ transcript and the log; every miss becomes a test cut from that recording before
 | --- | --- |
 | [Pit stop, end to end](#pit-stop-end-to-end) | the box calls, the fuel call, the tyre rule, the pit service iRacing is given, the race plan |
 | [Leave the pits in qualifying](#leave-the-pits-in-qualifying) | the qualifying exit time or its countdown |
+| [Car exiting the pits](#car-exiting-the-pits) | the pit exit call: when it speaks, its words, its voice |
 | [Pages update live](#pages-update-live) | the header's Refresh, when races.db reads the live recording, what the briefing, debrief or Track tab redraw on |
 
 Each run gets a line under its test: the date, the recording, what passed, what didn't.
@@ -100,6 +101,21 @@ it's the session's end), the last-lap rule, Run; **Save race plan**. It shows "L
   on time; out lap + 4, the last started with about 5:30 left (30 s spare against 10 planned: the out lap is quicker
   than lap + drive-through). His asks: time-left calls to his window's end, a "clear by" margin each lap, beat the
   pack out (backlog).
+
+## Car exiting the pits
+
+Whether it's early enough to look, and true when he does: the recordings can't say. Any busy practice at a track with a map
+(Track tab), 15 minutes; pits are busiest just after a session opens.
+
+| When | Soma says | Check |
+| --- | --- | --- |
+| Coming up to pit exit at pace, a car leaving in front | "Car exiting pits, ahead of you" (spotter's voice) | you had time to look, and it was there |
+| The same, and you pass it before the first turn | "Car exiting pits, you're closing fast" | said before you're on it |
+| Level with you at pit exit | "Car exiting pits, beside you" | then the spotter's own car left / right |
+| A car leaving that you never see | nothing | tell Claude the lap if it spoke |
+| Leaving the pits yourself | nothing | |
+
+**Runs:** none yet.
 
 ## Pages update live
 

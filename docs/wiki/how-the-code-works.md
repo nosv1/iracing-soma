@@ -89,6 +89,7 @@ one small class per call, each with an `Update(session)` that returns a fact or 
 | `LappedAheadWatch` | `LappedAhead.cs` | catching a car (or clump) a lap down on him |
 | `GridWatch` | `GridWatch.cs` | a lap race's gridding countdown; the grid alarm out of the car |
 | `HotLapWatch` | `HotLap.cs` | a car on a hot lap closing on his out lap (practice, qualifying) |
+| `PitExitWatch` | `PitExit.cs` | a car leaving the pits that he'd meet by the first turn |
 | `BestLapWatch` | `BestLaps.cs` | the session's fastest lap and his best, as they happen |
 | `QualifyingWatch` | `Qualifying.cs` | your qualifying result, then drops |
 | `PaceWatch` | `Pace.cs` | catching vs managing; the fastest car behind |
@@ -226,6 +227,7 @@ the unit tests and fixtures).
 | `Pace.cs` | Catching or managing; fastest car behind |
 | `Passes.cs` | After a pass: the car or group ahead |
 | `PitBox.cs` | Countdown to his pit box on pit road (5, 3, 2, 1 s at the limit) |
+| `PitExit.cs` | Car exiting the pits, in the spotter's voice; his time to a place ahead (`LapClock`) |
 | `PitStop.cs` | Repair countdown in the stall |
 | `PitWindow.cs` | Who is around him at pit exit if he boxes this lap; scored against finished races, not said yet |
 | `Player.cs` | Your milestones and all the watches |

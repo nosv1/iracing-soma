@@ -1278,6 +1278,15 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 - **For the live call later:** the 5 % came from the same races it's scored on, so the next road race is the first fair test.
   `SOMA_GOLDEN=update` adds it.
 
+### 2026-12-24 (afternoon): cars in the pits, and a car exiting the pits (his design, by voice)
+
+- **Merged (his OK):** the pit window places cars that are in the pits by the fuel they need, no tyres.
+- **Built on `claude/pit-exit-call`, his to merge:** "Car exiting pits, ahead of you", the spotter's, timed to the first turn (his
+  idea). 15 calls over every recording, 12 right in full; the rest listed in backlog-done.
+- **My misses:** 22 calls at first; the frames showed cars driving into their boxes, him leaving the pits himself, and his slow out
+  lap used as his pace. All fixed before he saw it.
+- **Next, his design is in the backlog:** The car ahead pits: where he comes out.
+
 ## Next
 
 **Handoff, 12-24, race outlook designed, pit window scored (read this one first; the 12-23 one below is still the code state):**

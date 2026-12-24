@@ -64,6 +64,7 @@ S2    697.85  spotter   Clear
 S2    699.25  engineer  Rain easing, now drizzle
 S2    714.95  engineer  Yellow. P10 caused it
 S2    723.55  engineer  Yellow cleared
+S2    728.15  spotter   Car exiting pits, ahead of you
 S2    729.45  engineer  Plan: Full tanks, 2 stops, laps 31 and 63, tyres at each. You can box up to 11 laps early
 S2    740.85  spotter   Car left
 S2    742.35  spotter   Clear
@@ -187,6 +188,7 @@ S2   2027.45  engineer  Prototype approaching, 5 seconds
 S2   2035.95  engineer  3 seconds
 S2   2047.45  engineer  P11 behind is faster than you by 0.4 seconds a lap / They'll catch you in 7 laps
 S2   2048.15  engineer  1 second to approaching prototype
+S2   2112.15  spotter   Car exiting pits, ahead of you
 S2   2225.75  engineer  Personal best, 1:53.83
 S2   2266.45  engineer  Prototype approaching, 5 seconds
 S2   2276.85  engineer  3 seconds
@@ -393,6 +395,7 @@ S2   4373.58  engineer  3 prototypes approaching, 3 seconds
 S2   4378.18  engineer  1 second
 S2   4436.48  engineer  Fastest lap, P13, 1:42.69
 S2   4506.38  engineer  Blue flag ahead of P1, 3 seconds
+S2   4529.68  spotter   Car exiting pits, ahead of you
 S2   4531.28  engineer  Personal best, 1:43.74
 S2   4567.18  spotter   Car right
 S2   4571.18  spotter   Clear
@@ -554,6 +557,7 @@ S2   6272.68  engineer  Blue flag car ahead, 3 seconds
 S2   6279.28  engineer  Prototype approaching, 5 seconds
 S2   6290.38  engineer  3 seconds
 S2   6325.68  engineer  1 second
+S2   6335.28  spotter   Car exiting pits, beside you
 S2   6340.08  engineer  Prototype approaching, 3 seconds
 S2   6356.68  engineer  1 second
 S2   6362.08  engineer  Prototype approaching, 5 seconds
@@ -588,6 +592,7 @@ S2   6907.98  spotter   Car left
 S2   6908.58  spotter   Clear
 S2   6924.88  engineer  Next 3 cars are blue flags, 3 seconds
 S2   6948.18  engineer  Debris
+S2   6959.88  spotter   Car exiting pits, you're closing fast
 S2   6967.28  engineer  Prototype approaching, 3 seconds
 S2   6994.28  engineer  Blue flag car ahead, 3 seconds
 S2   7005.68  engineer  1 second to approaching prototype

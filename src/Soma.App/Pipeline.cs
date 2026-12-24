@@ -215,6 +215,10 @@ internal sealed class Pipeline(
     /// <summary>Soma's turn picks for a track without his own (12-20), from its map. Set once at startup; null in a replay.</summary>
     public Func<int, double[]>? TurnPicks { get; set; }
 
+    /// <summary>The same for the pit exit call alone (12-24), so a replay can have it without the turn numbers being
+    /// said; null: <see cref="TurnPicks"/>.</summary>
+    public Func<int, double[]>? PitExitTurns { get; set; }
+
     /// <summary>iRacing's number of the session under way, -1 before one (the Debrief follows it, 12-19).</summary>
     public int SessionNum => Volatile.Read(ref _sessionNum);
 
@@ -517,6 +521,8 @@ internal sealed class Pipeline(
         player.Incidents.DesiredSr = current.DesiredSafetyRating;
         player.QualiSafe.MovedS = current.QualiSafeMovedS;
         player.Rejoin.GoingPace = current.RejoinGoingPace;
+        player.PitExits.WithinS = current.PitExitWithinS;
+        player.PitExits.LeadS = current.PitExitLeadS;
         player.BestLaps.GroupGapS = current.PassGroupS;
         player.PitLeave.MarksS = current.PitLeaveMarksS;
         player.QualiExit.MarksS = current.QualiExitMarksS;
@@ -614,6 +620,7 @@ internal sealed class Pipeline(
         // A bad frame costs the engineer one frame, never the spotter or the run.
         try
         {
+            _player.PitExits.Turns = TrackTurnsSaved.For((current ?? Defaults).TrackTurns, frame.Info.Weekend.TrackId, PitExitTurns ?? TurnPicks);
             bool newEvent = _freshSession;
             FrameResult packet = Handler.OnFrame(newEvent ? null : _session, frame, _player);
             _freshSession = false;

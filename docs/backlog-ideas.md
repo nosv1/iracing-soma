@@ -180,20 +180,6 @@ the date and how they were fixed.
     warned about won't come out near him any more. Decided that it's said (his, 12-24): "we can say pit exit looks clear.
     Something like that". Claude's: name the car ("Smith's taking tyres, he'll come out behind you"), as "pit exit looks clear"
     could be heard as nobody coming out at all, and another class may be.
-- **A car leaving the pits as he gets there** (12-24, his; spotter; safety, not strategy). "Then there's an emergency state where
-  a driver is simply exiting the pits. We need to be aware of that too. That's like practice qualifying race situation. Any car
-  exiting the pits needs to be made aware of." So: any session, any class, any lap. Nothing says it today; the pieces exist
-  (pit exit learned per track, a car's time to pit exit: `PitLeave.cs`, his own exit's mirror image).
-  - **Timed to the first turn after pit exit** (his, 12-24), not the exit line, and tighter than 3 s: DRE said "driver exiting
-    pits, but like I would never see them. So it's like, are you just late, or why are you making this call when I don't know
-    where the people are at?"
-  - **Measured on the 4 road races' recordings** (all sessions, 498 cars leaving the pits): within 3 s at the exit line, 25. At the
-    first turn, level with him or up to 2 s ahead: 6. **And 6 more he passed between pit exit and the turn** (Monza: 2.1 s
-    ahead leaving, 2.6 s behind by the turn), which timing at the turn alone would miss. Exit to turn takes a car 4 s at the
-    Glen, 9 at Ricard, 13 at Monza.
-  - **Claude's rule (?):** say it when the car leaves in front of him (or up to half a second behind) and he'd be past it, level or
-    within 2 s of it at the first turn: 12 calls in the four events. Say where: "Car exiting pits, ahead of you". The spotter's
-    voice, before any strategy line; several cars at once are one call.
 - **Pit to get out from behind a slower car** (12-24, his; strategist; decision: box now or stay behind). From Ricard 12-22:
   he caught a McLaren, couldn't pass, heard "Fuel window open" (2828 s) and pitted that lap (2941 s) "to get around him without
   risking tires". Draft rules, "looks pretty good" (his); all four true, Soma suggests it:

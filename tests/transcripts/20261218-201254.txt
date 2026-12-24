@@ -81,6 +81,7 @@ S2   1441.05  engineer  Personal best, 1:47.17
 S2   1462.05  spotter   Car right
 S2   1464.15  spotter   Clear
 S2   1533.65  engineer  Box this lap / Fuel only, add 36 litres
+S2   1534.65  spotter   Car exiting pits, you're closing fast
 S2   1534.75  engineer  Halfway home, 18 minutes left
 S2   1534.75  engineer  Personal best, 1:47.01
 S2   1629.55  engineer  Box, box
@@ -97,6 +98,7 @@ S2   1714.95  spotter   Car right
 S2   1715.65  spotter   Clear
 S2   1716.35  spotter   Car right
 S2   1719.45  spotter   Clear
+S2   1787.75  spotter   Car exiting pits, you're closing fast
 S2   1799.35  engineer  P8 ahead, you're 1.2 a lap quicker, plus 51 iRating available
 S2   1866.15  engineer  Off track, you're at 2x, 3x left
 S2   2001.15  engineer  Personal best, 1:46.77

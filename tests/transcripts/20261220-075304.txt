@@ -16,6 +16,7 @@ S0   1522.00  spotter   Car right
 S0   1523.40  spotter   Clear
 S0   1530.50  engineer  Fastest lap, P13, 1:55.89
 S0   1563.40  engineer  Fastest lap, P4, 1:55.81
+S0   1600.50  spotter   Car exiting pits, ahead of you
 S0   1637.90  engineer  2 prototypes approaching, 5 seconds
 S0   1643.20  engineer  3 seconds
 S0   1644.30  engineer  Fastest lap, P11, 1:54.74

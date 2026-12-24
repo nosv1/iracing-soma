@@ -156,6 +156,10 @@ internal sealed record SomaSettings
     /// <summary>The fuel window's service is his once the pit fuel moves more than this (B1, 12-23).</summary>
     public double WindowFuelMovedL { get; init; } = WindowServiceWatch.DefaultMovedL;
     public double RejoinGoingPace { get; init; } = RejoinWatch.DefaultGoingPace;
+
+    /// <summary>A car leaving the pits (12-24): how close behind it he'd be at the first turn, and how early it's said.</summary>
+    public double PitExitWithinS { get; init; } = PitExitWatch.DefaultWithinS;
+    public double PitExitLeadS { get; init; } = PitExitWatch.DefaultLeadS;
     /// <summary>Leave the pits: marks (seconds left) and the launch allowance.</summary>
     public int[] PitLeaveMarksS { get; init; } = [.. PitLeaveWatch.DefaultMarksS];
     public double PitLaunchS { get; init; } = PitLeaveWatch.DefaultLaunchS;
@@ -227,6 +231,7 @@ internal sealed record SomaSettings
         [FactKind.RacePlan] = [Moment.OnChange],
         [FactKind.HotLapBehind] = [Moment.OnChange],
         [FactKind.Rejoin] = [Moment.OnChange],
+        [FactKind.PitExit] = [Moment.OnChange],
         [FactKind.SessionBest] = [Moment.Straight], // a call window, not a spot (his, 12-12)
         [FactKind.PersonalBest] = [Moment.Straight],
         [FactKind.QualifyingResult] = [Moment.OnChange],
@@ -389,6 +394,8 @@ internal sealed record SomaSettings
         QualiSafeMovedS = Math.Clamp(double.IsFinite(QualiSafeMovedS) ? QualiSafeMovedS : QualiSafeWatch.DefaultMovedS, 1, 60),
         DesiredSafetyRating = Math.Clamp(double.IsFinite(DesiredSafetyRating) ? DesiredSafetyRating : IncidentWatch.DefaultDesiredSr, 1, 4.99),
         WindowFuelMovedL = Math.Clamp(double.IsFinite(WindowFuelMovedL) ? WindowFuelMovedL : WindowServiceWatch.DefaultMovedL, 0.5, 10),
+        PitExitWithinS = Math.Clamp(double.IsFinite(PitExitWithinS) ? PitExitWithinS : PitExitWatch.DefaultWithinS, 0, 5),
+        PitExitLeadS = Math.Clamp(double.IsFinite(PitExitLeadS) ? PitExitLeadS : PitExitWatch.DefaultLeadS, 1, 10),
         RejoinGoingPace = Math.Clamp(double.IsFinite(RejoinGoingPace) ? RejoinGoingPace : RejoinWatch.DefaultGoingPace, 0.01, 0.5),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []

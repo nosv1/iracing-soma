@@ -57,13 +57,20 @@ public class CornersTests(ITestOutputHelper output)
             output.WriteLine("no track maps on this machine");
             return;
         }
+        var turns = new SortedDictionary<int, double[]>();
         foreach (string file in Directory.GetFiles(dir, "*.json"))
         {
             using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
             System.Text.Json.JsonElement root = doc.RootElement;
             List<double[]> points = [.. root.GetProperty("Points").EnumerateArray().Select(p => new[] { p[0].GetDouble(), p[1].GetDouble() })];
             List<double> corners = Corners.Find(points, root.GetProperty("LengthM").GetDouble());
+            turns[root.GetProperty("TrackId").GetInt32()] = [.. corners.Select(c => Math.Round(c, 4))];
             output.WriteLine($"{root.GetProperty("Name").GetString()}: {corners.Count} corners at {string.Join(", ", corners.Select(c => c.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)))}");
+        }
+        if (Environment.GetEnvironmentVariable("SOMA_GOLDEN") == "update")
+        {
+            string rows = string.Join(",\n", turns.Select(t => $"  \"{t.Key}\": {System.Text.Json.JsonSerializer.Serialize(t.Value)}"));
+            File.WriteAllText(Recordings.TurnsFile, $"{{\n{rows}\n}}\n");
         }
     }
 }

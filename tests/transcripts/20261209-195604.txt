@@ -427,6 +427,7 @@ S2   4579.50  spotter   Clear
 S2   4583.20  spotter   Car right
 S2   4587.20  spotter   Still there
 S2   4591.00  spotter   Clear
+S2   4653.40  spotter   Car exiting pits, you're closing fast
 S2   4666.20  spotter   Car left
 S2   4666.60  spotter   Clear
 S2   4678.80  engineer  Gap to P23 ahead is 21.9 seconds, you're 1.8 a lap quicker, still minus 50 iRating there

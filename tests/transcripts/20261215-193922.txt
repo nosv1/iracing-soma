@@ -230,6 +230,7 @@ S2   2773.43  spotter   Still there
 S2   2777.43  spotter   Still there
 S2   2779.83  spotter   Clear
 S2   2785.53  engineer  P21 to P22 group ahead, P22 is 0.7 a lap quicker, plus 12 iRating available
+S2   2828.93  spotter   Car exiting pits, ahead of you
 S2   2834.93  engineer  Prototype approaching, 1 second
 S2   2835.23  spotter   Car right
 S2   2836.23  spotter   Clear

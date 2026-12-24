@@ -6,8 +6,10 @@ S0   3226.22  engineer  Radio call 2
 S0   3260.82  engineer  Fastest lap, P4, 2:03.01
 S0   3272.52  spotter   Car right
 S0   3273.72  spotter   Clear
+S0   3294.92  spotter   Car exiting pits, you're closing fast
 S0   3416.62  engineer  Fastest lap, P5, 2:02.96
 S0   3507.12  engineer  Fastest lap, P4, 2:02.93
+S0   3544.02  spotter   Car exiting pits, ahead of you
 S0   3544.32  engineer  Personal best, 2:03.87
 S0   3561.62  engineer  Off track, you're at 4x
 S0   3597.12  engineer  Fastest lap, P2, 2:02.83
@@ -204,6 +206,7 @@ S2   3107.92  engineer  Yellow cleared
 S2   3136.62  engineer  Halfway home, 43 minutes left
 S2   3136.62  engineer  The leader will lap you in 7 laps
 S2   3139.92  engineer  P17 ahead, you're 0.8 a lap quicker, still minus 5 iRating there
+S2   3261.42  spotter   Car exiting pits, ahead of you
 S2   3261.72  engineer  Faster than P9 by 1.1 seconds / Gap to P9 ahead is 24.5 seconds / You'll catch them in 17 laps
 S2   3269.02  engineer  P12 to P13 group ahead, you're 0.8 a lap quicker than P13, plus 23 iRating available
 S2   3319.92  engineer  P18 behind is faster than you by 0.3 seconds a lap

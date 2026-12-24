@@ -4,6 +4,29 @@ Bugs from the [backlog](backlog.md) once fixed (his, 12-23: "if bugs get fixed, 
 archive of some sort so backlog stays lean and relevant"). Newest first; each says when and how it was fixed, then the
 entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
+## Built 12-24
+
+- **A car leaving the pits as he gets there** (12-24, his; spotter; safety, not strategy). "Then there's an emergency state where
+  a driver is simply exiting the pits. We need to be aware of that too. That's like practice qualifying race situation. Any car
+  exiting the pits needs to be made aware of." So: any session, any class, any lap. Nothing says it today; the pieces exist
+  (pit exit learned per track, a car's time to pit exit: `PitLeave.cs`, his own exit's mirror image).
+  - **Timed to the first turn after pit exit** (his, 12-24), not the exit line, and tighter than 3 s: DRE said "driver exiting
+    pits, but like I would never see them. So it's like, are you just late, or why are you making this call when I don't know
+    where the people are at?"
+  - **Measured on the 4 road races' recordings** (all sessions, 498 cars leaving the pits): within 3 s at the exit line, 25. At the
+    first turn, level with him or up to 2 s ahead: 6. **And 6 more he passed between pit exit and the turn** (Monza: 2.1 s
+    ahead leaving, 2.6 s behind by the turn), which timing at the turn alone would miss. Exit to turn takes a car 4 s at the
+    Glen, 9 at Ricard, 13 at Monza.
+  - **The rule** (Claude's, "sounds good", his): say it when the car leaves in front of him (or up to half a second behind) and he'd be past it, level or
+    within 2 s of it at the first turn: 12 calls in the four events. Say where: "Car exiting pits, ahead of you". The spotter's
+    voice, before any strategy line; several cars at once are one call.
+  - **Built** (`claude/pit-exit-call`, `PitExit.cs`; how it works in the wiki, Spotter). Every recording replayed: 15 calls. Against
+    the frames, 12 right in car and words; Ricard's second practice call was 2.5 s off it at the turn, not within 2; the Glen
+    12-20 one at 2112 s said "ahead" of a car that came out level; Daytona 12-09's was wrong (he was 1.5 s past, a track with no
+    turn soon after pit exit). Of the 12 measured before building, it says 9: the other three were under caution (quiet on
+    purpose), 0.5 s behind him and 1.9 s ahead at the turn, both on the edge.
+  - **Added:** "Car exiting pits, beside you" (his OK was for the other two wordings).
+
 ## Built 12-23, evening
 
 - **Lines rendered ahead** (his, after Talladega: "things that could be pre-rendered"; `claude/render-ahead`): the repair countdown

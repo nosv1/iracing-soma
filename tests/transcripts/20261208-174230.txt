@@ -83,6 +83,7 @@ S2    783.00  spotter   Clear
 S2    786.50  engineer  Blue flag car ahead, 3 seconds
 S2    873.50  engineer  10 laps to go
 S2    901.50  engineer  Blue flag car ahead, 3 seconds
+S2   1018.60  spotter   2 cars exiting pits, ahead of you
 S2   1021.30  engineer  5 minutes left
 S2   1050.70  spotter   Car left
 S2   1052.50  spotter   Clear

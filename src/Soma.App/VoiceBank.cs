@@ -284,7 +284,7 @@ internal sealed class VoiceBank : IDisposable
         {
             try
             {
-                foreach (string phrase in RejoinPhrases.All())
+                foreach (string phrase in RejoinPhrases.All().Concat(PitExitPhrases.All()))
                 {
                     if (!ReferenceEquals(clips, Volatile.Read(ref _phraseClips)))
                     {
@@ -292,11 +292,11 @@ internal sealed class VoiceBank : IDisposable
                     }
                     clips.GetOrAdd(phrase, RenderPhrase);
                 }
-                Log.Info($"rejoin clips ready: {clips.Count}");
+                Log.Info($"spotter phrase clips ready: {clips.Count}");
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
             {
-                Log.Error("rejoin clips not rendered; rendered when first said", e);
+                Log.Error("spotter phrase clips not rendered; rendered when first said", e);
             }
         }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "phrase clips" };
         thread.Start();

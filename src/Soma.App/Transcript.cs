@@ -10,10 +10,10 @@ internal static class Transcript
     /// <summary>Rule 3: a recording far longer than any session still ends.</summary>
     public const int MaxLines = 100_000;
 
-    public static List<string> Of(string recordingDir, PlayerConstants constants)
+    public static List<string> Of(string recordingDir, PlayerConstants constants, Func<int, double[]>? pitExitTurns = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recordingDir);
-        return OfRun([recordingDir], constants);
+        return OfRun([recordingDir], constants, pitExitTurns);
     }
 
     /// <summary>Most recordings one Soma run takes in, one after another (rule 2).</summary>
@@ -21,8 +21,8 @@ internal static class Transcript
 
     /// <summary>Recordings one after another through one Soma, as live when he races one event and then joins another
     /// without closing it (12-20: Nashville, then Lime Rock); each starts with a "recording: name" line when there are
-    /// more than one.</summary>
-    public static List<string> OfRun(IReadOnlyList<string> recordingDirs, PlayerConstants constants)
+    /// more than one. <paramref name="pitExitTurns"/>: the turns of a track, for the pit exit call.</summary>
+    public static List<string> OfRun(IReadOnlyList<string> recordingDirs, PlayerConstants constants, Func<int, double[]>? pitExitTurns = null)
     {
         ArgumentNullException.ThrowIfNull(recordingDirs);
         ArgumentNullException.ThrowIfNull(constants);
@@ -42,7 +42,10 @@ internal static class Transcript
             new Player(constants),
             null,
             (call, t) => Add("spotter", Spotter.Phrase(call), t),
-            (fact, t) => Add(fact is RejoinFact ? "spotter" : "engineer", fact.ToSpeech(), t));
+            (fact, t) => Add(fact is RejoinFact or PitExitFact ? "spotter" : "engineer", fact.ToSpeech(), t))
+        {
+            PitExitTurns = pitExitTurns,
+        };
         foreach (string dir in recordingDirs)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(dir);

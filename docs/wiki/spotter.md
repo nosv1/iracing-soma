@@ -23,3 +23,18 @@ side ("I can guess the side"). Then iRacing's own calls take over.
   (a lapped car he swept past at 16 m/s, iRacing rightly clear). Any-time gave 91 calls across
   the recordings; the window gives 7, all 2-14 s after green.
 - Not on pace laps: two-by-two, the car beside him is there throughout.
+
+## Car exiting the pits (12-24, his)
+
+A car leaving the pits that he'd meet, in any session, of any class: "Car exiting pits, ahead of you" / "you're closing fast" /
+"beside you"; several at once are one call ("2 cars exiting pits, ..."). Safety, so the spotter says it, from clips rendered
+ahead. Code: `Soma.Core/PitExit.cs`.
+
+- **Timed to the first turn after pit exit** (his: DRE's was timed so "I would never see them"), where the two would meet. Said
+  when the car comes out in front of him, or up to 0.5 s behind, **and** by the turn he's past it, level, or within 2 s behind
+  (a setting). At most 5 s before he reaches pit exit (a setting), later when the car sets off later.
+- **How it's timed:** the car by the pit limit, pulling out of its box included, then what cars leaving here have taken to the turn
+  (3 needed; before that, a steady pull from the limit). Him by how long he took over each bit of track last time.
+- **Quiet:** under a caution, on his own out lap, for a car still on its way to its box (a drive-through is said once it's out),
+  and once a car.
+- **Turns** are the Track tab's (his, else Soma's picks). No map yet: within 2 s in front of him at the exit line.

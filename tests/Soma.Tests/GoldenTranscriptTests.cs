@@ -37,7 +37,7 @@ public class GoldenTranscriptTests(ITestOutputHelper output)
             new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, golden =>
             {
                 string name = Path.GetFileNameWithoutExtension(golden);
-                List<string> now = Transcript.Of(recordings[name], Program.Constants);
+                List<string> now = Transcript.Of(recordings[name], Program.Constants, Recordings.Turns());
                 Interlocked.Increment(ref checkedCount);
                 if (update)
                 {
@@ -75,9 +75,9 @@ public class GoldenTranscriptTests(ITestOutputHelper output)
                 output.WriteLine($"not on this machine, not checked: {missing}");
                 continue;
             }
-            List<string> together = Transcript.OfRun([.. run.Select(name => recordings[name])], Program.Constants);
+            List<string> together = Transcript.OfRun([.. run.Select(name => recordings[name])], Program.Constants, Recordings.Turns());
             Frame start = new RecordingLoader(recordings[run[^1]]).Frames().First();
-            List<string> alone = NextEventTests.PastTheHold(start, Transcript.Of(recordings[run[^1]], Program.Constants));
+            List<string> alone = NextEventTests.PastTheHold(start, Transcript.Of(recordings[run[^1]], Program.Constants, Recordings.Turns()));
             List<string> after = NextEventTests.AfterTheSwitch(NextEventTests.PastTheHold(start, together), run[^1], alone.Count);
             if (Diff([.. alone], after) is { } diff)
             {

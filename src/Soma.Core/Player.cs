@@ -95,6 +95,8 @@ internal sealed class Player
     public QualiExitWatch QualiExit { get; } = new();
     public HotLapWatch HotLap { get; } = new();
     public RejoinWatch Rejoin { get; } = new();
+    /// <summary>A car leaving the pits as he gets there (12-24).</summary>
+    public PitExitWatch PitExits { get; } = new();
     public BestLapWatch BestLaps { get; } = new();
     public QualifyingWatch Qualifying { get; } = new();
     /// <summary>Catching or managing, across laps (lap calls).</summary>
@@ -144,6 +146,8 @@ internal sealed class Player
     public HotLapFact? NewHotLap { get; private set; }
     /// <summary>Wait or safe to rejoin while he's stopped or slow, this frame; null most frames.</summary>
     public RejoinFact? NewRejoin { get; private set; }
+    /// <summary>A car leaving the pits as he gets there, this frame; null most frames.</summary>
+    public PitExitFact? NewPitExit { get; private set; }
     /// <summary>A session or personal best this frame; null most frames.</summary>
     public BestLapFact? NewBestLap { get; private set; }
     /// <summary>Box or stay out, fuel and tyres, when a caution starts (said at its first line); null most frames.</summary>
@@ -334,6 +338,7 @@ internal sealed class Player
         }
         NewHotLap = HotLap.Update(session);
         NewRejoin = Rejoin.Update(session);
+        NewPitExit = PitExits.Update(session);
         NewBestLap = BestLaps.Update(session);
         NewQualifying = Qualifying.Update(session);
     }

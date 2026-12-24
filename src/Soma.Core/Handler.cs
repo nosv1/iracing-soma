@@ -102,6 +102,10 @@ internal static class Handler
             {
                 facts.Add(rejoin);
             }
+            if (player.NewPitExit is { } pitExit)
+            {
+                facts.Add(pitExit);
+            }
             if (player.NewBestLap is { } bestLap)
             {
                 facts.Add(bestLap);

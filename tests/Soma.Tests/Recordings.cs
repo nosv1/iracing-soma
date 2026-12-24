@@ -10,6 +10,17 @@ internal static class Recordings
     /// <summary>The repo root (Soma.slnx), two levels above tests/recordings.</summary>
     public static string RepoRoot { get; } = Path.GetFullPath(Path.Combine(Root, "..", ".."));
 
+    /// <summary>Soma's turns per track id, for replays: the track maps are on this PC only, their turns are kept in
+    /// tests/turns.json (<see cref="CornersTests.HisTracksPrinted"/> writes it with SOMA_GOLDEN=update).</summary>
+    public static Func<int, double[]> Turns()
+    {
+        Dictionary<int, double[]> all = System.Text.Json.JsonSerializer.Deserialize<Dictionary<int, double[]>>(File.ReadAllText(TurnsFile))
+            ?? throw new InvalidOperationException($"{TurnsFile} is empty");
+        return id => all.GetValueOrDefault(id) ?? [];
+    }
+
+    public static string TurnsFile => Path.Combine(RepoRoot, "tests", "turns.json");
+
     public static RecordingLoader Loader(string name) => new(Path.Combine(Root, name));
 
     private static readonly Lazy<string?> RaceDbCopy = new(CopyRaceDb);
