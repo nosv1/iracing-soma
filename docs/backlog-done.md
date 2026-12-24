@@ -22,8 +22,8 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
   - **Built** (`claude/his-pit-exit`; `PitOut.cs`, `Around.cs`; how they work in the wiki). Every recording with him leaving the
     pits replayed: 12 spotter calls. 8 cars were at the turn from 0.1 to 2.4 s after him; 3 came later than the 2 s (2.9 to
     3.1); at Bugatti he took 42 s to reach the turn, so there's nothing to score. 4 exits with a car there were silent: first
-    minutes of a recording, pit exit not learned yet (live it comes from the race database). The engineer spoke after 8 race
-    stops; gaps, cars and laps match the raw telemetry.
+    minutes of a recording, pit exit not learned yet (live it comes from the race database). The engineer spoke after 10 race
+    stops; in the 9 checked, gaps, cars and laps match the raw telemetry.
   - **Open, his:** "Clear behind" when nobody's coming, or silence (built silent); names instead of positions (Drivers by name).
 - **A car leaving the pits as he gets there** (12-24, his; spotter; safety, not strategy). "Then there's an emergency state where
   a driver is simply exiting the pits. We need to be aware of that too. That's like practice qualifying race situation. Any car
