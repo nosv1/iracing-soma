@@ -58,7 +58,7 @@ internal sealed class WebUi : IDisposable
             new QualiExitFact(60, First: true), new QualiExitFact(30, First: false), new QualiExitFact(0, First: false)), true, [Moment.OnChange]),
         new("qualiSafe", "Safe by (qualifying)", Ex("timed qualifying with a saved plan: the time you can give away and still start your last planned lap before your window ends (no buffer); leaving the pits, at spot 2 of the out lap, and at the line when it moved",
             new QualiSafeFact(34), new QualiSafeFact(150), new QualiSafeFact(0, 1)), true, [Moment.OnChange]),
-        new("pitLeave", "Leave or lose a lap", Ex("in the stall while repairing: the pace car (caution) or leader to pit exit, less your drive out",
+        new("pitLeave", "Leave or lose a lap", Ex("in the stall while repairing: the pace car (caution) or leader to pit exit, less your drive out and a cushion",
             new LeaveFact(30, First: true), new LeaveFact(10, First: false), new LeaveFact(1, First: false), new LeaveFact(0, First: false),
             new LeaveFact(30, First: true) { For = LeaveFor.Place, Position = 7 }, new LetByFact(12, 3)), true, [Moment.OnChange]),
         new("coldTyres", "Cold tyres", Ex("after new tyres, or getting in the car in the pits: right before the pit exit line, then a reminder at the next spot",

@@ -92,6 +92,11 @@ Parked (his, 12-11, until the proper strategy math):
   moment" until it's measured per track) − the car's gain on him a lap`, so he
   stays ahead through his out lap; just the cushion when the car is within 2 laps of its longest stint this race (it'll
   pit behind him). Both are settings.
+- **Under caution** (his, 12-23, Talladega: "a small little cushion"): `− 3 s` against the pace car, a setting of its own.
+  Without it "Go now" would have had him out 0.7 s behind the pace car: stall to pit exit took 8.7 s against the 8.0 assumed
+  (three stops there: 8.0, 8.7, 9.2). It covers a slow getaway and his reaction. No out lap loss: he pulls away from the pace car.
+- **One count at a time** (his, 12-23): while this one runs, from its first mark to "Go now", the repair countdown is quiet, then
+  it's back. "Repairs done" is still said: he can go.
 - **Threats** (his order): the pace car under caution; otherwise his class leader, then the car behind him on his lap
   ("Leave in 30 to stay ahead of P7"). The count runs to the earliest one he can still make. Too late (3 s past zero) with
   repairs left: "Let the leader by, 5 seconds", the leader and any cars within 2 s behind it, once a stop. Once a count

@@ -345,8 +345,6 @@ the date and how they were fixed.
 - **Run plan display** (12-19, his: "a chunk of text"; not built): Claude's pick, one line that opens to its steps
   (as the evidence rows do), then later a live checklist
   that ticks runs off as Soma sees them ("Run 1 ✓ 85 L, 3 laps · Run 2: waiting for about 22 L").
-- **Turn numbers rendered ahead** (12-19, his first out lap): each line took about 1 s to render, most of its 1.5 s
-  lead; render the 15 lines on joining, like the countdowns.
 - **Save a stop shows "best" on an unmeasured saving** (12-19): mark it unmeasured until a fuel-save test.
 - **Tyre options in the race strategies** (12-18, his): no tyres and 2-tyre stops, a switch per strategy (Claude: set per
   stop, 4 / 2 / none; every combination is 27 rows at 3 stops). **The 2-tyre stop time is a gap filled from his own data**
@@ -563,9 +561,12 @@ the date and how they were fixed.
 
 ## Voice and app
 
-- **Render ahead the other lines known before their moment** (12-23, the sweep after the Ricard debrief's A2): the incident
-  line now renders during its 2 s settle; the after-pass gap waits 5 s and the went-off call waits for the car to be back
-  up to speed, so both could render while they wait. Measure each one's render time in a log first.
+- **Render ahead the other lines known before their moment** (12-23): what 12-23's build left. The after-pass gap waits 5 s and
+  the went-off call waits for the car to be back up to speed (both could render while they wait); the pit service line
+  ("Stopping for 4 tyres, 51 litres of fuel", 2 to 3 s to make) is known before pit entry; "Leave the pits" marks he changes on the
+  page have no fixed clip; a gap measured again when it's said still renders then.
+- **Getaway time from his own stops** (12-23, Claude, Talladega): the leave-the-pits count adds a fixed 2.1 s to get going
+  (Pocono and Bugatti); his Talladega stops took 2.1 to 3.3 s. Learn it per car from races.db, 2.1 until there are stops.
 - **Hold and repeat** (12-09): Soma steps on him in voice chat. A wheel or Stream Deck button holds
   the engineer (calls queue, stale ones dropped); another repeats the last or the held calls. Then
   automatic: wait while anyone transmits on iRacing radio (`RadioTransmitCarIdx`), or on his mic

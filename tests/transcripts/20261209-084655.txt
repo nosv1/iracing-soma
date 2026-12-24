@@ -87,7 +87,6 @@ S2    708.78  engineer  Leave in 30 or lose a lap
 S2    729.08  engineer  10
 S2    734.18  engineer  5
 S2    736.08  engineer  3
-S2    736.38  engineer  1 minute
 S2    737.28  engineer  2
 S2    738.38  engineer  1
 S2    739.38  engineer  Go now

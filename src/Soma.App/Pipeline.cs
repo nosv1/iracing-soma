@@ -292,6 +292,30 @@ internal sealed class Pipeline(
     /// null without a voice.</summary>
     public Action<string>? Prepare { get; init; }
 
+    /// <summary>The calls waiting whose lines are rendering or rendered: each once, as it's held.</summary>
+    private readonly List<EventFact> _ahead = [];
+
+    /// <summary>Renders what's known and not yet due (his, 12-23): every call held for a spot, a window or a caution moment,
+    /// and the next mark of a leave-the-pits count. A number measured again when it's said costs its own sentence then.</summary>
+    private void RenderAhead(Session session, SomaSettings rules)
+    {
+        if (Prepare is not { } prepare)
+        {
+            return;
+        }
+        List<EventFact> waiting = [.. _scheduler.Waiting, .. _windowQueue.Waiting]; // both capped
+        if (_player.PitLeave.Next is { } leave && rules.MomentsOf(FactKind.PitLeave).Count > 0)
+        {
+            waiting.Add(leave);
+        }
+        _ahead.RemoveAll(fact => !waiting.Contains(fact));
+        foreach (EventFact fact in waiting.Where(fact => !_ahead.Contains(fact)).ToList())
+        {
+            _ahead.Add(fact);
+            prepare(Handler.AtSayTime(fact, session).ToSpeech());
+        }
+    }
+
     /// <summary>A box call with a service sets it in iRacing (his, 12-18 after Monza: "if it says box, it should set the
     /// services for me"; before, only once a strategy was confirmed for the track and car). He can change them after.</summary>
     private void SetService(EventFact fact)
@@ -495,6 +519,7 @@ internal sealed class Pipeline(
         player.QualiExit.MarksS = current.QualiExitMarksS;
         player.PitLeave.LaunchS = current.PitLaunchS;
         player.PitLeave.CushionS = current.PitLeaveCushionS;
+        player.PitLeave.CautionCushionS = current.PitLeaveCautionCushionS;
         player.ColdTyres.BeforeExitS = current.ColdTyresBeforeExitS;
         player.PitLeave.OutLapPercent = current.PitLeaveOutLapPercent;
         player.ClassStart.MarginKph = current.ClassStartMarginKph;
@@ -620,6 +645,10 @@ internal sealed class Pipeline(
                 facts.Add(told);
             }
             SomaSettings rules = current ?? Defaults;
+            if (_player.PitLeave.Counting && rules.MomentsOf(FactKind.PitLeave).Count > 0)
+            {
+                facts.RemoveAll(f => f is PitFact { Moment: PitMoment.Countdown }); // one count at a time; "repairs done" is still said
+            }
             if (_player.Incidents.Pending is { } pending && rules.MomentsOf(FactKind.Incidents).Count > 0)
             {
                 Prepare?.Invoke(pending.ToSpeech());
@@ -698,6 +727,7 @@ internal sealed class Pipeline(
                 _lastSaid = fact;
                 onFact(fact, frame.SessionTime);
             }
+            RenderAhead(_session, rules);
         }
         catch (Exception e) when (e is CorruptRecordingException or KeyNotFoundException
             or InvalidOperationException or ArgumentException)

@@ -52,6 +52,9 @@ internal sealed class WindowQueue
 
     public int Count => _held.Count + (_atLine is null ? 0 : 1);
 
+    /// <summary>The calls waiting, to render ahead.</summary>
+    public IEnumerable<EventFact> Waiting => _atLine is { } line ? [.. _held.Select(h => h.Fact), line] : _held.Select(h => h.Fact);
+
     public void Hold(EventFact fact, double now)
     {
         ArgumentNullException.ThrowIfNull(fact);

@@ -95,7 +95,6 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 - **A rebuild of races.db in about a minute** (12-19, his)
 - **Setups over a race week** (12-19, his)
 - **Run plan display** (12-19, his)
-- **Turn numbers rendered ahead** (12-19, his)
 - **Save a stop shows "best" on an unmeasured saving** (12-19)
 - **Tyre options in the race strategies** (12-18, his)
 - **"Soma learned it" confirmations** (12-13, his)
@@ -151,6 +150,7 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 ## Voice and app
 
 - **Render ahead the other lines known before their moment** (12-23)
+- **Getaway time from his own stops** (12-23, Claude, Talladega)
 - **Hold and repeat** (12-09)
 - **Tap-to-edit fields per call** (12-09)
 - **Chat out of the seat** (12-09)

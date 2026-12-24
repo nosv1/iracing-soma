@@ -448,10 +448,10 @@ S2   4936.70  engineer  Box in 5
 S2   4939.10  engineer  3
 S2   4940.40  engineer  2
 S2   4941.90  engineer  1
-S2   4944.50  engineer  To not get lapped, spare 55 seconds of 2 minutes 24 optional repair
+S2   4944.50  engineer  To not get lapped, spare 58 seconds of 2 minutes 24 optional repair
 S2   4944.50  engineer  Optional repairs 2 minutes 24
 S2   4969.60  engineer  2 minutes
-S2   5004.10  engineer  Leave in 30 or lose a lap
+S2   5001.40  engineer  Leave in 30 or lose a lap
 S2   5016.40  engineer  This stint will be 16 laps, box up to 11 laps early
 S2   5084.00  engineer  20 laps to go
 S2   5147.00  engineer  Pace car in the pits
@@ -497,13 +497,7 @@ S2   5756.90  engineer  1
 S2   5759.40  engineer  Optional repairs 1 minute 14
 S2   5784.30  engineer  1 minute
 S2   5814.30  engineer  30 seconds
-S2   5829.30  engineer  15 seconds
-S2   5830.40  engineer  Leave in 30 or lose a lap
-S2   5834.30  engineer  10 seconds
-S2   5839.30  engineer  5 seconds
-S2   5841.30  engineer  3
-S2   5842.30  engineer  2
-S2   5843.30  engineer  1
+S2   5827.70  engineer  Leave in 30 or lose a lap
 S2   5844.30  engineer  Optional repairs done
 S2   5844.40  engineer  Fueled to the end
 S2   5852.50  engineer  Cold tyres

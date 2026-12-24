@@ -527,7 +527,46 @@ internal static class CountdownPhrases
         .. cars > 2 ? [] : ApproachWatch.DefaultMarksS.Select(s => new ApproachFact(s, First: false, -1, cars, className) { Interrupted = true }.ToSpeech()),
     ];
 
-    public static IReadOnlyList<string> All() =>
+    /// <summary>Said when iRacing connects.</summary>
+    public const string Connected = "Connected";
+
+    /// <summary>The places, laps, minutes and turns with a clip of their own: a full field, and what most races and tracks need.
+    /// Past them the line is rendered when it's said.</summary>
+    public const int MaxPlace = 40, MaxLaps = 60, MaxMinutes = 60, MaxTurn = 25;
+
+    private static IEnumerable<string> Repairs() =>
+    [
+        .. PitStopWatch.MarksS.Select(m => new PitFact(PitMoment.Countdown, m, 0).ToSpeech()),
+        new PitFact(PitMoment.RequiredDone, 0, 0).ToSpeech(), new PitFact(PitMoment.OptionalDone, 0, 0).ToSpeech(),
+    ];
+
+    private static IEnumerable<string> Timing() =>
+    [
+        .. Session.GriddingMarksS.Select(m => new TimeLeftFact(m, SessionType.Race, Gridding: true).ToSpeech()),
+        .. QualiExitWatch.DefaultMarksS.Select(m => new QualiExitFact(m, First: true).ToSpeech()),
+        new GridUpFact().ToSpeech(), new GriddingClosedFact().ToSpeech(),
+        .. new[] { SessionType.Practice, SessionType.OpenQualify }
+            .SelectMany(type => Session.SessionMarksS.Select(m => new TimeLeftFact(m, type, Gridding: false).ToSpeech())),
+    ];
+
+    /// <summary>Lines with no number, or one from a short list (12-23: 3 of 4 lines in his last 60 logs were rendered as they were
+    /// said, 1 to 2 s each).</summary>
+    private static IEnumerable<string> Fixed() =>
+    [
+        .. new[] { SessionFlags.Checkered, SessionFlags.White, SessionFlags.Red, SessionFlags.Black, SessionFlags.Meatball }.Select(FlagsChangedFact.Phrase),
+        new PaceCarFact(Rolling: true).ToSpeech(), new SessionChangedFact().ToSpeech(), Connected,
+        new ColdTyresFact(Reminder: false).ToSpeech(), new ColdTyresFact(Reminder: true).ToSpeech(),
+        new IncidentRateBackFact().ToSpeech(), new SpotFact(1).ToSpeech(), new SpotFact(2).ToSpeech(),
+        .. Enumerable.Range(1, MaxTurn).Select(n => new TurnFact([n]).ToSpeech()),
+        .. Enumerable.Range(2, MaxPlace - 1).Select(p => new QualifyingFact(p, null, null, null, QualifyingCall.Dropped).ToSpeech()),
+        .. Enumerable.Range(1, MaxLaps).Select(MilestoneFact.Laps),
+        .. Enumerable.Range(1, MaxMinutes).Select(m => MilestoneFact.Minutes(m * 60)),
+    ];
+
+    /// <summary>Every fixed line once, the ones said to the second first.</summary>
+    public static IReadOnlyList<string> All() => [.. Countdowns().Concat(Repairs()).Concat(Timing()).Concat(Fixed()).Distinct()];
+
+    private static IEnumerable<string> Countdowns() =>
     [
         .. Enumerable.Range(1, 10).Select(n => new LeaveFact(n, First: false).ToSpeech()),
         new LeaveFact(0, First: false).ToSpeech(),
@@ -942,9 +981,9 @@ internal sealed record MilestoneFact(
 
     private const double Half = 0.5;
 
-    private static string Laps(int laps) => laps == 1 ? "Last lap" : $"{laps} laps to go";
+    public static string Laps(int laps) => laps == 1 ? "Last lap" : $"{laps} laps to go";
 
-    private static string Minutes(double seconds)
+    public static string Minutes(double seconds)
     {
         long minutes = Math.Max(1, (long)Math.Round(seconds / 60));
         return minutes == 1 ? "1 minute left" : $"{minutes} minutes left";
