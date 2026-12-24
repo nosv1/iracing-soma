@@ -87,9 +87,30 @@ the date and how they were fixed.
     "clear" right 87 % of 83, "tight" clear 62 % of 47, "traffic" wrong 73 % of 30. Corrected from other races at the track
     only, as it would be live (105 stops, 77 % clear): "clear" right 81 % of 53, "traffic" wrong 55 % of 20. **Barely better
     than always saying clear: not to be said in the car.** About half the wrong clears were cars that stopped too.
-  - **Next:** guess the other cars' stops; then score again. The old ACC Soma's call (cars within 5 s of the pit gap, and how
+  - **Gaps, not a verdict** (his, 12-24, after the score): "it's probably safer to hear the gaps". A pit window 10 s long,
+    looking behind him, as a stop rarely goes quicker than expected (160 stops: 5 % over 2 s quicker, 16 % over 2 s slower):
+    who's in it and how far back the closest is ("Smith and Thompson in your pit window, clear by 3 seconds"). Claude's, not
+    signed off (?): start it 2 s ahead of his expected exit; say who will catch him on the out lap (3 s back at pit exit isn't
+    safe where the out lap costs 7); a slower car within 2 s ahead is said too; cars that have stopped running are left out.
+  - **Fuel only against tyres** (his, 12-24): the window for each service, side by side. Ricard, from the line before his stop:
+    fuel only, no GT3 in it (true); with tyres (+21 s), three faster GT3s 1 to 4 s back, about to lap him (really 2 to 5 s).
+    What tyres gain there: 12 fuel-only cars ran 1.2 s a lap slower after the stop than early on, the 2 that clearly took
+    tyres (about 20 s longer stopped) 0.2: about 1 s a lap, near break-even over 23 laps. Two cars: thin.
+  - **Guessing other cars' stops** (his: assume full tanks, then update when they stop). First stops within a lap of a full
+    tank's range: Ricard 80 %, Monza 61 %, Glen 12-15 53 %, the wet Glen 12-20 12 %. **It didn't improve the names** (3 dry
+    races, 40 % right with or without): a lap out is a minute out. Split by where each car is in its stops: due within 3 laps
+    19 % right of 109; not due yet or done stopping about 72 % of 72. Of the wrong names, 77 of 108 stopped in the meantime.
+    So (?): name the settled cars with their gaps, and the ones due as "if they stay out". The scoring script still misses
+    badly on some Ricard cars that didn't stop: check it against the recording before trusting it further.
+  - **Next:** his OK on the ? items, then the scoring built into the repo's tests. The old ACC Soma's call (cars within 5 s of the pit gap, and how
     much faster or slower the first is: strategist `Car.py`, `villans_in_pit_gap`) gave the gap, not a verdict. The scoring
     was a scratch script, not in the repo; it comes in with the build.
+- **Drivers by name, and the story finished** (12-24, his; engineer and strategist; every call about another car).
+  Positions change and he loses track: "I don't know who the hell P8 is, and I don't know if they actually did ever catch me".
+  His rule: the name without the first name (and, for his "Chris Ryan I", without the I): numbers, initials and Jr / I / II
+  go too. Mixed cars: "Smith, in the McLaren" first, then "Smith"; a one-car race: "Smith". Two with one name (11 of 54
+  races): the full name. Car numbers are out ("pretty hard to follow"). **Finish the story** (Claude's, ?): a "catching you" is
+  followed by how it ended, "Smith's on you" or "Smith dropped back".
 - **Pit to get out from behind a slower car** (12-24, his; strategist; decision: box now or stay behind). From Ricard 12-22:
   he caught a McLaren, couldn't pass, heard "Fuel window open" (2828 s) and pitted that lap (2941 s) "to get around him without
   risking tires". Draft rules, "looks pretty good" (his); all four true, Soma suggests it:
