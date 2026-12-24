@@ -523,6 +523,9 @@ internal sealed class Pipeline(
         player.Rejoin.GoingPace = current.RejoinGoingPace;
         player.PitExits.WithinS = current.PitExitWithinS;
         player.PitExits.LeadS = current.PitExitLeadS;
+        player.PitOut.WithinS = current.PitOutWithinS;
+        player.PitOut.LeadS = current.PitOutLeadS;
+        player.AroundRangeS = current.AroundRangeS;
         player.BestLaps.GroupGapS = current.PassGroupS;
         player.PitLeave.MarksS = current.PitLeaveMarksS;
         player.QualiExit.MarksS = current.QualiExitMarksS;

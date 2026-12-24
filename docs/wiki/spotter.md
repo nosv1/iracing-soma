@@ -38,8 +38,21 @@ ahead. Code: `Soma.Core/PitExit.cs`.
 - **Where pit exit is** (his question, 12-24): iRacing gives no place for it, so Soma learns two. The one it uses everywhere is the
   **limiter line**, where a car's `OnPitRoad` goes off (the middle of the last 32 cars). A second fixed line comes after it, where
   the car's surface goes from "approaching pits" to "on track", the same for every car within a few metres: Ricard 6 m on, Tsukuba
-  25, the Glen 40, Monza 72; ovals: Daytona 38, Pocono 300. Whether that's where the painted line and its cone end isn't known
-  (Ricard's 6 m says perhaps not); nothing uses it. Timing to the first turn is why the call doesn't need it.
+  25, the Glen 40, Monza 72; ovals: Daytona 38, Pocono 300. That's the **blend line** (his, 12-24: "the line where
+  I have to stay in the pit exit area before I get on the track"; Pocono's 300 m "sounds right"). The place timed to is the first
+  turn or the blend line, whichever is later: at Spa and the Red Bull Ring the blend line is at or past turn 1.
 - **Quiet:** under a caution, on his own out lap, for a car still on its way to its box (a drive-through is said once it's out),
   and once a car.
 - **Turns** are the Track tab's (his, else Soma's picks). No map yet: within 2 s in front of him at the exit line.
+
+## Cars coming as he leaves the pits (12-24, his)
+
+The mirror image: "hey, 2 cars are about to reach turn 1 right when you get there". "Car coming, at turn 1 with you" / "just behind
+you" / "just ahead of you"; several are "2 cars coming, at turn 1 with you". Code: `Soma.Core/PitOut.cs`.
+
+- **When:** once a stop, from 3 s before pit exit (a setting), for cars that reach the turn up to 1 s before him or 2 s after
+  (a setting). Road courses; races, practice and open qualifying, not lone (nobody else is on his track), not under a caution.
+- **How it's timed:** him by the rest of pit road at the limit, then what cars leaving here have taken to the turn; the others by
+  iRacing's estimated clock at their own typical lap.
+- **Not counted:** cars just out of the pits themselves, and more than a second gone by.
+- **Then the engineer** says who he has come out with: [engineer calls](engineer-calls.md), Who's around you after a stop.

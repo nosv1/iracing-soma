@@ -113,8 +113,9 @@ Whether it's early enough to look, and true when he does: the recordings can't s
 | The same, and you pass it before the first turn | "Car exiting pits, you're closing fast" | said before you're on it |
 | Level with you at pit exit | "Car exiting pits, beside you" | then the spotter's own car left / right |
 | A car leaving that you never see | nothing | tell Claude the lap if it spoke |
-| Leaving the pits yourself | nothing | |
-| Monza or the Glen: from the limiter line to the cone | | roughly how many car lengths? iRacing's second line is 72 m on at Monza, 40 at the Glen |
+| Leaving the pits yourself, a car coming down the straight | "Car coming, just behind you at turn 1" (or "at turn 1 with you") | soon enough to use, and it was there |
+| Leaving with nobody near | nothing | |
+| In a race, a few seconds after turn 1 | the engineer: "You're P13, P12 4 seconds ahead, a prototype 2 seconds behind" | true, and not while the spotter is busy |
 
 **Runs:** none yet.
 

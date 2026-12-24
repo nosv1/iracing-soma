@@ -101,6 +101,7 @@ S2    794.28  engineer  2
 S2    795.28  engineer  1
 S2    796.28  engineer  Optional repairs done
 S2    801.78  engineer  Cold tyres
+S2    808.48  spotter   Car coming, just behind you at turn 1
 S2    832.88  engineer  P13 lapping you, 5 seconds back
 S2    834.38  engineer  3 seconds
 S2    835.88  engineer  1 second
@@ -110,6 +111,7 @@ S2    842.48  engineer  3 seconds
 S2    843.68  engineer  Blue flag
 S2    844.68  engineer  P14 lapping you, 1 second back
 S2    847.78  engineer  Fastest lap, P2, 1:40.59
+S2    849.28  engineer  You're P17, P14, 4 laps up, 1 second ahead, P1, 6 laps up, 9 seconds behind
 S2    858.48  engineer  P1 lapping you, 5 seconds back
 S2    858.88  spotter   Car left
 S2    860.68  spotter   Clear

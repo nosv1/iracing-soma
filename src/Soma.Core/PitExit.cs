@@ -124,6 +124,11 @@ internal sealed class LapClock
     public static double Ahead(double from, double to) => (((to - from) % 1) + 1) % 1;
 }
 
+/// <summary>Where cars leaving the pits meet the ones on track, for one frame, as fractions of the lap: the limiter line, and
+/// the first turn after it or the blend line, whichever comes later (the limiter line when neither is known).</summary>
+/// <paramref name="CarS"/>: seconds between the two for a car leaving. <paramref name="TurnOne"/>: the turn is the lap's first.
+internal readonly record struct PitExitSpot(double Exit, double Turn, double CarS, double LimitMps, bool TurnOne);
+
 /// <summary>
 /// A car leaving the pits as he gets there (his design, 12-24), in any session, of any class, not under a caution. Timed to
 /// the first turn after pit exit, where the two would meet, not to the exit line. Said once a car, when both hold:
@@ -172,6 +177,9 @@ internal sealed class PitExitWatch
     /// <summary>Rule 3: cars remembered (the field), and times from exit to turn kept.</summary>
     private const int MaxCars = 64, MaxTimes = 32;
 
+    /// <summary>The place moving by more than this, in laps, starts the times over.</summary>
+    private const double MovedLap = 0.002;
+
     /// <summary>Times from exit to turn needed before they're used.</summary>
     private const int MinTimes = 3;
 
@@ -187,14 +195,19 @@ internal sealed class PitExitWatch
     private readonly LapClock _mine = new();
     private readonly Dictionary<int, double> _leftAt = [];
     private readonly Dictionary<int, double> _saidAt = [];
+    /// <summary>Off pit road, not yet over the blend line.</summary>
+    private readonly HashSet<int> _blending = [];
     /// <summary>On pit road: whether each has been in its box, and when it was last seen.</summary>
     private readonly Dictionary<int, (bool Served, double SeenAt)> _onPitRoad = [];
     private readonly Queue<double> _exitToTurnS = [];
+    /// <summary>The blend line, in laps past the limiter line: where iRacing's surface goes from the pits to the track (his,
+    /// 12-24: "the line where I have to stay in the pit exit area"). Spa and the Red Bull Ring: at or past turn 1.</summary>
+    private readonly Queue<double> _blendAfter = [];
+    private double _toTurn = -1;
     private (int Session, int Track) _at = (-1, -1);
 
-    /// <summary>The place, for one frame: pit exit and the first turn (the exit when it isn't known) as fractions of the lap,
-    /// and the seconds between them for a car leaving.</summary>
-    private readonly record struct Spot(double Exit, double Turn, double CarS, double LimitMps);
+    /// <summary>This frame's place, for <see cref="PitOutWatch"/>; null when it isn't known, and on ovals.</summary>
+    public PitExitSpot? Here { get; private set; }
 
     public PitExitFact? Update(Session session)
     {
@@ -203,7 +216,8 @@ internal sealed class PitExitWatch
         Car? me = session.PlayerCar;
         bool atPace = OnTrack(me) && session.PlayerInCar && me is { OnOutLap: false } && !session.CautionOut;
         _mine.Update(session.SessionTime, me?.LapDist ?? -1, atPace);
-        if (Find(session) is not { } spot)
+        Here = Find(session);
+        if (Here is not { } spot)
         {
             return null;
         }
@@ -249,32 +263,41 @@ internal sealed class PitExitWatch
         if (now.Track != _at.Track)
         {
             _exitToTurnS.Clear();
+            _blendAfter.Clear();
         }
         _leftAt.Clear();
         _saidAt.Clear();
         _onPitRoad.Clear();
+        _blending.Clear();
         _at = now;
     }
 
     private static bool OnTrack(Car? car) =>
         car is { OnPitRoad: false, LapDist: >= 0, TrackSurface: TrackSurface.OnTrack or TrackSurface.OffTrack };
 
-    private Spot? Find(Session session)
+    private PitExitSpot? Find(Session session)
     {
         if (session.PitExitPct is not { } exit || session.TrackLengthM <= 0 || session.Info is not { Weekend: { PitSpeedLimitKph: > 0, IsOval: false } } info)
         {
             return null;
         }
         double limit = info.Weekend.PitSpeedLimitKph * KphToMps;
-        double toTurn = Turns.Select(t => LapClock.Ahead(exit, t)).Where(d => d is > 0 and <= TurnWithinLap).DefaultIfEmpty(0).Min();
+        double first = Turns.Select(t => LapClock.Ahead(exit, t)).Where(d => d is > 0 and <= TurnWithinLap).DefaultIfEmpty(0).Min();
+        double toTurn = Math.Max(first, _blendAfter.Count >= MinTimes ? PitLane.Median(_blendAfter) : 0);
+        if (Math.Abs(toTurn - _toTurn) > MovedLap)
+        {
+            _exitToTurnS.Clear(); // timed to another place
+            _toTurn = toTurn;
+        }
         double carS = _exitToTurnS.Count >= MinTimes
             ? PitLane.Median(_exitToTurnS)
             : (Math.Sqrt((limit * limit) + (2 * PullMs2 * toTurn * session.TrackLengthM)) - limit) / PullMs2;
-        return new Spot(exit, (exit + toTurn) % 1, toTurn > 0 ? carS : 0, limit);
+        bool turnOne = Turns.Count > 0 && first > 0 && LapClock.Ahead(exit, Turns.Min()) <= first;
+        return new PitExitSpot(exit, (exit + toTurn) % 1, toTurn > 0 ? carS : 0, limit, turnOne);
     }
 
     /// <summary>Who is on pit road and who has just left it; how long those took to the turn.</summary>
-    private void Watch(Session session, Car? me, Spot spot)
+    private void Watch(Session session, Car? me, PitExitSpot spot)
     {
         foreach (Car car in session.Cars.Values.Where(c => c.Idx != me?.Idx).Take(MaxCars))
         {
@@ -294,6 +317,7 @@ internal sealed class PitExitWatch
             else if (_onPitRoad.Remove(car.Idx) && LapClock.Ahead(car.LapDist, spot.Exit) is < 0.01 or > 0.99)
             {
                 _leftAt[car.Idx] = session.SessionTime; // at pit exit, not a tow or a car backing out of the entry
+                _blending.Add(car.Idx);
             }
             else if (_leftAt.TryGetValue(car.Idx, out double left) && LapClock.Ahead(spot.Exit, car.LapDist) is < 0.5 and { } gone
                 && gone >= LapClock.Ahead(spot.Exit, spot.Turn))
@@ -301,10 +325,29 @@ internal sealed class PitExitWatch
                 _leftAt.Remove(car.Idx);
                 Learn(session.SessionTime - left, spot);
             }
+            LearnBlend(car, spot);
         }
     }
 
-    private void Learn(double tookS, Spot spot)
+    /// <summary>The first frame a car that left the pits is on the track proper.</summary>
+    private void LearnBlend(Car car, PitExitSpot spot)
+    {
+        if (!_blending.Contains(car.Idx) || car.TrackSurface == TrackSurface.ApproachingPits)
+        {
+            return;
+        }
+        _blending.Remove(car.Idx);
+        if (car.TrackSurface == TrackSurface.OnTrack && LapClock.Ahead(spot.Exit, car.LapDist) is < TurnWithinLap and { } after)
+        {
+            if (_blendAfter.Count >= MaxTimes)
+            {
+                _blendAfter.Dequeue();
+            }
+            _blendAfter.Enqueue(after);
+        }
+    }
+
+    private void Learn(double tookS, PitExitSpot spot)
     {
         if (spot.Turn == spot.Exit || tookS <= 0)
         {
@@ -318,7 +361,7 @@ internal sealed class PitExitWatch
     }
 
     /// <summary>Seconds until the car is at pit exit, minus once it has left; null when it isn't leaving.</summary>
-    private double? ToExitS(Session session, Car car, Spot spot)
+    private double? ToExitS(Session session, Car car, PitExitSpot spot)
     {
         if (_leftAt.TryGetValue(car.Idx, out double left))
         {
@@ -344,7 +387,7 @@ internal sealed class PitExitWatch
     }
 
     /// <summary>His seconds to pit exit (minus once past it) and to the turn; null past the turn, or with no lap to go by.</summary>
-    private (double ExitS, double TurnS)? MyTimes(Session session, Car me, Spot spot)
+    private (double ExitS, double TurnS)? MyTimes(Session session, Car me, PitExitSpot spot)
     {
         if ((session.PaceWindow.TypicalS(me, session.SessionNum) ?? session.Info?.EstLapTimeS) is not (> 0 and { } typicalS))
         {

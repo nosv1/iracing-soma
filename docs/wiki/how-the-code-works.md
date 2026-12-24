@@ -90,6 +90,7 @@ one small class per call, each with an `Update(session)` that returns a fact or 
 | `GridWatch` | `GridWatch.cs` | a lap race's gridding countdown; the grid alarm out of the car |
 | `HotLapWatch` | `HotLap.cs` | a car on a hot lap closing on his out lap (practice, qualifying) |
 | `PitExitWatch` | `PitExit.cs` | a car leaving the pits that he'd meet by the first turn |
+| `PitOutWatch` | `PitOut.cs` | cars on track at the first turn as he leaves the pits; then the cue for who's around him |
 | `BestLapWatch` | `BestLaps.cs` | the session's fastest lap and his best, as they happen |
 | `QualifyingWatch` | `Qualifying.cs` | your qualifying result, then drops |
 | `PaceWatch` | `Pace.cs` | catching vs managing; the fastest car behind |
@@ -206,6 +207,7 @@ the unit tests and fixtures).
 | **Soma.Core** | |
 | `BlueFlags.cs` | Car of his class lapping him, counted in at 5 / 3 / 1 s |
 | `Approach.cs` | Faster cars approaching: other classes in a race, anyone in practice; a string is one call |
+| `Around.cs` | Who is around him on the road after a stop |
 | `LappedAhead.cs` | Lapped car ahead, once at 3 s; a clump is one call |
 | `GridWatch.cs` | Grid alarm from 10 s left out of the car; lap-race gridding taken as 120 s |
 | `HotLap.cs` | Hot lap behind on his out lap, counted at 5 / 3 / 1 s |
@@ -228,6 +230,7 @@ the unit tests and fixtures).
 | `Passes.cs` | After a pass: the car or group ahead |
 | `PitBox.cs` | Countdown to his pit box on pit road (5, 3, 2, 1 s at the limit) |
 | `PitExit.cs` | Car exiting the pits, in the spotter's voice; his time to a place ahead (`LapClock`) |
+| `PitOut.cs` | Cars coming as he leaves the pits, in the spotter's voice |
 | `PitStop.cs` | Repair countdown in the stall |
 | `PitWindow.cs` | Who is around him at pit exit if he boxes this lap; scored against finished races, not said yet |
 | `Player.cs` | Your milestones and all the watches |

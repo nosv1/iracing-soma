@@ -149,17 +149,6 @@ the date and how they were fixed.
   - **Next:** his OK on the ? items, then the scoring built into the repo's tests. The old ACC Soma's call (cars within 5 s of the pit gap, and how
     much faster or slower the first is: strategist `Car.py`, `villans_in_pit_gap`) gave the gap, not a verdict. The scoring
     was a scratch script, not in the repo; it comes in with the build.
-- **What's around him as he leaves the pits** (12-24, his; spotter, then engineer). "For when I pit exit, that can be useful too.
-  Like if there are cars approaching, which is similar to the faster cars approaching call. But we could work out this in reverse
-  for when I leave the pit lane, saying I'm going to have traffic, or an immediate update of who's around me now."
-  - **Today, in a race, nothing by design:** Faster car approaching and Car lapping you only count a car first seen well back, so
-    one already close as he leaves isn't said. Practice and qualifying have Hot lap behind, which does say it at once.
-  - **Measured, his 8 race exits (the 4 road races):** on 3 a car went by him within 15 s of pit exit; at Glen 12-15 one 2 s after
-    it and two more at 13 s.
-  - **Claude's shape (?), two calls:** (1) the spotter, just before pit exit, timed as Car exiting pits is, to the first turn: "Car
-    coming, 3 seconds", "2 cars coming", or "Clear behind"; (2) the engineer, once he's up to speed and in a call window: the car
-    ahead and the car behind he's racing, with gaps, and what they've done (stopped or still to stop). Covers "traffic coming" in
-    Pit road (Claude).
 - **Drivers by name, and the story finished** (12-24, his; engineer and strategist; every call about another car).
   Positions change and he loses track: "I don't know who the hell P8 is, and I don't know if they actually did ever catch me".
   His rule: the name without the first name (and, for his "Chris Ryan I", without the I): numbers, initials and Jr / I / II

@@ -6,6 +6,25 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-24
 
+- **What's around him as he leaves the pits** (12-24, his; spotter, then engineer). "For when I pit exit, that can be useful too.
+  Like if there are cars approaching, which is similar to the faster cars approaching call. But we could work out this in reverse
+  for when I leave the pit lane, saying I'm going to have traffic, or an immediate update of who's around me now."
+  - **Today, in a race, nothing by design:** Faster car approaching and Car lapping you only count a car first seen well back, so
+    one already close as he leaves isn't said. Practice and qualifying have Hot lap behind, which does say it at once.
+  - **Measured, his 8 race exits (the 4 road races):** on 3 a car went by him within 15 s of pit exit; at Glen 12-15 one 2 s after
+    it and two more at 13 s.
+  - **Claude's shape (?), two calls:** (1) the spotter, just before pit exit, timed as Car exiting pits is, to the first turn: "Car
+    coming, 3 seconds", "2 cars coming", or "Clear behind"; (2) the engineer, once he's up to speed and in a call window: the car
+    ahead and the car behind he's racing, with gaps, and what they've done (stopped or still to stop). Covers "traffic coming" in
+    Pit road (Claude).
+  - **Then his, 12-24:** "a spotter call is fine. Like a, hey, 2 cars are about to reach turn 1 right when you get there kind of
+    thing. And then an engineer can come in after that's all handled, saying, here's the situation, with the cars on track at least."
+  - **Built** (`claude/his-pit-exit`; `PitOut.cs`, `Around.cs`; how they work in the wiki). Every recording with him leaving the
+    pits replayed: 12 spotter calls. 8 cars were at the turn from 0.1 to 2.4 s after him; 3 came later than the 2 s (2.9 to
+    3.1); at Bugatti he took 42 s to reach the turn, so there's nothing to score. 4 exits with a car there were silent: first
+    minutes of a recording, pit exit not learned yet (live it comes from the race database). The engineer spoke after 8 race
+    stops; gaps, cars and laps match the raw telemetry.
+  - **Open, his:** "Clear behind" when nobody's coming, or silence (built silent); names instead of positions (Drivers by name).
 - **A car leaving the pits as he gets there** (12-24, his; spotter; safety, not strategy). "Then there's an emergency state where
   a driver is simply exiting the pits. We need to be aware of that too. That's like practice qualifying race situation. Any car
   exiting the pits needs to be made aware of." So: any session, any class, any lap. Nothing says it today; the pieces exist

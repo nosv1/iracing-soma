@@ -486,7 +486,7 @@ internal static class Program
                 Log.Info($"spotter: {fact.ToSpeech()} (session {t.ToString("F2", CultureInfo.InvariantCulture)} s)");
                 return;
             }
-            if (fact is PitExitFact)
+            if (fact is PitExitFact or PitOutFact)
             {
                 audio.PlaySpotter(voice.SpotterPhrases([fact.ToSpeech()])); // safety: the spotter's voice, a clip rendered ahead (12-24)
                 said.Add("spotter", fact.ToSpeech(), t, pipeline?.Clock);

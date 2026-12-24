@@ -42,7 +42,7 @@ internal static class Transcript
             new Player(constants),
             null,
             (call, t) => Add("spotter", Spotter.Phrase(call), t),
-            (fact, t) => Add(fact is RejoinFact or PitExitFact ? "spotter" : "engineer", fact.ToSpeech(), t))
+            (fact, t) => Add(fact is RejoinFact or PitExitFact or PitOutFact ? "spotter" : "engineer", fact.ToSpeech(), t))
         {
             PitExitTurns = pitExitTurns,
         };

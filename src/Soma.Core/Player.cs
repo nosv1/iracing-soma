@@ -97,6 +97,10 @@ internal sealed class Player
     public RejoinWatch Rejoin { get; } = new();
     /// <summary>A car leaving the pits as he gets there (12-24).</summary>
     public PitExitWatch PitExits { get; } = new();
+    public PitOutWatch PitOut { get; } = new();
+
+    /// <summary>Cars further than this from him aren't in the call after he leaves the pits.</summary>
+    public double AroundRangeS { get; set; } = AroundFact.DefaultRangeS;
     public BestLapWatch BestLaps { get; } = new();
     public QualifyingWatch Qualifying { get; } = new();
     /// <summary>Catching or managing, across laps (lap calls).</summary>
@@ -148,6 +152,8 @@ internal sealed class Player
     public RejoinFact? NewRejoin { get; private set; }
     /// <summary>A car leaving the pits as he gets there, this frame; null most frames.</summary>
     public PitExitFact? NewPitExit { get; private set; }
+    public PitOutFact? NewPitOut { get; private set; }
+    public AroundFact? NewAround { get; private set; }
     /// <summary>A session or personal best this frame; null most frames.</summary>
     public BestLapFact? NewBestLap { get; private set; }
     /// <summary>Box or stay out, fuel and tyres, when a caution starts (said at its first line); null most frames.</summary>
@@ -339,6 +345,8 @@ internal sealed class Player
         NewHotLap = HotLap.Update(session);
         NewRejoin = Rejoin.Update(session);
         NewPitExit = PitExits.Update(session);
+        NewPitOut = PitOut.Update(session, PitExits.Here);
+        NewAround = PitOut.JustOut && session.IsRace && !session.CautionOut ? AroundFact.Now(session, AroundRangeS) : null;
         NewBestLap = BestLaps.Update(session);
         NewQualifying = Qualifying.Update(session);
     }

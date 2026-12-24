@@ -1,10 +1,12 @@
 S0   1282.98  engineer  Cold tyres
+S0   1283.88  spotter   Car coming, at turn 1 with you
 S0   1288.28  engineer  Black flag
 S0   1293.68  engineer  Off track, you're at 3x
 S0   1309.00  engineer  Cold tyres
 S0   1355.60  engineer  Loss of control, you're at 5x
 S0   1356.50  spotter   Wait, 8 seconds
 S0   1362.08  engineer  Cold tyres
+S0   1369.48  spotter   Car coming, just behind you at turn 1
 S0   1414.40  engineer  Remember, cold tyres
 S0   1414.40  engineer  Remember, cold tyres
 S0   1414.40  engineer  Remember, cold tyres

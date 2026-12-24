@@ -252,8 +252,10 @@ S2   3056.93  engineer  2
 S2   3057.93  engineer  1
 S2   3112.33  engineer  Cold tyres
 S2   3112.33  engineer  This stint will be 41 minutes, box up to 21 laps early
+S2   3113.03  spotter   Car coming, at turn 1 with you
 S2   3118.63  spotter   Car left
 S2   3119.13  spotter   Clear
+S2   3122.93  engineer  You're P26, P12, a lap up, 1 second ahead, a prototype 3 seconds behind
 S2   3124.53  engineer  Loss of control, you're at 4x
 S2   3142.83  engineer  Blue flag
 S2   3151.83  engineer  Prototype approaching, 5 seconds
@@ -300,6 +302,8 @@ S2   3654.33  engineer  3
 S2   3655.33  engineer  2
 S2   3656.33  engineer  1
 S2   3664.43  engineer  Fueled to the end
+S2   3666.03  spotter   Car coming, just behind you at turn 1
+S2   3670.63  engineer  You're P25, a prototype 3 seconds ahead, a prototype 1 second behind
 S2   3699.23  engineer  Prototype approaching, 5 seconds
 S2   3702.63  engineer  3 seconds
 S2   3717.93  spotter   Car right

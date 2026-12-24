@@ -284,7 +284,7 @@ internal sealed class VoiceBank : IDisposable
         {
             try
             {
-                foreach (string phrase in RejoinPhrases.All().Concat(PitExitPhrases.All()))
+                foreach (string phrase in RejoinPhrases.All().Concat(PitExitPhrases.All()).Concat(PitOutPhrases.All()))
                 {
                     if (!ReferenceEquals(clips, Volatile.Read(ref _phraseClips)))
                     {

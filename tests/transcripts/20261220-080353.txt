@@ -335,6 +335,8 @@ S2   3728.18  engineer  1
 S2   3768.18  engineer  This stint will be 59 minutes, box up to 7 laps early
 S2   3774.48  engineer  Fastest lap, P1, 1:45.35
 S2   3783.88  engineer  Cold tyres
+S2   3784.68  spotter   Car coming, at turn 1 with you
+S2   3790.98  engineer  You're P10, P9 4 seconds ahead, a lapped car 1 second behind
 S2   3795.78  spotter   Car left
 S2   3797.38  spotter   Clear
 S2   3816.08  engineer  Fastest lap, P17, 1:43.91
@@ -466,6 +468,8 @@ S2   4915.63  engineer  10
 S2   4920.63  engineer  5
 S2   4922.63  engineer  3
 S2   4923.73  engineer  This stint will be 56 minutes, box up to 15 laps early
+S2   4941.23  spotter   Car coming, just behind you at turn 1
+S2   4947.93  engineer  You're P13, a prototype 1 second ahead, P9, 2 laps up, 2 seconds behind
 S2   4954.53  engineer  Blue flag
 S2   4982.03  engineer  Prototype approaching, 5 seconds
 S2   4991.03  engineer  3 seconds
@@ -484,9 +488,11 @@ S2   5110.35  engineer  3 seconds
 S2   5152.75  engineer  1 second
 S2   5153.15  engineer  Blue flag
 S2   5153.15  spotter   Wait, After P11, 1 second
+S2   5154.75  spotter   Car coming, just behind you at turn 1
 S2   5161.95  engineer  Prototype approaching, 5 seconds
 S2   5162.85  engineer  Halfway home, 80 minutes left
 S2   5169.25  engineer  3 seconds to approaching prototype
+S2   5169.85  engineer  You're P13, P11, a lap up, 5 seconds ahead, a prototype 3 seconds behind
 S2   5176.05  engineer  Black flag
 S2   5184.65  engineer  1 second to approaching prototype
 S2   5212.05  engineer  Prototype approaching, 5 seconds
@@ -500,6 +506,7 @@ S2   5270.85  engineer  Box in 5
 S2   5272.85  engineer  3
 S2   5273.85  engineer  2
 S2   5274.85  engineer  1
+S2   5296.25  engineer  You're P13, P4, 3 laps up, 4 seconds ahead, a lapped car 4 seconds behind
 S2   5330.25  engineer  2 prototypes approaching, 5 seconds
 S2   5339.25  engineer  3 seconds
 S2   5363.15  engineer  1 second
@@ -685,6 +692,8 @@ S2   8360.83  engineer  15 seconds
 S2   8365.63  engineer  Fueled to the end
 S2   8371.73  engineer  The leader will lap you in 6 laps
 S2   8381.03  engineer  Cold tyres
+S2   8381.03  spotter   Car coming, at turn 1 with you
+S2   8387.73  engineer  You're P6, a prototype 1 second ahead, a lapped car 1 second behind
 S2   8419.33  engineer  Prototype approaching, 5 seconds
 S2   8427.83  engineer  Remember, cold tyres
 S2   8428.03  engineer  3 seconds to approaching prototype

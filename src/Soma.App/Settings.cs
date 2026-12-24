@@ -160,6 +160,9 @@ internal sealed record SomaSettings
     /// <summary>A car leaving the pits (12-24): how close behind it he'd be at the first turn, and how early it's said.</summary>
     public double PitExitWithinS { get; init; } = PitExitWatch.DefaultWithinS;
     public double PitExitLeadS { get; init; } = PitExitWatch.DefaultLeadS;
+    public double PitOutWithinS { get; init; } = PitOutWatch.DefaultWithinS;
+    public double PitOutLeadS { get; init; } = PitOutWatch.DefaultLeadS;
+    public double AroundRangeS { get; init; } = AroundFact.DefaultRangeS;
     /// <summary>Leave the pits: marks (seconds left) and the launch allowance.</summary>
     public int[] PitLeaveMarksS { get; init; } = [.. PitLeaveWatch.DefaultMarksS];
     public double PitLaunchS { get; init; } = PitLeaveWatch.DefaultLaunchS;
@@ -232,6 +235,8 @@ internal sealed record SomaSettings
         [FactKind.HotLapBehind] = [Moment.OnChange],
         [FactKind.Rejoin] = [Moment.OnChange],
         [FactKind.PitExit] = [Moment.OnChange],
+        [FactKind.PitOut] = [Moment.OnChange],
+        [FactKind.AroundHim] = [Moment.Straight], // "after that's all handled" (his, 12-24)
         [FactKind.SessionBest] = [Moment.Straight], // a call window, not a spot (his, 12-12)
         [FactKind.PersonalBest] = [Moment.Straight],
         [FactKind.QualifyingResult] = [Moment.OnChange],
@@ -396,6 +401,9 @@ internal sealed record SomaSettings
         WindowFuelMovedL = Math.Clamp(double.IsFinite(WindowFuelMovedL) ? WindowFuelMovedL : WindowServiceWatch.DefaultMovedL, 0.5, 10),
         PitExitWithinS = Math.Clamp(double.IsFinite(PitExitWithinS) ? PitExitWithinS : PitExitWatch.DefaultWithinS, 0, 5),
         PitExitLeadS = Math.Clamp(double.IsFinite(PitExitLeadS) ? PitExitLeadS : PitExitWatch.DefaultLeadS, 1, 10),
+        PitOutWithinS = Math.Clamp(double.IsFinite(PitOutWithinS) ? PitOutWithinS : PitOutWatch.DefaultWithinS, 0, 5),
+        PitOutLeadS = Math.Clamp(double.IsFinite(PitOutLeadS) ? PitOutLeadS : PitOutWatch.DefaultLeadS, 0, 10),
+        AroundRangeS = Math.Clamp(double.IsFinite(AroundRangeS) ? AroundRangeS : AroundFact.DefaultRangeS, 1, 30),
         RejoinGoingPace = Math.Clamp(double.IsFinite(RejoinGoingPace) ? RejoinGoingPace : RejoinWatch.DefaultGoingPace, 0.01, 0.5),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []

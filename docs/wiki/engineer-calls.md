@@ -276,5 +276,10 @@ races only.
   keeps him ahead through his out lap, counts for the car behind him too, and "Let the leader by" when it's too late
   ([strategy math](strategy-math.md), section 2).
   Pit exit is learned from cars leaving pit road.
+- **Who's around you after a stop** (12-24, his: "after that's all handled, saying, here's the situation, with the cars on track at
+  least"): races, road courses. Armed as he passes the first turn after pit exit, said in the next call window with nobody
+  alongside: "You're P13, a prototype 1 second ahead, P9, 2 laps up, 2 seconds behind". The nearest car each way **on the road**
+  within 10 s (a setting), not by position; gaps measured as it's said. Dropped if no window fits in 20 % of a lap. By
+  position until Drivers by name is built. Code: `Soma.Core/Around.cs`.
 - **Car lapping you**: only cars Soma saw beyond the 8 s window first (restarts, pit exits).
 - **Close enough to see** (1 s): no caught, gap or fastest-behind call about such a car.
