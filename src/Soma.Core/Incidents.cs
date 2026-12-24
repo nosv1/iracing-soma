@@ -100,7 +100,7 @@ internal sealed class IncidentWatch
             return null;
         }
         TrackLap(session, count);
-        if (_over && LastLapClean is not null && LapsToGetBack(session, count) is null)
+        if (_over && LastLapClean is not null && LapsToGetBack(session, count, DesiredSr) is null)
         {
             _over = false;
             Back = new IncidentRateBackFact();
@@ -127,7 +127,7 @@ internal sealed class IncidentWatch
     {
         int? left = Allowance is { } allowance ? allowance - _seen : null;
         return new(_seen - _said, _seen, session.IsRace ? session.IncidentLimits.NextLine(_seen) : null,
-            left is null ? LapsToGetBack(session, _seen) : null, left);
+            left is null ? LapsToGetBack(session, _seen, DesiredSr) : null, left);
     }
 
     /// <summary>The race's allowance, official races (his, 12-23: "on the grid then we can have that incident allowance
@@ -179,13 +179,13 @@ internal sealed class IncidentWatch
         return null;
     }
 
-    /// <summary>Laps × turns ÷ the corners per incident his desired rating needs, rounded down (never promise more); null
+    /// <summary>Laps × turns ÷ the corners per incident that bring or hold his desired rating (<see cref="SafetyRating.CpiToward"/>), rounded down (never promise more); null
     /// without the turns or his licence.</summary>
     public static int? For(SessionInfo info, int laps, double desiredSr)
     {
         ArgumentNullException.ThrowIfNull(info);
         ArgumentOutOfRangeException.ThrowIfNegative(laps);
-        return info.Weekend.Turns > 0 && info.Me is { } me && SafetyRating.RequiredCpi(me.LicString, desiredSr) is { } cpi and > 0
+        return info.Weekend.Turns > 0 && info.Me is { } me && SafetyRating.CpiToward(me.LicString, desiredSr) is { } cpi and > 0
             ? (int)Math.Floor(laps * info.Weekend.Turns / cpi)
             : null;
     }
@@ -206,9 +206,9 @@ internal sealed class IncidentWatch
     }
 
     /// <summary>Clean laps that bring his rate back to the one he wants (Chris, 12-18); null when he's within it or
-    /// there's no rate to hold. Official races: the corners per incident that hold his safety rating
-    /// (<see cref="SafetyRating"/>) over iRacing's corners per lap. Hosted: the first penalty spread over the race.</summary>
-    public static int? LapsToGetBack(Session session, int count)
+    /// there's no rate to hold. Official races: the corners per incident that bring or hold the safety rating he wants
+    /// (<see cref="SafetyRating.CpiToward"/>, as the allowance) over iRacing's corners per lap. Hosted: the first penalty spread over the race.</summary>
+    public static int? LapsToGetBack(Session session, int count, double desiredSr = DefaultDesiredSr)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentOutOfRangeException.ThrowIfNegative(count);
@@ -217,15 +217,15 @@ internal sealed class IncidentWatch
             return null;
         }
         (double Over, double PerLap)? rate = session.Info?.Weekend.IsOfficial == true
-            ? OfficialRate(session.Info, car, count)
+            ? OfficialRate(session.Info, car, count, desiredSr)
             : HostedRate(session, car, count);
         return rate is { Over: > 0, PerLap: > 0 } r ? (int)Math.Ceiling(r.Over / r.PerLap) : null;
     }
 
     /// <summary>Incidents over what his laps so far allow, and what a lap allows: corners per lap over the CPI.</summary>
-    private static (double Over, double PerLap)? OfficialRate(SessionInfo info, Car car, int count)
+    private static (double Over, double PerLap)? OfficialRate(SessionInfo info, Car car, int count, double desiredSr)
     {
-        if (info.Weekend.Turns <= 0 || info.Me is not { } me || SafetyRating.RequiredCpi(me.LicString) is not { } cpi)
+        if (info.Weekend.Turns <= 0 || info.Me is not { } me || SafetyRating.CpiToward(me.LicString, desiredSr) is not { } cpi)
         {
             return null;
         }

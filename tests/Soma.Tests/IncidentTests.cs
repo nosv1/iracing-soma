@@ -272,6 +272,20 @@ public class IncidentTests
         Assert.Equal(allowance, IncidentWatch.For(info, laps, desiredSr));
     }
 
+    /// <summary>Okayama, 12-24: A 2.85 wanting 3.00, 19 laps of 11 turns. The 4x that holds a 3.00 (48 corners each) took him
+    /// down, as holding 2.85 takes 59: so 3x. At or above the wanted rating, and well below it (1.45 takes 32), the 48.</summary>
+    [Theory]
+    [InlineData("A 2.85", 3)]
+    [InlineData("A 3.00", 4)]
+    [InlineData("A 3.10", 4)]
+    [InlineData("A 1.45", 4)]
+    public void BelowTheWantedRatingTheAllowanceNeverLetsItDrop(string licString, int allowance)
+    {
+        var info = new SessionInfo(new WeekendInfo(166, 1, IsOfficial: true, Turns: 11), [],
+            [new DriverEntry(0, "Me", UserId: 1, LicString: licString)], DriverCarIdx: 0);
+        Assert.Equal(allowance, IncidentWatch.For(info, 19, desiredSr: 3.0));
+    }
+
     /// <summary>The desired rating in his licence's class: B 1.47 wanting 4.00 is the chart's B 4.00.</summary>
     [Fact]
     public void DesiredRatingKeepsHisClass() =>

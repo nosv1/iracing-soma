@@ -183,9 +183,14 @@ penalty or the DQ: "3 to the penalty". No "1 every N minutes" (his, 12-18: he ne
   - **Official races** (YAML `WeekendInfo.Official`): the corners per incident (CPI) that hold his safety rating,
     from his chart (12-18, "iRacing: Required CPI For License Level", a community estimate; iRacing doesn't publish
     the formula) at the licence he holds now (`LicString` of his driver entry, for this car's category). The race's
-    allowance takes his licence class and the rating he wants (his setting, 3.00 by default): `laps × turns ÷ CPI`,
-    rounded down. A 3.00 takes 23 on a C, 33 on a B, 48 on an A. The rate line below, used until there's an
-    allowance, takes his licence and the rating he has. A lap allows
+    allowance is `laps × turns ÷ CPI`, rounded down, for the rating he wants (his setting, 3.00 by default): 23 on a C, 33
+    on a B, 48 on an A. **Below that rating, the stricter of that and what holds the rating he has** (his, 12-24: "if I'm
+    below target, I should have went up"): the need climbs through a step and drops at the next, so an A 2.85 takes 59. The
+    rate line below goes by the same number.
+    **Checked 12-24** on his official races since 12-08, the rating before and after each: the chart called up or down
+    right on all 33 changes it could be checked on (races only, same licence class; incidents as Soma counted them), and
+    Okayama 12-24 (209 corners, 4x = 52 each, 59 needed) went down as it says.
+    A lap allows
     `corners per lap (TrackNumTurns) ÷ CPI` incidents. Example: A 3.00 needs 48, so at the Glen (11) 0.23 a lap.
   - **Hosted races:** the first penalty spread over the race: `line ÷ race laps` a lap, or in a timed race
     `line × his typical lap ÷ race clock` (his best before he has a typical lap).

@@ -20,16 +20,21 @@ internal static class SafetyRating
     /// <summary>The CPI that holds his rating, from iRacing's LicString ("A 3.45"); null when it can't be read.</summary>
     public static double? RequiredCpi(string licString)
     {
+        return Rating(licString) is { } sr ? RequiredCpi(licString, sr) : null;
+    }
+
+    /// <summary>His rating from iRacing's LicString ("A 3.45" is 3.45); null when it can't be read.</summary>
+    private static double? Rating(string licString)
+    {
         ArgumentNullException.ThrowIfNull(licString);
         string[] parts = licString.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length != 2 || parts[0].Length != 1)
         {
             return null;
         }
-        int cls = Classes.IndexOf(parts[0][0], StringComparison.Ordinal);
         bool hasSr = double.TryParse(
             parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double sr);
-        return cls >= 0 && hasSr && double.IsFinite(sr) ? RequiredCpi(cls, sr) : null;
+        return hasSr && double.IsFinite(sr) ? sr : null;
     }
 
     /// <summary>The CPI that holds <paramref name="sr"/> in his licence class from iRacing's LicString ("B 1.47"): the
@@ -41,6 +46,19 @@ internal static class SafetyRating
         string trimmed = licString.Trim();
         int cls = trimmed.Length > 0 ? Classes.IndexOf(trimmed[0], StringComparison.Ordinal) : -1;
         return cls >= 0 && double.IsFinite(sr) ? RequiredCpi(cls, sr) : null;
+    }
+
+    /// <summary>The CPI to race at with a rating he wants (his, 12-24, after an A 2.85 kept to the 4x that holds 3.00 and still
+    /// went down: "that should not happen ... if I'm below target, I should have went up"). At or above it, what holds the wanted
+    /// rating. Below it, the stricter of that and what holds the rating he has: the need climbs through each step and drops at
+    /// the next, so on an A 2.85 takes 59 and 3.00 only 48. Null when the licence can't be read.</summary>
+    public static double? CpiToward(string licString, double wantedSr)
+    {
+        if (RequiredCpi(licString, wantedSr) is not { } wanted)
+        {
+            return null;
+        }
+        return Rating(licString) is { } has && has < wantedSr && RequiredCpi(licString) is { } holds ? Math.Max(wanted, holds) : wanted;
     }
 
     /// <summary>CPI for class <paramref name="cls"/> (0 Rookie to 5 Pro) at <paramref name="sr"/>, clamped to 1.00-4.99.</summary>
