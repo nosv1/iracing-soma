@@ -160,6 +160,11 @@ the date and how they were fixed.
     only if its **fuel-only** exit lands around him: "Smith has entered pits. He will exit 2 seconds ahead of you if he doesn't
     take tires". **Four tyres** only once it's confirmed (still stopped when the fuel is done), and only if that exit lands
     around him. **Two tyres: ignored.** Why so few: "I'm afraid of getting a lot of calls".
+  - **Leaving the box (12-24, his):** at any moment a car is done in its box and will come out in his window, say so, with what
+    the stop was: "driver is exiting the pits ahead of you", "they're on fresh tires", "they're fuel to the end probably".
+    Claude's (?): this one is no longer a guess about the stop, so it also covers two tyres and repairs. What the stop was comes
+    from its length against the fuel needed: about the same = fuel only; about 20 s more = four tyres; between = "a longer
+    stop", not named; less fuel than to the flag = he stops again.
   - **How many he'd have heard** (scratch count, within 5 s either side / within 10): Glen 12-15 2 / 3, Monza 2 / 3, Glen 12-20
     0 / 0, Ricard 5 / 6, all of Ricard's within three laps. The cars that did take only fuel (5) came out within 2.5 s of
     what the call would have said.
