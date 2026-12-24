@@ -1269,7 +1269,7 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
   was nearer 25; trouble in packs when he meant predictability). The other cars' stops first left out the correction his had.
 - **Scratch scripts only**, in the session scratchpad, will be lost: the scoring is to be rebuilt in the repo's tests.
 
-### 2026-12-24 (from 09:12): the pit window scoring, built (branch `claude/pit-window-score`, his go-ahead)
+### 2026-12-24 (from 09:12): the pit window scoring, built (his go-ahead; merged 12-24, his OK)
 
 - **What:** `PitWindow.cs` (pure, nothing says it) and its score on his 4 road races, kept like a golden. Numbers in the backlog,
   how it's marked in the wiki.
@@ -1281,8 +1281,9 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 ## Next
 
 **Handoff, 12-24, race outlook designed, pit window scored (read this one first; the 12-23 one below is still the code state):**
-- **Built on `claude/pit-window-score`, his to merge:** the pit window math and its score; nothing spoken, nothing to test in the car.
-- **His:** what score is good enough to say it in the car (73 % of the sure names are right now; Claude suggests 90).
+- **On `main` (his OK, 12-24):** the pit window math and its score; nothing spoken, nothing to test in the car.
+- **Said in the car from 8 in 10** of the sure names right (his; 73 % now), with careful wording that firms up as it improves.
+- **Next on it:** place the cars that are in the pits when asked (22 of the 69 missed).
 - **He owes, no hurry:** the **?** items in Pit window traffic (window from 2 s ahead of his exit, who catches him on the out
   lap, "if he stays out" for cars due to stop).
 - **The number everything waits on:** a tyre model. The fuel and tyre test (backlog) gives it; Ricard's 12 fuel-only cars against

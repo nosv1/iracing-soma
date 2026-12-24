@@ -71,6 +71,7 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 - **Practice programme** (12-12)
 - **Ghost cars** (12-12)
 - **Box call buried** (12-12)
+- **A page that explains each setting** (12-24, his)
 - **Every tuning number a setting** (12-09, his)
 - **Laps left in timed races** (his)
 - **Join facts timing**

@@ -120,7 +120,9 @@ the date and how they were fixed.
       (17 of them at Glen 12-20, wet then dry); 22 were in the pits when asked, so not placed at all (next to fix: they come out
       about a known time later); 13 stopped after; 2 had just left the pits;
     - the simple guess (today's gaps less the stop): right 32 %, found 48 %. At Monza alone it found as many (17 of 35 against 18).
-    - **What's "good enough" to say in the car is his (?)**; Claude's suggestion: 9 in 10 of the names said without an "if".
+    - **Good enough to say in the car: 8 in 10** of the names said without an "if" (his, 12-24, down from Claude's 9: "just so
+      we have some awareness of what might happen and we'll firm up the wording as we get more confident"). So the first
+      wording is a careful one, firmer as the score climbs.
   - **Options, and he picks** (his, 12-24): "that's the point of the driver, is what do they want to feel when they're in
     their car too. Would you rather? ... both near optimal strategies. What would make me feel better? And sometimes you
     don't know that until the day of". Unsure who will pit, staying put is his safe option: a couple more laps behind a car
@@ -296,6 +298,9 @@ the date and how they were fixed.
   time can be later than now.
 - **Box call buried** (12-12 Charlotte): "Box. Fuel to the end, 4 tyres" came 2 s after "5 laps to go" and 10 s after
   "Pace car is rolling"; he didn't hear it. A box call likely outranks the rest (first, or alone).
+- **A page that explains each setting** (12-24, his, for later): "having a proper page for each setting or panel that explains
+  deeply what each setting is changing could be a useful upgrade in settings adjustment experience". Open, his: a page per
+  panel or per setting, and what it shows (words, a picture of the moment it moves, an example from a race of his).
 - **Every tuning number a setting** (his rule, 12-09): each goes in its call's tap panel. Done: pass
   clear / group gaps, quiet-after laps, behind range, milestones, voice speeds. Left (Soma.Core):
   lapping marks 5/3/1 s, re-arm 8 s, quiet 60 s (`BlueFlags.cs`); incident close-to-line 4, settle
