@@ -78,6 +78,9 @@ and the log says `pit service set: …` or `NOT set (Windows refused)`.
   **Not a fair check:** the first grid's plan ("2 stops, laps 3 and 6") came from Claude's setup step, Tank 15 (the
   briefing's Tank is the tank size, not the fuel at the start), so no "box up to N laps early" (the plan's stops weren't
   the fewest). "Fuel window open" can't come in a 3-lap first stint (already open at the stint's first line isn't news).
+- **12-25, `20261225-091150`** (Motegi, Merc, 40-odd AI, 20 min, 25 % tanks): "Fuel window open, box by lap 7" after lap 3; the service
+  set silently at three lines (14, 17, 16 L); box call, stop and "Fueled to the end" as they should. One lap too much fuel (backlog, Laps
+  left in timed races). Not tried: changing the fuel himself in the window.
 
 ## Leave the pits in qualifying
 
@@ -119,7 +122,11 @@ Whether it's early enough to look, and true when he does: the recordings can't s
 | Leaving with nobody near | the engineer: "Pit exit clear" | nobody was, and it came before "Cold tyres" |
 | In a race, a few seconds after turn 1 | the engineer: "You're P13, Smith 4 seconds ahead, a prototype 2 seconds behind" | true, and not while the spotter is busy |
 
-**Runs:** none yet.
+**Runs**
+
+- **12-25, `20261225-091150`** (Motegi, Merc, AI): leaving the pits, said: "Car coming, just behind you at turn 1" (practice), "Pit exit
+  clear" (qualifying, race), "You're P21, Van Veen 5 seconds ahead, P22 Brown 1 second behind". Not yet checked against the cars.
+  "Car exiting pits" never came: still to run.
 
 ## A car you're racing pits
 

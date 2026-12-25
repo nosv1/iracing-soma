@@ -24,11 +24,18 @@ Every open idea, word for word, under the same section and title as its one line
   is a GTP" since 12-15): "A GTP behind, 5 seconds", 3, 1.
 - **Tyre change time per car** (his, 12-14): measured from his tyre stops in races.db (stopped − the fill at that car's
   rate); the 21 s setting only as the fallback, the panel saying which.
-- **Qualifying, his flags from the Glen AI run (12-14):** time-left calls count to his window's end, not the session's;
+- **Qualifying, his flags from the Glen AI run (12-14):** time-left calls count to his window's end, not the session's
+  (again 12-25, his: "it should use the race briefing data"; Motegi, window end 5:00: "10 minutes left in qualifying" with 5 left,
+  "5 minutes left" as it closed);
   "clear by 30 seconds" (spare time to start his last lap) each lap of the run; leaving ahead of the first car beats the
   leave-by time (old league: no overtaking in qualifying, so the biggest gap and always on a hot lap); quali fuel can be
   capped by the setup (17 L failed tech, the splitter too low). The out lap's 20 s was his start at the end of pit lane
   (AI qualifying), not the model: keep it.
+- **Qualifying, a new plan when the out lap goes wrong (12-25, his, Motegi AI qualifying `20261225-091150`; for later):** "if I
+  need to go back to pits, I need to know the new window, the new fuel rate, or the new fuel level". What happened: a plan of 5
+  laps, window end 5:00 on the clock; "Go now", "Safe by 17 seconds", then a spin and back to the box. Out again, Soma still
+  held him to the 5 laps: "One lap short: push, or drop a lap", three times. Open, his: does it drop to the laps that still
+  fit by itself, or offer them; is it said in the box; the fuel for the shorter run, or leave what's in.
 - **"No stop needed"** in Strategies when the race fits in one tank (now: "Needs the race's length and your lap").
 - **Theoretical best** in "Lap pace" (his ask): the sum of his best sectors on valid green laps. Needs sectors in
   races.db: iRacing's split points (`SplitTimeInfo`, my lean) or his per track (his call, open), crossing times
@@ -318,7 +325,13 @@ the date and how they were fixed.
   in-a-fight 0.3 s (`Passes.cs`); pit marks, gridding marks, practice / quali marks (`PitStop.cs`,
   `Session.cs`); tyre wetness 3 / 2 (`Tyres.cs`); yellow range 600 m, slow 15 m/s (`Yellows.cs`);
   level within 2 m (`Proximity.cs`).
-- **Laps left in timed races**: the estimate uses the leader's best lap (runs a lap high) and the
+- **Qualifying calls after Motegi (12-25, his OK):** (1) "Leave the pits in 60 seconds" becomes "Leave your box in 60 seconds"
+  (the time is to leaving the box). (2) "Down to P…" while he's on track waits for spot 1 or spot 2, the latest place only, nothing
+  if it hasn't changed; in the box or garage as now; the call after each of his laps stays. 12 of them in 2 min 35 s at Motegi
+  (`20261225-091150`).
+- **Laps left in timed races**: **the leader's own stop isn't counted** (12-25, Motegi, 20 min, 25 % tanks): at the box call Soma
+  planned a race one lap longer than it was, so 16 L where about 13 would do; he finished with 6.26 L, 1.9 laps, against the 1.1
+  meant. Test from `20261225-091150` first. Also: the estimate uses the leader's best lap (runs a lap high) and the
   leader's laps, not his (a lap down runs one fewer). Claude's pick: leader's recent average; his
   own laps when lapped. Was his design ([wiki/laps-and-milestones.md](wiki/laps-and-milestones.md)).
 - **Join facts timing**: strength of field / iRating line are said on joining, when the entry list

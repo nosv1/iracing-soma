@@ -1316,6 +1316,13 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**Handoff, 12-25 10:15, after Motegi (`20261225-091150`; read this one first):**
+- **To build, his OK:** backlog "Qualifying calls after Motegi" (two calls), time left to his qualifying window's end ("Qualifying, his
+  flags from the Glen AI run"), the leader's own stop in "Laps left in timed races". Nothing built yet.
+- **Frame rate settled:** 40-odd AI, median 72 fps, lowest 69.6, never under 50 (Ricard: 6.7 % under). He noticed no trouble.
+- **Human tests still to run:** Black flag, A car you're racing pits, "Car exiting pits".
+- **Context:** he minds how fast it goes. Print small tables from a recording, never a whole lap.
+
 **Handoff, 12-25 morning, weather in the Debrief (read this one first; it adds to the ones below):**
 - **On `main`, in the release build (his OK):** wind on the Debrief's track map, and weather through the page (strip, laps, runs, sections), read from the
   recording when a session is opened. With it, `claude/serving-black-flag` (below): the black flag call and the race history re-read.

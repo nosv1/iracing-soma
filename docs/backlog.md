@@ -6,8 +6,6 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 
 ## Next
 
-- **A race to check the frame rate** (Ricard A3, 12-23): Kokoro on 2 pinned threads; compare the race's time under 50 fps
-  with Ricard's 6.7 %, and the log's render times.
 - **Human tests** (12-23): Pit stop, end to end, autofill on (B1's rows); Leave the pits in qualifying (safe by; **re-save
   the race plans first**); a practice spin (rejoin, no written test).
 - **Human test** (12-24): [Car exiting the pits](wiki/human-tests.md#car-exiting-the-pits), 15 minutes of a busy practice.
@@ -33,7 +31,8 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 - **Replays start without races.db** (12-14)
 - **A faster car coming, in practice** (12-15, his)
 - **Tyre change time per car** (12-14, his)
-- **Qualifying, his flags from the Glen AI run** (12-14)
+- **Qualifying, his flags from the Glen AI run** (12-14); time left to his window's end is next (12-25, his)
+- **Qualifying, a new plan when the out lap goes wrong** (12-25, his): for later
 - **"No stop needed"**
 - **Theoretical best** (his)
 - **Event presets** (his)
@@ -77,7 +76,8 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 - **Box call buried** (12-12)
 - **A page that explains each setting** (12-24, his)
 - **Every tuning number a setting** (12-09, his)
-- **Laps left in timed races** (his)
+- **Qualifying calls after Motegi** (12-25, his): ready to build
+- **Laps left in timed races** (his); the leader's own stop first (12-25, Motegi)
 - **Join facts timing**
 - **Facts per session type, and their order** (12-08)
 - **Slowest car ahead** (his)
