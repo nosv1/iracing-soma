@@ -2,7 +2,6 @@
 
 [Backlog](../backlog.md). The short list first, the full text of each below it.
 
-- **Easy things the Debrief leaves out**: go through what races.db has and pick
 - **Practice debrief**: where the time is, corner by corner
 - **Where the time goes, across the week**: the same corners over every session
 - **Facts view after a session**: what Soma said, what it held, and why
@@ -17,16 +16,8 @@
 Parked:
 
 - **A race view in the Debrief**: what everyone else did
-- **Incident debrief**: your count against the field's
 
 ## Full text
-
-### Easy things the Debrief leaves out
-
-- **Easy things the Debrief leaves out** (12-25, his: "There's a lot of things that could be on this debrief page that aren't ... it's like easy
-  stuff"; not overtakes: "never mind, don't include overtakes"). His place is built. In races.db already, for him to pick from: position lap by
-  lap, caution and green laps, his iRating and the strength of field, the iRating line against where he finished, why a car was out, incidents
-  against the field's, qualifying lap against race pace.
 
 ### Practice debrief
 
@@ -136,8 +127,3 @@ Parked:
   thoughts for later). races.db already has every car's laps and stops; "did they take tyres" ([Tyres](tyres.md)) is
   worked out on the 12-15 Glen race, and positions in a pit cycle is in the same place. Time lost in traffic needs a rule
   (a lap within some gap of the car ahead against the car's own clear laps). Content and layout his.
-
-### Incident debrief
-
-- **Incident debrief** (12-09, not priority): min / max / median incidents after the race (others'
-  counts arrive in the last YAML, after the flag), or a race debrief page.

@@ -24,6 +24,12 @@ Checked against the code, the wiki and the human tests.
 
 ## Built 12-25
 
+- **Easy things the Debrief left out** (12-25, his: "There's a lot of things that could be on this debrief page that aren't ... it's like easy
+  stuff", then "do each of those"; not overtakes: "never mind, don't include overtakes"). Races only: his place by lap under the lap chart, green and
+  caution laps, his iRating with the field's strength and the line, his incidents against the field's middle, his qualifying lap against his
+  typical race lap, and who was out and why. `DebriefRace.cs`, `PlaceByLap.cs`; the rules are in the wiki, How the code works.
+- **Incident debrief** (12-09): min / max / median incidents after the race (others' counts arrive in the last YAML, after the flag), or a race
+  debrief page. Built with the one above: the middle, and how many had more than him.
 - **Where he finished, in the Debrief** (12-25, his: "it says position, but I have no idea what position I finished in"). Its first tile, races
   only: place in class, where he started, of how many, over all in multiclass, Soma's iRating estimate.
 - **"P" and a name, no number** (12-25, his, Langley and Michigan: "I'm still hearing times when it says P and then the name without the

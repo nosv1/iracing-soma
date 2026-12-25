@@ -35,7 +35,11 @@ internal sealed record DebriefTypical(string Name, double TypicalS, double? Best
 internal sealed record DebriefRival(int CarIdx, int? Place, string Name, int Laps);
 
 /// <summary>His laps against one of them: every lap of both for the chart, his laps with theirs beside, and the medians by stint or third.</summary>
-internal sealed record DebriefVersus(DebriefRival Rival, List<VersusLap> Mine, List<VersusLap> Theirs, List<VersusRow> Rows, VersusSplit Split);
+internal sealed record DebriefVersus(DebriefRival Rival, List<VersusLap> Mine, List<VersusLap> Theirs, List<VersusRow> Rows, VersusSplit Split)
+{
+    /// <summary>The other's place in class at the end of each lap (12-25); none outside a race.</summary>
+    public List<LapPlace> TheirPlaces { get; init; } = [];
+}
 
 internal sealed record DebriefReport(DebriefSession Session, double? TrackLengthM, double? TankL, List<DebriefLap> Laps,
     List<DebriefRun> Runs, List<DebriefStop> Stops, List<DebriefIncident> Incidents, DebriefPace Pace, double FuelCostSPerKg)
@@ -70,6 +74,9 @@ internal sealed record DebriefReport(DebriefSession Session, double? TrackLength
 
     /// <summary>Null when it isn't a race, or he has no finishing place.</summary>
     public DebriefFinish? Finish { get; init; }
+
+    /// <summary>What only a race has (12-25); null in any other session.</summary>
+    public DebriefRace? Race { get; init; }
 }
 
 /// <summary>The Debrief's weather (12-25, his), read from the recording: races.db has no wind.</summary>
@@ -175,6 +182,7 @@ internal sealed class DebriefSource(string dbPath)
             SectionRuns = DebriefSections.Windows(runs, sectionLaps, trackSections.Count, slowPercent),
             Rivals = Rivals(db, key, me),
             Finish = Finish(db, key, me),
+            Race = DebriefRace.Of(db, key, me),
         };
     }
 
@@ -193,7 +201,10 @@ internal sealed class DebriefSource(string dbPath)
         }
         List<VersusLap> mine = VersusLaps(db, key, me), theirs = VersusLaps(db, key, carIdx);
         return new DebriefVersus(rival, mine, theirs, Versus.Rows(mine, theirs),
-            Versus.Split(mine, theirs, VersusStops(db, key, me), VersusStops(db, key, carIdx)));
+            Versus.Split(mine, theirs, VersusStops(db, key, me), VersusStops(db, key, carIdx)))
+        {
+            TheirPlaces = DebriefRace.PlacesOf(db, key, carIdx),
+        };
     }
 
     /// <summary>His place at the end and at the start, counted in his class (iRacing's starting place is over every class).</summary>
@@ -235,8 +246,9 @@ internal sealed class DebriefSource(string dbPath)
 
     /// <summary>A car's laps in time order; in a race, none after its finish (Langley 12-25: the winner's lap 36 of 35, 23.5 s, is his way
     /// back to the pits).</summary>
-    private static List<VersusLap> VersusLaps(RaceDb db, object[] key, int car) =>
-        [.. db.Rows("""
+    private static List<VersusLap> VersusLaps(RaceDb db, object[] key, int car)
+    {
+        List<VersusLap> laps = [.. db.Rows("""
             SELECT lap, crossed_at_s, lap_time_s, pit_road, caution, stint_lap FROM laps WHERE recording = $p0 AND subsession_id = $p1
               AND session_num = $p2 AND car_idx = $p3 AND crossed_at_s IS NOT NULL
               AND lap <= COALESCE((SELECT d.laps_complete FROM drivers d JOIN sessions s ON s.recording = d.recording AND s.subsession_id = d.subsession_id
@@ -245,13 +257,20 @@ internal sealed class DebriefSource(string dbPath)
             ORDER BY crossed_at_s
             """, [.. key, car]).Take(Debrief.MaxLaps).Select(r => new VersusLap(BriefingData.Int(r[0]) ?? 0, BriefingData.Dbl(r[1]) ?? 0,
                 BriefingData.Dbl(r[2]), BriefingData.Int(r[3]) == 1, BriefingData.Int(r[4]) == 1, BriefingData.Int(r[5]) ?? 0))];
+        double tow = TowLap.UnderS(laps.Select(l => l.TimeS));
+        return [.. laps.Select(l => l.TimeS < tow ? l with { TimeS = null } : l)];
+    }
 
-    private static List<DebriefLap> Laps(RaceDb db, object[] key, int me) =>
-        [.. db.Rows("""
+    private static List<DebriefLap> Laps(RaceDb db, object[] key, int me)
+    {
+        List<DebriefLap> laps = [.. db.Rows("""
             SELECT lap, lap_time_s, pit_road, caution, stint_lap, fuel_l, incidents, wetness, wet_tyres FROM laps
             WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3 ORDER BY lap
             """, [.. key, me]).Take(Debrief.MaxLaps)
             .Select(r => LapOf(r) with { Wet = DbLap.IsWet(BriefingData.Int(r[7]) ?? 0) || BriefingData.Int(r[8]) == 1 })]; // or on wets (E4)
+        double tow = TowLap.UnderS(laps.Select(l => l.TimeS));
+        return [.. laps.Select(l => l.TimeS < tow ? l with { TimeS = null } : l)]; // towed: a lap, but not a time
+    }
 
     /// <summary>A lap row (lap, lap_time_s, pit_road, caution, stint_lap, fuel_l, incidents) as the Debrief reads it; the
     /// briefing's run plans read the same (12-19).</summary>
@@ -330,7 +349,14 @@ internal sealed class DebriefSource(string dbPath)
                 SELECT car_idx, best_lap_s FROM drivers WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2
                   AND best_lap_s > 0 AND car_class_id IS {Class} ORDER BY best_lap_s
                 """, [.. key, me]).Select(r => (BriefingData.Int(r[0]) ?? -1, BriefingData.Dbl(r[1]) ?? 0))]
-            : [.. times.GroupBy(t => t.Car).Select(g => (g.Key, g.Min(t => t.Time))).OrderBy(b => b.Item2)];
+            : [.. times.GroupBy(t => t.Car).Select(g => (g.Key, Best([.. g.Select(t => t.Time)]))).OrderBy(b => b.Item2)];
+
+    /// <summary>The quickest lap that wasn't a tow.</summary>
+    private static double Best(List<double> times)
+    {
+        double tow = TowLap.UnderS(times.Select(t => (double?)t));
+        return times.Where(t => t >= tow).Min();
+    }
 
     /// <summary>His class only (12-13, his: other classes are awareness, never a place). <paramref name="wet"/>: only wet or dry
     /// laps (12-20), null all of them.</summary>

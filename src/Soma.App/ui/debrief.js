@@ -123,9 +123,10 @@
     const w = v.w && !v.w.error ? v.w : null, shown = vs && vs.key === v.key ? vs : null, box = $("db-laps");
     if (!box) return;
     const scrolled = box.querySelector(".db-scroll")?.scrollLeft ?? 0;
-    box.innerHTML = (shown ? shown.error ? `<p class="note">${esc(shown.error)}</p>` : versusChart(shown) : "") + lapsTable(v.d, w, shown && !shown.error ? shown : null);
+    box.innerHTML = (shown ? shown.error ? `<p class="note">${esc(shown.error)}</p>` : versusChart(shown) : "") + placeChart(v.d, shown && !shown.error ? shown : null) + lapsTable(v.d, w, shown && !shown.error ? shown : null);
     box.querySelector(".db-scroll").scrollLeft = scrolled;
     if (shown && !shown.error) hoverVersus(box, shown);
+    hoverPlaces(box, v.d, shown && !shown.error ? shown : null);
   }
 
   function draw(v) {
@@ -133,7 +134,7 @@
     const d = v.d, w = v.w && !v.w.error ? v.w : null;
     // A redraw of the same session keeps the tables' sideways scroll (the page's own scroll stays: same height or more).
     const scrolled = [...$("db-body").querySelectorAll(".db-scroll")].map(e => e.scrollLeft);
-    $("db-body").innerHTML = facts(d, v.w) + `<div class="db-board"><div class="db-col"><section class="grp"><h3>Laps</h3><div class="db-vs-pick"${d.rivals.length ? "" : " hidden"}><b>Against</b><span id="db-rival-slot"></span></div><div id="db-laps"></div></section></div><div class="db-col">${runsTable(d, w)}${stopsTable(d)}${paceStrip(d)}</div><div class="db-col"><section class="grp" id="db-mapbox">${trackMap(v, w)}</section>${incidentsTable(d, v.turns)}</div></div>${sectionsTable(d, w)}`;
+    $("db-body").innerHTML = facts(d, v.w) + `<div class="db-board"><div class="db-col"><section class="grp"><h3>Laps</h3><div class="db-vs-pick"${d.rivals.length ? "" : " hidden"}><b>Against</b><span id="db-rival-slot"></span></div><div id="db-laps"></div></section></div><div class="db-col">${runsTable(d, w)}${stopsTable(d)}${paceStrip(d)}${outTable(d)}</div><div class="db-col"><section class="grp" id="db-mapbox">${trackMap(v, w)}</section>${incidentsTable(d, v.turns)}</div></div>${sectionsTable(d, w)}`;
     $("db-rival-slot").replaceWith(vsHost);
     drawLaps(v);
     [...$("db-body").querySelectorAll(".db-scroll")].forEach((e, i) => { e.scrollLeft = scrolled[i] ?? 0; });
@@ -164,9 +165,18 @@
     return Math.abs(along) >= across ? `${along > 0 ? "head" : "tail"} ${Math.abs(along)}` : `cross ${across}`;
   }
 
-  // "from P9 · of 20 · −22 iRating est."; with other classes, his place over all of them too.
-  const finishText = f => [f.started ? `from P${f.started}` : "", `of ${f.of}`, f.overall ? `P${f.overall} overall` : "",
-    f.iRatingChange != null ? `${f.iRatingChange < 0 ? "\u2212" : "+"}${Math.abs(f.iRatingChange).toFixed(0)} iRating est.` : ""].filter(Boolean).join(" \u00b7 ");
+  // "from P9 · of 20"; with other classes, his place over all of them too.
+  const finishText = f => [f.started ? `from P${f.started}` : "", `of ${f.of}`, f.overall ? `P${f.overall} overall` : ""].filter(Boolean).join(" \u00b7 ");
+  // The iRating line (12-25, his: where it was against where he finished): the last place that still gains.
+  const ratingText = (r, f) => [r.change != null ? `${r.change < 0 ? "\u2212" : "+"}${Math.abs(r.change).toFixed(0)} est.` : "", r.strengthOfField ? `field ${r.strengthOfField}` : "",
+    r.line < 1 ? "even a win loses" : `P${r.line} or better gains${!f ? "" : f.place > r.line ? `, ${f.place - r.line} short` : f.place < r.line ? `, ${r.line - f.place} to spare` : ", just made it"}`].filter(Boolean).join(" \u00b7 ");
+  const fieldText = i => { const more = i.others - i.fewer - i.same; return `field's middle ${i.middle}x, ${more ? `${more} of ${i.others}` : "nobody"} had more`; };
+  // Qualifying against his race pace on the same kind of track, wet or dry; nothing to hold it against when the race had none of it.
+  function qualifyingText(d, q) {
+    const wetRace = d.laps.length > 0 && d.laps.every(l => l.wet), pace = q.wet ? d.paceWet ?? (wetRace ? d.pace : null) : wetRace ? null : d.pace;
+    const gap = pace?.myTypicalS == null ? null : pace.myTypicalS - q.bestS;
+    return [`${q.place} of ${q.of}`, !pace ? `${q.wet ? "wet" : "dry"}, the race wasn't` : gap == null ? "" : `typical race lap ${Math.abs(gap).toFixed(2)} ${gap < 0 ? "quicker" : "slower"}`].filter(Boolean).join(" \u00b7 ");
+  }
   function facts(d, weather) {
     const p = d.pace, burns = d.runs.map(r => r.fuelPerLapL).filter(v => v != null);
     const inc = d.incidents.length ? d.incidents[d.incidents.length - 1].total : 0;
@@ -175,13 +185,16 @@
       [`Typical${tag}`, lapTime(q.myTypicalS), q.typicalPlace && q.typicalOf > 1 ? `${q.typicalPlace} of ${q.typicalOf} · middle ${lapTime(q.classMiddleS)}` : ""],
       [`Best${tag}`, lapTime(q.myBestS), q.bestPlace && q.bestOf > 1 ? `${q.bestPlace} of ${q.bestOf} · class best ${lapTime(q.classBestS)}` : ""],
     ];
+    const race = d.race, yellow = d.laps.filter(l => l.caution).length;
     const items = [
       ...(d.finish ? [["Finished", `P${d.finish.place}`, finishText(d.finish)]] : []),
-      ["Laps", d.laps.length],
+      ...(race?.rating ? [["iRating", race.rating.mine, ratingText(race.rating, d.finish)]] : []),
+      ["Laps", d.laps.length, race ? `${d.laps.length - yellow} green, ${yellow} caution` : ""],
+      ...(race?.qualifying ? [["Qualifying", lapTime(race.qualifying.bestS), qualifyingText(d, race.qualifying)]] : []),
       ...paceItems(p, d.paceWet ? ", dry" : ""),
       ...(d.paceWet ? paceItems(d.paceWet, ", wet") : []),
       ["Fuel a lap", burns.length ? `${(burns.reduce((a, b) => a + b, 0) / burns.length).toFixed(2)} L` : "–", d.tankL ? `tank ${n(d.tankL)} L` : ""],
-      ["Incidents", `${inc}x`, `${d.incidents.length} times`],
+      ["Incidents", `${inc}x`, [`${d.incidents.length} ${d.incidents.length === 1 ? "time" : "times"}`, race?.fieldIncidents ? fieldText(race.fieldIncidents) : ""].filter(Boolean).join(" \u00b7 ")],
       ...weatherItems(weather),
     ];
     return `<div class="db-facts">${items.map(([k, v, s, kind]) => `<div><span>${esc(k)}</span><b${kind ? ` class="${kind}"` : ""}>${esc(v)}</b><small>${esc(s ?? "")}</small></div>`).join("")}</div>`;
@@ -267,6 +280,56 @@
       + `<path class="db-vs-line them" d="${line(inside)}"/><path class="db-vs-line me" d="${line(v.mine)}"/>${dots(inside, "them", who)}${dots(v.mine, "me", "you")}`
       + pits(v.mine, foot + 3, "me") + pits(inside, foot + 11, "them") + `<line class="db-vs-at" y1="${VS.t}" y2="${foot}" hidden/></svg>`
       + `<p class="db-vs-read" aria-live="off">Lower is quicker. Point at a lap for its times.</p>${versusParts(v, who)}`;
+  }
+
+  // His place in class at the end of each lap (12-25, his), on the lap chart's clock, from where he started; the picked driver's beside it.
+  const PL = { w: 480, h: 190, l: 44, r: 10, t: 12, b: 40 };
+  function placeScale(d, v) {
+    const mine = d.race?.places ?? [], had = mine.filter(p => p.place);
+    if (had.length < 2) return null;
+    const from = mine[0].atS - (d.laps.find(l => l.lap === mine[0].lap)?.timeS ?? 0), to = mine[mine.length - 1].atS;
+    const theirs = (v?.theirPlaces ?? []).filter(p => p.place && p.atS > from && p.atS <= to + 1), start = d.finish?.started ?? null;
+    const all = [...had, ...theirs].map(p => p.place).concat(start ?? []), high = Math.min(...all), low = Math.max(...all, high + 3);
+    return { mine, had, theirs, start, high, low,
+      x: at => PL.l + (at - from) / Math.max(1, to - from) * (PL.w - PL.l - PL.r),
+      y: p => PL.t + (p - high) / (low - high) * (PL.h - PL.t - PL.b) };
+  }
+  function placeChart(d, v) {
+    const s = placeScale(d, v);
+    if (!s) return "";
+    const foot = PL.h - PL.b, at = p => `${s.x(p.atS).toFixed(1)} ${s.y(p.place).toFixed(1)}`, lapOf = new Map(d.laps.map(l => [l.lap, l]));
+    const mine = (s.start ? `M${PL.l} ${s.y(s.start).toFixed(1)}L` : "M") + s.had.map(at).join("L"), theirs = s.theirs.length ? "M" + s.theirs.map(at).join("L") : "";
+    const slow = s.mine.filter(p => lapOf.get(p.lap)?.caution).map(p => { const a = s.x(p.atS - (lapOf.get(p.lap).timeS ?? 0)), b = s.x(p.atS); return `<rect class="db-vs-caution" x="${a.toFixed(1)}" y="${PL.t}" width="${Math.max(1, b - a).toFixed(1)}" height="${foot - PL.t}"/>`; }).join("");
+    const pits = s.mine.filter(p => lapOf.get(p.lap)?.pitRoad).map(p => `<rect class="me" x="${(s.x(p.atS) - 3).toFixed(1)}" y="${foot + 5}" width="6" height="6"/>`).join("");
+    const step = [1, 2, 5, 10, 20].find(k => (s.low - s.high) / k <= 5) ?? 50, ticks = [s.high];
+    for (let p = Math.ceil((s.high + step * 0.6) / step) * step; p <= s.low && ticks.length < 8; p += step) ticks.push(p);
+    const every = Math.max(1, Math.ceil(s.mine.length / 8)), laps = s.mine.filter((p, i) => i % every === every - 1);
+    const dots = s.had.length <= 40 ? s.had.map(p => `<circle class="me" cx="${s.x(p.atS).toFixed(1)}" cy="${s.y(p.place).toFixed(1)}" r="2.6"/>`).join("") : "";
+    const marks = [pits && ['<rect x="2" y="2" width="10" height="10"/>', "pit lap"], slow && ['<rect class="db-vs-caution" width="14" height="14"/>', "caution"]].filter(Boolean);
+    return `<h4 class="db-pl-h">Place by lap</h4><div class="db-vs-key"><span><i class="me"></i>You</span>${theirs ? `<span><i class="them"></i>${esc(placed(v.rival))}</span>` : ""}${marks.map(([shape, name]) => `<span class="mark"><svg viewBox="0 0 14 14" aria-hidden="true">${shape}</svg>${name}</span>`).join("")}</div>`
+      + `<svg class="db-vs db-pl" viewBox="0 0 ${PL.w} ${PL.h}" role="img" aria-label="${esc(`Your place in class by lap. ${placeSaid(d, s)}`)}">${slow}`
+      + ticks.map(p => `<line class="db-vs-grid" x1="${PL.l}" x2="${PL.w - PL.r}" y1="${s.y(p).toFixed(1)}" y2="${s.y(p).toFixed(1)}"/><text x="${PL.l - 6}" y="${(s.y(p) + 4).toFixed(1)}" text-anchor="end">P${p}</text>`).join("")
+      + laps.map(p => `<text x="${s.x(p.atS).toFixed(1)}" y="${PL.h - 8}" text-anchor="middle">${p.lap}</text>`).join("") + `<text x="${PL.l - 6}" y="${PL.h - 8}" text-anchor="end">Lap</text>`
+      + `${theirs ? `<path class="db-vs-line them" d="${theirs}"/>` : ""}<path class="db-vs-line me" d="${mine}"/>${dots}${pits}<line class="db-vs-at" y1="${PL.t}" y2="${foot}" hidden/></svg>`
+      + `<p class="db-vs-read db-pl-read" aria-live="off">${esc(placeSaid(d, s))}</p>`;
+  }
+  // Cars can pass him after his last crossing (parked, or beaten to the flag), so the finish is said apart when it's another place.
+  function placeSaid(d, s) {
+    const best = Math.min(...s.had.map(p => p.place)), first = s.had.find(p => p.place === best), last = s.had[s.had.length - 1];
+    return `${s.start ? `Started P${s.start}, best` : "Best"} P${best} on lap ${first.lap}, P${last.place} on lap ${last.lap}${d.finish && d.finish.place !== last.place ? `, finished P${d.finish.place}` : ""}.`;
+  }
+  function hoverPlaces(box, d, v) {
+    const svg = box.querySelector(".db-pl"), read = box.querySelector(".db-pl-read"), s = placeScale(d, v);
+    if (!svg || !s) return;
+    const at = svg.querySelector(".db-vs-at"), rest = read.textContent;
+    svg.addEventListener("pointermove", e => {
+      const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * PL.w;
+      const near = list => list.reduce((a, b) => Math.abs(s.x(b.atS) - x) < Math.abs(s.x(a.atS) - x) ? b : a), p = near(s.mine);
+      const then = s.theirs.filter(t => t.atS <= p.atS).pop(); // their place as they last crossed the line
+      at.setAttribute("x1", s.x(p.atS)); at.setAttribute("x2", s.x(p.atS)); at.removeAttribute("hidden");
+      read.textContent = `Lap ${p.lap}: you ${p.place ? `P${p.place}` : "were towed, no place"}${then ? `, ${shortName(v.rival.name)} P${then.place}${then.lap !== p.lap ? ` on lap ${then.lap}` : ""}` : ""}.`;
+    });
+    svg.addEventListener("pointerleave", () => { at.setAttribute("hidden", ""); read.textContent = rest; });
   }
 
   // The medians by his stints, or by thirds without a stop (12-25, his): the answer in words as well as a sign.
@@ -414,6 +477,15 @@
     const ahead = order.find(x => x.t > pct) ?? order[0];
     const span = t => (((t % 1) + 1) % 1) * lengthM; // metres forward from pct to t, over the line
     return span(ahead.t - pct) <= span(pct - behind.t) ? `entry to T${ahead.k + 1}` : `exit of T${behind.k + 1}`;
+  }
+
+  // Who was out before the end, and why (12-25, his). iRacing gives only disconnected, disqualified or running.
+  const OUT = { stopped: ["stopped", "iRacing still says running, but it didn't cross the line in the last lap and a quarter before the flag"], disconnected: ["disconnected", ""], disqualified: ["disqualified", ""], neverStarted: ["never started", ""] };
+  function outTable(d) {
+    const out = d.race?.out ?? [];
+    if (!out.length) return "";
+    return `<section class="grp"><h3>Out of the race</h3><table class="db-t db-out"><thead><tr><th>Place</th><th>Driver</th><th title="laps done">Laps</th><th>Why</th></tr></thead><tbody>`
+      + out.map(o => `<tr><td>${o.place ? `P${o.place}` : "–"}</td><td>${esc(o.name)}</td><td>${o.laps}</td><td title="${esc(OUT[o.why][1])}">${OUT[o.why][0]}</td></tr>`).join("") + `</tbody></table></section>`;
   }
 
   function incidentsTable(d, turns) {

@@ -186,6 +186,15 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   of the clock, 3 or more, not of the matched pairs: **by his stints when he stopped, else by thirds** (his, 12-25). A stop is 2 s or more
   standing in his box: not a drive-through, nor waiting there for the start. Two with no lap between them are one break. A short stint keeps its row
   ("too few laps"); past 8 the longest are shown. A driver who stopped inside one of his stints has the lap noted ("stop L26"). In a race, laps after a car's finish are left out (the winner's slow lap back).
+- **What only a race has in the Debrief** (12-25, his: "do each of those"): `DebriefRace.cs`, all from races.db.
+  - **Place by lap** (`PlaceByLap.cs`) is counted from the line crossings of his class: one more than the cars that did that lap before him.
+    iRacing's own place (`laps.position`) isn't used: at the line it's still the lap before's, and it's over every class. A lap under half the car's
+    middle lap is a tow (`TowLap`): no place, and no time anywhere in the Debrief. Cars can pass him after his last crossing, so the line under the chart also says where he finished.
+  - **The iRating line** is the last place that still gains (`IRating.BreakEvenPosition`), an estimate like the change.
+  - **Incidents:** the middle of his class's other cars with a lap. In some races (leagues among them) iRacing gives every car 0; then only his own count shows.
+  - **Qualifying** is held against his typical race lap on the same kind of track, wet or dry.
+  - **Out of the race:** iRacing says only disconnected, disqualified or running. "Stopped" is Soma's: running, but no line crossing in the lap
+    and a quarter before the flag (the winner's last lap). Not the flag itself, because the recording ends when he leaves, before slower cars come round.
 - **The Debrief's weather** (12-25, his: "weather information throughout on that page"): read from the recording, as races.db has no
   wind; the page draws first, then asks `/api/debrief/weather`. `SessionFrames` reads a frame a second with him in the car (the Setups
   tab uses it too), `SessionWeather` does the sums. **iRacing's `WindDir` is where the wind comes from**, 0 = north, the same north as
