@@ -1316,6 +1316,10 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**12-25 afternoon, the backlog regrouped (merged, his OK; his: "long lists are still too much"):** `docs/backlog.md` is what's next and
+14 topics; each topic's page in `docs/backlog/` has its short list over the full text (`backlog-ideas.md` is gone). A list is
+capped at 12 lines, Claude's number, by `BacklogTests`. No change to the app, so nothing to publish.
+
 **Handoff, 12-25 11:40, the grid in the briefing (read this one first):**
 - **On `main`, in the release build (12-25, his OK: "looks good enough"):** the grid card on the Race briefing page (his ask), and "Hot lap behind" while disqualified
   (his flag at Talladega, `20261225-111653`). Both in backlog-done; how the grid works is in the wiki, How the code works.
