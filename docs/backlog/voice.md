@@ -1,0 +1,57 @@
+# Voice and talking back
+
+[Backlog](../backlog.md). The short list first, the full text of each below it.
+
+- **Requests**: you ask, Soma answers
+- **DRE's voice commands as a menu**: 521 to pick from
+- **"Keep me posted on X"**: a watch list by voice
+- **Chat out of the seat**: talk strategy before a race
+- **Render ahead**: the lines still made at the last moment
+- **Voices**: speed per voice, Australian, personalities
+
+Parked:
+
+- **Hold and repeat**: a button while you're in voice chat
+
+## Full text
+
+### Requests
+
+- **Requests** (12-13, his, maybe today): he asks, Soma answers: car ahead, race update, best lap, and more.
+  The rejoin report is the race update said on its own.
+
+### DRE's voice commands as a menu
+
+- **DRE's voice commands as a menu** (12-13, his: "make note of them for soma ... haven't dug into what i want"):
+  [dre-commands.md](../dre-commands.md) lists all 521 commands from DRE, the app he used before, plus how DRE
+  understands a request (one slot for any driver, split then match by meaning) and Claude's picks that feed the
+  items here (Requests, Keep me posted, Pit margin, Hold and repeat, Weather). Nothing picked yet.
+
+### "Keep me posted on X"
+
+- **"Keep me posted on X"** by voice: a watch list, topic → how often; needs the voice router.
+
+### Chat out of the seat
+
+- **Chat out of the seat** (12-09): the What Soma said tab becomes a conversation, e.g. strategy
+  before a race. Needs the voice router / LLM.
+
+### Render ahead
+
+- **Render ahead the other lines known before their moment** (12-23): what 12-23's build left. The after-pass gap waits 5 s and
+  the went-off call waits for the car to be back up to speed (both could render while they wait); the pit service line
+  ("Stopping for 4 tyres, 51 litres of fuel", 2 to 3 s to make) is known before pit entry; "Leave the pits" marks he changes on the
+  page have no fixed clip; a gap measured again when it's said still renders then.
+
+### Voices
+
+- **Kokoro dials** (12-08): per-voice speed (the 1.2x "Soma ready." showed it matters), blends.
+- **Australian voice** (12-08): Kokoro has only American and British English; look at other engines.
+- **Voice personalities**: traits → voice, speed, and a wording set; wording is the bigger part.
+
+### Hold and repeat
+
+- **Hold and repeat** (12-09): Soma steps on him in voice chat. A wheel or Stream Deck button holds
+  the engineer (calls queue, stale ones dropped); another repeats the last or the held calls. Then
+  automatic: wait while anyone transmits on iRacing radio (`RadioTransmitCarIdx`), or on his mic
+  for Discord. "Soma, stop" by voice needs the router. Open: wheel or Stream Deck.

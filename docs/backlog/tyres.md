@@ -1,0 +1,137 @@
+# Tyres
+
+[Backlog](../backlog.md). The short list first, the full text of each below it.
+
+- **What a worn tyre and a litre cost**: lap time per lap of tyre age and per kg of fuel, measured
+- **Tyres when they're cheap, not only free**: change them when the falloff costs more than the stop
+- **Tyre life by green laps**: how long a set lasts; stop using tank size for it
+- **Tyre options in the race strategies**: 4, 2 or none, per stop
+- **Tyre change time per car**: from your own stops, not the 21 s setting
+- **Did they take tyres**: read from how long a car stood in its box
+- **Other cars' tyre times and tanks**: what their stops really take
+- **Wets or drys, proved by lap times**: say it once, when one is proved quicker
+- **Tyres on ovals**: fuel only for now; yours to design
+
+Parked:
+
+- **Tyres or not, decided in the box**: wear read out while the fuel goes in
+
+## Full text
+
+### What a worn tyre and a litre cost
+
+- **Tyre and pace falloff from history, as it happens** (12-12, his): practice should give it, but he doesn't do
+  dedicated practice anymore, so observe it live: lap time against laps on the set, this stint and past stints at the
+  track (Charlotte 12-12: +2.1 s a lap after 24 green laps). Feeds box-or-stay-out ([strategy-math](../wiki/strategy-math.md)).
+- **Fuel weight and tyre falloff from races.db** (12-13, his: backlog; he's not consistent enough for a test, so a
+  regression over many green laps: lap time against fuel load and tyre age, untangled by laps after stops and different
+  starting loads). Prices aggressive's lighter car (22 L less at the start, 8.5 s more filling) and curves the race
+  trace.
+- **Fuel and tyre test** (12-11, his idea: a long stint and a short stint, both on fresh tyres; Claude drafts the
+  details, his sign-off pending). Measures lap time per kg of fuel and per lap of tyre age, per car (and
+  conditions), which one stint can't separate. Draft: stint A, fresh tyres and a full tank, about 20 clean laps;
+  pit for **tyres only, no fuel**; stint B, fresh tyres on what fuel is left, about 5 laps. A's early laps against
+  B's early laps (same tyre age) = the fuel effect; A's last laps against B's first (same fuel) = the tyre effect.
+  Fit `lap = base + a × fuel kg + b × tyre age` over both stints (fuel kg = litres × `DriverCarFuelKgPerLtr`).
+  Drop out-laps and laps with a car close ahead; keep the track temperature. Lap counts are set by his lap-to-lap
+  spread (to measure from races.db first). See [brief.md](../brief.md), open questions 1 and 2.
+
+### Tyres when they're cheap, not only free
+
+- **Tyres when they're cheap, not only free** (12-23, his: "change tires when they're free (or minimally expensive - need to
+  know tire wear cost for that tho)"). Free (the fill outlasts the change) is being built with pit rules; cheap needs the
+  tyre cost per lap (What a worn tyre and a litre cost) against the seconds they add. The rule, from his link (the [brief](../brief.md)): tyres pay
+  when the drop-off over the stint is more than the change costs (24 s over 40 laps: 0.6 s a lap).
+
+### Tyre life by green laps
+
+- **Tyre life by green laps** (12-13, his): a set lasts about a standard tank (green laps; caution laps barely wear).
+  The half-tank rule stands in. Reheating after a caution: measure from the stops table's wear columns, not theory.
+  **12-20, his:** "we will stop changing tires based on fuel tank size and base it off tyre time loss": take tyres when
+  the time a worn set loses over the laps still to run is more than the tyre change costs. The case that showed it:
+  the Glen 2 h 40 briefing's Full tanks stops on lap 92 of 94 and takes 4 tyres (117 s) for 2 laps. Needs the
+  falloff measured (the warm-up filter first: Ricard reads -0.091). Touches the strategies, the grid plan and box ahead.
+
+### Tyre options in the race strategies
+
+- **Tyre options in the race strategies** (12-18, his): no tyres and 2-tyre stops, a switch per strategy (Claude: set per
+  stop, 4 / 2 / none; every combination is 27 rows at 3 stops). **The 2-tyre stop time is a gap filled from his own data**
+  (Missing until he does one; the Glen's other cars said about 44 s against 33 none and 53 four, Did they take tyres).
+  **Tyre wear cost** per lap, measured from his stints once fuel weight is taken out: lap = base + fuel kg × fuel cost +
+  tyre laps × tyre cost. **Fuel cost is a placeholder setting for now** (his, from Gemini: 0.03–0.04 s per kg per lap,
+  unverified; brief.md has 0.027 s/kg for F1 at Monza). Density per car from iRacing (`DriverCarFuelKgPerLtr`, 0.750).
+  Worked check, the Glen practice 12-15: the second run was 0.35 s quicker with about 35 kg less fuel; at 0.035 s/kg
+  fuel alone is 1.2 s, so tyres (and a cooler track) would be about 0.9 s over about 17 laps. Formula to strategy-math
+  for his sign-off before it's built.
+
+### Tyre change time per car
+
+- **Tyre change time per car** (his, 12-14): measured from his tyre stops in races.db (stopped − the fill at that car's
+  rate); the 21 s setting only as the fallback, the panel saying which.
+- **Tyre change time in the briefing** (12-13, his yes): a row like the fill rate, measured from his tyre stops in this
+  car. First data: Glen test drive, 4 tyres + tearoff, stall 20.3 s and 20.2 s (service 19.6 s and 19.4 s); iRacing's
+  estimate was about 20 s. Needs the `PitSvFlags` tyre fix (Bugs) for test-drive stops.
+
+### Did they take tyres
+
+- **Did they take tyres** (12-15, his: "save that logic for Soma too, that'll be useful later"): iRacing doesn't report other
+  cars' tyre changes, so read it from how long they stood in the box. Worked out on the 12-15 Glen GT3 race:
+  1. Stopped = `CarIdxTrackSurface` in the stall and `CarIdxLapDistPct` not moving; time it. Ignore under 2 s.
+  2. Compare stops in the same pit window (fuel to the end, so similar litres). They fell in three groups: **31-34 s no
+     tyres** (12 cars), **44-45 s unclear** (5: his read is damage repairs; Claude's was two tyres, as all five are within 1 s), **51-55 s four** (8, his own 52.5 s with 80 L among them). So four tyres
+     cost about 20 s on top of the fuel there; service is sequential. Groups, not a fixed time: fuel, car and rules move them.
+  3. Not decided (say nothing): between groups (one at 47.9 s), or far over (71 s and 213 s: repairs). A short fill with
+     tyres can look like a long fill without: allow for laps since the last stop when stops are out of step.
+  - **Falloff, same race:** each car's lap pace after the stop less its own before it, green laps within 1.8 s of its median,
+    medians by group. Laps 2-8 after the stop: none +0.26 s, four +0.16. Laps 15-24: none +0.63 (10 cars), unclear +0.35 (4),
+    four -0.13 (6). So old tyres cost about 0.1 s a lap at first, about 0.7 by the end of the stint: roughly 10-12 s over
+    25 laps against 20 s in the box. 8 of the first 10 took none, the winner included. One race, tyres inferred.
+  - **Checked against the drivers** (12-16, his screenshot of the league's Discord): car 38 says he took none (33.0 s
+    stopped), car 9 says all four (52.9 s). Both groups confirmed by one car each. **44-45 s is probably two tyres:** car
+    38 says left sides only looked the best option, halfway between 33 and 53 is 43, and that group's late falloff
+    (+0.35) also sits between none and four. Nobody in that group has said so yet.
+  - Left sides don't look best on these numbers: about 11 s more in the box, about 0.3 s a lap back late in the stint. The
+    probable two-tyre cars finished P3, P11, P13 and P14 in GT3 (car 38 P5, car 9 P6). Four cars, so weak.
+
+### Other cars' tyre times and tanks
+
+- **Other cars' tyre times and tanks** (12-23, his): 11.7 s for 4 tyres under IMSA rules is one car (the Merc, the Glen
+  12-20), "i honestly don't know if that's the same for every car"; other cars' tank sizes aren't in the session info
+  either, but are in iRacing's car manuals. Both matter once Soma models other cars' stops. **The GT3 tanks, his, 12-23:** in
+  the [brief](../brief.md) (Facts).
+
+### Wets or drys, proved by lap times
+
+- **Wets or drys, proved by lap times** (12-24, his: "I only need to hear it when it changes. Until we have proof that coming in
+  would be faster than staying out"; "we can rely on [other drivers] if we know the difference. Like, hey, wets are faster").
+  Not what the field picks: how much quicker one tyre laps. The other half, said once, is built (12-24, done list).
+  **Measured (12-24), his class, each car's latest clean lap in the last 5 minutes, 3 cars or more on each tyre, medians 2 s
+  or more apart:**
+  - Glen 12-20 race: drys proved quicker at 3376 s, by 5.1 s a lap (3 cars against 24), about 6 minutes before his stop at
+    3740 s. The track had turned very lightly wet at 2738 s, and the only car on drys then was no quicker for the first few
+    minutes: the level turns before the lap times do.
+  - Okayama 12-24 practice, very lightly wet with rain: wets quicker by 7.9 s (3 cars on drys, 5 on wets; thin).
+  - Okayama 12-24 race: nobody in his class ran drys, so no proof: silent. Most wet recordings are like that.
+
+  Claude's shape (?): one line when it's proved ("Dry tyres are 5 seconds a lap faster"), and "box" only if that gain over the
+  laps left beats the stop. His to decide: how many cars, how big a gap, the words. Later: his "discover over time", the
+  crossover per car and track from these recordings.
+  **The stop it should have called (his question, mid-race: "when that moment came ... if that would have still allowed
+  me to have one stop at the end, then we should have pit then"):** 4 to 3 came on lap 21 (2738 s, 7210 s left). He
+  stayed on wets to the end of lap 29, at about 114 s a lap; on drys he then ran 104 to 106 s. At 3.19 L a lap on drys a
+  tank runs 33 laps, so a stop at the end of lap 22 left one more just possible, lap 23 with a lap spare. So the dry
+  tyre call is the strategist's too: the first lap the stop doesn't add one later.
+
+### Tyres on ovals
+
+- **Tyres on ovals** (12-13): fuel only by default for now; tyres there go by green running and more, his to design.
+
+### Tyres or not, decided in the box
+
+- **Tyres or not, decided in the box** (12-16, from the same chat, a league driver's tip): where service is sequential the
+  fuel goes in first, so there's time to read the tyre percentages once stopped and untick them. Car 9 expected 50s or
+  60s, saw 77, 83, 85, 85, and was already in the air. His own were the same: LF 77, RF 83, LR 86, RR 89 after 24 laps.
+  Suggested, not agreed: Soma reads the wear when he stops and says it while the fuel goes in ("Tyres are good, 77 at
+  worst. Skip them?"). His to design: the threshold, the wording, and whether Soma unticks them. Not for IMSA rules.
+  **Parked, his (12-16):** nobody knows the limit yet, so research first, with practice at Paul Ricard this week: pace
+  against tyre % over a long run, and one side only (left or right) as an option, which he had not considered.

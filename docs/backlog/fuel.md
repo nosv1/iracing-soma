@@ -1,0 +1,82 @@
+# Fuel and laps left
+
+[Backlog](../backlog.md). The short list first, the full text of each below it.
+
+- **Every call carries its fix**: short on fuel: save, stop or wait, with the price
+- **Box for fuel in practice**: never run dry on track
+- **Pace carried across the event**: laps left and fuel from lap one, from practice pace
+- **Laps left in timed races**: the leader's recent average, and your own laps when lapped
+- **Fuel rate by race type**: litres a lap for lap races, litres a minute for timed
+- **Overtime fuel reserve**: ovals, only when cautions are likely
+- **Save a stop**: back on the grid once a fuel-save test prices it
+- **Strategy math sign-off**: the ? items, together
+
+## Full text
+
+### Every call carries its fix
+
+- **Every call carries its fix** (his pinned rule, notes 10-11; he raised it again 12-10 reading the fuel math:
+  "a radio call with a problem is useless to me"). Fuel short at the line today says "Short 2 laps on fuel, one
+  stop does it": a direction, not a fix. Options to price, in code: **save** (the % per lap needed = short ÷ laps
+  left; possible only if it's inside what he's shown he can save at this track, and its lap-time cost), **stop**
+  (box by lap N, add X L; cost = pit loss), **wait for a caution** (ovals; a gamble, say so). Say the cheaper
+  one: "Short 2 laps: save 4 % a lap, about 0.2 s, or box by lap 30 for 9 L." Needs: measured pit loss, and a
+  fuel-save test in practice (normal laps vs lift-and-coast laps: litres saved and seconds lost). Then go
+  through every call for the same rule.
+
+### Box for fuel in practice
+
+- **Box for fuel in practice** (12-19, his; strategist; decision: pit this lap or run dry on track). Not about the
+  race: practice has no race length, and fuel to the end and short don't come. The point is knowing someone is
+  watching the tank, so he never stops on track. The suite, in his order:
+  1. **Box this lap:** once he's past pit entry (this lap's chance is gone), if the fuel won't last to his pit box
+     the time after next, "box this lap or you run out next lap". The same reach-the-box test as the race's box for
+     fuel by distance (12-18), without the "short of the finish" half.
+  2. **Box, box:** the existing call, corners before pit entry on the lap he's coming in.
+  3. **The service: a full tank, tyres left as they are.** He sets tyres himself (sometimes fuel but no tyres, and
+     there are no used sets to go back to). Not built that way: `PitCommands.Set` clears the tyres whenever a plan
+     has none, so this needs a third choice, "don't touch the tyres". Full = the tank's capacity less what's in it.
+
+  To check before building: that Box, box and the box call's gates fire in practice, and when the race's box call is
+  said now (the line or past pit entry). **Open, his:** the wording; the margin (the race's road 1 L left, a setting since 12-19; ovals 1.1 laps,
+  or its own).
+
+### Pace carried across the event
+
+- **Pace carried across the event** (first): each car's typical lap from this event's practice and qualifying (same
+  server, same drivers) until it has race laps; then races.db's for drivers raced before. Gives the leader's pace (laps
+  left in a timed race: the fuel call from lap one; tonight it waited for lap 3) and the field's (catch, gap, fastest
+  behind, box ahead) from the green. He doesn't know the GTPs' pace ahead: Soma takes it from their qualifying.
+
+### Laps left in timed races
+
+- **Laps left in timed races**: the estimate uses the leader's best lap (runs a lap high) and the
+  leader's laps, not his (a lap down runs one fewer). Claude's pick: leader's recent average; his
+  own laps when lapped. Was his design ([wiki/laps-and-milestones.md](../wiki/laps-and-milestones.md)).
+
+### Fuel rate by race type
+
+- **Fuel rate by race type** (his call, 12-10): L/lap for lap races, L/min for timed races; see
+  [wiki/strategy-math.md](../wiki/strategy-math.md), section 1. Small change in `Fuel.cs`; goldens of lap races will
+  move slightly.
+
+### Overtime fuel reserve
+
+- **Overtime fuel reserve** (12-09, his, decided that night, not built; notes 12-09 "Late, decided"): only when
+  cautions are likely. Caution rate = cautions per green lap so far (Pocono ~1 per 3); each green-white-checkered
+  attempt ~3 caution laps + 2 green (measure from Pocono's late cautions); weight each attempt by its chance;
+  reserve when the overtime chance passes a threshold (a setting, ~50 %). Up to 3 attempts at Pocono (the
+  YAML's `GreenWhiteCheckeredLimit`); 12-13: Overstreet's Pocono strategy was sound until overtime (80 → 87 laps).
+
+### Save a stop
+
+- **Save a stop on the grid** (12-19, his): the grid plan Soma picks when none is saved leaves Save a stop out only
+  because its estimate (about a litre a lap saved for a couple of seconds) isn't realistic. It comes back once a
+  fuel-save test in practice measures what saving costs in lap time.
+- **Save a stop shows "best" on an unmeasured saving** (12-19): mark it unmeasured until a fuel-save test.
+
+### Strategy math sign-off
+
+- **Strategy math sign-off** (12-10, his rule: "if I know the math and agree to it, it's still my plan"):
+  [wiki/strategy-math.md](../wiki/strategy-math.md) lists every formula with **?** on Claude's unapproved
+  choices. Go through them with him; each answer becomes a setting or a test.
