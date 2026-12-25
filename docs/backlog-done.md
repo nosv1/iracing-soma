@@ -4,6 +4,14 @@ Bugs from the [backlog](backlog.md) once fixed (his, 12-23: "if bugs get fixed, 
 archive of some sort so backlog stays lean and relevant"). Newest first; each says when and how it was fixed, then the
 entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
+## Built 12-25
+
+- **A car serving a black flag isn't taking tyres** (12-25, Claude, checking the Ahsan call at Road America 12-24). "He will exit right with
+  you" was 115 s out: he stood 138 s with a black flag. A car with a black flag or damage to fix is now said only as it leaves its box.
+- **Names and makes said right** (12-25, his: "it's pronouncing McLaren as M C Laren and Aston Martin as Astin Martin"). Every make and the 1600
+  names on record were checked: Mc names, Aston, Renault and Ligier fixed, Mercedes in the American voices. Accented names had been misread since
+  iRacing's December build moved them to UTF-8 ("Víctor Díaz" was "ctor DA az").
+
 ## Built 12-24
 
 - **Setups side by side** (12-24, his: "need a way to compare iracing setups ... can't load em side by side, but we have the recordings that

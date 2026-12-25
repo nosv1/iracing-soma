@@ -7,7 +7,8 @@ namespace Soma;
 /// Each YAML file takes effect on the frame with the same tick.</summary>
 internal sealed class RecordingLoader
 {
-    // iRacing writes its session YAML in cp1252 (names like "Ånders").
+    // How session YAML is first read: iRacing wrote names in cp1252 ("Ånders") until its December 2026 build, UTF-8 since
+    // (SessionInfoYaml.Readable).
     internal static readonly Encoding Cp1252 = CreateCp1252();
 
     private readonly Dictionary<int, string> _yamlIndex;

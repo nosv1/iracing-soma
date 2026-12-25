@@ -138,7 +138,7 @@ internal sealed class YamlFiles : IDisposable
         return RecordingFiles.ParseIndex(Read(RecordingFiles.Index), _dir);
     }
 
-    /// <summary>One file's text (cp1252, as iRacing writes it).</summary>
+    /// <summary>One file's text, read as cp1252 (<see cref="SessionInfoYaml.Readable"/> for the names).</summary>
     public string Read(string fileName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fileName);

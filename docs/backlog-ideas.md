@@ -105,6 +105,8 @@ the date and how they were fixed.
     who's in it and how far back the closest is ("Smith and Thompson in your pit window, clear by 3 seconds"). Claude's, not
     signed off (?): start it 2 s ahead of his expected exit; say who will catch him on the out lap (3 s back at pit exit isn't
     safe where the out lap costs 7); a slower car within 2 s ahead is said too; cars that have stopped running are left out.
+  - **A car serving a black flag** (12-25, Claude): the math places it by its fuel, as the live call did with Ahsan at Road America (115 s out).
+    Before any of this is spoken, leave out a car with a black flag or damage to fix.
   - **Fuel only against tyres** (his, 12-24): the window for each service, side by side. Ricard, from the line before his stop:
     fuel only, no GT3 in it (true); with tyres (+21 s), three faster GT3s 1 to 4 s back, about to lap him (really 2 to 5 s).
     What tyres gain there: 12 fuel-only cars ran 1.2 s a lap slower after the stop than early on, the 2 that clearly took

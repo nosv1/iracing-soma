@@ -179,7 +179,8 @@ internal sealed class OwnStopWatch
 /// <see cref="OverdueS"/> after that fuel is in, it's taking tyres: a car he was warned about is said if he has none himself
 /// ("he may be an issue later"; if he took them "our strats are equal"). Past <see cref="FourTyresAfterS"/> it's four of them, and
 /// one they bring out near him is said.
-/// Leaving its box near him, it's said with what the stop was. A car a lap up or down is never within the seconds.
+/// Leaving its box near him, it's said with what the stop was. A car with a black flag to serve or damage to fix is said only then: until it
+/// goes, nothing shows how long it stands (Road America, 12-24). A car a lap up or down is never within the seconds.
 /// </summary>
 internal sealed class CarPitsWatch
 {
@@ -230,6 +231,9 @@ internal sealed class CarPitsWatch
         public bool OverdueSeen { get; set; }
         public bool FourSeen { get; set; }
         public bool Left { get; set; }
+
+        /// <summary>It has a flag to serve or damage to fix: how long it stands isn't its fuel and tyres.</summary>
+        public bool Held { get; set; }
 
         /// <summary>Off pit road since then; null while on it.</summary>
         public double? OffAtS { get; set; }
@@ -293,6 +297,7 @@ internal sealed class CarPitsWatch
             return;
         }
         visit.OffAtS = null;
+        visit.Held |= (car.Flags & (SessionFlags.Black | SessionFlags.Meatball)) != 0;
         if (Math.Abs(car.LapsPerS ?? 0) * session.TrackLengthM < StoppedMps)
         {
             visit.StoppedS += dt;
@@ -372,7 +377,11 @@ internal sealed class CarPitsWatch
                 return null;
             }
             visit.Left = true;
-            return At(CarPitsMoment.Leaving, visit.StoppedS, KindOf(visit.StoppedS, fuelS, tyresS, hidden), near: !visit.Warned || visit.OverdueSeen);
+            return At(CarPitsMoment.Leaving, visit.StoppedS, visit.Held ? StopKind.Unknown : KindOf(visit.StoppedS, fuelS, tyresS, hidden), near: !visit.Warned || visit.OverdueSeen);
+        }
+        if (visit.Held)
+        {
+            return null;
         }
         if (!visit.Judged)
         {

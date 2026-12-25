@@ -276,5 +276,6 @@ the unit tests and fixtures).
 | `TrackMaps.cs` | Traces and caches track outlines |
 | `Transcript.cs` | What Soma says over a recording (golden transcripts) |
 | `VoiceBank.cs` | Kokoro voices, cached spotter clips |
+| `Pronunciation.cs` | Words Kokoro says wrong, put right as a line is rendered |
 | `SetupsSource.cs` + `ui/setups.js` | The Setups tab: two sessions' setups side by side |
 | `WebUi.cs` + `ui/settings.html` | The settings page and its API |

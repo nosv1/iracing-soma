@@ -26,6 +26,10 @@ public class CarPitsTests
 
         /// <summary>The other car's pit-road flag goes off for a second, half a second after it goes in and before it's out.</summary>
         public bool Flickers { get; init; }
+
+        /// <summary>The other car's own flag, on until <see cref="FlagForS"/> after it goes in.</summary>
+        public SessionFlags Flag { get; init; }
+        public double FlagForS { get; init; }
     }
 
     /// <summary>Laps driven at <paramref name="t"/> by a car that goes in at <paramref name="inAt"/>, at 95 % of lap <paramref name="lap"/>.</summary>
@@ -82,6 +86,7 @@ public class CarPitsTests
             s_otherInPits = t >= otherIn && t <= outAt && !(scene.Flickers && (InSecond(t - otherIn - 0.5) || InSecond(outAt - 0.5 - t)));
             session.Cars[0] = cars[0] = Moved(cars.GetValueOrDefault(0), 0, t, mine, 1);
             session.Cars[1] = cars[1] = Moved(cars.GetValueOrDefault(1), 1, t, Laps(t, otherIn, scene.StopS, 12 - scene.LapsDown), scene.ClassId);
+            cars[1].Flags = t < otherIn + scene.FlagForS ? scene.Flag : SessionFlags.None;
             if (watch.Update(session, litresPerLap: 2) is { } fact)
             {
                 said.Add((t, fact));
@@ -159,6 +164,20 @@ public class CarPitsTests
     [Fact]
     public void AWaitInHisBoxIsNotWhatAStopTakes() =>
         Assert.Equal("P8 has entered pits. He will exit 3 seconds ahead of you if he doesn't take tires", Said(new Scene(2, FuelOnlyS) { WaitS = 30 })[0]);
+
+    /// <summary>Road America, 12-24: Ahsan had a black flag, stood still for it, and "is taking tires. He will exit right with you" was 115 s
+    /// out. Four tyres would bring this one out near him too; it's held for a flag, so how long it stops isn't known until it goes.</summary>
+    [Theory]
+    [InlineData(SessionFlags.Black, 200)]
+    [InlineData(SessionFlags.Black, 20)] // served, then its service
+    [InlineData(SessionFlags.Meatball, 200)]
+    public void ACarHeldForAFlagIsNotTakingTyres(object flag, double flagForS) =>
+        Assert.Equal(["P8 is leaving his box. He will exit 1 second ahead of you"],
+            Said(new Scene(22, FuelOnlyS + BoxAheadWatch.DefaultTyresS) { Flag = (SessionFlags)flag, FlagForS = flagForS }));
+
+    [Fact]
+    public void NorSaidGoingInOnFuelOnly() =>
+        Assert.Equal(["P8 is leaving his box. He will exit 2 seconds ahead of you"], Said(new Scene(2, FuelOnlyS) { Flag = SessionFlags.Black, FlagForS = 200 }));
 
     private static readonly StraightWindow[] s_straight = [new(0.5, 0.7)];
 

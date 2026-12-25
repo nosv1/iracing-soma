@@ -22,6 +22,8 @@ A call about a car names its driver, not just its position ("I don't know who th
 another car are from before. Code: `Soma.Core/DriverNames.cs`, applied in `Pipeline` as a line is said or rendered ahead.
 
 - **The name:** without the first name, digits, initials, Jr / I / II; accents off for the voice. Two here with one name: in full.
+- **Said right** (12-25): iRacing's names are read in both its encodings ("Díaz" was "DA az"), and the words Kokoro gets wrong (McLaren and every
+  Mc name, Aston, Renault, Ligier) are put right in `Soma.App/Pronunciation.cs`. A new one is a line in its table.
 - **The car, the first time in an event**, when his class has more than one: "Smith in the McLaren", then "Smith".
 - **The place with the name** ("Gap to P8 Smith ahead is 2.0 seconds") the first time, and again whenever it isn't the one he last
   heard (his, 12-24: "I don't know what position that name is in, so there's no reference"); otherwise the name alone. After a call
@@ -326,6 +328,8 @@ races only.
     tires. He will exit 1 second ahead of you" (Claude's words). Not sooner: 7 of 19 longer stops were only 10 to 12 s longer.
   - **Leaving its box** within the 3 s: "Smith is leaving his box. He will exit 1 second behind you, no new tires" / "on fresh tires" /
     "and he stops again" (Claude's words); a stop between fuel and four tyres isn't named.
+  - **With a black flag, or damage it must fix** (12-25): nothing of its fuel or tyres, only "is leaving his box", without what the stop was. At
+    Road America Ahsan stood 138 s on a black flag and was called "taking tires".
   - **Where tyres go on with the fuel** (IMSA) the length of the stop hides them, so nothing is said of tyres.
   - Dropped if no straight comes before the car is back on track. The math: [Strategy math](strategy-math.md), section 12.
     Code: `Soma.Core/CarPits.cs`.

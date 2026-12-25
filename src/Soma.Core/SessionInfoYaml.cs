@@ -23,6 +23,24 @@ internal static class SessionInfoYaml
         return string.Concat(yaml.AsSpan(0, start + 1), yaml.AsSpan(end));
     }
 
+    /// <summary>The text with its UTF-8 read as such (12-24). iRacing's December build writes names in UTF-8, the ones before in cp1252, which
+    /// is how every session YAML is first read; the CarSetup section was UTF-8 all along. A line at a time: one that isn't valid UTF-8 stays.</summary>
+    public static string Readable(string yaml)
+    {
+        ArgumentNullException.ThrowIfNull(yaml);
+        return System.Text.Ascii.IsValid(yaml) ? yaml : string.Join('\n', yaml.Split('\n').Select(ReadableLine));
+    }
+
+    private static string ReadableLine(string line)
+    {
+        if (System.Text.Ascii.IsValid(line))
+        {
+            return line;
+        }
+        byte[] bytes = RecordingLoader.Cp1252.GetBytes(line);
+        return System.Text.Unicode.Utf8.IsValid(bytes) ? System.Text.Encoding.UTF8.GetString(bytes) : line;
+    }
+
     /// <summary>The CarSetup section alone, from its own line to the next top-level line; "" when there's none (12-24).</summary>
     public static string CarSetupSection(string yaml)
     {
@@ -71,7 +89,7 @@ internal static class SessionInfoYaml
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(yaml);
         var stream = new YamlStream();
-        using (var reader = new StringReader(WithoutCarSetup(yaml)))
+        using (var reader = new StringReader(Readable(WithoutCarSetup(yaml))))
         {
             stream.Load(reader);
         }

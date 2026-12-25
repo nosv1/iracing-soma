@@ -21,7 +21,7 @@ internal sealed class Recorder : IDisposable
 {
     private const int TickStep = 6; // 60 Hz / 10 Hz
 
-    // iRacing's session YAML is cp1252; keep the bytes as the Python recorder did.
+    // The SDK reads iRacing's session YAML as cp1252: written back the same way, the file has iRacing's own bytes.
     private static readonly Encoding Cp1252 = CreateCp1252();
 
     public const string FinishedFile = FrameWriter.FinishedFile;

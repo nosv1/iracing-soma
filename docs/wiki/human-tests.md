@@ -133,8 +133,13 @@ yours, so pit before the cars around you. Expect 0 to 3 lines a race.
 | The same, and you took tyres | nothing | a non-threat (his, 12-24) |
 | He leaves his box within 3 s of you | "Smith is leaving his box. He will exit 1 second behind you, no new tires" | he's there at pit exit; does a line this late still help? (his, 12-24) |
 | IMSA races | the same without the tyre words | tyres go on with the fuel there, so Soma can't tell |
+| A car with a black flag, or damage it must fix | nothing until it leaves its box within 3 s of you | how long it's held can't be known (since 12-25) |
 
-**Runs:** none yet.
+**Runs**
+
+- **12-24, `20261224-200218`** (Road America, Merc, 40 min race): one line, and it was **wrong**. "P19 Ahsan in the Ferrari is taking tires. He will
+  exit right with you" (2204.6 s). Ahsan had a black flag (from 2091.9 s), stood in his box 137.6 s in all, the flag on for the first 67.6 s, and came
+  out 115 s after you had passed pit exit. Fixed 12-25: a car held for a flag isn't placed. Run again: no true line heard yet.
 
 ## Black flag
 

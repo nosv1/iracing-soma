@@ -43,6 +43,30 @@ public class SessionInfoYamlTests
         Assert.Equal(full.Where(k => k != "CarSetup"), cut);
     }
 
+    /// <summary>iRacing's December build writes names in UTF-8, the ones before in cp1252. Read as cp1252, Road America's Víctor Díaz (12-24) was
+    /// said "ctor DA az".</summary>
+    [Theory]
+    [InlineData("UserName: VÃ\u00adctor DÃ\u00adaz", "UserName: Víctor Díaz")]
+    [InlineData("UserName: Vítor Pinto", "UserName: Vítor Pinto")]
+    [InlineData("UserName: Vítor Pinto\nUserName: DÃ\u00adaz\nx: 1", "UserName: Vítor Pinto\nUserName: Díaz\nx: 1")]
+    public void NamesAreReadInEitherEncoding(string readAsCp1252, string text) => Assert.Equal(text, SessionInfoYaml.Readable(readAsCp1252));
+
+    [Fact]
+    public void PlainTextIsUnchanged()
+    {
+        const string yaml = "DriverInfo:\n UserName: Ayan Ahsan\n";
+
+        Assert.Same(yaml, SessionInfoYaml.Readable(yaml));
+    }
+
+    [Fact]
+    public void TheRaceDatabaseReadsTheSameNames()
+    {
+        const string yaml = "WeekendInfo:\n TrackID: 1\nDriverInfo:\n Drivers:\n - CarIdx: 1\n   UserName: DÃ\u00adaz\n";
+
+        Assert.Equal("Díaz", Assert.Single(RaceDbYaml.Parse(yaml).Drivers).Name);
+    }
+
     private static List<string> TopLevelKeys(string yaml)
     {
         var stream = new YamlStream();

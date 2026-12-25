@@ -346,6 +346,7 @@ are one pot for the race, and "on the grid it could say how big that pot is".
   - **Four tyres**: his own tyre times (settings): 21 s more after the fuel; with the fuel under IMSA rules, 11.7 s in all.
 - **He's at pit exit at** = now + the laps to there × his typical lap, the rest of an out lap slower. **The gap** is the difference,
   worked out again as it's said.
+- **Not placed at all**: a car with a black flag or damage to fix, until it leaves its box; its time there isn't fuel and tyres (12-25).
 - **What the stop was**, as it leaves: within 4 s of the fuel, no tyres; within 5 s of fuel + tyres, four; under the fuel by more
   than 4 s, it stops again; anything else isn't named.
 - **Worked example** (`CarPitsTests`): 40 laps, 30-lap tank, 0.8 s of filling a lap, 4 s around it. A car in at the end of lap 13 has

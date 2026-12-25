@@ -20,11 +20,9 @@ internal sealed record CarSetup(string Name, bool Fixed, IReadOnlyList<SetupValu
     public static CarSetup? Parse(string yaml)
     {
         ArgumentNullException.ThrowIfNull(yaml);
-        // iRacing writes this section in UTF-8, the rest in cp1252 (every recording checked, 12-24): "9°" read as "9Â°".
-        string section = Encoding.UTF8.GetString(RecordingLoader.Cp1252.GetBytes(SessionInfoYaml.CarSetupSection(yaml)));
-        List<SetupValue> values = ValuesOf(section);
+        List<SetupValue> values = ValuesOf(SessionInfoYaml.Readable(SessionInfoYaml.CarSetupSection(yaml)));
         return values.Count == 0 ? null
-            : new CarSetup(SessionInfoYaml.ScalarOf(yaml, IrsdkVars.DriverSetupName)?.Trim('"', '\'') ?? "",
+            : new CarSetup(SessionInfoYaml.Readable(SessionInfoYaml.ScalarOf(yaml, IrsdkVars.DriverSetupName)?.Trim('"', '\'') ?? ""),
                 SessionInfoYaml.ScalarOf(yaml, IrsdkVars.IsFixedSetup) == "1", values);
     }
 

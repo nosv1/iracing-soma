@@ -360,7 +360,7 @@ internal sealed class VoiceBank : IDisposable
         byte[] pcm;
         lock (_synthLock)
         {
-            pcm = _synth.Synthesize(text, voice, new KokoroSharp.Processing.KokoroTTSPipelineConfig { Speed = (float)speed });
+            pcm = _synth.Synthesize(Pronunciation.For(text, british: voice.Name.StartsWith('b')), voice, new KokoroSharp.Processing.KokoroTTSPipelineConfig { Speed = (float)speed });
         }
         return ToWav(pcm);
     }
