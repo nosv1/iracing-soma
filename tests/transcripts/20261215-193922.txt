@@ -75,7 +75,7 @@ S2   1081.50  engineer  Faster than P25 by 0.7 seconds / Gap to P25 ahead is 1.0
 S2   1085.10  engineer  Blue flag ahead of P21 to P27, 3 seconds
 S2   1121.20  spotter   Car left
 S2   1125.20  spotter   Still there
-S2   1126.70  engineer  P33 behind is faster than you by 1.3 seconds a lap / They'll catch you in 35 laps
+S2   1126.70  engineer  P33 catching you, 35 laps
 S2   1129.20  spotter   Still there
 S2   1132.10  spotter   Clear
 S2   1137.10  engineer  P25 to P26 group ahead, P26 is 1.5 a lap quicker, still minus 9 iRating there
@@ -106,7 +106,7 @@ S2   1310.80  engineer  6 prototypes approaching, 3 seconds
 S2   1319.50  engineer  1 second
 S2   1325.80  spotter   Car left
 S2   1329.60  spotter   Clear
-S2   1332.60  engineer  P32 behind is faster than you by 1.5 seconds a lap / They'll catch you in 31 laps
+S2   1332.60  engineer  P32 catching you, 31 laps
 S2   1339.70  spotter   Car left
 S2   1340.22  spotter   Clear
 S2   1358.42  spotter   Car right

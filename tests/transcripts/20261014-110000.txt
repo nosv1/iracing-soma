@@ -48,7 +48,7 @@ S2    314.23  spotter   Clear
 S2    314.33  engineer  Fastest lap, P1, 58.39
 S2    315.93  engineer  10 laps to go
 S2    315.93  engineer  Fuel to the end, 15 laps spare
-S2    315.93  engineer  Slowest ahead is P5, 0.4 quicker
+S2    315.93  engineer  P5 ahead, 0.4 quicker
 S2    319.13  engineer  P5 ahead, plus 45 iRating available
 S2    367.23  engineer  Fastest lap, P1, 58.10
 S2    375.33  engineer  Slowest ahead is P3, 0.1 quicker
