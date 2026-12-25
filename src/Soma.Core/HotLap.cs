@@ -1,7 +1,8 @@
 namespace Soma;
 
 /// <summary>A car on a hot lap coming up behind him while he's on his out lap (Chris, 12-12: "a heads up in practice
-/// when a car is on a hot lap and I'm on an outlap"). Practice and qualifying. Hot lap, his rule: any car on track on a
+/// when a car is on a hot lap and I'm on an outlap"). Practice and open qualifying; in lone qualifying the others aren't
+/// on his track (12-25). Hot lap, his rule: any car on track on a
 /// second lap or later since leaving the pits. The nearest such car behind him on track (within half a lap); its gap, at
 /// its pace, counted at each mark as it closes, like the blue flag countdown. Unlike that one, a car already inside the
 /// first mark when first seen (he's just come out of the pits in front of it) is said at once, at the mark above its gap.</summary>
@@ -27,7 +28,7 @@ internal sealed class HotLapWatch
     {
         ArgumentNullException.ThrowIfNull(session);
         Car? me = session.PlayerCar;
-        if (session.IsRace || MarksS.Count == 0 || me is not { OnOutLap: true, LapDist: >= 0 }
+        if (session.IsRace || session.SessionType == SessionType.LoneQualify || MarksS.Count == 0 || me is not { OnOutLap: true, LapDist: >= 0 }
             || me.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack) || Nearest(session, me) is not { } hot)
         {
             _carIdx = null;

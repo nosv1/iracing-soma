@@ -64,7 +64,7 @@ compass) stepped by lap distance, the clean lap that closes best kept. Spa close
   few seconds past it. When it comes on, the nearest car ahead within 600 m that's off track or
   under 15 m/s is named by on-track position ("Yellow. P20 caused it", ", lapped car" when lapped); with more than one car
   like that within the 600 m, how many (his, 12-20: "Yellow, 3 cars. P20 caused it", a best estimate);
-  "Yellow cleared" when it goes off. Fixture `yellow_cause`. Wording is a placeholder.
+  "Yellow cleared" when it goes off. Out of the car no cause is named: there's no "ahead of him" (12-25). Fixture `yellow_cause`. Wording is a placeholder.
 
 ## Session timing (12-09)
 
@@ -226,8 +226,8 @@ the newest only (a chunk: cars within After a pass's group gap of the line). Pos
 
 ## Hot lap behind (12-12)
 
-His ask: "a heads up in practice when a car is on a hot lap and I'm on an outlap". Practice and qualifying, while he's
-on his out lap (out of the pits, not yet across the line). A hot lap, his rule: any car on track on a lap after its own
+His ask: "a heads up in practice when a car is on a hot lap and I'm on an outlap". Practice and open qualifying (in lone qualifying the others aren't on
+his track, 12-25), while he's on his out lap (out of the pits, not yet across the line). A hot lap, his rule: any car on track on a lap after its own
 out lap. The nearest such car behind him (within half a lap), its gap at its pace, counted at 5, 3 and 1 s (setting) as
 it closes: "Hot lap behind, 5 seconds", "3 seconds", "1 second" (my wording, the blue flag's shape). A car already inside
 5 s when he comes out is said at once, at the mark above its gap; a car counted in stays quiet for 60 s.

@@ -65,6 +65,34 @@ public class HotLapTests
         Assert.Null(new HotLapWatch().Update(session));
     }
 
+    /// <summary>12-25, Talladega (20261225-111653): disqualified on his out lap in lone qualifying at 92 s, out of the world from
+    /// 94 s. With no position yet, iRacing's frames had no car of his, so his last place stayed, still on an out lap, and at
+    /// 285 s a truck going past it was "Hot lap behind, 5 seconds", 3, 1. His flag.</summary>
+    [Fact]
+    public void NotOnceHeIsDisqualified()
+    {
+        var watch = new HotLapWatch();
+        var said = new List<string>();
+        Session? session = null;
+        foreach (Frame frame in Recordings.Frames("quali_disqualified"))
+        {
+            session = Handler.OnFrame(session, frame, null).Session;
+            // As open qualifying, where the others are on his track: only his own absence keeps it quiet.
+            session.SessionType = SessionType.OpenQualify;
+            if (watch.Update(session)?.ToSpeech() is { } line)
+            {
+                said.Add(line);
+            }
+        }
+        Assert.Empty(said);
+        Assert.Equal(TrackSurface.NotInWorld, session!.PlayerCar!.TrackSurface);
+    }
+
+    /// <summary>Lone qualifying: the others aren't on his track.</summary>
+    [Fact]
+    public void NotInLoneQualifying() =>
+        Assert.Empty(Said(new HotLapWatch(), At(0, 0.07, type: SessionType.LoneQualify), At(1, 0.03, type: SessionType.LoneQualify)));
+
     [Fact]
     public void OutLapEndsAtTheLine()
     {

@@ -455,7 +455,7 @@ internal sealed class Session
         }
         foreach ((int idx, Car car) in Cars)
         {
-            // Cars missing from this frame keep their state (dropped out; not handled yet).
+            // Cars missing from this frame keep their state (Car.InFrame tells), but his own is out of the world.
             if (newSession.Cars.TryGetValue(idx, out Car? newCar))
             {
                 car.HandleFrame(newCar, CautionOut, timeFirstLap: !IsRace);
@@ -471,6 +471,10 @@ internal sealed class Session
             else
             {
                 car.Events.Clear();
+                if (idx == newSession.PlayerCarIdx)
+                {
+                    car.LeaveWorld();
+                }
             }
         }
     }

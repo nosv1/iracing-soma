@@ -18,7 +18,7 @@ internal static class Yellows
     public static YellowCause? Find(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (session.PlayerCar is not { LapDist: >= 0 } me || session.TrackLengthM <= 0)
+        if (session.PlayerCar is not { LapDist: >= 0, TrackSurface: not TrackSurface.NotInWorld } me || session.TrackLengthM <= 0)
         {
             return null;
         }

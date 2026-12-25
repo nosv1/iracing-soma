@@ -208,15 +208,23 @@ internal sealed class Car
         return moved / dt;
     }
 
+    /// <summary>Out of the world: no speed, its last place kept. His own car with no position yet is missing from the frame once
+    /// he's out of it, which left it on track where it last was (12-25: "Hot lap behind" after a disqualification).</summary>
+    public void LeaveWorld()
+    {
+        TrackSurface = TrackSurface.NotInWorld;
+        LapsPerS = null;
+    }
+
     public void UpdateCar(Car newCar)
     {
         ArgumentNullException.ThrowIfNull(newCar);
-        TrackSurface = newCar.TrackSurface; // 12-09: was never updated after the first frame
         if (newCar.TrackSurface == TrackSurface.NotInWorld)
         {
-            LapsPerS = null;
+            LeaveWorld();
             return;
         }
+        TrackSurface = newCar.TrackSurface; // 12-09: was never updated after the first frame
         LapsPerS = SpeedSince(newCar);
         EstTimeS = newCar.EstTimeS;
         Flags = newCar.Flags;
