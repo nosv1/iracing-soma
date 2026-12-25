@@ -26,6 +26,8 @@ another car are from before. Code: `Soma.Core/DriverNames.cs`, applied in `Pipel
 - **The name:** without the first name, digits, initials, Jr / I / II; accents off for the voice. Two here with one name: in full.
 - **Said right** (12-25): iRacing's names are read in both its encodings ("Díaz" was "DA az"), and the words Kokoro gets wrong (McLaren and every
   Mc name, Aston, Renault, Ligier) are put right in `Soma.App/Pronunciation.cs`. A new one is a line in its table.
+- **A place's number** (12-25): "P15 Moose behind" was said "P Moose behind". Kokoro's word reader often loses digits joined to a letter,
+  by the words around them; the voice gets "P 15" (`Pronunciation.cs`), which it reads the same and never drops.
 - **The car, the first time in an event**, when his class has more than one: "Smith in the McLaren", then "Smith".
 - **The place with the name** ("Gap to P8 Smith ahead is 2.0 seconds") the first time, and again whenever it isn't the one he last
   heard (his, 12-24: "I don't know what position that name is in, so there's no reference"); otherwise the name alone. After a call
