@@ -37,6 +37,9 @@ internal sealed class DriverNames
     private readonly Dictionary<int, int> _met = [];
     private int _event = -1;
 
+    /// <summary>His own place as he last heard it; 0: not yet, or in a line cut off.</summary>
+    private int _ownHeard;
+
     /// <summary>Notes the car a call is about as it's made, before it waits for its moment: positions change.</summary>
     public static EventFact About(EventFact fact, Session session)
     {
@@ -77,8 +80,36 @@ internal sealed class DriverNames
         if (session.SubSessionId != _event)
         {
             _met.Clear();
+            _ownHeard = 0;
             _event = session.SubSessionId;
         }
+        return WithOwnPlace(WithNames(fact, session, said), session, said);
+    }
+
+    /// <summary>Calls about a car near him: they place him too when his place is news.</summary>
+    private static bool TellsOwnPlace(EventFact fact) =>
+        fact is PassFact or GapFact or CaughtFact or SlowestAheadFact or BehindFact or PullingAwayFact;
+
+    /// <summary>His own place with it in a race, when it isn't the one he last heard. After a stop and after passing a car that went off,
+    /// the line says it already.</summary>
+    private EventFact WithOwnPlace(EventFact fact, Session session, bool said)
+    {
+        int own = PlaceOf(session, session.PlayerCarIdx);
+        bool tells = TellsOwnPlace(fact);
+        if (!session.IsRace || own <= 0 || (!tells && fact is not (AroundFact or OffGainFact)))
+        {
+            return fact;
+        }
+        bool news = own != _ownHeard;
+        if (said)
+        {
+            _ownHeard = own;
+        }
+        return tells && news ? fact with { OwnPlace = own } : fact;
+    }
+
+    private EventFact WithNames(EventFact fact, Session session, bool said)
+    {
         switch (fact)
         {
             case AroundFact around:
@@ -89,15 +120,36 @@ internal sealed class DriverNames
             case CaughtFact caught when Of(session, caught.CarAbout, said) is { } name:
                 return caught with { Name = name, Gap = caught.Gap with { Name = Spoken(session, caught.CarAbout) } };
             default:
-                return Of(session, fact.CarAbout, said) is { } who ? fact with { Name = who } : fact;
+                return NamedIfSaid(fact, session, said);
         }
+    }
+
+    /// <summary>The name counts as heard only when the line has it: "P1 to P5 group ahead" is about P5's car without naming it, and the
+    /// next call then left his place out (12-25, Langley: "There was a name called, and I had no idea what position that guy was in").</summary>
+    private EventFact NamedIfSaid(EventFact fact, Session session, bool said)
+    {
+        if (Of(session, fact.CarAbout, said: false) is not { } who)
+        {
+            return fact;
+        }
+        EventFact named = fact with { Name = who };
+        if (said && named.ToSpeech().Contains(who, StringComparison.Ordinal))
+        {
+            _ = Of(session, fact.CarAbout, said: true);
+        }
+        return named;
     }
 
     private Neighbour? Named(Neighbour? car, Session session, bool said) =>
         car is { LapsUp: >= 0, CarIdx: >= 0 } && Of(session, car.CarIdx, said) is { } name ? car with { Who = name } : car;
 
-    /// <summary>A call about this car was cut off: he may not have heard its place or make, so they're said again.</summary>
-    public void Forget(int carIdx) => _met.Remove(carIdx);
+    /// <summary>A call was cut off: he may not have heard its car's place or make, or his own, so they're said again.</summary>
+    public void Forget(EventFact cut)
+    {
+        ArgumentNullException.ThrowIfNull(cut);
+        _met.Remove(cut.CarAbout);
+        _ownHeard = TellsOwnPlace(cut) ? 0 : _ownHeard;
+    }
 
     /// <summary>The driver as said now: the car with it the first time, the place when it's news; null without a name.</summary>
     private string? Of(Session session, int carIdx, bool said)
