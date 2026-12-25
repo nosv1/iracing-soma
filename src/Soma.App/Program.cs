@@ -472,7 +472,15 @@ internal static class Program
         settings,
         (call, t) =>
         {
-            audio.PlaySpotter(voice.SpotterClip(call));
+            if (call != SpotterCall.StillThere)
+            {
+                audio.PlaySpotter(voice.SpotterClip(call));
+            }
+            else if (!audio.TryPlaySpotter(voice.SpotterClip(call)))
+            {
+                Log.Info("spotter: Still there, not said over the engineer");
+                return;
+            }
             said.Add("spotter", Spotter.Phrase(call), t, pipeline?.Clock);
             Log.Info($"spotter: {Spotter.Phrase(call)} (session {t.ToString("F2", CultureInfo.InvariantCulture)} s)");
         },

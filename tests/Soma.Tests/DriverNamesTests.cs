@@ -142,13 +142,33 @@ public class DriverNamesTests
         Session session = Field(mixed: false);
         (session.PlayerCarIdx, session.Positions[5]) = (6, 6);
         EventFact Say(EventFact fact) => names.Name(DriverNames.About(fact, session), session, said: true);
-        Assert.Equal("Slowest ahead is P2 Jones, 0.1 quicker\nYou're P5", Say(new SlowestAheadFact(2, 0.1)).ToSpeech());
+        Assert.Equal("You're P5\nSlowest ahead is P2 Jones, 0.1 quicker", Say(new SlowestAheadFact(2, 0.1)).ToSpeech());
         EventFact gap = Say(new GapFact(4, 2, CarIdx: 1));
         Assert.DoesNotContain("You're", gap.ToSpeech(), StringComparison.Ordinal);
         names.Forget(gap);
-        Assert.EndsWith("\nYou're P5", Say(new BehindFact(3, 0.4, 1.8, 3)).ToSpeech(), StringComparison.Ordinal);
+        Assert.StartsWith("You're P5\n", Say(new BehindFact(3, 0.4, 1.8, 3)).ToSpeech(), StringComparison.Ordinal);
         (session.Positions[4], session.Positions[5]) = (6, 4);
-        Assert.EndsWith("\nYou're P4", Say(new PassFact(3, 3, null, 0.3)).ToSpeech(), StringComparison.Ordinal);
+        Assert.StartsWith("You're P4\n", Say(new PassFact(3, 3, null, 0.3)).ToSpeech(), StringComparison.Ordinal);
+    }
+
+    /// <summary>With a car alongside (his OK, 12-25, Michigan: "You're P11. Catching P3 Miller, 3 laps"): the place every time, no car, and
+    /// the whole call after it still has both, as if he'd heard neither.</summary>
+    [Fact]
+    public void InTrafficTheCallIsShort()
+    {
+        var names = new DriverNames();
+        Session session = Field();
+        (session.PlayerCarIdx, session.Positions[5]) = (6, 6);
+        string Say(EventFact fact) => names.Name(DriverNames.About(fact, session), session, said: true).ToSpeech();
+        var caught = new CaughtFact(2, 0.1, new GapFact(2, 0.8, CarIdx: 2), new CatchProjection(3, 0));
+        Assert.Equal("You're P5\nCatching P2 Jones, 3 laps", Say(caught with { Brief = true }));
+        Assert.Equal("Catching P2 Jones, next lap", Say(caught with { Brief = true, Projection = new CatchProjection(1, 0) }));
+        Assert.Equal("P2 Jones ahead, 0.8 seconds", Say(new GapFact(2, 0.8, CarIdx: 2) { Brief = true }));
+        Assert.Equal("P2 Jones ahead, 0.2 quicker", Say(new SlowestAheadFact(2, 0.2) { Brief = true }));
+        Assert.Equal("Even with P2 Jones", Say(new SlowestAheadFact(2, 0.01) { Brief = true }));
+        Assert.Equal("P3 Lee catching you, 6 laps".Replace("Lee", "Carl Lee", StringComparison.Ordinal),
+            Say(new BehindFact(3, 0.9, 2, 3, new CatchProjection(6, 0)) { Brief = true }));
+        Assert.Equal("Faster than P2 Jones in the Aston Martin by 0.1 seconds\nGap to Jones ahead is 0.8 seconds\nYou'll catch them in 3 laps", Say(caught));
     }
 
     [Fact]

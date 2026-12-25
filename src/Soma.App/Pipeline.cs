@@ -57,6 +57,44 @@ internal sealed class Pipeline(
     /// <summary>Drivers by name (his, 12-24); false in a replay for the golden transcripts, which are public: by position.</summary>
     public bool NameDrivers { get; init; } = true;
 
+    /// <summary>A car was alongside at this session time; the lap calls are short until <see cref="SomaSettings.TrafficS"/> after it.</summary>
+    private double? _alongsideAt;
+
+    private bool _traffic;
+
+    /// <summary>The gap as it was rendered, while it still holds: measured afresh it was nearly always a tenth off, and the whole line was
+    /// rendered again at the spot, 1.3 to 7.5 s late (12-25, Michigan).</summary>
+    private const double GapHoldsS = 0.2;
+
+    /// <summary>A lap call as it's said now: measured again unless what was rendered still holds, short in traffic.</summary>
+    private EventFact AsSaidNow(EventFact fact, Session session)
+    {
+        EventFact now = Handler.AtSayTime(fact, session);
+        if (_ahead.Find(a => ReferenceEquals(a.Fact, fact)).Measured is { } rendered && StillHolds(rendered, now))
+        {
+            now = rendered;
+        }
+        return _traffic && CallScheduler.IsLapFact(now) ? now with { Brief = true } : now;
+    }
+
+    /// <summary>Only the gap moved, and by less than <see cref="GapHoldsS"/>.</summary>
+    private static bool StillHolds(EventFact rendered, EventFact now) => (rendered, now) switch
+    {
+        (GapFact a, GapFact b) => Math.Abs(a.GapSAsPositive - b.GapSAsPositive) < GapHoldsS && a == b with { GapSAsPositive = a.GapSAsPositive },
+        (CaughtFact a, CaughtFact b) => StillHolds(a.Gap, b.Gap) && a == b with { Gap = a.Gap },
+        (BehindFact a, BehindFact b) => Math.Abs(a.GapS - b.GapS) < GapHoldsS && a == b with { GapS = a.GapS },
+        _ => false,
+    };
+
+    private void WatchTraffic(Frame frame, double withinS)
+    {
+        if (frame.CarLeftRight >= (int)CarLeftRight.CarLeft)
+        {
+            _alongsideAt = frame.SessionTime;
+        }
+        _traffic = _alongsideAt is { } at && frame.SessionTime >= at && frame.SessionTime - at < withinS;
+    }
+
     private EventFact Named(EventFact fact, bool said) =>
         NameDrivers && _session is { } session ? _names.Name(DriverNames.About(fact, session), session, said) : fact;
 
@@ -322,7 +360,10 @@ internal sealed class Pipeline(
     public Action<string>? Prepare { get; init; }
 
     /// <summary>The calls waiting whose lines are rendering or rendered: each once, as it's held.</summary>
-    private readonly List<EventFact> _ahead = [];
+    private readonly List<(EventFact Fact, EventFact Measured, double At)> _ahead = [];
+
+    /// <summary>A line whose numbers moved is rendered again at most this often: rendering costs the CPU he races on.</summary>
+    private const double RenderAgainS = 5;
 
     /// <summary>Renders what's known and not yet due (his, 12-23): every call held for a spot, a window or a caution moment,
     /// and the next mark of a leave-the-pits count. A number measured again when it's said costs its own sentence then.</summary>
@@ -337,11 +378,26 @@ internal sealed class Pipeline(
         {
             waiting.Add(leave);
         }
-        _ahead.RemoveAll(fact => !waiting.Contains(fact));
-        foreach (EventFact fact in waiting.Where(fact => !_ahead.Contains(fact)).ToList())
+        _ahead.RemoveAll(a => !waiting.Contains(a.Fact));
+        foreach (EventFact fact in waiting)
         {
-            _ahead.Add(fact);
-            prepare(Named(Handler.AtSayTime(fact, session), said: false).ToSpeech());
+            EventFact now = Handler.AtSayTime(fact, session);
+            int at = _ahead.FindIndex(a => ReferenceEquals(a.Fact, fact));
+            if (at >= 0 && (!CallScheduler.IsLapFact(fact) || session.SessionTime - _ahead[at].At < RenderAgainS
+                || _ahead[at].Measured == now || StillHolds(_ahead[at].Measured, now)))
+            {
+                continue; // rendered already, and still right
+            }
+            if (at >= 0)
+            {
+                _ahead.RemoveAt(at);
+            }
+            _ahead.Add((fact, now, session.SessionTime));
+            prepare(Named(now, said: false).ToSpeech());
+            if (CallScheduler.IsLapFact(now))
+            {
+                prepare(Named(now with { Brief = true }, said: false).ToSpeech()); // either may be the one said
+            }
         }
     }
 
@@ -798,12 +854,13 @@ internal sealed class Pipeline(
             {
                 due.Add(waited);
             }
+            WatchTraffic(frame, rules.TrafficS);
             CautionMoment? moment = _cautionClock.Update(_session);
             due.AddRange(_scheduler.AtCaution(moment, _session.CautionOut)
                 .Where(f => !(f is StrategyFact && _cautionClock.PittedThisCaution))); // already pitted: stale
             foreach (EventFact fact in due)
             {
-                EventFact said = Named(Handler.NamedIfInterrupted(Handler.AtSayTime(fact, _session), _lastSaid), said: true);
+                EventFact said = Named(Handler.NamedIfInterrupted(AsSaidNow(fact, _session), _lastSaid), said: true);
                 _lastSaid = said;
                 lock (_saidLock)
                 {

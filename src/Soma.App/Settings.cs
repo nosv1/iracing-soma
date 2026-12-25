@@ -82,6 +82,11 @@ internal sealed record SomaSettings
     /// while a car is this close ahead or behind.</summary>
     public double CallMaxAgePercent { get; init; } = WindowQueue.DefaultMaxAgePercent;
     public double RacingRangeS { get; init; } = WindowQueue.DefaultRacingRangeS;
+
+    /// <summary>The lap calls are short with a car alongside and this long after (12-25); 0: only while it's there.</summary>
+    public double TrafficS { get; init; } = DefaultTrafficS;
+
+    public const double DefaultTrafficS = 4;
     public double PassGroupS { get; init; } = PassWatch.DefaultGroupGapS;
     /// <summary>After a pass: seconds with no further pass before it's said (Chris, 12-09).</summary>
     public double PassSettleS { get; init; } = PassWatch.DefaultSettleS;
@@ -357,6 +362,7 @@ internal sealed record SomaSettings
         WentOffUpToSpeed = Math.Clamp(double.IsFinite(WentOffUpToSpeed) ? WentOffUpToSpeed : OffWatch.DefaultUpToSpeed, 0.5, 1),
         WentOffSettleS = Math.Clamp(double.IsFinite(WentOffSettleS) ? WentOffSettleS : OffWatch.DefaultSettleS, 0, 30),
         CallMaxAgePercent = Math.Clamp(double.IsFinite(CallMaxAgePercent) ? CallMaxAgePercent : WindowQueue.DefaultMaxAgePercent, 5, 100),
+        TrafficS = Math.Clamp(double.IsFinite(TrafficS) ? TrafficS : DefaultTrafficS, 0, 60),
         RacingRangeS = Math.Clamp(double.IsFinite(RacingRangeS) ? RacingRangeS : WindowQueue.DefaultRacingRangeS, 0, 3),
         QuietAfterLaps = Math.Clamp(QuietAfterLaps, 1, 99),
         SlowestAheadPercent = Math.Clamp(double.IsFinite(SlowestAheadPercent) ? SlowestAheadPercent : PaceWatch.DefaultSlowestAheadPercent, 0.1, 10),

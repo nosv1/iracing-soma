@@ -28,6 +28,9 @@ Checked against the code, the wiki and the human tests.
   position"). The voice, not the call: the log had "P15 Moose behind", Kokoro's phonemes "P Moose". Over 63 names and P1 to P64, 62 % of
   "P15 Moose behind" lines lost the number, 58 % of "... in the Chevrolet went off"; none with the P and the number apart. GT3, LMP2 and
   "4x" were checked and keep theirs, and so do the lines kept on disk. How: the wiki, engineer calls, Drivers by name.
+- **Getting through in traffic** (12-25, his, Michigan, `20261225-154637`: "the engineer can never get through. I haven't thought of a proper
+  solution for that. The shorter lines could work"; "I'm not sure if the call is being released late"). It was. How it works now: the
+  wiki, engineer calls, In traffic. The words and "Still there" waiting are Claude's: he hasn't heard them yet.
 - **The Debrief's laps against another driver** (12-25, his: "it would be cool if I could like overlay that with a driver of choice. Obviously
   the leader is who I'm curious about ... Mainly, I'm kind of curious how these paces change during the race me compared to them"). A driver
   picker in the Laps panel, the class winner to start with: both lap times over the race, the medians by thirds, and their lap and the gap
