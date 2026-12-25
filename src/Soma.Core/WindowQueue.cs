@@ -58,6 +58,10 @@ internal sealed class WindowQueue
     public void Hold(EventFact fact, double now)
     {
         ArgumentNullException.ThrowIfNull(fact);
+        if (fact is CarPitsFact newer)
+        {
+            _held.RemoveAll(h => h.Fact is CarPitsFact older && older.CarIdx == newer.CarIdx); // what's known now, not before it
+        }
         if (_held.Count >= MaxHeld)
         {
             _held.RemoveAt(0);
@@ -91,7 +95,7 @@ internal sealed class WindowQueue
         {
             _atLine = h.Fact; // the newest last
         }
-        _held.RemoveAll(h => (h.HadAChance && now - h.At > maxAge) || !Relevant(h.Fact, session));
+        _held.RemoveAll(h => (h.HadAChance && now - h.At > maxAge) || !Relevant(h, session));
         if (_atLine is { } anyway && session.PlayerCar is { NewLapDetected: true })
         {
             _atLine = null;
@@ -193,12 +197,16 @@ internal sealed class WindowQueue
     }
 
     /// <summary>Still worth saying. A car that went off: while it's still ahead of him (passed, the pass
-    /// call has it), on the track and within the window.</summary>
-    private bool Relevant(EventFact fact, Session session) => fact switch
+    /// call has it), on the track and within the window. A car pitting: until it's out, by the time worked out
+    /// and by its pit-road flag, once past that flag's flicker as it goes in.</summary>
+    private bool Relevant(Held held, Session session) => held.Fact switch
     {
         WentOffFact off => session.PlayerCar is { } me && session.Cars.TryGetValue(off.CarIdx, out Car? car)
             && !car.OnPitRoad && car.TrackSurface != TrackSurface.NotInWorld && car.Position < me.Position
             && Gaps.LiveS(session, car, me) is { } gap && gap <= WentOffWindowS,
+        CarPitsFact pits => session.SessionTime <= pits.Exit.AtS + CarPitsFact.StaleAfterS
+            && (pits.Moment == CarPitsMoment.Leaving || session.SessionTime - held.At < CarPitsWatch.FlickerS
+                || (session.Cars.TryGetValue(pits.CarIdx, out Car? pitting) && pitting.OnPitRoad)),
         _ => true,
     };
 }

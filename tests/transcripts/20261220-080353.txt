@@ -334,8 +334,10 @@ S2   3795.78  spotter   Car left
 S2   3797.38  spotter   Clear
 S2   3816.08  engineer  Fastest lap, P17, 1:43.91
 S2   3834.68  engineer  Remember, cold tyres
+S2   3835.78  engineer  P3 has entered pits. He will exit 1 second ahead of you
 S2   3849.68  engineer  Prototype approaching, 5 seconds
 S2   3863.78  engineer  3 seconds
+S2   3887.78  engineer  P7 is leaving his box. He will exit 5 seconds behind you
 S2   3893.88  spotter   Car right
 S2   3895.08  spotter   Clear
 S2   3896.48  engineer  The leader will lap you in 2 laps. Boxing now adds a stop, stay out, planned stop in 31 laps

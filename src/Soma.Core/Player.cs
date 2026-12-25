@@ -99,6 +99,10 @@ internal sealed class Player
     public PitExitWatch PitExits { get; } = new();
     public PitOutWatch PitOut { get; } = new();
 
+    /// <summary>A car he's racing pits and comes out around him (12-24).</summary>
+    public CarPitsWatch CarPits { get; } = new();
+    public CarPitsFact? NewCarPits { get; private set; }
+
     /// <summary>Cars further than this from him aren't in the call after he leaves the pits.</summary>
     public double AroundRangeS { get; set; } = AroundFact.DefaultRangeS;
     public BestLapWatch BestLaps { get; } = new();
@@ -347,6 +351,7 @@ internal sealed class Player
         NewPitExit = PitExits.Update(session);
         NewPitOut = PitOut.Update(session, PitExits.Here);
         NewAround = PitOut.JustOut && session.IsRace && !session.CautionOut ? AroundFact.Now(session, AroundRangeS) : null;
+        NewCarPits = CarPits.Update(session, Fuel.LitresPerLap);
         NewBestLap = BestLaps.Update(session);
         NewQualifying = Qualifying.Update(session);
     }

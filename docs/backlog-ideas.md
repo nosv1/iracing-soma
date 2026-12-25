@@ -156,31 +156,12 @@ the date and how they were fixed.
     was a scratch script, not in the repo; it comes in with the build.
 - **The story finished** (12-24, his; engineer and strategist). "I don't know if they actually did ever catch me": a "catching you" is
   followed by how it ended, "Smith's on you" or "Smith dropped back" (Claude's words, ?). Names themselves are built (12-24).
-- **The car ahead pits: where he comes out** (12-24, his; strategist; decision: push now or not). A car ahead goes in, whether
-  he has stopped yet or not: "hey, this car is pitting. You're in his pit window. If he takes tires, you're safe. If he takes
-  fuel, he'll come out seconds ahead or behind you". Then watch him: "if he's sitting for longer than fuel time, then we know
-  he's taking tires. So then we can push that time back even more". **Why:** "then I can push a little harder if I need to for
-  position on track". Nothing says a rival is pitting today (Ricard D1 asked for it).
-  - **The math is mostly there** (`PitWindow.cs`: a car in the pits placed by the fuel it needs); his own side is easier than in
-    the pit window, he's on track at a known pace.
-  - **Measured, Glen 12-15 (32 stops against fuel only):** 14 within 4 s of it, 7 were 8 to 15 s longer, 8 were 19 to 23 s
-    longer (four tyres, as his own stop there), 3 longer still. So "longer than fuel" isn't always the full 20 s.
-  - **His rules (12-24):** only once he has stopped himself ("less relevant if I have not pit yet"). A car enters the pits: said
-    only if its **fuel-only** exit lands around him: "Smith has entered pits. He will exit 2 seconds ahead of you if he doesn't
-    take tires". **Four tyres** only once it's confirmed (still stopped when the fuel is done), and only if that exit lands
-    around him. **Two tyres: ignored.** Why so few: "I'm afraid of getting a lot of calls".
-  - **Leaving the box (12-24, his):** at any moment a car is done in its box and will come out in his window, say so, with what
-    the stop was: "driver is exiting the pits ahead of you", "they're on fresh tires", "they're fuel to the end probably".
-    Claude's (?): this one is no longer a guess about the stop, so it also covers two tyres and repairs. What the stop was comes
-    from its length against the fuel needed: about the same = fuel only; about 20 s more = four tyres; between = "a longer
-    stop", not named; less fuel than to the flag = he stops again.
-  - **How many he'd have heard** (scratch count, within 5 s either side / within 10): Glen 12-15 2 / 3, Monza 2 / 3, Glen 12-20
-    0 / 0, Ricard 5 / 6, all of Ricard's within three laps. The cars that did take only fuel (5) came out within 2.5 s of
-    what the call would have said.
-  - **Open (?):** how close is "around me" (Claude: 5 s either side); how it's worded when a car he was
-    warned about won't come out near him any more. Decided that it's said (his, 12-24): "we can say pit exit looks clear.
-    Something like that". Claude's: name the car ("Smith's taking tyres, he'll come out behind you"), as "pit exit looks clear"
-    could be heard as nobody coming out at all, and another class may be.
+- **The car ahead pits, what's left** (12-24; the call itself is built, see backlog-done). His to decide:
+  - **He took tyres too, and a car he was warned about takes them:** nothing is said ("our strats are equal and he's a non
+    threat", 12-24). Earlier that day he wanted a warning taken back ("we can say pit exit looks clear"). Silent for now.
+  - **Claude's words** in three lines: "is leaving his box. He will exit ...", "no new tires" / "on fresh tires" / "and he stops
+    again", and "is taking tires. He will exit ...".
+  - **Two tyres, repairs, a slow crew** all look the same: longer than fuel. After 4 s it's "taking tires", which could be a repair.
 - **Pit to get out from behind a slower car** (12-24, his; strategist; decision: box now or stay behind). From Ricard 12-22:
   he caught a McLaren, couldn't pass, heard "Fuel window open" (2828 s) and pitted that lap (2941 s) "to get around him without
   risking tires". Draft rules, "looks pretty good" (his); all four true, Soma suggests it:

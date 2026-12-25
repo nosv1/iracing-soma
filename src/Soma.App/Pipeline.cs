@@ -537,6 +537,11 @@ internal sealed class Pipeline(
         player.PitOut.WithinS = current.PitOutWithinS;
         player.PitOut.LeadS = current.PitOutLeadS;
         player.AroundRangeS = current.AroundRangeS;
+        player.CarPits.WithinS = current.CarPitsWithinS;
+        player.CarPits.OverdueS = current.CarPitsOverdueS;
+        player.CarPits.FourTyresAfterS = current.CarPitsFourTyresS;
+        player.CarPits.TyresS = current.BoxAheadTyresS;
+        player.CarPits.TogetherTyresS = current.TogetherTyresS;
         player.BestLaps.GroupGapS = current.PassGroupS;
         player.PitLeave.MarksS = current.PitLeaveMarksS;
         player.QualiExit.MarksS = current.QualiExitMarksS;

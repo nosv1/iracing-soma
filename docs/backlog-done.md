@@ -6,6 +6,15 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-24
 
+- **The car ahead pits: where he comes out** (12-24, his; strategist; decision: push now or not). "Then I can push a little harder if I
+  need to for position on track." Going in: "Smith has entered pits. He will exit 2 seconds ahead of you if he doesn't take
+  tires"; then "Smith is taking tires, we'll keep an eye on him", if he took none himself; then as it leaves its box. His: 3 s either
+  side, only after his own stop, two tyres ignored, few calls. How it works: the wiki, Engineer calls and Strategy math 12.
+  - **Checked on his four road races with a stop** (Glen 12-15, Monza, Glen 12-20, Ricard), every car within 60 s, said against
+    where it really came out: going in, fuel-only stops, 17 of 22 within 2.5 s, the worst 6 s (Monza and Ricard); on four
+    tyres 9 of 12 within 3 s, two of the others stopped far longer; leaving its box, 44 of 50 within 2.5 s.
+  - **Found on the way:** a flickering pit-road flag had one car said three times (Monza); his 220 s stop at the Glen 12-20 counted as what
+    every stop takes, and it went silent; a stop 10 s longer than fuel was placed as if on four tyres.
 - **The place with a driver's name** (12-24, his, after racing with names). "If we just say Smith is 0.8 seconds quicker, well, I don't
   know what that means and how relevant that is to me, unless I get a position with that name, for the first call at least." "P8
   Smith" the first time and when his place has changed, then "Smith". Rules: the wiki, Engineer calls.

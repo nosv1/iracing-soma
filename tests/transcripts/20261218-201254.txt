@@ -92,6 +92,7 @@ S2   1649.95  engineer  2
 S2   1650.95  engineer  1
 S2   1667.05  engineer  Fueled to the end
 S2   1675.85  spotter   Car coming, just behind you at turn 1
+S2   1678.75  engineer  P16 is leaving his box. He will exit 2 seconds behind you, no new tires
 S2   1688.65  engineer  Blue flag ahead of P13 and P14, 3 seconds
 S2   1696.55  spotter   Car right
 S2   1697.25  spotter   Clear
@@ -99,6 +100,9 @@ S2   1714.95  spotter   Car right
 S2   1715.65  spotter   Clear
 S2   1716.35  spotter   Car right
 S2   1719.45  spotter   Clear
+S2   1755.05  engineer  P5 has entered pits. He will exit 2 seconds ahead of you if he doesn't take tires
+S2   1780.05  engineer  P9 is leaving his box. He will exit 1 second behind you, no new tires
+S2   1785.55  engineer  P8 is leaving his box. He will exit 2 seconds ahead of you, no new tires
 S2   1787.75  spotter   Car exiting pits, you're closing fast
 S2   1799.35  engineer  P8 ahead, you're 1.2 a lap quicker, plus 51 iRating available
 S2   1866.15  engineer  Off track, you're at 2x, 1x left

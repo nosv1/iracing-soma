@@ -1292,7 +1292,13 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 - **Built on `claude/names`, his to merge:** drivers by name in every call about a car; "Pit exit clear", the engineer's. Fixed on the
   way: iRacing's estimated clock runs to each class's own lap, so other classes were mistimed near the line; "Remember, cold tyres"
   three times in a row. Found: in practice, cars with no timed lap are invisible to most calls (Bugs).
-- **Next, his design is in the backlog:** The car ahead pits: where he comes out.
+
+### 2026-12-24 (evening): a car he's racing pits, built (his design; branch `claude/car-ahead-pits`, his to merge)
+
+- **What:** `CarPits.cs`, call "A car you're racing pits". How it works and how close it was: the wiki and backlog-done. A few lines a race.
+- **Lesson:** scoring with a 60 s window, not his 3 s, gave 50 cars to check instead of 6; the bad four-tyre line only showed there.
+- **The scoring was a scratch script** (said against where the car really came out); the goldens pin what's said.
+- **Voice playback of Claude's replies** on this PC, local only: `read-aloud.cmd`, in his folder.
 
 ## Next
 

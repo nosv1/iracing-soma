@@ -334,6 +334,23 @@ are one pot for the race, and "on the grid it could say how big that pot is".
   another stop count, "One stop now, box up to 5 laps early"; none left, "No room to box early, box on lap 61". No change is said
   until he has 5 clean green laps of his own.
 
+## 12. Where a pitting car comes out (`CarPits.cs`), his design 12-24
+
+- **Out of the pits at** = when it went in + the pit lane + its stop.
+  - **Pit lane**: the middle one of the cars seen through it this race, less the time they stood still.
+  - **Its stop, fuel only** = the seconds before and after the fuel + laps of fuel × L a lap ÷ fill rate, all from **his own
+    stop this race**: the level rising in his box (2.65 L/s in the Merc). A wait or a repair isn't fuel: over 3 s either
+    side counts as 1.
+  - **Laps of fuel it needs**, the least: laps to the flag − laps left in its tank (the class's full tank at his burn, less the laps since
+    it last stopped), never more than it has used.
+  - **Four tyres**: his own tyre times (settings): 21 s more after the fuel; with the fuel under IMSA rules, 11.7 s in all.
+- **He's at pit exit at** = now + the laps to there × his typical lap, the rest of an out lap slower. **The gap** is the difference,
+  worked out again as it's said.
+- **What the stop was**, as it leaves: within 4 s of the fuel, no tyres; within 5 s of fuel + tyres, four; under the fuel by more
+  than 4 s, it stops again; anything else isn't named.
+- **Worked example** (`CarPitsTests`): 40 laps, 30-lap tank, 0.8 s of filling a lap, 4 s around it. A car in at the end of lap 13 has
+  17 laps left and 27 to go: 10 laps, 8 s, a 12 s stop. With 25 s of pit lane it's out 37 s after it went in.
+
 ## Not modelled yet (strategy he might expect)
 
 - **Pit loss:** time lost to a stop (lane time − the same distance at racing speed + service time). Needed

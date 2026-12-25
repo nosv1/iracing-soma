@@ -11,6 +11,7 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 - **Human tests** (12-23): Pit stop, end to end, autofill on (B1's rows); Leave the pits in qualifying (safe by; **re-save
   the race plans first**); a practice spin (rejoin, no written test).
 - **Human test** (12-24): [Car exiting the pits](wiki/human-tests.md#car-exiting-the-pits), 15 minutes of a busy practice.
+- **Human test** (12-24): [A car you're racing pits](wiki/human-tests.md#a-car-youre-racing-pits), your next road race with a stop.
 - **Ricard debrief, his to design:** D1 who's pitting, who took tyres, who he's racing; D2 the talkative grid; D2 the
   faster class near spotter level (decided: the spotter takes it at 1 s; waiting, his).
 - **CI:** `actions/checkout` and `actions/setup-dotnet` v4 to v5 (Node 20 retired; tooling, Claude's).
@@ -43,7 +44,7 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 - **Race outlook for every car** (12-24, his): the whole, in three pieces; the next two lines are the first two
 - **Pit window traffic** (12-24, his): piece 1, who's in his pit window and the gaps, fuel only against tyres
 - **The story finished** (12-24, his): how a "catching you" ended
-- **The car ahead pits: where he comes out** (12-24, his): push now or not; likely the first of these to be said
+- **The car ahead pits, what's left** (12-24): his words for three lines, and a warning taken back when he's on new tyres too
 - **Pit to get out from behind a slower car** (12-24, his): piece 2, draft rules
 - **Push or bring it home: iRating against safety rating** (12-23, his)
 - **A race view in the Debrief** (12-23, his)

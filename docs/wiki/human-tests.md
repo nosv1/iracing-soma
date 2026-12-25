@@ -11,6 +11,7 @@ transcript and the log; every miss becomes a test cut from that recording before
 | [Pit stop, end to end](#pit-stop-end-to-end) | the box calls, the fuel call, the tyre rule, the pit service iRacing is given, the race plan |
 | [Leave the pits in qualifying](#leave-the-pits-in-qualifying) | the qualifying exit time or its countdown |
 | [Car exiting the pits](#car-exiting-the-pits) | the pit exit call: when it speaks, its words, its voice |
+| [A car you're racing pits](#a-car-youre-racing-pits) | the pitting-car call: fill rate, pit lane times, its words |
 | [Pages update live](#pages-update-live) | the header's Refresh, when races.db reads the live recording, what the briefing, debrief or Track tab redraw on |
 
 Each run gets a line under its test: the date, the recording, what passed, what didn't.
@@ -116,6 +117,21 @@ Whether it's early enough to look, and true when he does: the recordings can't s
 | Leaving the pits yourself, a car coming down the straight | "Car coming, just behind you at turn 1" (or "at turn 1 with you") | soon enough to use, and it was there |
 | Leaving with nobody near | the engineer: "Pit exit clear" | nobody was, and it came before "Cold tyres" |
 | In a race, a few seconds after turn 1 | the engineer: "You're P13, Smith 4 seconds ahead, a prototype 2 seconds behind" | true, and not while the spotter is busy |
+
+**Runs:** none yet.
+
+## A car you're racing pits
+
+Whether it's soon enough to push on, and not too much talk. Any road race with a stop; it says nothing until **you** have made
+yours, so pit before the cars around you. Expect 0 to 3 lines a race.
+
+| When | Soma says | Check |
+| --- | --- | --- |
+| After your stop, a car of your class goes in and would come out within 3 s of you on fuel only | "Smith has entered pits. He will exit 2 seconds ahead of you if he doesn't take tires" | in time to push; about right if he took only fuel |
+| He's still stopped 4 s after his fuel is in, and you took no tyres | "Smith is taking tires, we'll keep an eye on him" | he comes out well behind that |
+| The same, and you took tyres | nothing | right for you, or do you want the warning taken back? |
+| He leaves his box within 3 s of you | "Smith is leaving his box. He will exit 1 second behind you, no new tires" | he's there at pit exit; the wording |
+| IMSA races | the same without the tyre words | tyres go on with the fuel there, so Soma can't tell |
 
 **Runs:** none yet.
 

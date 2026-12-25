@@ -300,5 +300,18 @@ races only.
   alongside: "You're P13, a prototype 1 second ahead, Smith, 2 laps up, 2 seconds behind". The nearest car each way **on the road**
   within 10 s (a setting), not by position; gaps measured as it's said. Dropped if no window fits in 20 % of a lap.
   Code: `Soma.Core/Around.cs`.
+- **A car you're racing pits** (12-24, his: "then I can push a little harder if I need to for position on track"): races, road
+  courses, green, cars of his class, and only once he has made his own stop ("less relevant if I have not pit yet"). On the next straight:
+  - **Going in**, if fuel only brings it out within 3 s of him either way (his, a setting): "Smith has entered pits. He will exit 2
+    seconds ahead of you if he doesn't take tires".
+  - **Still stopped 4 s after its fuel is in** (Claude's number, a setting): a car he was warned about is "Smith is taking tires, we'll
+    keep an eye on him", only if he took none himself; if he did, "our strats are equal and he's a non threat" (his), so nothing.
+  - **Still stopped 14 s after it** (Claude's number, a setting), it's four tyres: a car they bring out near him is "Smith is taking
+    tires. He will exit 1 second ahead of you" (Claude's words). Not sooner: 7 of 19 longer stops were only 10 to 12 s longer.
+  - **Leaving its box** within the 3 s: "Smith is leaving his box. He will exit 1 second behind you, no new tires" / "on fresh tires" /
+    "and he stops again" (Claude's words); a stop between fuel and four tyres isn't named.
+  - **Where tyres go on with the fuel** (IMSA) the length of the stop hides them, so nothing is said of tyres.
+  - Dropped if no straight comes before the car is back on track. The math: [Strategy math](strategy-math.md), section 12.
+    Code: `Soma.Core/CarPits.cs`.
 - **Car lapping you**: only cars Soma saw beyond the 8 s window first (restarts, pit exits).
 - **Close enough to see** (1 s): no caught, gap or fastest-behind call about such a car.

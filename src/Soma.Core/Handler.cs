@@ -114,6 +114,10 @@ internal static class Handler
             {
                 facts.Add(around);
             }
+            if (player.NewCarPits is { } carPits)
+            {
+                facts.Add(carPits);
+            }
             if (player.NewBestLap is { } bestLap)
             {
                 facts.Add(bestLap);
@@ -340,6 +344,9 @@ internal static class Handler
                     Projection = behind.Projection is { } p ? Project(live, behind.RateS ?? behind.GainedS, session.LapsRemaining, p.SettingS) : null,
                 },
             AroundFact around => AroundFact.Now(session, around.RangeS) ?? fact,
+            CarPitsFact pits => pits.Exit.AheadOfHimS(session) is { } ahead
+                ? pits with { AheadS = ahead, Position = session.Cars.TryGetValue(pits.CarIdx, out Car? car) ? car.Position : pits.Position }
+                : fact,
             _ => fact,
         };
     }

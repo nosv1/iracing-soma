@@ -163,6 +163,12 @@ internal sealed record SomaSettings
     public double PitOutWithinS { get; init; } = PitOutWatch.DefaultWithinS;
     public double PitOutLeadS { get; init; } = PitOutWatch.DefaultLeadS;
     public double AroundRangeS { get; init; } = AroundFact.DefaultRangeS;
+
+    /// <summary>A car pitting around him (12-24): how close at pit exit, and how long past its fuel it sits before
+    /// it's taking tyres, and four of them.</summary>
+    public double CarPitsWithinS { get; init; } = CarPitsWatch.DefaultWithinS;
+    public double CarPitsOverdueS { get; init; } = CarPitsWatch.DefaultOverdueS;
+    public double CarPitsFourTyresS { get; init; } = CarPitsWatch.DefaultFourTyresAfterS;
     /// <summary>Leave the pits: marks (seconds left) and the launch allowance.</summary>
     public int[] PitLeaveMarksS { get; init; } = [.. PitLeaveWatch.DefaultMarksS];
     public double PitLaunchS { get; init; } = PitLeaveWatch.DefaultLaunchS;
@@ -237,6 +243,7 @@ internal sealed record SomaSettings
         [FactKind.PitExit] = [Moment.OnChange],
         [FactKind.PitOut] = [Moment.OnChange],
         [FactKind.AroundHim] = [Moment.Straight], // "after that's all handled" (his, 12-24)
+        [FactKind.CarPits] = [Moment.Straight],
         [FactKind.SessionBest] = [Moment.Straight], // a call window, not a spot (his, 12-12)
         [FactKind.PersonalBest] = [Moment.Straight],
         [FactKind.QualifyingResult] = [Moment.OnChange],
@@ -404,6 +411,9 @@ internal sealed record SomaSettings
         PitOutWithinS = Math.Clamp(double.IsFinite(PitOutWithinS) ? PitOutWithinS : PitOutWatch.DefaultWithinS, 0, 5),
         PitOutLeadS = Math.Clamp(double.IsFinite(PitOutLeadS) ? PitOutLeadS : PitOutWatch.DefaultLeadS, 0, 10),
         AroundRangeS = Math.Clamp(double.IsFinite(AroundRangeS) ? AroundRangeS : AroundFact.DefaultRangeS, 1, 30),
+        CarPitsWithinS = Math.Clamp(double.IsFinite(CarPitsWithinS) ? CarPitsWithinS : CarPitsWatch.DefaultWithinS, 1, 15),
+        CarPitsOverdueS = Math.Clamp(double.IsFinite(CarPitsOverdueS) ? CarPitsOverdueS : CarPitsWatch.DefaultOverdueS, 2, 10),
+        CarPitsFourTyresS = Math.Clamp(double.IsFinite(CarPitsFourTyresS) ? CarPitsFourTyresS : CarPitsWatch.DefaultFourTyresAfterS, 5, 20),
         RejoinGoingPace = Math.Clamp(double.IsFinite(RejoinGoingPace) ? RejoinGoingPace : RejoinWatch.DefaultGoingPace, 0.01, 0.5),
         TrackSpots = TrackSpots.Count > MaxTracks
             ? []
