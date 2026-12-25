@@ -1317,9 +1317,9 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 ## Next
 
 **Handoff, 12-25 11:40, the grid in the briefing (read this one first):**
-- **On `claude/grid-briefing`, his to merge:** the grid card on the Race briefing page (his ask), and "Hot lap behind" while disqualified
+- **On `main`, in the release build (12-25, his OK: "looks good enough"):** the grid card on the Race briefing page (his ask), and "Hot lap behind" while disqualified
   (his flag at Talladega, `20261225-111653`). Both in backlog-done; how the grid works is in the wiki, How the code works.
-- **Unseen by him, and not yet run live:** the card was checked from saved recordings in a static copy of the page, because he was racing.
+- **To watch in his next race:** the card going from by iRating to "so far" to the grid. Claude checked it only from saved recordings.
 - **iRacing's qualifying list is the grid:** 47 of 47 recorded races, drivers without a time included. Before the green no car has a position.
 - **Lesson:** `dotnet test` starts its testhost at normal priority even from an idle shell. Lower the testhost itself while he races.
 
