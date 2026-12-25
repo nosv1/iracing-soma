@@ -24,6 +24,11 @@ Checked against the code, the wiki and the human tests.
 
 ## Built 12-25
 
+- **The Debrief's laps against another driver** (12-25, his: "it would be cool if I could like overlay that with a driver of choice. Obviously
+  the leader is who I'm curious about ... Mainly, I'm kind of curious how these paces change during the race me compared to them"). A driver
+  picker in the Laps panel, the class winner to start with: both lap times over the race, the medians by thirds, and their lap and the gap
+  beside each of his. Langley (`20261225-151753`) against Louis: 0.38, 0.35 and 0.23 s a lap slower by thirds; he lost 0.37 from first to
+  last, Louis 0.51. How laps are matched: the wiki, How the code works.
 - **Where the pace car is, and "Get ready"** (12-25, his, before Michigan: "as it goes through the different turns, and while I'm not in the
   pack, it should say, oh, it's on turn 2. Oh, it's on the back straight"; "a get ready call would tell me, hey, get ready. And that would
   be my trigger to put it in second gear, instead of having it be car specific"). Ovals only. How both work: the wiki, engineer calls,

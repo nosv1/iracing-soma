@@ -26,6 +26,13 @@ internal sealed record DebriefPace(double? MyTypicalS, int? TypicalPlace, int Ty
 /// is the median of.</summary>
 internal sealed record DebriefTypical(string Name, double TypicalS, double? BestS, int Laps, bool Me);
 
+/// <summary>A driver of his class to lay his laps against (12-25), in finishing order; <paramref name="Place"/> in class, null when
+/// iRacing gives none.</summary>
+internal sealed record DebriefRival(int CarIdx, int? Place, string Name, int Laps);
+
+/// <summary>His laps against one of them: every lap of both for the chart, his laps with theirs beside, and the medians by thirds.</summary>
+internal sealed record DebriefVersus(DebriefRival Rival, List<VersusLap> Mine, List<VersusLap> Theirs, List<VersusRow> Rows, List<VersusPart> Parts);
+
 internal sealed record DebriefReport(DebriefSession Session, double? TrackLengthM, double? TankL, List<DebriefLap> Laps,
     List<DebriefRun> Runs, List<DebriefStop> Stops, List<DebriefIncident> Incidents, DebriefPace Pace, double FuelCostSPerKg)
 {
@@ -53,6 +60,9 @@ internal sealed record DebriefReport(DebriefSession Session, double? TrackLength
     public List<DebriefSectionLap> SectionLaps { get; init; } = [];
 
     public List<DebriefSectionRun> SectionRuns { get; init; } = [];
+
+    /// <summary>His class's other drivers with a lap (12-25); none in a test drive.</summary>
+    public List<DebriefRival> Rivals { get; init; } = [];
 }
 
 /// <summary>The Debrief's weather (12-25, his), read from the recording: races.db has no wind.</summary>
@@ -156,8 +166,50 @@ internal sealed class DebriefSource(string dbPath)
             SectionsMine = mine,
             SectionLaps = sectionLaps,
             SectionRuns = DebriefSections.Windows(runs, sectionLaps, trackSections.Count, slowPercent),
+            Rivals = Rivals(db, key, me),
         };
     }
+
+    /// <summary>His laps against another driver of his class (his, 12-25); null when races.db doesn't have the session or that car isn't
+    /// one of its <see cref="DebriefReport.Rivals"/>.</summary>
+    public DebriefVersus? Against(string recording, long subsessionId, int sessionNum, int carIdx)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(recording);
+        ArgumentOutOfRangeException.ThrowIfNegative(sessionNum);
+        using var db = new RaceDb(dbPath);
+        object[] key = [recording, subsessionId, sessionNum];
+        if (db.Rows("SELECT my_car_idx FROM events WHERE recording = $p0 AND subsession_id = $p1", recording, subsessionId).FirstOrDefault() is not { } ev
+            || BriefingData.Int(ev[0]) is not { } me || Rivals(db, key, me).Find(r => r.CarIdx == carIdx) is not { } rival)
+        {
+            return null;
+        }
+        List<VersusLap> mine = VersusLaps(db, key, me), theirs = VersusLaps(db, key, carIdx);
+        return new DebriefVersus(rival, mine, theirs, Versus.Rows(mine, theirs), Versus.Parts(mine, theirs));
+    }
+
+    /// <summary>His class in finishing order (those iRacing gives no place last), without him; the place counts him.</summary>
+    private static List<DebriefRival> Rivals(RaceDb db, object[] key, int me) =>
+        [.. db.Rows($"""
+            SELECT d.car_idx, d.finish_position, d.name, (SELECT COUNT(*) FROM laps l WHERE l.recording = $p0 AND l.subsession_id = $p1
+              AND l.session_num = $p2 AND l.car_idx = d.car_idx) FROM drivers d
+            WHERE d.recording = $p0 AND d.subsession_id = $p1 AND d.session_num = $p2 AND d.car_class_id IS {Class}
+            ORDER BY d.finish_position IS NULL, d.finish_position, d.name
+            """, [.. key, me]).Take(MaxDrivers).Select((r, i) => new DebriefRival(BriefingData.Int(r[0]) ?? -1,
+                BriefingData.Int(r[1]) is null ? null : i + 1, r[2] as string is { Length: > 0 } name ? name : $"Car {r[0]}", BriefingData.Int(r[3]) ?? 0))
+            .Where(r => r.CarIdx != me && r.Laps > 0)];
+
+    /// <summary>A car's laps in time order; in a race, none after its finish (Langley 12-25: the winner's lap 36 of 35, 23.5 s, is his way
+    /// back to the pits).</summary>
+    private static List<VersusLap> VersusLaps(RaceDb db, object[] key, int car) =>
+        [.. db.Rows("""
+            SELECT lap, crossed_at_s, lap_time_s, pit_road, caution, stint_lap FROM laps WHERE recording = $p0 AND subsession_id = $p1
+              AND session_num = $p2 AND car_idx = $p3 AND crossed_at_s IS NOT NULL
+              AND lap <= COALESCE((SELECT d.laps_complete FROM drivers d JOIN sessions s ON s.recording = d.recording AND s.subsession_id = d.subsession_id
+                AND s.session_num = d.session_num WHERE d.recording = $p0 AND d.subsession_id = $p1 AND d.session_num = $p2 AND d.car_idx = $p3
+                AND s.type = 'Race' AND d.laps_complete > 0), lap)
+            ORDER BY crossed_at_s
+            """, [.. key, car]).Take(Debrief.MaxLaps).Select(r => new VersusLap(BriefingData.Int(r[0]) ?? 0, BriefingData.Dbl(r[1]) ?? 0,
+                BriefingData.Dbl(r[2]), BriefingData.Int(r[3]) == 1, BriefingData.Int(r[4]) == 1, BriefingData.Int(r[5]) ?? 0))];
 
     private static List<DebriefLap> Laps(RaceDb db, object[] key, int me) =>
         [.. db.Rows("""

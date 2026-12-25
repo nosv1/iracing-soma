@@ -178,6 +178,12 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   in-car settings and weather from the frames: the session YAML only hears of an in-car change once he's out of the car.
   `SetupCompare` puts a corner's left and right on one row when both read the same; an arrow says
   whether the second is higher or lower, and by how much (`SetupChange`). Only sessions Soma recorded.
+- **The Debrief's laps against a driver** (12-25, his: "how these paces change during the race, me compared to them"): `Versus.cs` in Core,
+  asked for as `/api/debrief/against`; the drivers are his class in finishing order, the winner first. Each of his laps is beside the lap
+  the other driver was on **at the same moment**, not the one with the same number: the same track, weather and caution, and a lap down
+  doesn't shift one against the other. So fuel and tyres can differ, and a lap of theirs can show twice or not at all. A gap needs both laps
+  at pace: timed, green, off pit road, not a run's first. The medians by thirds are of each driver's own pace laps in that stretch of the
+  clock, 3 or more, not of the matched pairs. In a race, laps after a car's finish are left out (the winner's slow lap back).
 - **The Debrief's weather** (12-25, his: "weather information throughout on that page"): read from the recording, as races.db has no
   wind; the page draws first, then asks `/api/debrief/weather`. `SessionFrames` reads a frame a second with him in the car (the Setups
   tab uses it too), `SessionWeather` does the sums. **iRacing's `WindDir` is where the wind comes from**, 0 = north, the same north as
