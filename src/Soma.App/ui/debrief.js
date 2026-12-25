@@ -244,11 +244,11 @@
     const labels = v.turns.map((t, k) => { const p = at(t); return `<g class="db-turn" data-turn="${k}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(r * 2.2).toFixed(1)}"/><text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" font-size="${(r * 2.4).toFixed(1)}">${k + 1}</text></g>`; }).join("");
     // The wind's mark (12-25, his: "wind on the track map") goes in the corner furthest from the track; the picture grows
     // upwards or downwards when even that one is tight.
-    const wind = weather?.wind, windSays = wind ? `${whole(wind.kmh)} km/h ${from(wind)}` : "", R = Math.max(w, h) * 0.1;
+    const wind = weather?.wind, windSays = wind ? `${whole(wind.kmh)} km/h ${from(wind)}` : "", R = Math.max(w, h) * 0.05;
     const box = [x0 - pad, y0 - pad, w + 2 * pad, h + 2 * pad];
     const room = c => Math.min(...pts.map(p => Math.hypot(p[0] - c[0], p[1] - c[1])));
     const mark = [[x0 + R, y0 + R], [x0 + w - R, y0 + R], [x0 + R, y0 + h - R], [x0 + w - R, y0 + h - R]].reduce((a, c) => room(c) > room(a) ? c : a);
-    const short = wind ? Math.max(0, R * 1.5 - room(mark)) : 0;
+    const short = wind ? Math.max(0, R * 2 - room(mark)) : 0;
     if (short > 0) { const up = mark[1] < y0 + h / 2; mark[1] += up ? -short : short; box[3] += short; if (up) box[1] -= short; }
     return `<h3>Track</h3><p class="note">${v.turns.length} turns, ${v.mine ? "yours" : "Soma's picks"} (edit them on the Track tab).</p><svg class="db-map" id="db-map" viewBox="${box.map(b => b.toFixed(1)).join(" ")}" role="img" aria-label="Track map, north up, with ${d.incidents.length} incidents${wind ? `; wind ${esc(windSays)}` : ""}">`
       + `<path d="${path}" class="db-road" style="stroke-width:${(r * 1.2).toFixed(1)}"/><rect x="${(s0[0] - r).toFixed(1)}" y="${(s0[1] - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" class="db-sf"><title>Start/finish</title></rect><g>${labels}</g><g class="db-incs">${dots}</g>${wind ? windMark(wind, windSays, mark, R) : ""}</svg>`;
@@ -258,7 +258,7 @@
   function windMark(wind, says, [x, y], R) {
     const blows = wind.shifting || whole(wind.kmh) === 0 ? "" : `<path transform="rotate(${(wind.fromDeg + 180).toFixed(1)})" d="M0 ${-R * 0.75}L${R * 0.34} ${-R * 0.1}H${R * 0.12}V${R * 0.7}H${-R * 0.12}V${-R * 0.1}H${-R * 0.34}Z"/>`;
     return `<g class="db-wind" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>Wind ${esc(says)}</title><circle r="${R.toFixed(1)}"/>${blows}`
-      + `<text y="${(-R * 1.08).toFixed(1)}" font-size="${(R * 0.42).toFixed(1)}">N</text><text y="${(R * 1.45).toFixed(1)}" font-size="${(R * 0.42).toFixed(1)}">${whole(wind.kmh)} km/h</text></g>`;
+      + `<text y="${(-R * 1.2).toFixed(1)}" font-size="${(R * 0.6).toFixed(1)}">N</text><text y="${(R * 1.7).toFixed(1)}" font-size="${(R * 0.6).toFixed(1)}">${whole(wind.kmh)} km/h</text></g>`;
   }
 
   // A place by its turns (his, 12-19 and 12-23: "showing meters instead of turn or straights"): within 100 m of a turn's
