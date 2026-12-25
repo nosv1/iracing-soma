@@ -1305,13 +1305,21 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
   under one didn't clear it, once).
 - **Voice playback of Claude's replies** on this PC, local only: `read-aloud.cmd`, in his folder.
 
+### 2026-12-24 (from 21:40): the Setups tab (his ask; merged with the black flag calls, his OK)
+
+- **What:** two sessions' setups side by side, read from the recordings. How it works: the wiki, How the code works.
+- **Where it came from:** Road America's fixed setup felt "VERY loose in the back end" after the 40 min race. The sheets are the same but for
+  0.3 mm of front ride height and one click each of ABS and TC. Rear slides were a little bigger on full throttle out of the corner at 41 % of the lap
+  (5.7 and 6.7 degrees in two qualifying laps, 4.6 to 6.1 in the other race), much the same elsewhere. Wind was 12 to 23 km/h against 0 to 9:
+  a guess, two timed laps. To settle it: both setups back to back in a test session, same weather.
+- **Lesson:** iRacing's session YAML only hears of an in-car change once he's out of the car; the frames have it live. Its CarSetup section is UTF-8.
+
 ## Next
 
-**Handoff, 12-24 21:45, sign-off (read this one first):**
-- **On `main`, pushed, in the release build:** drivers by name, cars exiting the pits, "A car you're racing pits".
-- **Branch `claude/black-flag`, his to merge:** the black flag calls, and his pit service off until it's served. Built and
-  tested, not merged, not pushed, not published: he signed off before answering. The release build doesn't have it.
-- **Human tests, his:** "Black flag" (after the merge and a publish), "A car you're racing pits", "Car exiting the pits".
+**Handoff, 12-24 22:00 (read this one first):**
+- **On `main`, pushed:** drivers by name, cars exiting the pits, "A car you're racing pits", the black flag calls (his pit service off
+  until it's served), the Setups tab.
+- **Human tests, his:** "Black flag", "A car you're racing pits", "Car exiting the pits".
 - **Mine, not done:** check the Ahsan call (20:48, `20261224-200218`) against where the car came out, add it to the test's Runs.
 - **Black flag, open:** iRacing's data has no penalty type or length, so his HUD element stays on. No screen reading (his).
 - **Read-aloud (local):** the voice is Alan now, one speaker, no randomness. His last word was that the speed hadn't changed:
