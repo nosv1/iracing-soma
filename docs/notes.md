@@ -1316,6 +1316,15 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**12-25 afternoon, ovals and the briefing (merged, his OK; publishing waits for Soma to be closed):**
+- **Built:** "Pace car in turn 2 ..." while he catches the pack, "Get ready" before the green, rank with arrows and licences on the grid card,
+  what his wanted safety rating allows this race. Texts in backlog-done; how the calls work in the wiki, Ovals under caution.
+- **Not yet seen or heard live:** the calls (human test: Pace car on an oval), the safety rating row on a real page. The grid card was
+  drawn from a sample. His to say after hearing them: 6 s apart, the wording, when it counts him as in the pack.
+- **Which line is faster:** measured, in the backlog (Cars around you). He wants it for picking a line from behind the field; low priority.
+- **How he works now:** anything slow runs in the background and the docs get written meanwhile; two idle cores while he's in the sim.
+- **Worktrees:** `iracing-soma-oval` and `iracing-soma-grid`, both merged, can go.
+
 **12-25 afternoon, the backlog regrouped (merged, his OK; his: "long lists are still too much"):** `docs/backlog.md` is what's next and
 14 topics; each topic's page in `docs/backlog/` has its short list over the full text (`backlog-ideas.md` is gone). A list is
 capped at 12 lines, Claude's number, by `BacklogTests`. No change to the app, so nothing to publish.
