@@ -24,10 +24,20 @@ Checked against the code, the wiki and the human tests.
 
 ## Built 12-25
 
+- **Where he finished, in the Debrief** (12-25, his: "it says position, but I have no idea what position I finished in"). Its first tile, races
+  only: place in class, where he started, of how many, over all in multiclass, Soma's iRating estimate.
+- **"P" and a name, no number** (12-25, his, Langley and Michigan: "I'm still hearing times when it says P and then the name without the
+  position"). The voice, not the call: the log had "P15 Moose behind", Kokoro's phonemes "P Moose". Over 63 names and P1 to P64, 62 % of
+  "P15 Moose behind" lines lost the number, 58 % of "... in the Chevrolet went off"; none with the P and the number apart. GT3, LMP2 and
+  "4x" were checked and keep theirs, and so do the lines kept on disk. How: the wiki, engineer calls, Drivers by name.
+- **Getting through in traffic** (12-25, his, Michigan, `20261225-154637`: "the engineer can never get through. I haven't thought of a proper
+  solution for that. The shorter lines could work"; "I'm not sure if the call is being released late"). It was. How it works now: the
+  wiki, engineer calls, In traffic. The words and "Still there" waiting are Claude's: he hasn't heard them yet.
 - **The Debrief's laps against another driver** (12-25, his: "it would be cool if I could like overlay that with a driver of choice. Obviously
   the leader is who I'm curious about ... Mainly, I'm kind of curious how these paces change during the race me compared to them"). A driver
-  picker in the Laps panel, the class winner to start with: both lap times over the race, the medians by thirds, and their lap and the gap
-  beside each of his. Langley (`20261225-151753`) against Louis: 0.38, 0.35 and 0.23 s a lap slower by thirds; he lost 0.37 from first to
+  picker in the Laps panel, the class winner to start with: both lap times over the race, the medians by his stints (thirds when he didn't stop: his, the same day,
+  "split them by pit stop"), and their lap and the gap beside each of his. A key draws the chart's own marks (his: "arrows and squares.
+  Well, I don't know what they mean"). Langley (`20261225-151753`) against Louis: 0.38, 0.35 and 0.23 s a lap slower by thirds; he lost 0.37 from first to
   last, Louis 0.51. How laps are matched: the wiki, How the code works.
 - **His own place with a call about a car, and a name without its place** (12-25, his, Langley, `20261225-151753`: "There was a name called,
   and I had no idea what position that guy was in"; "I have no idea what position I'm in ... it can be like, you're P8 now"). Both in the

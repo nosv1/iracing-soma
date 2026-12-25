@@ -46,7 +46,7 @@ S2    605.67  spotter   Car left
 S2    607.07  spotter   Two left
 S2    609.57  spotter   Car left
 S2    611.07  engineer  Fuel to the end, 7 laps spare
-S2    611.07  engineer  Slowest ahead is P2, 0.2 quicker
+S2    611.07  engineer  P2 ahead, 0.2 quicker
 S2    611.07  engineer  Fastest lap, P7, 42.16
 S2    613.57  spotter   Still there
 S2    616.87  spotter   Clear
@@ -60,7 +60,7 @@ S2    700.37  spotter   Still there
 S2    704.37  spotter   Still there
 S2    708.37  spotter   Still there
 S2    710.87  spotter   Clear
-S2    711.67  engineer  P12 behind is faster than you by 0.2 seconds a lap / They'll catch you in 7 laps
+S2    711.67  engineer  P12 catching you, 7 laps
 S2    722.27  spotter   Car right
 S2    726.27  spotter   Still there
 S2    729.37  spotter   Clear
@@ -138,7 +138,7 @@ S2   1392.18  spotter   Still there
 S2   1392.58  spotter   Three wide
 S2   1393.38  spotter   Clear right
 S2   1397.38  spotter   Still there
-S2   1397.78  engineer  P15 behind is faster than you by 0.4 seconds a lap / They'll catch you in 3 laps
+S2   1397.78  engineer  P15 catching you, 3 laps
 S2   1401.38  spotter   Still there
 S2   1405.38  spotter   Still there
 S2   1406.08  spotter   Three wide
@@ -158,7 +158,7 @@ S2   1464.48  spotter   Car left
 S2   1468.48  spotter   Still there
 S2   1472.48  spotter   Still there
 S2   1474.08  spotter   Two left
-S2   1478.18  engineer  P11 behind is faster than you by 0.2 seconds a lap / They'll catch you in 3 laps
+S2   1478.18  engineer  P11 catching you, 3 laps
 S2   1478.28  spotter   Clear
 S2   1484.28  engineer  Pace car is rolling, 19 seconds ahead
 S2   1499.08  engineer  Pace car in turn 2

@@ -1316,6 +1316,14 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**12-25 evening, after Michigan (merged and published before his next race; he asked for updates between races):**
+- **Built:** the voice losing a place's number ("P Moose" for "P15 Moose", 6 lines in 10 since names came in); short lap calls in traffic, his
+  place first, "Still there" not over the engineer, calls on time at their spot; the Debrief's laps split at his stops, a key for the chart's
+  marks, where he finished.
+- **Ask him after the race:** do the calls get through, is "Still there" waiting all right with him (a safety call), the short words.
+- **Not checked by ear or in the running page:** the voice was checked by its phonemes, the page from static samples.
+- **Open:** the engineer's lap calls don't check they fit before the next corner; what else the Debrief should show (backlog, Debrief).
+
 **12-25 evening, after Langley (merged, his OK):**
 - **Built:** a driver's place counts as told only when the line named him; "You're P8" with a car-ahead, car-behind or passing call when it's
   news; the Debrief's laps against another driver (the class winner first), matched by the moment, with the race in thirds.

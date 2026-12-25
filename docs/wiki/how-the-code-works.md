@@ -182,8 +182,10 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   asked for as `/api/debrief/against`; the drivers are his class in finishing order, the winner first. Each of his laps is beside the lap
   the other driver was on **at the same moment**, not the one with the same number: the same track, weather and caution, and a lap down
   doesn't shift one against the other. So fuel and tyres can differ, and a lap of theirs can show twice or not at all. A gap needs both laps
-  at pace: timed, green, off pit road, not a run's first. The medians by thirds are of each driver's own pace laps in that stretch of the
-  clock, 3 or more, not of the matched pairs. In a race, laps after a car's finish are left out (the winner's slow lap back).
+  at pace: timed, green, off pit road, not a run's first. The medians are of each driver's own pace laps in the same stretch
+  of the clock, 3 or more, not of the matched pairs: **by his stints when he stopped, else by thirds** (his, 12-25). A stop is 2 s or more
+  standing in his box: not a drive-through, nor waiting there for the start. Two with no lap between them are one break. A short stint keeps its row
+  ("too few laps"); past 8 the longest are shown. A driver who stopped inside one of his stints has the lap noted ("stop L26"). In a race, laps after a car's finish are left out (the winner's slow lap back).
 - **The Debrief's weather** (12-25, his: "weather information throughout on that page"): read from the recording, as races.db has no
   wind; the page draws first, then asks `/api/debrief/weather`. `SessionFrames` reads a frame a second with him in the car (the Setups
   tab uses it too), `SessionWeather` does the sums. **iRacing's `WindDir` is where the wind comes from**, 0 = north, the same north as

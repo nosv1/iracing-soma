@@ -21,6 +21,8 @@ internal static partial class Pronunciation
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
         // "McLaren" is split at its second capital and spelled, "M C Laren"; drivers too (McGraw, McMillan).
         string line = ScottishName().Replace(text, m => $"Mc{char.ToLowerInvariant(m.Value[^1])}");
+        // "P15 Moose behind" was said "P Moose behind": a letter with digits on it often loses them, by the words around it. Apart, never.
+        line = Place().Replace(line, "P ");
         foreach ((string word, string? gb, string? us) in Words)
         {
             if ((british ? gb : us) is { } phonemes)
@@ -30,6 +32,10 @@ internal static partial class Pronunciation
         }
         return line;
     }
+
+    /// <summary>The P of a place, its number after it.</summary>
+    [GeneratedRegex(@"\bP(?=\d)", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex Place();
 
     /// <summary>"Mc" and the capital after it.</summary>
     [GeneratedRegex(@"\bMc\p{Lu}", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]

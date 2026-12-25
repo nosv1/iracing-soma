@@ -29,6 +29,7 @@ public class SettingsReachTests
         ["lapPriority"] = "the scheduler, each frame",
         ["trackSpots"] = "the scheduler, each frame (SpotsFor)",
         ["straightFlatDegS"] = "the call windows, each frame",
+        ["trafficS"] = "Pipeline.WatchTraffic, each frame (short lap calls, 12-25)",
         ["strategy"] = "the briefing (its strategy rows); live, only a saved plan sets the fill (12-19)",
         ["strategyConfirmed"] = "Pipeline, the strategy reminder (the briefing's)",
         ["racePlans"] = "Pipeline.Handle, each frame (the briefing's)",

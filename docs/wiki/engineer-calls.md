@@ -26,18 +26,35 @@ another car are from before. Code: `Soma.Core/DriverNames.cs`, applied in `Pipel
 - **The name:** without the first name, digits, initials, Jr / I / II; accents off for the voice. Two here with one name: in full.
 - **Said right** (12-25): iRacing's names are read in both its encodings ("Díaz" was "DA az"), and the words Kokoro gets wrong (McLaren and every
   Mc name, Aston, Renault, Ligier) are put right in `Soma.App/Pronunciation.cs`. A new one is a line in its table.
+- **A place's number** (12-25): "P15 Moose behind" was said "P Moose behind". Kokoro's word reader often loses digits joined to a letter,
+  by the words around them; the voice gets "P 15" (`Pronunciation.cs`), which it reads the same and never drops.
 - **The car, the first time in an event**, when his class has more than one: "Smith in the McLaren", then "Smith".
 - **The place with the name** ("Gap to P8 Smith ahead is 2.0 seconds") the first time, and again whenever it isn't the one he last
   heard (his, 12-24: "I don't know what position that name is in, so there's no reference"); otherwise the name alone. After a call
   the spotter cuts off, the place and car come again, as he may not have heard them. Only a line that says the name counts as heard: "P1 to P5
   group ahead" is about P5's car without naming it (12-25, Langley: the next call was "Slowest ahead is Christensen", no place).
 - **His own place** (his, 12-25: "half the time when I get a position call, like P4 ahead or P8 behind, I have no idea what position I'm
-  in"): races, at the end of a call about a car ahead or behind, or after a pass, when it isn't the one he last heard: "You're P8". Three
-  times in the Langley race.
+  in"): races, at the start of a call about a car ahead or behind, or after a pass, when it isn't the one he last heard: "You're P8". At the
+  end of the call it was cut off eight times out of eight at Michigan.
 - **Whose name** is fixed when the call is made, so a place changed while it waits doesn't change the driver.
 - **Still by position:** a run of cars ("the P2 to P4 group"), qualifying (P1, the iRating line), his own place, "After P5" in Safe
   to rejoin (clips rendered ahead), and any car iRacing gives no name for. Another class is "a prototype", a lapped car that.
 - **Replays for the golden transcripts** say positions: they're in a public repo.
+
+## In traffic (12-25)
+
+His, after Michigan: "the spotter is consistently informing me on my surroundings, but the engineer can never get through". Of 16 calls the
+spotter cut off there, 8 were cut by "Still there".
+
+- **"Still there" waits for the engineer** (`AudioOut.TryPlaySpotter`): not said over him, and next 4 s later if the car is still there. A new
+  car, three wide and clear still cut him off.
+- **Short lap calls** with a car alongside and for 4 s after (`TrafficS`, a setting): "You're P11. Catching P3 Miller, 3 laps", "P10 Fertig
+  ahead, 0.1 quicker", "P12 Moose catching you, 6 laps". The place every time, no car.
+- **Cut off, a lap call moves to the next spot once**, then it's dropped. The next lap has its own.
+- **On time at the spot** (`Pipeline.AsSaidNow`): a call is worked out at the line and rendered then, but the gap was measured again at the
+  spot, so the whole line was rendered again there: at Michigan 8 of 11 lap calls started 1.2 to 7.5 s after their spot. Now the gap as
+  rendered stands while it's within 0.2 s, a line whose numbers moved is rendered again on the way (at most every 5 s), and "You're P11" is a clip.
+  A lap call doesn't check that it fits before the next corner or spot; only the calls in the call windows do.
 
 ## Track spots (12-08)
 

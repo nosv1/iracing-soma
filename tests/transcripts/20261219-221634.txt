@@ -89,7 +89,7 @@ S2   1318.27  spotter   Clear
 S2   1329.57  spotter   Car left
 S2   1333.57  spotter   Still there
 S2   1334.47  spotter   Clear
-S2   1337.67  engineer  P9 behind is faster than you by 0.2 seconds a lap / They'll catch you in 9 laps
+S2   1337.67  engineer  P9 catching you, 9 laps
 S2   1366.17  spotter   Car left
 S2   1370.17  spotter   Still there
 S2   1373.27  spotter   Clear
@@ -128,7 +128,7 @@ S2   1742.88  spotter   Still there
 S2   1746.88  spotter   Still there
 S2   1750.88  spotter   Still there
 S2   1754.88  spotter   Still there
-S2   1758.28  engineer  P10 behind is faster than you by 0.2 seconds a lap / They'll catch you in 2 laps
+S2   1758.28  engineer  P10 catching you, 2 laps
 S2   1758.88  spotter   Still there
 S2   1759.98  spotter   Clear
 S2   1788.88  engineer  P9 behind is faster than you by 0.3 seconds a lap / They'll catch you in 2 laps
