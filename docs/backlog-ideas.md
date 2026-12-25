@@ -156,12 +156,6 @@ the date and how they were fixed.
     was a scratch script, not in the repo; it comes in with the build.
 - **The story finished** (12-24, his; engineer and strategist). "I don't know if they actually did ever catch me": a "catching you" is
   followed by how it ended, "Smith's on you" or "Smith dropped back" (Claude's words, ?). Names themselves are built (12-24).
-- **The car ahead pits, what's left** (12-24; the call itself is built, see backlog-done). His to decide:
-  - **He took tyres too, and a car he was warned about takes them:** nothing is said ("our strats are equal and he's a non
-    threat", 12-24). Earlier that day he wanted a warning taken back ("we can say pit exit looks clear"). Silent for now.
-  - **Claude's words** in three lines: "is leaving his box. He will exit ...", "no new tires" / "on fresh tires" / "and he stops
-    again", and "is taking tires. He will exit ...".
-  - **Two tyres, repairs, a slow crew** all look the same: longer than fuel. After 4 s it's "taking tires", which could be a repair.
 - **Pit to get out from behind a slower car** (12-24, his; strategist; decision: box now or stay behind). From Ricard 12-22:
   he caught a McLaren, couldn't pass, heard "Fuel window open" (2828 s) and pitted that lap (2941 s) "to get around him without
   risking tires". Draft rules, "looks pretty good" (his); all four true, Soma suggests it:

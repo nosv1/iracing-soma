@@ -129,8 +129,8 @@ yours, so pit before the cars around you. Expect 0 to 3 lines a race.
 | --- | --- | --- |
 | After your stop, a car of your class goes in and would come out within 3 s of you on fuel only | "Smith has entered pits. He will exit 2 seconds ahead of you if he doesn't take tires" | in time to push; about right if he took only fuel |
 | He's still stopped 4 s after his fuel is in, and you took no tyres | "Smith is taking tires, we'll keep an eye on him" | he comes out well behind that |
-| The same, and you took tyres | nothing | right for you, or do you want the warning taken back? |
-| He leaves his box within 3 s of you | "Smith is leaving his box. He will exit 1 second behind you, no new tires" | he's there at pit exit; the wording |
+| The same, and you took tyres | nothing | a non-threat (his, 12-24) |
+| He leaves his box within 3 s of you | "Smith is leaving his box. He will exit 1 second behind you, no new tires" | he's there at pit exit; does a line this late still help? (his, 12-24) |
 | IMSA races | the same without the tyre words | tyres go on with the fuel there, so Soma can't tell |
 
 **Runs:** none yet.

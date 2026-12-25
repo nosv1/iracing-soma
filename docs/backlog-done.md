@@ -13,6 +13,10 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
   - **Checked on his four road races with a stop** (Glen 12-15, Monza, Glen 12-20, Ricard), every car within 60 s, said against
     where it really came out: going in, fuel-only stops, 17 of 22 within 2.5 s, the worst 6 s (Monza and Ricard); on four
     tyres 9 of 12 within 3 s, two of the others stopped far longer; leaving its box, 44 of 50 within 2.5 s.
+  - **Decided after it was built (his, 12-24):** he took tyres too and a warned car takes them: a non-threat, nothing said, no warning
+    taken back. "We'll keep an eye on him" leads to the catching call, if that car's pace picks up. Claude's wording and the 4 and
+    14 s stay for now; how useful the later lines are, he'll hear in a race.
+  - **Not told apart:** two tyres, repairs and a slow crew are all "longer than fuel", so a repair can be called "taking tires".
   - **Found on the way:** a flickering pit-road flag had one car said three times (Monza); his 220 s stop at the Glen 12-20 counted as what
     every stop takes, and it went silent; a stop 10 s longer than fuel was placed as if on four tyres.
 - **The place with a driver's name** (12-24, his, after racing with names). "If we just say Smith is 0.8 seconds quicker, well, I don't

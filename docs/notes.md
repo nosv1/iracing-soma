@@ -1293,7 +1293,7 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
   way: iRacing's estimated clock runs to each class's own lap, so other classes were mistimed near the line; "Remember, cold tyres"
   three times in a row. Found: in practice, cars with no timed lap are invisible to most calls (Bugs).
 
-### 2026-12-24 (evening): a car he's racing pits, built (his design; branch `claude/car-ahead-pits`, his to merge)
+### 2026-12-24 (evening): a car he's racing pits, built (his design; merged, his OK)
 
 - **What:** `CarPits.cs`, call "A car you're racing pits". How it works and how close it was: the wiki and backlog-done. A few lines a race.
 - **Lesson:** scoring with a 60 s window, not his 3 s, gave 50 cars to check instead of 6; the bad four-tyre line only showed there.
