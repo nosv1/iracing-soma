@@ -1319,7 +1319,7 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 **Handoff, 12-25 morning, held cars and names (read this one first; it adds to the ones below):**
 - **On `main`, in the release build (his OK):** the Ahsan call was wrong (a black flag, not tyres; 115 s out); a car held for a flag is now said
   only as it leaves its box. McLaren and other Mc names, Aston, Renault, Ligier said right; accented names read in UTF-8.
-- **races.db names repaired in place** (his OK): 46 names, only the name column; the copy before is `history/races.db.before-names`.
+- **races.db names repaired in place** (his OK): 46 names, only the name column; the copy before is `history/races.db.before-names`. `races.json` the same way, 26 entries.
 - **His to design:** a call for a car serving a black flag (his question, 12-25). Six recordings, race sessions, 17 other cars going into the pits with the
   flag already on: 7 had it clear in there, 9 drove straight through with it still on at the exit, 1 stood 174 s and left with it on. A flag that comes on
   just after pit entry is a new penalty, not one being served.

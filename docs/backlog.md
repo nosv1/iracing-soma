@@ -20,6 +20,7 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 ## Bugs (his flags)
 
 - **Cars with no timed lap are missing in practice and qualifying** (12-24, Claude): "Safe to rejoin" can't see them
+- **The race history re-read at start rarely finishes** (12-25, Claude)
 - **Stop cost leftovers** (12-19, Claude)
 - **A wreck ahead, part 2** (12-15)
 

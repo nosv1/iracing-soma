@@ -55,6 +55,11 @@ the date and how they were fixed.
   So Safe to rejoin, Hot lap behind, Faster car approaching and Car exiting the pits don't know about a car on its first laps.
   "Safe to rejoin" is the one that matters. The calls as he leaves the pits do see them (`Session.Unplaced`). The fix: take them
   in everywhere, with every call checked for a "P0"; the transcripts will show what changes.
+- **The race history re-read at start rarely finishes** (12-25, Claude; seen while repairing names): the log's "race history: N races"
+  line is in 113 of 573 starts. Some were closed first, but on 12-25 it stopped 1 minute in with Soma open and no error: `races.json.tmp` was left
+  behind, so a save failed at the rename. Likely (not proven): Windows refused it, and `SeedFrom` doesn't catch that error, so the
+  background task ends unseen. It saves after every change to a race; saving once at the end and logging any failure would fix both.
+  What it costs him: a race missing from "drivers before" if it wasn't saved live.
 - **Stop cost leftovers** (12-19, Claude's flag from the Ricard pit test; the main fix, timing the loss between braking
   points, is in the [archive](backlog-done.md)): stops he sat in for minutes in practice read short (the Glen 12-15, 189 s
   stopped, 4.8 s lane). Check whether it still happens and whether it moves the briefing's lane time. (The two oval stops
