@@ -28,6 +28,13 @@ Checked against the code, the wiki and the human tests.
   pack, it should say, oh, it's on turn 2. Oh, it's on the back straight"; "a get ready call would tell me, hey, get ready. And that would
   be my trigger to put it in second gear, instead of having it be car specific"). Ovals only. How both work: the wiki, engineer calls,
   Ovals under caution. The turns come from the traced maps, as the Track tab's corners find none at Talladega and three at Michigan.
+- **Rank, licence and safety rating in the grid** (12-25, his: "I want also the iRating ranking in there too. And then if we're being
+  slick, we can do up-down arrows compared to the grid"; "really, really slick, we can put their safety rating, license"). Two columns
+  on the grid card: licence with safety rating, and rank by iRating in the class with ▲ or ▼ and how many places the grid has them
+  ahead of or behind it. Checked by hand on the Spa and Glen grids.
+- **Safety rating in the briefing** (12-25, his: "put this safety rating requirements in the race briefing"; "We need to get that safety
+  rating up today"). The race plan's last row, official sessions: "B 1.38, you want 3.00: 2x allowed in 25 laps · 1x every 10.9 laps". The
+  live allowance's own sum, over the race length on the page.
 - **The grid in the briefing** (12-25, his: "it would be cool if the race briefing showed like the qualifying order and the starting
   position and all that once we know it"; then "basically everything that is set on the grid can be shown on the page. Like iRating line,
   current, iRating expected position"). A card on the Race briefing page: his class in order with iRating, qualifying time and what each

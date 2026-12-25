@@ -28,6 +28,58 @@ public class StartingGridTests
             (grid.MyPlace, grid.OverallPlace, grid.MyIRating, grid.StrengthOfField, grid.Expected, grid.IRatingLine));
     }
 
+    /// <summary>Spa, read off the YAML: Trent on pole is 21st by iRating, 20 places ahead; he starts P23, ranked 15th, 8 behind;
+    /// Nicolas starts where he's ranked, P7; the top rated, Chris Frank, starts P25.</summary>
+    [Fact]
+    public void RankAndPlacesAgainstIt()
+    {
+        StartingGrid grid = Of(Recordings.Frames("position_lag")[0].Info, Race);
+        (int?, int?, string?) At(int place) => (grid.Rows[place - 1].Rank, grid.Rows[place - 1].AheadOfRank, grid.Rows[place - 1].Licence);
+        Assert.Equal((21, 20, "B 3.17"), At(1));
+        Assert.Equal((7, 0, "C 3.41"), At(7));
+        Assert.Equal((15, -8, "B 3.29"), At(23));
+        Assert.Equal((1, -24, "C 3.50"), At(25));
+        Assert.Equal(grid.Expected, Assert.Single(grid.Rows, r => r.Me).Rank);
+    }
+
+    /// <summary>The Glen 12-15: ranked in his class of 38, not over all: he starts P27, ranked 30th.</summary>
+    [Fact]
+    public void RankIsInHisClass()
+    {
+        GridRow me = Assert.Single(Of(Recordings.Frames("glen_wreck_ahead")[0].Info, Race).Rows, r => r.Me);
+        Assert.Equal((30, 3, "A 1.45"), (me.Rank, me.AheadOfRank, me.Licence));
+    }
+
+    /// <summary>Equal ratings share the better place; no rating, no rank; no place yet, nothing to compare.</summary>
+    [Fact]
+    public void RanksWithTiesAndGaps()
+    {
+        SessionInfo info = Three([new(2, 1, 1, 60.1), new(0, 2, 2, 60.5)]);
+        StartingGrid tied = Of(info with { Drivers = [.. info.Drivers.Select(d => d with { IRating = d.IRating == 2000 ? 1500 : d.IRating })] }, Race);
+        Assert.Equal([(3, 2), (1, -1), (1, null)], tied.Rows.Select(r => (r.Rank, r.AheadOfRank)));
+        StartingGrid unrated = Of(info with { Drivers = [.. info.Drivers.Select(d => d with { IRating = d.CarIdx == 2 ? 0 : d.IRating })] }, Race);
+        Assert.Equal([null, 2, 1], unrated.Rows.Select(r => r.Rank));
+        Assert.All(Of(Three([]), Race).Rows, r => Assert.Null(r.AheadOfRank));
+    }
+
+    /// <summary>AI drivers have "R 0.00" and he has "R 0.01" there (the Glen AI race): nobody has a licence to show.</summary>
+    [Fact]
+    public void NoLicencesInAnAiRace()
+    {
+        StartingGrid grid = Of(Recordings.Frames("glen_stale_estimate")[0].Info, Race);
+        Assert.NotEmpty(grid.Rows);
+        Assert.All(grid.Rows, r => Assert.Null(r.Licence));
+    }
+
+    [Theory]
+    [InlineData("A 2.85", "A 2.85")]
+    [InlineData("P 4.99", "P 4.99")]
+    [InlineData("R 0.00", null)]
+    [InlineData("R 0.01", null)]
+    [InlineData("X 2.00", null)]
+    [InlineData("", null)]
+    public void LicenceAsShown(string licString, string? shown) => Assert.Equal(shown, SafetyRating.Shown(licString));
+
     /// <summary>His change by finishing place: a win 95.2, last -96.2 (<see cref="IRatingTests"/>), plus down to the line's P15.</summary>
     [Fact]
     public void WhatEachFinishIsWorth()
@@ -144,7 +196,8 @@ public class StartingGridTests
     {
         string json = JsonSerializer.Serialize(Of(Three([new(0, 1, 1, 60.5)]), Race), SettingsStore.Json);
         foreach (string key in new[] { "\"order\": \"set\"", "\"rows\"", "\"place\": 1", "\"iRating\": 1500", "\"qualiS\": 60.5", "\"me\": true",
-            "\"racedBefore\"", "\"changeHere\"", "\"myPlace\": 1", "\"overallPlace\"", "\"myIRating\"", "\"strengthOfField\"", "\"expected\"", "\"iRatingLine\"" })
+            "\"racedBefore\"", "\"changeHere\"", "\"myPlace\": 1", "\"overallPlace\"", "\"myIRating\"", "\"strengthOfField\"", "\"expected\"", "\"iRatingLine\"",
+            "\"rank\"", "\"aheadOfRank\"", "\"licence\"" })
         {
             Assert.Contains(key, json, StringComparison.Ordinal);
         }

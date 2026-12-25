@@ -95,6 +95,26 @@ internal static class BriefingRows
         return rows;
     }
 
+    /// <summary>What the safety rating he wants allows in this race (his, 12-25: "put this safety rating requirements in the race
+    /// briefing"): the incidents over the laps the plan has, by the live call's own sum (<see cref="IncidentWatch.For"/>), so the page
+    /// and the grid's "Incident allowance" can't differ but by the laps. Null outside a loaded official session of this track and
+    /// car, or without the track's corners.</summary>
+    public static BriefingRow? SafetyRow(SessionInfo? info, RaceLength length, RacePlan? plan, double wantedSr)
+    {
+        ArgumentNullException.ThrowIfNull(length);
+        if (LicenceNow.From(info, wantedSr) is not { LapsPerIncident: { } each } licence)
+        {
+            return null;
+        }
+        int? laps = length.Laps ?? plan?.LapsAfterStops;
+        string wants = $"{licence.Text}, you want {Num.F(wantedSr, 2)}: ", one = $"1x every {Num.F(each, 1)} laps";
+        string corners = $"{Num.F(licence.Cpi, 0)} corners an incident";
+        const string why = "An estimate: iRacing doesn't publish its formula, this is a community chart. Every x counts one, so contact at 4x is four";
+        return laps is { } n && IncidentWatch.For(info!, n, wantedSr) is { } allowed
+            ? new("Safety rating", "Thin", $"{wants}{allowed}x allowed in {n} laps · {one}", $"{n} laps × {info!.Weekend.Turns} turns ÷ {corners}", why)
+            : new("Safety rating", "Thin", wants + one, $"{corners}, {info!.Weekend.Turns} turns a lap. The race's count needs its laps", why);
+    }
+
     /// <summary>Box ahead of the leader (his, 12-13, from his endurance sheet): the most he can trail P1 and still stop and
     /// come out ahead of the leader on the road = the leaders' lap − the first stop − the margin. The first stop fills
     /// what's left of the race's fuel, up to a tank. Null without a fuel stop.</summary>
