@@ -92,6 +92,7 @@ one small class per call, each with an `Update(session)` that returns a fact or 
 | `HotLapWatch` | `HotLap.cs` | a car on a hot lap closing on his out lap (practice, qualifying) |
 | `PitExitWatch` | `PitExit.cs` | a car leaving the pits that he'd meet by the first turn |
 | `PitOutWatch` | `PitOut.cs` | cars on track at the first turn as he leaves the pits; then the cue for who's around him |
+| `CarPenaltyWatch` | `CarPenalty.cs` | the car a place ahead or behind goes into the pits with its black flag on |
 | `CarPitsWatch` | `CarPits.cs` | a car of his class pitting: whether it comes out near him, what it took |
 | `BestLapWatch` | `BestLaps.cs` | the session's fastest lap and his best, as they happen |
 | `QualifyingWatch` | `Qualifying.cs` | your qualifying result, then drops |
@@ -239,6 +240,7 @@ the unit tests and fixtures).
 | `Passes.cs` | After a pass: the car or group ahead |
 | `PitBox.cs` | Countdown to his pit box on pit road (5, 3, 2, 1 s at the limit) |
 | `Penalty.cs` | His black flag: the calls, and his pit service under it |
+| `CarPenalty.cs` | The car a place either side of him serving a black flag |
 | `CarPits.cs` | A car he's racing pits: where it comes out; his own stop's fill rate (`OwnStopWatch`) |
 | `PitExit.cs` | Car exiting the pits, in the spotter's voice; his time to a place ahead (`LapClock`) |
 | `PitOut.cs` | Cars coming as he leaves the pits, in the spotter's voice |
@@ -276,6 +278,7 @@ the unit tests and fixtures).
 | `TrackMaps.cs` | Traces and caches track outlines |
 | `Transcript.cs` | What Soma says over a recording (golden transcripts) |
 | `VoiceBank.cs` | Kokoro voices, cached spotter clips |
+| `WholeFile.cs` | A file saved whole or not at all, tried again when Windows refuses |
 | `Pronunciation.cs` | Words Kokoro says wrong, put right as a line is rendered |
 | `SetupsSource.cs` + `ui/setups.js` | The Setups tab: two sessions' setups side by side |
 | `WebUi.cs` + `ui/settings.html` | The settings page and its API |

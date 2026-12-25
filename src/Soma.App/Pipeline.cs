@@ -557,6 +557,7 @@ internal sealed class Pipeline(
         player.PitOut.WithinS = current.PitOutWithinS;
         player.PitOut.LeadS = current.PitOutLeadS;
         player.AroundRangeS = current.AroundRangeS;
+        player.CarPenalty.Places = current.CarPenaltyPlaces;
         player.CarPits.WithinS = current.CarPitsWithinS;
         player.Penalty.FromPitsS = current.PenaltyFromPitsS;
         player.CarPits.OverdueS = current.CarPitsOverdueS;

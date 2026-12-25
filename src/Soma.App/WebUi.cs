@@ -60,6 +60,8 @@ internal sealed class WebUi : IDisposable
             new AroundFact(8, new Neighbour("Smith", 4.2), new Neighbour("a prototype", 2.1), 10), new AroundFact(8, null, new Neighbour("Jones", 6.3, LapsUp: 1), 10), new AroundFact(8, null, null, 10)), true, [Moment.Straight, Moment.OnChange]),
         new("carPits", "A car you're racing pits", Ex("road courses, races, green, once you've made your own stop: a car of your class going into the pits that comes out near you if it only takes fuel; then what it did",
             Pits(CarPitsMoment.Entered, 2, StopKind.Unknown), Pits(CarPitsMoment.TakingTyres, -18, StopKind.FourTyres), Pits(CarPitsMoment.Leaving, 1, StopKind.FuelOnly)), true, [Moment.Straight, Moment.OnChange]),
+        new("carPenalty", "A car near you serves a black flag", Ex("races: the car a place ahead of you or behind goes into the pits with its black flag already out",
+            new CarPenaltyFact(7, 8) { Name = "Smith" }), true, [Moment.Straight, Moment.OnChange]),
         new("pitStop", "Pit repairs", Ex("then a countdown",
             new PitFact(PitMoment.Stopped, 393, 132), new PitFact(PitMoment.Countdown, 60, 0), new PitFact(PitMoment.RequiredDone, 0, 132)), true, [Moment.OnChange]),
         new("racePlan", "Race plan on the grid", Ex("as you get in the car on the grid: the plan you saved for this track, car and race length; none of this length, Full tanks from the fuel in the car, and it says your saved plan's length",

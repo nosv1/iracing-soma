@@ -333,5 +333,8 @@ races only.
   - **Where tyres go on with the fuel** (IMSA) the length of the stop hides them, so nothing is said of tyres.
   - Dropped if no straight comes before the car is back on track. The math: [Strategy math](strategy-math.md), section 12.
     Code: `Soma.Core/CarPits.cs`.
+- **A car near you serves a black flag** (12-25, his): "P19 Ahsan is in the pits, serving a black flag". Races, the car one place ahead of him or behind
+  (a setting) in his class, once as it goes in, on the next straight if it's still in there. Only a flag already on before pit entry: one that comes on just
+  inside is a new penalty. Never how long or where it comes out: iRacing's data doesn't say. Code: `Soma.Core/CarPenalty.cs`.
 - **Car lapping you**: only cars Soma saw beyond the 8 s window first (restarts, pit exits).
 - **Close enough to see** (1 s): no caught, gap or fastest-behind call about such a car.

@@ -118,6 +118,10 @@ internal static class Handler
             {
                 facts.Add(carPits);
             }
+            if (player.NewCarPenalty is { } carPenalty)
+            {
+                facts.Add(carPenalty);
+            }
             if (player.NewBestLap is { } bestLap)
             {
                 facts.Add(bestLap);
@@ -352,6 +356,7 @@ internal static class Handler
             CarPitsFact pits => pits.Exit.AheadOfHimS(session) is { } ahead
                 ? pits with { AheadS = ahead, Position = session.Cars.TryGetValue(pits.CarIdx, out Car? car) ? car.Position : pits.Position }
                 : fact,
+            CarPenaltyFact penalty when session.Cars.TryGetValue(penalty.CarIdx, out Car? car) => penalty with { Position = car.Position },
             _ => fact,
         };
     }

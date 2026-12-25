@@ -6,6 +6,14 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-25
 
+- **A car near you serves a black flag** (12-25, his: "can soma tell if they're serving a black flag? i guess they have a black flag and they're in
+  the pits"). "P19 Ahsan is in the pits, serving a black flag", the car one place either side (a setting). Rare: in 8 races, 27 cars went in with
+  the flag on and one was next to him, in a caution pack at Pocono, where the line waited for room and the car was gone. Rules: the wiki, Engineer calls.
+- **The race history re-read at start rarely finished** (12-25, Claude; 113 of 573 starts). Two causes: it parsed every session YAML of 127
+  recordings, 8 minutes, so Soma was usually closed first; and a save Windows refused ended it unseen. Now only each event's last YAML is parsed (50 s,
+  the same 60 races), it saves once a recording, and a refused save is tried again and logged. Stopped halfway it had also left a race with its
+  mid-race results (one, 12-16). The settings, track maps and manifest are saved through the same `WholeFile` now.
+
 - **A car serving a black flag isn't taking tyres** (12-25, Claude, checking the Ahsan call at Road America 12-24). "He will exit right with
   you" was 115 s out: he stood 138 s with a black flag. A car with a black flag or damage to fix is now said only as it leaves its box.
 - **Names and makes said right** (12-25, his: "it's pronouncing McLaren as M C Laren and Aston Martin as Astin Martin"). Every make and the 1600

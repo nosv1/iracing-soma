@@ -20,6 +20,7 @@ Fixtures in the recorder's format (`frames.txt` + `yaml_history/`), read with `L
 | `pit_repairs_done` | 12-09 race, 660–668 s: required repairs reach 0 at 664.2 s, still in the stall | `trim_recording.py` |
 | `black_flag_from_pits` | 12-24 race at Road America, 1555–1576 s: off pit road at 1560.2 s, black flag at 1574.1 s (an unsafe exit) | `trim_recording.py`, then every 3rd frame |
 | `black_flag_served` | the same race, 1677–1719 s: a drive-through, onto pit road 1681.5 s, off it 1713.5 s, flag off 1714.7 s | the same |
+| `car_serves_black_flag` | 12-09 trucks at Pocono, 6641–6648 s, under a caution: P22, right behind him, goes into the pits at 6644.4 s with its flag already on | `trim_recording.py` |
 | `black_flag_held` | 12-11 truck race, 556–684 s: in his box 584.3 s, service over 592.7 s, held to 677.7 s, flag off 679.1 s | `trim_recording.py`, every 6th frame, the first YAML only |
 | `setup_high_downforce` | 12-24 40 min race at Road America, 2800–2875 s, a frame a second, only the vars the Setups tab reads: driving on brake bias 51 %, ABS 9, TC 8 while the YAML says 53, 10, 10; the YAML follows once he's out, then goes back | scratch script, from the archive |
 | `setup_fixed` | 12-24 20 min race at Road America on iRacing's fixed setup, 100–130 s, the same | the same |

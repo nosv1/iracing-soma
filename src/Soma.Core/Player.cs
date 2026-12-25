@@ -111,6 +111,10 @@ internal sealed class Player
     public CarPitsWatch CarPits { get; } = new();
     public CarPitsFact? NewCarPits { get; private set; }
 
+    /// <summary>The car a place either side of him serves a black flag (12-25).</summary>
+    public CarPenaltyWatch CarPenalty { get; } = new();
+    public CarPenaltyFact? NewCarPenalty { get; private set; }
+
     /// <summary>Cars further than this from him aren't in the call after he leaves the pits.</summary>
     public double AroundRangeS { get; set; } = AroundFact.DefaultRangeS;
     public BestLapWatch BestLaps { get; } = new();
@@ -361,6 +365,7 @@ internal sealed class Player
         NewPitOut = PitOut.Update(session, PitExits.Here);
         NewAround = PitOut.JustOut && session.IsRace && !session.CautionOut ? AroundFact.Now(session, AroundRangeS) : null;
         NewCarPits = CarPits.Update(session, Fuel.LitresPerLap);
+        NewCarPenalty = CarPenalty.Update(session);
         NewBestLap = BestLaps.Update(session);
         NewQualifying = Qualifying.Update(session);
     }

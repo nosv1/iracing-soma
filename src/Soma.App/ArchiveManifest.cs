@@ -54,9 +54,7 @@ internal static class ArchiveManifest
         {
             return -1;
         }
-        string temp = path + ".tmp";
-        File.WriteAllText(temp, text);
-        File.Move(temp, path, overwrite: true); // whole or not at all, for whoever is reading it
+        WholeFile.Write(path, text);
         return recordings.Count;
     }
 

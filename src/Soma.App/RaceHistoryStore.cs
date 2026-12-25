@@ -17,6 +17,9 @@ internal sealed class RaceHistoryStore
     private readonly Lock _lock = new();
     private readonly Dictionary<int, RaceRecord> _races = [];
 
+    /// <summary>Changed since the file was last written; a save that fails is tried again with the next one.</summary>
+    private bool _unsaved;
+
     public RaceHistoryStore(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -51,32 +54,40 @@ internal sealed class RaceHistoryStore
     public void Upsert(RaceRecord race)
     {
         ArgumentNullException.ThrowIfNull(race);
-        if (race.SubSessionId <= 0)
-        {
-            return; // offline (a race against AI, 12-14): not people he's raced
-        }
         lock (_lock)
         {
-            if (_races.TryGetValue(race.SubSessionId, out RaceRecord? old))
-            {
-                race = race with { StartedUtc = old.StartedUtc };
-                if (Same(old, race))
-                {
-                    return;
-                }
-            }
-            else if (_races.Count >= MaxRaces)
-            {
-                Log.Info($"race history full ({MaxRaces}): not recorded");
-                return;
-            }
-            _races[race.SubSessionId] = race;
+            Put(race);
             Save();
         }
     }
 
+    /// <summary>In memory only; the caller has the lock and saves.</summary>
+    private void Put(RaceRecord race)
+    {
+        if (race.SubSessionId <= 0)
+        {
+            return; // offline (a race against AI, 12-14): not people he's raced
+        }
+        if (_races.TryGetValue(race.SubSessionId, out RaceRecord? old))
+        {
+            race = race with { StartedUtc = old.StartedUtc };
+            if (Same(old, race))
+            {
+                return;
+            }
+        }
+        else if (_races.Count >= MaxRaces)
+        {
+            Log.Info($"race history full ({MaxRaces}): not recorded");
+            return;
+        }
+        _races[race.SubSessionId] = race;
+        _unsaved = true;
+    }
+
     /// <summary>Races from <paramref name="recordings"/> (<see cref="RecordingFiles.Find"/>; each YAML in write order,
-    /// which is the order it's stored in; the last one per race wins).</summary>
+    /// which is the order it's stored in; the last one per race wins). Saved once a recording, as it's done (12-25): it was saved at
+    /// every lap's results, hundreds of times a start, and one refused save ended the whole read.</summary>
     public void SeedFrom(IEnumerable<string> recordings)
     {
         ArgumentNullException.ThrowIfNull(recordings);
@@ -87,7 +98,7 @@ internal sealed class RaceHistoryStore
             {
                 added += SeedFromOne(dir);
             }
-            catch (Exception e) when (e is IOException or CorruptRecordingException or InvalidDataException)
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or CorruptRecordingException or InvalidDataException)
             {
                 Log.Error($"race history: recording skipped: {dir}", e);
             }
@@ -95,32 +106,45 @@ internal sealed class RaceHistoryStore
         Log.Info($"race history: {Count} races ({added} new from recordings)");
     }
 
-    /// <summary>One recording's races; how many were new. One YAML that doesn't parse is skipped (logged).</summary>
+    /// <summary>One recording's races; how many were new. Only each event's last YAML is parsed (12-25): the results in it are the whole race's,
+    /// and parsing all of them, hundreds a recording, took longer than Soma was usually open.</summary>
     private int SeedFromOne(string dir)
     {
-        int added = 0;
-        using var yaml = new YamlFiles(dir);
-        foreach ((string file, string text) in yaml.All().Take(MaxYamlPerRecording))
+        var last = new Dictionary<string, (string File, string Text, string Started)>(StringComparer.Ordinal); // rule 3: at most one a YAML
+        using (var yaml = new YamlFiles(dir))
         {
-            try
+            foreach ((string file, string text) in yaml.All().Take(MaxYamlPerRecording))
             {
-                SessionInfo info = SessionInfoYaml.Parse(text);
-                string started = DateTimeOffset.FromUnixTimeMilliseconds((long)(WrittenAt(file) * 1000)).UtcDateTime
-                    .ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
-                if (RaceHistory.FromSessionInfo(info, started) is { } race)
-                {
-                    int before = Count;
-                    Upsert(race);
-                    added += Count - before;
-                }
-            }
-            catch (CorruptRecordingException e)
-            {
-                Log.Error($"race history: YAML skipped: {dir} {file}", e);
+                string id = SessionInfoYaml.ScalarOf(text, IrsdkVars.SubSessionId) ?? "";
+                last[id] = (file, text, last.TryGetValue(id, out var first) ? first.Started : Started(file));
             }
         }
-        return added;
+        List<RaceRecord> races = [.. last.Values.Select(l => RaceIn(dir, l.File, l.Text, l.Started)).OfType<RaceRecord>()];
+        lock (_lock)
+        {
+            int before = _races.Count;
+            races.ForEach(Put);
+            Save();
+            return _races.Count - before;
+        }
     }
+
+    /// <summary>The race in one YAML; null without one, or when it doesn't parse (logged).</summary>
+    private static RaceRecord? RaceIn(string dir, string file, string text, string started)
+    {
+        try
+        {
+            return RaceHistory.FromSessionInfo(SessionInfoYaml.Parse(text), started);
+        }
+        catch (Exception e) when (e is CorruptRecordingException or YamlDotNet.Core.YamlException)
+        {
+            Log.Error($"race history: YAML skipped: {dir} {file}", e);
+            return null;
+        }
+    }
+
+    private static string Started(string file) => DateTimeOffset.FromUnixTimeMilliseconds((long)(WrittenAt(file) * 1000)).UtcDateTime
+        .ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
 
     private const int TrackMapsLimit = 500;
 
@@ -143,10 +167,22 @@ internal sealed class RaceHistoryStore
     private static bool Same(RaceRecord a, RaceRecord b) =>
         a.MyPosition == b.MyPosition && a.Opponents.SequenceEqual(b.Opponents);
 
+    /// <summary>What changed, to the file; one that can't be written is logged and kept for the next save. The caller has the lock.</summary>
     private void Save()
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_path)) ?? ".");
-        File.WriteAllText(_path + ".tmp", JsonSerializer.Serialize(_races.Values.OrderBy(r => r.StartedUtc, StringComparer.Ordinal)));
-        File.Move(_path + ".tmp", _path, overwrite: true);
+        if (!_unsaved)
+        {
+            return;
+        }
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_path)) ?? ".");
+            WholeFile.Write(_path, JsonSerializer.Serialize(_races.Values.OrderBy(r => r.StartedUtc, StringComparer.Ordinal)));
+            _unsaved = false;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Error("race history: not saved, tried again with the next change", e);
+        }
     }
 }

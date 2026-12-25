@@ -349,7 +349,6 @@ internal sealed class TrackMaps
             _picks.Remove(map.TrackId);
         }
         string path = Path.Combine(_cacheDir, map.TrackId.ToString(CultureInfo.InvariantCulture) + ".json");
-        File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(map));
-        File.Move(path + ".tmp", path, overwrite: true);
+        WholeFile.Write(path, JsonSerializer.Serialize(map));
     }
 }

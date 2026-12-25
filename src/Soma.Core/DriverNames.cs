@@ -55,6 +55,7 @@ internal sealed class DriverNames
             PullingAwayFact away => away.CarIdx,
             BlueFact blue => blue.CarIdx,
             CarPitsFact pits => pits.CarIdx,
+            CarPenaltyFact penalty => penalty.CarIdx,
             WentOffFact off => off.CarIdx,
             TowedFact towed => towed.CarIdx,
             SlowestAheadFact slowest => At(slowest.Position),

@@ -164,6 +164,9 @@ internal sealed record SomaSettings
     public double PitOutLeadS { get; init; } = PitOutWatch.DefaultLeadS;
     public double AroundRangeS { get; init; } = AroundFact.DefaultRangeS;
 
+    /// <summary>A car this many places from him serving a black flag is said (12-25).</summary>
+    public int CarPenaltyPlaces { get; init; } = CarPenaltyWatch.DefaultPlaces;
+
     /// <summary>A black flag this soon after pit road is from the pits (12-24).</summary>
     public double PenaltyFromPitsS { get; init; } = PenaltyWatch.DefaultFromPitsS;
 
@@ -247,6 +250,7 @@ internal sealed record SomaSettings
         [FactKind.PitOut] = [Moment.OnChange],
         [FactKind.AroundHim] = [Moment.Straight], // "after that's all handled" (his, 12-24)
         [FactKind.CarPits] = [Moment.Straight],
+        [FactKind.CarPenalty] = [Moment.Straight],
         [FactKind.Penalty] = [Moment.OnChange],
         [FactKind.SessionBest] = [Moment.Straight], // a call window, not a spot (his, 12-12)
         [FactKind.PersonalBest] = [Moment.Straight],
@@ -414,6 +418,7 @@ internal sealed record SomaSettings
         PitExitLeadS = Math.Clamp(double.IsFinite(PitExitLeadS) ? PitExitLeadS : PitExitWatch.DefaultLeadS, 1, 10),
         PitOutWithinS = Math.Clamp(double.IsFinite(PitOutWithinS) ? PitOutWithinS : PitOutWatch.DefaultWithinS, 0, 5),
         PitOutLeadS = Math.Clamp(double.IsFinite(PitOutLeadS) ? PitOutLeadS : PitOutWatch.DefaultLeadS, 0, 10),
+        CarPenaltyPlaces = Math.Clamp(CarPenaltyPlaces, 1, CarPenaltyWatch.MaxPlaces),
         AroundRangeS = Math.Clamp(double.IsFinite(AroundRangeS) ? AroundRangeS : AroundFact.DefaultRangeS, 1, 30),
         PenaltyFromPitsS = Math.Clamp(double.IsFinite(PenaltyFromPitsS) ? PenaltyFromPitsS : PenaltyWatch.DefaultFromPitsS, 5, 60),
         CarPitsWithinS = Math.Clamp(double.IsFinite(CarPitsWithinS) ? CarPitsWithinS : CarPitsWatch.DefaultWithinS, 1, 15),
@@ -456,9 +461,7 @@ internal sealed class SettingsStore
         ArgumentNullException.ThrowIfNull(next);
         SomaSettings checkedNext = next.Checked();
         SomaSettings previous = Interlocked.Exchange(ref _current, checkedNext);
-        string temp = _path + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(checkedNext, Json));
-        File.Move(temp, _path, overwrite: true);
+        WholeFile.Write(_path, JsonSerializer.Serialize(checkedNext, Json));
         Changed?.Invoke(previous, checkedNext);
     }
 

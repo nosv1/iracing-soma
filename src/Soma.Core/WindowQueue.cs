@@ -205,8 +205,11 @@ internal sealed class WindowQueue
             && !car.OnPitRoad && car.TrackSurface != TrackSurface.NotInWorld && car.Position < me.Position
             && Gaps.LiveS(session, car, me) is { } gap && gap <= WentOffWindowS,
         CarPitsFact pits => session.SessionTime <= pits.Exit.AtS + CarPitsFact.StaleAfterS
-            && (pits.Moment == CarPitsMoment.Leaving || session.SessionTime - held.At < CarPitsWatch.FlickerS
-                || (session.Cars.TryGetValue(pits.CarIdx, out Car? pitting) && pitting.OnPitRoad)),
+            && (pits.Moment == CarPitsMoment.Leaving || StillIn(held, pits.CarIdx, session)),
+        CarPenaltyFact penalty => StillIn(held, penalty.CarIdx, session),
         _ => true,
     };
+
+    private static bool StillIn(Held held, int carIdx, Session session) => session.SessionTime - held.At < CarPitsWatch.FlickerS
+        || (session.Cars.TryGetValue(carIdx, out Car? pitting) && pitting.OnPitRoad);
 }

@@ -11,7 +11,7 @@ transcript and the log; every miss becomes a test cut from that recording before
 | [Pit stop, end to end](#pit-stop-end-to-end) | the box calls, the fuel call, the tyre rule, the pit service iRacing is given, the race plan |
 | [Leave the pits in qualifying](#leave-the-pits-in-qualifying) | the qualifying exit time or its countdown |
 | [Car exiting the pits](#car-exiting-the-pits) | the pit exit call: when it speaks, its words, its voice |
-| [A car you're racing pits](#a-car-youre-racing-pits) | the pitting-car call: fill rate, pit lane times, its words |
+| [A car you're racing pits](#a-car-youre-racing-pits) | the pitting-car call: fill rate, pit lane times, its words; the call for a car serving a black flag |
 | [Black flag](#black-flag) | the black flag calls, his pit service off and back on |
 | [Pages update live](#pages-update-live) | the header's Refresh, when races.db reads the live recording, what the briefing, debrief or Track tab redraw on |
 
@@ -134,6 +134,7 @@ yours, so pit before the cars around you. Expect 0 to 3 lines a race.
 | He leaves his box within 3 s of you | "Smith is leaving his box. He will exit 1 second behind you, no new tires" | he's there at pit exit; does a line this late still help? (his, 12-24) |
 | IMSA races | the same without the tyre words | tyres go on with the fuel there, so Soma can't tell |
 | A car with a black flag, or damage it must fix | nothing until it leaves its box within 3 s of you | how long it's held can't be known (since 12-25) |
+| The car one place ahead or behind goes in with its black flag out (any race, before your stop too) | "Smith is in the pits, serving a black flag" | it was, and worth hearing (since 12-25) |
 
 **Runs**
 
