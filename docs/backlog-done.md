@@ -24,6 +24,8 @@ Checked against the code, the wiki and the human tests.
 
 ## Built 12-25
 
+- **Where he finished, in the Debrief** (12-25, his: "it says position, but I have no idea what position I finished in"). Its first tile, races
+  only: place in class, where he started, of how many, over all in multiclass, Soma's iRating estimate.
 - **"P" and a name, no number** (12-25, his, Langley and Michigan: "I'm still hearing times when it says P and then the name without the
   position"). The voice, not the call: the log had "P15 Moose behind", Kokoro's phonemes "P Moose". Over 63 names and P1 to P64, 62 % of
   "P15 Moose behind" lines lost the number, 58 % of "... in the Chevrolet went off"; none with the P and the number apart. GT3, LMP2 and

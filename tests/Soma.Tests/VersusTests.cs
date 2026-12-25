@@ -131,6 +131,26 @@ public class VersusTests(ITestOutputHelper output)
         Assert.Null(source.Against("20261225-151753", 91012258, 2, 63));
     }
 
+    /// <summary>Where he finished and started (his, 12-25). By hand from races.db: Michigan P13 from P9 of 20; the Glen 12-15 P21 of 37 GT3s
+    /// from P27, 30th over all; Langley's qualifying isn't a race.</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void WhereHeFinishedAndStarted()
+    {
+        if (Recordings.RaceDb() is not { } path)
+        {
+            output.WriteLine("races.db not on this machine, not checked");
+            return;
+        }
+        var source = new DebriefSource(path);
+        DebriefFinish michigan = source.Report("20261225-154637", 91012737, 2, 0.035)!.Finish!;
+        Assert.Equal((13, 9, 20, null), (michigan.Place, michigan.Started, michigan.Of, michigan.Overall));
+        Assert.Equal(-21.7, michigan.IRatingChange!.Value, 0.05);
+        DebriefFinish glen = source.Report("20261215-193922", 90773313, 2, 0.035)!.Finish!;
+        Assert.Equal((21, 27, 37, 30), (glen.Place, glen.Started, glen.Of, glen.Overall));
+        Assert.Null(source.Report("20261225-151753", 91012258, 1, 0.035)!.Finish);
+    }
+
     /// <summary>The Glen 12-15, two classes: the GT3 winner Cesare was P10 over all, 2 laps up at the end, so beside his lap 43 is Cesare's 45.</summary>
     [Fact]
     [Trait("Category", "Golden")]

@@ -2,6 +2,7 @@
 
 [Backlog](../backlog.md). The short list first, the full text of each below it.
 
+- **Easy things the Debrief leaves out**: go through what races.db has and pick
 - **Practice debrief**: where the time is, corner by corner
 - **Where the time goes, across the week**: the same corners over every session
 - **Facts view after a session**: what Soma said, what it held, and why
@@ -19,6 +20,13 @@ Parked:
 - **Incident debrief**: your count against the field's
 
 ## Full text
+
+### Easy things the Debrief leaves out
+
+- **Easy things the Debrief leaves out** (12-25, his: "There's a lot of things that could be on this debrief page that aren't ... it's like easy
+  stuff"; not overtakes: "never mind, don't include overtakes"). His place is built. In races.db already, for him to pick from: position lap by
+  lap, caution and green laps, his iRating and the strength of field, the iRating line against where he finished, why a car was out, incidents
+  against the field's, qualifying lap against race pace.
 
 ### Practice debrief
 

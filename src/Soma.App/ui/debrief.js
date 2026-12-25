@@ -164,6 +164,9 @@
     return Math.abs(along) >= across ? `${along > 0 ? "head" : "tail"} ${Math.abs(along)}` : `cross ${across}`;
   }
 
+  // "from P9 · of 20 · −22 iRating est."; with other classes, his place over all of them too.
+  const finishText = f => [f.started ? `from P${f.started}` : "", `of ${f.of}`, f.overall ? `P${f.overall} overall` : "",
+    f.iRatingChange != null ? `${f.iRatingChange < 0 ? "\u2212" : "+"}${Math.abs(f.iRatingChange).toFixed(0)} iRating est.` : ""].filter(Boolean).join(" \u00b7 ");
   function facts(d, weather) {
     const p = d.pace, burns = d.runs.map(r => r.fuelPerLapL).filter(v => v != null);
     const inc = d.incidents.length ? d.incidents[d.incidents.length - 1].total : 0;
@@ -173,6 +176,7 @@
       [`Best${tag}`, lapTime(q.myBestS), q.bestPlace && q.bestOf > 1 ? `${q.bestPlace} of ${q.bestOf} · class best ${lapTime(q.classBestS)}` : ""],
     ];
     const items = [
+      ...(d.finish ? [["Finished", `P${d.finish.place}`, finishText(d.finish)]] : []),
       ["Laps", d.laps.length],
       ...paceItems(p, d.paceWet ? ", dry" : ""),
       ...(d.paceWet ? paceItems(d.paceWet, ", wet") : []),
