@@ -61,14 +61,16 @@
     const name = s.name.replace(/\.sto$/i, "") || "unnamed";
     return !s.fixed ? name : name === "fixed" ? "fixed setup" : `${name} (fixed setup)`;
   };
-  const table = (rows, d) => `<table class="db-t su-t"><thead><tr><th></th><th>${esc(sideName(d.a))}</th><th>${esc(sideName(d.b))}</th></tr></thead><tbody>${rows}</tbody></table>`;
-  const row = r => `<tr class="${r.same ? "" : "diff"}"><td>${esc([r.part, r.name].filter(Boolean).join(" · "))}</td><td>${esc(r.a ?? "–")}</td><td>${esc(r.b ?? "–")}</td></tr>`;
+  const table = (rows, d) => `<table class="db-t su-t"><thead><tr><th></th><th>${esc(sideName(d.a))}</th><th class="su-ch"><span class="vh">Change</span></th><th>${esc(sideName(d.b))}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  // Higher or lower than the first setup, never better or worse: the colours are warm and cool, not green and red.
+  const change = c => c ? `<span class="su-${c.up ? "up" : "down"}" title="${esc(c.by ?? "")} ${c.up ? "higher" : "lower"}">${c.up ? "▲" : "▼"}${c.by ? ` ${esc(c.by)}` : ""}</span>` : "";
+  const row = r => `<tr class="${r.same ? "" : "diff"}"><td>${esc([r.part, r.name].filter(Boolean).join(" · "))}</td><td>${esc(r.a ?? "–")}</td><td class="su-ch">${change(r.change)}</td><td>${esc(r.b ?? "–")}</td></tr>`;
 
   function garage(d) {
     const all = $("su-all").checked, shown = d.garage.filter(r => all || !r.same), same = d.garage.filter(r => r.same).length;
     let section = null;
     const rows = shown.map(r => {
-      const head = r.section !== section ? `<tr class="win"><td colspan="3">${esc(r.section)}</td></tr>` : "";
+      const head = r.section !== section ? `<tr class="win"><td colspan="4">${esc(r.section)}</td></tr>` : "";
       section = r.section;
       return head + row(r);
     }).join("");

@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Soma;
 
@@ -57,6 +59,55 @@ internal sealed record CarSetup(string Name, bool Fixed, IReadOnlyList<SetupValu
 internal sealed record SetupRow(string Section, string Part, string Name, string? A, string? B)
 {
     public bool Same => A == B;
+
+    /// <summary>Which way B is from A (12-24, his: "up down arrows and colors"); null when they're the same or can't be
+    /// put in order.</summary>
+    public SetupChange? Change => SetupChange.Of(A, B);
+}
+
+/// <summary>Higher or lower than the other setup, and by how much; null <paramref name="By"/> when there's no one amount
+/// (a range, a fraction). Signed as written: camber -3.3 is lower than -3.0.</summary>
+internal sealed partial record SetupChange(bool Up, string? By)
+{
+    public static SetupChange? Of(string? a, string? b)
+    {
+        if (a is null || b is null || a == b)
+        {
+            return null;
+        }
+        Match ma = Value().Match(a), mb = Value().Match(b);
+        // Only like with like: "D4" and "D5", "50.3 mm" and "50.7 mm"; never "5 clicks" and "5 mm".
+        if (!ma.Success || !mb.Success || Part(ma, "before") != Part(mb, "before") || Part(ma, "unit") != Part(mb, "unit"))
+        {
+            return null;
+        }
+        return ma.Groups["high"].Success || mb.Groups["high"].Success ? Ranges(ma, mb) : One(ma, mb);
+    }
+
+    private static SetupChange? One(Match a, Match b)
+    {
+        decimal by = Number(b, "low") - Number(a, "low");
+        string unit = Part(b, "unit");
+        bool plain = !unit.Any(char.IsAsciiDigit); // the "1/4" of "2 1/4 in" isn't a unit
+        string shown = unit.TrimStart().StartsWith('(') ? "" : unit; // "10 (ABS)"
+        return by == 0 ? null : new SetupChange(by > 0, plain ? Math.Abs(by).ToString("0.###", CultureInfo.InvariantCulture) + shown : null);
+    }
+
+    /// <summary>"26 to 32 °C" against "25 to 26 °C", or against "18 °C": only when both ends move the same way.</summary>
+    private static SetupChange? Ranges(Match a, Match b)
+    {
+        int low = Math.Sign(Number(b, "low") - Number(a, "low")), high = Math.Sign(High(b) - High(a));
+        return low + high == 0 ? null : new SetupChange(low + high > 0, null); // opposite ways add to 0
+    }
+
+    private static string Part(Match m, string group) => m.Groups[group].Value;
+
+    private static decimal High(Match m) => Number(m, m.Groups["high"].Success ? "high" : "low");
+
+    private static decimal Number(Match m, string group) => decimal.Parse(m.Groups[group].Value, NumberStyles.Float, CultureInfo.InvariantCulture);
+
+    [GeneratedRegex(@"^(?<before>[A-Za-z ]*)(?<low>[+-]?\d{1,9}(\.\d{1,6})?)( to (?<high>[+-]?\d{1,9}(\.\d{1,6})?))?(?<unit>.*)$", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex Value();
 }
 
 /// <summary>Two setups side by side.</summary>

@@ -162,7 +162,8 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   Read from the recordings when he picks one (1 to 3 s, kept after that), not from races.db, so there's no builder bump.
   `SetupReader` takes the garage sheet in effect while he drove (the last one, if he drove two in a session) and the
   in-car settings and weather from the frames: the session YAML only hears of an in-car change once he's out of the car.
-  `SetupCompare` puts a corner's left and right on one row when both read the same. Only sessions Soma recorded.
+  `SetupCompare` puts a corner's left and right on one row when both read the same; an arrow says
+  whether the second is higher or lower, and by how much (`SetupChange`). Only sessions Soma recorded.
 - **Race history** (`RaceHistoryStore.cs`, `RaceHistory.cs`): every race and who was in it, for
   "drivers you've raced before".
 - **Recorder** (`Recorder.cs`): every live run is written to `recordings/<start time>/`: all

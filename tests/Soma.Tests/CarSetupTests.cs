@@ -94,6 +94,29 @@ public class CarSetupTests
             rows.Select(r => $"{r.Part} / {r.Name}: {r.A}, {r.B}"));
     }
 
+    /// <summary>His, 12-24: "up down arrows and colors". An arrow only where one is truly higher.</summary>
+    [Theory]
+    [InlineData("50.3 mm", "50.7 mm", "up 0.4 mm")]
+    [InlineData("10 (ABS)", "9 (ABS)", "down 1")]
+    [InlineData("D4", "D5", "up 1")]
+    [InlineData("-3.0°", "-3.3°", "down 0.3°")]
+    [InlineData("+1.5 mm", "-0.5 mm", "down 2 mm")]
+    [InlineData("53.00%", "51.00%", "down 2%")]
+    [InlineData("1 1/4\"", "2 1/4\"", "up")]
+    [InlineData("26 to 32 °C", "25 to 26 °C", "down")]
+    [InlineData("20 to 21 °C", "18 °C", "down")]
+    [InlineData("0 to 9 km/h", "12 to 23 km/h", "up")]
+    [InlineData("20 to 30 °C", "22 to 28 °C", "")]
+    [InlineData("53.0 L", "53.0 L", "")]
+    [InlineData("5 clicks", "6 mm", "")]
+    [InlineData("Not Fitted", "Fitted", "")]
+    [InlineData("9°", null, "")]
+    public void ADifferenceSaysWhichWay(string? a, string? b, string expected)
+    {
+        SetupChange? change = SetupChange.Of(a, b);
+        Assert.Equal(expected, change is null ? "" : $"{(change.Up ? "up" : "down")} {change.By}".TrimEnd());
+    }
+
     [Theory]
     [InlineData("20261224-200218|12345|2", true)]
     [InlineData("20261224-200218|0|0", true)]
