@@ -1307,10 +1307,20 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
-**Handoff, 12-24, race outlook designed, pit window scored (read this one first; the 12-23 one below is still the code state):**
+**Handoff, 12-24 21:45, sign-off (read this one first):**
+- **On `main`, pushed, in the release build:** drivers by name, cars exiting the pits, "A car you're racing pits".
+- **Branch `claude/black-flag`, his to merge:** the black flag calls, and his pit service off until it's served. Built and
+  tested, not merged, not pushed, not published: he signed off before answering. The release build doesn't have it.
+- **Human tests, his:** "Black flag" (after the merge and a publish), "A car you're racing pits", "Car exiting the pits".
+- **Mine, not done:** check the Ahsan call (20:48, `20261224-200218`) against where the car came out, add it to the test's Runs.
+- **Black flag, open:** iRacing's data has no penalty type or length, so his HUD element stays on. No screen reading (his).
+- **Read-aloud (local):** the voice is Alan now, one speaker, no randomness. His last word was that the speed hadn't changed:
+  Alan is slower, so 1.3 undid it; set to 1.8 after he signed off, unheard by him.
+
+**Handoff, 12-24 morning, race outlook designed, pit window scored:**
 - **On `main` (his OK, 12-24):** the pit window math and its score; nothing spoken, nothing to test in the car.
-- **Said in the car from 8 in 10** of the sure names right (his; 73 % now), with careful wording that firms up as it improves.
-- **Branch `claude/pit-window-in-pits`, his to merge:** cars in the pits when asked are placed by the fuel they need, no tyres (his); found 60 to 66 %.
+- **Said in the car from 8 in 10** of the sure names right (his; 77 % now), with careful wording that firms up as it improves.
+- **Merged (12-24):** cars in the pits when asked are placed by the fuel they need, no tyres (his); found 60 to 66 %.
 - **Next on it (?):** ask again just before pit entry; most of the cars in the pits, or about to stop, have shown their hand by then.
 - **He owes, no hurry:** the **?** items in Pit window traffic (window from 2 s ahead of his exit, who catches him on the out
   lap, "if he stays out" for cars due to stop).
