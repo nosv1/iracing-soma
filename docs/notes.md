@@ -1318,7 +1318,7 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 **Handoff, 12-25 10:15, after Motegi (`20261225-091150`; read this one first):**
 - **Built on `claude/quali-calls`, 12-25** (backlog-done): the four qualifying calls, the leader's stop in the laps left, a position a hair
-  below zero at the line. 1,093 tests pass. **?** his sign-off on the leader's stop formula (Strategy math).
+  below zero at the line. 1,093 tests pass. The leader's stop formula: his OK, with his reserve at 1.3 laps.
 - **Frame rate settled:** 40-odd AI, median 72 fps, lowest 69.6, never under 50 (Ricard: 6.7 % under). He noticed no trouble.
 - **Human tests still to run:** Black flag, A car you're racing pits, "Car exiting pits".
 - **Context:** he minds how fast it goes. Print small tables from a recording, never a whole lap.

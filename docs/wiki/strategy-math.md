@@ -162,7 +162,8 @@ His design (12-10): the leader ends the race.
   done. Out of the Glen pits with 30 minutes left and laps down, taking them off said "Fuel to the end" on 15 laps of fuel
   with 19 to go.
 - Before he has a lap time: the leader's pace (more laps, the safe side).
-- **The leader's stops still to come** (12-25, Motegi; **?** his sign-off): a timed road race, a leader of his class. Laps it's
+- **The leader's stops still to come** (12-25, Motegi; **his OK, 12-25**: a leader a lap short can save it and skip the
+  stop, a lap more to race; no margin in the rule for that, he raises his reserve from 1.1 to 1.3 laps instead): a timed road race, a leader of his class. Laps it's
   short = `its laps left − (laps in a tank − laps since its last stop)`, his own tank and burn; its time in the pits =
   `stops × the fixed part + laps short × L/lap ÷ fill rate`, taken off the clock it has to drive in and added to when it finishes. Fuel
   only, so it's the least it can be. There: 4 laps short, 22.9 + 4 × 3.19 ÷ 2.60 = 27.8 s; the race counted 11 laps (12 without,
