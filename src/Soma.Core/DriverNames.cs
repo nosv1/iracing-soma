@@ -110,6 +110,10 @@ internal sealed class DriverNames
 
     private EventFact WithNames(EventFact fact, Session session, bool said)
     {
+        if (fact.Brief) // the place every time and no car: short, and nothing of it counts as heard
+        {
+            return Spoken(session, fact.CarAbout) is { } driver && PlaceOf(session, fact.CarAbout) is > 0 and var at ? fact with { Name = $"P{at} {driver}" } : fact;
+        }
         switch (fact)
         {
             case AroundFact around:

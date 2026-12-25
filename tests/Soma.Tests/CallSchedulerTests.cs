@@ -178,7 +178,18 @@ public class CallSchedulerTests
         Assert.Equal([Caught], scheduler.Due([Caught, Behind], 0.01, Ticked(Moment.Spot1), spots)); // Behind bumped to spot 2
         scheduler.CutOff(Caught, 0.05, spots);
         Assert.Empty(scheduler.Due([], 0.3, Ticked(Moment.Spot1), spots));
-        Assert.Equal([Caught], scheduler.Due([], 0.55, Ticked(Moment.Spot1), spots));
+        Assert.Equal([Caught with { Moved = true }], scheduler.Due([], 0.55, Ticked(Moment.Spot1), spots));
+    }
+
+    /// <summary>Moved once, then dropped (12-25, Michigan: one call was cut off and moved lap after lap).</summary>
+    [Fact]
+    public void CutOffTwiceIsDropped()
+    {
+        var scheduler = new CallScheduler();
+        var spots = new TrackSpots(0.2, 0.5);
+        Assert.Empty(scheduler.Due([], 0.1, Ticked(Moment.Spot1), spots));
+        scheduler.CutOff(Caught with { Moved = true }, 0.3, spots);
+        Assert.Empty(scheduler.Due([], 0.55, Ticked(Moment.Spot1), spots));
     }
 
     /// <summary>Cut off with no spot left before the line: dropped; the next lap's calls replace it.</summary>

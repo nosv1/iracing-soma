@@ -86,6 +86,22 @@ internal sealed class AudioOut : IDisposable
         return memory.ToArray();
     }
 
+    /// <summary>A spotter line that can wait ("Still there"): not over the engineer. False when he's talking (12-25, Michigan: half of
+    /// what cut the engineer off was "Still there", which he knew).</summary>
+    public bool TryPlaySpotter(byte[] wav)
+    {
+        ArgumentNullException.ThrowIfNull(wav);
+        lock (_lock)
+        {
+            if (_output is { PlaybackState: PlaybackState.Playing } && _onEngineerCut is not null)
+            {
+                return false;
+            }
+        }
+        PlaySpotter(wav);
+        return true;
+    }
+
     public void PlaySpotter(byte[] wav)
     {
         ArgumentNullException.ThrowIfNull(wav);

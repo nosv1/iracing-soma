@@ -300,7 +300,7 @@ internal sealed class CallScheduler
     {
         ArgumentNullException.ThrowIfNull(fact);
         ArgumentNullException.ThrowIfNull(spots);
-        if (!IsLapFact(fact) || playerLapDist is not { } now || now < 0)
+        if (!IsLapFact(fact) || fact.Moved || playerLapDist is not { } now || now < 0)
         {
             return;
         }
@@ -316,7 +316,7 @@ internal sealed class CallScheduler
             return;
         }
         next.Clear();
-        next.Add(fact);
+        next.Add(fact with { Moved = true }); // once: at Michigan one call went round eight times (12-25)
     }
 
     /// <summary>New lap facts arrive on the crossing frame: due now if the spot is between the
