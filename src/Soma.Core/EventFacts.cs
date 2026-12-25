@@ -80,6 +80,27 @@ internal sealed record PaceCarFact(bool Rolling, double? AwayS = null) : EventFa
     };
 }
 
+/// <summary>Where the pace car is on an oval while he catches the pack (his, 12-25; the words are his, near enough).</summary>
+internal sealed record PaceCarAtFact(OvalSpot Spot) : EventFact
+{
+    public override string ToSpeech() => Spot switch
+    {
+        OvalSpot.Turn1 => "Pace car entering turn 1",
+        OvalSpot.Turn2 => "Pace car in turn 2",
+        OvalSpot.BackStraight => "Pace car on the back straight",
+        OvalSpot.Turn3 => "Pace car entering turn 3",
+        OvalSpot.Turn4 => "Pace car in turn 4",
+        OvalSpot.FrontStretch => "Pace car on the front stretch",
+        _ => throw new InvalidOperationException($"no words for {Spot}"),
+    };
+}
+
+/// <summary>The green is next (his, 12-25: "maybe just a get ready call").</summary>
+internal sealed record GetReadyFact : EventFact
+{
+    public override string ToSpeech() => "Get ready";
+}
+
 /// <summary>His yellow went off: past the incident (Chris, 12-09). Placeholder wording.</summary>
 internal sealed record YellowClearedFact : EventFact
 {
@@ -584,7 +605,8 @@ internal static class CountdownPhrases
         new BoxReminderFact().ToSpeech(),
         .. new[] { SessionFlags.Blue, SessionFlags.Yellow, SessionFlags.Green, SessionFlags.Debris }.Select(FlagsChangedFact.Phrase),
         new YellowClearedFact().ToSpeech(),
-        new PaceCarFact(Rolling: false).ToSpeech(),
+        new PaceCarFact(Rolling: false).ToSpeech(), new GetReadyFact().ToSpeech(),
+        .. Enum.GetValues<OvalSpot>().Select(s => new PaceCarAtFact(s).ToSpeech()),
         new LappedAheadFact(1, LappedAheadWatch.DefaultMarkS, []).ToSpeech(),
         .. Enumerable.Range(1, LappingSeconds).Select(s => new BlueFact(0, s, First: false).ToSpeech()),
         .. Approaching(Session.Prototype, 1), .. Approaching(Session.Prototype, 2), .. Approaching(Session.Prototype, 3), .. Approaching(null, 1),

@@ -227,6 +227,9 @@ internal sealed class Pipeline(
     /// said; null: <see cref="TurnPicks"/>.</summary>
     public Func<int, double[]>? PitExitTurns { get; set; }
 
+    /// <summary>An oval's turns and straights, for where the pace car is (12-25); null: not said.</summary>
+    public Func<int, IReadOnlyList<OvalPlace>>? OvalPlaces { get; set; }
+
     /// <summary>iRacing's number of the session under way, -1 before one (the Debrief follows it, 12-19).</summary>
     public int SessionNum => Volatile.Read(ref _sessionNum);
 
@@ -555,6 +558,9 @@ internal sealed class Pipeline(
         player.Fuel.OvalMarginLaps = current.FuelOvalMarginLaps; // the fuel call's stops count as the plan's (12-20)
         player.Fuel.RoadMarginL = current.FuelRoadMarginL;
         player.Turns.LeadS = current.TurnLeadS;
+        player.PaceCar.ApartS = current.PaceCarApartS;
+        player.PaceCar.PackGapM = current.PaceCarPackGapM;
+        player.PaceCar.PackSpeed = current.PaceCarPackSpeed;
         player.BlueFlags.WindowS = current.LappingWindowS;
         player.Approach.WindowS = current.LappingWindowS;
         player.Approach.MarksS = current.ApproachMarksS;
@@ -621,6 +627,10 @@ internal sealed class Pipeline(
         _lastSaid = null;
         _rulesSeen = null; // the new player, queue and spotter take the settings on this frame
     }
+
+    /// <summary>Ovals (his, 12-25): get ready for the green, and where the pace car is while he catches the pack.</summary>
+    private IEnumerable<EventFact> PaceCarFacts(Session session, int trackId) =>
+        new EventFact?[] { _player.GetReady.Update(session), _player.PaceCar.Update(session, OvalPlaces?.Invoke(trackId) ?? []) }.OfType<EventFact>();
 
     /// <summary>The next frame starts a session of its own (<see cref="StartEvent"/>).</summary>
     private bool _freshSession;
@@ -761,6 +771,7 @@ internal sealed class Pipeline(
             {
                 facts.Add(turn);
             }
+            facts.AddRange(PaceCarFacts(_session, frame.Info.Weekend.TrackId));
             while (_cut.TryDequeue(out EventFact? cut))
             {
                 _names.Forget(cut.CarAbout);

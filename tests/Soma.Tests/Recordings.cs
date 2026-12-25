@@ -19,6 +19,21 @@ internal static class Recordings
         return id => all.GetValueOrDefault(id) ?? [];
     }
 
+    /// <summary>Each oval's turns and straights by track id, for replays, as <see cref="Turns"/> (tests/oval-places.json, written by
+    /// <see cref="PaceCarWatchTests.HisOvalsHaveTheirTurns"/>).</summary>
+    public static Dictionary<int, List<OvalPlace>> OvalPlacesById() =>
+        (System.Text.Json.JsonSerializer.Deserialize<Dictionary<int, Dictionary<string, double>>>(File.ReadAllText(OvalPlacesFile))
+            ?? throw new InvalidOperationException($"{OvalPlacesFile} is empty"))
+        .ToDictionary(t => t.Key, t => t.Value.Select(p => new OvalPlace(p.Value, Enum.Parse<OvalSpot>(p.Key))).ToList());
+
+    public static Func<int, IReadOnlyList<OvalPlace>> Ovals()
+    {
+        Dictionary<int, List<OvalPlace>> all = OvalPlacesById();
+        return id => all.GetValueOrDefault(id) ?? [];
+    }
+
+    public static string OvalPlacesFile => Path.Combine(RepoRoot, "tests", "oval-places.json");
+
     public static string TurnsFile => Path.Combine(RepoRoot, "tests", "turns.json");
 
     public static RecordingLoader Loader(string name) => new(Path.Combine(Root, name));

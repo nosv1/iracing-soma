@@ -59,8 +59,30 @@
     if (!shown) return;
     $("bf-grid-h").innerHTML = GRID_TITLES[shown.order];
     $("bf-grid-facts").innerHTML = gridFacts(shown).map(([label, big, small]) => `<span>${esc(label)} <b>${esc(big)}</b> ${esc(small)}</span>`).join("");
-    $("bf-grid-rows").innerHTML = `<table class="db-t"><thead><tr><th scope="col">#</th><th scope="col">Driver</th><th scope="col">iRating</th>${shown.order === "byIRating" ? "" : `<th scope="col" title="Best qualifying lap">Time</th>`}`
-      + `<th scope="col" title="Your iRating change if you finish in this place, an estimate">Worth</th></tr></thead><tbody>${gridRows(shown)}</tbody></table>`;
+    const cols = GRID_COLUMNS.filter(c => c.when(shown));
+    $("bf-grid-rows").innerHTML = `<table class="db-t"><thead><tr>${cols.map(c => `<th scope="col"${c.title ? ` title="${c.title}"` : ""}>${c.head}</th>`).join("")}</tr></thead>`
+      + `<tbody>${gridRows(shown, cols)}</tbody></table>`;
+  }
+  // The grid's columns (12-25, his: "the iRating ranking in there too ... up-down arrows compared to the grid ... their safety rating,
+  // license"). By iRating, the # is the rank already. An arrow has its count and its words, so it reads without its colour.
+  const ordered = g => g.order !== "byIRating";
+  const GRID_COLUMNS = [
+    { head: "#", when: () => true, cell: (r, g, i) => r.place ?? (ordered(g) ? "\u2013" : i + 1) },
+    { head: "Driver", when: () => true, cell: r => {
+      const note = r.me ? "you" : r.racedBefore ? `raced ${r.racedBefore}\u00d7` : "";
+      return `${esc(r.name)}${note ? ` <small>${note}</small>` : ""}`;
+    } },
+    { head: "Licence", title: "Licence class and safety rating", when: g => g.rows.some(r => r.licence), cell: r => esc(r.licence ?? "\u2013") },
+    { head: "iRating", when: () => true, cell: r => r.iRating || "\u2013" },
+    { head: "Rank", title: "Place by iRating in your class. \u25b2 on the grid ahead of it, \u25bc behind it, by that many places",
+      when: g => ordered(g) && g.expected != null, cell: r => r.rank == null ? "\u2013" : `${r.rank}${arrow(r.aheadOfRank)}` },
+    { head: "Time", title: "Best qualifying lap", when: ordered, cell: r => r.qualiS ? lapText(r.qualiS, 3) : "no time" },
+    { head: "Worth", title: "Your iRating change if you finish in this place, an estimate", when: () => true, cell: r => r.changeHere != null ? points(r.changeHere) : "" },
+  ];
+  function arrow(places) {
+    if (!places) return `<span class="bf-move"></span>`; // the slot, so the ranks line up
+    const n = Math.abs(places), up = places > 0, says = `${n} ${n === 1 ? "place" : "places"} ${up ? "ahead of" : "behind"} iRating rank`;
+    return `<span class="bf-move ${up ? "up" : "down"}" title="${says}"><span aria-hidden="true">${up ? "\u25b2" : "\u25bc"}${n}</span><span class="vh">, ${says}</span></span>`;
   }
   function gridFacts(g) {
     const facts = [], mine = g.rows.find(r => r.me);
@@ -74,15 +96,13 @@
     return facts;
   }
   // The line goes under the last place that gains; none when every place does, or none do.
-  function gridRows(g) {
+  function gridRows(g, cols) {
     let gains = false;
     return g.rows.map((r, i) => {
-      const place = r.place ?? (g.order === "byIRating" ? i + 1 : null), under = gains && r.changeHere != null && r.changeHere <= 0;
+      const under = gains && r.changeHere != null && r.changeHere <= 0;
       gains = r.changeHere > 0;
-      const note = r.me ? "you" : r.racedBefore ? `raced ${r.racedBefore}\u00d7` : "";
-      return (under ? `<tr class="line"><td colspan="${g.order === "byIRating" ? 4 : 5}">iRating line: below here loses</td></tr>` : "")
-        + `<tr${r.me ? ` class="best"` : ""}><td>${place ?? "\u2013"}</td><td>${esc(r.name)}${note ? `<small>${note}</small>` : ""}</td>`
-        + `<td>${r.iRating || "\u2013"}</td>${g.order === "byIRating" ? "" : `<td>${r.qualiS ? lapText(r.qualiS, 3) : "no time"}</td>`}<td>${r.changeHere != null ? points(r.changeHere) : ""}</td></tr>`;
+      return (under ? `<tr class="line"><td colspan="${cols.length}">iRating line: below here loses</td></tr>` : "")
+        + `<tr${r.me ? ` class="best"` : ""}>${cols.map(c => `<td>${c.cell(r, g, i)}</td>`).join("")}</tr>`;
     }).join("");
   }
 

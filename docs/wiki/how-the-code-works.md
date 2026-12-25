@@ -165,7 +165,13 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   keeps it until the YAML or the session changes; it goes to the page with `/api/state` (`status.grid`), shown while the loaded
   session's track and car are the ones picked. The order is iRacing's `QualifyResultsInfo`, drivers without a time included:
   checked on 47 recorded races, it's how the cars lined up. Before the race session it's "so far"; before the first time, and
-  in an event with no qualifying (iRacing gives no list, ever), the field is listed by iRating.
+  in an event with no qualifying (iRacing gives no list, ever), the field is listed by iRating. Each driver also has a licence and
+  safety rating, and a rank by iRating in the class with an arrow against the grid: ▲3 starts three places ahead of the rank, ▼3
+  behind (12-25, his). AI drivers and some hosted sessions have no licence ("R 0.00", "R 0.01"): none shown.
+- **The safety rating in the briefing** (12-25, his): the last row of the race plan, in a loaded official session, for its track and car:
+  his licence, the rating he wants, the incidents it allows over the race length on the page (laps × turns ÷ corners per incident) and
+  the laps per incident. `BriefingRows.SafetyRow` uses the live call's sum (`IncidentWatch.For`); a timed race uses the plan's laps, the grid's
+  call the laps he expects from his own pace, so the two can differ by a lap's worth. An estimate: iRacing publishes no formula.
 - **The Setups tab** (12-24, his: "need a way to compare iracing setups"): two sessions he drove, what differs first.
   Read from the recordings when he picks one (1 to 3 s, kept after that), not from races.db, so there's no builder bump.
   `SetupReader` takes the garage sheet in effect while he drove (the last one, if he drove two in a session) and the

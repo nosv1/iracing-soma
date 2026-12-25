@@ -37,10 +37,11 @@ public class BriefingLiveTests
                CarScreenName: Super Formula Lights 324
             """;
 
-        LiveCombo live = LiveCombo.From(SessionInfoYaml.Parse(yaml))!;
+        SessionInfo info = SessionInfoYaml.Parse(yaml);
+        LiveCombo live = LiveCombo.From(info)!;
 
         Assert.Equal(new LiveCombo(324, "Tsukuba Circuit - 2000 Full", 178, "Super Formula Lights 324", 46.0, "road",
-            new RaceLength(null, 20.0), new RaceLength(null, null)) { FullTankL = 46.0 }, live); // no BoP cap: the same tank
+            new RaceLength(null, 20.0), new RaceLength(null, null)) { FullTankL = 46.0, Info = info }, live); // no BoP cap: the same tank
     }
 
     /// <summary>Langley, 640 m, an oval under 1700 m: a short oval. Race 35 laps, qualifying 2 laps.</summary>
@@ -66,6 +67,48 @@ public class BriefingLiveTests
         Assert.Null(LiveCombo.From(null));
         var noCar = new SessionInfo(new WeekendInfo(1, 2, TrackId: 201), [], [new DriverEntry(0, "Chris", UserId: 1)], DriverCarIdx: 0);
         Assert.Null(LiveCombo.From(noCar));
+    }
+
+    /// <summary>Talladega 12-25, official, 25 laps, 4 turns, his B 1.38 wanting 3.00: the chart's B just under 3.00 is
+    /// 23 + 0.99 × (44 − 23) = 43.79 corners an incident. 25 × 4 ÷ 43.79 = 2.28, so 2; one every 43.79 ÷ 4 = 10.9 laps. 50 laps
+    /// as he types it: 4.57, so 4. A timed race: the plan's laps once its stops are off the clock.</summary>
+    [Fact]
+    public void WhatHisSafetyRatingAllows()
+    {
+        SessionInfo info = Recordings.Frames("quali_disqualified")[0].Info;
+        BriefingRow row = BriefingRows.SafetyRow(info, new RaceLength(25, null), null, 3.0)!;
+        Assert.Equal(("Safety rating", "Thin", "B 1.38, you want 3.00: 2x allowed in 25 laps · 1x every 10.9 laps"), (row.What, row.Status, row.Value));
+        Assert.Equal("25 laps × 4 turns ÷ 44 corners an incident", row.Source);
+        Assert.Contains("4x allowed in 50 laps", BriefingRows.SafetyRow(info, new RaceLength(50, null), null, 3.0)!.Value, StringComparison.Ordinal);
+        var timed = new RacePlan(28, null, false, 28, 90, 1, 60, 25);
+        Assert.Contains("2x allowed in 25 laps", BriefingRows.SafetyRow(info, new RaceLength(null, 30), timed, 3.0)!.Value, StringComparison.Ordinal);
+    }
+
+    /// <summary>The same number as the grid's call for the same laps.</summary>
+    [Fact]
+    public void TheAllowanceIsTheCalls()
+    {
+        SessionInfo info = Recordings.Frames("quali_disqualified")[0].Info;
+        Assert.Contains($" {IncidentWatch.For(info, 200, 3.5)}x allowed", BriefingRows.SafetyRow(info, new RaceLength(200, null), null, 3.5)!.Value, StringComparison.Ordinal);
+    }
+
+    /// <summary>A timed race with no lap of his yet: the rate, without the race's count.</summary>
+    [Fact]
+    public void WithoutTheRacesLapsItIsTheRate()
+    {
+        BriefingRow row = BriefingRows.SafetyRow(Recordings.Frames("quali_disqualified")[0].Info, new RaceLength(null, 20), null, 3.0)!;
+        Assert.Equal("B 1.38, you want 3.00: 1x every 10.9 laps", row.Value);
+    }
+
+    /// <summary>Hosted (the Glen's AI race), no corners, or nothing loaded: no row.</summary>
+    [Fact]
+    public void OnlyAnOfficialSessionHasOne()
+    {
+        var length = new RaceLength(25, null);
+        SessionInfo official = Recordings.Frames("quali_disqualified")[0].Info;
+        Assert.Null(BriefingRows.SafetyRow(null, length, null, 3.0));
+        Assert.Null(BriefingRows.SafetyRow(Recordings.Frames("glen_stale_estimate")[0].Info, length, null, 3.0));
+        Assert.Null(BriefingRows.SafetyRow(official with { Weekend = official.Weekend with { Turns = 0 } }, length, null, 3.0));
     }
 
     /// <summary>A track and car races.db has never seen: listed first, and briefed with the session's lengths (30 laps,

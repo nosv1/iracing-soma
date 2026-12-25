@@ -6,6 +6,7 @@
 - **Next car ahead, after a pass**: who, the gap, faster or not
 - **Slowest car ahead**: skip cars that pitted that lap
 - **Overtake threat before a long straight**: a car within 0.4 s: defend, get a good exit
+- **Which line is faster, two wide on an oval**: which line to pick, coming up behind a field two wide
 - **Rejoin report**: after a spin: your place, who's ahead and behind
 - **Ghost cars**: a car that stops reporting goes in a bin
 - **Other cars' flags**: "P5 has the meatball"
@@ -39,6 +40,26 @@ Parked:
   a car behind within 0.4 s as he comes up to a long straight. The straights are the learned call windows
   (`StraightWindows`, from his clean laps per track, each with its length); "long" is a share of the lap. 0.4 s and the
   length are settings. Wording and the moment (before the corner onto the straight, or at its exit) are his.
+
+### Which line is faster, two wide on an oval
+
+- **Which line is faster, two wide on an oval** (12-25, his: "any way to detect what line is moving faster? Like sometimes we're side by side,
+  two wide the whole time, but one line is moving faster"; spotter or engineer, proof; decision: which line to be in). iRacing gives no
+  car's lateral place, but the spotter's data says which side a car beside him is on, and two cars that overlap can't be in the same line.
+  **Measured 12-25** (Talladega x2, Michigan x2, Nashville, green laps):
+  - Speed isn't the problem: position noise is 2 to 5 cm, the line beside him typically differs by 0.7 m/s (2.6 km/h).
+  - Who is in which line is: the whole pack sorted into two lines in 25 to 63 % of moments, and then only 19 % of cars within 60 m got one.
+  - Averaged over 3 s, a verdict from the cars beside him at 1 m/s or more still holds 5 s later 84 % of the time (97 cases), 10 s later
+    82 % (95), a lap later 72 % (78); at 0.6 m/s 79, 72 and 65 %. A coin is 50. Cases within a race aren't all independent.
+
+  So a call can say what the line beside him is doing now ("Outside's moving"), not which line is faster today. **Open, his:** the words,
+  how big a difference, how often, and only two wide. Not tested: short tracks, and whether changing lines would have gained him anything.
+  Test from the recordings above first.
+
+  **What he wants (12-25; low priority, his: "it'd be wicked, but it's not the priority right now"):** "which line, when the field is side
+  by side, is looking fast, especially if I have an option to pick which line". So from behind the field, where nobody is beside him and
+  the spotter's side is no help. Claude's idea (?), not tested: split the cars ahead by their overlaps and name a car, not a side
+  ("Smith's line is moving"), as he can see where Smith is. Measure first how often the cars ahead split into two lines from there.
 
 ### Rejoin report
 

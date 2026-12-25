@@ -55,6 +55,8 @@ internal sealed class Session
     public double FuelLevelL { get; set; } = -1;
     /// <summary>Full-course caution (irsdk caution / caution waving, 0x4000 / 0x8000): not spoken as a flag.</summary>
     public bool UnderCaution { get; set; }
+    /// <summary>iRacing's green held (irsdk_greenHeld): the pace car is about to pit, the green comes next.</summary>
+    public bool GreenHeld { get; set; }
     public bool PitsOpen { get; set; } = true;
     public int TireSetLimit { get; set; }
     public int TireSetsAvailable { get; set; }
@@ -237,6 +239,9 @@ internal sealed class Session
 
     /// <summary>irsdk_caution | irsdk_cautionWaving.</summary>
     public const uint CautionBits = 0x4000 | 0x8000;
+
+    /// <summary>irsdk_greenHeld.</summary>
+    public const uint GreenHeldBit = 0x0400;
 
     /// <summary>How pace is read (the player's settings; set by the player each frame).</summary>
     public PaceWindow PaceWindow { get; set; } = new();
@@ -428,6 +433,7 @@ internal sealed class Session
             SpeedMs = frame.SpeedMs,
             FuelLevelL = frame.FuelLevelL,
             UnderCaution = (frame.SessionFlags & CautionBits) != 0,
+            GreenHeld = (frame.SessionFlags & GreenHeldBit) != 0,
             PitsOpen = frame.PitsOpen,
             TireSetLimit = frame.TireSetLimit,
             TireSetsAvailable = frame.TireSetsAvailable,
@@ -515,6 +521,7 @@ internal sealed class Session
         SpeedMs = newSession.SpeedMs;
         FuelLevelL = newSession.FuelLevelL;
         UnderCaution = newSession.UnderCaution;
+        GreenHeld = newSession.GreenHeld;
         PitsOpen = newSession.PitsOpen;
         TireSetLimit = newSession.TireSetLimit;
         TireSetsAvailable = newSession.TireSetsAvailable;

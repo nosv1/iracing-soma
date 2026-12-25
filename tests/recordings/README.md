@@ -25,6 +25,8 @@ Fixtures in the recorder's format (`frames.txt` + `yaml_history/`), read with `L
 | `setup_high_downforce` | 12-24 40 min race at Road America, 2800–2875 s, a frame a second, only the vars the Setups tab reads: driving on brake bias 51 %, ABS 9, TC 8 while the YAML says 53, 10, 10; the YAML follows once he's out, then goes back | scratch script, from the archive |
 | `setup_fixed` | 12-24 20 min race at Road America on iRacing's fixed setup, 100–130 s, the same | the same |
 | `road_america_wind` | the same race, 225–385 s, a frame a second, only the vars the Debrief's weather reads: the grid, lap 1 and into the pits, wind from the north at 13 to 17 km/h on the lap; its YAML is `setup_fixed`'s | scratch script, from the archive |
+| `michigan_catches_pack` | 12-12 Michigan truck race, 228–300 s: caution, the pace car out at 234 s, he drives round at 217 to 279 km/h and is in line from about 290 s | `trim_recording.py` |
+| `michigan_restart` | same race, 507–525 s: green held 510.0 s, pace car in 517.8, green 523.2 | `trim_recording.py` |
 | `lanier_rolling_start` | 12-10 Lanier race, 95–200 s: parade laps (state 3, everyone iRacing position 0) to the green at 163 s; a pass was said under the pace car at 123 s | `trim_recording.py` |
 | `pace_car_parked` | 12-10 Charlotte race, 170–260 s: green at 185 s; the pace car off pit road but parked at pit exit ("approaching pits") from 203 s on, read as rolling all race | `trim_recording.py` |
 | `went_off` | 10-20 race, 300–420 s: P6 (car 6) off at 384.1 s about 380 m ahead of him (P10), inside the yellow range; back up to speed at 395 s | `trim_recording.py` |

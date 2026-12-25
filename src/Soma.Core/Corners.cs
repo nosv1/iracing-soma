@@ -87,14 +87,14 @@ internal static class Corners
     }
 
     /// <summary>The heading change at each point (wrapped to ±π), from the point before to the point after.</summary>
-    private static double[] Turning(IReadOnlyList<double[]> p)
+    public static double[] Turning(IReadOnlyList<double[]> p, double minStepM = 0.01)
     {
         int n = p.Count;
         double[] turn = new double[n];
         for (int i = 0; i < n; i++)
         {
             double[] a = p[(i - 1 + n) % n], b = p[i], c = p[(i + 1) % n];
-            if (Math.Abs(c[0] - b[0]) + Math.Abs(c[1] - b[1]) < 0.01 || Math.Abs(b[0] - a[0]) + Math.Abs(b[1] - a[1]) < 0.01)
+            if (Math.Abs(c[0] - b[0]) + Math.Abs(c[1] - b[1]) < minStepM || Math.Abs(b[0] - a[0]) + Math.Abs(b[1] - a[1]) < minStepM)
             {
                 continue; // a repeated point (a traced map starts with a few at the line) has no heading
             }
@@ -104,7 +104,8 @@ internal static class Corners
         return turn;
     }
 
-    private static double[] Smoothed(double[] v, int half)
+    /// <summary>Each value averaged with <paramref name="half"/> either side, round the lap.</summary>
+    public static double[] Smoothed(double[] v, int half)
     {
         int n = v.Length;
         double[] s = new double[n];
