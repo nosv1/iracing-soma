@@ -1,0 +1,208 @@
+S1     10.45  engineer  Strength of field 1731. You're 18th of 21 by iRating
+S1     10.45  engineer  P11 or better gains iRating
+S1     51.77  engineer  Cold tyres
+S1     55.37  engineer  Remember, cold tyres
+S1     87.98  engineer  Radio call 2
+S1    170.58  engineer  P4, 0.2 off P1
+S1    197.98  engineer  Down to P7
+S1    225.38  engineer  P13, 0.2 off P1, 0.1 off P11 for iRating
+S1    252.88  engineer  Down to P15
+S1    301.08  engineer  Qualified P15, 0.2 off P1, 0.1 off P11 for iRating
+S2      1.15  engineer  session changed
+S2      1.15  engineer  Gridding has started
+S2     60.05  engineer  1 minute until gridding closes
+S2     62.25  engineer  Incident allowance, 2x
+S2     62.25  engineer  Strength of field 1731. You're 18th of 21 by iRating
+S2     62.25  engineer  P11 or better gains iRating
+S2     90.07  engineer  30 seconds
+S2    105.07  engineer  15 seconds
+S2    110.07  engineer  10 seconds
+S2    115.07  engineer  5 seconds
+S2    117.07  engineer  3
+S2    118.07  engineer  2
+S2    119.07  engineer  1
+S2    120.17  engineer  Gridding has ended
+S2    245.47  engineer  Get ready
+S2    257.87  engineer  Pace car in the pits
+S2    270.57  engineer  Green
+S2    274.17  spotter   Car alongside
+S2    276.77  spotter   Car right
+S2    278.27  spotter   Clear
+S2    279.57  spotter   Car right
+S2    281.07  spotter   Clear
+S2    293.77  engineer  Pace car is rolling, 8 seconds behind you
+S2    312.97  engineer  Pace car in turn 2
+S2    361.57  engineer  Pace car entering turn 3
+S2    375.57  engineer  Pace car in turn 4
+S2    389.17  engineer  Pace car on the front stretch
+S2    435.07  engineer  Pace car entering turn 1
+S2    449.07  engineer  Pace car in turn 2
+S2    463.07  engineer  Pace car on the back straight
+S2    664.27  engineer  Get ready
+S2    676.67  engineer  Pace car in the pits
+S2    688.27  engineer  Green
+S2    694.37  spotter   Car left
+S2    695.37  spotter   Two left
+S2    699.37  spotter   Still there
+S2    702.27  spotter   Car left
+S2    703.07  spotter   Two left
+S2    705.87  spotter   Clear
+S2    709.47  spotter   Car left
+S2    710.87  spotter   Two left
+S2    714.87  spotter   Still there
+S2    715.37  spotter   Clear
+S2    745.87  spotter   Car left
+S2    749.87  spotter   Still there
+S2    752.67  engineer  Slowest ahead is P1, 0.2 quicker
+S2    754.07  spotter   Clear
+S2    794.07  spotter   Car left
+S2    798.07  spotter   Still there
+S2    802.07  spotter   Still there
+S2    804.87  engineer  Fuel to the end, 6 laps spare
+S2    804.87  engineer  Faster than P5 by 0.3 seconds / Gap to P5 ahead is 1.2 seconds / You'll catch them in 2 laps
+S2    804.87  engineer  Fastest lap, P9, 55.02
+S2    806.07  spotter   Still there
+S2    810.07  spotter   Still there
+S2    814.07  spotter   Still there
+S2    815.17  spotter   Clear
+S2    817.87  spotter   Car left
+S2    821.87  spotter   Still there
+S2    825.87  spotter   Still there
+S2    826.87  spotter   Clear
+S2    857.47  engineer  Faster than P4 by 0.1 seconds / Gap to P4 ahead is 1.4 seconds / You'll catch them in 6 laps
+S2    857.47  engineer  Fastest lap, P13, 51.96
+S2    888.47  engineer  Pace car is rolling, 25 seconds ahead
+S2    913.57  engineer  Pace car in turn 2
+S2    925.47  engineer  Stay out. Fuel to the end, 7 laps spare, tyres 3 of 4
+S2    927.47  engineer  Pace car on the back straight
+S2   1014.37  engineer  Stopping for tearoff
+S2   1022.97  engineer  Box in 5
+S2   1024.97  engineer  3
+S2   1026.07  engineer  2
+S2   1027.07  engineer  1
+S2   1102.97  engineer  Fuel to the end, 7 laps spare
+S2   1125.97  engineer  Pace car on the front stretch
+S2   1171.97  engineer  Pace car entering turn 1
+S2   1186.17  engineer  Pace car in turn 2
+S2   1264.87  engineer  Get ready
+S2   1277.27  engineer  Pace car in the pits
+S2   1290.27  engineer  Green
+S2   1296.57  spotter   Car right
+S2   1300.57  spotter   Still there
+S2   1304.57  spotter   Still there
+S2   1308.57  spotter   Still there
+S2   1312.57  spotter   Still there
+S2   1316.57  spotter   Still there
+S2   1320.57  spotter   Still there
+S2   1324.57  spotter   Still there
+S2   1328.57  spotter   Still there
+S2   1332.57  spotter   Still there
+S2   1336.57  spotter   Still there
+S2   1340.57  spotter   Still there
+S2   1342.87  spotter   Clear
+S2   1359.67  spotter   Car left
+S2   1363.67  spotter   Still there
+S2   1367.67  spotter   Still there
+S2   1371.67  spotter   Still there
+S2   1373.37  spotter   Clear
+S2   1384.47  spotter   Car left
+S2   1388.47  spotter   Still there
+S2   1391.27  spotter   Clear
+S2   1397.77  spotter   Car left
+S2   1401.77  spotter   Still there
+S2   1405.77  spotter   Still there
+S2   1406.17  spotter   Clear
+S2   1406.57  engineer  Halfway home, 12 laps to go
+S2   1406.57  engineer  Faster than P6 by 2.6 seconds / Gap to P6 ahead is 0.8 seconds / You'll catch them next lap
+S2   1411.07  spotter   Car left
+S2   1411.57  spotter   Clear
+S2   1414.77  spotter   Car left
+S2   1418.77  spotter   Still there
+S2   1422.77  spotter   Still there
+S2   1426.77  spotter   Still there
+S2   1429.97  spotter   Clear
+S2   1435.17  engineer  Pace car is rolling, 25 seconds ahead
+S2   1446.37  engineer  Pace car entering turn 1
+S2   1460.27  engineer  Pace car in turn 2
+S2   1473.07  engineer  Box. Fuel to the end, 4 tyres
+S2   1474.07  engineer  Pace car on the back straight
+S2   1508.87  engineer  Pace car entering turn 3
+S2   1561.17  engineer  Stopping for 4 tyres and tearoff
+S2   1569.57  engineer  Box in 5
+S2   1571.47  engineer  3
+S2   1572.37  engineer  2
+S2   1573.37  engineer  1
+S2   1589.07  engineer  Fuel to the end, 8 laps spare
+S2   1595.77  engineer  Cold tyres
+S2   1602.17  engineer  Remember, cold tyres
+S2   1602.17  engineer  10 laps to go
+S2   1610.37  engineer  Pace car on the back straight
+S2   1811.57  engineer  Get ready
+S2   1823.97  engineer  Pace car in the pits
+S2   1835.77  engineer  Green
+S2   1842.07  spotter   Car right
+S2   1845.27  spotter   Clear
+S2   1845.97  spotter   Car right
+S2   1849.17  spotter   Clear
+S2   1898.87  engineer  Slowest ahead is P7, 0.5 quicker
+S2   1930.57  engineer  Pace car is rolling, 25 seconds ahead
+S2   1932.77  engineer  Contact, you're at 4x, 2 over your allowance, keep it clean
+S2   1955.77  engineer  Pace car in turn 2
+S2   1969.57  engineer  Pace car on the back straight
+S2   1971.37  engineer  6 laps to go
+S2   1971.37  engineer  Stay out. Fuel to the end, 9 laps spare, tyres 1 of 2
+S2   2004.27  engineer  Pace car entering turn 3
+S2   2073.27  engineer  5 laps to go
+S2   2306.87  engineer  Get ready
+S2   2319.37  engineer  Pace car in the pits
+S2   2331.97  engineer  Green
+S2   2338.17  spotter   Car right
+S2   2339.27  engineer  3 laps to go
+S2   2342.17  spotter   Still there
+S2   2346.17  spotter   Still there
+S2   2350.17  spotter   Still there
+S2   2354.17  spotter   Still there
+S2   2358.17  spotter   Still there
+S2   2362.17  spotter   Still there
+S2   2366.17  spotter   Still there
+S2   2370.17  spotter   Still there
+S2   2374.17  spotter   Still there
+S2   2378.17  spotter   Still there
+S2   2382.17  spotter   Still there
+S2   2386.17  spotter   Still there
+S2   2390.17  spotter   Still there
+S2   2394.17  spotter   Still there
+S2   2394.97  engineer  Slowest ahead is P5, 0.4 quicker
+S2   2396.17  spotter   Two right
+S2   2397.27  spotter   Car right
+S2   2401.27  spotter   Still there
+S2   2405.27  spotter   Still there
+S2   2409.27  spotter   Still there
+S2   2413.27  spotter   Still there
+S2   2417.27  spotter   Still there
+S2   2421.27  spotter   Still there
+S2   2425.27  spotter   Still there
+S2   2429.27  spotter   Still there
+S2   2433.27  spotter   Still there
+S2   2437.27  spotter   Still there
+S2   2441.27  spotter   Still there
+S2   2443.57  spotter   Two right
+S2   2446.27  spotter   Car right
+S2   2446.77  engineer  Last lap
+S2   2450.27  spotter   Still there
+S2   2454.27  spotter   Still there
+S2   2458.27  spotter   Still there
+S2   2462.27  spotter   Still there
+S2   2466.27  spotter   Still there
+S2   2470.27  spotter   Still there
+S2   2471.77  spotter   Clear
+S2   2477.27  spotter   Car left
+S2   2477.97  spotter   Two left
+S2   2478.87  spotter   Clear
+S2   2483.87  engineer  P1 to P7 group ahead, P7 is 0.1 a lap quicker, plus 43 iRating available
+S2   2491.27  spotter   Car right
+S2   2495.27  spotter   Still there
+S2   2496.07  engineer  Checkered flag
+S2   2499.17  spotter   Clear
+S2   2499.67  engineer  Fastest lap, P4, 51.64
+frame errors: 0
