@@ -81,6 +81,7 @@
       const key = keyOf(s), kept = view && view.key === key ? view.w : undefined;
       view = { key, d, map, trackId: s.trackId, turns: turns.saved ?? turns.auto, mine: turns.saved != null, w: kept };
       draw(view);
+      askVersus(view);
       const w = await getJson(`/api/debrief/weather?rec=${encodeURIComponent(s.recording)}&sub=${s.subsessionId}&num=${s.sessionNum}`, 60000)
         .catch(e => ({ error: e.message }));
       if (ask !== asking) return;
@@ -89,11 +90,52 @@
     } catch (e) { if (ask === asking) $("db-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; }
   }
 
+  // His laps against another driver's (12-25, his: "overlay that with a driver of choice ... how these paces change during the race, me
+  // compared to them"). rival: who he wants, "" the class's best finisher but him, "none" nobody, else a name, looked for again in the next
+  // session he opens (the best finisher when that driver isn't in it). vs: the answer drawn; later: a draw held while he's in the box.
+  let rival = "", vs = null, vsAsk = 0, later = null;
+  const vsHost = document.createElement("span");
+  vsHost.id = "db-rival";
+  const vsPicker = somaPicker(vsHost, {
+    label: "Driver to lay your laps against", placeholder: "Type a name or a place...", none: "No driver matches",
+    choose: v => { rival = v === "none" ? "none" : view.d.rivals.find(r => String(r.carIdx) === v)?.name ?? ""; askVersus(view); },
+  });
+  vsPicker.box.addEventListener("blur", () => { if (later) { const v = later; later = null; draw(v); } });
+  const rivalOf = d => rival === "none" ? null : d.rivals.find(r => r.name === rival) ?? d.rivals[0] ?? null;
+  const placed = r => `${r.place ? `P${r.place} ` : ""}${r.name}`;
+
+  async function askVersus(v) {
+    const r = rivalOf(v.d), ask = ++vsAsk;
+    vsPicker.set([{ value: "none", title: "Nobody", detail: "your laps alone" },
+      ...v.d.rivals.map(x => ({ value: String(x.carIdx), title: placed(x), detail: `${x.laps} ${x.laps === 1 ? "lap" : "laps"}` }))], r ? String(r.carIdx) : "none");
+    if (!r) { vs = null; drawLaps(v); return; }
+    const [rec, sub, num] = v.key.split("|");
+    try {
+      const got = await getJson(`/api/debrief/against?rec=${encodeURIComponent(rec)}&sub=${sub}&num=${num}&car=${r.carIdx}`);
+      if (ask !== vsAsk || view.key !== v.key) return; // a newer pick or session
+      vs = { ...got, key: v.key };
+    } catch (e) { if (ask !== vsAsk) return; vs = { key: v.key, error: e.message }; }
+    drawLaps(view);
+  }
+
+  // The Laps panel under its picker: how the two paces go through the session, then lap by lap.
+  function drawLaps(v) {
+    const w = v.w && !v.w.error ? v.w : null, shown = vs && vs.key === v.key ? vs : null, box = $("db-laps");
+    if (!box) return;
+    const scrolled = box.querySelector(".db-scroll")?.scrollLeft ?? 0;
+    box.innerHTML = (shown ? shown.error ? `<p class="note">${esc(shown.error)}</p>` : versusChart(shown) : "") + lapsTable(v.d, w, shown && !shown.error ? shown : null);
+    box.querySelector(".db-scroll").scrollLeft = scrolled;
+    if (shown && !shown.error) hoverVersus(box, shown);
+  }
+
   function draw(v) {
+    if (vsPicker.busy) { later = v; return; } // a redraw would close the list he's in
     const d = v.d, w = v.w && !v.w.error ? v.w : null;
     // A redraw of the same session keeps the tables' sideways scroll (the page's own scroll stays: same height or more).
     const scrolled = [...$("db-body").querySelectorAll(".db-scroll")].map(e => e.scrollLeft);
-    $("db-body").innerHTML = facts(d, v.w) + `<div class="db-board"><div class="db-col">${lapsTable(d, w)}</div><div class="db-col">${runsTable(d, w)}${stopsTable(d)}${paceStrip(d)}</div><div class="db-col"><section class="grp" id="db-mapbox">${trackMap(v, w)}</section>${incidentsTable(d, v.turns)}</div></div>${sectionsTable(d, w)}`;
+    $("db-body").innerHTML = facts(d, v.w) + `<div class="db-board"><div class="db-col"><section class="grp"><h3>Laps</h3><div class="db-vs-pick"${d.rivals.length ? "" : " hidden"}><b>Against</b><span id="db-rival-slot"></span></div><div id="db-laps"></div></section></div><div class="db-col">${runsTable(d, w)}${stopsTable(d)}${paceStrip(d)}</div><div class="db-col"><section class="grp" id="db-mapbox">${trackMap(v, w)}</section>${incidentsTable(d, v.turns)}</div></div>${sectionsTable(d, w)}`;
+    $("db-rival-slot").replaceWith(vsHost);
+    drawLaps(v);
     [...$("db-body").querySelectorAll(".db-scroll")].forEach((e, i) => { e.scrollLeft = scrolled[i] ?? 0; });
   }
 
@@ -142,23 +184,106 @@
   }
 
   // Wet and dry apart (12-20, his): a heading where the track changes, and each lap against the best of its own kind.
-  function lapsTable(d, w) {
+  // Against a driver, two more columns: the lap he was on at the time, and the two lap times apart. His lap is a tick on the bar.
+  function lapsTable(d, w, against) {
+    const beside = new Map((against?.rows ?? []).map(r => [r.lap, r])), kinds = new Map((against?.mine ?? []).map(l => [l.lap, l])), wide = against ? 10 : 8;
     const weatherOf = new Map((w?.laps ?? []).map(l => [l.lap, l]));
     const bestOf = wet => { const t = d.laps.filter(l => l.wet === wet && l.timeS > 0 && !l.pitRoad).map(l => l.timeS); return t.length ? Math.min(...t) : 0; };
     const bests = { wet: bestOf(true), dry: bestOf(false) }, mixed = d.laps.some(l => l.wet) && d.laps.some(l => !l.wet);
+    // The bars start at the quicker of the two bests, so a quicker driver's tick isn't stuck at the left edge.
+    const theirBest = !mixed && against ? Math.min(...against.theirs.filter(l => l.pace).map(l => l.timeS)) : Infinity;
     let prev = null;
     const rows = d.laps.map(l => {
-      const best = l.wet ? bests.wet : bests.dry, span = best * 0.04;
-      const head = mixed && l.wet !== prev?.wet ? `<tr class="win"><td colspan="8">${l.wet ? "Wet" : "Dry"} track${best ? `, best ${lapTime(best)}` : ""}</td></tr>` : "";
+      const best = l.wet ? bests.wet : bests.dry, zero = Math.min(best, theirBest), span = zero * 0.04;
+      const head = mixed && l.wet !== prev?.wet ? `<tr class="win"><td colspan="${wide}">${l.wet ? "Wet" : "Dry"} track${best ? `, best ${lapTime(best)}` : ""}</td></tr>` : "";
       const burn = prev && prev.fuelL != null && l.fuelL != null && !l.pitRoad && !prev.pitRoad ? prev.fuelL - l.fuelL : null;
       const up = prev && l.incidents > prev.incidents ? `+${l.incidents - prev.incidents}` : "";
-      const w = l.timeS > 0 && !l.pitRoad ? Math.max(2, Math.min(100, (l.timeS - best) / span * 100)) : 0;
+      const w = l.timeS > 0 && !l.pitRoad ? Math.max(2, Math.min(100, (l.timeS - zero) / span * 100)) : 0;
       prev = l;
       return head + `<tr class="${l.pitRoad ? "pit" : ""}${l.timeS === best ? " best" : ""}"><td>${l.lap}</td><td>${l.pitRoad ? "pit" : lapTime(l.timeS)}</td>`
-        + `<td class="db-bar"><i style="width:${w}%"></i></td><td>${n(l.fuelL)}</td><td>${n(burn, 2)}</td><td class="db-inc">${up}</td>${lapWeather(weatherOf.get(l.lap))}</tr>`;
+        + `${against ? versusCells(beside.get(l.lap), kinds.get(l.lap)) : ""}<td class="db-bar"><div><i style="width:${w}%"></i>${against ? versusTick(beside.get(l.lap), zero, span) : ""}</div></td><td>${n(l.fuelL)}</td><td>${n(burn, 2)}</td><td class="db-inc">${up}</td>${lapWeather(weatherOf.get(l.lap))}</tr>`;
     }).join("");
-    return `<section class="grp"><h3>Laps</h3><div class="db-scroll"><table class="db-t"><thead><tr><th>Lap</th><th>Time</th><th class="db-wrap">to best + 4 %</th><th>Fuel L</th><th>Used</th><th>Inc</th><th class="db-wrap" title="the track's temperature, on average over the lap">Track °C</th><th class="db-wrap" title="where the wind came from and its speed, on average over the lap; ~ from all over">Wind km/h</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+    const versusHead = against ? `<th title="${esc(against.rival.name)}'s lap at the same moment; the small number is its lap when it isn't yours">${esc(shortName(against.rival.name))}</th><th title="Your lap time less theirs: + you were slower, − you were quicker">You ±</th>` : "";
+    return `<div class="db-scroll"><table class="db-t"><thead><tr><th>Lap</th><th>Time</th>${versusHead}<th class="db-wrap">to best + 4 %</th><th>Fuel L</th><th>Used</th><th>Inc</th><th class="db-wrap" title="the track's temperature, on average over the lap">Track °C</th><th class="db-wrap" title="where the wind came from and its speed, on average over the lap; ~ from all over">Wind km/h</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
+  const shortName = name => { const w = name.replace(/\d+$/, "").trim().split(/\s+/).filter((x, i) => i === 0 || !/^(jr|sr|i{1,3}|iv|v)\.?$/i.test(x)); return w[w.length - 1] || name; };
+  // Why a lap isn't pace, in a word; "" when it is.
+  const notPace = l => !l ? "" : l.pitRoad ? "pit" : l.caution ? "caution" : !(l.timeS > 0) ? "no time" : l.stintLap < 2 ? "first lap" : "";
+  function versusCells(r, mine) {
+    const t = r?.theirs;
+    if (!t) return `<td>–</td><td></td>`;
+    const why = notPace(mine) || notPace(t);
+    return `<td class="db-their">${notPace(t) === "pit" ? "pit" : lapTime(t.timeS)}${t.lap !== r.lap ? ` <small title="their lap ${t.lap}">L${t.lap}</small>` : ""}</td><td${why ? ` class="db-why"` : ""}>${why || signed(r.gapS)}</td>`;
+  }
+  const versusTick = (r, best, span) => r?.theirs?.timeS > 0 && !notPace(r.theirs) && best
+    ? `<b style="left:${Math.max(0, Math.min(100, (r.theirs.timeS - best) / span * 100))}%"></b>` : "";
+
+  // Both lap times over the session's clock (one time axis, lower is quicker), so a lap down doesn't shift one against the other. Only
+  // pace laps are joined; pit and caution laps are marked at the foot. A lap far off both typicals sits at the top edge as an arrow.
+  const VS = { w: 480, h: 230, l: 44, r: 10, t: 16, b: 40 };
+  function versusScale(v) {
+    const pace = [...v.mine, ...v.theirs].filter(l => l.pace).map(l => l.timeS).sort((a, b) => a - b);
+    if (pace.length < 4 || !v.mine.length) return null;
+    const low = pace[0], mid = pace[Math.floor(pace.length / 2)], wide = pace[Math.floor(pace.length * 0.95)];
+    const high = Math.min(pace[pace.length - 1], Math.max(wide, mid + (mid - low)) + (mid - low) * 0.25), pad = Math.max((high - low) * 0.06, 0.01);
+    const from = v.mine[0].atS - (v.mine[0].timeS ?? 0), to = v.mine[v.mine.length - 1].atS;
+    return { low: low - pad, high: high + pad, from, to,
+      x: at => VS.l + (at - from) / Math.max(1, to - from) * (VS.w - VS.l - VS.r),
+      y: s => VS.t + (1 - (Math.min(s, high + pad) - (low - pad)) / (high - low + 2 * pad)) * (VS.h - VS.t - VS.b) };
+  }
+  function versusChart(v) {
+    const s = versusScale(v), who = shortName(v.rival.name);
+    if (!s) return `<p class="note">Not enough laps at pace to compare.</p>`;
+    const inside = v.theirs.filter(l => l.atS > s.from && l.atS <= s.to + 1);
+    const line = laps => {
+      let d = "", up = false;
+      for (const l of laps) { if (!l.pace) { up = false; continue; } d += `${up ? "L" : "M"}${s.x(l.atS).toFixed(1)} ${s.y(l.timeS).toFixed(1)}`; up = true; }
+      return d;
+    };
+    const dots = (laps, cls) => laps.filter(l => l.pace).map((l, i, all) => l.timeS > s.high ? `<path class="${cls}" d="M${s.x(l.atS).toFixed(1)} ${VS.t - 5}l4.5 8h-9z"/>`
+      : all.length <= 40 ? `<circle class="${cls}" cx="${s.x(l.atS).toFixed(1)}" cy="${s.y(l.timeS).toFixed(1)}" r="2.6"/>` : "").join("");
+    const foot = VS.h - VS.b, pits = (laps, y, cls) => laps.filter(l => l.pitRoad).map(l => `<rect class="${cls}" x="${(s.x(l.atS) - 3).toFixed(1)}" y="${y}" width="6" height="6"/>`).join("");
+    const slow = v.mine.filter(l => l.caution).map(l => { const a = s.x(l.atS - (l.timeS ?? 0)), b = s.x(l.atS); return `<rect class="db-vs-caution" x="${a.toFixed(1)}" y="${VS.t}" width="${Math.max(1, b - a).toFixed(1)}" height="${foot - VS.t}"/>`; }).join("");
+    const step = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20].find(k => (s.high - s.low) / k <= 5) ?? 60, ticks = [];
+    for (let k = Math.ceil(s.low / step); k * step <= s.high && ticks.length < 8; k++) ticks.push(k * step);
+    const label = t => t >= 60 ? `${Math.floor(t / 60)}:${(t % 60).toFixed(step < 1 ? 1 : 0).padStart(step < 1 ? 4 : 2, "0")}` : t.toFixed(step < 0.1 ? 2 : step < 1 ? 1 : 0);
+    const every = Math.max(1, Math.ceil(v.mine.length / 8)), laps = v.mine.filter((l, i) => i % every === every - 1);
+    const anyPit = v.mine.some(l => l.pitRoad) || inside.some(l => l.pitRoad), notes = [slow && "shaded: caution", anyPit && "squares at the foot: pit laps", [...v.mine, ...inside].some(l => l.pace && l.timeS > s.high) && "arrows at the top: slower than the scale"].filter(Boolean);
+    return `<div class="db-vs-key"><span><i class="me"></i>You</span><span><i class="them"></i>${esc(placed(v.rival))}</span></div>`
+      + `<svg class="db-vs" viewBox="0 0 ${VS.w} ${VS.h}" role="img" aria-label="${esc(`Lap times through the session, you and ${v.rival.name}; the numbers are in the tables below`)}">${slow}`
+      + ticks.map(t => `<line class="db-vs-grid" x1="${VS.l}" x2="${VS.w - VS.r}" y1="${s.y(t).toFixed(1)}" y2="${s.y(t).toFixed(1)}"/><text x="${VS.l - 6}" y="${(s.y(t) + 4).toFixed(1)}" text-anchor="end">${label(t)}</text>`).join("")
+      + laps.map(l => `<text x="${s.x(l.atS).toFixed(1)}" y="${VS.h - 8}" text-anchor="middle">${l.lap}</text>`).join("") + `<text x="${VS.l - 6}" y="${VS.h - 8}" text-anchor="end">Lap</text>`
+      + `<path class="db-vs-line them" d="${line(inside)}"/><path class="db-vs-line me" d="${line(v.mine)}"/>${dots(inside, "them")}${dots(v.mine, "me")}`
+      + pits(v.mine, foot + 3, "me") + pits(inside, foot + 11, "them") + `<line class="db-vs-at" y1="${VS.t}" y2="${foot}" hidden/></svg>`
+      + `<p class="db-vs-read" aria-live="off">${readRest(notes)}</p>${versusParts(v, who)}`;
+  }
+  const readRest = notes => `Lower is quicker. Point at a lap for its times${notes.length ? `; ${notes.join("; ")}` : ""}.`;
+
+  // The medians by thirds: the answer in words as well as a sign.
+  function versusParts(v, who) {
+    const gap = p => p.gapS == null ? "–" : Math.abs(p.gapS) < 0.005 ? "even" : `${Math.abs(p.gapS).toFixed(2)} ${p.gapS > 0 ? "slower" : "quicker"}`;
+    const rows = v.parts.map(p => `<tr><td>${p.fromLap}–${p.toLap}</td><td title="median of ${p.mineLaps} laps">${lapTime(p.mineS)}</td><td title="median of ${p.theirLaps} laps">${lapTime(p.theirsS)}</td><td>${gap(p)}</td></tr>`).join("");
+    const known = v.parts.filter(p => p.gapS != null), first = known[0], last = known[known.length - 1];
+    const drift = (a, b) => Math.abs(b - a) < 0.005 ? "held" : `${b > a ? "lost" : "found"} ${Math.abs(b - a).toFixed(2)}`;
+    const said = known.length < 2 ? "" : `<p class="db-vs-sum">First to last: you ${drift(first.mineS, last.mineS)} s a lap, ${esc(who)} ${drift(first.theirsS, last.theirsS)}.</p>`;
+    return `<table class="db-t db-vs-t"><thead><tr><th>Laps</th><th title="the median lap: green, off pit road, not a run's first">You</th><th>${esc(who)}</th><th>You were, s a lap</th></tr></thead><tbody>${rows}</tbody></table>${said}`;
+  }
+
+  // Pointing (or touching) finds his nearest lap: its line on the chart, and both times under it.
+  function hoverVersus(box, v) {
+    const svg = box.querySelector(".db-vs"), read = box.querySelector(".db-vs-read"), s = versusScale(v);
+    if (!svg || !s) return;
+    const at = svg.querySelector(".db-vs-at"), rest = read.textContent, who = shortName(v.rival.name), kinds = new Map(v.mine.map(l => [l.lap, l]));
+    svg.addEventListener("pointermove", e => {
+      const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * VS.w;
+      const l = v.mine.reduce((a, b) => Math.abs(s.x(b.atS) - x) < Math.abs(s.x(a.atS) - x) ? b : a), row = v.rows.find(q => q.lap === l.lap), t = row?.theirs;
+      at.setAttribute("x1", s.x(l.atS)); at.setAttribute("x2", s.x(l.atS)); at.removeAttribute("hidden");
+      const said = q => `${lapTime(q.timeS)}${notPace(q) ? ` (${notPace(q)})` : ""}`;
+      read.textContent = `Lap ${l.lap}: you ${said(kinds.get(l.lap))}${t ? `, ${who} ${said(t)}${t.lap !== l.lap ? ` on lap ${t.lap}` : ""}` : ""}${row?.gapS != null ? `, you ${signed(row.gapS)}` : ""}.`;
+    });
+    svg.addEventListener("pointerleave", () => { at.setAttribute("hidden", ""); read.textContent = rest; });
+  }
+
   const lapWeather = l => l ? `<td>${whole(l.trackC)}</td><td title="${esc(`${from(l.wind)}, ${whole(l.wind.lowKmh)} to ${whole(l.wind.highKmh)}`)}">${windText(l.wind)}</td>` : "<td>–</td><td>–</td>";
 
   // Sections (12-19, his): his time through each, lap by lap, under each run's windows: the run's median lap and each

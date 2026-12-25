@@ -1316,6 +1316,15 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**12-25 evening, after Langley (merged, his OK):**
+- **Built:** a driver's place counts as told only when the line named him; "You're P8" with a car-ahead, car-behind or passing call when it's
+  news; the Debrief's laps against another driver (the class winner first), matched by the moment, with the race in thirds.
+- **Watch in the next race:** how "You're P8" sounds, and the pace car calls (first heard at Michigan, 15:54).
+- **To check:** he heard "P" with no number near the end of Langley. The last line with a name was "2 blue flags ahead of P4 Fresn, 3
+  seconds" (15:35:03): render it and listen, then a line in `Pronunciation.cs` if the voice drops the 4.
+- **The release build** has the oval calls and the first of these; "You're P8" and the overlay come with the next publish.
+- **Worktrees:** `iracing-soma-oval`, `-grid` and `-laps`, all merged, can go.
+
 **12-25 afternoon, ovals and the briefing (merged, his OK; publishing waits for Soma to be closed):**
 - **Built:** "Pace car in turn 2 ..." while he catches the pack, "Get ready" before the green, rank with arrows and licences on the grid card,
   what his wanted safety rating allows this race. Texts in backlog-done; how the calls work in the wiki, Ovals under caution.

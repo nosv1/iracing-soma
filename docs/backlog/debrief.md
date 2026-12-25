@@ -122,6 +122,7 @@ Parked:
 
 ### A race view in the Debrief
 
+- **Partly built 12-25:** his laps against any one driver of his class. Left: everyone at once, stops, tyres, traffic.
 - **A race view in the Debrief** (12-23, his: "this debrief page is mainly a personal view of the race, but im curious on a
   race view too, like what did everyone else do, when did they pit, time lost with traffic, anyone take tires? etc";
   thoughts for later). races.db already has every car's laps and stops; "did they take tyres" ([Tyres](tyres.md)) is

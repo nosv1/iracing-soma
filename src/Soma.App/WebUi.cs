@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -294,6 +295,7 @@ internal sealed class WebUi : IDisposable
             case "/api/debrief/sessions":
             case "/api/debrief":
             case "/api/debrief/weather":
+            case "/api/debrief/against":
                 RespondDebrief(context, path);
                 break;
             case "/api/setups":
@@ -425,6 +427,13 @@ internal sealed class WebUi : IDisposable
             }
             System.Collections.Specialized.NameValueCollection q = context.Request.QueryString;
             SessionKey key = SessionKey.Of(q["rec"], q["sub"], q["num"]);
+            if (path == "/api/debrief/against")
+            {
+                DebriefVersus? against = int.TryParse(q["car"], NumberStyles.None, CultureInfo.InvariantCulture, out int car)
+                    ? _debrief.Against(key.Recording, key.SubsessionId, key.SessionNum, car) : null;
+                Respond(context, against is null ? 404 : 200, "application/json", JsonSerializer.Serialize(against, SettingsStore.Json));
+                return;
+            }
             DebriefReport? report = _debrief.Report(key.Recording, key.SubsessionId, key.SessionNum, _settings.Current.FuelCostSPerKg,
                 _settings.Current.DebriefSlowPercent, BriefingSource.RulesOf(_settings.Current),
                 track => TrackTurnsSaved.For(_settings.Current.TrackTurns, track, _maps.TurnPicks),
