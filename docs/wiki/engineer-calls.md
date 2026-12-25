@@ -29,7 +29,11 @@ another car are from before. Code: `Soma.Core/DriverNames.cs`, applied in `Pipel
 - **The car, the first time in an event**, when his class has more than one: "Smith in the McLaren", then "Smith".
 - **The place with the name** ("Gap to P8 Smith ahead is 2.0 seconds") the first time, and again whenever it isn't the one he last
   heard (his, 12-24: "I don't know what position that name is in, so there's no reference"); otherwise the name alone. After a call
-  the spotter cuts off, the place and car come again, as he may not have heard them.
+  the spotter cuts off, the place and car come again, as he may not have heard them. Only a line that says the name counts as heard: "P1 to P5
+  group ahead" is about P5's car without naming it (12-25, Langley: the next call was "Slowest ahead is Christensen", no place).
+- **His own place** (his, 12-25: "half the time when I get a position call, like P4 ahead or P8 behind, I have no idea what position I'm
+  in"): races, at the end of a call about a car ahead or behind, or after a pass, when it isn't the one he last heard: "You're P8". Three
+  times in the Langley race.
 - **Whose name** is fixed when the call is made, so a place changed while it waits doesn't change the driver.
 - **Still by position:** a run of cars ("the P2 to P4 group"), qualifying (P1, the iRating line), his own place, "After P5" in Safe
   to rejoin (clips rendered ahead), and any car iRacing gives no name for. Another class is "a prototype", a lapped car that.

@@ -19,6 +19,12 @@ internal abstract record EventFact
 
     protected string Who(int position) => Name ?? $"P{position}";
 
+    /// <summary>His own place, on a call about a car near him, when it isn't the one he last heard (his, 12-25: "half the time when I
+    /// get a position call, like P4 ahead or P8 behind, I have no idea what position I'm in"); null: not said.</summary>
+    public int? OwnPlace { get; init; }
+
+    protected string Own => OwnPlace is { } place ? $"\nYou're P{place}" : "";
+
     protected static string OneDecimal(double value) =>
         value.ToString("0.0", CultureInfo.InvariantCulture);
 
@@ -261,7 +267,7 @@ internal sealed record PassFact(int Position, int GroupFront, double? GapS, doub
         {
             said += $", {IRatingSaid(total)}";
         }
-        return said;
+        return said + Own;
     }
 
     /// <summary>1:30.2; under a minute, 58.4.</summary>
@@ -864,7 +870,7 @@ internal sealed record IRatingLineFact(int BreakEven, int Field) : EventFact
 /// "ahead" in the words (his, 12-13): a clue to where P4 is when he's lost track of his own position.</summary>
 internal sealed record GapFact(int Position, double GapSAsPositive, int CarIdx = -1) : EventFact
 {
-    public override string ToSpeech() => $"Gap to {Who(Position)} ahead is {OneDecimal(GapSAsPositive)} seconds";
+    public override string ToSpeech() => $"Gap to {Who(Position)} ahead is {OneDecimal(GapSAsPositive)} seconds{Own}";
 }
 
 /// <summary>The fastest car behind (Chris, 12-09): "P5 gained 0.4, 1.8 behind", or when nobody
@@ -877,7 +883,7 @@ internal sealed record BehindFact(int Position, double GainedS, double GapS, int
     public override string ToSpeech() => (GainedS >= PaceWatch.GainedS
         ? $"{Who(Position)} behind is faster than you by {OneDecimal(GainedS)} seconds a lap"
         : $"Fastest behind is {Who(Position)}, {OneDecimal(Math.Abs(GainedS))} slower")
-        + (Projection is { } p ? $"\n{p.Say(ahead: false)}" : "");
+        + (Projection is { } p ? $"\n{p.Say(ahead: false)}" : "") + Own;
 }
 
 /// <summary>The leader will lap him at this pace (12-10, his: a heads-up laps in advance).</summary>
@@ -978,7 +984,7 @@ internal sealed record BoxReminderFact : EventFact
 /// <summary>The car that was catching him has stopped gaining (12-10, his: "hey, good job").</summary>
 internal sealed record PullingAwayFact(int Position, int CarIdx) : EventFact
 {
-    public override string ToSpeech() => $"You're pulling away from {Who(Position)}";
+    public override string ToSpeech() => $"You're pulling away from {Who(Position)}{Own}";
 }
 
 /// <summary>No car ahead was caught: the slowest of them was still this much quicker.</summary>
@@ -988,8 +994,8 @@ internal sealed record SlowestAheadFact(int Position, double QuickerSAsPositive)
     public const double TieS = 0.05;
 
     public override string ToSpeech() => QuickerSAsPositive < TieS
-        ? $"Even with {Who(Position)}, the slowest ahead"
-        : $"Slowest ahead is {Who(Position)}, {OneDecimal(QuickerSAsPositive)} quicker";
+        ? $"Even with {Who(Position)}, the slowest ahead{Own}"
+        : $"Slowest ahead is {Who(Position)}, {OneDecimal(QuickerSAsPositive)} quicker{Own}";
 }
 
 /// <summary>A race milestone reached at the player's crossing (Program.Constants: half and a
@@ -1037,7 +1043,7 @@ internal sealed record CaughtFact(int Position, double GainSAsPositive, GapFact 
 {
     public override string ToSpeech() =>
         $"Faster than {Who(Position)} by {OneDecimal(GainSAsPositive)} seconds\n{Gap.ToSpeech()}" // his last lap against their typical (12-10, his wording)
-        + (Projection is { } p ? $"\n{p.Say(ahead: true)}" : "");
+        + (Projection is { } p ? $"\n{p.Say(ahead: true)}" : "") + Own;
 }
 
 /// <summary>Where the gain, kept up, gets him (Chris, 12-09): within <paramref name="WithinS"/> of the

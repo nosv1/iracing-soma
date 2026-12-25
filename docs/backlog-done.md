@@ -24,6 +24,9 @@ Checked against the code, the wiki and the human tests.
 
 ## Built 12-25
 
+- **His own place with a call about a car, and a name without its place** (12-25, his, Langley, `20261225-151753`: "There was a name called,
+  and I had no idea what position that guy was in"; "I have no idea what position I'm in ... it can be like, you're P8 now"). Both in the
+  wiki, engineer calls, Drivers by name. The moments and "You're P8" are Claude's reading of his two ideas: he hasn't heard them yet.
 - **Where the pace car is, and "Get ready"** (12-25, his, before Michigan: "as it goes through the different turns, and while I'm not in the
   pack, it should say, oh, it's on turn 2. Oh, it's on the back straight"; "a get ready call would tell me, hey, get ready. And that would
   be my trigger to put it in second gear, instead of having it be car specific"). Ovals only. How both work: the wiki, engineer calls,
