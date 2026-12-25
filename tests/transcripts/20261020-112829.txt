@@ -13,9 +13,7 @@ S1     63.20  engineer  Radio call 2
 S1     67.70  engineer  Off track, you're at 1x
 S1    155.90  engineer  P2, 1.9 off P1
 S1    180.10  engineer  5 minutes left in qualifying
-S1    205.00  engineer  Down to P3
-S1    215.00  engineer  Down to P5
-S1    217.40  engineer  Up to P2, 0.9 off P1
+S1    217.40  engineer  Still P2, now 0.9 off P1
 S1    255.70  engineer  Loss of control, you're at 3x
 S1    263.30  engineer  Meatball
 S1    276.10  engineer  Down to P3

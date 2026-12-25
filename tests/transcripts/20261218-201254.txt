@@ -87,7 +87,8 @@ S2   1534.75  engineer  Personal best, 1:47.01
 S2   1629.55  engineer  Box, box
 S2   1642.45  engineer  Stopping for 34 litres of fuel and tearoff
 S2   1646.85  engineer  10 laps to go
-S2   1648.95  engineer  Box in 3
+S2   1646.95  engineer  Box in 5
+S2   1648.95  engineer  3
 S2   1649.95  engineer  2
 S2   1650.95  engineer  1
 S2   1667.05  engineer  Fueled to the end

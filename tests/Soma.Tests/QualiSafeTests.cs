@@ -32,6 +32,51 @@ public class QualiSafeTests
     [InlineData(0, 2, "2 laps short: drop 2 laps")]
     public void Words(int seconds, int lapsShort, string said) => Assert.Equal(said, new QualiSafeFact(seconds, lapsShort).ToSpeech());
 
+    /// <summary>Road America, 12-24 (`20261224-211759`, this PC only): 2 laps in 8 minutes, no plan saved. His typical lap there
+    /// 125.0 given. Worked: pit exit at 15.4 s, 464.6 left, 0.054 round: 464.6 − 118.2 − 2 × 125 = 96.4; 88 at spot 2, halfway
+    /// round the slower out lap. At the line, 338.4 − 125 − 125 = 88.4: it hasn't moved, so nothing. He was done with 88.9 left.</summary>
+    [Fact]
+    public void TwoLapQualifyingEndsAtTheClock()
+    {
+        if (TwoLaps("20261224-211759", lapS: 125.0) is { } said)
+        {
+            Assert.Equal(["15 Safe by 96 seconds", "79 Safe by 88 seconds"], said);
+        }
+    }
+
+    /// <summary>10-19, `20261019-175649` (this PC only): the line at 235.3 s read a hair below zero for a frame, taken for leaving the
+    /// pits again: "One lap short" with 244 s left for one lap of 95. Nothing is due there: the last lap has started.</summary>
+    [Fact]
+    public void TheLineIsNotThePitExit()
+    {
+        if (TwoLaps("20261019-175649", lapS: 95.0) is { } said)
+        {
+            Assert.DoesNotContain(said, s => s.Contains("short", StringComparison.Ordinal));
+            Assert.DoesNotContain(said, s => s.StartsWith("235", StringComparison.Ordinal));
+        }
+    }
+
+    private static List<string>? TwoLaps(string name, double lapS)
+    {
+        if (!Recordings.Full().TryGetValue(name, out string? dir))
+        {
+            return null; // full recordings are local only
+        }
+        var player = new Player(new PlayerConstants([]));
+        player.QualiSafe.PriorLapS = lapS;
+        Session? session = null;
+        var said = new List<string>();
+        foreach (Frame frame in new RecordingLoader(dir).Frames().TakeWhile(f => f.SessionNum < 2))
+        {
+            session = Handler.OnFrame(session, frame, player).Session;
+            if (player.QualiSafe.Update(session, new TrackSpots()) is { } fact)
+            {
+                said.Add($"{frame.SessionTime:F0} {fact.ToSpeech()}");
+            }
+        }
+        return said;
+    }
+
     /// <summary>The 12-15 BWRL Glen qualifying (this PC only) with his plan that day: Minutes 20, Ends at 10:00, Run 6,
     /// last lap finishes; 1:42.6 the plan's lap (he had none of his own yet). Worked: pit exit at 71.6 s, 1128.4 left, 0.041
     /// round: 1128.4 − 600 − 98.4 (the rest of the out lap) − 4 laps (410.4) = 19.6. Spot 2 (0.5) at 116.2 s: 1083.8 − 600

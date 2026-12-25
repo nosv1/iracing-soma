@@ -8,17 +8,10 @@ S1    116.22  engineer  Remember, cold tyres
 S1    116.22  engineer  Radio call 2
 S1    168.12  spotter   Safe to rejoin
 S1    286.22  engineer  P21, 2.8 off P1
-S1    302.02  engineer  Down to P23
-S1    338.02  engineer  Down to P24
-S1    348.02  engineer  Down to P27
+S1    330.92  engineer  Down to P23
 S1    363.02  engineer  Off track, you're at 1x
-S1    366.02  engineer  Down to P29
-S1    376.02  engineer  Down to P30
-S1    390.62  engineer  Invalid lap, still P30
-S1    457.02  engineer  Down to P32
+S1    390.62  engineer  Invalid lap, down to P30
 S1    492.72  engineer  Up to P27, 2.1 off P1, 0.2 off P24 for iRating
-S1    546.02  engineer  Down to P28
-S1    574.02  engineer  Down to P29
 S1    594.42  engineer  Up to P26, 1.8 off P1, 0.1 off P24 for iRating
 S1    600.02  engineer  10 minutes left in qualifying
 S1    685.03  engineer  Down to P27

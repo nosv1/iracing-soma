@@ -70,7 +70,7 @@ compass) stepped by lap distance, the clean lap that closes best kept. Spa close
 
 From `SessionState` (in a race, GetInCar = gridding, ~2 min) and `SessionTimeRemain`, which counts
 gridding down only in timed races (lap races hold 604800). Out of the car: "Gridding has started",
-then 1 minute, 30, 15, 10, 5 seconds, 3, 2, 1; "Gridding has ended" in or out of the car. Practice and qualifying: 10, 5, 1 minutes left.
+then 1 minute, 30, 15, 10, 5 seconds, 3, 2, 1; "Gridding has ended" in or out of the car. Practice and qualifying: 10, 5, 1 minutes left; timed qualifying with a saved plan, to his window's end (12-25).
 
 ## Incidents (12-09; the rate since 12-18)
 
@@ -263,7 +263,7 @@ green. The mark is a setting (1 to 10 s).
 After his checkered in qualifying, once his result reaches the YAML (`ResultsPositions`, ~13 s
 later in a lone qualifying): "P6, 3.5 off P1" ("P1, 0.7 clear of P2" when on pole), plus "0.5 off
 P15 for iRating" when the iRating line (break-even position) is ahead of him. Then, until the session
-ends, each drop as later runners post times: "Down to P7". Fixture `quali_wrap`.
+ends, places lost as later runners post times, "Down to P7": on track only at spot 1 or spot 2 (12-25), in the pits as they come. Fixture `quali_wrap`.
 
 ## Catching or managing; fastest behind (12-09)
 

@@ -143,7 +143,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Drivers you've raced | Proof | (drivers in this race he's raced before) | On joining |
 | Session timing | Both | Gridding has started. 1 minute until gridding closes. 5 minutes left in qualifying | Session clock milestones |
 | Grid alarm | Both | (three beeps a second) | From 10 s of gridding left while he's out of the car |
-| Leave the pits (qualifying) | Both | (countdown to his leave-by time) | Timed qualifying, in the garage or the box |
+| Leave your box (qualifying) | Both | (countdown to his leave-by time) | Timed qualifying, in the garage or the box |
 | Qualifying result | Proof | P4, 2.4 off P1. Down to P5. Invalid lap, still P4. Qualified P8, 1.7 off P1 | After each of his laps, each drop, and when it ends |
 | Hot lap behind | Both | Hot lap behind, 4 seconds | Practice and qualifying, on his out lap |
 | Your best lap | Proof | Personal best, 1:32.1 | Races and practice, when he beats his best this session |

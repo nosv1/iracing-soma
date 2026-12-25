@@ -92,11 +92,14 @@ it's the session's end), the last-lap rule, Run; **Save race plan**. It shows "L
 
 | When | Soma says | Check |
 | --- | --- | --- |
-| In the garage or the box, 60 s before the leave-by time | "Leave the pits in 60 seconds" | the session clock reads leave-by + 1:00 |
+| In the garage or the box, 60 s before the leave-by time | "Leave your box in 60 seconds" | the session clock reads leave-by + 1:00 |
 | 30 and 10 s before | "30", "10" | |
 | At the leave-by time | "Go now" | leaving then, the laps planned fit before the flag |
 | Off pit road (C1, 12-23; **re-save the plan first**: plans saved before 12-23 have no run or lap for it) | "Safe by N seconds" | N ≈ the time you left before leave-by + the buffer |
 | Spot 2 of the out lap | "Safe by N seconds" again | |
+| A session with 2 laps and a clock (12-25; no plan needed): leaving the pits, spot 2 | "Safe by N seconds" | N ≈ the clock left as you finish lap 2 |
+| Others beat your time while you're on track (12-25) | "Down to P…" at spot 1 or 2 only | one call a spot, your place then |
+| Your window ends before the session (12-25) | "5 minutes left in qualifying" | 5 minutes to your window's end |
 | At the line, only when it moved more than 5 s (a setting) | "Safe by N seconds", or "One lap short: push, or drop a lap" | back off for a gap: the number drops by what you gave |
 | On the last lap | nothing | |
 
@@ -131,7 +134,8 @@ Whether it's early enough to look, and true when he does: the recordings can't s
 ## A car you're racing pits
 
 Whether it's soon enough to push on, and not too much talk. Any road race with a stop; it says nothing until **you** have made
-yours, so pit before the cars around you. Expect 0 to 3 lines a race.
+yours, so pit before the cars around you. Expect 0 to 3 lines a race. Against AI on small tanks they all stop on the same lap (his,
+12-25, Motegi): stop a lap or two before it.
 
 | When | Soma says | Check |
 | --- | --- | --- |

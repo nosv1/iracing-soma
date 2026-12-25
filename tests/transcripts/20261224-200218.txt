@@ -8,14 +8,9 @@ S1     80.88  engineer  Remember, cold tyres
 S1     80.88  engineer  Radio call 2
 S1    180.08  engineer  5 minutes left in qualifying
 S1    273.68  engineer  P9, 5.4 off P1
-S1    283.28  engineer  Down to P12
-S1    301.28  engineer  Down to P16
-S1    312.28  engineer  Down to P17
-S1    326.28  engineer  Down to P18
-S1    338.28  engineer  Down to P19
-S1    400.28  engineer  Down to P20
-S1    400.48  engineer  Still P20, now 5.1 off P1, 3.4 off P14 for iRating
-S1    447.28  engineer  Down to P21
+S1    337.68  engineer  Down to P19
+S1    400.48  engineer  P20, 5.1 off P1, 3.4 off P14 for iRating
+S1    464.38  engineer  Down to P21
 S1    481.18  engineer  Qualified P21, 5.1 off P1, 3.9 off P14 for iRating
 S2      1.12  engineer  session changed
 S2      1.12  engineer  Gridding has started

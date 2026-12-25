@@ -51,7 +51,7 @@ public class QualiExitTests
     public void CountsDownToLeaveBy()
     {
         var watch = new QualiExitWatch { LeaveByS = 1152 };
-        Assert.Equal(["Leave the pits in 60 seconds", "30", "10", "Go now"],
+        Assert.Equal(["Leave your box in 60 seconds", "30", "10", "Go now"],
             Said(watch, Waiting(1215), Waiting(1211.5), Waiting(1181), Waiting(1170), Waiting(1161), Waiting(1151.9), Waiting(1140)));
     }
 

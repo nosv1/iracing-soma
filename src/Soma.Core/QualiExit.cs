@@ -1,6 +1,6 @@
 namespace Soma;
 
-/// <summary>Leave the pits in qualifying (Chris, 12-14: his sheet's "optimal box exit", as an alarm "similar to gridding
+/// <summary>Leave the box in qualifying (Chris, 12-14: his sheet's "optimal box exit", as an alarm "similar to gridding
 /// ending"). In timed qualifying, in the garage or sitting in the box: counts down to the leave-by time the briefing
 /// worked out for this track and car (session clock, seconds left), then "Go now". Once a session.</summary>
 internal sealed class QualiExitWatch

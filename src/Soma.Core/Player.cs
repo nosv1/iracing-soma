@@ -99,7 +99,7 @@ internal sealed class Player
     public LappedAheadWatch LappedAhead { get; } = new();
     public GridWatch Grid { get; } = new();
 
-    /// <summary>Leave the pits in qualifying (12-14).</summary>
+    /// <summary>Leave the box in qualifying (12-14).</summary>
     public QualiExitWatch QualiExit { get; } = new();
     public HotLapWatch HotLap { get; } = new();
     public RejoinWatch Rejoin { get; } = new();
@@ -294,6 +294,7 @@ internal sealed class Player
     {
         ArgumentNullException.ThrowIfNull(session);
         session.PaceWindow = PaceWindow;
+        session.LeaderStopS = CarPits.LeaderStopS(session, Fuel.LitresPerLap, BoxAhead.Prior); // the stops seen up to the last frame
         Events.Clear();
         if (session.Events.OfType<SessionChanged>().Any())
         {

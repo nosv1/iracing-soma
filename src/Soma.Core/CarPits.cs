@@ -331,6 +331,35 @@ internal sealed class CarPitsWatch
         _lanes.Enqueue(visit.OffAtS.Value - visit.InAtS - visit.StoppedS);
     }
 
+    /// <summary>Seconds the overall leader still has to spend in the pits in a timed road race (12-25, Motegi): the stops its
+    /// fuel needs, on his own tank and burn, each at the fixed part, and the litres at the fill rate. Fuel only and a tank run
+    /// to empty: the least it can be, so the race is never taken as shorter than it is by more than a stop saved. In the
+    /// pits now, that much less. 0 when it isn't in his class (another tank) or nothing is known.</summary>
+    public double LeaderStopS(Session session, double? litresPerLap, StopPrior? prior)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (!session.IsRace || session.BeforeStart || litresPerLap is not (> 0 and { } perLap) || prior is not { FixedS: > 0, LitresPerS: > 0 }
+            || session.Info is not { FuelMaxL: > 0, Weekend.IsOval: false } info || session.PlayerCar is not { } me
+            || session.OverallLeader is not { } leader || !leader.SameClass(me) || session.LeaderLapsWithoutStops() is not { } laps)
+        {
+            return 0;
+        }
+        int used = Math.Max(0, leader.EventLapsCompleted - _filledAt.GetValueOrDefault(leader.Idx));
+        double stopsS = StopsS(laps, (int)(info.FuelMaxL / perLap), used, new FuelStop(prior.FixedS, perLap / prior.LitresPerS));
+        double inPitsS = _visits.TryGetValue(leader.Idx, out Visit? visit) ? session.SessionTime - visit.InAtS : 0;
+        return Math.Max(0, stopsS - Math.Max(0, inPitsS));
+    }
+
+    /// <summary>The time in the pits over <paramref name="laps"/> more laps: a tank of <paramref name="tankLaps"/>, <paramref name="used"/>
+    /// of them gone. Worked, Motegi 12-25 at 862 s: 6 laps left, 8 in a tank, 6 used, 2 still in: 4 short, one stop, 22.9 s +
+    /// 4 laps × 3.19 L ÷ 2.60 L/s = 27.8 s.</summary>
+    internal static double StopsS(int laps, int tankLaps, int used, FuelStop stop)
+    {
+        ArgumentNullException.ThrowIfNull(stop);
+        int shortBy = laps - Math.Max(0, tankLaps - used);
+        return tankLaps <= 0 || shortBy <= 0 ? 0 : (Math.Ceiling((double)shortBy / tankLaps) * stop.FixedS) + (shortBy * stop.PerLapS);
+    }
+
     /// <summary>Pit exit on the lap's clock, as his own place is read; the track's distance without it.</summary>
     private static double ExitShare(Session session, double exitPct) =>
         session.PitExitEstS is { } est && session.PlayerCar is { } me && (session.ClassLapS(me) ?? session.Info?.EstLapTimeS) is > 0 and { } lapS

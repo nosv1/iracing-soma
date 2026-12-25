@@ -162,8 +162,13 @@ His design (12-10): the leader ends the race.
   done. Out of the Glen pits with 30 minutes left and laps down, taking them off said "Fuel to the end" on 15 laps of fuel
   with 19 to go.
 - Before he has a lap time: the leader's pace (more laps, the safe side).
-- Not yet counted: pit stops still to come, the leader's or anyone's (later, his call), except the stop he's about to
-  make, in its own fill (12-20, section 1).
+- **The leader's stops still to come** (12-25, Motegi; **?** his sign-off): a timed road race, a leader of his class. Laps it's
+  short = `its laps left − (laps in a tank − laps since its last stop)`, his own tank and burn; its time in the pits =
+  `stops × the fixed part + laps short × L/lap ÷ fill rate`, taken off the clock it has to drive in and added to when it finishes. Fuel
+  only, so it's the least it can be. There: 4 laps short, 22.9 + 4 × 3.19 ÷ 2.60 = 27.8 s; the race counted 11 laps (12 without,
+  11 driven), 13 L instead of 16. Seven other road races: no lap count changed.
+- Not yet counted: his own stops still to come, except the one he's about to make, in its own fill (12-20, section 1); a leader of
+  another class.
 - **The "+ 1" finish rule, measured 12-11:** in all 6 timed races whose recording covers the clock reaching zero
   (Tsukuba, Spa, Bugatti ×3, 12-08 night), the leader crossed the line once after zero and that crossing ended the
   race. The 5 older recordings stop short of it.

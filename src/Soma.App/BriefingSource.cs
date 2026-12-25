@@ -265,6 +265,13 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         return Briefing.Median(Mine(BriefingData.MyLaps(db, trackId, carId), wet).Burns);
     }
 
+    /// <summary>His typical green lap here (the middle 3 of his last 5); null without one.</summary>
+    public double? TypicalLapS(int trackId, int carId, bool wet)
+    {
+        using var db = new RaceDb(dbPath);
+        return Briefing.MiddleOfLast(Mine(BriefingData.MyLaps(db, trackId, carId), wet).Times);
+    }
+
     /// <summary>His stop at one track and car (the box-ahead call, 12-13): the briefing's drive-through (his, at the
     /// track), box in and launch (his, in the car), and fill (his fuel-only stops in the car). Null without a drive-through
     /// or a fill rate; box in and launch count 0 until measured.</summary>

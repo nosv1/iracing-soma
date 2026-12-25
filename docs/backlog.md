@@ -31,8 +31,9 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 - **Replays start without races.db** (12-14)
 - **A faster car coming, in practice** (12-15, his)
 - **Tyre change time per car** (12-14, his)
-- **Qualifying, his flags from the Glen AI run** (12-14); time left to his window's end is next (12-25, his)
+- **Qualifying, his flags from the Glen AI run** (12-14)
 - **Qualifying, a new plan when the out lap goes wrong** (12-25, his): for later
+- **The grid in the briefing** (12-25, his): for later
 - **"No stop needed"**
 - **Theoretical best** (his)
 - **Event presets** (his)
@@ -76,8 +77,7 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 - **Box call buried** (12-12)
 - **A page that explains each setting** (12-24, his)
 - **Every tuning number a setting** (12-09, his)
-- **Qualifying calls after Motegi** (12-25, his): ready to build
-- **Laps left in timed races** (his); the leader's own stop first (12-25, Motegi)
+- **Laps left in timed races** (his)
 - **Join facts timing**
 - **Facts per session type, and their order** (12-08)
 - **Slowest car ahead** (his)

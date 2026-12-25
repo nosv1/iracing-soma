@@ -591,10 +591,11 @@ internal static class CountdownPhrases
     ];
 }
 
-/// <summary>Leave the pits in qualifying (Chris, 12-14), counting down to his leave-by time. Placeholder wording.</summary>
+/// <summary>Leave the box in qualifying (Chris, 12-14), counting down to his leave-by time: when the car leaves its box, not
+/// pit exit, so it says the box (his OK, 12-25).</summary>
 internal sealed record QualiExitFact(int SecondsLeft, bool First) : EventFact
 {
-    public override string ToSpeech() => SecondsLeft <= 0 ? "Go now" : First ? $"Leave the pits in {SecondsLeft} seconds" : $"{SecondsLeft}";
+    public override string ToSpeech() => SecondsLeft <= 0 ? "Go now" : First ? $"Leave your box in {SecondsLeft} seconds" : $"{SecondsLeft}";
 }
 
 /// <summary>The race plan on the grid (his, 12-14: "on the grid it'd be nice if it told me the current plan of when to

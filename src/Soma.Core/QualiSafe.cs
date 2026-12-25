@@ -22,7 +22,7 @@ internal sealed record QualiSafeFact(int Seconds, int LapsShort = 0) : EventFact
 }
 
 /// <summary>
-/// His design (12-23): timed qualifying with a saved plan. Safe by = the clock left − the window's end − (the time to the
+/// His design (12-23): timed qualifying with a saved plan; since 12-25 a session that sets the laps too (<see cref="PlanNow"/>). Safe by = the clock left − the window's end − (the time to the
 /// next line + the laps still to run before the last one starts × his lap); with "last lap finishes" off, the last lap
 /// too. Worked (his OK): lap 1:42.6, window end 10:00, crossing to start timed lap 3 of 5 (run lap 4 of 6) at 14:00: two
 /// laps before the last, 14:00 − 3:25.2 − 10:00 = 34.8, "Safe by 34 seconds" (rounded down: never promise time).
@@ -48,12 +48,22 @@ internal sealed class QualiSafeWatch
     private bool _wasOnPitRoad = true, _spot2Said;
     private double? _prevLapDist, _saidS;
 
+    /// <summary>iRacing's session length when there's no clock is a week; its lap count without a limit is 32767.</summary>
+    private const double NoClockS = 24 * 3600;
+    private const int NoLapLimit = 32767;
+
+    /// <summary>The session's laps still to run as he left the pits.</summary>
+    private int _lapsAtExit;
+
+    /// <summary>His typical lap here in this car, from races.db, for a session that sets the laps; null = not known.</summary>
+    public double? PriorLapS { get; set; }
+
     public QualiSafeFact? Update(Session session, TrackSpots spots)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(spots);
         Car? me = session.PlayerCar;
-        if (Plan is not { Run: > 0 } plan || session.SessionType != SessionType.OpenQualify || session.DurationType != DurationType.Timed
+        if (PlanNow(session) is not { Run: > 0 } plan
             || session.State != SessionState.Racing || me is not { LapDist: >= 0 } || !session.PlayerInCar)
         {
             (_runLap, _wasOnPitRoad, _prevLapDist, _saidS) = (0, true, null, null);
@@ -66,6 +76,7 @@ internal sealed class QualiSafeWatch
         if (me.OnPitRoad)
         {
             (_runLap, _saidS) = (0, null);
+            _lapsAtExit = session.SessionLapsRemain;
             return null;
         }
         if (leftPits)
@@ -92,8 +103,26 @@ internal sealed class QualiSafeWatch
         return null;
     }
 
+    /// <summary>What he qualifies by. A session that sets the laps (his, 12-25: "you have 2 qualifying laps, but there's still a
+    /// time limit ... the flag ends it. So the session would need to overwrite it"): its laps still to run and the out lap, all
+    /// done before its clock is at 0; 62 of his 66 qualifying sessions, 2 laps in 8 minutes. A timed one: the plan he saved.</summary>
+    private QualiSafePlan? PlanNow(Session session)
+    {
+        if (session.DurationType == DurationType.Laps && session.SessionType is SessionType.LoneQualify or SessionType.OpenQualify)
+        {
+            bool clock = session.SessionTimeTotal is > 0 and < NoClockS;
+            return clock && _lapsAtExit is > 0 and < NoLapLimit ? new QualiSafePlan(0, _lapsAtExit + 1, LastLapFinishes: false, PriorLapS ?? Plan?.LapS)
+                : clock ? new QualiSafePlan(0, 1, LastLapFinishes: false) : null;
+        }
+        return session.SessionType == SessionType.OpenQualify && session.DurationType == DurationType.Timed ? Plan : null;
+    }
+
     private QualiSafeFact? Say(Session session, Car me, QualiSafePlan plan, bool always)
     {
+        if (session.SessionTimeRemain < 0)
+        {
+            return null; // iRacing's "no time" for a frame or two
+        }
         if (SafeS(session, me, plan) is not { } safe || (LapS(session, me) ?? plan.LapS) is not { } lapS)
         {
             return null;
@@ -126,12 +155,15 @@ internal sealed class QualiSafeWatch
         return clockS - plan.WindowEndS - toLineS - (lapsBeforeLast * lapS);
     }
 
-    /// <summary>His typical lap this session, else his best; else this event's earlier sessions (practice).</summary>
+    /// <summary>His typical lap this session, else his best without an incident (a lap with an off in it isn't his pace); else this
+    /// event's earlier sessions (practice).</summary>
     private static double? LapS(Session session, Car me)
     {
         for (int n = session.SessionNum; n >= 0 && n >= session.SessionNum - MaxSessionsBack; n--)
         {
-            if ((session.PaceWindow.TypicalS(me, n) ?? me.BestLap(n)?.LapTimeS) is { } lapS and > 0)
+            double? best = me.Laps.TryGetValue(n, out Dictionary<int, Lap>? laps)
+                ? laps.Values.Where(l => l.Clean != false && l.LapTimeS is > 0).Min(l => l.LapTimeS) : null;
+            if ((session.PaceWindow.TypicalS(me, n) ?? best) is { } lapS and > 0)
             {
                 return lapS;
             }

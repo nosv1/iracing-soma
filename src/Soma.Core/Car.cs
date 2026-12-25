@@ -25,6 +25,10 @@ internal sealed class Car
         EventLapsCompleted = eventLapsCompleted;
     }
 
+    /// <summary>iRacing's "no distance" is -1; a hair below zero is the line itself (12-08; 12-25, the 10-19 F4 qualifying:
+    /// one such frame read as gone from the track, so "safe by" took the line for the pit exit).</summary>
+    private static double AtLine(double lapDist) => lapDist is > -0.5 and < 0 ? 0 : lapDist;
+
     public int Idx { get; }
     /// <summary>In a race, the order on track (Session.RankOnTrack); otherwise iRacing's. In a multiclass session,
     /// the place within the car's class (his, 12-13: "always position in class"; Session.RankInClass).</summary>
@@ -106,7 +110,7 @@ internal sealed class Car
             sessionNum: frame.SessionNum,
             sessionTime: frame.SessionTime,
             trackSurface: (TrackSurface)frame.CarIdxTrackSurface[idx],
-            lapDist: frame.CarIdxLapDistPct[idx],
+            lapDist: AtLine(frame.CarIdxLapDistPct[idx]),
             eventLapsCompleted: frame.CarIdxLapCompleted[idx])
         {
             EstTimeS = idx < frame.CarIdxEstTime.Count && frame.CarIdxLapDistPct[idx] >= 0 ? frame.CarIdxEstTime[idx] : null,

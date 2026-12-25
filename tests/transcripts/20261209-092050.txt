@@ -5,9 +5,7 @@ S1    167.50  engineer  Remember, cold tyres
 S1    167.50  engineer  Radio call 2
 S1    180.10  engineer  5 minutes left in qualifying
 S1    304.50  engineer  P2, 0.7 off P1
-S1    392.70  engineer  Down to P3
-S1    393.70  engineer  Up to P2, 0.1 off P1
-S1    449.70  engineer  Down to P3
+S1    393.70  engineer  Still P2, now 0.1 off P1
 S1    481.20  engineer  Qualified P3, 0.4 off P1
 S2      1.17  engineer  session changed
 S2      1.17  engineer  Gridding has started

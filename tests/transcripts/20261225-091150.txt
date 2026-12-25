@@ -1,0 +1,173 @@
+S0    140.07  engineer  Cold tyres
+S0    182.05  spotter   Safe to rejoin
+S0    183.75  engineer  Loss of control, you're at 2x
+S0    202.25  engineer  Remember, cold tyres
+S0    202.25  engineer  Radio call 2
+S0    207.45  engineer  Off track, you're at 3x
+S0    298.47  engineer  Debris
+S0    300.07  engineer  10 minutes left in practice
+S0    320.17  engineer  Debris
+S0    444.37  engineer  Off track, you're at 4x
+S0    488.25  engineer  Fastest lap of the session, 1:51.09
+S0    514.57  engineer  Fastest lap, P6, 1:48.71
+S0    529.35  engineer  Off track, you're at 5x
+S0    534.65  engineer  Fastest lap, P2, 1:48.70
+S0    599.07  engineer  Personal best, 1:50.86
+S0    600.07  engineer  5 minutes left in practice
+S0    642.97  engineer  Fastest lap, P4, 1:48.31
+S0    650.17  engineer  Fastest lap, P19, 1:47.94
+S0    708.87  engineer  Personal best, 1:49.75
+S0    735.57  engineer  Off track, you're at 6x
+S0    745.87  engineer  Fastest lap, P19, 1:47.85
+S0    757.85  engineer  Fastest lap, P2, 1:47.75
+S0    819.07  engineer  Stopping for 4 tyres, 27 litres of fuel and tearoff
+S0    829.87  engineer  Box in 5
+S0    831.87  engineer  3
+S0    832.87  engineer  2
+S0    833.87  engineer  1
+S0    840.07  engineer  1 minute left in practice
+S0    846.77  engineer  Cold tyres
+S0    847.67  spotter   2 cars coming, at turn 1 with you
+S0    855.87  engineer  Hot lap behind, 5 seconds
+S0    858.77  engineer  3 seconds
+S0    869.67  engineer  1 second
+S0    870.37  engineer  Hot lap behind, 1 second
+S0    870.77  engineer  Hot lap behind, 1 second
+S0    870.97  engineer  Hot lap behind, 1 second
+S0    871.05  engineer  Remember, cold tyres
+S0    900.38  engineer  Checkered flag
+S1      1.08  engineer  session changed
+S1    135.17  engineer  Cold tyres
+S1    135.97  engineer  Pit exit clear
+S1    139.37  engineer  Black flag
+S1    150.87  engineer  Loss of control, you're at 2x
+S1    156.47  engineer  Remember, cold tyres
+S1    158.57  engineer  Cold tyres
+S1    159.47  engineer  Pit exit clear
+S1    160.97  engineer  Invalid lap
+S1    219.48  engineer  Remember, cold tyres
+S1    219.48  engineer  Radio call 2
+S1    278.68  engineer  P1
+S1    286.18  spotter   Car right
+S1    290.18  spotter   Still there
+S1    292.68  spotter   Clear
+S1    300.08  engineer  10 minutes left in qualifying
+S1    332.98  engineer  Down to P6
+S1    356.08  spotter   Car right
+S1    357.48  spotter   Clear
+S1    395.48  engineer  P19, 8.8 off P1
+S1    419.58  engineer  Off track, you're at 3x
+S1    450.78  engineer  Down to P31
+S1    508.18  engineer  Invalid lap, still P31
+S1    515.08  spotter   Car right
+S1    516.68  spotter   Clear
+S1    571.28  spotter   Car left
+S1    572.98  spotter   Clear
+S1    600.08  engineer  5 minutes left in qualifying
+S1    618.38  engineer  Up to P20, 2.5 off P1
+S1    829.48  engineer  Down to P21
+S1    833.38  engineer  Qualified P21, 2.5 off P1
+S2      1.12  engineer  session changed
+S2      1.12  engineer  Gridding has started
+S2    131.30  engineer  2
+S2    132.10  engineer  1
+S2    133.10  engineer  Gridding has ended
+S2    185.12  engineer  Pace car in the pits
+S2    185.12  engineer  Remember, cold tyres
+S2    197.72  engineer  Green
+S2    225.82  engineer  Contact, you're at 4x
+S2    240.10  spotter   Car right
+S2    244.10  spotter   Still there
+S2    248.10  spotter   Still there
+S2    248.80  spotter   Clear
+S2    429.82  engineer  10 laps to go
+S2    429.82  engineer  Slowest ahead is P20, 0.1 quicker
+S2    485.62  spotter   Car right
+S2    489.62  spotter   Still there
+S2    493.62  spotter   Still there
+S2    497.62  spotter   Still there
+S2    501.62  spotter   Still there
+S2    505.62  spotter   Still there
+S2    509.62  spotter   Still there
+S2    513.62  spotter   Still there
+S2    517.62  spotter   Still there
+S2    521.62  spotter   Still there
+S2    525.62  spotter   Still there
+S2    529.62  spotter   Still there
+S2    530.42  spotter   Clear
+S2    540.82  engineer  Plan: Full tanks, one stop, lap 7, fuel only. You can box up to 2 laps early
+S2    540.82  engineer  Even with P22, the slowest ahead
+S2    544.22  spotter   Car left
+S2    545.52  spotter   Clear
+S2    606.52  engineer  Off track, you're at 5x
+S2    651.82  engineer  Fuel window open, box by lap 7
+S2    651.82  engineer  Slowest ahead is P22, 0.1 quicker
+S2    651.82  engineer  Personal best, 1:50.99
+S2    655.12  spotter   Car left
+S2    659.02  engineer  Off track, you're at 6x
+S2    659.12  spotter   Still there
+S2    661.42  spotter   Clear
+S2    704.92  engineer  P26 behind is faster than you by 0.4 seconds a lap / They'll catch you in 3 laps
+S2    711.50  engineer  Off track, you're at 7x
+S2    729.10  engineer  Off track, you're at 8x
+S2    762.32  engineer  Fastest lap, P1, 1:47.55
+S2    771.42  engineer  Personal best, 1:50.50
+S2    801.42  engineer  Off track, you're at 9x
+S2    815.32  engineer  You're pulling away from P26
+S2    851.53  spotter   Car left
+S2    855.53  spotter   Still there
+S2    859.53  spotter   Still there
+S2    860.33  spotter   Clear
+S2    867.63  engineer  Box this lap / Fuel only, add 16 litres
+S2    872.73  engineer  Halfway home, 9 minutes left
+S2    872.73  engineer  Fastest lap, P1, 1:47.52
+S2    889.73  spotter   Car right
+S2    893.73  spotter   Still there
+S2    895.23  spotter   Clear
+S2    925.23  engineer  P26 behind is faster than you by 2.6 seconds a lap / They'll catch you in 3 laps
+S2    946.43  spotter   Car right
+S2    950.43  spotter   Still there
+S2    954.43  spotter   Still there
+S2    958.43  spotter   Still there
+S2    961.33  spotter   Clear
+S2    964.53  engineer  Box, box
+S2    972.73  spotter   Car left
+S2    974.83  spotter   Clear
+S2    975.93  spotter   Car right
+S2    976.03  engineer  Off track, you're at 10x
+S2    976.73  spotter   Clear
+S2    977.03  engineer  Stopping for 16 litres of fuel, tearoff and fast repair
+S2    980.33  engineer  Box in 5
+S2    982.33  engineer  3
+S2    983.33  engineer  2
+S2    984.33  engineer  1
+S2    994.43  engineer  Fueled to the end
+S2   1001.23  engineer  Pit exit clear
+S2   1004.93  engineer  4 laps to go
+S2   1004.93  engineer  Personal best, 1:50.36
+S2   1014.73  engineer  You're P21, P20 5 seconds ahead, P22 1 second behind
+S2   1093.33  engineer  Fastest lap, P3, 1:47.11
+S2   1096.53  engineer  Fastest lap, P4, 1:47.04
+S2   1113.63  engineer  Off track, you're at 11x
+S2   1117.93  engineer  3 laps to go
+S2   1147.03  spotter   Wait, After P31, 14 seconds
+S2   1147.23  engineer  Loss of control, you're at 13x
+S2   1184.63  engineer  Off track, you're at 14x
+S2   1200.33  engineer  Fastest lap, P3, 1:46.94
+S2   1203.43  engineer  Fastest lap, P4, 1:46.87
+S2   1237.13  spotter   Car left
+S2   1241.13  spotter   Still there
+S2   1245.13  spotter   Still there
+S2   1249.13  spotter   Still there
+S2   1252.73  spotter   Clear
+S2   1259.63  engineer  Debris
+S2   1285.33  engineer  P24 ahead, they're 0.4 a lap quicker
+S2   1344.43  engineer  Last lap
+S2   1344.43  engineer  Personal best, 1:49.55
+S2   1433.23  spotter   Car left
+S2   1436.83  spotter   Clear
+S2   1437.33  spotter   Car right
+S2   1437.83  spotter   Clear
+S2   1440.63  engineer  Loss of control, you're at 16x
+S2   1444.43  engineer  Checkered flag
+frame errors: 0

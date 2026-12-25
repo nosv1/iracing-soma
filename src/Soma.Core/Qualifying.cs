@@ -3,7 +3,9 @@ namespace Soma;
 /// <summary>Qualifying calls (Chris, 12-09; per lap 12-11). At the line after each of his timed laps, on Soma's own
 /// lap clock (within 0.003 s of iRacing's on his 35 Langley race laps, 12-11): his position and gap to P1, ranked
 /// against everyone's posted times ("Still P6, now 0.2 off P1", "No improvement, still P6"). Between his laps, places
-/// lost as others post, said once they've settled for <see cref="DropSettleS"/> ("Down to P17", not nine calls). When
+/// lost as others post ("Down to P17"): on track only as he passes spot 1 or spot 2, the place he has then (his, 12-25,
+/// Motegi: 12 calls in 2 min 35 s, "a little annoying while I'm on a hot lap"); in the pits or out of the car, once they've
+/// settled for <see cref="DropSettleS"/>. When
 /// the session cools down, a wrap-up ("Qualified P7, ..."). 12-11 Langley: iRacing showed the checkered halfway
 /// through his second lap, so a wrap-up on the checkered spoke for his first lap only. A lap with an incident
 /// doesn't count (12-11 Charlotte: four wheels off, iRacing threw the lap out, Soma said "Up to P1" from P4); an
@@ -19,7 +21,11 @@ internal sealed class QualifyingWatch
     /// <summary>Set on the page.</summary>
     public double DropSettleS { get; set; } = DefaultDropSettleS;
 
+    /// <summary>The track's call spots, set by the app before each frame.</summary>
+    public TrackSpots Spots { get; set; } = new();
+
     private bool _ended;
+    private double? _lastDist;
     private double? _checkeredAt;
     private double _bestS = -1;
     private int? _saidPosition;
@@ -36,8 +42,10 @@ internal sealed class QualifyingWatch
             _bestS = -1;
             _saidPosition = null;
             _drop = null;
+            _lastDist = null;
             return null;
         }
+        bool atSpot = AtSpot(session);
         if (_checkeredAt is null && session.Flags.HasFlag(SessionFlags.Checkered))
         {
             _checkeredAt = session.SessionTime;
@@ -46,7 +54,19 @@ internal sealed class QualifyingWatch
         {
             return _ended ? null : WrapUp(session);
         }
-        return NewLap(session) ?? Dropped(session);
+        return NewLap(session) ?? Dropped(session, atSpot);
+    }
+
+    private static bool OnTrack(Session session) => session.PlayerInCar && !session.PlayerOnPitRoad;
+
+    /// <summary>He passed spot 1 or spot 2 on track this frame.</summary>
+    private bool AtSpot(Session session)
+    {
+        double? now = OnTrack(session) && session.PlayerCar is { LapDist: >= 0 } me ? me.LapDist : null;
+        double? was = _lastDist;
+        _lastDist = now;
+        return was is { } from && now is { } to
+            && (CallScheduler.Passed(from, to, Spots.Spot1) || CallScheduler.Passed(from, to, Spots.Spot2));
     }
 
     /// <summary>His timed lap, at the line: said, improved or not, or invalid (an incident in it). The out lap has no
@@ -79,9 +99,9 @@ internal sealed class QualifyingWatch
         return standing with { Before = before };
     }
 
-    /// <summary>Others posting faster times push him down: said once the place has held for
+    /// <summary>Others posting faster times push him down: on track said at a spot, else once the place has held for
     /// <see cref="DropSettleS"/>; each new drop restarts the wait.</summary>
-    private QualifyingFact? Dropped(Session session)
+    private QualifyingFact? Dropped(Session session, bool atSpot)
     {
         if (_saidPosition is not { } said || _bestS <= 0)
         {
@@ -92,6 +112,12 @@ internal sealed class QualifyingWatch
         {
             _drop = null;
             return null;
+        }
+        if (OnTrack(session))
+        {
+            _drop = null;
+            _saidPosition = atSpot ? now : said;
+            return atSpot ? new QualifyingFact(now, null, null, null, QualifyingCall.Dropped) : null;
         }
         if (_drop is not { } drop || drop.Position != now)
         {

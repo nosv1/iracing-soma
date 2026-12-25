@@ -27,12 +27,12 @@ public class QualifyingTests
         Assert.Equal(["P5, 0.5 off P1", "P6, 0.4 off P1"], Said("quali_laps"));
 
     /// <summary>His flag (12-11 Charlotte trucks): Soma said "Up to P1" for a lap iRacing threw out; he was P4. Lap 1
-    /// 30.566 at 103.0 s, P2 behind 30.441 (0.125 off). 30.543 posts at 103.5 s: P3, said 5 s later. 30.425 posts at
-    /// 121.5 s: P4, said at 126.5 s. Lap 2: four wheels off at 131.7 s, his incident count 0 to 1 at 131.9 s, the line at
+    /// 30.566 at 103.0 s, P2 behind 30.441 (0.125 off). 30.543 posts at 103.5 s: P3, said at the next spot. 30.425 posts at
+    /// 121.5 s: P4, past the last spot before the line, so the lap call carries it (12-25, his: drops on track wait for a spot). Lap 2: four wheels off at 131.7 s, his incident count 0 to 1 at 131.9 s, the line at
     /// 133.3 s; iRacing's last lap time reads -1 two seconds later. A lap with an incident isn't a time: still P4.</summary>
     [Fact]
     public void OffTrackLapDoesNotCount() =>
-        Assert.Equal(["P2, 0.1 off P1", "Down to P3", "Down to P4", "Invalid lap, still P4"], Said("quali_off_track"));
+        Assert.Equal(["P2, 0.1 off P1", "Down to P3", "Invalid lap, down to P4"], Said("quali_off_track"));
 
     /// <summary>Found by the golden diff (12-13): an off on the out lap (65.6 s, 0 to 1) marked his first timed lap
     /// invalid. The out lap ends at 92.9 s (iRacing's lap count -1 to 0); the timed lap from there to 155.9 s had no

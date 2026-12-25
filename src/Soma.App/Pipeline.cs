@@ -300,6 +300,9 @@ internal sealed class Pipeline(
     /// <summary>His green burn from races.db for (track, car, wet); null without one. Looked up off the frame thread.</summary>
     public Func<int, int, bool, double?>? GreenBurn { get; init; }
 
+    /// <summary>His typical lap from races.db for (track, car, wet); null without one. Looked up with the burn.</summary>
+    public Func<int, int, bool, double?>? TypicalLap { get; init; }
+
     /// <summary>Sets the stop's fuel and tyres in iRacing (live only, 12-13); null in a replay.</summary>
     public Func<PitPlan, bool>? SetPitService { get; init; }
 
@@ -391,7 +394,7 @@ internal sealed class Pipeline(
     public Func<int, PitPrior>? PitPositions { get; init; }
 
     /// <summary>A green burn looked up for a track, car and dry / wet, as "track:car:wet".</summary>
-    private sealed record PriorBurn(string Key, double? Litres, StopPrior? Stop = null, PitPrior? Pits = null);
+    private sealed record PriorBurn(string Key, double? Litres, StopPrior? Stop = null, PitPrior? Pits = null, double? LapS = null);
 
     private string _burnKey = "";
     private PriorBurn? _burnFound;
@@ -418,17 +421,19 @@ internal sealed class Pipeline(
             {
                 _player.Fuel.PriorLitresPerLap = null; // another track, car or dry / wet: the old numbers don't apply
                 _player.BoxAhead.Prior = null;
+                _player.QualiSafe.PriorLapS = null;
             }
             _burnKey = key;
             // Fire and forget: the lookups log their own failures, and the calls wait (fuel for its own laps) meanwhile.
             _ = Task.Run(() => Volatile.Write(ref _burnFound,
                 new PriorBurn(key, LookUp(lookup, combo.TrackId, combo.CarId, wet), LookUpStop(StopCost, combo.TrackId, combo.CarId),
-                    LookUpPits(PitPositions, combo.TrackId))));
+                    LookUpPits(PitPositions, combo.TrackId), LookUpLap(TypicalLap, combo.TrackId, combo.CarId, wet))));
         }
         if (Volatile.Read(ref _burnFound) is { } found && found.Key == _burnKey)
         {
             _player.Fuel.PriorLitresPerLap = found.Litres;
             _player.BoxAhead.Prior = found.Stop;
+            _player.QualiSafe.PriorLapS = found.LapS;
         }
     }
 
@@ -443,6 +448,19 @@ internal sealed class Pipeline(
         catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException or InvalidOperationException)
         {
             Log.Error("fuel: races.db burn not read", e);
+            return null;
+        }
+    }
+
+    private static double? LookUpLap(Func<int, int, bool, double?>? lookup, int trackId, int carId, bool wet)
+    {
+        try
+        {
+            return lookup?.Invoke(trackId, carId, wet);
+        }
+        catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException or InvalidOperationException)
+        {
+            Log.Error("qualifying: races.db lap not read", e);
             return null;
         }
     }
@@ -633,6 +651,10 @@ internal sealed class Pipeline(
         _player.QualiSafe.Plan = saved is { QualiRunLaps: > 0 and { } run }
             ? new QualiSafePlan(saved.QualiWindowEndS, run, saved.QualiLastLapFinishes, saved.QualiLapS)
             : null;
+        if (_session is { } counting)
+        {
+            counting.QualiWindowEndS = saved?.QualiWindowEndS ?? 0; // "10 minutes left" is to his window's end (12-25)
+        }
         // A saved plan of another length doesn't race this one: the grid plans from the fuel in the car and says so (his,
         // 12-20). Its qualifying countdown still stands.
         (SavedRacePlan? fits, RaceLength? savedFor) = SavedRacePlan.OnTheGrid(saved, here?.Race);
@@ -662,6 +684,7 @@ internal sealed class Pipeline(
         try
         {
             _player.PitExits.Turns = TrackTurnsSaved.For((current ?? Defaults).TrackTurns, frame.Info.Weekend.TrackId, PitExitTurns ?? TurnPicks);
+            _player.Qualifying.Spots = (current ?? Defaults).SpotsFor(frame.Info.Weekend.TrackId);
             bool newEvent = _freshSession;
             FrameResult packet = Handler.OnFrame(newEvent ? null : _session, frame, _player);
             _freshSession = false;

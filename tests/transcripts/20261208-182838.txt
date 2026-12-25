@@ -11,6 +11,7 @@ S1     43.72  engineer  Cold tyres
 S1     94.73  engineer  Remember, cold tyres
 S1     94.73  engineer  Radio call 2
 S1    116.33  engineer  Off track, you're at 1x
+S1    141.33  engineer  Safe by 2 minutes
 S1    180.03  engineer  5 minutes left in qualifying
 S1    197.03  engineer  Loss of control, you're at 3x
 S1    197.03  spotter   Safe to rejoin

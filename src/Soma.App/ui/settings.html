@@ -840,7 +840,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     { key: "callMaxAgePercent", label: "Stale after (% of your lap)", short: "dropped after", after: "of a lap", hint: "A call waiting for a window is dropped after this; 30 s before you have a lap time.", min: 5, max: 100, step: 1, unit: "%" },
     { key: "qualiExitBufferS", label: "Leave the pits: buffer (s)", short: "leave", after: "early", hint: "Your sheet's stint buffer: added to the leave-by time the briefing works out (your window's end, the laps before the flag, the pit drive-through).", min: 0, max: 120, step: 1, unit: "s" },
     { key: "qualiExitMarksS", label: "Leave the pits: count at (s before)", short: "count at", after: "before", hint: "Comma-separated, e.g. 60, 30, 10; then Go now. In timed qualifying, in the garage or the box.", list: true, min: 1, max: 300, unit: "s" },
-    { key: "qualifyingDropSettleS", label: "Qualifying: places lost, wait (s)", short: "places lost: wait", hint: "Places lost while others run are said once nobody has beaten you for this long, so a run of them is one call. 0 = each at once.", min: 0, max: 60, step: 1, unit: "s", zero: "each at once" },
+    { key: "qualifyingDropSettleS", label: "Qualifying: places lost, wait (s)", short: "places lost: wait", hint: "In the pits, places lost are said once nobody has beaten you for this long, so a run of them is one call. 0 = each at once. On track they wait for spot 1 or spot 2.", min: 0, max: 60, step: 1, unit: "s", zero: "each at once" },
   ];
 
   // The panel (12-14, his): every setting and call on one screen, by topic; the columns flow to the window's width.

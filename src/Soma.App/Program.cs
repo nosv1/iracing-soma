@@ -509,6 +509,7 @@ internal static class Program
         RecordedBins)
         {
             GreenBurn = (track, car, wet) => new BriefingSource(RaceDbPath).LitresPerLap(track, car, wet), // the fuel call's start (12-12)
+            TypicalLap = (track, car, wet) => new BriefingSource(RaceDbPath).TypicalLapS(track, car, wet), // "safe by" in 2-lap qualifying (12-25)
             StopCost = (track, car) => new BriefingSource(RaceDbPath).Stop(track, car), // the box-ahead call (12-13)
             PitPositions = track => new BriefingSource(RaceDbPath).PitPositions(track), // "Box, box" before anyone pits (12-14)
             SetPitService = live ? PitCommands.Set : null, // live only: never from a replay

@@ -6,6 +6,16 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-25
 
+- **Qualifying calls after Motegi** (12-25, his; `20261225-091150`). (1) "Leave your box in 60 seconds", not "the pits": the time is to
+  leaving the box. (2) "10 / 5 / 1 minutes left" count to his window's end from the saved plan ("it should use the race briefing
+  data"; 12-14 too). (3) "Down to P…" on track only at spot 1 or 2, the place then; 12 calls in 2 min 35 s before. (4) "Safe by" in a
+  session that sets the laps (2 laps in 8 minutes, 62 of his 66): the session's laps, its clock at 0 the end; said every time, however
+  much is left (his). Checked on Road America 12-24: 96 s leaving the pits, 89 left as he finished.
+- **The leader's own stop, in the laps left** (12-25, Motegi: 16 L at the stop, 1.9 laps left at the flag, 1.1 meant). The formula:
+  the wiki, Strategy math. That race now counts right at 7 of 9 lines (4 before) and 13 L; seven other road races unchanged.
+- **A position a hair below zero is the line** (12-25, found reading the transcripts). One frame of it at the line read as gone from the
+  track: "safe by" took it for the pit exit and said "One lap short" with time for both (10-19). Fixed where cars are read, for every call;
+  sweep: about 40 places checked `LapDist >= 0`. It also put his 10-19 qualifying right, P16 (it said P15).
 - **Weather in the Debrief** (12-25, his: "session debrief needs to have weather information throughout on that page"; his first idea was "wind on
   the track map"). An arrow on the map, blowing across a ring with north marked; track temperature, wind and sky in the top strip; track temperature
   and wind for each lap; track temperature for each run; head, tail or cross wind for each section. Read from the recording when a session is opened

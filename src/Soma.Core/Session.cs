@@ -153,6 +153,14 @@ internal sealed class Session
     /// clock), once 3 cars have left with one: time to it follows the corners, not just distance.</summary>
     public double? PitExitEstS => _pitExitEsts.Count < 3 ? PriorPitExitEstS : _pitExitEsts.Order().ElementAt(_pitExitEsts.Count / 2);
 
+    /// <summary>The clock (seconds left) when his qualifying window ends, from the race plan he saved; 0 = the session's end.
+    /// Set by the app.</summary>
+    public double QualiWindowEndS { get; set; }
+
+    /// <summary>Time the overall leader still has to spend in the pits (<see cref="CarPitsWatch.LeaderStopS"/>); 0 = none
+    /// known. Set by the player each frame.</summary>
+    public double LeaderStopS { get; set; }
+
     /// <summary>The clock at pit exit from his races here (races.db, 12-14), until 3 cars leave live; set by the app.</summary>
     public double? PriorPitExitEstS { get; set; }
 
@@ -299,11 +307,12 @@ internal sealed class Session
         }
         int laps = LeaderLaps(leader, lap);
         double toLastLine = laps - leader.LapDist; // its last line now comes after the clock runs out
+        double driveS = Math.Max(0, RaceClockS - LeaderStopS);
         if (toLastLine <= 0 || HisLaps(leader, lap, laps + 1) <= HisLaps(leader, lap, laps))
         {
             return null;
         }
-        return lap - (RaceClockS / toLastLine);
+        return lap - (driveS / toLastLine);
     }
 
     /// <summary>The overall leader, who ends the race whatever its class (12-13, his: "need to use the overall leader"),
@@ -315,11 +324,20 @@ internal sealed class Session
         return leader is not null && PaceS(leader) is { } lap && lap > 0 ? (leader, lap) : null;
     }
 
-    /// <summary>The leader's laps left at <paramref name="lapS"/>, the one it's on included, "+ 1" for the finish rule.</summary>
-    private int LeaderLaps(Car leader, double lapS)
+    /// <summary>The overall leader's car; null when it isn't known.</summary>
+    public Car? OverallLeader => LeaderPace()?.Leader;
+
+    /// <summary>The leader's laps left as if it had no stop to make.</summary>
+    public int? LeaderLapsWithoutStops() =>
+        DurationType == DurationType.Timed && !LeaderFinished && LeaderPace() is ({ } leader, { } lap) ? LeaderLaps(leader, lap, RaceClockS) : null;
+
+    /// <summary>The leader's laps left at <paramref name="lapS"/>, the one it's on included, "+ 1" for the finish rule; what
+    /// it still has to spend in the pits isn't driving time (12-25, Motegi: a race counted a lap long, 3 L too much).</summary>
+    private int LeaderLaps(Car leader, double lapS) => LeaderLaps(leader, lapS, Math.Max(0, RaceClockS - LeaderStopS));
+
+    private static int LeaderLaps(Car leader, double lapS, double clockS)
     {
         double doneThisLap = leader.LapDist * lapS;
-        double clockS = RaceClockS;
         return clockS < lapS - doneThisLap ? 1 : (int)((clockS + doneThisLap) / lapS) + 1;
     }
 
@@ -340,7 +358,7 @@ internal sealed class Session
         {
             return Math.Max(leaderLaps, 1);
         }
-        double endS = Math.Max(0, ((leaderLaps - leader.LapDist) * leaderLapS) - stopS);
+        double endS = Math.Max(0, ((leaderLaps - leader.LapDist) * leaderLapS) + LeaderStopS - stopS);
         double mine = PaceS(me) is { } pace && pace > 0 ? pace : leaderLapS;
         int laps = (int)Math.Ceiling(Math.Max(me.LapDist, 0) + (endS / mine) - 1e-9);
         int most = leaderLaps + Math.Max(0, leader.EventLapsCompleted - me.EventLapsCompleted);
@@ -607,8 +625,13 @@ internal sealed class Session
             (false, false, SessionState.Racing) => SessionMarksS,
             _ => [],
         };
+        // Qualifying counts to his window's end, not the session's (his, 12-14 and 12-25: "it should use the race briefing
+        // data"; Motegi, window end 5:00, "10 minutes left" with 5 left).
+        double endS = newSession.SessionType == SessionType.OpenQualify && QualiWindowEndS < newSession.SessionTimeTotal
+            ? Math.Max(0, QualiWindowEndS) : 0;
+        double before = SessionTimeRemain - endS, now = newSession.SessionTimeRemain - endS;
         // Several marks passed in one step (a stall): only the last is current.
-        int? passed = marks.Where(markS => SessionTimeRemain > markS && newSession.SessionTimeRemain <= markS)
+        int? passed = marks.Where(markS => before > markS && now <= markS)
             .Select(markS => (int?)markS).Min();
         if (passed is { } seconds)
         {
