@@ -774,12 +774,12 @@ internal sealed class Pipeline(
             facts.AddRange(PaceCarFacts(_session, frame.Info.Weekend.TrackId));
             while (_cut.TryDequeue(out EventFact? cut))
             {
-                _names.Forget(cut.CarAbout);
+                _names.Forget(cut);
                 _scheduler.CutOff(cut, lapDist, spots);
             }
             while (_again.TryDequeue(out EventFact? again))
             {
-                _names.Forget(again.CarAbout);
+                _names.Forget(again);
                 SayRepeat(again, frame.SessionTime);
             }
             facts = facts.ConvertAll(f => DriverNames.About(f, _session)); // the car, before its place changes
