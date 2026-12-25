@@ -83,7 +83,7 @@ S2    824.78  engineer  P12 went off, now 9.6 ahead
 S2    827.48  engineer  Yellow. P13 caused it
 S2    830.08  engineer  Debris
 S2    830.38  spotter   Car left
-S2    831.48  engineer  P22 catching you, next lap
+S2    831.48  engineer  P22 catching you next lap
 S2    832.48  spotter   Clear
 S2    837.88  engineer  Yellow cleared
 S2    893.08  engineer  Personal best, 2:04.75

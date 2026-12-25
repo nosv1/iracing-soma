@@ -37,7 +37,7 @@ internal abstract record EventFact
     public bool Moved { get; init; }
 
     protected static string InLaps(CatchProjection? projection) =>
-        projection is not { } p ? "" : p.Laps <= 1 ? ", next lap" : $", {p.Laps} laps";
+        projection is not { } p ? "" : p.Laps <= 1 ? " next lap" : $" in {p.Laps} laps"; // his wording, 12-25
 
     protected static string OneDecimal(double value) =>
         value.ToString("0.0", CultureInfo.InvariantCulture);

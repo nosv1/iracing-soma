@@ -59,7 +59,7 @@ S2    794.07  spotter   Car left
 S2    798.07  spotter   Still there
 S2    802.07  spotter   Still there
 S2    804.87  engineer  Fuel to the end, 6 laps spare
-S2    804.87  engineer  Catching P5, 2 laps
+S2    804.87  engineer  Catching P5 in 2 laps
 S2    804.87  engineer  Fastest lap, P9, 55.02
 S2    806.07  spotter   Still there
 S2    810.07  spotter   Still there
@@ -113,7 +113,7 @@ S2   1401.77  spotter   Still there
 S2   1405.77  spotter   Still there
 S2   1406.17  spotter   Clear
 S2   1406.57  engineer  Halfway home, 12 laps to go
-S2   1406.57  engineer  Catching P6, next lap
+S2   1406.57  engineer  Catching P6 next lap
 S2   1411.07  spotter   Car left
 S2   1411.57  spotter   Clear
 S2   1414.77  spotter   Car left

@@ -48,8 +48,8 @@ spotter cut off there, 8 were cut by "Still there".
 
 - **"Still there" waits for the engineer** (`AudioOut.TryPlaySpotter`): not said over him, and next 4 s later if the car is still there. A new
   car, three wide and clear still cut him off.
-- **Short lap calls** with a car alongside and for 4 s after (`TrafficS`, a setting): "You're P11. Catching P3 Miller, 3 laps", "P10 Fertig
-  ahead, 0.1 quicker", "P12 Moose catching you, 6 laps". The place every time, no car.
+- **Short lap calls** with a car alongside and for 4 s after (`TrafficS`, a setting): "You're P11. Catching P3 Miller in 3 laps", "P10 Fertig
+  ahead, 0.1 quicker", "P12 Moose catching you in 6 laps". The place every time, no car.
 - **Cut off, a lap call moves to the next spot once**, then it's dropped. The next lap has its own.
 - **On time at the spot** (`Pipeline.AsSaidNow`): a call is worked out at the line and rendered then, but the gap was measured again at the
   spot, so the whole line was rendered again there: at Michigan 8 of 11 lap calls started 1.2 to 7.5 s after their spot. Now the gap as

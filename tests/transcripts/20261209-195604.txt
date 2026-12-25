@@ -79,7 +79,7 @@ S2    402.27  spotter   Car left
 S2    406.27  spotter   Still there
 S2    410.27  spotter   Still there
 S2    412.67  engineer  Plan: Full tanks, 5 stops, laps 15, 31, 47, 63 and 79, fuel only. You can box up to 15 laps early
-S2    412.67  engineer  Catching P10, 6 laps
+S2    412.67  engineer  Catching P10 in 6 laps
 S2    412.67  engineer  Fastest lap, P2, 53.16
 S2    414.27  spotter   Still there
 S2    418.27  spotter   Still there
@@ -225,7 +225,7 @@ S2   2084.08  spotter   Still there
 S2   2086.58  spotter   Clear
 S2   2088.58  spotter   Car left
 S2   2092.58  spotter   Still there
-S2   2094.78  engineer  Catching P1, next lap
+S2   2094.78  engineer  Catching P1 next lap
 S2   2096.58  spotter   Still there
 S2   2100.58  spotter   Still there
 S2   2104.58  spotter   Still there
@@ -403,7 +403,7 @@ S2   4375.30  spotter   Car right
 S2   4379.30  spotter   Still there
 S2   4383.30  spotter   Still there
 S2   4387.30  spotter   Still there
-S2   4387.70  engineer  Catching P22, 20 laps
+S2   4387.70  engineer  Catching P22 in 20 laps
 S2   4387.70  engineer  Fastest lap, P8, 52.62
 S2   4389.80  spotter   Clear
 S2   4420.20  spotter   Car left
@@ -607,7 +607,7 @@ S2   7218.10  spotter   Car right
 S2   7222.10  spotter   Still there
 S2   7226.10  spotter   Still there
 S2   7230.10  spotter   Still there
-S2   7231.10  engineer  P13 catching you, next lap
+S2   7231.10  engineer  P13 catching you next lap
 S2   7234.10  spotter   Still there
 S2   7235.60  spotter   Clear
 S2   7240.50  engineer  Loss of control, you're at 29x
