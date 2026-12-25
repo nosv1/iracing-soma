@@ -1316,10 +1316,10 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
-**Handoff, 12-25 07:40 (read this one first; it adds to the one below):**
-- **Branch `claude/setups-arrows`, his to merge:** the Setups tab's arrows (▲ higher, ▼ lower, the amount beside them; orange and blue, since
-  higher isn't better). Layout settled with him: names left, first setup right-aligned, arrows centered, second setup. Committed, tested,
-  not pushed, not in the release build (12-24 21:57, which has the Setups tab without arrows). Asked twice, not answered: merge and publish?
+**Handoff, 12-25 07:45 (read this one first; it adds to the one below):**
+- **On `main`, pushed, in the release build (12-25):** everything below, and the Setups tab's arrows (▲ higher, ▼ lower, the amount beside
+  them; orange and blue, since higher isn't better). Layout settled with him: names left, first setup right-aligned, arrows centered, second setup.
+- **No branch waiting.**
 
 **Handoff, 12-24 22:00:**
 - **On `main`, pushed:** drivers by name, cars exiting the pits, "A car you're racing pits", the black flag calls (his pit service off
