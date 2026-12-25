@@ -119,7 +119,7 @@ internal static class RaceDbYaml
             if (node is YamlMappingNode r && Int(r, IrsdkVars.CarIdx) is { } carIdx && Int(r, IrsdkVars.Position) is { } position)
             {
                 results.Add(new ResultYaml(
-                    carIdx, position, (Int(r, "ClassPosition") ?? -1) + 1, Int(r, "LapsComplete") ?? 0,
+                    carIdx, position, (Int(r, IrsdkVars.ClassPosition) ?? -1) + 1, Int(r, "LapsComplete") ?? 0,
                     FirstNumber(Text(r, IrsdkVars.FastestTime)) is > 0 and { } best ? best : null,
                     Int(r, "Incidents") ?? 0, Text(r, "ReasonOutStr") ?? ""));
             }

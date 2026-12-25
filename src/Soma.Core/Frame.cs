@@ -83,6 +83,9 @@ internal sealed record SessionInfo(
     /// unknown. Tyre life goes by this one (his, 12-13: "a set lasts about a standard tank").</summary>
     public double FullTankL => FuelTankL > 0 ? FuelTankL : FuelMaxL;
 
+    /// <summary>iRacing's qualifying list, the grid of the race; empty before qualifying opens and in an event without any (12-25).</summary>
+    public IReadOnlyList<QualifiedEntry> Qualified { get; init; } = [];
+
     /// <summary>The player's own driver entry (YAML DriverCarIdx).</summary>
     public DriverEntry? Me => Drivers.FirstOrDefault(d => d.CarIdx == DriverCarIdx);
 

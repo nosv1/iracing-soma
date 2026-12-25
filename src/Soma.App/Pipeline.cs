@@ -233,6 +233,11 @@ internal sealed class Pipeline(
     /// <summary>The session YAML of the latest frame (the briefing follows its track and car, 12-11); null before one.</summary>
     public SessionInfo? Info => Volatile.Read(ref _info);
 
+    private readonly GridNow _gridNow = new(history);
+
+    /// <summary>The loaded event's grid, for the briefing (12-25); null without a race in it.</summary>
+    public StartingGrid? Grid => _gridNow.Of(Info, SessionNum);
+
     /// <summary>His licence now and what the incident allowance goes by, for the settings page; null outside an official session.</summary>
     public LicenceNow? Licence => LicenceNow.From(Info, _player.Incidents.DesiredSr);
 

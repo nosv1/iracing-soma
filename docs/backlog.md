@@ -33,7 +33,6 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
 - **Tyre change time per car** (12-14, his)
 - **Qualifying, his flags from the Glen AI run** (12-14)
 - **Qualifying, a new plan when the out lap goes wrong** (12-25, his): for later
-- **The grid in the briefing** (12-25, his): for later
 - **"No stop needed"**
 - **Theoretical best** (his)
 - **Event presets** (his)

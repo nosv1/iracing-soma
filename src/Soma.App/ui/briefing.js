@@ -11,6 +11,9 @@
   // qrun: the qualifying laps he'll run (his up/down, 12-14), null = all possible; qpos: the laps possible last shown.
   let qrun = null, qpos = 0;
   let session = "", follow = true, watching = false, reads = 0;
+  // grid: the loaded event's (StartingGrid), null without a race in it; gridFor: its track and car; gridDrawn: what's on screen, as text.
+  let grid = null, gridFor = "", gridDrawn = "";
+  const takeGrid = status => { grid = status?.grid ?? null; gridFor = keyOf(status?.session); };
   const keyOf = c => c ? `${c.trackId}:${c.carId}` : "";
   const liveIndex = () => session ? combos.findIndex(c => keyOf(c) === session) : -1;
   const label = c => `${c.track} · ${c.car} (${c.sessions} ${c.sessions === 1 ? "session" : "sessions"})`;
@@ -27,6 +30,7 @@
     const kept = follow ? "" : keyOf(combos[pick]);
     const state = await getJson("/api/state").catch(() => null); // no state: nothing to follow, the newest is shown
     session = keyOf(state?.status?.session);
+    takeGrid(state?.status);
     reads = state?.status?.raceDbChanges ?? reads; // what this load already shows
     combos = await getJson("/api/briefing/options");
     const want = follow ? liveIndex() : combos.findIndex(c => keyOf(c) === kept);
@@ -37,7 +41,50 @@
   }
 
   // "Current session" shows when a session is loaded and another track or car is shown.
-  function liveButton() { $("bf-live").hidden = !session || keyOf(combos[pick]) === session; }
+  function liveButton() { $("bf-live").hidden = !session || keyOf(combos[pick]) === session; showGrid(); }
+
+  // The grid (12-25, his: "the qualifying order and the starting position and all that once we know it ... iRating line,
+  // current, iRating expected position"): the loaded event's, in his class, while its track and car are the ones shown.
+  const GRID_TITLES = {
+    set: "The grid", provisional: 'The grid so far <span class="bf-hint">qualifying is open</span>',
+    byIRating: 'The field <span class="bf-hint">by iRating, no grid yet</span>',
+  };
+  const points = v => `${v < 0 ? "\u2212" : "+"}${Math.abs(v).toFixed(0)}`;
+  function showGrid() {
+    const shown = grid && gridFor && keyOf(combos[pick]) === gridFor ? grid : null;
+    const text = JSON.stringify(shown);
+    if (text === gridDrawn) return; // the page asks every 2 s: drawn only on a change
+    gridDrawn = text;
+    $("bf-grid").hidden = !shown;
+    if (!shown) return;
+    $("bf-grid-h").innerHTML = GRID_TITLES[shown.order];
+    $("bf-grid-facts").innerHTML = gridFacts(shown).map(([label, big, small]) => `<span>${esc(label)} <b>${esc(big)}</b> ${esc(small)}</span>`).join("");
+    $("bf-grid-rows").innerHTML = `<table class="db-t"><thead><tr><th scope="col">#</th><th scope="col">Driver</th><th scope="col">iRating</th>${shown.order === "byIRating" ? "" : `<th scope="col" title="Best qualifying lap">Time</th>`}`
+      + `<th scope="col" title="Your iRating change if you finish in this place, an estimate">Worth</th></tr></thead><tbody>${gridRows(shown)}</tbody></table>`;
+  }
+  function gridFacts(g) {
+    const facts = [], mine = g.rows.find(r => r.me);
+    if (g.myPlace) facts.push([g.order === "set" ? "You start" : "You're", `P${g.myPlace}`, `of ${g.rows.length}${g.overallPlace ? ` in class, P${g.overallPlace} overall` : ""}`]);
+    if (g.expected == null) return facts; // no ratings in this field
+    facts.push(["Expected", `P${g.expected}`, "by iRating"]);
+    facts.push(g.iRatingLine === 0 ? ["iRating line", "none", "even a win loses"]
+      : g.iRatingLine >= g.rows.length ? ["iRating line", "any finish", "gains"] : ["iRating line", `P${g.iRatingLine}`, "or better gains"]);
+    facts.push(["Your iRating", String(g.myIRating), ""], ["Strength of field", String(g.strengthOfField), ""]);
+    if (g.myPlace && mine?.changeHere != null) facts.push([g.order === "set" ? "Finish where you start" : "Finish there", points(mine.changeHere), ""]);
+    return facts;
+  }
+  // The line goes under the last place that gains; none when every place does, or none do.
+  function gridRows(g) {
+    let gains = false;
+    return g.rows.map((r, i) => {
+      const place = r.place ?? (g.order === "byIRating" ? i + 1 : null), under = gains && r.changeHere != null && r.changeHere <= 0;
+      gains = r.changeHere > 0;
+      const note = r.me ? "you" : r.racedBefore ? `raced ${r.racedBefore}\u00d7` : "";
+      return (under ? `<tr class="line"><td colspan="${g.order === "byIRating" ? 4 : 5}">iRating line: below here loses</td></tr>` : "")
+        + `<tr${r.me ? ` class="best"` : ""}><td>${place ?? "\u2013"}</td><td>${esc(r.name)}${note ? `<small>${note}</small>` : ""}</td>`
+        + `<td>${r.iRating || "\u2013"}</td>${g.order === "byIRating" ? "" : `<td>${r.qualiS ? lapText(r.qualiS, 3) : "no time"}</td>`}<td>${r.changeHere != null ? points(r.changeHere) : ""}</td></tr>`;
+    }).join("");
+  }
 
   // At every page poll while the tab is open (the page's soma:status, 12-19; every 5 s before): a new session (joined, or
   // another car) is picked and briefed on its own, and anything new in races.db (a practice read, the header's Refresh, a
@@ -282,7 +329,7 @@
   // The strategy charts (12-13, his, from the mock): stint bars and a race trace, the numbers Soma's (Briefing.Compare).
   const NAMES = { fullTanks: "Full tanks", aggressive: "Even stints", aggressiveTwo: "Full, then even", oneStopFewer: "Save a stop" };
   const COLOURS = { fullTanks: "var(--s1)", aggressive: "var(--s2)", aggressiveTwo: "var(--s4)", oneStopFewer: "var(--s3)" };
-  const lapText = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, "0")}`;
+  const lapText = (s, places = 2) => `${Math.floor(s / 60)}:${(s % 60).toFixed(places).padStart(places + 3, "0")}`;
   // chosen: the strategy saved for this track and car, and whether it's confirmed; the rows' Race this buttons read it.
   let trace = null, hover = -1, chosen = { strategy: "fullTanks", confirmed: false };
   // Each strategy row picks (12-14, his: the picker beside the charts, doubling as confirmed): Race this = pick and
@@ -439,7 +486,11 @@
     $(id).addEventListener(id.startsWith("bf-qdn") || id.startsWith("bf-qup") ? "click" : "input", () => { dirty = true; showSaved(); });
   }
   $("bf-live").addEventListener("click", () => { follow = true; if (liveIndex() >= 0) choose(liveIndex()); });
-  document.addEventListener("soma:status", e => void watch(e.detail)); // watch shows its own failures in the note
+  document.addEventListener("soma:status", e => {
+    takeGrid(e.detail);
+    if (loaded) showGrid();
+    void watch(e.detail); // watch shows its own failures in the note
+  });
 
   for (const id of ["bf-rlaps", "bf-timed", "bf-dry", "bf-wet"]) $(id).addEventListener("change", () => draw(true));
   for (const id of ["bf-seq", "bf-together"]) $(id).addEventListener("change", () => { pitsPicked = $("bf-together").checked ? "together" : "fuel"; void draw(true); });

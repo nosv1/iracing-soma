@@ -159,6 +159,13 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   a race stop before the flag), and when he presses the header's **Refresh** (`LiveRefresh`, `/api/refresh`). Every write bumps `RaceDb.Changes`; the page's 2 s poll sends `/api/state` to every tab as a `soma:status`
   event, and a tab redraws where he is when the count moves (the debrief follows the live session, `liveSession`). The
   pipeline looks the fuel and stop priors up again on the same count (12-18 Monza: the startup lookup beat the import).
+- **The grid in the briefing** (12-25, his: "the qualifying order and the starting position and all that once we know it"): his
+  class in order, where he starts, where his iRating expects him, the iRating line, his iRating, strength of field, and what
+  each finish is worth to him. `StartingGrid` works it out from the session YAML with the same numbers the calls use; `GridNow`
+  keeps it until the YAML or the session changes; it goes to the page with `/api/state` (`status.grid`), shown while the loaded
+  session's track and car are the ones picked. The order is iRacing's `QualifyResultsInfo`, drivers without a time included:
+  checked on 47 recorded races, it's how the cars lined up. Before the race session it's "so far"; before the first time, and
+  in an event with no qualifying (iRacing gives no list, ever), the field is listed by iRating.
 - **The Setups tab** (12-24, his: "need a way to compare iracing setups"): two sessions he drove, what differs first.
   Read from the recordings when he picks one (1 to 3 s, kept after that), not from races.db, so there's no builder bump.
   `SetupReader` takes the garage sheet in effect while he drove (the last one, if he drove two in a session) and the
@@ -263,6 +270,7 @@ the unit tests and fixtures).
 | `SetupReader.cs` | The setup, in-car settings and weather he drove a session with |
 | `SpotIntro.cs` | "Radio call 1 / 2" on the first lap |
 | `Spotter.cs` | Car left / right / clear / still there |
+| `StartingGrid.cs` | The grid in the briefing: his class in order, and what each finish is worth |
 | `StartWindow.cs` | The post-green window where iRacing's spotter data is wrong |
 | `Tyres.cs` | Tyres against track wetness |
 | `Yellows.cs` | Which car caused the yellow |
@@ -272,6 +280,7 @@ the unit tests and fixtures).
 | `RaceClock.cs` | Lap and time / laps left when a call was made |
 | `DevWatch.cs` | Ends `dotnet watch` with the dev window |
 | `Engineer.cs` | Speaks engineer lines on its own thread |
+| `GridNow.cs` | The loaded event's grid for the page, worked out again only on a change |
 | `LiveSource.cs` | iRacing shared memory → frames |
 | `Log.cs` | Console and file log |
 | `Loudness.cs` | Evens out clip loudness |

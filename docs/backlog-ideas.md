@@ -33,8 +33,6 @@ Every open idea, word for word, under the same section and title as its one line
   laps, window end 5:00 on the clock; "Go now", "Safe by 17 seconds", then a spin and back to the box. Out again, Soma still
   held him to the 5 laps: "One lap short: push, or drop a lap", three times. Open, his: does it drop to the laps that still
   fit by itself, or offer them; is it said in the box; the fuel for the shorter run, or leave what's in.
-- **The grid in the briefing (12-25, his; for later):** "it would be cool if the race briefing showed like the qualifying order and
-  the starting position and all that once we know it".
 - **"No stop needed"** in Strategies when the race fits in one tank (now: "Needs the race's length and your lap").
 - **Theoretical best** in "Lap pace" (his ask): the sum of his best sectors on valid green laps. Needs sectors in
   races.db: iRacing's split points (`SplitTimeInfo`, my lean) or his per track (his call, open), crossing times

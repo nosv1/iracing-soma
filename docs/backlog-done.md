@@ -6,6 +6,16 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-25
 
+- **The grid in the briefing** (12-25, his: "it would be cool if the race briefing showed like the qualifying order and the starting
+  position and all that once we know it"; then "basically everything that is set on the grid can be shown on the page. Like iRating line,
+  current, iRating expected position"). A card on the Race briefing page: his class in order with iRating, qualifying time and what each
+  finish is worth to him; where he starts, where he's expected, the iRating line, his iRating, strength of field. The order is iRacing's
+  qualifying list, checked on 47 recorded races: it's how the cars lined up. How it works: the wiki, How the code works.
+- **"Hot lap behind" while disqualified** (12-25, his flag, Talladega, `20261225-111653`: "not sure why I gotta hop that behind call while I'm
+  disqualified and qualifying"). Out of the car with no position yet, his car is missing from iRacing's frames, and Soma kept it on
+  track where it last was, on an out lap; a truck passing that spot three minutes later was counted in. His car now leaves the world with
+  him, for every call; and the call is silent in lone qualifying, where nobody else is on his track. Sweep: the yellow's cause had
+  the same mistake (it measured "ahead" from where he last was); the others check he's in the car, or on track.
 - **Qualifying calls after Motegi** (12-25, his; `20261225-091150`). (1) "Leave your box in 60 seconds", not "the pits": the time is to
   leaving the box. (2) "10 / 5 / 1 minutes left" count to his window's end from the saved plan ("it should use the race briefing
   data"; 12-14 too). (3) "Down to P…" on track only at spot 1 or 2, the place then; 12 calls in 2 min 35 s before. (4) "Safe by" in a

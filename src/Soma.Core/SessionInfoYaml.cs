@@ -134,7 +134,10 @@ internal static class SessionInfoYaml
         double fuelPct = Mapping(root, IrsdkVars.DriverInfo) is { } dq && OptionalText(dq, IrsdkVars.DriverCarMaxFuelPct) is { } pctText
             && double.TryParse(pctText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double share)
             && share is > 0 and <= 1 ? share : 1;
-        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx, WetCompounds(root), estLap, pitStall, fuelMax * fuelPct, fuelMax);
+        return new SessionInfo(weekendInfo, ReadSessions(root), ReadDrivers(root), driverCarIdx, WetCompounds(root), estLap, pitStall, fuelMax * fuelPct, fuelMax)
+        {
+            Qualified = ReadQualified(root),
+        };
     }
 
     /// <summary>Incident lines (12-09): a number, or "unlimited" (null).</summary>
@@ -191,14 +194,35 @@ internal static class SessionInfoYaml
             if (item is YamlMappingNode result
                 && OptionalInt(result, IrsdkVars.CarIdx) is { } carIdx && OptionalInt(result, IrsdkVars.Position) is { } position)
             {
-                double fastest = OptionalText(result, IrsdkVars.FastestTime) is { } text
-                    && double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double s)
-                    && s > 0 ? s : -1;
-                results.Add(new ResultEntry(carIdx, position, fastest));
+                results.Add(new ResultEntry(carIdx, position, FastestTimeS(result)));
             }
         }
         return results;
     }
+
+    /// <summary>QualifyResultsInfo, places made 1-based (iRacing's start at 0). A car without a place or an id is left out.</summary>
+    private static List<QualifiedEntry> ReadQualified(YamlMappingNode root)
+    {
+        var qualified = new List<QualifiedEntry>();
+        if (Mapping(root, IrsdkVars.QualifyResultsInfo) is not { } info || Sequence(info, IrsdkVars.Results) is not { } list)
+        {
+            return qualified;
+        }
+        foreach (YamlMappingNode result in list.Children.OfType<YamlMappingNode>().Take(IrsdkVars.CarSlots))
+        {
+            if (OptionalInt(result, IrsdkVars.CarIdx) is { } carIdx && OptionalInt(result, IrsdkVars.Position) is >= 0 and var position
+                && OptionalInt(result, IrsdkVars.ClassPosition) is >= 0 and var inClass)
+            {
+                qualified.Add(new QualifiedEntry(carIdx, position + 1, inClass + 1, FastestTimeS(result)));
+            }
+        }
+        return qualified;
+    }
+
+    /// <summary>A result's fastest lap; -1 when it has none.</summary>
+    private static double FastestTimeS(YamlMappingNode result) =>
+        OptionalText(result, IrsdkVars.FastestTime) is { } text
+            && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double s) && s > 0 ? s : -1;
 
     private static int? OptionalInt(YamlMappingNode map, string key) =>
         OptionalText(map, key) is { } text && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value)
