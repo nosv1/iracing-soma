@@ -1316,11 +1316,19 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
-**Handoff, 12-25 morning, held cars and names (read this one first; it adds to the ones below):**
+**Handoff, 12-25 morning, weather in the Debrief (read this one first; it adds to the ones below):**
+- **On `main`, in the release build (his OK):** wind on the Debrief's track map, and weather through the page (strip, laps, runs, sections), read from the
+  recording when a session is opened. With it, `claude/serving-black-flag` (below): the black flag call and the race history re-read.
+- **iRacing's `WindDir` is where the wind comes from**, checked against the car's acceleration; how, in the wiki, How the code works.
+- **races.db's start temperatures:** fixed for new recordings; 85 of 203 old rows keep a made-up value until the next builder bump. Nothing reads them.
+- **Unseen by him:** the page was checked from saved data of the two 12-24 Road America races, not in his own window.
+- **Lesson:** two sessions share this folder. I switched its branch while the other had uncommitted work; `ListAgents` and `git status` first.
+
+**Handoff, 12-25 morning, held cars and names:**
 - **On `main`, in the release build (his OK):** the Ahsan call was wrong (a black flag, not tyres; 115 s out); a car held for a flag is now said
   only as it leaves its box. McLaren and other Mc names, Aston, Renault, Ligier said right; accented names read in UTF-8.
 - **races.db names repaired in place** (his OK): 46 names, only the name column; the copy before is `history/races.db.before-names`. `races.json` the same way, 26 entries.
-- **Built after it, branch `claude/serving-black-flag`, his to merge:** "Ahsan is in the pits, serving a black flag" (his go-ahead), and the race history
+- **Built after it, `claude/serving-black-flag`, merged with the weather:** "Ahsan is in the pits, serving a black flag" (his go-ahead), and the race history
   re-read (8 minutes to 50 s, survives a refused save).
 - **What the black flag call rests on:** six recordings, race sessions, 17 other cars going into the pits with the
   flag already on: 7 had it clear in there, 9 drove straight through with it still on at the exit, 1 stood 174 s and left with it on. A flag that comes on

@@ -104,8 +104,8 @@ internal sealed class PlayerStopWatch
 /// <summary>A session's conditions and his fuel, start to end, and the grid at the green.</summary>
 internal sealed class SessionConditions
 {
-    private bool _started;
-
+    /// <summary>Temperatures while he was in the car, null if he never was (12-25): before that iRacing sends the air's plus a
+    /// fixed amount until the track has loaded (32.7 °C at Road America, 12-24, on a 26 °C track), and now and then an empty frame.</summary>
     public double? AirTempStartC { get; private set; }
     public double? TrackTempStartC { get; private set; }
     public double? TrackTempEndC { get; private set; }
@@ -129,14 +129,13 @@ internal sealed class SessionConditions
 
     public void Update(JsonElement root, bool isRace)
     {
-        double? track = RawJson.Double(root, "TrackTempCrew");
-        if (!_started)
+        bool inCar = RawJson.Bool(root, IrsdkVars.IsOnTrack);
+        if (inCar && RawJson.Double(root, IrsdkVars.TrackTempCrew) is { } track)
         {
-            _started = true;
-            AirTempStartC = RawJson.Double(root, "AirTemp");
-            TrackTempStartC = track;
+            AirTempStartC ??= RawJson.Double(root, IrsdkVars.AirTemp);
+            TrackTempStartC ??= track;
+            TrackTempEndC = track;
         }
-        TrackTempEndC = track ?? TrackTempEndC;
         WetnessMax = Math.Max(WetnessMax, RawJson.Int(root, IrsdkVars.TrackWetness) ?? 0);
         DeclaredWet |= RawJson.Bool(root, "WeatherDeclaredWet");
         for (int i = 0; i < Corners.Length; i++)
@@ -144,7 +143,7 @@ internal sealed class SessionConditions
             TreadEnd[i] = PlayerStopWatch.Tread(root, Corners[i]) ?? TreadEnd[i];
             TreadEndStrips[i] = TreadStrips.Read(root, Corners[i]) ?? TreadEndStrips[i];
         }
-        if (RawJson.Bool(root, IrsdkVars.IsOnTrack) && RawJson.Double(root, IrsdkVars.FuelLevel) is > 0 and { } fuel)
+        if (inCar && RawJson.Double(root, IrsdkVars.FuelLevel) is > 0 and { } fuel)
         {
             FuelStartL ??= fuel;
             FuelEndL = fuel;
@@ -169,7 +168,7 @@ internal sealed class SessionConditions
 
     public static LapExtras Extras(JsonElement root, bool mine, int? incidents, IReadOnlyList<int> wetCompounds) => new(
         mine ? RawJson.Double(root, IrsdkVars.FuelLevel) : null, mine ? incidents : null,
-        RawJson.Double(root, "TrackTempCrew"), RawJson.Double(root, "AirTemp"),
+        RawJson.Double(root, IrsdkVars.TrackTempCrew), RawJson.Double(root, IrsdkVars.AirTemp),
         RawJson.Int(root, IrsdkVars.TrackWetness) ?? 0, RawJson.Double(root, "Precipitation"),
         mine && RawJson.Int(root, IrsdkVars.PlayerTireCompound) is >= 0 and { } compound ? wetCompounds.Contains(compound) : null);
 }

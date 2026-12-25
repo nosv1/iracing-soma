@@ -10,6 +10,9 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
   the track map"). An arrow on the map, blowing across a ring with north marked; track temperature, wind and sky in the top strip; track temperature
   and wind for each lap; track temperature for each run; head, tail or cross wind for each section. Read from the recording when a session is opened
   (0.6 s for the 20 min race, 1.9 s for the 40 min one, then kept), so races.db isn't read again. How it works: the wiki, How the code works.
+- **A session's start temperature in races.db was made up** (12-25, Claude, checking the Debrief's weather). Until the track has loaded, iRacing
+  sends the air's temperature plus 6 or 14.25 °C, and that first reading was saved: 85 of 203 sessions. Start and end are now read while he's in the
+  car. Nothing uses them yet, so the builder version stays at 12: the rows on record keep the old value until the next bump re-reads them.
 - **A car near you serves a black flag** (12-25, his: "can soma tell if they're serving a black flag? i guess they have a black flag and they're in
   the pits"). "P19 Ahsan is in the pits, serving a black flag", the car one place either side (a setting). Rare: in 8 races, 27 cars went in with
   the flag on and one was next to him, in a caution pack at Pocono, where the line waited for room and the car was gone. Rules: the wiki, Engineer calls.
