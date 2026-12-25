@@ -29,6 +29,10 @@ internal static class IrsdkVars
     public const string Precipitation = "Precipitation";
     public const string PlayerTireCompound = "PlayerTireCompound";
     public const string PlayerCarInPitStall = "PlayerCarInPitStall";
+    /// <summary>The crew has him: from halting in his box to the end of the service, or of a penalty's hold.</summary>
+    public const string PitstopActive = "PitstopActive";
+    /// <summary>irsdk_PitSvStatus: 0 none, 1 in progress, 2 complete, 100 and up a parking error.</summary>
+    public const string PlayerCarPitSvStatus = "PlayerCarPitSvStatus";
     public const string YawRate = "YawRate";
     public const string Brake = "Brake";
     public const string Throttle = "Throttle";

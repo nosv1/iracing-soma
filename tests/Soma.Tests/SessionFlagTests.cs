@@ -74,7 +74,7 @@ public class SessionFlagTests
         {
             Assert.Equal([new FlagsChangedFact(SessionFlags.Meatball)],
                 FlagFactsFor(type, SessionFlags.Green, SessionFlags.Green | SessionFlags.Meatball));
-            Assert.Equal([new FlagsChangedFact(SessionFlags.Black)],
+            Assert.Equal(type == SessionType.Race ? [] : [new FlagsChangedFact(SessionFlags.Black)], // a race's is PenaltyWatch's (12-24)
                 FlagFactsFor(type, SessionFlags.Green, SessionFlags.Green | SessionFlags.Black));
         }
     }

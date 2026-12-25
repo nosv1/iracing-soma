@@ -45,6 +45,10 @@ internal sealed record Frame
     /// <summary>The tyre compound he's on (an index into the YAML DriverTires); -1 unknown.</summary>
     public int PlayerTireCompound { get; init; } = -1;
     public bool InPitStall { get; init; }
+    /// <summary>The crew has him in his box, or a penalty holds him there; its service status (1 in progress). False and 0
+    /// in recordings that lack them.</summary>
+    public bool PitStopActive { get; init; }
+    public int PitServiceStatus { get; init; }
     /// <summary>Seconds of required / optional repair left (0 when none, and on track).</summary>
     public double PitRepairLeftS { get; init; }
     public double PitOptRepairLeftS { get; init; }

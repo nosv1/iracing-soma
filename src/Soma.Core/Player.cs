@@ -85,6 +85,14 @@ internal sealed class Player
     public bool LastLapGreen { get; private set; } = true;
     private bool _lapGreen = true;
     public PitServiceWatch PitService { get; } = new();
+
+    /// <summary>His black flag, and his pit service under it (12-24).</summary>
+    public PenaltyWatch Penalty { get; } = new();
+    public PenaltyServiceWatch PenaltyService { get; } = new();
+    public PenaltyFact? NewPenalty { get; private set; }
+
+    /// <summary>Pit service to tick this frame for the black flag, or null.</summary>
+    public PitTicks? NewTicks { get; private set; }
     public BlueFlagWatch BlueFlags { get; } = new();
     /// <summary>Faster cars approaching: other classes in a race, anyone in practice (12-20).</summary>
     public ApproachWatch Approach { get; } = new();
@@ -332,6 +340,7 @@ internal sealed class Player
         NewBoxReminder = BoxReminder.Update(session);
         NewLeave = PitLeave.Update(session);
         NewPitService = PitService.Update(session);
+        UpdatePenalty(session);
         NewPitBox = PitBox.Update(session);
         NewPit = PitStop.Update(session);
         NewBlue = BlueFlags.Update(session);
@@ -354,6 +363,24 @@ internal sealed class Player
         NewCarPits = CarPits.Update(session, Fuel.LitresPerLap);
         NewBestLap = BestLaps.Update(session);
         NewQualifying = Qualifying.Update(session);
+    }
+
+    /// <summary>Coming in under a black flag is for that, not for what's ticked; the window's service waits for it.</summary>
+    private void UpdatePenalty(Session session)
+    {
+        NewPenalty = Penalty.Update(session, cameIn: NewPitService is not null);
+        NewPitService = Penalty.On ? null : NewPitService;
+        NewTicks = PenaltyService.Update(session, Penalty.On);
+        if (!PenaltyService.Holding)
+        {
+            return;
+        }
+        if (NewWindowService is { } plan)
+        {
+            PenaltyService.Keep(plan);
+            NewWindowService = null;
+        }
+        WindowService.Forget();
     }
 
     /// <summary>Stamps the lap the player just finished clean or not.</summary>

@@ -162,7 +162,7 @@
     const pct = v => v == null ? "–" : Math.round(v);
     const end = treadEndRow(d, pct);
     if (!d.stops.length && !end) return "";
-    const rows = d.stops.map(s => `<tr><td>${s.lap}</td><td>${n(s.laneS)}</td><td>${n(s.stoppedS)}</td><td>${n(s.fuelAddedL)}</td><td>${s.tyresChanged}</td>${s.treadLeft.map(v => `<td>${pct(v)}</td>`).join("")}<td>${s.repairS > 0 ? n(s.repairS) : ""}</td><td>${s.optRepairS > 0 ? (s.optRepairDoneS != null ? `${n(s.optRepairDoneS)} of ${n(s.optRepairS)}` : n(s.optRepairS)) : ""}</td></tr>`).join("") + end;
+    const rows = d.stops.map(s => `<tr><td>${s.lap}${s.blackFlag ? (s.stoppedS > 0 ? " · black flag" : " · black flag, drive-through") : ""}</td><td>${n(s.laneS)}</td><td>${n(s.stoppedS)}</td><td>${n(s.fuelAddedL)}</td><td>${s.tyresChanged}</td>${s.treadLeft.map(v => `<td>${pct(v)}</td>`).join("")}<td>${s.repairS > 0 ? n(s.repairS) : ""}</td><td>${s.optRepairS > 0 ? (s.optRepairDoneS != null ? `${n(s.optRepairDoneS)} of ${n(s.optRepairS)}` : n(s.optRepairS)) : ""}</td></tr>`).join("") + end;
     return `<section class="grp"><h3>Stops</h3><div class="db-scroll"><table class="db-t"><thead><tr><th>Lap</th><th title="seconds on pit road">Lane s</th><th title="seconds stopped in the box">Stop s</th><th>Fuel L</th><th>Tyres</th><th title="tread left, %">LF %</th><th>RF %</th><th>LR %</th><th>RR %</th><th title="required repairs">Repair s</th><th title="optional repairs done of those on offer (iRacing keeps what's done for the next stop)">Optional s</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
   }
 

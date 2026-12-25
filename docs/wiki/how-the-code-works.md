@@ -85,6 +85,7 @@ one small class per call, each with an `Update(session)` that returns a fact or 
 | `TyreWatch` | `Tyres.cs` | track wetness against your compound |
 | `PitStopWatch` | `PitStop.cs` | repair time in the stall |
 | `PitBoxWatch`, `PitServiceWatch` | `PitBox.cs` | what the stop is for; counting him into his pit box |
+| `PenaltyWatch`, `PenaltyServiceWatch` | `Penalty.cs` | his black flag, out to served; his pit service off and back on |
 | `BlueFlagWatch` | `BlueFlags.cs` | a car a lap up closing from behind |
 | `LappedAheadWatch` | `LappedAhead.cs` | catching a car (or clump) a lap down on him |
 | `GridWatch` | `GridWatch.cs` | a lap race's gridding countdown; the grid alarm out of the car |
@@ -231,6 +232,7 @@ the unit tests and fixtures).
 | `Pace.cs` | Catching or managing; fastest car behind |
 | `Passes.cs` | After a pass: the car or group ahead |
 | `PitBox.cs` | Countdown to his pit box on pit road (5, 3, 2, 1 s at the limit) |
+| `Penalty.cs` | His black flag: the calls, and his pit service under it |
 | `CarPits.cs` | A car he's racing pits: where it comes out; his own stop's fill rate (`OwnStopWatch`) |
 | `PitExit.cs` | Car exiting the pits, in the spotter's voice; his time to a place ahead (`LapClock`) |
 | `PitOut.cs` | Cars coming as he leaves the pits, in the spotter's voice |

@@ -6,6 +6,10 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-24
 
+- **Black flag calls** (12-24, his, after a drive-through at Road America for an unsafe pit exit). "Any information regarding the black flag that Soma can
+  get, it should speak"; "untake all the service elements and then retake them when the black flag is cleared". It had said "Black flag",
+  then "Stopping for 4 tyres and tearoff" on a drive-through. Drive-through or stop isn't in iRacing's data, so the HUD piece stays; reading
+  the screen: no (his). The Debrief marks a stop made under a black flag, and a drive-through. How it works: the wiki, Engineer calls.
 - **The car ahead pits: where he comes out** (12-24, his; strategist; decision: push now or not). "Then I can push a little harder if I
   need to for position on track." Going in: "Smith has entered pits. He will exit 2 seconds ahead of you if he doesn't take
   tires"; then "Smith is taking tires, we'll keep an eye on him", if he took none himself; then as it leaves its box. His: 3 s either

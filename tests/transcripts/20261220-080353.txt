@@ -488,7 +488,7 @@ S2   5161.95  engineer  Prototype approaching, 5 seconds
 S2   5162.85  engineer  Halfway home, 80 minutes left
 S2   5169.25  engineer  3 seconds to approaching prototype
 S2   5169.85  engineer  You're P13, P11, a lap up, 5 seconds ahead, a prototype 3 seconds behind
-S2   5176.05  engineer  Black flag
+S2   5176.05  engineer  Black flag. 3 laps to serve it
 S2   5184.65  engineer  1 second to approaching prototype
 S2   5212.05  engineer  Prototype approaching, 5 seconds
 S2   5223.45  engineer  3 seconds
@@ -496,12 +496,13 @@ S2   5245.95  engineer  1 second
 S2   5262.05  spotter   Car left
 S2   5262.85  engineer  Prototype approaching, 5 seconds
 S2   5262.95  spotter   Clear
-S2   5265.95  engineer  Stopping for 4 tyres, 51 litres of fuel and tearoff
+S2   5265.95  engineer  Serving the black flag. Drive through, or stop in the box if it's a stop and go. Clear your pit service
 S2   5270.85  engineer  Box in 5
 S2   5272.85  engineer  3
 S2   5273.85  engineer  2
 S2   5274.85  engineer  1
 S2   5287.45  engineer  Pit exit clear
+S2   5293.65  engineer  Black flag cleared
 S2   5296.25  engineer  You're P13, P4, 3 laps up, 4 seconds ahead, a lapped car 4 seconds behind
 S2   5330.25  engineer  2 prototypes approaching, 5 seconds
 S2   5339.25  engineer  3 seconds

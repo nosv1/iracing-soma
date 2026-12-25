@@ -511,6 +511,7 @@ internal static class Program
             StopCost = (track, car) => new BriefingSource(RaceDbPath).Stop(track, car), // the box-ahead call (12-13)
             PitPositions = track => new BriefingSource(RaceDbPath).PitPositions(track), // "Box, box" before anyone pits (12-14)
             SetPitService = live ? PitCommands.Set : null, // live only: never from a replay
+            TickPitService = live ? PitCommands.Tick : null,
             Prepare = voice.Prepare, // an incident line renders during its settle (12-22)
         };
         return pipeline;

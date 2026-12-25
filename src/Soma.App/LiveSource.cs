@@ -114,6 +114,8 @@ internal sealed class LiveSource : IDisposable
             Precipitation = data.GetFloat(IrsdkVars.Precipitation),
             PlayerTireCompound = data.GetInt(IrsdkVars.PlayerTireCompound),
             InPitStall = data.GetBool(IrsdkVars.PlayerCarInPitStall),
+            PitStopActive = data.GetBool(IrsdkVars.PitstopActive),
+            PitServiceStatus = data.GetInt(IrsdkVars.PlayerCarPitSvStatus),
             PitRepairLeftS = data.GetFloat(IrsdkVars.PitRepairLeft),
             PitOptRepairLeftS = data.GetFloat(IrsdkVars.PitOptRepairLeft),
             PitService = (PitService)data.GetBitField(IrsdkVars.PitSvFlags),

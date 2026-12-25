@@ -1275,6 +1275,7 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
   how it's marked in the wiki.
 - **Found by reading the misses against races.db:** cars that had stopped were marked "on track, 60 s away" (the score's error);
   before anyone has finished an out lap the math took it as free (its error, 8 s at Ricard; now 5 % until measured).
+- **First fair test, 12-24 evening, Road America (`20261224-200218`):** 29 of 30 sure names right, 37 of 43 found; all five races 77 %.
 - **For the live call later:** the 5 % came from the same races it's scored on, so the next road race is the first fair test.
   `SOMA_GOLDEN=update` adds it.
 
@@ -1298,6 +1299,10 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 - **What:** `CarPits.cs`, call "A car you're racing pits". How it works and how close it was: the wiki and backlog-done. A few lines a race.
 - **Lesson:** scoring with a 60 s window, not his 3 s, gave 50 cars to check instead of 6; the bad four-tyre line only showed there.
 - **The scoring was a scratch script** (said against where the car really came out); the goldens pin what's said.
+- **He raced it at Road America that night** (`20261224-200218`): "P19 Ahsan in the Ferrari is taking tires. He will exit right with you" at 20:48; not yet
+  checked against where the car came out.
+- **Black flag calls**, branch `claude/black-flag` (his design and go-ahead): the wiki. Not known: whether a penalty can be served under a caution (12-11: a stop
+  under one didn't clear it, once).
 - **Voice playback of Claude's replies** on this PC, local only: `read-aloud.cmd`, in his folder.
 
 ## Next

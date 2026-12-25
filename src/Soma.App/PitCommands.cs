@@ -11,10 +11,13 @@ internal static partial class PitCommands
 {
     private const string BroadcastName = "IRSDK_BROADCASTMSG";
     private const int PitCommand = 9;
+    private const int ClearAll = 0;
+    private const int Tearoff = 1;
     private const int Fuel = 2;
     private const int LeftFront = 3;
     private const int RightRear = 6;
     private const int ClearTyres = 7;
+    private const int FastRepair = 8;
     private const nint Broadcast = 0xFFFF;
 
     /// <summary>Rule 5: no tank holds more.</summary>
@@ -42,6 +45,33 @@ internal static partial class PitCommands
         for (int tyre = LeftFront; tyre <= RightRear; tyre++)
         {
             sent = Send(message, tyre, 0) && sent; // 0: keep the pressure
+        }
+        return sent;
+    }
+
+    /// <summary>Ticks exactly these services, everything else off (a black flag, 12-24). False when Windows refused a message.</summary>
+    public static bool Tick(PitTicks ticks)
+    {
+        ArgumentNullException.ThrowIfNull(ticks);
+        if (!double.IsFinite(ticks.FuelL) || ticks.FuelL is < 0 or > MaxLitres)
+        {
+            throw new ArgumentOutOfRangeException(nameof(ticks), ticks.FuelL, "litres out of range");
+        }
+        uint message = RegisterWindowMessageW(BroadcastName);
+        if (message == 0)
+        {
+            return false;
+        }
+        bool sent = Send(message, ClearAll, 0);
+        (PitService Service, int Mode, int Value)[] each =
+        [
+            (PitService.LeftFront, LeftFront, 0), (PitService.RightFront, LeftFront + 1, 0), (PitService.LeftRear, LeftFront + 2, 0),
+            (PitService.RightRear, RightRear, 0), (PitService.Fuel, Fuel, (int)Math.Ceiling(ticks.FuelL)),
+            (PitService.Tearoff, Tearoff, 0), (PitService.FastRepair, FastRepair, 0),
+        ];
+        foreach ((PitService service, int mode, int value) in each)
+        {
+            sent = (!ticks.Service.HasFlag(service) || Send(message, mode, value)) && sent;
         }
         return sent;
     }

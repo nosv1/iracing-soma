@@ -12,6 +12,7 @@ transcript and the log; every miss becomes a test cut from that recording before
 | [Leave the pits in qualifying](#leave-the-pits-in-qualifying) | the qualifying exit time or its countdown |
 | [Car exiting the pits](#car-exiting-the-pits) | the pit exit call: when it speaks, its words, its voice |
 | [A car you're racing pits](#a-car-youre-racing-pits) | the pitting-car call: fill rate, pit lane times, its words |
+| [Black flag](#black-flag) | the black flag calls, his pit service off and back on |
 | [Pages update live](#pages-update-live) | the header's Refresh, when races.db reads the live recording, what the briefing, debrief or Track tab redraw on |
 
 Each run gets a line under its test: the date, the recording, what passed, what didn't.
@@ -132,6 +133,23 @@ yours, so pit before the cars around you. Expect 0 to 3 lines a race.
 | The same, and you took tyres | nothing | a non-threat (his, 12-24) |
 | He leaves his box within 3 s of you | "Smith is leaving his box. He will exit 1 second behind you, no new tires" | he's there at pit exit; does a line this late still help? (his, 12-24) |
 | IMSA races | the same without the tyre words | tyres go on with the fuel there, so Soma can't tell |
+
+**Runs:** none yet.
+
+## Black flag
+
+"Hold" and "Go" come from one stop on record, and the pit service boxes can only be checked in the sim. A short **race against AI**, no
+rating at stake. Speed on pit road for a flag; more over the limit should bring a stop instead of a drive-through.
+
+**Setup:** tick four tyres, some fuel and the tearoff in the pit menu before the flag, and note the litres.
+
+| When | Soma says | Check |
+| --- | --- | --- |
+| The flag comes out as you leave the pits | "Black flag, from the pits. 3 laps to serve it" | **the pit menu: everything unticked**, and it stays that way |
+| At the line | "Black flag, 2 laps left to serve it" | iRacing's own count, if it shows one |
+| Onto pit road | "Serving the black flag. Drive through, or stop in the box if it's a stop and go" | no "Clear your pit service"; the count to the box |
+| Stopped for a stop-and-go or a hold | "Hold", then "Go" | "Go" as iRacing lets you go |
+| Back on track | "Black flag cleared" | **the pit menu: tyres, fuel and tearoff ticked again, the same litres** |
 
 **Runs:** none yet.
 

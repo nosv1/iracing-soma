@@ -562,6 +562,7 @@ internal static class CountdownPhrases
     private static IEnumerable<string> Fixed() =>
     [
         .. new[] { SessionFlags.Checkered, SessionFlags.White, SessionFlags.Red, SessionFlags.Black, SessionFlags.Meatball }.Select(FlagsChangedFact.Phrase),
+        .. PenaltyFact.Fixed(),
         new PaceCarFact(Rolling: true).ToSpeech(), new SessionChangedFact().ToSpeech(), Connected,
         new ColdTyresFact(Reminder: false).ToSpeech(), new ColdTyresFact(Reminder: true).ToSpeech(),
         new IncidentRateBackFact().ToSpeech(), new SpotFact(1).ToSpeech(), new SpotFact(2).ToSpeech(),

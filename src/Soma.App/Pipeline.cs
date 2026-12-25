@@ -303,6 +303,9 @@ internal sealed class Pipeline(
     /// <summary>Sets the stop's fuel and tyres in iRacing (live only, 12-13); null in a replay.</summary>
     public Func<PitPlan, bool>? SetPitService { get; init; }
 
+    /// <summary>Ticks exactly these pit services in iRacing (a black flag, 12-24); null in a replay.</summary>
+    public Func<PitTicks, bool>? TickPitService { get; init; }
+
     /// <summary>Starts rendering a line that's about to be said (Ricard debrief A2, 12-22: an incident, during its settle);
     /// null without a voice.</summary>
     public Action<string>? Prepare { get; init; }
@@ -339,8 +342,25 @@ internal sealed class Pipeline(
         {
             return;
         }
+        if (_player.PenaltyService.Holding)
+        {
+            _player.PenaltyService.Keep(service);
+            Log.Info($"pit service kept until the black flag is cleared: {service.Say()}");
+            return;
+        }
         bool sent = set(service);
         Log.Info($"pit service {(sent ? "set" : "NOT set (Windows refused)")}: {service.Say()}");
+    }
+
+    /// <summary>His pit service off under a black flag, and back after it (his, 12-24).</summary>
+    private void SetPenaltyTicks()
+    {
+        if (_player.NewTicks is not { } ticks || TickPitService is not { } tick)
+        {
+            return;
+        }
+        bool sent = tick(ticks);
+        Log.Info($"pit service {(sent ? "asked" : "NOT asked (Windows refused)")} (black flag): {ticks.Service}, {ticks.FuelL:F0} L");
     }
 
     private bool _windowHis;
@@ -538,6 +558,7 @@ internal sealed class Pipeline(
         player.PitOut.LeadS = current.PitOutLeadS;
         player.AroundRangeS = current.AroundRangeS;
         player.CarPits.WithinS = current.CarPitsWithinS;
+        player.Penalty.FromPitsS = current.PenaltyFromPitsS;
         player.CarPits.OverdueS = current.CarPitsOverdueS;
         player.CarPits.FourTyresAfterS = current.CarPitsFourTyresS;
         player.CarPits.TyresS = current.BoxAheadTyresS;
@@ -650,6 +671,7 @@ internal sealed class Pipeline(
                     (priors.Pits?.EntryPct, priors.Pits?.ExitPct, priors.Pits?.ExitEstS); // for the next frame's calls
             }
             SetWindowService();
+            SetPenaltyTicks();
             Volatile.Write(ref _clock, RaceClock.Of(_session));
             Volatile.Write(ref _sessionType, (int)_session.SessionType);
             Volatile.Write(ref _sessionState, (int)_session.State);

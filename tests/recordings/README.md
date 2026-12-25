@@ -18,6 +18,9 @@ Fixtures in the recorder's format (`frames.txt` + `yaml_history/`), read with `L
 | `daytona_lap1_passes` | 12-09 Daytona oval race, 255–345 s: lap 1 through a wreck, nine pass calls with no timer | `trim_recording.py` |
 | `out_lap_no_position` | 12-09 South Boston practice, 104–145 s: out of the stall, on track at 127.5 s, no iRacing position until his first timed lap | `trim_recording.py` |
 | `pit_repairs_done` | 12-09 race, 660–668 s: required repairs reach 0 at 664.2 s, still in the stall | `trim_recording.py` |
+| `black_flag_from_pits` | 12-24 race at Road America, 1555–1576 s: off pit road at 1560.2 s, black flag at 1574.1 s (an unsafe exit) | `trim_recording.py`, then every 3rd frame |
+| `black_flag_served` | the same race, 1677–1719 s: a drive-through, onto pit road 1681.5 s, off it 1713.5 s, flag off 1714.7 s | the same |
+| `black_flag_held` | 12-11 truck race, 556–684 s: in his box 584.3 s, service over 592.7 s, held to 677.7 s, flag off 679.1 s | `trim_recording.py`, every 6th frame, the first YAML only |
 | `lanier_rolling_start` | 12-10 Lanier race, 95–200 s: parade laps (state 3, everyone iRacing position 0) to the green at 163 s; a pass was said under the pace car at 123 s | `trim_recording.py` |
 | `pace_car_parked` | 12-10 Charlotte race, 170–260 s: green at 185 s; the pace car off pit road but parked at pit exit ("approaching pits") from 203 s on, read as rolling all race | `trim_recording.py` |
 | `went_off` | 10-20 race, 300–420 s: P6 (car 6) off at 384.1 s about 380 m ahead of him (P10), inside the yellow range; back up to speed at 395 s | `trim_recording.py` |

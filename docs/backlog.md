@@ -12,6 +12,7 @@ What's open, one line each. **Full text** (his words, the numbers, the open ques
   the race plans first**); a practice spin (rejoin, no written test).
 - **Human test** (12-24): [Car exiting the pits](wiki/human-tests.md#car-exiting-the-pits), 15 minutes of a busy practice.
 - **Human test** (12-24): [A car you're racing pits](wiki/human-tests.md#a-car-youre-racing-pits), your next road race with a stop.
+- **Human test** (12-24): [Black flag](wiki/human-tests.md#black-flag), a short AI race: speed on pit road.
 - **Ricard debrief, his to design:** D1 who's pitting, who took tyres, who he's racing; D2 the talkative grid; D2 the
   faster class near spotter level (decided: the spotter takes it at 1 s; waiting, his).
 - **CI:** `actions/checkout` and `actions/setup-dotnet` v4 to v5 (Node 20 retired; tooling, Claude's).

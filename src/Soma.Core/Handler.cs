@@ -146,6 +146,10 @@ internal static class Handler
             {
                 facts.Add(window);
             }
+            if (player.NewPenalty is { } penalty)
+            {
+                facts.Add(penalty);
+            }
             if (player.NewPitService is { } service)
             {
                 facts.Add(service);
@@ -197,7 +201,8 @@ internal static class Handler
         bool lapOne = session.IsRace && session.PlayerCar is not { EventLapsCompleted: >= 1 };
         List<EventFact> facts = [.. flags.NewFlags
             .Where(flag => IsSpokenIn(session.SessionType, flag) && !(flag == SessionFlags.Blue && (lapOne || (session.IsRace && !BlueFlagWatch.IsOwnClassFlag(session))))
-                && !(flag == SessionFlags.Green && !session.ClassStarted)) // his class's green comes later (12-13)
+                && !(flag == SessionFlags.Green && !session.ClassStarted) // his class's green comes later (12-13)
+                && !(flag == SessionFlags.Black && session.IsRace)) // PenaltyWatch says it, with what's known (12-24)
             .Select(flag => new FlagsChangedFact(flag, (flag & Yellows.Mask) != 0 ? cause : null))
             .DistinctBy(fact => fact.ToSpeech())]; // both yellows on one frame: one "Yellow"
         if ((flags.OldFlags & Yellows.Mask) != 0 && (flags.CurFlags & Yellows.Mask) == 0)

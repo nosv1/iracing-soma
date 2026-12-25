@@ -9,6 +9,9 @@ internal sealed record DebriefStop(int Lap, double? LaneS, double? StoppedS, dou
 {
     /// <summary>Optional repair done before he left (builder 9, 12-20); null before, or none on offer.</summary>
     public double? OptRepairDoneS { get; init; }
+
+    /// <summary>Came in under a black flag that came out since the stop before (12-24: a drive-through read as a stop).</summary>
+    public bool BlackFlag { get; init; }
 }
 
 internal sealed record DebriefIncident(int Lap, double LapPct, int Added, int Total);
@@ -169,13 +172,18 @@ internal sealed class DebriefSource(string dbPath)
     private static List<DebriefStop> Stops(RaceDb db, object[] key, int me) =>
         [.. db.Rows("""
             SELECT lap, lane_s, stopped_s, fuel_added_l, tyres_changed, wear_lf, wear_rf, wear_lr, wear_rr, repair_s, opt_repair_s,
-              opt_repair_done_s FROM stops
+              opt_repair_done_s,
+              EXISTS (SELECT 1 FROM flags f WHERE f.recording = $p0 AND f.subsession_id = $p1 AND f.session_num = $p2 AND f.car_idx = $p3
+                AND f.flag = 'black' AND f.at_s < stops.in_at_s AND f.at_s > COALESCE((SELECT MAX(b.in_at_s) FROM stops b
+                WHERE b.recording = $p0 AND b.subsession_id = $p1 AND b.session_num = $p2 AND b.car_idx = $p3 AND b.in_at_s < stops.in_at_s), -1))
+              FROM stops
             WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3 ORDER BY in_at_s
             """, [.. key, me]).Take(Debrief.MaxLaps).Select(r => new DebriefStop(BriefingData.Int(r[0]) ?? 0, BriefingData.Dbl(r[1]),
             BriefingData.Dbl(r[2]), BriefingData.Dbl(r[3]), BriefingData.Int(r[4]) ?? 0,
             [BriefingData.Dbl(r[5]), BriefingData.Dbl(r[6]), BriefingData.Dbl(r[7]), BriefingData.Dbl(r[8])], BriefingData.Dbl(r[9]), BriefingData.Dbl(r[10]))
             {
                 OptRepairDoneS = BriefingData.Dbl(r[11]),
+                BlackFlag = BriefingData.Int(r[12]) == 1,
             })];
 
     private static double?[]? TreadEnd(RaceDb db, object[] key) =>

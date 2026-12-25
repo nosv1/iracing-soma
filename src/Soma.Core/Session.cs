@@ -40,6 +40,9 @@ internal sealed class Session
     /// <summary>Compound indexes that are wets for his car (YAML DriverTires).</summary>
     public IReadOnlyList<int> WetCompounds { get; set; } = [];
     public bool InPitStall { get; set; }
+    /// <summary>As in <see cref="Frame.PitStopActive"/>.</summary>
+    public bool PitStopActive { get; set; }
+    public int PitServiceStatus { get; set; }
     /// <summary>The player is on pit road between the cones (false when the recording lacks CarIdxOnPitRoad).</summary>
     public bool PlayerOnPitRoad { get; set; }
     public PitService PitService { get; set; }
@@ -399,6 +402,8 @@ internal sealed class Session
             PlayerTireCompound = frame.PlayerTireCompound,
             WetCompounds = frame.Info.WetCompounds ?? [],
             InPitStall = frame.InPitStall,
+            PitStopActive = frame.PitStopActive,
+            PitServiceStatus = frame.PitServiceStatus,
             PitService = frame.PitService,
             PitFuelL = frame.PitFuelL,
             YawRateRadS = frame.YawRateRadS,
@@ -479,6 +484,8 @@ internal sealed class Session
         PlayerTireCompound = newSession.PlayerTireCompound;
         WetCompounds = newSession.WetCompounds;
         InPitStall = newSession.InPitStall;
+        PitStopActive = newSession.PitStopActive;
+        PitServiceStatus = newSession.PitServiceStatus;
         PlayerOnPitRoad = newSession.PlayerOnPitRoad;
         PitService = newSession.PitService;
         PitFuelL = newSession.PitFuelL;

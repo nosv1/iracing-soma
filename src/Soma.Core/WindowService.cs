@@ -42,6 +42,9 @@ internal sealed class WindowServiceWatch
         return service;
     }
 
+    /// <summary>Something else is setting the service (a black flag, 12-24): a change of the fuel now isn't his.</summary>
+    public void Forget() => (_setAt, _shownL) = (null, null);
+
     private void Watch(Session session)
     {
         if (_setAt is not { } at || session.SessionTime < at)

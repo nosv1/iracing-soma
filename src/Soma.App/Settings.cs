@@ -164,6 +164,9 @@ internal sealed record SomaSettings
     public double PitOutLeadS { get; init; } = PitOutWatch.DefaultLeadS;
     public double AroundRangeS { get; init; } = AroundFact.DefaultRangeS;
 
+    /// <summary>A black flag this soon after pit road is from the pits (12-24).</summary>
+    public double PenaltyFromPitsS { get; init; } = PenaltyWatch.DefaultFromPitsS;
+
     /// <summary>A car pitting around him (12-24): how close at pit exit, and how long past its fuel it sits before
     /// it's taking tyres, and four of them.</summary>
     public double CarPitsWithinS { get; init; } = CarPitsWatch.DefaultWithinS;
@@ -244,6 +247,7 @@ internal sealed record SomaSettings
         [FactKind.PitOut] = [Moment.OnChange],
         [FactKind.AroundHim] = [Moment.Straight], // "after that's all handled" (his, 12-24)
         [FactKind.CarPits] = [Moment.Straight],
+        [FactKind.Penalty] = [Moment.OnChange],
         [FactKind.SessionBest] = [Moment.Straight], // a call window, not a spot (his, 12-12)
         [FactKind.PersonalBest] = [Moment.Straight],
         [FactKind.QualifyingResult] = [Moment.OnChange],
@@ -411,6 +415,7 @@ internal sealed record SomaSettings
         PitOutWithinS = Math.Clamp(double.IsFinite(PitOutWithinS) ? PitOutWithinS : PitOutWatch.DefaultWithinS, 0, 5),
         PitOutLeadS = Math.Clamp(double.IsFinite(PitOutLeadS) ? PitOutLeadS : PitOutWatch.DefaultLeadS, 0, 10),
         AroundRangeS = Math.Clamp(double.IsFinite(AroundRangeS) ? AroundRangeS : AroundFact.DefaultRangeS, 1, 30),
+        PenaltyFromPitsS = Math.Clamp(double.IsFinite(PenaltyFromPitsS) ? PenaltyFromPitsS : PenaltyWatch.DefaultFromPitsS, 5, 60),
         CarPitsWithinS = Math.Clamp(double.IsFinite(CarPitsWithinS) ? CarPitsWithinS : CarPitsWatch.DefaultWithinS, 1, 15),
         CarPitsOverdueS = Math.Clamp(double.IsFinite(CarPitsOverdueS) ? CarPitsOverdueS : CarPitsWatch.DefaultOverdueS, 2, 10),
         CarPitsFourTyresS = Math.Clamp(double.IsFinite(CarPitsFourTyresS) ? CarPitsFourTyresS : CarPitsWatch.DefaultFourTyresAfterS, 5, 20),

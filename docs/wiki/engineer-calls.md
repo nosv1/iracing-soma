@@ -152,6 +152,22 @@ Every pit lane visit counts down, drive-throughs too (his call, 12-09). The coun
 engineer queue, so a long line already playing delays it; he's watching how close it gets before
 moving it.
 
+**Black flag** (12-24, his: "any information regarding the black flag that Soma can get, it should speak"), races:
+- **What iRacing doesn't say:** drive-through or stop, how long, or how long is left. No field changes with the flag but its bit (21
+  recordings with a black flag, 12-24). He keeps the HUD piece on for the type.
+- **Out**: "Black flag. 3 laps to serve it" (sporting code 7.6.6.2, June 2025); "from the pits" within 20 s of leaving them (a setting; an unsafe exit at
+  Road America came 14 s after); "drive-through" when his count reached the race's incident line, the one kind that's certain (3.5.5).
+- **At each line**, green laps only: "2 laps left to serve it", "last lap to serve it", "not served, box now".
+- **Going in**, in place of "Stopping for ...": "Serving the black flag. Drive through, or stop in the box if it's a stop and go", and "Clear
+  your pit service" if anything is still ticked. The count to the box stays.
+- **In the box**: "Hold" when the stop goes on 2 s with no service in progress (`PitstopActive`, `PlayerCarPitSvStatus`), "Go" when it ends.
+  From one stop, 12-11, 85 s of hold.
+- **After**: "Black flag cleared", or "Black flag still on" 3 s back on track.
+- **His pit service comes off** as the flag comes out and goes back on once it's cleared (his: "untake all the service elements and then
+  retake them"): service adds time to a stop-and-go or a hold (7.6.6). A service the fuel window or a box call would set meanwhile waits,
+  and goes on instead. What he ticks himself in between is left alone. Live only.
+- Practice and qualifying: "Black flag". Code: `Soma.Core/Penalty.cs`; fixtures `black_flag_from_pits`, `black_flag_served`, `black_flag_held`.
+
 **Pit service** (12-09, as DRE did): on entering pit road from the track, what's ticked
 (`PitSvFlags`, `PitSvFuel`): "Stopping for 4 tyres, 76 litres of fuel and tearoff"; side / front /
 rear pairs by name; "No service ticked" when nothing is. Getting in the car at the stall or at pit
