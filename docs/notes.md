@@ -1316,10 +1316,10 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
-**Handoff, 12-25 07:45 (read this one first; it adds to the one below):**
+**Handoff, 12-25 07:39 (read this one first; it adds to the one below):**
 - **On `main`, pushed, in the release build (12-25):** everything below, and the Setups tab's arrows (▲ higher, ▼ lower, the amount beside
   them; orange and blue, since higher isn't better). Layout settled with him: names left, first setup right-aligned, arrows centered, second setup.
-- **No branch waiting.**
+- **Waiting on his call, only one:** `claude/setup-brief` (12-15, a document; what to add to it first is further down).
 
 **Handoff, 12-24 22:00:**
 - **On `main`, pushed:** drivers by name, cars exiting the pits, "A car you're racing pits", the black flag calls (his pit service off
