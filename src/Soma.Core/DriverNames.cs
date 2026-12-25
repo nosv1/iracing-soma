@@ -89,8 +89,24 @@ internal sealed class DriverNames
             case CaughtFact caught when Of(session, caught.CarAbout, said) is { } name:
                 return caught with { Name = name, Gap = caught.Gap with { Name = Spoken(session, caught.CarAbout) } };
             default:
-                return Of(session, fact.CarAbout, said) is { } who ? fact with { Name = who } : fact;
+                return NamedIfSaid(fact, session, said);
         }
+    }
+
+    /// <summary>The name counts as heard only when the line has it: "P1 to P5 group ahead" is about P5's car without naming it, and the
+    /// next call then left his place out (12-25, Langley: "There was a name called, and I had no idea what position that guy was in").</summary>
+    private EventFact NamedIfSaid(EventFact fact, Session session, bool said)
+    {
+        if (Of(session, fact.CarAbout, said: false) is not { } who)
+        {
+            return fact;
+        }
+        EventFact named = fact with { Name = who };
+        if (said && named.ToSpeech().Contains(who, StringComparison.Ordinal))
+        {
+            _ = Of(session, fact.CarAbout, said: true);
+        }
+        return named;
     }
 
     private Neighbour? Named(Neighbour? car, Session session, bool said) =>

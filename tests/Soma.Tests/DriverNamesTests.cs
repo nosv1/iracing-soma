@@ -120,6 +120,19 @@ public class DriverNamesTests
         Assert.Equal("Blue flag ahead of P1 to P3, 3 seconds", Said(new LappedAheadFact(1, 3, [1, 2, 3]), session));
     }
 
+    /// <summary>Langley 12-25 (`20261225-151753`, 15:27:38): "P1 to P5 group ahead", then "Slowest ahead is Christensen": the group was
+    /// about him without his name, so his place wasn't told.</summary>
+    [Fact]
+    public void AGroupWithoutTheNameLeavesThePlaceToTell()
+    {
+        var names = new DriverNames();
+        Session session = Field(mixed: false);
+        string Say(EventFact fact) => names.Name(DriverNames.About(fact, session), session, said: true).ToSpeech();
+        Assert.Equal("P1 to P2 group ahead", Say(new PassFact(2, 1, null, null)));
+        Assert.Equal("Slowest ahead is P2 Jones, 0.1 quicker", Say(new SlowestAheadFact(2, 0.1)));
+        Assert.Equal("Slowest ahead is Jones, 0.1 quicker", Say(new SlowestAheadFact(2, 0.1)));
+    }
+
     [Fact]
     public void WithoutANameItIsThePosition() =>
         Assert.Equal("P9 went off, now 3.0 ahead", Said(new WentOffFact(9, 40, 0, 3, false), Field()));
