@@ -115,7 +115,7 @@ internal sealed class RecordingLoader
 
     /// <summary>A frame line; null for a broken one only when <paramref name="live"/> (a recording still being written
     /// ends in a half-flushed line, 12-11). A broken line in a finished recording is corrupt.</summary>
-    private static JsonDocument? Parse(string line, bool live)
+    internal static JsonDocument? Parse(string line, bool live)
     {
         if (!live)
         {
@@ -132,7 +132,7 @@ internal sealed class RecordingLoader
     }
 
     /// <summary>The YAML file that takes effect at this tick, if any (and takes it off the pending list).</summary>
-    private static string? NewYamlFile(int tick, Dictionary<int, string> pending, bool haveYaml)
+    internal static string? NewYamlFile(int tick, Dictionary<int, string> pending, bool haveYaml)
     {
         if (pending.Remove(tick, out string? fileName))
         {

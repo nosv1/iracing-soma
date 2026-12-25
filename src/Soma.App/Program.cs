@@ -276,7 +276,7 @@ internal static class Program
         try
         {
             return new WebUi(settings, status, preview, stop, maps, straights, refresh, new BriefingSource(RaceDbPath, live),
-                new DebriefSource(RaceDbPath));
+                new DebriefSource(RaceDbPath), new SetupsSource(name => AllRecordings().Find(dir => Path.GetFileName(dir) == name)));
         }
         catch (System.Net.HttpListenerException e)
         {

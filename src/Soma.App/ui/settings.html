@@ -25,7 +25,7 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 main{max-width:1720px;margin:0 auto;padding:12px max(16px,1.5vw) 48px}
-section[data-page]:not([data-page=panel]):not([data-page=briefing]):not([data-page=debrief]):not([data-page=spots]){max-width:1040px;margin:0 auto}
+section[data-page]:not([data-page=panel]):not([data-page=briefing]):not([data-page=debrief]):not([data-page=setups]):not([data-page=spots]){max-width:1040px;margin:0 auto}
 h1{font:700 22px/1.2 Inter,sans-serif;letter-spacing:.01em;margin:0}
 h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;border-bottom:1px solid var(--line)}
@@ -154,6 +154,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .db-turn circle{fill:transparent;stroke:none}.db-turn text{fill:#000;stroke:#fff;stroke-width:.2em;paint-order:stroke;font-weight:800;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}.db-incs circle{fill:var(--red);fill-opacity:.75;stroke:var(--bg);stroke-width:.5}
 .db-ax{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--soft)}
 .db-lap{position:relative;height:22px;border:2px solid var(--line);border-radius:11px;margin:6px 0 10px}.db-lap i{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--red);transform:translate(-50%,-50%)}
+/* Setups (12-24): what differs stands out when everything is shown. */
+[data-page=setups] .db-pick b{min-width:4.5em}.su-t td{text-align:left}.su-t td:not(:first-child),.su-t th:not(:first-child){width:28%}.su-t tr.diff td{color:var(--ink);font-weight:600}.su-t tr:not(.diff):not(.win) td{color:var(--soft)}
+.su-opt{margin:0 0 12px}.su-opt label{display:inline-flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
 /* The panel */
 #board{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 14px}.col{flex:1 1 280px;min-width:0}
 .grp{break-inside:avoid;margin:0 0 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px 8px}
@@ -275,6 +278,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       <button type="button" role="tab" data-page="panel">Panel</button>
       <button type="button" role="tab" data-page="briefing">Race briefing</button>
       <button type="button" role="tab" data-page="debrief">Debrief</button>
+      <button type="button" role="tab" data-page="setups">Setups</button>
       <button type="button" role="tab" data-page="said">What Soma said</button>
       <button type="button" role="tab" data-page="spots">Track</button>
     </nav>
@@ -419,6 +423,13 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     <!-- Debrief (12-18, his): a session's data from races.db, test drives too. Drawn by debrief.js. -->
     <div class="db-pick"><b>Session</b><span class="db-find" id="db-session"></span></div>
     <div id="db-body"></div>
+  </section>
+  <section data-page="setups" role="tabpanel">
+    <!-- Setups (12-24, his): two sessions' setups side by side, read from the recordings. Drawn by setups.js. -->
+    <div class="db-pick"><b>Compare</b><span class="db-find" id="su-a"></span></div>
+    <div class="db-pick"><b>with</b><span class="db-find" id="su-b"></span></div>
+    <p class="su-opt"><label><input type="checkbox" id="su-all"> Show what's the same too</label></p>
+    <div id="su-body"></div>
   </section>
   <section data-page="said" role="tabpanel">
     <p class="sub">Every call this run, newest first (the last 200).</p>
@@ -1222,5 +1233,6 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
 </script>
 <script src="/briefing.js"></script>
 <script src="/debrief.js"></script>
+<script src="/setups.js"></script>
 </body>
 </html>

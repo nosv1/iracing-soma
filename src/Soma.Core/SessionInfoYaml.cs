@@ -23,6 +23,28 @@ internal static class SessionInfoYaml
         return string.Concat(yaml.AsSpan(0, start + 1), yaml.AsSpan(end));
     }
 
+    /// <summary>The CarSetup section alone, from its own line to the next top-level line; "" when there's none (12-24).</summary>
+    public static string CarSetupSection(string yaml)
+    {
+        ArgumentNullException.ThrowIfNull(yaml);
+        int start = yaml.IndexOf(CarSetupKey, StringComparison.Ordinal);
+        return start < 0 ? "" : yaml[(start + 1)..NextTopLevelLine(yaml, start + CarSetupKey.Length)];
+    }
+
+    /// <summary>The first "key: value" line's value, without parsing the YAML around it; null when there's none.</summary>
+    public static string? ScalarOf(string yaml, string key)
+    {
+        ArgumentNullException.ThrowIfNull(yaml);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        int at = yaml.IndexOf($" {key}:", StringComparison.Ordinal);
+        if (at < 0)
+        {
+            return null;
+        }
+        int from = at + key.Length + 2, end = yaml.IndexOf('\n', from);
+        return yaml[from..(end < 0 ? yaml.Length : end)].Trim();
+    }
+
     /// <summary>Where the next line starting at column 0 begins after <paramref name="from"/>, or
     /// the text's end.</summary>
     private static int NextTopLevelLine(string yaml, int from)

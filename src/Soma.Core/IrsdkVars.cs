@@ -54,6 +54,23 @@ internal static class IrsdkVars
     /// <summary>Fuel to add at the next stop (litres, kWh for electric cars).</summary>
     public const string PitSvFuel = "PitSvFuel";
 
+    // What he can change while driving (12-24, the Setups tab); a car without one lacks the var
+    public const string DcBrakeBias = "dcBrakeBias";
+    public const string DcAbs = "dcABS";
+    public const string DcTractionControl = "dcTractionControl";
+    public const string DcTractionControl2 = "dcTractionControl2";
+    public const string DcAntiRollFront = "dcAntiRollFront";
+    public const string DcAntiRollRear = "dcAntiRollRear";
+    public const string DcWeightJackerRight = "dcWeightJackerRight";
+    public const string DcDiffEntry = "dcDiffEntry";
+    public const string DcDiffMiddle = "dcDiffMiddle";
+    public const string DcDiffExit = "dcDiffExit";
+    public const string DcThrottleShape = "dcThrottleShape";
+    public const string DcFuelMixture = "dcFuelMixture";
+    public const string TrackTempCrew = "TrackTempCrew";
+    public const string AirTemp = "AirTemp";
+    public const string WindVel = "WindVel";
+
     // Session info (YAML)
     public const string WeekendInfo = "WeekendInfo";
     public const string SessionId = "SessionID";
@@ -82,6 +99,8 @@ internal static class IrsdkVars
     public const string CarClassId = "CarClassID";
     public const string IsSpectator = "IsSpectator";
     public const string DriverCarIdx = "DriverCarIdx";
+    public const string DriverSetupName = "DriverSetupName";
+    public const string IsFixedSetup = "IsFixedSetup";
     public const string SeriesId = "SeriesID";
     public const string WeekendOptions = "WeekendOptions";
     public const string DriverTires = "DriverTires";

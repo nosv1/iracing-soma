@@ -156,11 +156,12 @@ internal sealed class WebUi : IDisposable
     private readonly string _pagePath;
     private readonly BriefingSource _briefing;
     private readonly DebriefSource _debrief;
+    private readonly SetupsSource _setups;
     private readonly Task _loop;
     private readonly CancellationTokenSource _stop = new();
 
     public WebUi(SettingsStore settings, Func<object> status, Action<string, double> preview, Action stop, TrackMaps maps,
-        Func<int, List<StraightWindow>> straights, Func<bool> refresh, BriefingSource briefing, DebriefSource debrief)
+        Func<int, List<StraightWindow>> straights, Func<bool> refresh, BriefingSource briefing, DebriefSource debrief, SetupsSource setups)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _status = status ?? throw new ArgumentNullException(nameof(status));
@@ -171,6 +172,7 @@ internal sealed class WebUi : IDisposable
         _refresh = refresh ?? throw new ArgumentNullException(nameof(refresh));
         _briefing = briefing ?? throw new ArgumentNullException(nameof(briefing));
         _debrief = debrief ?? throw new ArgumentNullException(nameof(debrief));
+        _setups = setups ?? throw new ArgumentNullException(nameof(setups));
         _pagePath = Path.Combine(AppContext.BaseDirectory, "ui", "settings.html");
         _listener.Prefixes.Add(Url);
         _listener.Start();
@@ -265,6 +267,9 @@ internal sealed class WebUi : IDisposable
             case "/debrief.js":
                 RespondFile(context, "text/javascript; charset=utf-8", "debrief.js");
                 break;
+            case "/setups.js":
+                RespondFile(context, "text/javascript; charset=utf-8", "setups.js");
+                break;
             case "/picker.js":
                 RespondFile(context, "text/javascript; charset=utf-8", "picker.js");
                 break;
@@ -281,6 +286,9 @@ internal sealed class WebUi : IDisposable
             case "/api/debrief/sessions":
             case "/api/debrief":
                 RespondDebrief(context, path);
+                break;
+            case "/api/setups":
+                RespondSetups(context);
                 break;
             case "/api/tracks":
                 Respond(context, 200, "application/json", JsonSerializer.Serialize(
@@ -407,15 +415,8 @@ internal sealed class WebUi : IDisposable
                 return;
             }
             System.Collections.Specialized.NameValueCollection q = context.Request.QueryString;
-            string recording = q["rec"] is { Length: > 0 and < 64 } r && r.All(c => char.IsAsciiDigit(c) || c == '-') ? r
-                : throw new ArgumentException("rec is a recording's name");
-            long sub = long.TryParse(q["sub"], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out long s) ? s : -1;
-            int num = int.TryParse(q["num"], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int n) ? n : -1;
-            if (sub < 0 || num < 0)
-            {
-                throw new ArgumentException("sub and num are needed");
-            }
-            DebriefReport? report = _debrief.Report(recording, sub, num, _settings.Current.FuelCostSPerKg,
+            SessionKey key = SessionKey.Of(q["rec"], q["sub"], q["num"]);
+            DebriefReport? report = _debrief.Report(key.Recording, key.SubsessionId, key.SessionNum, _settings.Current.FuelCostSPerKg,
                 _settings.Current.DebriefSlowPercent, BriefingSource.RulesOf(_settings.Current),
                 track => TrackTurnsSaved.For(_settings.Current.TrackTurns, track, _maps.TurnPicks),
                 _settings.Current.TrackSections);
@@ -425,6 +426,22 @@ internal sealed class WebUi : IDisposable
         {
             Log.Error("debrief: races.db not read", e);
             Respond(context, 503, "text/plain", "races.db can't be read: " + e.Message);
+        }
+    }
+
+    /// <summary>The Setups tab (12-24, his): two sessions' setups side by side.</summary>
+    private void RespondSetups(HttpListenerContext context)
+    {
+        System.Collections.Specialized.NameValueCollection q = context.Request.QueryString;
+        try
+        {
+            SetupsReport report = _setups.Report(SessionKey.Parse(q["a"]), SessionKey.Parse(q["b"]));
+            Respond(context, 200, "application/json", JsonSerializer.Serialize(report, SettingsStore.Json));
+        }
+        catch (Exception e) when (e is CorruptRecordingException or InvalidDataException or UnauthorizedAccessException)
+        {
+            Log.Error("setups: recording not read", e);
+            Respond(context, 503, "text/plain", "a recording can't be read: " + e.Message);
         }
     }
 

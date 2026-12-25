@@ -6,6 +6,11 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-24
 
+- **Setups side by side** (12-24, his: "need a way to compare iracing setups ... can't load em side by side, but we have the recordings that
+  have the setups?"). The Setups tab; how it works: the wiki, How the code works. First answer: Road America's fixed setup is
+  `high_downforce_sprint` but for 0.3 mm of front ride height and one click each of ABS and TC. Not in it: a session's earlier setups
+  (only the last one driven shows), `.sto` files never driven, lap times beside the setup.
+
 - **Black flag calls** (12-24, his, after a drive-through at Road America for an unsafe pit exit). "Any information regarding the black flag that Soma can
   get, it should speak"; "untake all the service elements and then retake them when the black flag is cleared". It had said "Black flag",
   then "Stopping for 4 tyres and tearoff" on a drive-through. Drive-through or stop isn't in iRacing's data, so the HUD piece stays; reading

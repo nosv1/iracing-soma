@@ -158,6 +158,11 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   a race stop before the flag), and when he presses the header's **Refresh** (`LiveRefresh`, `/api/refresh`). Every write bumps `RaceDb.Changes`; the page's 2 s poll sends `/api/state` to every tab as a `soma:status`
   event, and a tab redraws where he is when the count moves (the debrief follows the live session, `liveSession`). The
   pipeline looks the fuel and stop priors up again on the same count (12-18 Monza: the startup lookup beat the import).
+- **The Setups tab** (12-24, his: "need a way to compare iracing setups"): two sessions he drove, what differs first.
+  Read from the recordings when he picks one (1 to 3 s, kept after that), not from races.db, so there's no builder bump.
+  `SetupReader` takes the garage sheet in effect while he drove (the last one, if he drove two in a session) and the
+  in-car settings and weather from the frames: the session YAML only hears of an in-car change once he's out of the car.
+  `SetupCompare` puts a corner's left and right on one row when both read the same. Only sessions Soma recorded.
 - **Race history** (`RaceHistoryStore.cs`, `RaceHistory.cs`): every race and who was in it, for
   "drivers you've raced before".
 - **Recorder** (`Recorder.cs`): every live run is written to `recordings/<start time>/`: all
@@ -245,6 +250,8 @@ the unit tests and fixtures).
 | `RecordingLoader.cs` | Replays a recording folder as frames |
 | `Session.cs` | The session for the run: merge, detect changes, rank on track, laps left |
 | `SessionInfoYaml.cs` | Parses the YAML parts Soma reads |
+| `CarSetup.cs` | A garage setup from the YAML; two of them compared, for the Setups tab |
+| `SetupReader.cs` | The setup, in-car settings and weather he drove a session with |
 | `SpotIntro.cs` | "Radio call 1 / 2" on the first lap |
 | `Spotter.cs` | Car left / right / clear / still there |
 | `StartWindow.cs` | The post-green window where iRacing's spotter data is wrong |
@@ -268,4 +275,5 @@ the unit tests and fixtures).
 | `TrackMaps.cs` | Traces and caches track outlines |
 | `Transcript.cs` | What Soma says over a recording (golden transcripts) |
 | `VoiceBank.cs` | Kokoro voices, cached spotter clips |
+| `SetupsSource.cs` + `ui/setups.js` | The Setups tab: two sessions' setups side by side |
 | `WebUi.cs` + `ui/settings.html` | The settings page and its API |
