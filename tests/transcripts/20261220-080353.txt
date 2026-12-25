@@ -67,7 +67,7 @@ S2    742.35  spotter   Clear
 S2    781.85  engineer  P30 behind is faster than you by 3.5 seconds a lap / They'll catch you in 3 laps
 S2    891.65  spotter   Car left
 S2    895.65  spotter   Still there
-S2    896.65  engineer  P25 behind is faster than you by 2.1 seconds a lap / They'll catch you in 3 laps
+S2    896.65  engineer  P25 catching you, 3 laps
 S2    898.15  engineer  Prototype approaching, 5 seconds
 S2    899.65  spotter   Still there
 S2    903.65  spotter   Still there
@@ -102,7 +102,7 @@ S2   1107.75  engineer  1 second to approaching prototype
 S2   1112.15  spotter   Car right
 S2   1113.15  spotter   Clear
 S2   1125.15  spotter   Car left
-S2   1127.05  engineer  P31 behind is faster than you by 2.3 seconds a lap / They'll catch you in 22 laps
+S2   1127.05  engineer  P31 catching you, 22 laps
 S2   1127.25  engineer  Debris
 S2   1128.55  spotter   Clear
 S2   1133.75  engineer  Rain starting, drizzle. Track is moderately wet, it'll get wetter
@@ -169,7 +169,7 @@ S2   1818.65  engineer  P14 behind is faster than you by 0.8 seconds a lap / The
 S2   1875.35  engineer  Prototype approaching, 1 second
 S2   1878.15  spotter   Car right
 S2   1879.85  spotter   Clear
-S2   1882.85  engineer  Faster than P8 by 1.3 seconds / Gap to P8 ahead is 5.4 seconds / You'll catch them in 10 laps
+S2   1882.85  engineer  Catching P8, 10 laps
 S2   1888.15  engineer  Gap to P8 ahead is 4.8 seconds, you're 0.5 a lap quicker, plus 52 iRating available
 S2   1921.05  engineer  Prototype approaching, 5 seconds
 S2   1924.25  engineer  3 seconds
@@ -216,7 +216,7 @@ S2   2565.38  engineer  Yellow. P8 caused it
 S2   2567.48  engineer  Yellow cleared
 S2   2577.48  spotter   Car right
 S2   2578.18  spotter   Clear
-S2   2579.38  engineer  Slowest ahead is P10, 0.3 quicker
+S2   2579.38  engineer  P10 ahead, 0.3 quicker
 S2   2590.48  engineer  2 prototypes approaching, 5 seconds
 S2   2631.88  spotter   Car right
 S2   2635.88  spotter   Still there
@@ -224,7 +224,7 @@ S2   2636.28  spotter   Clear
 S2   2659.88  engineer  3 prototypes approaching, 1 second
 S2   2691.78  spotter   Car right
 S2   2692.28  spotter   Clear
-S2   2693.48  engineer  Faster than P7 by 1.2 seconds / Gap to P7 ahead is 17.9 seconds / You'll catch them in 23 laps
+S2   2693.48  engineer  Catching P7, 23 laps
 S2   2723.38  engineer  2 prototypes approaching, 5 seconds
 S2   2731.48  engineer  3 seconds
 S2   2744.28  engineer  1 second
@@ -236,7 +236,7 @@ S2   2790.98  spotter   Car left
 S2   2793.88  spotter   Clear
 S2   2808.08  spotter   Car left
 S2   2808.98  spotter   Clear
-S2   2808.98  engineer  Slowest ahead is P7, 0.3 quicker
+S2   2808.98  engineer  P7 ahead, 0.3 quicker
 S2   2816.18  engineer  Prototype approaching, 5 seconds
 S2   2843.38  spotter   Car right
 S2   2847.38  spotter   Still there
@@ -283,7 +283,7 @@ S2   3415.58  engineer  1 second to approaching prototype
 S2   3425.48  spotter   Car right
 S2   3427.58  spotter   Clear
 S2   3427.68  engineer  Next 2 cars are blue flags, 3 seconds
-S2   3429.78  engineer  P13 behind is faster than you by 0.3 seconds a lap
+S2   3429.78  engineer  P13 behind, 0.3 quicker
 S2   3462.08  engineer  Prototype approaching, 5 seconds
 S2   3464.88  engineer  Yellow. P19 caused it, lapped car
 S2   3476.28  engineer  Yellow cleared
@@ -345,7 +345,7 @@ S2   3919.38  engineer  Fastest lap, P17, 1:43.46
 S2   3928.68  engineer  3 seconds to approaching prototype
 S2   3935.08  engineer  1 second
 S2   3944.18  spotter   Car left
-S2   3944.18  engineer  P11 behind is faster than you by 0.1 seconds a lap
+S2   3944.18  engineer  P11 behind, 0.1 quicker
 S2   3945.98  spotter   Clear
 S2   3946.38  engineer  P1 lapping you, 5 seconds back
 S2   3947.48  engineer  Prototype approaching, 5 seconds

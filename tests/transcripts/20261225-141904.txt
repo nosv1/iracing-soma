@@ -53,13 +53,13 @@ S2    714.87  spotter   Still there
 S2    715.37  spotter   Clear
 S2    745.87  spotter   Car left
 S2    749.87  spotter   Still there
-S2    752.67  engineer  Slowest ahead is P1, 0.2 quicker
+S2    752.67  engineer  P1 ahead, 0.2 quicker
 S2    754.07  spotter   Clear
 S2    794.07  spotter   Car left
 S2    798.07  spotter   Still there
 S2    802.07  spotter   Still there
 S2    804.87  engineer  Fuel to the end, 6 laps spare
-S2    804.87  engineer  Faster than P5 by 0.3 seconds / Gap to P5 ahead is 1.2 seconds / You'll catch them in 2 laps
+S2    804.87  engineer  Catching P5, 2 laps
 S2    804.87  engineer  Fastest lap, P9, 55.02
 S2    806.07  spotter   Still there
 S2    810.07  spotter   Still there
@@ -113,7 +113,7 @@ S2   1401.77  spotter   Still there
 S2   1405.77  spotter   Still there
 S2   1406.17  spotter   Clear
 S2   1406.57  engineer  Halfway home, 12 laps to go
-S2   1406.57  engineer  Faster than P6 by 2.6 seconds / Gap to P6 ahead is 0.8 seconds / You'll catch them next lap
+S2   1406.57  engineer  Catching P6, next lap
 S2   1411.07  spotter   Car left
 S2   1411.57  spotter   Clear
 S2   1414.77  spotter   Car left
@@ -172,7 +172,7 @@ S2   2382.17  spotter   Still there
 S2   2386.17  spotter   Still there
 S2   2390.17  spotter   Still there
 S2   2394.17  spotter   Still there
-S2   2394.97  engineer  Slowest ahead is P5, 0.4 quicker
+S2   2394.97  engineer  P5 ahead, 0.4 quicker
 S2   2396.17  spotter   Two right
 S2   2397.27  spotter   Car right
 S2   2401.27  spotter   Still there

@@ -79,7 +79,7 @@ S2    402.27  spotter   Car left
 S2    406.27  spotter   Still there
 S2    410.27  spotter   Still there
 S2    412.67  engineer  Plan: Full tanks, 5 stops, laps 15, 31, 47, 63 and 79, fuel only. You can box up to 15 laps early
-S2    412.67  engineer  Faster than P10 by 0.1 seconds / Gap to P10 ahead is 1.1 seconds / You'll catch them in 6 laps
+S2    412.67  engineer  Catching P10, 6 laps
 S2    412.67  engineer  Fastest lap, P2, 53.16
 S2    414.27  spotter   Still there
 S2    418.27  spotter   Still there
@@ -93,7 +93,7 @@ S2    439.87  spotter   Clear
 S2    456.77  spotter   Car right
 S2    459.97  spotter   Clear
 S2    463.77  spotter   Car right
-S2    466.27  engineer  Even with P11, the slowest ahead
+S2    466.27  engineer  Even with P11
 S2    466.27  engineer  Personal best, 53.58
 S2    467.77  spotter   Still there
 S2    469.37  spotter   Clear
@@ -112,7 +112,7 @@ S2    509.97  spotter   Still there
 S2    513.97  spotter   Still there
 S2    516.77  spotter   Clear
 S2    519.77  spotter   Car right
-S2    520.27  engineer  Slowest ahead is P14, 0.1 quicker
+S2    520.27  engineer  P14 ahead, 0.1 quicker
 S2    523.77  spotter   Still there
 S2    527.77  spotter   Still there
 S2    531.77  spotter   Still there
@@ -225,7 +225,7 @@ S2   2084.08  spotter   Still there
 S2   2086.58  spotter   Clear
 S2   2088.58  spotter   Car left
 S2   2092.58  spotter   Still there
-S2   2094.78  engineer  Faster than P1 by 1.7 seconds / Gap to P1 ahead is 0.8 seconds / You'll catch them next lap
+S2   2094.78  engineer  Catching P1, next lap
 S2   2096.58  spotter   Still there
 S2   2100.58  spotter   Still there
 S2   2104.58  spotter   Still there
@@ -370,7 +370,7 @@ S2   4215.60  spotter   Car right
 S2   4216.30  spotter   Clear
 S2   4220.70  spotter   Car right
 S2   4224.70  spotter   Still there
-S2   4228.30  engineer  Slowest ahead is P21, 0.1 quicker
+S2   4228.30  engineer  P21 ahead, 0.1 quicker
 S2   4228.70  spotter   Still there
 S2   4232.70  spotter   Still there
 S2   4235.80  spotter   Clear
@@ -389,7 +389,7 @@ S2   4325.80  spotter   Car right
 S2   4329.80  spotter   Still there
 S2   4331.70  spotter   Clear
 S2   4334.70  engineer  Fuel window open, box by lap 55
-S2   4334.70  engineer  Gap to P24 ahead is 33.6 seconds
+S2   4334.70  engineer  P24 ahead, 33.6 seconds
 S2   4334.70  engineer  Fastest lap, P1, 52.66
 S2   4344.70  spotter   Car right
 S2   4346.90  spotter   Clear
@@ -403,7 +403,7 @@ S2   4375.30  spotter   Car right
 S2   4379.30  spotter   Still there
 S2   4383.30  spotter   Still there
 S2   4387.30  spotter   Still there
-S2   4387.70  engineer  Faster than P22 by 3.0 seconds / Gap to P22 ahead is 42.9 seconds / You'll catch them in 20 laps
+S2   4387.70  engineer  Catching P22, 20 laps
 S2   4387.70  engineer  Fastest lap, P8, 52.62
 S2   4389.80  spotter   Clear
 S2   4420.20  spotter   Car left
@@ -607,7 +607,7 @@ S2   7218.10  spotter   Car right
 S2   7222.10  spotter   Still there
 S2   7226.10  spotter   Still there
 S2   7230.10  spotter   Still there
-S2   7231.10  engineer  P13 behind is faster than you by 1.3 seconds a lap / They'll catch you next lap
+S2   7231.10  engineer  P13 catching you, next lap
 S2   7234.10  spotter   Still there
 S2   7235.60  spotter   Clear
 S2   7240.50  engineer  Loss of control, you're at 29x
