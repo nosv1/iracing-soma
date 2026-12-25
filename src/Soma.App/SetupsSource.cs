@@ -38,17 +38,13 @@ internal sealed record SetupsReport(SetupSide? A, SetupSide? B, List<SetupRow> G
 /// themselves when he picks a session, about a second each; races.db doesn't hold setups.</summary>
 internal sealed class SetupsSource(Func<string, string?> folderOf)
 {
-    /// <summary>Rule 3: sessions kept once read.</summary>
-    private const int MaxKept = 32;
-
-    /// <summary>Archived recordings don't change, so theirs are read once. Only the page's one request loop uses this.</summary>
-    private readonly Dictionary<SessionKey, SetupDrive?> _kept = [];
+    private readonly RecordingReads<SetupDrive?> _drives = new(folderOf, (dir, key) => SetupReader.Read(dir, key.SubsessionId, key.SessionNum));
 
     public SetupsReport Report(SessionKey a, SessionKey b)
     {
         ArgumentNullException.ThrowIfNull(a);
         ArgumentNullException.ThrowIfNull(b);
-        SetupDrive? da = Drive(a), db = Drive(b);
+        SetupDrive? da = _drives.Get(a), db = _drives.Get(b);
         return new SetupsReport(Side(da), Side(db),
             SetupCompare.Rows(da?.Setup.Values ?? [], db?.Setup.Values ?? []),
             SetupCompare.Rows(da?.InCar ?? [], db?.InCar ?? []),
@@ -56,23 +52,4 @@ internal sealed class SetupsSource(Func<string, string?> folderOf)
     }
 
     private static SetupSide? Side(SetupDrive? drive) => drive is null ? null : new SetupSide(drive.Setup.Name, drive.Setup.Fixed);
-
-    private SetupDrive? Drive(SessionKey key)
-    {
-        if (_kept.TryGetValue(key, out SetupDrive? kept))
-        {
-            return kept;
-        }
-        string dir = folderOf(key.Recording) ?? throw new ArgumentException($"recording {key.Recording} isn't on this PC");
-        SetupDrive? drive = SetupReader.Read(dir, key.SubsessionId, key.SessionNum);
-        if (RecordingFiles.IsArchived(dir))
-        {
-            if (_kept.Count >= MaxKept)
-            {
-                _kept.Clear();
-            }
-            _kept[key] = drive;
-        }
-        return drive;
-    }
 }

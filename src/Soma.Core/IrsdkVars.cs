@@ -70,6 +70,13 @@ internal static class IrsdkVars
     public const string TrackTempCrew = "TrackTempCrew";
     public const string AirTemp = "AirTemp";
     public const string WindVel = "WindVel";
+    public const string WindDir = "WindDir";
+    public const string Skies = "Skies";
+    public const string RelativeHumidity = "RelativeHumidity";
+    public const string YawNorth = "YawNorth";
+    public const string Lap = "Lap";
+    public const string LapDistPct = "LapDistPct";
+    public const string OnPitRoad = "OnPitRoad";
 
     // Session info (YAML)
     public const string WeekendInfo = "WeekendInfo";

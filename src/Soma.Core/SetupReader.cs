@@ -13,14 +13,6 @@ internal sealed record SetupDrive(CarSetup Setup, IReadOnlyList<SetupValue> InCa
 /// </summary>
 internal static class SetupReader
 {
-    /// <summary>A frame a second is read whole; the rest only for their tick (a full race is about 700 MB of frames).</summary>
-    private const int TicksBetweenReads = 60;
-
-    /// <summary>Rule 2: frames in one recording (10 a second: 24 hours is under 900,000).</summary>
-    private const int MaxFrames = 2_000_000;
-
-    private const double KmhPerMs = 3.6;
-
     /// <summary>The settings he can change while driving, in the page's words; a car without one doesn't have the var.</summary>
     private static readonly (string Var, string Name, string Unit)[] InCarVars =
     [
@@ -35,59 +27,16 @@ internal static class SetupReader
     /// <summary>Null when he didn't drive in that session, or the recording has no setup for it.</summary>
     public static SetupDrive? Read(string recordingDir, long subSessionId, int sessionNum)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(recordingDir);
-        ArgumentOutOfRangeException.ThrowIfNegative(sessionNum);
-        using var yamlFiles = new YamlFiles(recordingDir);
-        Dictionary<int, string> pending = yamlFiles.ReadIndex();
-        using StreamReader reader = RecordingFiles.OpenFrames(recordingDir);
         var seen = new Seen();
-        bool haveYaml = false, thisEvent = false;
         CarSetup? setup = null;
-        int lastRead = int.MinValue;
-        for (int i = 0; i < MaxFrames && reader.ReadLine() is { } line; i++)
+        SessionFrames.Read(recordingDir, subSessionId, sessionNum, yaml => setup = CarSetup.Parse(yaml) ?? setup, frame =>
         {
-            int tick = TickOf(line);
-            if (RecordingLoader.NewYamlFile(tick, pending, haveYaml) is { } fileName)
+            if (setup is not null)
             {
-                string yaml = yamlFiles.Read(fileName);
-                haveYaml = true;
-                thisEvent = SubSessionOf(yaml) == subSessionId;
-                setup = thisEvent ? CarSetup.Parse(yaml) ?? setup : null;
+                seen.Take(frame, setup);
             }
-            // A tick that goes back is another event in the same recording.
-            if (setup is null || !thisEvent || (tick >= lastRead && tick - (long)lastRead < TicksBetweenReads))
-            {
-                continue;
-            }
-            lastRead = tick;
-            if (RecordingLoader.Parse(line, live: true) is not { } frame)
-            {
-                break; // the last line of a recording still being written
-            }
-            using (frame)
-            {
-                seen.Take(frame.RootElement, sessionNum, setup);
-            }
-        }
+        });
         return seen.Drive();
-    }
-
-    /// <summary>The event a session YAML is from; 0 for a test drive, which has no server.</summary>
-    public static long SubSessionOf(string yaml) =>
-        long.TryParse(SessionInfoYaml.ScalarOf(yaml, IrsdkVars.SubSessionId), NumberStyles.Integer, CultureInfo.InvariantCulture, out long id) ? id : 0;
-
-    /// <summary>A frame's tick without reading the frame; 0, as iRacing's empty frames have, when it isn't there.</summary>
-    private static int TickOf(string line)
-    {
-        const string Key = $"\"{IrsdkVars.SessionTick}\":";
-        int at = line.IndexOf(Key, StringComparison.Ordinal);
-        if (at < 0)
-        {
-            return 0;
-        }
-        ReadOnlySpan<char> rest = line.AsSpan(at + Key.Length).TrimStart();
-        int end = rest.IndexOfAnyExceptInRange('0', '9');
-        return int.TryParse(end < 0 ? rest : rest[..end], NumberStyles.None, CultureInfo.InvariantCulture, out int tick) ? tick : 0;
     }
 
     /// <summary>What the frames of one session add up to.</summary>
@@ -97,17 +46,13 @@ internal static class SetupReader
         private CarSetup? _setup;
         private List<SetupValue> _inCar = [];
 
-        public void Take(JsonElement frame, int sessionNum, CarSetup setup)
+        public void Take(JsonElement frame, CarSetup setup)
         {
-            if (RawJson.Int(frame, IrsdkVars.SessionNum) != sessionNum || !RawJson.Bool(frame, IrsdkVars.IsOnTrack))
-            {
-                return;
-            }
             _setup = setup;
             _inCar = InCar(frame);
             _track.Add(RawJson.Double(frame, IrsdkVars.TrackTempCrew));
             _air.Add(RawJson.Double(frame, IrsdkVars.AirTemp));
-            _wind.Add(RawJson.Double(frame, IrsdkVars.WindVel) * KmhPerMs);
+            _wind.Add(RawJson.Double(frame, IrsdkVars.WindVel) * SessionWeather.KmhPerMs);
         }
 
         private static List<SetupValue> InCar(JsonElement frame)

@@ -6,6 +6,10 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-25
 
+- **Weather in the Debrief** (12-25, his: "session debrief needs to have weather information throughout on that page"; his first idea was "wind on
+  the track map"). An arrow on the map, blowing across a ring with north marked; track temperature, wind and sky in the top strip; track temperature
+  and wind for each lap; track temperature for each run; head, tail or cross wind for each section. Read from the recording when a session is opened
+  (0.6 s for the 20 min race, 1.9 s for the 40 min one, then kept), so races.db isn't read again. How it works: the wiki, How the code works.
 - **A car near you serves a black flag** (12-25, his: "can soma tell if they're serving a black flag? i guess they have a black flag and they're in
   the pits"). "P19 Ahsan is in the pits, serving a black flag", the car one place either side (a setting). Rare: in 8 races, 27 cars went in with
   the flag on and one was next to him, in a caution pack at Pocono, where the line waited for room and the car was gone. Rules: the wiki, Engineer calls.

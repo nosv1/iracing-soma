@@ -131,7 +131,11 @@ internal static class Debrief
 }
 
 /// <summary>A section as the Debrief shows it: its name from his turns, and where it runs.</summary>
-internal sealed record DebriefSection(string Name, double FromPct, double ToPct);
+internal sealed record DebriefSection(string Name, double FromPct, double ToPct)
+{
+    /// <summary>The place is in the section; the last one runs over the line.</summary>
+    public bool Holds(double pct) => ToPct <= FromPct ? pct >= FromPct || pct < ToPct : pct >= FromPct && pct < ToPct;
+}
 
 /// <summary>His time through each section on a lap (null: none, or not clean).</summary>
 internal sealed record DebriefSectionLap(int Lap, double?[] TimesS);
@@ -148,8 +152,9 @@ internal static class DebriefSections
     {
         ArgumentNullException.ThrowIfNull(turnPcts);
         bool wraps = toPct <= fromPct;
+        var section = new DebriefSection("", fromPct, toPct);
         int[] inside = [.. turnPcts.Take(Corners.Max).Select((p, i) => (p, i))
-            .Where(t => wraps ? t.p >= fromPct || t.p < toPct : t.p >= fromPct && t.p < toPct)
+            .Where(t => section.Holds(t.p))
             .OrderBy(t => wraps && t.p < toPct ? t.p + 1 : t.p).Select(t => t.i + 1)];
         return inside.Length switch
         {

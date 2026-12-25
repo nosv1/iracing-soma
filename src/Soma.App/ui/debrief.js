@@ -1,4 +1,4 @@
-// Debrief tab (Chris, 12-18): any session he drove, test drives too, filled in from races.db. The sums are Soma's
+// Debrief tab (Chris, 12-18): any session he drove, test drives too, filled in from races.db, the weather from its recording. The sums are Soma's
 // (DebriefSource, Debrief); this only asks and draws. No words written about the session, just its data.
 (() => {
   "use strict";
@@ -13,8 +13,8 @@
   // stale: it changed while the tab was hidden; asking: the latest draw, so an older answer arriving late is dropped.
   let sessions = [], loaded = false, view = null, liveKey = "", live = null, follow = true, reads = null, stale = false, asking = 0;
 
-  async function getJson(url) {
-    const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  async function getJson(url, ms = 10000) {
+    const r = await fetch(url, { signal: AbortSignal.timeout(ms) });
     if (!r.ok) throw new Error(await r.text());
     return r.json();
   }
@@ -76,15 +76,53 @@
       const map = s.trackId > 0 ? await getJson(`/api/trackmap?id=${s.trackId}`).catch(() => null) : null;
       const turns = map ? await getJson(`/api/turns?id=${s.trackId}`).catch(() => ({ auto: [], saved: null })) : { auto: [], saved: null };
       if (ask !== asking) return; // a newer draw is under way
-      view = { d, map, trackId: s.trackId, turns: turns.saved ?? turns.auto, mine: turns.saved != null };
-      // A redraw of the same session keeps the tables' sideways scroll (the page's own scroll stays: same height or more).
-      const scrolled = [...$("db-body").querySelectorAll(".db-scroll")].map(e => e.scrollLeft);
-      $("db-body").innerHTML = facts(d) + `<div class="db-board"><div class="db-col">${lapsTable(d)}</div><div class="db-col">${runsTable(d)}${stopsTable(d)}${paceStrip(d)}</div><div class="db-col"><section class="grp" id="db-mapbox">${trackMap(view)}</section>${incidentsTable(d, view.turns)}</div></div>${sectionsTable(d)}`;
-      [...$("db-body").querySelectorAll(".db-scroll")].forEach((e, i) => { e.scrollLeft = scrolled[i] ?? 0; });
+      // The weather is asked for once the rest is drawn: it's read from the recording, a few seconds the first time. A redraw of
+      // the same session keeps the last one until then.
+      const key = keyOf(s), kept = view && view.key === key ? view.w : undefined;
+      view = { key, d, map, trackId: s.trackId, turns: turns.saved ?? turns.auto, mine: turns.saved != null, w: kept };
+      draw(view);
+      const w = await getJson(`/api/debrief/weather?rec=${encodeURIComponent(s.recording)}&sub=${s.subsessionId}&num=${s.sessionNum}`, 60000)
+        .catch(e => ({ error: e.message }));
+      if (ask !== asking) return;
+      view.w = w;
+      draw(view);
     } catch (e) { if (ask === asking) $("db-body").innerHTML = `<p class="note">${esc(e.message)}</p>`; }
   }
 
-  function facts(d) {
+  function draw(v) {
+    const d = v.d, w = v.w && !v.w.error ? v.w : null;
+    // A redraw of the same session keeps the tables' sideways scroll (the page's own scroll stays: same height or more).
+    const scrolled = [...$("db-body").querySelectorAll(".db-scroll")].map(e => e.scrollLeft);
+    $("db-body").innerHTML = facts(d, v.w) + `<div class="db-board"><div class="db-col">${lapsTable(d, w)}</div><div class="db-col">${runsTable(d, w)}${stopsTable(d)}${paceStrip(d)}</div><div class="db-col"><section class="grp" id="db-mapbox">${trackMap(v, w)}</section>${incidentsTable(d, v.turns)}</div></div>${sectionsTable(d, w)}`;
+    [...$("db-body").querySelectorAll(".db-scroll")].forEach((e, i) => { e.scrollLeft = scrolled[i] ?? 0; });
+  }
+
+  // Weather (12-25, his: "weather information throughout on that page"), while he was in the car. Wind is named by where it
+  // comes from; the map's arrow points where it blows.
+  const SKIES = ["Clear", "Partly cloudy", "Mostly cloudy", "Overcast"], POINTS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  const NAMES = { N: "north", NE: "north-east", E: "east", SE: "south-east", S: "south", SW: "south-west", W: "west", NW: "north-west" };
+  const point = w => POINTS[Math.round(w.fromDeg / 45) % 8];
+  const whole = v => { const r = Math.round(v); return r === 0 ? 0 : r; }; // never "-0"
+  const from = w => whole(w.highKmh) === 0 ? "none" : w.shifting ? "from all over" : `from the ${NAMES[point(w)]}`;
+  const windText = w => whole(w.kmh) === 0 ? "0" : `${w.shifting ? "~" : point(w)} ${whole(w.kmh)}`;
+  function weatherItems(w) {
+    if (!w || w.error) return [["Weather", w === undefined ? "…" : "–", w === undefined ? "reading the recording" : w ? w.error : "you never drove in this session"]];
+    const a = whole(w.trackStartC), b = whole(w.trackEndC), sky = w.skies.map(k => SKIES[k] ?? "Unknown");
+    return [
+      ["Track temp", a === b ? `${a} °C` : `${a} → ${b} °C`, `air ${whole(w.airC)} °C`],
+      ["Wind", `${windText(w.wind)} km/h`, `${from(w.wind)}, ${whole(w.wind.lowKmh)} to ${whole(w.wind.highKmh)}`],
+      ["Sky", sky.length > 1 ? `${sky[0]} → ${sky[sky.length - 1].toLowerCase()}` : sky[0], `humidity ${whole(w.humidityPercent)} %, ${w.rain ? "rain" : "no rain"}`, "words"],
+    ];
+  }
+  // What the car meets in a section: the bigger of along and across.
+  function sectionWind(s) {
+    if (!s) return "—";
+    const along = whole(s.alongKmh), across = whole(s.acrossKmh);
+    if (along === 0 && across === 0) return "calm";
+    return Math.abs(along) >= across ? `${along > 0 ? "head" : "tail"} ${Math.abs(along)}` : `cross ${across}`;
+  }
+
+  function facts(d, weather) {
     const p = d.pace, burns = d.runs.map(r => r.fuelPerLapL).filter(v => v != null);
     const inc = d.incidents.length ? d.incidents[d.incidents.length - 1].total : 0;
     // Wet and dry apart (12-20, E7): with both in the session, each has its own Typical and Best.
@@ -98,35 +136,39 @@
       ...(d.paceWet ? paceItems(d.paceWet, ", wet") : []),
       ["Fuel a lap", burns.length ? `${(burns.reduce((a, b) => a + b, 0) / burns.length).toFixed(2)} L` : "–", d.tankL ? `tank ${n(d.tankL)} L` : ""],
       ["Incidents", `${inc}x`, `${d.incidents.length} times`],
+      ...weatherItems(weather),
     ];
-    return `<div class="db-facts">${items.map(([k, v, s]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b><small>${esc(s ?? "")}</small></div>`).join("")}</div>`;
+    return `<div class="db-facts">${items.map(([k, v, s, kind]) => `<div><span>${esc(k)}</span><b${kind ? ` class="${kind}"` : ""}>${esc(v)}</b><small>${esc(s ?? "")}</small></div>`).join("")}</div>`;
   }
 
   // Wet and dry apart (12-20, his): a heading where the track changes, and each lap against the best of its own kind.
-  function lapsTable(d) {
+  function lapsTable(d, w) {
+    const weatherOf = new Map((w?.laps ?? []).map(l => [l.lap, l]));
     const bestOf = wet => { const t = d.laps.filter(l => l.wet === wet && l.timeS > 0 && !l.pitRoad).map(l => l.timeS); return t.length ? Math.min(...t) : 0; };
     const bests = { wet: bestOf(true), dry: bestOf(false) }, mixed = d.laps.some(l => l.wet) && d.laps.some(l => !l.wet);
     let prev = null;
     const rows = d.laps.map(l => {
       const best = l.wet ? bests.wet : bests.dry, span = best * 0.04;
-      const head = mixed && l.wet !== prev?.wet ? `<tr class="win"><td colspan="6">${l.wet ? "Wet" : "Dry"} track${best ? `, best ${lapTime(best)}` : ""}</td></tr>` : "";
+      const head = mixed && l.wet !== prev?.wet ? `<tr class="win"><td colspan="8">${l.wet ? "Wet" : "Dry"} track${best ? `, best ${lapTime(best)}` : ""}</td></tr>` : "";
       const burn = prev && prev.fuelL != null && l.fuelL != null && !l.pitRoad && !prev.pitRoad ? prev.fuelL - l.fuelL : null;
       const up = prev && l.incidents > prev.incidents ? `+${l.incidents - prev.incidents}` : "";
       const w = l.timeS > 0 && !l.pitRoad ? Math.max(2, Math.min(100, (l.timeS - best) / span * 100)) : 0;
       prev = l;
       return head + `<tr class="${l.pitRoad ? "pit" : ""}${l.timeS === best ? " best" : ""}"><td>${l.lap}</td><td>${l.pitRoad ? "pit" : lapTime(l.timeS)}</td>`
-        + `<td class="db-bar"><i style="width:${w}%"></i></td><td>${n(l.fuelL)}</td><td>${n(burn, 2)}</td><td class="db-inc">${up}</td></tr>`;
+        + `<td class="db-bar"><i style="width:${w}%"></i></td><td>${n(l.fuelL)}</td><td>${n(burn, 2)}</td><td class="db-inc">${up}</td>${lapWeather(weatherOf.get(l.lap))}</tr>`;
     }).join("");
-    return `<section class="grp"><h3>Laps</h3><table class="db-t"><thead><tr><th>Lap</th><th>Time</th><th>to best + 4 %</th><th>Fuel L</th><th>Used</th><th>Inc</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+    return `<section class="grp"><h3>Laps</h3><div class="db-scroll"><table class="db-t"><thead><tr><th>Lap</th><th>Time</th><th class="db-wrap">to best + 4 %</th><th>Fuel L</th><th>Used</th><th>Inc</th><th class="db-wrap" title="the track's temperature, on average over the lap">Track °C</th><th class="db-wrap" title="where the wind came from and its speed, on average over the lap; ~ from all over">Wind km/h</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
   }
+  const lapWeather = l => l ? `<td>${whole(l.trackC)}</td><td title="${esc(`${from(l.wind)}, ${whole(l.wind.lowKmh)} to ${whole(l.wind.highKmh)}`)}">${windText(l.wind)}</td>` : "<td>–</td><td>–</td>";
 
   // Sections (12-19, his): his time through each, lap by lap, under each run's windows: the run's median lap and each
   // section's median, plus the slow margin. A time over its window is marked (a mistake, not pace).
-  function sectionsTable(d) {
+  function sectionsTable(d, w) {
     if (!d.sections?.length || !d.sectionLaps?.length) return "";
     const lapOf = new Map(d.laps.map(l => [l.lap, l])), secs = v => v == null ? "—" : v.toFixed(2);
     const head = `<tr><th>Lap</th>${d.sections.map(s => `<th title="${esc(`${Math.round(s.fromPct * (d.trackLengthM || 0))} to ${Math.round(s.toPct * (d.trackLengthM || 0))} m`)}">${esc(s.name)}</th>`).join("")}<th>Lap</th></tr>`;
-    const body = d.sectionRuns.map(r => {
+    const wind = w ? `<tr class="win"><td title="the wind as your car met it, on average over the session, km/h">Wind</td>${d.sections.map((s, k) => `<td>${sectionWind(w.sections[k])}</td>`).join("")}<td></td></tr>` : "";
+    const body = wind + d.sectionRuns.map(r => {
       const win = `<tr class="win"><td>${r.firstLap}–${r.lastLap}</td>${r.limitsS.map(v => `<td>≤ ${secs(v)}</td>`).join("")}<td>≤ ${r.lapLimitS ? lapTime(r.lapLimitS) : "—"}</td></tr>`;
       const rows = d.sectionLaps.filter(l => l.lap >= r.firstLap && l.lap <= r.lastLap).map(l => {
         const lap = lapOf.get(l.lap), t = lap?.timeS;
@@ -135,17 +177,17 @@
       }).join("");
       return win + rows;
     }).join("");
-    return `<section class="grp db-sections"><h3>Sections <span class="bf-hint">${d.sectionsMine ? "yours for this track" : "Soma's picks for this track, cut where your long flat-out runs end, never at the line"} (edit them on the Track tab); each run's window is its median + ${d.slowPercent} %, and a time over it is marked</span></h3>`
+    return `<section class="grp db-sections"><h3>Sections <span class="bf-hint">${d.sectionsMine ? "yours for this track" : "Soma's picks for this track, cut where your long flat-out runs end, never at the line"} (edit them on the Track tab); each run's window is its median + ${d.slowPercent} %, and a time over it is marked; wind in km/h, against you (head), behind you (tail) or across</span></h3>`
       + `<table class="db-t"><thead>${head}</thead><tbody>${body}</tbody></table></section>`;
   }
 
   // Where the fuel weight's cost came from (12-22): his fuel plans here, or the panel's placeholder.
   const fuelCostFrom = d => d.fuelCostMeasured ? "measured from your fuel plans here" : "placeholder, on the panel";
 
-  function runsTable(d) {
+  function runsTable(d, w) {
     if (!d.runs.length) return "";
-    const rows = d.runs.map(r => `<tr><td>${r.firstLap}–${r.lastLap}</td><td>${r.usedLaps}</td><td>${r.raceLaps}</td><td>${lapTime(r.medianS)}</td><td>${n(r.fuelPerLapL, 2)}</td><td>${signed(r.tyreCostS, 3)}</td></tr>`).join("");
-    return `<section class="grp"><h3>Runs</h3><table class="db-t"><thead><tr><th>Laps</th><th>Used</th><th>Race laps</th><th>Median</th><th>L a lap</th><th title="Seconds a lap the tyres cost, fuel weight taken out at ${n(d.fuelCostSPerKg, 3)} s per kg (${fuelCostFrom(d)})">Tyres s/lap</th></tr></thead><tbody>${rows}</tbody></table>`
+    const rows = d.runs.map((r, k) => `<tr><td>${r.firstLap}–${r.lastLap}</td><td>${r.usedLaps}</td><td>${r.raceLaps}</td><td>${lapTime(r.medianS)}</td><td>${n(r.fuelPerLapL, 2)}</td><td>${signed(r.tyreCostS, 3)}</td><td>${w?.runTrackC[k] == null ? "–" : whole(w.runTrackC[k])}</td></tr>`).join("");
+    return `<section class="grp"><h3>Runs</h3><table class="db-t"><thead><tr><th>Laps</th><th>Used</th><th>Race laps</th><th>Median</th><th>L a lap</th><th title="Seconds a lap the tyres cost, fuel weight taken out at ${n(d.fuelCostSPerKg, 3)} s per kg (${fuelCostFrom(d)})">Tyres s/lap</th><th class="db-wrap" title="the track's temperature, on average over the run">Track °C</th></tr></thead><tbody>${rows}</tbody></table>`
       + `<p class="note">Used: timed, green, not the run's first lap, within ${d.slowPercent} % of the run's median; track limits stay in. Race laps: used, no incident. Tyres: fuel weight out at ${n(d.fuelCostSPerKg, 3)} s a lap per kg (${fuelCostFrom(d)}).</p></section>`;
   }
 
@@ -190,7 +232,7 @@
   }
 
   // The track (12-18, his): Soma's traced outline, the line marked, every incident a red dot where it happened.
-  function trackMap(v) {
+  function trackMap(v, weather) {
     const { d, map } = v;
     if (!map || !map.points || map.points.length < 10) return `<h3>Track</h3><p class="note">No map of this track yet: Soma traces one from a clean lap.</p>`;
     const pts = map.points, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
@@ -200,8 +242,23 @@
     const r = Math.max(w, h) / 90, s0 = pts[0];
     const dots = d.incidents.map(i => { const p = at(i.lapPct); return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(r * (1 + 0.4 * (i.added - 1))).toFixed(1)}"><title>lap ${i.lap}, +${i.added}</title></circle>`; }).join("");
     const labels = v.turns.map((t, k) => { const p = at(t); return `<g class="db-turn" data-turn="${k}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(r * 2.2).toFixed(1)}"/><text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" font-size="${(r * 2.4).toFixed(1)}">${k + 1}</text></g>`; }).join("");
-    return `<h3>Track</h3><p class="note">${v.turns.length} turns, ${v.mine ? "yours" : "Soma's picks"} (edit them on the Track tab).</p><svg class="db-map" id="db-map" viewBox="${(x0 - pad).toFixed(1)} ${(y0 - pad).toFixed(1)} ${(w + 2 * pad).toFixed(1)} ${(h + 2 * pad).toFixed(1)}" role="img" aria-label="Track map with ${d.incidents.length} incidents">`
-      + `<path d="${path}" class="db-road" style="stroke-width:${(r * 1.2).toFixed(1)}"/><rect x="${(s0[0] - r).toFixed(1)}" y="${(s0[1] - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" class="db-sf"><title>Start/finish</title></rect><g>${labels}</g><g class="db-incs">${dots}</g></svg>`;
+    // The wind's mark (12-25, his: "wind on the track map") goes in the corner furthest from the track; the picture grows
+    // upwards or downwards when even that one is tight.
+    const wind = weather?.wind, windSays = wind ? `${whole(wind.kmh)} km/h ${from(wind)}` : "", R = Math.max(w, h) * 0.1;
+    const box = [x0 - pad, y0 - pad, w + 2 * pad, h + 2 * pad];
+    const room = c => Math.min(...pts.map(p => Math.hypot(p[0] - c[0], p[1] - c[1])));
+    const mark = [[x0 + R, y0 + R], [x0 + w - R, y0 + R], [x0 + R, y0 + h - R], [x0 + w - R, y0 + h - R]].reduce((a, c) => room(c) > room(a) ? c : a);
+    const short = wind ? Math.max(0, R * 1.5 - room(mark)) : 0;
+    if (short > 0) { const up = mark[1] < y0 + h / 2; mark[1] += up ? -short : short; box[3] += short; if (up) box[1] -= short; }
+    return `<h3>Track</h3><p class="note">${v.turns.length} turns, ${v.mine ? "yours" : "Soma's picks"} (edit them on the Track tab).</p><svg class="db-map" id="db-map" viewBox="${box.map(b => b.toFixed(1)).join(" ")}" role="img" aria-label="Track map, north up, with ${d.incidents.length} incidents${wind ? `; wind ${esc(windSays)}` : ""}">`
+      + `<path d="${path}" class="db-road" style="stroke-width:${(r * 1.2).toFixed(1)}"/><rect x="${(s0[0] - r).toFixed(1)}" y="${(s0[1] - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" class="db-sf"><title>Start/finish</title></rect><g>${labels}</g><g class="db-incs">${dots}</g>${wind ? windMark(wind, windSays, mark, R) : ""}</svg>`;
+  }
+
+  // A ring with north marked, the arrow blowing across it, the speed under it; no arrow when it came from all over.
+  function windMark(wind, says, [x, y], R) {
+    const blows = wind.shifting || whole(wind.kmh) === 0 ? "" : `<path transform="rotate(${(wind.fromDeg + 180).toFixed(1)})" d="M0 ${-R * 0.75}L${R * 0.34} ${-R * 0.1}H${R * 0.12}V${R * 0.7}H${-R * 0.12}V${-R * 0.1}H${-R * 0.34}Z"/>`;
+    return `<g class="db-wind" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>Wind ${esc(says)}</title><circle r="${R.toFixed(1)}"/>${blows}`
+      + `<text y="${(-R * 1.08).toFixed(1)}" font-size="${(R * 0.42).toFixed(1)}">N</text><text y="${(R * 1.45).toFixed(1)}" font-size="${(R * 0.42).toFixed(1)}">${whole(wind.kmh)} km/h</text></g>`;
   }
 
   // A place by its turns (his, 12-19 and 12-23: "showing meters instead of turn or straights"): within 100 m of a turn's

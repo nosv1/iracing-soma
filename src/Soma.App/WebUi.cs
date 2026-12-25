@@ -159,11 +159,13 @@ internal sealed class WebUi : IDisposable
     private readonly BriefingSource _briefing;
     private readonly DebriefSource _debrief;
     private readonly SetupsSource _setups;
+    private readonly WeatherSource _weather;
     private readonly Task _loop;
     private readonly CancellationTokenSource _stop = new();
 
     public WebUi(SettingsStore settings, Func<object> status, Action<string, double> preview, Action stop, TrackMaps maps,
-        Func<int, List<StraightWindow>> straights, Func<bool> refresh, BriefingSource briefing, DebriefSource debrief, SetupsSource setups)
+        Func<int, List<StraightWindow>> straights, Func<bool> refresh, BriefingSource briefing, DebriefSource debrief, SetupsSource setups,
+        WeatherSource weather)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _status = status ?? throw new ArgumentNullException(nameof(status));
@@ -175,6 +177,7 @@ internal sealed class WebUi : IDisposable
         _briefing = briefing ?? throw new ArgumentNullException(nameof(briefing));
         _debrief = debrief ?? throw new ArgumentNullException(nameof(debrief));
         _setups = setups ?? throw new ArgumentNullException(nameof(setups));
+        _weather = weather ?? throw new ArgumentNullException(nameof(weather));
         _pagePath = Path.Combine(AppContext.BaseDirectory, "ui", "settings.html");
         _listener.Prefixes.Add(Url);
         _listener.Start();
@@ -287,6 +290,7 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/api/debrief/sessions":
             case "/api/debrief":
+            case "/api/debrief/weather":
                 RespondDebrief(context, path);
                 break;
             case "/api/setups":
@@ -422,7 +426,14 @@ internal sealed class WebUi : IDisposable
                 _settings.Current.DebriefSlowPercent, BriefingSource.RulesOf(_settings.Current),
                 track => TrackTurnsSaved.For(_settings.Current.TrackTurns, track, _maps.TurnPicks),
                 _settings.Current.TrackSections);
-            Respond(context, report is null ? 404 : 200, "application/json", JsonSerializer.Serialize(report, SettingsStore.Json));
+            // The weather comes from the recording, which takes a few seconds the first time: the page asks for it after drawing the rest.
+            object? answer = path == "/api/debrief/weather" && report is not null ? _weather.Report(key, report) : report;
+            Respond(context, report is null ? 404 : 200, "application/json", JsonSerializer.Serialize(answer, SettingsStore.Json));
+        }
+        catch (Exception e) when (e is CorruptRecordingException or InvalidDataException or UnauthorizedAccessException)
+        {
+            Log.Error("debrief: recording not read", e);
+            Respond(context, 503, "text/plain", "the recording can't be read: " + e.Message);
         }
         catch (Microsoft.Data.Sqlite.SqliteException e)
         {

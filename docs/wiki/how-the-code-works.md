@@ -165,6 +165,12 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   in-car settings and weather from the frames: the session YAML only hears of an in-car change once he's out of the car.
   `SetupCompare` puts a corner's left and right on one row when both read the same; an arrow says
   whether the second is higher or lower, and by how much (`SetupChange`). Only sessions Soma recorded.
+- **The Debrief's weather** (12-25, his: "weather information throughout on that page"): read from the recording, as races.db has no
+  wind; the page draws first, then asks `/api/debrief/weather`. `SessionFrames` reads a frame a second with him in the car (the Setups
+  tab uses it too), `SessionWeather` does the sums. **iRacing's `WindDir` is where the wind comes from**, 0 = north, the same north as
+  `YawNorth` and the track map. The variable list doesn't say; checked on two Road America qualifyings (12-24, 16 and 3 km/h of wind): at full
+  throttle on the same stretches, the car gained less speed heading toward `WindDir`. Directions are averaged as arrows (350° and 10° make
+  north); one that blew from all over gets a `~` and no arrow. A section shows the bigger of head or tail and cross, at speed and off pit road.
 - **Race history** (`RaceHistoryStore.cs`, `RaceHistory.cs`): every race and who was in it, for
   "drivers you've raced before".
 - **Recorder** (`Recorder.cs`): every live run is written to `recordings/<start time>/`: all

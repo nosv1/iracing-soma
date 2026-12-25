@@ -55,6 +55,20 @@ internal sealed record DebriefReport(DebriefSession Session, double? TrackLength
     public List<DebriefSectionRun> SectionRuns { get; init; } = [];
 }
 
+/// <summary>The Debrief's weather (12-25, his), read from the recording: races.db has no wind.</summary>
+internal sealed class WeatherSource(Func<string, string?> folderOf)
+{
+    private readonly RecordingReads<List<WeatherSample>> _samples = new(folderOf,
+        (dir, key) => WeatherReader.Read(dir, key.SubsessionId, key.SessionNum));
+
+    /// <summary>Lined up with the debrief's runs and sections; null when he never drove in the session.</summary>
+    public SessionWeather? Report(SessionKey key, DebriefReport debrief)
+    {
+        ArgumentNullException.ThrowIfNull(debrief);
+        return SessionWeather.Of(_samples.Get(key), debrief.Runs, debrief.Sections);
+    }
+}
+
 /// <summary>The Debrief tab's data from races.db (12-18, his: "a page that fills in from session data").</summary>
 internal sealed class DebriefSource(string dbPath)
 {

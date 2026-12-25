@@ -10,7 +10,7 @@ public class CarSetupTests
     {
         string dir = Path.Combine(Recordings.Root, fixture);
         using var yaml = new YamlFiles(dir);
-        long sub = SetupReader.SubSessionOf(yaml.All().First().Text);
+        long sub = SessionFrames.SubSessionOf(yaml.All().First().Text);
         Assert.True(sub > 0);
         return SetupReader.Read(dir, sub, 2) ?? throw new InvalidOperationException($"no drive in {fixture}");
     }
