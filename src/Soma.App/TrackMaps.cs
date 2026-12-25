@@ -31,6 +31,9 @@ internal sealed class TrackMaps
     private readonly Dictionary<int, TrackMap> _maps = [];
     /// <summary>Turn picks worked out so far; at most one per map.</summary>
     private readonly Dictionary<int, double[]> _picks = [];
+
+    /// <summary>One per map, as the picks.</summary>
+    private readonly Dictionary<int, List<OvalPlace>> _ovals = [];
     /// <summary>1 while a background scan runs (startup, or "Look for new tracks").</summary>
     private int _scanning;
 
@@ -101,6 +104,19 @@ internal sealed class TrackMaps
                 _picks[trackId] = picks = [.. Corners.Find(map.Points, map.LengthM)];
             }
             return picks ?? [];
+        }
+    }
+
+    /// <summary>An oval's turns and straights, from its map (<see cref="OvalPlaces.Find"/>, once per map); none without a map.</summary>
+    public IReadOnlyList<OvalPlace> OvalPlacesOf(int trackId)
+    {
+        lock (_lock)
+        {
+            if (!_ovals.TryGetValue(trackId, out List<OvalPlace>? places) && _maps.TryGetValue(trackId, out TrackMap? map))
+            {
+                _ovals[trackId] = places = OvalPlaces.Find(map.Points);
+            }
+            return places ?? [];
         }
     }
 
@@ -347,6 +363,7 @@ internal sealed class TrackMaps
         {
             _maps[map.TrackId] = map;
             _picks.Remove(map.TrackId);
+            _ovals.Remove(map.TrackId);
         }
         string path = Path.Combine(_cacheDir, map.TrackId.ToString(CultureInfo.InvariantCulture) + ".json");
         WholeFile.Write(path, JsonSerializer.Serialize(map));

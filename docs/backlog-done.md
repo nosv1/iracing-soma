@@ -24,6 +24,10 @@ Checked against the code, the wiki and the human tests.
 
 ## Built 12-25
 
+- **Where the pace car is, and "Get ready"** (12-25, his, before Michigan: "as it goes through the different turns, and while I'm not in the
+  pack, it should say, oh, it's on turn 2. Oh, it's on the back straight"; "a get ready call would tell me, hey, get ready. And that would
+  be my trigger to put it in second gear, instead of having it be car specific"). Ovals only. How both work: the wiki, engineer calls,
+  Ovals under caution. The turns come from the traced maps, as the Track tab's corners find none at Talladega and three at Michigan.
 - **The grid in the briefing** (12-25, his: "it would be cool if the race briefing showed like the qualifying order and the starting
   position and all that once we know it"; then "basically everything that is set on the grid can be shown on the page. Like iRating line,
   current, iRating expected position"). A card on the Race briefing page: his class in order with iRating, qualifying time and what each

@@ -12,6 +12,8 @@ Facts are worked out when their data is ready; a scheduler says them at the mome
 | Race milestones | At the line | always at the line (12-09); see [laps and milestones](laps-and-milestones.md) |
 | Flags | On change | rules below |
 | Pace car | On change | "Pace car is rolling" (leaves pit road), "Pace car in the pits" |
+| Where the pace car is | On change | ovals, race cautions, while you catch the pack: "Pace car in turn 2", "Pace car on the back straight", "Pace car entering turn 3" ([below](#ovals-under-caution-12-25)) |
+| Get ready for the green | On change | ovals, races: "Get ready", before the pace car pits ([below](#ovals-under-caution-12-25)) |
 | Session changed | On change | |
 | Drivers raced before, SoF, iRating line | Joining | [people and iRating](people-and-irating.md) |
 | Soma ready, Connected | On change | switchable |
@@ -288,6 +290,20 @@ spots, on track only, once per session.
 Incidents are said by kind and total (12-09): "Off track, you're at 2x" (1x off track, 2x loss of
 control, 4x contact). Strength of field and the iRating line: on joining and at Race start (the grid),
 races only.
+
+## Ovals under caution (12-25)
+
+His, before Michigan: "as it goes through the different turns, and while I'm not in the pack, it should say, oh, it's on turn 2".
+
+- **Where the pace car is** (`PaceCarWatch.cs`): said as it comes to each turn and straight, at least 6 s apart (a setting: short tracks go
+  by every 3 to 5 s), the first one 6 s after "Pace car is rolling". Quiet on pit road, where the leave count is about the pace car already.
+- **In the pack, it stops:** a car or the pace car within 150 m ahead, and he's down to 1.3 times the pace car's speed, for 2 s (both
+  settings). Out of it again: on pit road, twice as far back, or a good deal quicker. Michigan 12-12: 217 to 279 km/h catching it, 115 in line.
+- **The turns** (`OvalPlaces.cs`) come from the traced map, not the Track tab's: those go by a corner's radius, and Talladega's are too wide
+  to count. A bend is where the track turns more than its average over the lap; under 50 degrees it's a dogleg or the tri-oval. Two bends
+  are turns 1 to 4, each split half way round; three (Pocono) are a turn each. No map yet, nothing said. Your edited turns aren't used here.
+- **Get ready** (`GetReadyWatch`): iRacing's green-held flag. In 18 starts and restarts it came 13 to 15 s before the green at Michigan and
+  Nashville, 24 to 25 s at Talladega, and 6 to 12 s before "Pace car in the pits". The same for every car: his cue for second gear.
 
 ## Fuel, cautions and the pits (12-09, Pocono)
 

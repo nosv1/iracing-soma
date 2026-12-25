@@ -10,10 +10,11 @@ internal static class Transcript
     /// <summary>Rule 3: a recording far longer than any session still ends.</summary>
     public const int MaxLines = 100_000;
 
-    public static List<string> Of(string recordingDir, PlayerConstants constants, Func<int, double[]>? pitExitTurns = null)
+    public static List<string> Of(string recordingDir, PlayerConstants constants, Func<int, double[]>? pitExitTurns = null,
+        Func<int, IReadOnlyList<OvalPlace>>? ovalPlaces = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recordingDir);
-        return OfRun([recordingDir], constants, pitExitTurns);
+        return OfRun([recordingDir], constants, pitExitTurns, ovalPlaces);
     }
 
     /// <summary>Most recordings one Soma run takes in, one after another (rule 2).</summary>
@@ -21,8 +22,10 @@ internal static class Transcript
 
     /// <summary>Recordings one after another through one Soma, as live when he races one event and then joins another
     /// without closing it (12-20: Nashville, then Lime Rock); each starts with a "recording: name" line when there are
-    /// more than one. <paramref name="pitExitTurns"/>: the turns of a track, for the pit exit call.</summary>
-    public static List<string> OfRun(IReadOnlyList<string> recordingDirs, PlayerConstants constants, Func<int, double[]>? pitExitTurns = null)
+    /// more than one. <paramref name="pitExitTurns"/>: the turns of a track, for the pit exit call;
+    /// <paramref name="ovalPlaces"/>: an oval's, for where the pace car is.</summary>
+    public static List<string> OfRun(IReadOnlyList<string> recordingDirs, PlayerConstants constants, Func<int, double[]>? pitExitTurns = null,
+        Func<int, IReadOnlyList<OvalPlace>>? ovalPlaces = null)
     {
         ArgumentNullException.ThrowIfNull(recordingDirs);
         ArgumentNullException.ThrowIfNull(constants);
@@ -45,6 +48,7 @@ internal static class Transcript
             (fact, t) => Add(fact is RejoinFact or PitExitFact or PitOutFact ? "spotter" : "engineer", fact.ToSpeech(), t))
         {
             PitExitTurns = pitExitTurns,
+            OvalPlaces = ovalPlaces,
             NameDrivers = false,
         };
         foreach (string dir in recordingDirs)

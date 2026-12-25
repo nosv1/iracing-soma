@@ -121,6 +121,12 @@ internal sealed record SomaSettings
     public double FuelRoadMarginL { get; init; } = BoxAheadWatch.DefaultRoadMarginL;
     /// <summary>Turn numbers on the first out lap of practice: said this long before each turn (12-19).</summary>
     public double TurnLeadS { get; init; } = TurnIntro.DefaultLeadS;
+
+    /// <summary>Where the pace car is, ovals (12-25): seconds between two of them; and when he's in the pack, so they stop: a car this
+    /// close ahead (m), at no more than this times the pace car's speed.</summary>
+    public double PaceCarApartS { get; init; } = PaceCarWatch.DefaultApartS;
+    public double PaceCarPackGapM { get; init; } = PaceCarWatch.DefaultPackGapM;
+    public double PaceCarPackSpeed { get; init; } = PaceCarWatch.DefaultPackSpeed;
     /// <summary>Car lapping you: cars first seen inside this window aren't counted in until they drop out.</summary>
     public double LappingWindowS { get; init; } = BlueFlagWatch.DefaultWindowS;
     /// <summary>Faster cars approaching (12-20): marks, seconds behind, and how close each is to the next to be one call.</summary>
@@ -227,6 +233,8 @@ internal sealed record SomaSettings
         [FactKind.ColdTyres] = [Moment.OnChange], // its own place: before pit exit, the reminder at the next spot (12-21)
         [FactKind.SessionChanged] = [Moment.OnChange],
         [FactKind.PaceCar] = [Moment.OnChange],
+        [FactKind.PaceCarAt] = [Moment.OnChange],
+        [FactKind.GetReady] = [Moment.OnChange],
         [FactKind.SessionTiming] = [Moment.OnChange],
         [FactKind.Incidents] = [Moment.OnChange],
         [FactKind.PositionGained] = [Moment.OnChange],
@@ -370,6 +378,9 @@ internal sealed record SomaSettings
         FuelBorderS = Math.Clamp(double.IsFinite(FuelBorderS) ? FuelBorderS : FuelWatch.DefaultBorderS, 0, 5),
         FuelOvalMarginLaps = Math.Clamp(double.IsFinite(FuelOvalMarginLaps) ? FuelOvalMarginLaps : BoxAheadWatch.DefaultOvalMarginLaps, 0, 5),
         TurnLeadS = Math.Clamp(double.IsFinite(TurnLeadS) ? TurnLeadS : TurnIntro.DefaultLeadS, 0, 10),
+        PaceCarApartS = Math.Clamp(double.IsFinite(PaceCarApartS) ? PaceCarApartS : PaceCarWatch.DefaultApartS, 0, 60),
+        PaceCarPackGapM = Math.Clamp(double.IsFinite(PaceCarPackGapM) ? PaceCarPackGapM : PaceCarWatch.DefaultPackGapM, 20, 1000),
+        PaceCarPackSpeed = Math.Clamp(double.IsFinite(PaceCarPackSpeed) ? PaceCarPackSpeed : PaceCarWatch.DefaultPackSpeed, 1.05, 3),
         FuelRoadMarginL = Math.Clamp(double.IsFinite(FuelRoadMarginL) ? FuelRoadMarginL : BoxAheadWatch.DefaultRoadMarginL, 0, 10),
         PitLeaveMarksS = CheckedMarks(PitLeaveMarksS, 1, 120),
         QualiExitMarksS = CheckedMarks(QualiExitMarksS, 1, 300),

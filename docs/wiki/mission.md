@@ -102,6 +102,8 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Car alongside at starts | Action | Car alongside | On the start, side by side on the grid or rolling |
 | Safe to rejoin | Action | Wait, after P5, 3 seconds. Safe to rejoin | Race, green: stopped or slow after being up to speed, within 5 s of his own off, spin or incident (12-23) |
 | Pace car | Proof | Pace car is rolling, 4 seconds ahead. Pace car in the pits | When the pace car goes out or comes in |
+| Where the pace car is | Proof | Pace car in turn 2. Pace car on the back straight | Ovals, cautions: at each turn and straight until he has caught the pack |
+| Get ready for the green | Action | Get ready | Ovals: iRacing holds the green, 13 to 25 s before it. His cue for second gear |
 | Pit box countdown | Action | Box in 5 ... 3 seconds ... 1 second | Seconds to his stall at the pit speed limit |
 
 **Strategist**
