@@ -88,7 +88,15 @@ internal static class IRating
 /// <summary>His class's field from the session YAML: racers with an iRating, his index in it.</summary>
 internal sealed record FieldRatings(IReadOnlyList<int> Ratings, int Me)
 {
-    public int MyRank => 1 + Ratings.Count(r => r > Ratings[Me]);
+    public int MyRank => RankOf(Ratings[Me]);
+
+    /// <summary>A rating's place in his class's field, the best 1; equal ratings share the better place.</summary>
+    public int RankOf(int rating)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rating);
+        return 1 + Ratings.Count(r => r > rating);
+    }
+
     public int StrengthOfField => IRating.StrengthOfField(Ratings);
 
     /// <summary>Null when he isn't a racer here or his class has fewer than two rated drivers.</summary>

@@ -24,6 +24,13 @@ Checked against the code, the wiki and the human tests.
 
 ## Built 12-25
 
+- **Rank, licence and safety rating in the grid** (12-25, his: "I want also the iRating ranking in there too. And then if we're being
+  slick, we can do up-down arrows compared to the grid"; "really, really slick, we can put their safety rating, license"). Two columns
+  on the grid card: licence with safety rating, and rank by iRating in the class with ▲ or ▼ and how many places the grid has them
+  ahead of or behind it. Checked by hand on the Spa and Glen grids.
+- **Safety rating in the briefing** (12-25, his: "put this safety rating requirements in the race briefing"; "We need to get that safety
+  rating up today"). The race plan's last row, official sessions: "B 1.38, you want 3.00: 2x allowed in 25 laps · 1x every 10.9 laps". The
+  live allowance's own sum, over the race length on the page.
 - **The grid in the briefing** (12-25, his: "it would be cool if the race briefing showed like the qualifying order and the starting
   position and all that once we know it"; then "basically everything that is set on the grid can be shown on the page. Like iRating line,
   current, iRating expected position"). A card on the Race briefing page: his class in order with iRating, qualifying time and what each

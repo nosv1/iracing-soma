@@ -20,7 +20,18 @@ internal enum GridOrder
 /// <summary>One driver on it. <paramref name="Place"/>: in his class, null when iRacing hasn't placed him (joined after qualifying,
 /// or no list yet). <paramref name="IRating"/> 0: none. <paramref name="ChangeHere"/>: his own iRating change if he finishes in
 /// this row's place, an estimate; null without ratings.</summary>
-internal sealed record GridRow(int? Place, string Name, int IRating, double? QualiS, bool Me, int RacedBefore, double? ChangeHere);
+internal sealed record GridRow(int? Place, string Name, int IRating, double? QualiS, bool Me, int RacedBefore, double? ChangeHere)
+{
+    /// <summary>His place by iRating in the class (his, 12-25), counted as Expected is; null without a rating.</summary>
+    public int? Rank { get; init; }
+
+    /// <summary>Places the grid has him ahead of that (+) or behind it (-): <see cref="Rank"/> − <see cref="Place"/>; null
+    /// without either.</summary>
+    public int? AheadOfRank => Rank - Place;
+
+    /// <summary>Licence and safety rating, "A 2.85" (his, 12-25); null when he has none here.</summary>
+    public string? Licence { get; init; }
+}
 
 /// <summary>The grid in the briefing (his, 12-25: "like the qualifying order and the starting position and all that once we know it ...
 /// iRating line, current, iRating expected position"): his class's field in order, and the numbers Soma says on the grid. The
@@ -68,7 +79,11 @@ internal sealed record StartingGrid(GridOrder Order, IReadOnlyList<GridRow> Rows
         List<GridRow> rows = [.. field.Select((d, i) => new GridRow(
             PlaceOf(d)?.ClassPosition, RaceHistory.SpokenName(d.UserName), d.IRating,
             PlaceOf(d) is { FastestTimeS: > 0 and var time } ? time : null, d.CarIdx == me.CarIdx, raced.GetValueOrDefault(d.UserId),
-            ChangeAt(ratings, PlaceOf(d)?.ClassPosition ?? i + 1)))];
+            ChangeAt(ratings, PlaceOf(d)?.ClassPosition ?? i + 1))
+        {
+            Rank = d.IRating > 0 ? ratings?.RankOf(d.IRating) : null,
+            Licence = SafetyRating.Shown(d.LicString),
+        })];
         bool multiclass = info.Drivers.Any(d => d.IsRacer && d.CarClassId != me.CarClassId);
         return new StartingGrid(order, rows)
         {

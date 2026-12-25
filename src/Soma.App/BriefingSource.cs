@@ -183,6 +183,10 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         {
             report.Plan.Add(boxAhead);
         }
+        if (BriefingRows.SafetyRow(now?.Info, length, plan, settings.DesiredSafetyRating) is { } safety)
+        {
+            report.Plan.Add(safety);
+        }
         var qAsk = new QualiAsk(quali, ask.QualiLastLapFinishes, ask.QualiRun, ask.QualiWindowEndS);
         QualiPlan? qPlan = Briefing.QualiFuel(qAsk, facts.PerLap, facts.Typical);
         QualiExitPlan? qExit = qPlan is null || facts.Typical is not { } qLap ? null

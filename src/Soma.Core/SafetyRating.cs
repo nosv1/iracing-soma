@@ -37,6 +37,14 @@ internal static class SafetyRating
         return hasSr && double.IsFinite(sr) ? sr : null;
     }
 
+    /// <summary>A driver's licence as the page shows it ("A 2.85"); null when there's none to show: AI and guests have
+    /// "R 0.00", and some hosted sessions "R 0.01" for him (12-15, the Glen AI race).</summary>
+    public static string? Shown(string licString) =>
+        Rating(licString) is > NoLicence && Classes.Contains(licString.Trim()[0], StringComparison.Ordinal) ? licString.Trim() : null;
+
+    /// <summary>The highest rating iRacing gives a driver without a licence there.</summary>
+    private const double NoLicence = 0.01;
+
     /// <summary>The CPI that holds <paramref name="sr"/> in his licence class from iRacing's LicString ("B 1.47"): the
     /// rate that pulls his rating toward the one he wants (his, 12-23: "the call needs to be based on desired safety
     /// rating"); null when the class can't be read.</summary>
