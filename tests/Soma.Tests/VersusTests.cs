@@ -41,12 +41,67 @@ public class VersusTests(ITestOutputHelper output)
     [Fact]
     public void ThirdsOnceThereAreEnoughLaps()
     {
-        List<VersusPart> thirds = Versus.Parts(Run(12, 10, 10, 10, 11, 12, 12, 12, 13), Run(12, 10, 10, 10, 10, 10, 11, 11, 11, 11));
+        VersusSplit split = Versus.Split(Run(12, 10, 10, 10, 11, 12, 12, 12, 13), Run(12, 10, 10, 10, 10, 10, 11, 11, 11, 11), [], []);
+        Assert.False(split.ByStop);
+        IReadOnlyList<VersusPart> thirds = split.Parts;
         Assert.Equal([(1, 3), (4, 6), (7, 9)], thirds.Select(t => (t.FromLap, t.ToLap)));
         Assert.Equal((null, 2), (thirds[0].MineS, thirds[0].MineLaps));
         Assert.Equal((11.0, 10.0, 1.0), (thirds[1].MineS, thirds[1].TheirsS, thirds[1].GapS));
-        Assert.Equal((1, 4), (Assert.Single(Versus.Parts(Run(10, 10, 10, 10), [])).FromLap, 4));
-        Assert.Empty(Versus.Parts([], []));
+        Assert.Equal((1, 4), (Assert.Single(Versus.Split(Run(10, 10, 10, 10), [], [], []).Parts).FromLap, 4));
+        Assert.Empty(Versus.Split([], [], [], []).Parts);
+    }
+
+    /// <summary>12 laps of 10 s, in the pits on laps 6 and 7 (50 to 70 s).</summary>
+    private static List<VersusLap> WithAStop() =>
+        [.. Run(Enumerable.Repeat(10.0, 12).ToArray()).Select(l => l.Lap is 6 or 7 ? l with { PitRoad = true } : l.Lap > 7 ? l with { StintLap = l.Lap - 6 } : l)];
+
+    [Fact]
+    public void SplitAtHisStop()
+    {
+        VersusSplit split = Versus.Split(WithAStop(), Run(Enumerable.Repeat(9.0, 13).ToArray()), [new VersusStop(6, 58, 64, 5)], []);
+        Assert.True(split.ByStop);
+        Assert.Equal([(1, 5, 4), (8, 12, 5)], split.Parts.Select(p => (p.FromLap, p.ToLap, p.MineLaps)));
+        Assert.All(split.Parts, p => Assert.Equal(1.0, p.GapS));
+    }
+
+    /// <summary>A drive through the pits, and waiting in his box before the start, split nothing: thirds.</summary>
+    [Theory]
+    [InlineData(58, 64, 0)]
+    [InlineData(2, 9, 6)]
+    public void NotAStop(double inS, double outS, double stoppedS)
+    {
+        VersusSplit split = Versus.Split(WithAStop(), [], [new VersusStop(6, inS, outS, stoppedS)], []);
+        Assert.False(split.ByStop);
+        Assert.Equal([(1, 4), (5, 8), (9, 12)], split.Parts.Select(p => (p.FromLap, p.ToLap)));
+    }
+
+    /// <summary>In again two laps after the first stop: a stint of one lap, shown without a median.</summary>
+    [Fact]
+    public void AStintTooShortForAMedian()
+    {
+        List<VersusLap> his = [.. WithAStop().Select(l => l.Lap == 9 ? l with { PitRoad = true } : l)];
+        VersusSplit split = Versus.Split(his, [], [new VersusStop(6, 58, 64, 5), new VersusStop(9, 83, 88, 4)], []);
+        Assert.Equal([(1, 5), (8, 8), (10, 12)], split.Parts.Select(p => (p.FromLap, p.ToLap)));
+        Assert.Null(split.Parts[1].MineS);
+    }
+
+    /// <summary>His stops every third lap of 30: ten stints of two laps, eight shown.</summary>
+    [Fact]
+    public void NoMoreStintsThanFit()
+    {
+        List<VersusLap> his = [.. Run(Enumerable.Repeat(10.0, 30).ToArray()).Select(l => l.Lap % 3 == 0 ? l with { PitRoad = true } : l)];
+        VersusSplit split = Versus.Split(his, [], [.. Enumerable.Range(1, 10).Select(n => new VersusStop(3 * n, (30 * n) - 8, (30 * n) - 2, 4))], []);
+        Assert.Equal((Versus.MaxParts, 2), (split.Parts.Count, split.LeftOut));
+        Assert.Equal(split.Parts.OrderBy(p => p.FromLap), split.Parts);
+    }
+
+    /// <summary>The other driver's stop is named only when it splits his laps in the part: not one just before it.</summary>
+    [Fact]
+    public void TheOthersStopInsideAPart()
+    {
+        VersusSplit split = Versus.Split(WithAStop(), WithAStop(), [], [new VersusStop(6, 53, 56, 3), new VersusStop(6, 58, 64, 5)]); // twice on one lap: named once
+        Assert.Equal([[], [6], []], split.Parts.Select(p => p.TheirStops));
+        Assert.All(Versus.Split(WithAStop(), WithAStop(), [new VersusStop(6, 58, 64, 5)], [new VersusStop(6, 58, 64, 5)]).Parts, p => Assert.Empty(p.TheirStops));
     }
 
     /// <summary>Langley 12-25: he's P5, the winner Louis. By hand from races.db: his thirds 17.412, 17.717, 17.779; Louis's 17.035, 17.369
@@ -68,8 +123,9 @@ public class VersusTests(ITestOutputHelper output)
         DebriefVersus louis = source.Against("20261225-151753", 91012258, 2, rivals[0].CarIdx)!;
         Print(louis);
         Assert.Equal((35, 35), (louis.Mine.Count, louis.Theirs.Count));
-        Assert.Equal([17.4117, 17.7172, 17.7792], louis.Parts.Select(p => Math.Round(p.MineS!.Value, 4)));
-        Assert.Equal([17.0347, 17.369, 17.5476], louis.Parts.Select(p => Math.Round(p.TheirsS!.Value, 4)));
+        Assert.False(louis.Split.ByStop); // nobody stopped: thirds
+        Assert.Equal([17.4117, 17.7172, 17.7792], louis.Split.Parts.Select(p => Math.Round(p.MineS!.Value, 4)));
+        Assert.Equal([17.0347, 17.369, 17.5476], louis.Split.Parts.Select(p => Math.Round(p.TheirsS!.Value, 4)));
         Assert.Equal(0.456, louis.Rows[7].GapS!.Value, 0.002); // lap 8: 17.490 against 17.034
         Assert.Null(source.Against("20261225-151753", 91012258, 2, 2)); // himself
         Assert.Null(source.Against("20261225-151753", 91012258, 2, 63));
@@ -90,17 +146,20 @@ public class VersusTests(ITestOutputHelper output)
         Assert.Equal((1, "Kyle Cesare"), (winner.Place, winner.Name));
         DebriefVersus cesare = source.Against("20261215-193922", 90773313, 2, winner.CarIdx)!;
         Print(cesare);
-        Assert.Equal([102.984, 102.738, 102.937], cesare.Parts.Select(p => Math.Round(p.MineS!.Value, 3)));
-        Assert.Equal([100.440, 100.905, 101.393], cesare.Parts.Select(p => Math.Round(p.TheirsS!.Value, 3)));
+        Assert.True(cesare.Split.ByStop); // his stops on laps 24 and 29
+        Assert.Equal([(1, 23, 20, 21), (26, 28, 3, 2), (31, 50, 20, 21)], cesare.Split.Parts.Select(p => (p.FromLap, p.ToLap, p.MineLaps, p.TheirLaps)));
+        Assert.Equal([102.859, 102.809, 102.850], cesare.Split.Parts.Select(p => Math.Round(p.MineS!.Value, 3)));
+        Assert.Equal([100.442, null, 101.429], cesare.Split.Parts.Select(p => p.TheirsS is { } s ? Math.Round(s, 3) : (double?)null));
+        Assert.All(cesare.Split.Parts, p => Assert.Empty(p.TheirStops)); // Cesare's own stop fell while he was in the pits
         Assert.Equal(45, Assert.Single(cesare.Rows, r => r.Lap == 43).Theirs!.Lap);
         Assert.Null(Assert.Single(cesare.Rows, r => r.Lap == 29).GapS); // his stop
     }
 
     private void Print(DebriefVersus versus)
     {
-        foreach (VersusPart p in versus.Parts)
+        foreach (VersusPart p in versus.Split.Parts)
         {
-            output.WriteLine($"{p} {p.GapS}");
+            output.WriteLine($"{p} {p.GapS} stops {string.Join(", ", p.TheirStops)}");
         }
     }
 }

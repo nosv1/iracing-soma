@@ -240,7 +240,9 @@
       for (const l of laps) { if (!l.pace) { up = false; continue; } d += `${up ? "L" : "M"}${s.x(l.atS).toFixed(1)} ${s.y(l.timeS).toFixed(1)}`; up = true; }
       return d;
     };
-    const dots = (laps, cls) => laps.filter(l => l.pace).map((l, i, all) => l.timeS > s.high ? `<path class="${cls}" d="M${s.x(l.atS).toFixed(1)} ${VS.t - 5}l4.5 8h-9z"/>`
+    // An arrow has a wider spot to point at, which reads out that lap.
+    const dots = (laps, cls, name) => laps.filter(l => l.pace).map((l, i, all) => l.timeS > s.high ? `<path class="${cls}" d="M${s.x(l.atS).toFixed(1)} ${VS.t - 5}l4.5 8h-9z"/>`
+      + `<circle class="db-vs-spot" cx="${s.x(l.atS).toFixed(1)}" cy="${VS.t}" r="11" data-said="${esc(`Lap ${l.lap}: ${name} ${lapTime(l.timeS)}, slower than the chart goes.`)}"/>`
       : all.length <= 40 ? `<circle class="${cls}" cx="${s.x(l.atS).toFixed(1)}" cy="${s.y(l.timeS).toFixed(1)}" r="2.6"/>` : "").join("");
     const foot = VS.h - VS.b, pits = (laps, y, cls) => laps.filter(l => l.pitRoad).map(l => `<rect class="${cls}" x="${(s.x(l.atS) - 3).toFixed(1)}" y="${y}" width="6" height="6"/>`).join("");
     const slow = v.mine.filter(l => l.caution).map(l => { const a = s.x(l.atS - (l.timeS ?? 0)), b = s.x(l.atS); return `<rect class="db-vs-caution" x="${a.toFixed(1)}" y="${VS.t}" width="${Math.max(1, b - a).toFixed(1)}" height="${foot - VS.t}"/>`; }).join("");
@@ -248,25 +250,32 @@
     for (let k = Math.ceil(s.low / step); k * step <= s.high && ticks.length < 8; k++) ticks.push(k * step);
     const label = t => t >= 60 ? `${Math.floor(t / 60)}:${(t % 60).toFixed(step < 1 ? 1 : 0).padStart(step < 1 ? 4 : 2, "0")}` : t.toFixed(step < 0.1 ? 2 : step < 1 ? 1 : 0);
     const every = Math.max(1, Math.ceil(v.mine.length / 8)), laps = v.mine.filter((l, i) => i % every === every - 1);
-    const anyPit = v.mine.some(l => l.pitRoad) || inside.some(l => l.pitRoad), notes = [slow && "shaded: caution", anyPit && "squares at the foot: pit laps", [...v.mine, ...inside].some(l => l.pace && l.timeS > s.high) && "arrows at the top: slower than the scale"].filter(Boolean);
-    return `<div class="db-vs-key"><span><i class="me"></i>You</span><span><i class="them"></i>${esc(placed(v.rival))}</span></div>`
+    // The marks on this chart, each drawn in the key as it is there (12-25, his: "arrows and squares. Well, I don't know what they mean").
+    const both = [...v.mine, ...inside], marks = [
+      both.some(l => l.pace && l.timeS > s.high) && ['<path d="M7 1l6 11H1z"/>', "slower than the chart"],
+      both.some(l => l.pitRoad) && ['<rect x="2" y="2" width="10" height="10"/>', "pit lap"],
+      slow && ['<rect class="db-vs-caution" width="14" height="14"/>', "caution"],
+    ].filter(Boolean);
+    return `<div class="db-vs-key"><span><i class="me"></i>You</span><span><i class="them"></i>${esc(placed(v.rival))}</span>${marks.map(([shape, name]) => `<span class="mark"><svg viewBox="0 0 14 14" aria-hidden="true">${shape}</svg>${name}</span>`).join("")}</div>`
       + `<svg class="db-vs" viewBox="0 0 ${VS.w} ${VS.h}" role="img" aria-label="${esc(`Lap times through the session, you and ${v.rival.name}; the numbers are in the tables below`)}">${slow}`
       + ticks.map(t => `<line class="db-vs-grid" x1="${VS.l}" x2="${VS.w - VS.r}" y1="${s.y(t).toFixed(1)}" y2="${s.y(t).toFixed(1)}"/><text x="${VS.l - 6}" y="${(s.y(t) + 4).toFixed(1)}" text-anchor="end">${label(t)}</text>`).join("")
       + laps.map(l => `<text x="${s.x(l.atS).toFixed(1)}" y="${VS.h - 8}" text-anchor="middle">${l.lap}</text>`).join("") + `<text x="${VS.l - 6}" y="${VS.h - 8}" text-anchor="end">Lap</text>`
-      + `<path class="db-vs-line them" d="${line(inside)}"/><path class="db-vs-line me" d="${line(v.mine)}"/>${dots(inside, "them")}${dots(v.mine, "me")}`
+      + `<path class="db-vs-line them" d="${line(inside)}"/><path class="db-vs-line me" d="${line(v.mine)}"/>${dots(inside, "them", who)}${dots(v.mine, "me", "you")}`
       + pits(v.mine, foot + 3, "me") + pits(inside, foot + 11, "them") + `<line class="db-vs-at" y1="${VS.t}" y2="${foot}" hidden/></svg>`
-      + `<p class="db-vs-read" aria-live="off">${readRest(notes)}</p>${versusParts(v, who)}`;
+      + `<p class="db-vs-read" aria-live="off">Lower is quicker. Point at a lap for its times.</p>${versusParts(v, who)}`;
   }
-  const readRest = notes => `Lower is quicker. Point at a lap for its times${notes.length ? `; ${notes.join("; ")}` : ""}.`;
 
-  // The medians by thirds: the answer in words as well as a sign.
+  // The medians by his stints, or by thirds without a stop (12-25, his): the answer in words as well as a sign.
   function versusParts(v, who) {
-    const gap = p => p.gapS == null ? "–" : Math.abs(p.gapS) < 0.005 ? "even" : `${Math.abs(p.gapS).toFixed(2)} ${p.gapS > 0 ? "slower" : "quicker"}`;
-    const rows = v.parts.map(p => `<tr><td>${p.fromLap}–${p.toLap}</td><td title="median of ${p.mineLaps} laps">${lapTime(p.mineS)}</td><td title="median of ${p.theirLaps} laps">${lapTime(p.theirsS)}</td><td>${gap(p)}</td></tr>`).join("");
-    const known = v.parts.filter(p => p.gapS != null), first = known[0], last = known[known.length - 1];
+    const split = v.split, few = p => `${p.mineS == null ? "you" : who} had ${p.mineS == null ? p.mineLaps : p.theirLaps} at pace; a median takes 3`;
+    const gap = p => p.gapS == null ? `<span class="db-why" title="${esc(few(p))}">too few laps</span>` : Math.abs(p.gapS) < 0.005 ? "even" : `${Math.abs(p.gapS).toFixed(2)} ${p.gapS > 0 ? "slower" : "quicker"}`;
+    const range = p => p.fromLap === p.toLap ? p.fromLap : `${p.fromLap}–${p.toLap}`;
+    const stopped = p => p.theirStops.length ? ` <small title="${esc(`${who} stopped in here: these laps are on both sides of the stop`)}">stop L${p.theirStops.join(", L")}</small>` : "";
+    const rows = split.parts.map(p => `<tr><td>${range(p)}</td><td title="median of ${p.mineLaps} laps">${lapTime(p.mineS)}</td><td title="median of ${p.theirLaps} laps">${lapTime(p.theirsS)}${stopped(p)}</td><td>${gap(p)}</td></tr>`).join("");
+    const known = split.parts.filter(p => p.gapS != null), first = known[0], last = known[known.length - 1];
     const drift = (a, b) => Math.abs(b - a) < 0.005 ? "held" : `${b > a ? "lost" : "found"} ${Math.abs(b - a).toFixed(2)}`;
-    const said = known.length < 2 ? "" : `<p class="db-vs-sum">First to last: you ${drift(first.mineS, last.mineS)} s a lap, ${esc(who)} ${drift(first.theirsS, last.theirsS)}.</p>`;
-    return `<table class="db-t db-vs-t"><thead><tr><th>Laps</th><th title="the median lap: green, off pit road, not a run's first">You</th><th>${esc(who)}</th><th>You were, s a lap</th></tr></thead><tbody>${rows}</tbody></table>${said}`;
+    const said = known.length < 2 ? "" : `<p class="db-vs-sum">First ${split.byStop ? "stint" : "third"} to last: you ${drift(first.mineS, last.mineS)} s a lap, ${esc(who)} ${drift(first.theirsS, last.theirsS)}.</p>`;
+    return `<table class="db-t db-vs-t"><thead><tr>${split.byStop ? `<th title="your laps between two stops in your box">Stint</th>` : `<th title="you made no stop: your laps in thirds">Laps</th>`}<th title="the median lap: green, off pit road, not a run's first">You</th><th>${esc(who)}</th><th>You were, s a lap</th></tr></thead><tbody>${rows}</tbody></table>${split.leftOut ? `<p class="db-vs-sum">Your ${split.parts.length} longest stints; ${split.leftOut} shorter ${split.leftOut === 1 ? "one" : "ones"} left out.</p>` : ""}${said}`;
   }
 
   // Pointing (or touching) finds his nearest lap: its line on the chart, and both times under it.
@@ -275,6 +284,7 @@
     if (!svg || !s) return;
     const at = svg.querySelector(".db-vs-at"), rest = read.textContent, who = shortName(v.rival.name), kinds = new Map(v.mine.map(l => [l.lap, l]));
     svg.addEventListener("pointermove", e => {
+      if (e.target.dataset?.said) { at.setAttribute("hidden", ""); read.textContent = e.target.dataset.said; return; }
       const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * VS.w;
       const l = v.mine.reduce((a, b) => Math.abs(s.x(b.atS) - x) < Math.abs(s.x(a.atS) - x) ? b : a), row = v.rows.find(q => q.lap === l.lap), t = row?.theirs;
       at.setAttribute("x1", s.x(l.atS)); at.setAttribute("x2", s.x(l.atS)); at.removeAttribute("hidden");
