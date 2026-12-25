@@ -1,0 +1,79 @@
+# Settings and the track map
+
+[Backlog](../backlog.md). The short list first, the full text of each below it.
+
+- **"When it's said" page, redesigned**: topic groups and a search; mock first
+- **Every tuning number a setting**: the numbers still in the code
+- **The track map's key**: hide it, and switch each kind of mark
+- **Track maps for tracks not yet raced**
+- **Tester warnings**: say once what Soma can't handle
+
+Parked:
+
+- **A page that explains each setting**
+- **Pit road on the track map**
+- **Which split am I in**: needs iRacing's data API
+
+## Full text
+
+### "When it's said" page, redesigned
+
+- **"When it's said" page, redesigned (12-10, his; not built, mock first):** the grid (about 27 calls x 9 moment
+  columns, numbers behind taps) is hard to find things in. Instead: a list of calls in **fixed topic groups** (Cars
+  ahead, Cars behind, Passes, Race & flags, Pits & fuel, Start & field, You), so changing a call's moment never
+  re-sorts it; each row shows its name, a real example line and when it's said in short; tap opens one card with
+  its examples, **only the moments that call can use**, and its numbers (a shared number says what it's shared
+  with). The spot order stays one small drag card at the top. **Search for the whole app** (his: not one page):
+  names, example lines, setting names ("oval", "iRating", "gap"). First-time guide: skipped for now (his call).
+
+### Every tuning number a setting
+
+- **Every tuning number a setting** (his rule, 12-09): each goes in its call's tap panel. Done: pass
+  clear / group gaps, quiet-after laps, behind range, milestones, voice speeds. Left (Soma.Core):
+  lapping marks 5/3/1 s, re-arm 8 s, quiet 60 s (`BlueFlags.cs`); incident close-to-line 4, settle
+  2 s (`EventFacts.cs`, `Incidents.cs`); tie 0.05 s (`SlowestAheadFact`), gained 0.05 s (`Pace.cs`);
+  in-a-fight 0.3 s (`Passes.cs`); pit marks, gridding marks, practice / quali marks (`PitStop.cs`,
+  `Session.cs`); tyre wetness 3 / 2 (`Tyres.cs`); yellow range 600 m, slow 15 m/s (`Yellows.cs`);
+  level within 2 m (`Proximity.cs`).
+- **Tap-to-edit fields per call** (12-09, built for milestones and After a pass): more calls get
+  their numbers there (incident close-to-line 4, tyre thresholds, yellow range, pit marks).
+
+### The track map's key
+
+- **The Track tab's map has no key** (12-20, his, with a picture of the Glen: "what are we looking at here, lol"). Five
+  kinds of mark: turn numbers, the two spots for lap facts (round, also numbered 1 and 2), call windows (green), section
+  starts (orange, S1 on) and the line. The only explanation is a paragraph under it and the sliders' small print. Claude's
+  pick: a key beside the map that switches each kind on and off, only turns and the line on at first, and spots that
+  don't look like turn numbers. Also: Soma numbers 9 turns there, iRacing says 11, so from the first one it misses, its
+  numbers won't match what everyone else calls the turn.
+  **Key built 12-20** on `claude/debrief-page` (his: "snuggle the legend in there"): "On the map" sits in the map's corner,
+  the inputs on the left, the map in the rest; marks keep one size on screen (they shrank on tall tracks); call windows a
+  soft halo; an arrow toward turn 1; zoom buttons. Not built: switching each kind on and off.
+- **Hide / show the track map's legend** (12-20, his: "a toggle to hide/show track legend (preferably on the legend)"):
+  the "On the map" key box over the Track tab's map (`mapkeybox`, settings.html) covers part of the track. A toggle on
+  the box itself folds it down to its heading and back; remembered between visits.
+
+### Track maps for tracks not yet raced
+
+- **Track maps for tracks not yet raced**: today a map exists once a lap is recorded there.
+
+### Tester warnings
+
+- **Tester warnings**: when Soma meets something it doesn't handle (an unknown session type),
+  say it once, log it, list it at shutdown; switchable.
+
+### A page that explains each setting
+
+- **A page that explains each setting** (12-24, his, for later): "having a proper page for each setting or panel that explains
+  deeply what each setting is changing could be a useful upgrade in settings adjustment experience". Open, his: a page per
+  panel or per setting, and what it shows (words, a picture of the moment it moves, an example from a race of his).
+
+### Pit road on the track map
+
+- **Pit road on the track map** (12-20, his; skipped for now): the traced map leaves pit road out. Cheap: mark pit entry
+  and exit from races.db's stops (`PitPositions`). Fuller: trace the lane from his own stops (heading and speed), pinned
+  to the track at both ends; new tracing code, tests and a rescan of his recordings.
+
+### Which split am I in
+
+- **Which split am I in**: the YAML has no split number; needs iRacing's data API (paused 12-01).

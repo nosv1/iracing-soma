@@ -1,0 +1,226 @@
+# Strategy
+
+[Backlog](../backlog.md). The short list first, the full text of each below it.
+
+- **Race outlook for every car**: who you're really racing, and where you finish
+- **Pit window traffic**: piece 1: who's around you if you box now
+- **Pit to get out from behind a slower car**: piece 2: the draft rules
+- **Pit margin**: if you stopped now, who gets by
+- **Push, manage or defend**: the field's trend, out of reach, defend or let go
+- **Push or bring it home**: iRating against safety rating
+- **Priority reminder**: the iRating line against the DQ
+- **Equal stints when a stop is still to come**: make it the default?
+- **Safety cars and road-course cautions**: when a stop under one is worth it
+- **Strategy dial**: pick the strategy from the wheel
+- **Road courses: defend or undercut**: the pit window by other cars' positions
+
+Parked:
+
+- **Following or not, strategy-wise**: what the draft is worth; needs data first
+
+## Full text
+
+### Race outlook for every car
+
+- **Race outlook for every car** (12-24, his, by voice on the road; strategist). Every car's race to the flag, which gives
+  him his own: who he's really racing, and where he finishes. His order: (1) pit window traffic, (2) the reason to pit, (3)
+  the outlook: every car's pace and the stops it still has to make, as a projected finishing position (his, the Glen
+  debrief D2). **How it's checked** (his worry: "I can't figure out a way to verify our math"): races.db has every car's laps
+  and stops, so predict from lap N of a finished race and compare with what happened. First try, 54 races, gap now + 5 laps
+  of typical-lap difference, cars within 30 s: ovals with no stop or caution 0.8 s off (median), road 3.4 s (assuming the
+  gap stays the same: 4.2 s); with a stop by either car, 30 to 45 s off. Stops are the part to solve.
+  **Net position, the base for piece 3** (his, from the ACC Soma): every car's gap with the pit time it still owes baked in, so
+  the position doesn't jump as cars stop. The ACC league's stop was fixed; here he sees the flexible fuel and tyres as the
+  hard part. Claude's answer (?): dry, the fuel a car still needs doesn't depend on when or in how many stops, so what it owes
+  is its stops left x the lane + that fuel; tyres (about 20 s) are the unknown. Keep the best guess and give a range that
+  narrows as cars stop. Tried on cars with one stop, during the stops, against the order once all had stopped: off by 1.3
+  places at Ricard (road order 1.6), 1.4 at Monza (2.2), 2.2 at the Glen 12-15 (2.4). His own at Ricard, of 21 one-stop cars:
+  lap 22 18th on the road, 10th net, 10th in the end; the range 6 to 16 on lap 20, 9 to 11 on lap 22, 10 on lap 23. Fix: a
+  car that crosses the line in pit lane owes less than a whole stop (his lap 21 jumped to 13th).
+
+### Pit window traffic
+
+- **Pit window traffic** (12-24, his; strategist; decision: box this lap or wait). Each lap of the fuel window: if he boxes
+  now, who is around him on the out lap?
+  - **His definition of clear:** racing for position, 1 second ahead. A car ahead that's as quick or quicker doesn't count
+    ("they're going to be faster than me"), though clean air is still preferred. It only has to hold for the out lap.
+    **Units:** a gap to a driver is in seconds; time lost or gained per lap is a percent of the lap, as tracks differ.
+  - **Claude's additions, not signed off (?):** the 1 s is measured at the end of the out lap, not at pit exit (a car
+    already up to speed takes the out lap loss out of him; one that still has to stop has its own slow out lap); a slower
+    car within 1 s ahead by then is traffic; within 2 s of the mark it's "tight", neither clear nor traffic; the percent is of
+    his typical lap.
+  - **Measured, 167 green road stops:** the lap from pit exit to the line is 4.7 % slower than typical (Glen 3.7 and 3.5,
+    Monza 5.4, Ricard 5.6), so learned per track; the next lap about 0.5 s. The pit exit time is 1.0 s off (median), 79 %
+    within 2 s, once corrected from the race's other stops. Warm against cold tyres: not measurable yet (tyres are known
+    only for his own stops, six).
+  - **Score, the stop's length given:** corrected from the race's other stops (160 stops, 77 % of them really clear):
+    "clear" right 87 % of 83, "tight" clear 62 % of 47, "traffic" wrong 73 % of 30. Corrected from other races at the track
+    only, as it would be live (105 stops, 77 % clear): "clear" right 81 % of 53, "traffic" wrong 55 % of 20. **Barely better
+    than always saying clear: not to be said in the car.** About half the wrong clears were cars that stopped too.
+  - **Gaps, not a verdict** (his, 12-24, after the score): "it's probably safer to hear the gaps". A pit window 10 s long,
+    looking behind him, as a stop rarely goes quicker than expected (160 stops: 5 % over 2 s quicker, 16 % over 2 s slower):
+    who's in it and how far back the closest is ("Smith and Thompson in your pit window, clear by 3 seconds"). Claude's, not
+    signed off (?): start it 2 s ahead of his expected exit; say who will catch him on the out lap (3 s back at pit exit isn't
+    safe where the out lap costs 7); a slower car within 2 s ahead is said too; cars that have stopped running are left out.
+  - **A car serving a black flag** (12-25, Claude): the math places it by its fuel, as the live call did with Ahsan at Road America (115 s out).
+    Before any of this is spoken, leave out a car with a black flag or damage to fix.
+  - **Fuel only against tyres** (his, 12-24): the window for each service, side by side. Ricard, from the line before his stop:
+    fuel only, no GT3 in it (true); with tyres (+21 s), three faster GT3s 1 to 4 s back, about to lap him (really 2 to 5 s).
+    What tyres gain there: 12 fuel-only cars ran 1.2 s a lap slower after the stop than early on, the 2 that clearly took
+    tyres (about 20 s longer stopped) 0.2: about 1 s a lap, near break-even over 23 laps. Two cars: thin.
+  - **Guessing other cars' stops** (his: assume full tanks, then update when they stop). First stops within a lap of a full
+    tank's range: Ricard 80 %, Monza 61 %, Glen 12-15 53 %, the wet Glen 12-20 12 %. **It didn't improve the names** (3 dry
+    races, 40 % right with or without): a lap out is a minute out. Split by where each car is in its stops: due within 3 laps
+    19 % right of 109; not due yet or done stopping about 72 % of 72. Of the wrong names, 77 of 108 stopped in the meantime.
+    So (?): name the settled cars with their gaps, and the ones due as "if they stay out". The bad Ricard
+    misses were cars just out of the pits (placed from the wrong moment, and their slow out lap left out), retired cars, and
+    cars stopping as he came out: all handled in the scoring below.
+  - **Built: the math and its score, nothing spoken** (12-24, `PitWindow.cs`, `tests/scores/pit-window.txt`; how it's marked is
+    in the wiki, recordings-and-tests). 101 stops in 4 races, the stop's length given:
+    - pit exit 1.2 s off (median), 2.1 s at 80 %; the gap to a car that's there 1.3 s off, 3.0 s at 80 %;
+    - named without an "if": right 73 % of 154. By race: Monza 83, Glen 12-15 79, Glen 12-20 71 (wet, then dry), Ricard 53 (15 names);
+    - named "if he stays out": 77 of 106 stopped; of the 29 that didn't, 25 were there;
+    - of the cars really there, 66 % were named. First 60 %: of the 69 missed, 32 never stopped, their gap was just further off than the
+      window allows (17 of them at Glen 12-20, wet then dry); 22 were in the pits when asked; 13 stopped after; 2 had just left;
+    - **cars in the pits when asked** (his, 12-24: "we need an estimate for where that car is going to end up"): placed by when
+      they went in, the lane, the least fuel they need (to the flag or a full tank; his own car's fill rate and burn) and a slow
+      out lap. There 19 times of 28. **No tyres assumed** (his: "it's okay if our strategy expects optimal to be no tire
+      changes"); first tried with the class's middle stop time, 24 of 43, dropped (his: "irrelevant": it falls between fuel only
+      and tyres). Eight of the 9 misses are longer stops: tyres (+20 s at Glen 12-15) or repairs. No fuel numbers for his car: not
+      placed, and that's fine (his: the math is for high-stakes races, where the numbers are in).
+    - **Known gaps, his:** in the middle of a race a rival's tyre stop doesn't cancel out yet; "1 out of the 3 stops or 2 stops is
+      going to be a tire change", so with several stops each needs both, fuel only and tyres. Claude's (?): once a car has
+      stood longer than its fuel takes, it's on tyres; ask again just before pit entry, not measured;
+    - the simple guess (today's gaps less the stop): right 32 %, found 48 %. At Monza alone it found as many (17 of 35 against 18).
+    - **Good enough to say in the car: 8 in 10** of the names said without an "if" (his, 12-24, down from Claude's 9: "just so
+      we have some awareness of what might happen and we'll firm up the wording as we get more confident"). So the first
+      wording is a careful one, firmer as the score climbs.
+  - **Options, and he picks** (his, 12-24): "that's the point of the driver, is what do they want to feel when they're in
+    their car too. Would you rather? ... both near optimal strategies. What would make me feel better? And sometimes you
+    don't know that until the day of". Unsure who will pit, staying put is his safe option: a couple more laps behind a car
+    he knows beats a pack he doesn't, more so with prototypes about to reach that pack. "If he stays out" stays in the call.
+    Claude's reading (?): near equal, Soma gives the options and what each costs; clearly better, it says which; the last lap
+    of the window, "Box this lap". He answers by driving: past pit entry, it works the next lap out again. Ricard had three
+    chances (laps 21 to 23).
+  - **Steady over chaotic** (his, 12-24): a pack that's fighting, its lap times up and down, against following one car at even
+    laps: he'd stay out a couple more laps for safety. **The recordings don't show the risk** (22 dry road races, from lap 5, at
+    the line only): a lap 3 % slow or a car gone in the next 3 laps came 10 % of the time alone, 10 % behind one car, 7 to 11 %
+    behind a pack, swapping places or not (40 cases of 3 swaps or more). Not tested: joining one out of the pits on cold tyres,
+    prototypes arriving, how bad the trouble was. So it's his preference, said as a fact ("they're fighting"), not a cost.
+  - **Predictability** (his, 12-24): "it's not necessarily trouble or trust. It's the predictability of a situation." Over 3
+    laps, time against expected spread the same behind a swapping pack as behind one steady car; places changed 68 % against 56 %.
+    Judging each option by its bad end (Claude's) **waits for a tyre model** (his: "surely you'll gain from new tires").
+  - **Next:** his OK on the ? items, then the scoring built into the repo's tests. The old ACC Soma's call (cars within 5 s of the pit gap, and how
+    much faster or slower the first is: strategist `Car.py`, `villans_in_pit_gap`) gave the gap, not a verdict. The scoring
+    was a scratch script, not in the repo; it comes in with the build.
+
+### Pit to get out from behind a slower car
+
+- **Pit to get out from behind a slower car** (12-24, his; strategist; decision: box now or stay behind). From Ricard 12-22:
+  he caught a McLaren, couldn't pass, heard "Fuel window open" (2828 s) and pitted that lap (2941 s) "to get around him without
+  risking tires". Draft rules, "looks pretty good" (his); all four true, Soma suggests it:
+  1. He's shown he's faster than the car ahead, in clear track or in qualifying (his: dropped into a pack there's no
+     catching to go by). 0.2 % a lap to start (?).
+  2. He's been on its bumper about a lap without getting by.
+  3. The fuel window is open, so the stop adds none.
+  4. He comes out clear (the entry above), counting where that car comes out after its own stop.
+  - **Stuck, not following:** pace while behind says nothing (both do the same laps), so each car's pace is kept from laps
+    with clear track ahead. Behind another car on laps 4 to 7 he did his quickest laps (123.9 s): following. Behind the
+    McLaren, 125.1 s after 124.2 s while catching it: stuck. His: a car alongside (the spotter's data) that doesn't end in a
+    place gained is a fight he's not winning; same class, he came from behind, judged a few seconds after it's clear. Also
+    his run out of T7: 5 to 8 kph quicker than it at the same spot with room (laps 18, 19), 6 to 10 slower on its bumper (20, 21).
+  - **Not stuck:** a lap with an incident or a slowdown (lap 17: a missed braking point at T3, 1x, furled, about 7 s lost).
+    That's also the price of forcing a pass, against under 1 s a lap behind it.
+  - **Which pace to trust** (12 road races, same-class pairs, who is quicker over the next 12 laps): race pace so far right
+    84 to 100 %, qualifying's best lap 80 to 91 %, the two averaged no better. So race pace, and qualifying until about 5
+    race laps. Pace counts only from a track about as wet as now (the Glen 12-20 ran wet, then dried: qualifying 65 %).
+  - **Other cars' speed:** from their track position, 0.5 kph off (median) checked on his own car.
+
+### Pit margin
+
+- **Pit margin** (12-10, his; F1's "safety car margin"): if he had to stop now, who behind gets by?
+  Margin to a car = gap − stop loss (drive-through or a stop; cheaper under caution); with that car's gain
+  per lap, laps until the margin is gone. "P13 is 40 back, gaining 0.5 a lap: your drive-through cushion
+  is gone in 30 laps." Catch projection + pit loss; also the basis for "pit now or stay out".
+
+### Push, manage or defend
+
+- **Strategist on the car-ahead and car-behind calls: the field's trend** (12-18, his, while waiting to race; strategist,
+  action; decision: push or manage). The engineer's catch and slowest-ahead calls are proof; what to do with them is the
+  strategist's and his. Is the field speeding up or slowing down, against his own trend? Field quicker and him slower:
+  unlikely to catch, "manage your pace". His pace proven faster: encouragement to go and catch them. To discuss before
+  building (his: discussion before more development choices).
+  **Out of reach (his, 12-18):** behind his target and the car ahead can't be caught before the flag: say it once with
+  the reason, the typical pace against his ("P4 is out of reach, their typical lap is 0.3 quicker than yours"), then
+  quiet. If it becomes catchable (their pace drops, they pit), the strategist speaks again: push. The goals it works to
+  are in [mission](../wiki/mission.md#who-speaks-his-12-18).
+  **Defending (his, 12-18 after Monza):** how hard depends on how soon the faster car behind catches him. Catching
+  him with 2 to go: defend with everything. Catching him with half the race left and faster: don't fight it much;
+  defending costs race time, and risks losing more later. Safe from the rest of the field (nobody else catches him before
+  the flag): give him the pace to keep hitting. Next step, his: project everyone's race to the flag from their pace. How
+  hard a pass is at each track isn't known; a car much faster than the one it's behind gets by more easily. Open: where
+  "defend" turns into "let them go" (laps left at the catch, the pace gap, or both).
+  **Positions in a pit cycle (12-18 Monza):** between his stop and the leaders' (1651-1790 s), the order on the road had
+  him P15 while he was really about P11. No call used it, but the strategist will need the order as it will be once
+  everyone has stopped. iRacing's relative lags the other way: it kept him P13 for a lap after he passed three cars
+  leaving the pits (Soma's P9 was right).
+
+### Push or bring it home
+
+- **Push or bring it home: iRating against safety rating** (12-23, his: "to gain irating one must push, but pushing
+  risks irating"). No official formula ties the two; the link is risk. At a level of push: expected iRating change =
+  Σ P(outcome | push) × the iRating change of that outcome (gain places, hold, lose places, crash out); the SR cost beside
+  it is his incidents per corner at that push. The piece only his data gives: how his incident rate rises as his laps
+  get closer to his best (races.db has laps and incidents by lap). The strategist's hat; his goal order (finish, then
+  the expected position) decides which wins. Measure first, then the call.
+
+### Priority reminder
+
+- **Priority reminder** (12-10, his): when catching the iRating line and close to the DQ, say both, e.g.
+  "Catching P10 for the line. 2 from the DQ, don't get DQ'd." Remind him of his race goals (finish, then the
+  line, then time; [wiki/strategy-math.md](../wiki/strategy-math.md)), not a decision made for him.
+  Trigger: the catch projection on the car at the line position + incidents within N of the DQ (N his).
+  Wording his.
+  The two lines differ (his, 12-10; e.g. 17x drive-through, 32x DQ): the DQ costs the finish (priority 1);
+  the drive-through only costs time, so pushing past it can be worth it when the cushion behind is
+  bigger than a drive-through. The call then says the cushion: "a drive-through costs 25 s, P13 is 40 s
+  back". Needs pit loss (drive-through time per track), not modelled yet.
+
+### Equal stints when a stop is still to come
+
+- **Equal stints when a stop is still to come** (12-20, his: "those two stints on either side should take minimal fuel, we're
+  splitting the tire stints equally"): right, fuel weight and tyre wear both grow with the square of a stint's length. It's
+  the Aggressive strategy; the default, Full tanks, loses about 20 s at the Glen with 36 laps left (32 + 4), 1.5 s with 56.
+  Minimal fuel fixes the stop's lap: Claude suggests 2 laps spare. His to decide: make it the default?
+
+### Safety cars and road-course cautions
+
+- **Road-course cautions** (12-13, his: "we cannot use oval caution code for road courses"): the caution strategy
+  call is ovals only now (on `claude/lead-lap-box`); what Soma says under a road-course caution is his to design.
+- **Safety cars in the strategy** (12-13): a stop under caution is cheap and caution laps save fuel; whether the BWRL
+  safety car is an iRacing caution is unknown until the 12-15 recording. Then: a shaded window on the race trace where
+  boxing wins.
+- **Safety car window** (his, 12-20, next to the fuel window: "idk the science yet for safety car windows"): when a
+  stop under the safety car is worth taking (the field slowed, pit loss smaller, pits maybe closed). The science first.
+
+### Strategy dial
+
+- **Strategy dial** (12-13, his): the Moza KS's unused engine-map encoder (a click per turn, turns forever) picks the
+  strategy. Each click steps to the next (wrapping), and Soma says it ("Aggressive"); 3 s with no click (a setting) and
+  it's chosen and counts as confirmed, then Soma gives the plan ("Aggressive. Box in 4 laps, add 51 litres, 4 tyres").
+  VR: he can't see the dial, only hears it. Soma reads the wheel's buttons directly (two per encoder, one per
+  direction), learned by a turn on the settings page; unbound in iRacing so the car's map isn't touched. Also the
+  answer to "switch to plan B?": Soma suggests, he turns. Other inputs considered: the windscreen tear-off box as a
+  yes/no (his idea; `PitSvFlags` shows it, but it's real pit service and needs a macro); his voice-chat mute button
+  (press = change the plan; it would also toggle his mute).
+
+### Road courses: defend or undercut
+
+- **Road courses, next on the plate** (12-12, his, when week 13 ends and the GT3 series are back): the pit window in
+  terms of other cars' positions (box to defend, box to undercut); predicting other drivers' pace, their races, and
+  their strategies.
+
+### Following or not, strategy-wise
+
+- **Following or not, strategy-wise** (12-12, his): needs science first. Real-world data if it can be found (not
+  tonight), and his recordings: the draft's effect on lap time and fuel per track (12-10's fuel report started this).

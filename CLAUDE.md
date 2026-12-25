@@ -24,15 +24,17 @@ The idea and the first milestone's spec live in the hub:
 
 **Since 2026-12-08: Claude builds, he designs** (his call). He decides what Soma says, when, and the
 math behind it; Claude writes the C# and the tests, and brings him the design calls. Everything that
-isn't built yet is in [docs/backlog.md](docs/backlog.md); how it works is in the [wiki](docs/wiki/README.md)
+isn't built yet starts at [docs/backlog.md](docs/backlog.md); how it works is in the [wiki](docs/wiki/README.md)
 (start with [How the code works](docs/wiki/how-the-code-works.md); the strategy formulas he signs off
 are in [Strategy math](docs/wiki/strategy-math.md)).
 
-- **Backlog flow** (his, 12-23): an idea (his or Claude's) gets one line in `docs/backlog.md` and its full text in
-  `docs/backlog-ideas.md`, same title. He designs; Claude builds on a branch, the test from a recording first; every error
-  found is fixed and swept for twins (the commit says what the sweep checked). **The merge that builds an entry moves it**:
-  its text to `docs/backlog-done.md` with the date and commit, its line out of `backlog.md` (an open remainder stays as a
-  smaller entry). A human test to run goes under Next until he has. `BacklogTests` fails when the two files drift apart.
+- **Backlog flow** (his, 12-23): an idea (his or Claude's) goes on its topic's page in `docs/backlog/`: one line in the short
+  list, its full text below under the same title. `docs/backlog.md` is only what's next and the topics (12-25, his: "long lists
+  are still too much"); no list over 12 lines: merge, park or split. He designs; Claude builds on a branch, the test from a
+  recording first; every error found is fixed and swept for twins (the commit says what the sweep checked). **The merge that
+  builds an entry moves it**: its text to `docs/backlog-done.md` with the date and commit, its line out of the list (an open
+  remainder stays as a smaller entry). A human test to run goes under Next until he has. `BacklogTests` fails when a list and
+  its texts drift apart, a list gets too long, or the front page misses a topic.
 - **Stack:** C# / .NET 10. `src/Soma.Core` is pure logic (no audio, network or SDK), `src/Soma.App` is the
   thin shell (iRacing, voice, settings page), `tests/Soma.Tests` is xUnit. `src/soma` (Python) is the
   old version, reference only.

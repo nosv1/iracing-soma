@@ -1,0 +1,94 @@
+# Briefing
+
+[Backlog](../backlog.md). The short list first, the full text of each below it.
+
+- **Event presets**: pick BWRL Glen and its rules fill in
+- **Stint timer and fuel cap**: two open questions
+- **Strategy stop labels overlap**
+- **Pre-race readiness**: the engineer says what's missing for this track
+- **App grows past settings**: Prep, Live, Calls; the briefing's rules are in here
+- **"Soma learned it" confirmations**: "pit loss is now 41 s"
+
+## Full text
+
+### Event presets
+
+- **Event presets** (his: "whole format"): a named event (BWRL Glen) holding race length, stint timer, qualifying
+  length, qualifying's last-lap rule (league: a lap started finishes; official: the flag ends it), tyre sets, fuel cap
+  %. Picking one fills the briefing's inputs; track and car stay their own pick.
+
+### Stint timer and fuel cap
+
+- **Open, his:** the stint timer (my question: cap each stint at floor(timer ÷ lap) laps, one more stop when a
+  strategy's stint runs past it?); the fuel cap (% of the tank as built, for the strategies' tank).
+
+### Strategy stop labels overlap
+
+- **Strategy stop labels overlap** (12-20, his: "still a lot of overlapping here, for after the race"): the stop labels
+  under each strategy bar run into each other when stops are close (Even stints 47 and 71, Full, then even 52 and 74, in
+  the Glen 2 h 40 briefing). Made worse the same morning: a stop past 75% now ends its label at its tick (so it stays in
+  the panel), which pushes it left into the one before. Wanted: labels that never overlap and never leave the panel
+  (a second row when two would touch, or a shorter label). Same check for any labelled ticks.
+
+### Pre-race readiness
+
+- **Pre-race readiness** (12-10, his idea on a drive): before a race, the engineer says what's missing for
+  this track: no clean lap (no track map), pit exit not learned, no fuel burn. Needs per-track memory: today
+  the burn and pit exit restart every session; only maps persist. Then "carry practice burn into the race".
+
+### App grows past settings
+
+- **App grows past settings** (12-10, his: strategy + race prep join the settings app; UI is Claude's call).
+  Claude's plan: split by *when* it's used. **Prep** (before: pick track + car, the briefing: what's known,
+  what's missing, pit loss, fuel, lap times by conditions), **Live** (during: what Soma said, the numbers
+  behind the next call), **Calls** (setup: today's settings). Prep opens on the track iRacing has loaded.
+  Mock it before building; he reviews.
+  **Race briefing (12-10):** mock https://claude.ai/artifact/GwK7gvjxsiFY5yZs2jmdB1 (Daytona 6 of 8, Brands 2 of 8: map
+  with call windows and incident spots, Known / Thin / Missing checklist, "In practice today"). His calls:
+  **opened by hand** (often before he's in the sim), and **on joining a session only if it isn't open**. **Race
+  details** read from the session when there is one, **editable** otherwise or when wrong (laps or time, fuel), so
+  the math runs before he joins: **fuel needed, expected stops**. **Known after 5 clean laps; the value is the
+  middle 3 of those 5** (drop the best and the worst). Still his: what else the checklist needs (tyres, track
+  temperature, a goal); he's looking at the mock more.
+  **Fuel to take (12-11, his):** for qualifying and for the race, from his green burn at this track and car. Counts
+  the **laps before green**, measured per track from races.db (start fuel − lap 1 fuel − one green lap): short ovals
+  1.7–2.8 laps (South Boston, Lanier, Langley), big ovals 0.8–0.9 (Daytona, Pocono, Charlotte), road 0–0.3; a new
+  track falls back to its kind. Claude's proposal, awaiting his answer: race = (laps before green + race laps) ×
+  green burn + 1.1 laps reserve, all green; over a tank, "fill it, N stops". Qualifying not worked through yet.
+  **Opened from the Soma settings page** (his, 12-11). **Fixed setups:** at Langley (Mini Stock) he couldn't change
+  the fuel; the session info says `IsFixedSetup: 1` and setup load type "fixed". Unconfirmed whether a fixed setup
+  always locks the fuel; if so the briefing says the fuel is set for him instead of a number to take.
+  **Race length (his, 12-11):** a lap race from the session. A timed race: `floor(minutes × 60 ÷ leaders' lap) + 1`,
+  the leaders' lap = P1–P3's typical lap at this track and car from races.db; with no field data, his typical lap ÷
+  (1 + his usual gap to the winner), learned as races are recorded (12-11: median 1.2 %, 19 races, 0.6–2.8 %; ovals
+  1.2, road 1.0). The + 1 is the unmeasured finish rule.
+  **The extra lap (his method, 12-11, a starting point):** with N laps predicted, the leader runs N + 1 only at
+  `T ÷ N` a lap or faster. Possible if a leader has held that pace here: the fastest race leader's typical lap at this
+  track and car in races.db (no data: his best lap ÷ 1.012). If possible, fuel for N + 1 ("20 laps, 21 if the leader
+  averages 1:29.9; the fastest here averaged 1:29.6. Fuel for 21").
+  **Pit stops (his, 12-11):** a race that needs a fuel stop takes the stop time off the race time for the laps shown.
+  (12-20, his: live, the fill now takes the stop's fixed part off; strategy math, section 1.) The fuel to take ignores the stop loss (his: fuel sets the stops, the stops set the laps, the laps set the fuel; a
+  loop, and more laps is the safe side). Leader's stops = `ceil(race fuel ÷ tank) − 1`. A stop = `drive-through + braking into the box + service
+  + launch out of the box`; service = litres ÷ fill rate (+ tyres). Drive-through per track from races.db (23–55 s);
+  measured 12-11: into the box 1.8 s, out 2.1 s; fill ≈ 3.4 s + litres ÷ 7.8 L/s (ARCA, Pocono only; other cars
+  unmeasured). See wiki/strategy-math.md.
+  **Fuel to take (his, 12-11):** `(laps before green + race laps) × green L/lap + reserve`, the reserve the same
+  slider as the live fuel call (1.1 laps); all green.
+  **From his old strategy sheet (12-11, scratch.gs + screenshots; ACC, SRO GT3 rules, not iRacing: the method
+  carries over, the pit numbers don't):** race pace =
+  quali × 1.013 (cf. his measured 1.2 % gap to the winner); fuel by L/s × stint time, padding 0.5 lap at quali pace,
+  formation lap = L/lap × 1.05; pit: 1 L stop 8 s (box included), refuel 0.2 s/L, tyres 30 s + 5 s into the box,
+  drive-through per track (Laguna 21 s); "pit gap to avoid blue flag". Endurance: stint timer, drivers and max stint
+  blocks, tyre sets, Aggressive vs Conservative-with-refuel schedules (laps, fuel to add, stint time, pit, stop, start
+  and pit lap per stint). Qualifying: fuel for the session, the pack (drivers × gap), when to leave the pits to miss
+  it (optimal pit exit, pack interference). Next team event: Production Car Challenge, VIR, 4 h, 1–4 drivers, open
+  setup, 12-18/19.
+  **When a stop is unavoidable (his thought, later):** start lighter, e.g. ¾ tank. Any start fuel from (need − one
+  fill) to a full tank is one stop; less = lighter early, longer stop. Needs the fill rate (s per litre) and what
+  weight costs in lap time first.
+
+### "Soma learned it" confirmations
+
+- **"Soma learned it" confirmations** (12-13, his): when a briefing number that was missing or thin gets new data, say
+  so. "That stop was 20.3 s in the box. Pit loss is now 41 s." Fill rate, tyre change, box in and launch, pit loss,
+  burn. Only on new information.

@@ -126,7 +126,7 @@ internal sealed record BoxPlan(int CarIdx, double AskedAtS, double StoppedS, int
 internal sealed record FuelStop(double FixedS, double PerLapS);
 
 /// <summary>
-/// Who is around him if he boxes this lap (his design, 12-24; <see href="../../docs/backlog-ideas.md">backlog</see>, Pit
+/// Who is around him if he boxes this lap (his design, 12-24; <see href="../../docs/backlog/strategy.md">backlog</see>, Pit
 /// window traffic): when he'd be at pit exit, and every car of his class within the window there. Pure, and it only sees
 /// what was known at the moment asked, so finished races can score it. Nothing says it yet.
 /// </summary>

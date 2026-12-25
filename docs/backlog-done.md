@@ -4,6 +4,24 @@ Bugs from the [backlog](backlog.md) once fixed (his, 12-23: "if bugs get fixed, 
 archive of some sort so backlog stays lean and relevant"). Newest first; each says when and how it was fixed, then the
 entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
+## Built earlier, found in the 12-25 regroup
+
+Checked against the code, the wiki and the human tests.
+
+- **A faster car coming, in practice** (his, 12-15: "need to know in practice if a faster car is approaching"). Now only
+  "Hot lap behind" on his out lap (`HotLap.cs`); "A GTP is lapping you" is races only (`BlueFlags.cs`). Suggested, not yet
+  agreed: practice, any lap, a faster class or a quicker car of his class that's really closing (by lap pace, as "Next car
+  is a GTP" since 12-15): "A GTP behind, 5 seconds", 3, 1.
+  **Built 12-20** (`Approach.cs`, Faster car approaching: anyone faster, in practice).
+- **"No stop needed"** in Strategies when the race fits in one tank (now: "Needs the race's length and your lap").
+  **Built 12-14** (`6fdcb47`).
+- **Pit command check in the sim** (12-13): the confirmed-strategy auto-set (`PitCommands.cs`) is untested in iRacing;
+  a test drive with the tick on shows it in the black box.
+  **Passed 12-19** in iRacing (`20261219-171513`: Soma set 4 tyres and 26 L, and iRacing did it).
+- **Join facts timing**: strength of field / iRating line are said on joining, when the entry list
+  can still change; "Race start" (the grid set) is the other moment. Needs the Race start column.
+  **Built:** strength of field and the iRating line have both moments, Joining and Race start.
+
 ## Built 12-25
 
 - **The grid in the briefing** (12-25, his: "it would be cool if the race briefing showed like the qualifying order and the starting

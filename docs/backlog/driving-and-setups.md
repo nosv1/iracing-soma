@@ -1,0 +1,55 @@
+# Driving and setups
+
+[Backlog](../backlog.md). The short list first, the full text of each below it.
+
+- **Mechanic**: setup help from telemetry; first the Merc at the Glen
+- **Setups over a race week**: burn, pace and falloff per setup
+- **Spot reminders**: your own words at your own points on track
+- **Watch my splits**: projected lap from the live delta
+- **Braking smoothness**: pick one measure first
+- **Start reaction time**: needs 60 Hz at the start
+
+## Full text
+
+### Mechanic
+
+- **Mechanic** (12-13, his): help with car setups. First case: Merc GT3 at the Glen doesn't rotate, needs high-speed
+  rotation. Measure understeer from telemetry (steering angle against yaw rate and speed, by corner, low against high
+  speed) before advising; then the change and why.
+  **Claude as the setup expert** (12-15, his: "at some time, that'd be handy"). Start with a setup brief (the hub's
+  "Becoming the expert"): sources for what each change does, per car, dated. The numbers are already recorded: session
+  YAML `CarSetup` has the whole setup and `DriverSetupName` its name, so a change can be set against his laps. First
+  baseline: the Glen Classic Boot, 12-14 18:19, `medium_downforce_sprint.sto` modified.
+  From a video he shared (12-15, "Pro iRacing Teams Have Engineers, I Have Python", YouTube; a 911 GT3 R at Daytona):
+  16 setups didn't beat the baseline and the driver found 0.4 s himself, so it must be able to say **"change nothing"**
+  (no change worth less than his lap spread); go back to the baseline between changes; ask what the tyres are being
+  asked to do, not which setup is fastest. **First check, no driving needed:** how fast he builds brake pressure in each
+  big stop (T6 on the 12-15 crash lap: about 0.7 s to the peak, ABS from 60 to 67 % pedal).
+
+### Setups over a race week
+
+- **Setups over a race week** (12-19, his thought experiment): fuel cost is the car's (the ruler, measured first);
+  burn, pace and tyre falloff are each setup's. Tag every run with its setup (the session info carries it), measure
+  per setup, and the briefing uses the race setup's numbers. A week's programme: baseline, fuel plan, setup work one
+  change at a time, lock, long run on the race setup. Kin to the practice programme.
+
+### Spot reminders
+
+- **Spot reminders** (12-09, design): his own points on the track map with a word to say there, as in
+  the ACC Soma ("TC" where he needed min TC at x). The map and spot picking become part of the
+  design, not just the two lap-call spots. Related: corner reminders (11-14 notes).
+
+### Watch my splits
+
+- **Watch my splits**: projected lap ≈ reference + live delta (`LapDeltaToBestLap` and siblings,
+  each with `_OK`); which reference, and what to say.
+
+### Braking smoothness
+
+- **Braking smoothness**: pick one measure first (spiky application, ragged release, pumping);
+  pedal traces need more than 10 Hz.
+
+### Start reaction time
+
+- **Start reaction time**: green to throttle onset; needs 60 Hz around the start (recordings are
+  10 Hz).

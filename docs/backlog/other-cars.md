@@ -1,0 +1,83 @@
+# Cars around you
+
+[Backlog](../backlog.md). The short list first, the full text of each below it.
+
+- **The story finished**: how a "catching you" ended
+- **Next car ahead, after a pass**: who, the gap, faster or not
+- **Slowest car ahead**: skip cars that pitted that lap
+- **Overtake threat before a long straight**: a car within 0.4 s: defend, get a good exit
+- **Rejoin report**: after a spin: your place, who's ahead and behind
+- **Ghost cars**: a car that stops reporting goes in a bin
+- **Other cars' flags**: "P5 has the meatball"
+- **Familiar driver near him**: "you beat him at Spa"
+- **Mini sectors**: true gaps at any moment
+
+Parked:
+
+- **iRating through pit cycles**: places that change only because cars pit
+
+## Full text
+
+### The story finished
+
+- **The story finished** (12-24, his; engineer and strategist). "I don't know if they actually did ever catch me": a "catching you" is
+  followed by how it ended, "Smith's on you" or "Smith dropped back" (Claude's words, ?). Names themselves are built (12-24).
+
+### Next car ahead, after a pass
+
+- **Next car ahead, after a pass** (12-08): once a pass holds a few seconds (his number), the new car
+  ahead: name, iRating vs his, gap, faster or not (recent laps). Claude's additions, his to cut:
+  same lap or lapped; pitted / when (`CarIdxOnPitRoad`, now recorded); raced before (history).
+
+### Slowest car ahead
+
+- **Slowest car ahead**: skip cars that pitted that lap (his rule, not built).
+
+### Overtake threat before a long straight
+
+- **Overtake threat before a long straight** (12-18, his; spotter, action; decision: defend the line and get a good exit):
+  a car behind within 0.4 s as he comes up to a long straight. The straights are the learned call windows
+  (`StraightWindows`, from his clean laps per track, each with its length); "long" is a share of the lap. 0.4 s and the
+  length are settings. Wording and the moment (before the corner onto the straight, or at its exit) are his.
+
+### Rejoin report
+
+- **Rejoin report** (12-13, his, after the Southern National spin; wording waiting on his OK): once he's back up
+  to speed after an off, a spin or a stop, the situation. In order: his place ("Down to P7" / "Still P7"); who's
+  directly ahead on track ("lapping you" / "lapped car" when on another lap); the car he's chasing (the place
+  ahead) only when that's someone else, with its gap and pace against his; who's directly behind on track, gap,
+  faster or slower, lapping or lapped. Trigger (from every race recording): up to speed under green, below 0.9
+  of pace, 3 s or more lost (a setting), back at 0.9 for 1 s; not after pit road or a caution (pit exits and
+  restarts never got up to speed first). Wobbles and traffic lose up to 2.3 s; the 10 real incidents lost 3.2 s
+  or more. The 12-13 case at 472 s: "Down to P7. P1 right ahead, lapping you. P6 is 9.9 seconds up the road,
+  even pace. Behind, P11, lapped car, 0.6 back, 1.2 a lap slower."
+
+### Ghost cars
+
+- **Ghost cars in a bin** (12-12, his idea): a car not reported for a while goes in a bin every call ignores; it comes
+  out when it's reported again. Replaces the per-call `Car.InFrame` checks. The time is a setting; the bin has a cap;
+  a server switch resets the clock (compare session numbers too).
+- **Ghost cars** (12-12): a car missing from a frame keeps its last state in the session, on track (`Session.cs`,
+  "dropped out; not handled yet"). The new calls skip them (`Car.InFrame`); the older ones that scan every car don't.
+  His idea: track the time since each car's last report. Note: a server switch resets the clock, so a ghost's last
+  time can be later than now.
+
+### Other cars' flags
+
+- **Other cars' flags** (`CarIdxSessionFlags`): "P5 has the meatball", damaged and catchable; may
+  explain outlier catches (the 7.4 s one).
+
+### Familiar driver near him
+
+- **Familiar driver near him** (Claude, 12-08): "car ahead is Smith, you beat him at Spa".
+
+### Mini sectors
+
+- **Mini sectors** (12-08): timestamp every car at N points (interpolated between 60 Hz ticks); a
+  true gap at any moment. Builds on the on-track order.
+
+### iRating through pit cycles
+
+- **iRating through pit cycles (12-10, his):** every place gained on track now says the iRating available (passes,
+  wrecks passed, tows). Places that change because cars pit are less clear: his to work out (say it after the cycle
+  settles? only for his own stop?).

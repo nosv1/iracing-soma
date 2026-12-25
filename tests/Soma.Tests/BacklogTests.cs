@@ -2,58 +2,61 @@ using System.Text.RegularExpressions;
 
 namespace Soma.Tests;
 
-/// <summary>The backlog's index and its full text stay in step (his, 12-23: "are we going to be good about keeping track
-/// of these now?"): every line in backlog.md (but Next) has its entry in backlog-ideas.md, and every entry there has its
-/// line. It can't tell what's built; CLAUDE.md's backlog flow moves an entry at the merge that builds it.</summary>
+/// <summary>The backlog stays short and in step (his, 12-23: "are we going to be good about keeping track of these now?";
+/// 12-25: "long lists are still too much"). backlog.md is what's next and a link to each topic; a topic's page has its
+/// short list, then the full text under the same titles. These tests can't tell what's built; CLAUDE.md's backlog flow
+/// moves an entry at the merge that builds it.</summary>
 public partial class BacklogTests
 {
-    private static string Doc(string name) => File.ReadAllText(Path.Combine(Recordings.RepoRoot, "docs", name));
+    /// <summary>The longest any one list gets (Claude's number, 12-25). Over it: merge, park or split the topic.</summary>
+    private const int MaxLines = 12;
+
+    private static readonly string Docs = Path.Combine(Recordings.RepoRoot, "docs");
+
+    public static TheoryData<string> Topics() => [.. TopicFiles()];
+
+    private static List<string> TopicFiles() =>
+        [.. Directory.GetFiles(Path.Combine(Docs, "backlog"), "*.md").Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal)];
+
+    [Theory]
+    [MemberData(nameof(Topics))]
+    public void EveryLineHasItsTextAndEveryTextItsLine(string topic)
+    {
+        string[] halves = Read(Path.Combine("backlog", topic)).Split("\n## Full text\n");
+        Assert.Equal(2, halves.Length);
+        List<string> lines = [.. Line().Matches(halves[0]).Select(m => m.Groups[1].Value)];
+        List<string> entries = [.. Heading().Matches(halves[1]).Select(m => m.Groups[1].Value)];
+        Assert.NotEmpty(lines);
+        Assert.Equal(lines, entries);
+    }
+
+    [Theory]
+    [MemberData(nameof(Topics))]
+    public void ATopicsListsStayShort(string topic)
+    {
+        string list = Read(Path.Combine("backlog", topic)).Split("\n## Full text\n")[0];
+        Assert.All(list.Split("\nParked:\n"), part => Assert.InRange(Line().Count(part), 0, MaxLines));
+    }
 
     [Fact]
-    public void EveryLineHasItsTextAndEveryTextItsLine()
+    public void TheFrontPageIsNextAndEveryTopicOnce()
     {
-        List<string> lines = Titles(Doc("backlog.md"), skipSection: "Next");
-        List<string> entries = Titles(Doc("backlog-ideas.md"), skipSection: null);
-        Assert.NotEmpty(lines);
-        Assert.Equal([], lines.Except(entries, StringComparer.Ordinal).Order(StringComparer.Ordinal));
-        Assert.Equal([], entries.Except(lines, StringComparer.Ordinal).Order(StringComparer.Ordinal));
+        string[] halves = Read("backlog.md").Split("\n## Topics\n");
+        Assert.Equal(2, halves.Length);
+        Assert.InRange(halves[0].Split('\n').Count(l => l.StartsWith("- ", StringComparison.Ordinal)), 0, MaxLines);
+        List<string> linked = [.. TopicLink().Matches(halves[1]).Select(m => m.Groups[1].Value).Order(StringComparer.Ordinal)];
+        Assert.Equal(TopicFiles(), linked);
     }
 
-    /// <summary>Each top-level entry's title: its bold text up to a date in brackets or a colon; an entry with no bold
-    /// starts with its title.</summary>
-    private static List<string> Titles(string doc, string? skipSection)
-    {
-        var titles = new List<string>();
-        bool skipping = false;
-        foreach (string line in doc.Split('\n').Select(l => l.TrimEnd('\r')).Take(5000))
-        {
-            if (line.StartsWith("## ", StringComparison.Ordinal))
-            {
-                skipping = skipSection is not null && line[3..].StartsWith(skipSection, StringComparison.Ordinal);
-                continue;
-            }
-            if (skipping || !line.StartsWith("- ", StringComparison.Ordinal))
-            {
-                continue;
-            }
-            Match bold = Bold().Match(line);
-            string title = bold.Success ? bold.Groups[1].Value : line[2..];
-            titles.Add(Normal(title));
-        }
-        return titles;
-    }
+    private static string Read(string name) =>
+        File.ReadAllText(Path.Combine(Docs, name)).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-    /// <summary>"iRating through pit cycles (12-10, his):" and "iRating through pit cycles" are one title; so is a
-    /// no-bold entry's first words and its line's.</summary>
-    private static string Normal(string title)
-    {
-        string t = DateInBrackets().Replace(title, "").Trim().TrimEnd(':', ' ', '(');
-        return t.Length > 30 ? t[..30] : t;
-    }
+    [GeneratedRegex(@"^- \*\*(.+?)\*\*", RegexOptions.Multiline)]
+    private static partial Regex Line();
 
-    [GeneratedRegex(@"^- \*\*(.+?)\*\*")]
-    private static partial Regex Bold();
+    [GeneratedRegex("^### (.+)$", RegexOptions.Multiline)]
+    private static partial Regex Heading();
 
-    [GeneratedRegex(@"\s*\((1[012]|10|11)-\d\d[^)]*\)")]
-    private static partial Regex DateInBrackets();
+    [GeneratedRegex(@"\]\(backlog/([^)]+)\)")]
+    private static partial Regex TopicLink();
 }
