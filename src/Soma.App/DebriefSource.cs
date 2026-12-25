@@ -30,8 +30,8 @@ internal sealed record DebriefTypical(string Name, double TypicalS, double? Best
 /// iRacing gives none.</summary>
 internal sealed record DebriefRival(int CarIdx, int? Place, string Name, int Laps);
 
-/// <summary>His laps against one of them: every lap of both for the chart, his laps with theirs beside, and the medians by thirds.</summary>
-internal sealed record DebriefVersus(DebriefRival Rival, List<VersusLap> Mine, List<VersusLap> Theirs, List<VersusRow> Rows, List<VersusPart> Parts);
+/// <summary>His laps against one of them: every lap of both for the chart, his laps with theirs beside, and the medians by stint or third.</summary>
+internal sealed record DebriefVersus(DebriefRival Rival, List<VersusLap> Mine, List<VersusLap> Theirs, List<VersusRow> Rows, VersusSplit Split);
 
 internal sealed record DebriefReport(DebriefSession Session, double? TrackLengthM, double? TankL, List<DebriefLap> Laps,
     List<DebriefRun> Runs, List<DebriefStop> Stops, List<DebriefIncident> Incidents, DebriefPace Pace, double FuelCostSPerKg)
@@ -184,7 +184,8 @@ internal sealed class DebriefSource(string dbPath)
             return null;
         }
         List<VersusLap> mine = VersusLaps(db, key, me), theirs = VersusLaps(db, key, carIdx);
-        return new DebriefVersus(rival, mine, theirs, Versus.Rows(mine, theirs), Versus.Parts(mine, theirs));
+        return new DebriefVersus(rival, mine, theirs, Versus.Rows(mine, theirs),
+            Versus.Split(mine, theirs, VersusStops(db, key, me), VersusStops(db, key, carIdx)));
     }
 
     /// <summary>His class in finishing order (those iRacing gives no place last), without him; the place counts him.</summary>
@@ -197,6 +198,13 @@ internal sealed class DebriefSource(string dbPath)
             """, [.. key, me]).Take(MaxDrivers).Select((r, i) => new DebriefRival(BriefingData.Int(r[0]) ?? -1,
                 BriefingData.Int(r[1]) is null ? null : i + 1, r[2] as string is { Length: > 0 } name ? name : $"Car {r[0]}", BriefingData.Int(r[3]) ?? 0))
             .Where(r => r.CarIdx != me && r.Laps > 0)];
+
+    private static List<VersusStop> VersusStops(RaceDb db, object[] key, int car) =>
+        [.. db.Rows("""
+            SELECT lap, in_at_s, COALESCE(out_at_s, in_at_s + lane_s, in_at_s), COALESCE(stopped_s, 0) FROM stops WHERE recording = $p0
+              AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3 AND in_at_s IS NOT NULL ORDER BY in_at_s
+            """, [.. key, car]).Take(Debrief.MaxLaps).Select(r => new VersusStop(BriefingData.Int(r[0]) ?? 0, BriefingData.Dbl(r[1]) ?? 0,
+                BriefingData.Dbl(r[2]) ?? 0, BriefingData.Dbl(r[3]) ?? 0))];
 
     /// <summary>A car's laps in time order; in a race, none after its finish (Langley 12-25: the winner's lap 36 of 35, 23.5 s, is his way
     /// back to the pits).</summary>
