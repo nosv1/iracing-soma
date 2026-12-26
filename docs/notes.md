@@ -1316,11 +1316,16 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
-**12-25 evening, his answers after the second Michigan race, and the Python:**
+**12-25 evening, his answers after the second Michigan race, the bug list and the Python (merged, his OK; publishing waits for the sim to be closed):**
 - **The engineer's calls get through in traffic now**, "Still there" waiting for the engineer is **all right with him**, and the pace car calls and
   "Get ready" sound good. That race had no caution, so the human test (Pace car on an oval) stays under Next.
-- **The bug list** (his: "you're good to churn through them", branch `claude/recorder-tests`): closing one of two pages, the recorder's tests, replays with
-  races.db's numbers, "Cold tyres" twice; two had gone already. Cars with no timed lap: branch `claude/unplaced-cars`. Stop cost: parked by him.
+- **The bug list** (his: "you're good to churn through them"): closing one of two pages, the recorder's tests,
+  replays with races.db's numbers, "Cold tyres" twice, cars with no timed lap, a car's quiet time carrying from practice into the race. Two had
+  gone already. Stop cost: parked by him.
+- **The briefing's tiles match the Debrief's** (his ask): weather, iRating and the place it expects, incidents his safety rating
+  allows, typical and best laps. Checked from saved data only, not with iRacing's live weather in the running page.
+- **For him to decide:** "Hot lap behind" while he's stopped or slow on an out lap (7 lines in 72 s in `20261208-194410`), and a yellow caused by
+  a car with no place yet, said as plain "Yellow".
 - **The old Python is in `archive/python`**, not deleted, its tests silenced. The `.venv` at the top stays: read-aloud runs from it.
 
 **12-25 evening, the Debrief's easy things (merged, his OK):**
