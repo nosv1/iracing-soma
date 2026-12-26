@@ -40,8 +40,16 @@ fuller list, with keeping and gaining places, is in [mission](mission.md#who-spe
   whole and asked 40 L, not 36).
 - **Short means short** (his, 12-18): enough when laps of fuel ≥ laps left; no reserve off. "We're short when that
   number is below the number we need."
-- **Reserve** (his, 12-11; 12-18: only in the fill): **1.1 laps**, a setting, the safety net in case the laps left are
-  wrong by one. The litres to add at a stop are `(laps left − laps of fuel + reserve) × L/lap`, up to the tank's space.
+- **Reserve** (his, 12-11; 12-18: only in the fill): **0.3 laps**, a setting ("just the 0.3 to make sure my car doesn't stutter",
+  12-25), **and a whole lap only when one more may come**: a timed road race where his laps left would be one more with the leader or him
+  quicker by the extra-lap setting (0.5 s a lap), or the leader on its best lap every lap, a leader a lap short of skipping
+  its last stop, or no leader's pace yet; and an oval, for overtime. Until 12-25 the lap was always in it (1.1, then 1.3). Road America
+  12-25, his call on lap 11: 1020 s left, 45 of them the leader's stop, 8.83 laps to its last line: 110.4 s a lap for one more, against
+  its 123.0, and the race's fastest was 122.3. He took 35 L, had 5.1 left at the flag and came out half a second behind the car that undercut
+  him; at 0.3 it's 31 L, 1.5 s less in the box.
+  **Open (12-25, his to decide before it's merged):** against the fuel he really used, 0.3 leaves 1.0 to 1.2 L at the flag at Road America, Motegi
+  and Monza, 4.4 at the Glen 12-15, and is **1.2 L short at Ricard** (23 laps after the stop, 2 % more a lap than the burn before it, likely the full
+  tank's weight). Claude's: 0.3 plus 3 % of the laps after the stop. The litres to add at a stop are `(laps left − laps of fuel + reserve) × L/lap`, up to the tank's space.
 - **The fill counts the stop's own time** (12-20, his, the Glen: "not sure why I had > 1 lap spare"), timed races: his
   laps left are counted with the stop's fixed part (drive-through, box, launch; races.db) taken off his driving time:
   `ceil(progress this lap + (leader's time to finish − fixed part) ÷ his pace)`. Not the fill or the tyres: any error is
@@ -163,11 +171,11 @@ His design (12-10): the leader ends the race.
   with 19 to go.
 - Before he has a lap time: the leader's pace (more laps, the safe side).
 - **The leader's stops still to come** (12-25, Motegi; **his OK, 12-25**: a leader a lap short can save it and skip the
-  stop, a lap more to race; no margin in the rule for that, he raises his reserve from 1.1 to 1.3 laps instead): a timed road race, a leader of his class. Laps it's
+  stop, a lap more to race; no lap in the laps left for that, one in the reserve, 12-25): a timed road race, a leader of his class. Laps it's
   short = `its laps left − (laps in a tank − laps since its last stop)`, his own tank and burn; its time in the pits =
   `stops × the fixed part + laps short × L/lap ÷ fill rate`, taken off the clock it has to drive in and added to when it finishes. Fuel
   only, so it's the least it can be. There: 4 laps short, 22.9 + 4 × 3.19 ÷ 2.60 = 27.8 s; the race counted 11 laps (12 without,
-  11 driven), 13 L instead of 16. Seven other road races: no lap count changed.
+  11 driven), 13 L instead of 16 (11 since the reserve lost its lap). Seven other road races: no lap count changed.
 - Not yet counted: his own stops still to come, except the one he's about to make, in its own fill (12-20, section 1); a leader of
   another class.
 - **The "+ 1" finish rule, measured 12-11:** in all 6 timed races whose recording covers the clock reaching zero

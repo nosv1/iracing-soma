@@ -48,6 +48,9 @@ are in [Strategy math](docs/wiki/strategy-math.md)).
 
 ## Coding standard
 
+**Every agent started here** reads CODING.md in full first, does its sweep ("Where else does it live") after each fix, and says in its
+report what the sweep found, fixed and left (his, 12-25). Claude reads it again after a compaction.
+
 The hub's [CODING.md](https://github.com/nosv1/nosv1/blob/main/CODING.md) at its strictest settings
 (NASA/JPL Power of 10). In the C# that means: warnings are errors with every analyzer on
 (`Directory.Build.props`), every growing collection has a cap, inputs checked at the top of each method,

@@ -12,6 +12,7 @@
 - **Equal stints when a stop is still to come**: make it the default?
 - **Safety cars and road-course cautions**: when a stop under one is worth it
 - **Strategy dial**: pick the strategy from the wheel
+- **Heads-up: a car that stopped may get by you**: before your own stop
 - **Road courses: defend or undercut**: the pit window by other cars' positions
 
 Parked:
@@ -213,6 +214,36 @@ Parked:
   answer to "switch to plan B?": Soma suggests, he turns. Other inputs considered: the windscreen tear-off box as a
   yes/no (his idea; `PitSvFlags` shows it, but it's real pit service and needs a macro); his voice-chat mute button
   (press = change the plan; it would also toggle his mute).
+
+### Heads-up: a car that stopped may get by you
+
+- **Heads-up: a car that stopped may get by you** (12-25, his, Road America `20261225-200243`: "I was passed immediately on pit exit, by a car I was
+  not aware of"). Lazarte, 1.8 s behind him, stopped on lap 8 of 20; he stopped on 12 and Lazarte got by before turn 1. "A heads up would have been
+  nice ... this is for the proof, not for the action" (an exception to every call carrying its fix). His math: a driver pits; is his pace from before
+  that stop quicker than mine; if he might pass me, say so, "especially if there's only one car in the window". Whether to answer the stop or stay
+  with his pack is for later (his).
+  - **Tried on races.db** (Claude): 26 road races, 8 times a car within 10 s behind him in his class stopped first. Its gap less what his own stop
+    cost, asked at his last line before the stop, was 1.1 s off (median), 1.7 s at 80 %; at the first line after its stop, 1.6 and 2.8. Said when
+    it comes out less than 2 s behind him or ahead: 3 warnings, 1 passed him (Lazarte), the others came out 1.2 and 2.8 s behind, none missed.
+    His stop's cost was the real one here; live it's the one from races.db.
+  - **By his sections** (his, 12-25: "compare the sector times to see if his clean air sector times are quicker than my current sector times ... on
+    his out lap we can see before I get to the pits, if he's going to pass me while I'm in the pits. Then we can make that box call"). Tried on
+    every pair of cars in one class in 7 road races, one stopping first from within 10 s behind: about 107 cases, 20 got by. Warned when it comes
+    out less than 2 s behind or ahead, each car's real stop length known, sections a tenth of a lap:
+
+    | Asked | By the gap less the stop | With his sections against mine since his stop |
+    | --- | --- | --- |
+    | 0.3 lap after his exit | 34 warnings, 19 of 20 caught | 21 warnings, 14 of 20 |
+    | a lap after his exit | 22, 13 of 13 | 18, 12 of 13 |
+    | the last chance to box | 31, 19 of 20; 0.5 s off | 32, 20 of 20; 0.4 s off |
+
+    So the gap warns first; the sections say more once there's a lap of them. **The stop's length matters most:** on the class's middle stop instead,
+    3 or 4 of 20 are missed. Use his own fill. In the call, the sections of his track map, not tenths (his question). Lazarte: level by the gap
+    0.3 into his out lap, with that lap's box still to come; his sections 0.2 s quicker over lap 10, even over lap 11.
+  - **Open (his):** the words, and once or again when it changes. Claude's: once, at his first line where it's within 2 s, only with his own stop to
+    come: "Lazarte has stopped, he may come out ahead of you". And at the pit exit, the car that's for position by name ("2 cars coming, at turn 1
+    with you" didn't say one was).
+  - **Same race:** "who's around you" after the stop waits until nobody is within 0.5 s, so with Lazarte right there it was dropped.
 
 ### Road courses: defend or undercut
 

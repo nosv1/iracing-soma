@@ -66,7 +66,7 @@
   the **laps before green**, measured per track from races.db (start fuel − lap 1 fuel − one green lap): short ovals
   1.7–2.8 laps (South Boston, Lanier, Langley), big ovals 0.8–0.9 (Daytona, Pocono, Charlotte), road 0–0.3; a new
   track falls back to its kind. Claude's proposal, awaiting his answer: race = (laps before green + race laps) ×
-  green burn + 1.1 laps reserve, all green; over a tank, "fill it, N stops". Qualifying not worked through yet.
+  green burn + the reserve, all green; over a tank, "fill it, N stops". Qualifying not worked through yet.
   **Opened from the Soma settings page** (his, 12-11). **Fixed setups:** at Langley (Mini Stock) he couldn't change
   the fuel; the session info says `IsFixedSetup: 1` and setup load type "fixed". Unconfirmed whether a fixed setup
   always locks the fuel; if so the briefing says the fuel is set for him instead of a number to take.

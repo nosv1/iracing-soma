@@ -166,14 +166,15 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         double tyresS = rule == PitRule.Together ? settings.TogetherTyresS : settings.BoxAheadTyresS;
         RaceLength quali = ask.Quali ?? Given(now?.Quali) ?? (BriefingData.LastQualifying(db, ask.TrackId, ask.CarId) is var (ql, qs) && (ql is not null || qs is not null)
             ? new RaceLength(ql, ql is null ? qs / 60 : null) : new RaceLength(null, null));
-        RacePlan? plan = Briefing.Plan(facts.RaceInputs(), length, settings.FuelReserveLaps, StopCosts.Measured with
+        double reserve = FuelWatch.Reserve(settings.FuelSpareLaps, extraLap: facts.Kind != "road"); // a timed race's is in the plan's laps
+        RacePlan? plan = Briefing.Plan(facts.RaceInputs(), length, reserve, StopCosts.Measured with
         {
             BoxInS = facts.BoxInS ?? 0,
             LaunchS = facts.LaunchS ?? 0,
             FillFixedS = facts.Fill?.FixedS ?? 0,
             LitresPerS = facts.Fill?.LitresPerS ?? 0,
         });
-        BriefingReport report = BriefingReport.Build(facts, length, plan, settings.FuelReserveLaps);
+        BriefingReport report = BriefingReport.Build(facts, length, plan, reserve);
         BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, (settings.TyreLifePercent, fullTank, tyresS, rule));
         if (BriefingRows.OneStopFewerRow(facts, plan) is { } fewer)
         {

@@ -24,6 +24,10 @@ Checked against the code, the wiki and the human tests.
 
 ## Built 12-25
 
+- **No lap of spare fuel for a lap that can't come** (12-25, his, Road America: "we don't need a extra lap if the likelihood that an extra lap happens
+  is minimal ... I just need the 0.3 to make sure my car doesn't stutter"). A stop's fill has 0.3 laps over the laps left, and a whole lap more only when
+  one may come (`Session.ExtraLapPossible`; ovals keep theirs for overtime). The setting has a new name, so his 1.3 is gone and it starts at 0.3.
+  The math: Strategy math, Reserve.
 - **A lap iRacing threw out counted in qualifying** (12-25, Langley, from the race's log). He touched the wall: no incident, so "Up to P7" at the
   line, and iRacing's last lap time read -1 1.5 s later. Soma went on with it and said "Qualified P11"; he started P13. Now "Invalid lap, down to
   P8", the lap before it stands, and the wrap-up waits for iRacing's time. `LapVerdict.cs` marks the lap, so the countdown to leave the pits

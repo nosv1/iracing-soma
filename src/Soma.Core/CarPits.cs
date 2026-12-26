@@ -338,6 +338,7 @@ internal sealed class CarPitsWatch
     public double LeaderStopS(Session session, double? litresPerLap, StopPrior? prior)
     {
         ArgumentNullException.ThrowIfNull(session);
+        LeaderMaySkipStop = false;
         if (!session.IsRace || session.BeforeStart || litresPerLap is not (> 0 and { } perLap) || prior is not { FixedS: > 0, LitresPerS: > 0 }
             || session.Info is not { FuelMaxL: > 0, Weekend.IsOval: false } info || session.PlayerCar is not { } me
             || session.OverallLeader is not { } leader || !leader.SameClass(me) || session.LeaderLapsWithoutStops() is not { } laps)
@@ -345,9 +346,21 @@ internal sealed class CarPitsWatch
             return 0;
         }
         int used = Math.Max(0, leader.EventLapsCompleted - _filledAt.GetValueOrDefault(leader.Idx));
-        double stopsS = StopsS(laps, (int)(info.FuelMaxL / perLap), used, new FuelStop(prior.FixedS, perLap / prior.LitresPerS));
+        int tankLaps = (int)(info.FuelMaxL / perLap);
+        LeaderMaySkipStop = MaySkipStop(laps, tankLaps, used);
+        double stopsS = StopsS(laps, tankLaps, used, new FuelStop(prior.FixedS, perLap / prior.LitresPerS));
         double inPitsS = _visits.TryGetValue(leader.Idx, out Visit? visit) ? session.SessionTime - visit.InAtS : 0;
         return Math.Max(0, stopsS - Math.Max(0, inPitsS));
+    }
+
+    /// <summary>The leader's last stop is for one lap of fuel: saved, the stop goes. As of the last <see cref="LeaderStopS"/>.</summary>
+    public bool LeaderMaySkipStop { get; private set; }
+
+    /// <summary>Over <paramref name="laps"/> more laps the fuel is one short of a stop fewer; a tank and what's used as <see cref="StopsS"/>.</summary>
+    internal static bool MaySkipStop(int laps, int tankLaps, int used)
+    {
+        int shortBy = laps - Math.Max(0, tankLaps - used);
+        return tankLaps > 0 && shortBy > 0 && (shortBy - 1) % tankLaps == 0;
     }
 
     /// <summary>The time in the pits over <paramref name="laps"/> more laps: a tank of <paramref name="tankLaps"/>, <paramref name="used"/>

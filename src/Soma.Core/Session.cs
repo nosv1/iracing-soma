@@ -177,6 +177,9 @@ internal sealed class Session
     /// known. Set by the player each frame.</summary>
     public double LeaderStopS { get; set; }
 
+    /// <summary>The leader is a lap short of one stop fewer: it can save that and skip the stop, a lap more to race (12-25, Motegi).</summary>
+    public bool LeaderMaySkipStop { get; set; }
+
     /// <summary>The clock at pit exit from his races here (races.db, 12-14), until 3 cars leave live; set by the app.</summary>
     public double? PriorPitExitEstS { get; set; }
 
@@ -334,6 +337,30 @@ internal sealed class Session
         return lap - (driveS / toLastLine);
     }
 
+    /// <summary>Timed race: could he have one more lap to drive than counted (his, 12-25, Road America: a lap of fuel carried for an extra
+    /// lap that needed 1:50s, 2:02.3 the race's fastest: "the extra lap was not a threat at any moment")? The leader quicker by
+    /// <paramref name="borderS"/> a lap, or running its best lap every lap if that's more; he quicker by the border; or a leader a lap
+    /// short of the flag that saves it and skips the stop (<see cref="LeaderMaySkipStop"/>). True while the leader's pace isn't known: the safe side.</summary>
+    /// <param name="borderS">Seconds a lap.</param>
+    /// <param name="stopS">Of a stop he's about to make, as <see cref="HisLapsLeftAfterStop"/>.</param>
+    public bool ExtraLapPossible(double borderS, double stopS)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(borderS);
+        ArgumentOutOfRangeException.ThrowIfNegative(stopS);
+        if (LeaderFinished)
+        {
+            return false;
+        }
+        if (LeaderPace() is not ({ } leader, { } lap) || LeaderMaySkipStop)
+        {
+            return true;
+        }
+        int counted = HisLaps(leader, lap, LeaderLaps(leader, lap), stopS);
+        double quick = Math.Min(lap - borderS, leader.BestLap(SessionNum)?.LapTimeS ?? lap);
+        return quick <= 0 || HisLaps(leader, quick, LeaderLaps(leader, quick), stopS) > counted
+            || HisLaps(leader, lap, LeaderLaps(leader, lap), stopS, borderS) > counted;
+    }
+
     /// <summary>The overall leader, who ends the race whatever its class (12-13, his: "need to use the overall leader"),
     /// and its lap; null without either.</summary>
     private (Car Leader, double LapS)? LeaderPace()
@@ -370,15 +397,16 @@ internal sealed class Session
 
     /// <summary>The laps he drives until the leader is done, the one he's on included: where he'll be on track when it
     /// finishes, at his pace (the leader's until he has a lap time: more laps, the safe side for fuel), then to the end of
-    /// that lap. Never past the leader's lap count. <paramref name="stopS"/>: time of it he spends in the pits.</summary>
-    private int HisLaps(Car leader, double leaderLapS, int leaderLaps, double stopS = 0)
+    /// that lap. Never past the leader's lap count. <paramref name="stopS"/>: time of it he spends in the pits;
+    /// <paramref name="quickerS"/>: a lap, than his pace.</summary>
+    private int HisLaps(Car leader, double leaderLapS, int leaderLaps, double stopS = 0, double quickerS = 0)
     {
         if (PlayerCar is not { } me || me.Idx == leader.Idx)
         {
             return Math.Max(leaderLaps, 1);
         }
         double endS = Math.Max(0, ((leaderLaps - leader.LapDist) * leaderLapS) + LeaderStopS - stopS);
-        double mine = PaceS(me) is { } pace && pace > 0 ? pace : leaderLapS;
+        double mine = PaceS(me) is { } pace && pace > quickerS ? pace - quickerS : leaderLapS;
         int laps = (int)Math.Ceiling(Math.Max(me.LapDist, 0) + (endS / mine) - 1e-9);
         int most = leaderLaps + Math.Max(0, leader.EventLapsCompleted - me.EventLapsCompleted);
         return Math.Clamp(laps, 1, Math.Max(most, 1));

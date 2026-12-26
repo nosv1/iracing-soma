@@ -41,10 +41,10 @@ public class BoxAheadTests
 
     /// <summary>The same stop (12-20, the Glen, 8205.0 s): 5.47 L at 3.242 L a lap, 0.959 into the lap. Live it set 57 L, for
     /// 86 laps, and two laps were left at the flag; with the stop's 43.5 s off the laps it's a lap less, the reserve kept.
-    /// With no stop known here, as before.</summary>
+    /// With no stop known here it's still the 19 laps, but no lap more can come, so only the spare goes on them (12-25).</summary>
     [Theory]
     [InlineData(43.5, 54)]
-    [InlineData(null, 57)]
+    [InlineData(null, 54)]
     internal void TheFillCountsTheStopsTime(double? fixedS, double litres)
     {
         Session Frame(double lapDist)

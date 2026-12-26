@@ -42,7 +42,8 @@ public class MotegiTests
 
     /// <summary>12 "Down to P…" on one lap as others posted (09:33:30 to 09:36:05): now one at each spot he passes. The time left is to
     /// 5:00 on the clock: "10 minutes" would be at 15:00, the start, so 5 minutes at 10:00 and 1 at 6:00. The box call's fill
-    /// was 16 L and he finished with 6.26 L, 1.9 laps, against 1.1 meant: the leader's own stop shortens the race a lap, 13 L.</summary>
+    /// was 16 L and he finished with 6.26 L, 1.9 laps, against 1.1 meant: the leader's own stop shortens the race a lap, 13 L; without a
+    /// lap in the reserve that couldn't come (12-25), 11 L, 1.2 L at the flag.</summary>
     [Fact]
     public void WhatHeFlagged()
     {
@@ -52,7 +53,7 @@ public class MotegiTests
         }
         Assert.True(heard.Drops.Count <= 4, string.Join(" | ", heard.Drops));
         Assert.Equal([(600, 300), (360, 60)], heard.Marks);
-        Assert.Equal([13], heard.Fills);
+        Assert.Equal([11], heard.Fills);
     }
 
     /// <summary>The leader's time still to spend in the pits. Motegi at 862 s: 6 laps left, 8 in a tank, 6 used, 2 still in, so 4 short:

@@ -25,9 +25,9 @@ internal sealed class FuelWatch
     /// <summary>Said again this often at the line, laps; set on the page.</summary>
     public int EveryLaps { get; set; } = DefaultEveryLaps;
 
-    /// <summary>Laps of fuel put in at a stop beyond what's needed, the safety net if the laps left are wrong by one (Chris,
-    /// 12-11: 1.1 laps; 12-18: only in the fill, "we're short when that number is below the number we need").</summary>
-    public const double DefaultReserveLaps = 1.1;
+    /// <summary>Laps of fuel over the laps left, always (his, 12-25: "I just need the 0.3 to make sure my car doesn't stutter"); set on
+    /// the page. It was one number with the extra lap below: 1.1, then 1.3.</summary>
+    public const double DefaultSpareLaps = 0.3;
 
     /// <summary>His, 12-18: within half a lap of running out or not is cutting it close; set on the page.</summary>
     public const double DefaultCloseLaps = 0.5;
@@ -40,8 +40,19 @@ internal sealed class FuelWatch
 
     public double BorderS { get; set; } = DefaultBorderS;
 
-    /// <summary>Set on the page; in the fill only (<see cref="FillLitres"/>).</summary>
-    public double ReserveLaps { get; set; } = DefaultReserveLaps;
+    public double SpareLaps { get; set; } = DefaultSpareLaps;
+
+    /// <summary>The reserve, in the fill only (<see cref="FillLitres"/>): the spare, and a whole lap when one more is possible: a timed
+    /// road race's extra lap (<see cref="Session.ExtraLapPossible"/>), or an oval's overtime.</summary>
+    public double ReserveLaps(Session session, double stopS = 0)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        bool extraLap = session.DurationType == DurationType.Timed && session.ExtraLapPossible(BorderS, Math.Max(0, stopS));
+        return Reserve(SpareLaps, session.Info?.Weekend.IsOval == true || extraLap);
+    }
+
+    /// <summary>The spare, and the lap that may come on top. The briefing counts a timed race's extra lap in its laps.</summary>
+    public static double Reserve(double spareLaps, bool extraLap) => Math.Max(0, spareLaps) + (extraLap ? 1 : 0);
 
     /// <summary>The litres to the end with the reserve (his, 12-18: the safety net goes in at a stop), from the plan.</summary>
     public static double FillLitres(FuelFact plan, double litresPerLap, double reserveLaps)

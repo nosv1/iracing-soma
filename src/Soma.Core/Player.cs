@@ -300,6 +300,7 @@ internal sealed class Player
         ArgumentNullException.ThrowIfNull(session);
         session.PaceWindow = PaceWindow;
         session.LeaderStopS = CarPits.LeaderStopS(session, Fuel.LitresPerLap, BoxAhead.Prior); // the stops seen up to the last frame
+        session.LeaderMaySkipStop = CarPits.LeaderMaySkipStop;
         Events.Clear();
         if (session.Events.OfType<SessionChanged>().Any())
         {
@@ -335,7 +336,7 @@ internal sealed class Player
         {
             // Ovals only (his, 12-13: "we cannot use oval caution code for road courses"); a road course's caution is
             // his to design, once a recording shows how a league's safety car runs.
-            NewStrategy = session.Info?.Weekend.IsOval == true ? new StrategyFact(cautionFuel, TyreStints.Advice(session), Fuel.LitresPerLap, Fuel.ReserveLaps) : null;
+            NewStrategy = session.Info?.Weekend.IsOval == true ? new StrategyFact(cautionFuel, TyreStints.Advice(session), Fuel.LitresPerLap, Fuel.ReserveLaps(session)) : null;
             NewFuel = null;
         }
         (StintCounts? worst, StintCounts? best) = WindowCounts(session);

@@ -332,6 +332,50 @@ public class HisLapsLeftTests
         Assert.Equal(laps, session.HisLapsLeftAfterStop(stopS));
     }
 
+    /// <summary>His fuel call at Road America, 12-25 (20261225-200243, 1641 s): 1020 s left, the leader on 123.0 s laps 0.17 into its 12th
+    /// and a stop to make, he starts his on 123.6. 9 laps left, and he drove 9: one more needed 1:50s of the leader. Soma put 1.3 laps
+    /// over them in, 35 L, and he came out half a second behind the car that undercut him with 4 L too many (his: "I just need the
+    /// 0.3"). With 120 s more on the clock the lap is there at half a second a lap; a leader a lap short may skip its stop; the leader's
+    /// best lap well under its typical counts too.</summary>
+    [Theory]
+    [InlineData(1020, 123.0, false, 0.3)]
+    [InlineData(1127, 123.0, false, 1.3)] // 0.33 a lap
+    [InlineData(1115, 123.0, false, 0.3)] // 1.7 a lap: over the border
+    [InlineData(1115, 121.0, false, 1.3)] // and it has done a lap 2 s under
+    [InlineData(1020, 123.0, true, 1.3)]
+    public void TheReserveHasALapOnlyWhenOneMayCome(double remainS, double leadersBestS, bool maySkip, double reserve)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+        (session.DurationType, session.SessionTimeRemain, session.LeaderStopS, session.LeaderMaySkipStop) = (DurationType.Timed, remainS, 45, maySkip);
+        Car leader = PaceWindowTests.WithLaps(1, leadersBestS, 123, 123, 123, 123, 123);
+        leader.UpdateBestLap(leader.Laps[2][1]);
+        (leader.Position, leader.LapDist, leader.EventLapsCompleted) = (1, 0.17, 11);
+        Car me = PaceWindowTests.WithLaps(0, 123.6, 123.6, 123.6, 123.6, 123.6);
+        (me.Position, me.LapDist, me.EventLapsCompleted) = (8, 0, 11);
+        (session.Cars[1], session.Cars[0], session.Positions[1]) = (leader, me, 1);
+        Assert.Equal(reserve, new FuelWatch().ReserveLaps(session, 45), 9);
+    }
+
+    /// <summary>An oval keeps its lap for overtime; a road race of laps has none to come.</summary>
+    [Theory]
+    [InlineData(true, 1.3)]
+    [InlineData(false, 0.3)]
+    public void ALapRaceKeepsTheLapOnAnOvalOnly(bool oval, double reserve)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        session.DurationType = DurationType.Laps;
+        session.Info = new SessionInfo(new WeekendInfo(1, 2, TrackId: 9, IsOval: oval), [], [], 0);
+        Assert.Equal(reserve, new FuelWatch().ReserveLaps(session), 9);
+    }
+
+    /// <summary>A tank of 12 laps, 11 used: 14 left is 13 short, a stop and a lap; 13 left is a stop; 2 left is a lap.</summary>
+    [Theory]
+    [InlineData(14, true)]
+    [InlineData(13, false)]
+    [InlineData(2, true)]
+    [InlineData(1, false)]
+    public void ALapShortMaySkipTheStop(int laps, bool may) => Assert.Equal(may, CarPitsWatch.MaySkipStop(laps, 12, 11));
+
     /// <summary>Timed: 600 s left, the leader at the line on 60 s laps does 11 (10 + 1); its 11th line comes at 660 s, after
     /// the clock runs out. At 600 / 11 = 54.5 s a lap it would come before: 5.5 s a lap quicker for one more. With 655 s
     /// left, 655 / 11 = 59.5 s: 0.45 a lap, on the border.</summary>
