@@ -66,7 +66,9 @@ internal sealed class ColdTyresWatch
         {
             _fresh = false;
         }
-        if ((newSet && (gotIn || !OutOnTrack(session))) || (gotIn && session.PlayerOnPitRoad))
+        // iRacing counts the set he got in on half a second later (Talladega 12-25): the same tyres, not said again.
+        bool gotInOnIt = newSet && _fresh && !gotIn && !session.InPitStall;
+        if ((newSet && !gotInOnIt && (gotIn || !OutOnTrack(session))) || (gotIn && session.PlayerOnPitRoad))
         {
             _fresh = true;
             _exitSaid = false;

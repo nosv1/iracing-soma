@@ -58,6 +58,16 @@ public class ColdTyresTests
             At(0.1, inStall: true, inCar: false, exitPct: null), At(0.1, inStall: true, exitPct: null), At(0.19, exitPct: null),
             At(0.21, onPitRoad: false, exitPct: null), At(0.22, onPitRoad: false, exitPct: null)));
 
+    /// <summary>Talladega 12-25, Nashville 12-19: he gets in within 3 s of the exit, and iRacing counts the set he's on half a second later. Said
+    /// twice until 12-25; new tyres in his box after that are another set.</summary>
+    [Fact]
+    public void TheSetHeGotInOnIsNotAnother()
+    {
+        Session[] getsIn = [At(0.19, inCar: false, sets: 0), At(0.19, sets: 0), At(0.19, sets: 1)];
+        Assert.Equal(["Cold tyres"], Said(getsIn));
+        Assert.Equal(["Cold tyres", "Cold tyres"], Said([.. getsIn, At(0.1, inStall: true), At(0.1, inStall: true, sets: 2), At(0.19, sets: 2)]));
+    }
+
     /// <summary>Getting in on the grid: no pit exit to come, nothing said, then or at the next pit exit.</summary>
     [Fact]
     public void GettingInOnTheGridSaysNothing() =>
