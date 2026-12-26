@@ -186,18 +186,21 @@
       [`Best${tag}`, lapTime(q.myBestS), q.bestPlace && q.bestOf > 1 ? `${q.bestPlace} of ${q.bestOf} · class best ${lapTime(q.classBestS)}` : ""],
     ];
     const race = d.race, yellow = d.laps.filter(l => l.caution).length;
-    const items = [
+    // Two rows in a race (12-25, his screenshot: eleven tiles left Sky alone under ten): how it went and his pace, then the rest.
+    const top = [
       ...(d.finish ? [["Finished", `P${d.finish.place}`, finishText(d.finish)]] : []),
       ...(race?.rating ? [["iRating", race.rating.mine, ratingText(race.rating, d.finish)]] : []),
       ["Laps", d.laps.length, race ? `${d.laps.length - yellow} green, ${yellow} caution` : ""],
       ...(race?.qualifying ? [["Qualifying", lapTime(race.qualifying.bestS), qualifyingText(d, race.qualifying)]] : []),
       ...paceItems(p, d.paceWet ? ", dry" : ""),
       ...(d.paceWet ? paceItems(d.paceWet, ", wet") : []),
+    ], rest = [
       ["Fuel a lap", burns.length ? `${(burns.reduce((a, b) => a + b, 0) / burns.length).toFixed(2)} L` : "–", d.tankL ? `tank ${n(d.tankL)} L` : ""],
       ["Incidents", `${inc}x`, [`${d.incidents.length} ${d.incidents.length === 1 ? "time" : "times"}`, race?.fieldIncidents ? fieldText(race.fieldIncidents) : ""].filter(Boolean).join(" \u00b7 ")],
       ...weatherItems(weather),
     ];
-    return `<div class="db-facts">${items.map(([k, v, s, kind]) => `<div><span>${esc(k)}</span><b${kind ? ` class="${kind}"` : ""}>${esc(v)}</b><small>${esc(s ?? "")}</small></div>`).join("")}</div>`;
+    const row = items => `<div class="db-facts">${items.map(([k, v, s, kind]) => `<div><span>${esc(k)}</span><b${kind ? ` class="${kind}"` : ""}>${esc(v)}</b><small>${esc(s ?? "")}</small></div>`).join("")}</div>`;
+    return race ? row(top) + row(rest) : row([...top, ...rest]);
   }
 
   // Wet and dry apart (12-20, his): a heading where the track changes, and each lap against the best of its own kind.
