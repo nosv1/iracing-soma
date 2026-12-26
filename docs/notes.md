@@ -1318,12 +1318,10 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 **Handoff, 12-25 22:10, end of the night (read this one first):**
 - **On `main` and in the release build:** everything up to the thrown-out qualifying lap, the passed cars and the shared quiet times.
-- **Waiting on him, two questions, both on `claude/undercut-and-reserve` (not merged; tests pass):**
-  1. **Fuel at a stop.** Built: 0.3 laps over (his number), a whole lap more only when one may come. Against the fuel really used it leaves 1.0 to 1.2 L
-     at Road America, Motegi and Monza, but is 1.2 L short at Ricard (23 laps after the stop). Claude's fix: 3 % of the laps after the stop on top.
-     Don't merge it without that or his word.
-  2. **The undercut heads-up** (Backlog, Strategy). Designed and scored, not built: the gap less his stop on the other car's out lap, then its sections
-     against his (the track map's, his idea) before pit entry. Proposed words: "Lazarte has stopped. You'd come out right with him."
+- **`claude/undercut-and-reserve`, done and tested, waiting for his word to merge:** a stop's fuel is the laps left + 0.3 laps + 3 % of the laps after the
+  stop, and a whole lap more only when one may come (his 0.3 and his OK on the 3 %). Checked against the fuel really used in five road races: 1 to
+  2 L at the flag, 7 at the Glen 12-15.
+- **Saved for later (his):** the undercut heads-up, designed and scored in the backlog, Strategy. It needs nothing stored: Soma times every car as it goes.
 - **To look at:** Talladega 12-25 (`20261225-211730`, P14 to P4, four cautions): "Box. Fuel to the
   end, 4 tyres" came at every caution, the last with about two minutes left (22:04:23). Worth a stop there? Read it against the human test (Pace car on an oval).
 - **To look at:** that recording wasn't archived (access denied for a moment); the raw copy is in `recordings/`.
