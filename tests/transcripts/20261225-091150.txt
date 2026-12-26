@@ -53,10 +53,10 @@ S1    219.48  engineer  Radio call 2
 S1    228.88  engineer  Hot lap behind, 1 second
 S1    278.68  engineer  P1
 S1    286.18  spotter   Car right
+S1    286.78  engineer  Invalid lap
 S1    290.18  spotter   Still there
 S1    292.68  spotter   Clear
 S1    300.08  engineer  10 minutes left in qualifying
-S1    332.98  engineer  Down to P6
 S1    356.08  spotter   Car right
 S1    357.48  spotter   Clear
 S1    395.48  engineer  P19, 8.8 off P1

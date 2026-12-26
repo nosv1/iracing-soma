@@ -234,7 +234,7 @@ S2   2106.88  spotter   Car left
 S2   2110.88  spotter   Still there
 S2   2114.88  spotter   Still there
 S2   2118.88  spotter   Still there
-S2   2120.78  engineer  You're pulling away from P21
+S2   2120.78  engineer  You're pulling away from P20
 S2   2122.88  spotter   Still there
 S2   2126.88  spotter   Still there
 S2   2130.88  spotter   Still there

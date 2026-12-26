@@ -1,0 +1,87 @@
+S1     10.42  engineer  Strength of field 1706. You're 9th of 14 by iRating
+S1     10.42  engineer  P7 or better gains iRating
+S1     25.88  engineer  Cold tyres
+S1     30.83  engineer  Safe by 3 minutes
+S1     47.30  engineer  Cold tyres
+S1     53.45  engineer  Safe by 3 minutes
+S1     61.65  engineer  Remember, cold tyres
+S1     61.65  engineer  Radio call 2
+S1     61.65  engineer  Safe by 3 minutes
+S1     88.45  engineer  P8, 1.0 off P1, 0.2 off P7 for iRating
+S1    105.45  engineer  Up to P7, 0.5 off P1
+S1    106.95  engineer  Invalid lap, down to P8
+S1    124.75  engineer  Down to P9
+S1    133.25  engineer  Down to P12
+S1    168.85  engineer  Off track, you're at 1x
+S1    171.65  engineer  Down to P13
+S1    301.17  engineer  Qualified P13, 1.0 off P1, 0.7 off P7 for iRating
+S2      1.13  engineer  session changed
+S2      1.13  engineer  Gridding has started
+S2     60.03  engineer  1 minute until gridding closes
+S2     63.63  engineer  Incident allowance, 3x
+S2     63.63  engineer  Plan: Full tanks, no stop, fuel to the end
+S2     63.63  engineer  Strength of field 1706. You're 9th of 14 by iRating
+S2     63.63  engineer  P7 or better gains iRating
+S2     67.75  engineer  Gridding has ended
+S2     67.75  engineer  Remember, cold tyres
+S2    145.45  engineer  Get ready
+S2    154.05  engineer  Green
+S2    155.05  engineer  Pace car in the pits
+S2    158.25  spotter   Car alongside
+S2    160.05  spotter   Car right
+S2    162.05  spotter   Two right
+S2    165.15  spotter   Car right
+S2    165.45  spotter   Two right
+S2    169.45  spotter   Still there
+S2    169.95  spotter   Car right
+S2    173.95  spotter   Still there
+S2    176.55  spotter   Clear
+S2    178.55  spotter   Car right
+S2    181.75  spotter   Clear
+S2    188.47  spotter   Car right
+S2    192.47  spotter   Still there
+S2    194.67  spotter   Clear
+S2    195.67  engineer  Catching P5 next lap
+S2    199.18  engineer  P4 to P6 group ahead, plus 26 iRating available
+S2    201.78  spotter   Car right
+S2    205.78  spotter   Still there
+S2    206.88  spotter   Clear
+S2    207.88  spotter   Car right
+S2    211.88  spotter   Still there
+S2    213.78  spotter   Clear
+S2    220.68  spotter   Car right
+S2    224.68  spotter   Still there
+S2    225.18  spotter   Clear
+S2    229.48  engineer  Slowest ahead is P3, 0.1 quicker
+S2    229.48  engineer  Personal best, 16.84
+S2    246.28  engineer  Slowest ahead is P1, 0.1 quicker
+S2    263.18  engineer  Personal best, 16.78
+S2    383.18  engineer  Blue flag ahead of P4 and P5, 3 seconds
+S2    419.08  engineer  2 blue flags ahead of P4 and P5, 3 seconds
+S2    420.08  spotter   Car right
+S2    422.18  spotter   Clear
+S2    437.28  spotter   Car right
+S2    437.78  spotter   Clear
+S2    488.88  spotter   Car left
+S2    490.18  spotter   Clear
+S2    494.28  spotter   Car right
+S2    496.28  engineer  Blue flag car ahead, 3 seconds
+S2    497.18  spotter   Clear
+S2    497.88  spotter   Car right
+S2    501.88  spotter   Still there
+S2    502.68  engineer  Halfway home, 20 laps to go
+S2    505.88  spotter   Still there
+S2    507.68  spotter   Clear
+S2    556.28  engineer  3 blue flags ahead of P3 and P4, 3 seconds
+S2    588.38  engineer  Gap to P2 ahead is 6.3 seconds, they're 0.1 a lap quicker, plus 83 iRating available
+S2    593.48  spotter   Car right
+S2    594.88  spotter   Clear
+S2    675.68  engineer  10 laps to go
+S2    696.08  spotter   Car right
+S2    699.08  spotter   Clear
+S2    746.18  engineer  Next 4 cars are blue flags, 3 seconds
+S2    762.08  engineer  5 laps to go
+S2    796.68  engineer  3 laps to go
+S2    831.18  engineer  Last lap
+S2    844.58  engineer  Checkered flag
+frame errors: 0

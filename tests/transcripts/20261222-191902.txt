@@ -210,7 +210,6 @@ S2   2961.32  engineer  1
 S2   2992.62  engineer  Fueled to the end
 S2   3006.62  engineer  Pit exit clear
 S2   3020.72  engineer  You're P19, a prototype 9 seconds ahead, clear behind
-S2   3069.12  engineer  P15 behind is faster than you by 0.3 seconds a lap / They'll catch you in 12 laps
 S2   3102.32  engineer  Yellow. P18 caused it
 S2   3107.92  engineer  Yellow cleared
 S2   3136.62  engineer  Halfway home, 43 minutes left
