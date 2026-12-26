@@ -1,6 +1,8 @@
+using Xunit.Abstractions;
+
 namespace Soma.Tests;
 
-public class CarTests
+public class CarTests(ITestOutputHelper output)
 {
     private const int SessionNum = 3;
 
@@ -136,9 +138,42 @@ public class CarTests
         Assert.Equal(85.0, car.BestLap(1)!.LapTimeS);
     }
 
-    [Fact(Skip = "needs CarIdxBestLapTime / CarIdxBestLapNum in a fixture (20261020-112829 race end)")]
+    /// <summary>Soma times laps from its own line crossings; iRacing's official best, as last given for each car in the race (a car that left
+    /// has none at the end), is the same lap within 0.005 s. Car 3 is known: it flickers across the line on
+    /// its lap 8, its best, which stays untimed (parked, <see cref="LapsTests"/>).</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
     public void BestLapMatchesOfficial()
     {
-        // Expect: every car at race end -> best lap time and number match CarIdxBestLapTime / CarIdxBestLapNum
+        if (!Recordings.Full().TryGetValue("20261020-112829", out string? dir))
+        {
+            output.WriteLine("20261020-112829 not on this machine, not checked");
+            return;
+        }
+        var official = new SortedDictionary<int, (double TimeS, int Lap)>();
+        foreach (RawFrame frame in new RecordingLoader(dir).RawFrames().Where(f => f.Root.GetProperty("SessionNum").GetInt32() == 2))
+        {
+            System.Text.Json.JsonElement times = frame.Root.GetProperty("CarIdxBestLapTime"), laps = frame.Root.GetProperty("CarIdxBestLapNum");
+            for (int i = 0; i < times.GetArrayLength(); i++)
+            {
+                if (times[i].GetDouble() is > 0 and var t)
+                {
+                    official[i] = (t, laps[i].GetInt32());
+                }
+            }
+        }
+        Session session = new RecordingLoader(dir).Frames().Aggregate((Session?)null, (s, f) => Handler.OnFrame(s, f, null).Session)!;
+        List<string> off = [];
+        foreach ((int idx, (double timeS, int lap)) in official)
+        {
+            Lap? mine = session.Cars.GetValueOrDefault(idx)?.BestLap(2);
+            output.WriteLine($"car {idx}: iRacing lap {lap} {timeS:F3}, Soma lap {mine?.LapNumber} {mine?.LapTimeS:F3}");
+            if (mine?.LapNumber != lap || !(Math.Abs(mine.LapTimeS!.Value - timeS) < 0.005))
+            {
+                off.Add($"car {idx}");
+            }
+        }
+        Assert.NotEmpty(official);
+        Assert.Equal(["car 3"], off);
     }
 }
