@@ -67,6 +67,20 @@ public class ApproachTests
             Said(new ApproachWatch(), SessionType.Race, [.. new[] { 10, 4.9, 2.9, 0.9, -0.5, -1.6, -2.5, -3.5, -3.6, -5.6 }.Select(String)]));
     }
 
+    /// <summary>Counted in at 1,500 s of practice, coming again 100 s into the race: the clock started over, so the 60 s of quiet
+    /// (12-25) isn't 1,460 more.</summary>
+    [Fact]
+    public void CountedInPracticeIsNoQuietInTheRace()
+    {
+        var watch = new ApproachWatch();
+        _ = new[] { 10, 4.9 }.Select((back, i) => watch.Update(At(1500 + i, SessionType.Practice, new Behind(1, back)))).ToList();
+        Session race = At(1, SessionType.Race, new Behind(1, 10));
+        race.Events.Add(new SessionChanged(0, 0));
+        Assert.Null(watch.Update(race));
+        Assert.Equal(["Prototype approaching, 5 seconds"],
+            [.. new[] { 10, 4.9 }.Select((back, i) => watch.Update(At(100 + i, SessionType.Race, new Behind(1, back)))?.ToSpeech()).OfType<string>()]);
+    }
+
     /// <summary>First seen inside the window (a start, off pit road): not counted in, as the lapping car call.</summary>
     [Fact]
     public void FirstSeenCloseIsNotCounted() =>

@@ -36,6 +36,10 @@ internal sealed class BlueFlagWatch
     public BlueFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
+        if (session.Events.OfType<SessionChanged>().Any())
+        {
+            _countedAt.Clear(); // the session clock starts over: the last race's times would be quiet far into this one
+        }
         Car? me = session.PlayerCar;
         if (!session.IsRace || me is not { LapDist: >= 0, TrackSurface: TrackSurface.OnTrack or TrackSurface.OffTrack }
             || session.Flags.HasFlag(SessionFlags.Checkered) || session.CautionOut)

@@ -68,6 +68,10 @@ internal sealed class ApproachWatch
     public ApproachFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
+        if (session.Events.OfType<SessionChanged>().Any())
+        {
+            _countedAt.Clear(); // the session clock starts over: a car counted late in practice was quiet for as long into the race
+        }
         if (session.PlayerCar is not { } me || MarksS.Count == 0 || !Applies(session, me))
         {
             _leadIdx = null;

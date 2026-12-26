@@ -232,7 +232,7 @@ paces against mine". `Approach.cs`.
 - **Counted** at 5, 3 and 1 s (a setting): "Prototype approaching, 5 seconds", "3 seconds", "1 second". Several classes
   together, or his own: "Faster car approaching".
 - **A string is one call:** cars each within 2 s of the next (his 1.5 to 2; a setting): "3 prototypes approaching, 5 seconds".
-  A car counted in stays quiet for 60 s.
+  A car counted in stays quiet for 60 s, forgotten when the session changes.
 - **After another call** the count says what it's counting (his): "3 seconds to approaching prototype". The lapping car's and
   the hot lap's countdown say their whole line again.
 - First seen inside the watch window (a start, off pit road): not counted in until it drops out, as the lapping car.

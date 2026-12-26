@@ -39,6 +39,19 @@ public class BlueFlagTests
         Assert.Equal(["P1 lapping you, 5 seconds back"], Said(watch, (80, 0.2), (90, 0.07), (91, 0.05)));
     }
 
+    /// <summary>Two races in one event: counted in 1,500 s into the first, coming again 90 s into the second. The clock
+    /// started over, so the 60 s of quiet (12-25) isn't 1,470 more.</summary>
+    [Fact]
+    public void CountedInTheLastRaceIsNoQuietInTheNext()
+    {
+        var watch = new BlueFlagWatch();
+        Assert.Equal(["P1 lapping you, 5 seconds back"], Said(watch, (1499, 0.1), (1500, 0.07), (1501, 0.05)));
+        Session next = At(1, 0.2);
+        next.Events.Add(new SessionChanged(0, 0));
+        Assert.Null(watch.Update(next));
+        Assert.Equal(["P1 lapping you, 5 seconds back"], Said(watch, (80, 0.2), (90, 0.07), (91, 0.05)));
+    }
+
     private static readonly double[] Closing = [0.07, 0.05, 0.03, 0.01];
 
     [Fact]

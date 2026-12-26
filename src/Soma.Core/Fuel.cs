@@ -66,6 +66,10 @@ internal sealed class FuelWatch
     public FuelFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
+        if (session.Events.OfType<SessionChanged>().Any())
+        {
+            _cautionSaidAt = double.MinValue; // the session clock starts over
+        }
         if (!session.IsRace || session.PlayerCar is not { } me || session.FuelLevelL < 0
             || session.Flags.HasFlag(SessionFlags.Checkered) || session.LeaderFinished || session.Events.OfType<SessionChanged>().Any())
         {

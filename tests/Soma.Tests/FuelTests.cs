@@ -116,6 +116,30 @@ public class FuelTests
             new FuelWatch { PriorLitresPerLap = 0.9 }.Update(CautionOnLapOne())?.ToSpeech());
     }
 
+    /// <summary>Two races in one event: a caution said 1,500 s into the first, another 100 s into the second. The clock
+    /// started over, so the 60 s between caution calls (12-25) isn't 1,460 more.</summary>
+    [Fact]
+    public void ACautionInTheLastRaceIsNoQuietInTheNext()
+    {
+        static Session Frame(double time, bool caution)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+            session.SessionTime = time;
+            session.DurationType = DurationType.Laps;
+            session.SessionLapsRemain = 38;
+            session.FuelLevelL = 40;
+            session.UnderCaution = caution;
+            session.Cars[0] = new Car(0, 2, 0, time, TrackSurface.OnTrack, 0.3, 1);
+            return session;
+        }
+        var watch = new FuelWatch { PriorLitresPerLap = 0.9 };
+        Assert.NotNull(watch.Update(Frame(1500, caution: true)));
+        Session next = Frame(1, caution: false);
+        next.Events.Add(new SessionChanged(0, 0));
+        Assert.Null(watch.Update(next));
+        Assert.Equal("Caution. Fuel to the end, 6 laps spare", watch.Update(Frame(100, caution: true))?.ToSpeech());
+    }
+
     /// <summary>His, 12-14: leaving the pit box, where the fuel stands (the fill done): once, as he pulls away.</summary>
     [Fact]
     public void LeavingTheBoxSaysTheFuel()

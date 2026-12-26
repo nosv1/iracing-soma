@@ -28,6 +28,19 @@ public class LappedAheadTests
         Assert.Equal(["Blue flag car ahead, 3 seconds"], Said(new LappedAheadWatch(),
             At(0, (0.05, 4)), At(1, (0.04, 4)), At(2, (0.03, 4)), At(3, (0.02, 4)), At(4, (0.01, 4))));
 
+    /// <summary>Two races in one event: said 1,500 s into the first, caught again 90 s into the second. The clock started
+    /// over, so the 60 s of quiet (12-25) isn't 1,470 more.</summary>
+    [Fact]
+    public void SaidInTheLastRaceIsNoQuietInTheNext()
+    {
+        var watch = new LappedAheadWatch();
+        Assert.Equal(["Blue flag car ahead, 3 seconds"], Said(watch, At(1500, (0.04, 4)), At(1501, (0.03, 4))));
+        Session next = At(1);
+        next.Events.Add(new SessionChanged(0, 0));
+        Assert.Null(watch.Update(next));
+        Assert.Equal(["Blue flag car ahead, 3 seconds"], Said(watch, At(90, (0.04, 4)), At(91, (0.03, 4))));
+    }
+
     /// <summary>Three lapped cars 0.9 s and 0.45 s apart (under the 1 s group gap): one call.</summary>
     [Fact]
     public void AClumpIsOneCall() =>
