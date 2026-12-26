@@ -157,12 +157,13 @@
       ["Sky", sky.length > 1 ? `${sky[0]} → ${sky[sky.length - 1].toLowerCase()}` : sky[0], `humidity ${whole(w.humidityPercent)} %, ${w.rain ? "rain" : "no rain"}`, "words"],
     ];
   }
-  // What the car meets in a section: the bigger of along and across.
+  // What the car meets in a section (12-25, his OK): head or tail first, it changes his speed, then the side wind, smaller. Showing only the
+  // bigger read "cross 19" in both halves of Michigan: a tail wind in one, a head wind in the other.
   function sectionWind(s) {
     if (!s) return "—";
     const along = whole(s.alongKmh), across = whole(s.acrossKmh);
     if (along === 0 && across === 0) return "calm";
-    return Math.abs(along) >= across ? `${along > 0 ? "head" : "tail"} ${Math.abs(along)}` : `cross ${across}`;
+    return [along === 0 ? "" : `${along > 0 ? "head" : "tail"} ${Math.abs(along)}`, across === 0 ? "" : `<small>side ${across}</small>`].filter(Boolean).join(" \u00b7 ");
   }
 
   // "from P9 · of 20"; with other classes, his place over all of them too.
@@ -383,7 +384,7 @@
       return win + rows;
     }).join("");
     return `<section class="grp db-sections"><h3>Sections <span class="bf-hint">${d.sectionsMine ? "yours" : `<span title="cut where your long flat-out runs end, never at the line">Soma's picks</span>`}, edited on the Track tab</span></h3>`
-      + `<div class="db-scroll"><table class="db-t"><thead>${head}</thead><tbody>${body}</tbody></table></div><p class="note">≤ is the run's median + ${d.slowPercent} %; a time over it is amber.${w ? " Wind in km/h: head is against you, tail behind you." : ""}</p></section>`;
+      + `<div class="db-scroll"><table class="db-t"><thead>${head}</thead><tbody>${body}</tbody></table></div><p class="note">≤ is the run's median + ${d.slowPercent} %; a time over it is amber.${w ? " Wind in km/h: head is against you, tail behind you, side across you from either side; averaged over the section." : ""}</p></section>`;
   }
 
   // Where the fuel weight's cost came from (12-22): his fuel plans here, or the panel's placeholder.

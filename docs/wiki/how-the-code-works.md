@@ -200,7 +200,7 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   tab uses it too), `SessionWeather` does the sums. **iRacing's `WindDir` is where the wind comes from**, 0 = north, the same north as
   `YawNorth` and the track map. The variable list doesn't say; checked on two Road America qualifyings (12-24, 16 and 3 km/h of wind): at full
   throttle on the same stretches, the car gained less speed heading toward `WindDir`. Directions are averaged as arrows (350° and 10° make
-  north); one that blew from all over gets a `~` and no arrow. A section shows the bigger of head or tail and cross, at speed and off pit road.
+  north); one that blew from all over gets a `~` and no arrow. A section shows head or tail and then side (either side), averaged at speed and off pit road.
 - **Race history** (`RaceHistoryStore.cs`, `RaceHistory.cs`): every race and who was in it, for
   "drivers you've raced before".
 - **Recorder** (`Recorder.cs`): every live run is written to `recordings/<start time>/`: all
