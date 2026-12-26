@@ -504,7 +504,7 @@ S2   5368.50  engineer  Off track, you're at 22x
 S2   5370.50  spotter   Clear
 S2   5641.20  engineer  Pace car is rolling, 21 seconds ahead
 S2   5656.30  engineer  10 laps to go
-S2   5656.30  engineer  Box. 11 litres finishes it, 4 tyres
+S2   5656.30  engineer  Box. 12 litres finishes it, 4 tyres
 S2   5685.50  engineer  Pace car in turn 2
 S2   5742.80  engineer  Stopping for 4 tyres, 13 litres of fuel and tearoff
 S2   5752.70  engineer  Box in 5

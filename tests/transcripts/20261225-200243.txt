@@ -123,7 +123,7 @@ S2   1579.65  spotter   Still there
 S2   1583.65  spotter   Still there
 S2   1587.35  spotter   Clear
 S2   1612.05  engineer  P7 ahead, even pace, plus 55 iRating available
-S2   1636.85  engineer  Box this lap / Fuel only, add 31 litres
+S2   1636.85  engineer  Box this lap / Fuel only, add 32 litres
 S2   1640.05  engineer  Fastest lap, P4, 2:02.58
 S2   1641.55  engineer  Fastest lap, P6, 2:02.26
 S2   1748.55  engineer  Box, box
