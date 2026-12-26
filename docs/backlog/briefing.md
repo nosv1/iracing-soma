@@ -5,6 +5,7 @@
 - **Event presets**: pick BWRL Glen and its rules fill in
 - **Stint timer and fuel cap**: two open questions
 - **Strategy stop labels overlap**
+- **Wind on a track map**: an arrow at each corner, before the race
 - **Pre-race readiness**: the engineer says what's missing for this track
 - **App grows past settings**: Prep, Live, Calls; the briefing's rules are in here
 - **"Soma learned it" confirmations**: "pit loss is now 41 s"
@@ -29,6 +30,17 @@
   the Glen 2 h 40 briefing). Made worse the same morning: a stop past 75% now ends its label at its tick (so it stays in
   the panel), which pushes it left into the one before. Wanted: labels that never overlap and never leave the panel
   (a second row when two would touch, or a shorter label). Same check for any labelled ticks.
+
+### Wind on a track map
+
+- **Wind on a track map** (12-25, his, after Michigan, `20261225-184723`: "it's crazy how much the wind matters ... it turned Michigan into a very
+  different track"; 3 and 4 were flat out, 1 and 2 weren't). The wind arrow next to each turn number on the track map, on the Race briefing more
+  than the Debrief: "you're in preparation instead of after the fact". The briefing has no track map yet, so that comes first. For later.
+  - **What the numbers said:** 37 km/h from the north, against 25 from the west the race before. T1-T2 0.22 s slower, T3-T4 0.55 quicker (his typical
+    laps); qualifying had the same half second in T3-T4.
+  - **The wind that matters is at the corner's entry** (Claude): head wind there, slower in and more air on the car; tail wind, the other way. The
+    Debrief's sections average the corner with the straight after it, so T1-T2 read "head 19" with the wind behind him into turn 1.
+  - **Also suggested** (Claude): said before the race, "Wind 37 from the north. Tailwind into 1, headwind into 3."
 
 ### Pre-race readiness
 
