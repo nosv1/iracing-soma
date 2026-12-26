@@ -1317,9 +1317,9 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 ## Next
 
 **Handoff, 12-25 22:10, end of the night (read this one first):**
-- **On `main` and in the release build:** everything up to the thrown-out qualifying lap, the passed cars and the shared quiet times.
-- **`claude/undercut-and-reserve`, done and tested, waiting for his word to merge:** a stop's fuel is the laps left + 0.3 laps + 3 % of the laps after the
-  stop, and a whole lap more only when one may come (his 0.3 and his OK on the 3 %). Checked against the fuel really used in five road races: 1 to
+- **On `main` and in the release build:** everything up to the thrown-out qualifying lap, the passed cars, the shared quiet times and the fuel below.
+- **Fuel at a stop (merged and published, his OK):** a stop's fuel is the laps left + 0.3 laps, the laps after the stop
+  at 3 % over his measured litres a lap (ten stops measured), and a whole lap more only when one may come (his 0.3 and his OK on the 3 %). Checked against the fuel really used in five road races: 1 to
   2 L at the flag, 7 at the Glen 12-15.
 - **Saved for later (his):** the undercut heads-up, designed and scored in the backlog, Strategy. It needs nothing stored: Soma times every car as it goes.
 - **To look at:** Talladega 12-25 (`20261225-211730`, P14 to P4, four cautions): "Box. Fuel to the

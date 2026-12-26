@@ -112,8 +112,8 @@ internal sealed record SomaSettings
     /// <summary>Fuel over the laps left at a stop, always (12-25). A new name for the reserve: a file with the old one, 1.1 or 1.3 with the
     /// extra lap in it, starts from 0.3.</summary>
     public double FuelSpareLaps { get; init; } = FuelWatch.DefaultSpareLaps;
-    /// <summary>And this share of the laps after the stop, for the burn being a little off (12-25).</summary>
-    public double FuelSparePercent { get; init; } = FuelWatch.DefaultSparePercent;
+    /// <summary>The laps after a stop are fuelled at the measured litres a lap and this much over (his, 12-25).</summary>
+    public double FuelBurnOverPercent { get; init; } = FuelWatch.DefaultBurnOverPercent;
     /// <summary>Fuel within this many laps of running out or not is cutting it close (his, 12-18).</summary>
     public double FuelCloseLaps { get; init; } = FuelWatch.DefaultCloseLaps;
 
@@ -382,7 +382,7 @@ internal sealed record SomaSettings
         PitBoxMarksS = CheckedMarks(PitBoxMarksS, 1, 30),
         FuelEveryLaps = Math.Clamp(FuelEveryLaps, 1, 99),
         FuelSpareLaps = Math.Clamp(double.IsFinite(FuelSpareLaps) ? FuelSpareLaps : FuelWatch.DefaultSpareLaps, 0, 5),
-        FuelSparePercent = Math.Clamp(double.IsFinite(FuelSparePercent) ? FuelSparePercent : FuelWatch.DefaultSparePercent, 0, 20),
+        FuelBurnOverPercent = Math.Clamp(double.IsFinite(FuelBurnOverPercent) ? FuelBurnOverPercent : FuelWatch.DefaultBurnOverPercent, 0, 20),
         FuelCloseLaps = Math.Clamp(double.IsFinite(FuelCloseLaps) ? FuelCloseLaps : FuelWatch.DefaultCloseLaps, 0, 3),
         TyreSlicksWetFrom = Math.Clamp(TyreSlicksWetFrom, 2, 7),
         TyreWetsDryUpTo = Math.Clamp(TyreWetsDryUpTo, 1, Math.Clamp(TyreSlicksWetFrom, 2, 7) - 1),

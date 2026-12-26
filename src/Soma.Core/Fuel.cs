@@ -42,14 +42,15 @@ internal sealed class FuelWatch
 
     public double SpareLaps { get; set; } = DefaultSpareLaps;
 
-    /// <summary>And this share of the laps after the stop (his OK, 12-25): the burn known before it is a little off over a long stint.
-    /// Ricard 12-22: 2 % more a lap over 23 laps, half a lap of fuel, and 0.3 alone was 1.2 L short.</summary>
-    public const double DefaultSparePercent = 3;
+    /// <summary>The laps after the stop are fuelled at his measured litres a lap and this much over (his, 12-25: "some percent of the
+    /// measured l/lap"). His ten road race stops: -3.7 to +2.7 % after against before, +0.5 the middle one; Ricard's 22 laps +2.2, where
+    /// 0.3 laps alone was 1.2 L short.</summary>
+    public const double DefaultBurnOverPercent = 3;
 
     /// <summary>Set on the page.</summary>
-    public double SparePercent { get; set; } = DefaultSparePercent;
+    public double BurnOverPercent { get; set; } = DefaultBurnOverPercent;
 
-    /// <summary>The reserve, in the fill only (<see cref="FillLitres"/>): the spare, its share of the laps after the stop, and a whole lap
+    /// <summary>The reserve, in the fill only (<see cref="FillLitres"/>): the spare, the burn over the measured for the laps after the stop, and a whole lap
     /// when one more is possible: a timed road race's extra lap (<see cref="Session.ExtraLapPossible"/>), or an oval's overtime.</summary>
     /// <param name="session">The session this frame.</param>
     /// <param name="lapsLeft">His laps left, the one he's on (he stops at its end) included.</param>
@@ -57,9 +58,9 @@ internal sealed class FuelWatch
     public double ReserveLaps(Session session, int lapsLeft, double stopS = 0)
     {
         ArgumentNullException.ThrowIfNull(session);
-        double share = Math.Max(0, lapsLeft - 1) * Math.Max(0, SparePercent) / 100;
+        double overBurn = Math.Max(0, lapsLeft - 1) * Math.Max(0, BurnOverPercent) / 100;
         bool extraLap = session.DurationType == DurationType.Timed && session.ExtraLapPossible(BorderS, Math.Max(0, stopS));
-        return Reserve(SpareLaps + share, session.Info?.Weekend.IsOval == true || extraLap);
+        return Reserve(SpareLaps + overBurn, session.Info?.Weekend.IsOval == true || extraLap);
     }
 
     /// <summary>The spare, and the lap that may come on top. The briefing counts a timed race's extra lap in its laps.</summary>

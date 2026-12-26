@@ -353,7 +353,7 @@ public class HisLapsLeftTests
         Car me = PaceWindowTests.WithLaps(0, 123.6, 123.6, 123.6, 123.6, 123.6);
         (me.Position, me.LapDist, me.EventLapsCompleted) = (8, 0, 11);
         (session.Cars[1], session.Cars[0], session.Positions[1]) = (leader, me, 1);
-        Assert.Equal(reserve, new FuelWatch { SparePercent = 0 }.ReserveLaps(session, 9, 45), 9);
+        Assert.Equal(reserve, new FuelWatch { BurnOverPercent = 0 }.ReserveLaps(session, 9, 45), 9);
     }
 
     /// <summary>An oval keeps its lap for overtime; a road race of laps has none to come.</summary>
@@ -368,7 +368,7 @@ public class HisLapsLeftTests
         Assert.Equal(reserve, new FuelWatch().ReserveLaps(session, 1), 9);
     }
 
-    /// <summary>3 % of the laps after the stop (his OK, 12-25): 8 at Road America is 0.54 laps in all, 23 at Ricard 0.99, where 0.3 was
+    /// <summary>The laps after the stop at 3 % over the measured burn (his, 12-25): 8 at Road America is 0.54 laps in all, 23 at Ricard 0.99, where 0.3 was
     /// 1.2 L short of the flag at 3.45 L a lap.</summary>
     [Theory]
     [InlineData(1, 0.3)]

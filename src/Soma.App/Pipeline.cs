@@ -606,7 +606,7 @@ internal sealed class Pipeline(
         player.PitBox.MarksS = current.PitBoxMarksS;
         player.Fuel.EveryLaps = current.FuelEveryLaps;
         player.Fuel.SpareLaps = current.FuelSpareLaps;
-        player.Fuel.SparePercent = current.FuelSparePercent;
+        player.Fuel.BurnOverPercent = current.FuelBurnOverPercent;
         player.Fuel.CloseLaps = current.FuelCloseLaps;
         player.Tyres.SlicksWetFrom = current.TyreSlicksWetFrom;
         player.Tyres.WetsDryUpTo = current.TyreWetsDryUpTo;
