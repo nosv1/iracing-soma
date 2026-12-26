@@ -1319,6 +1319,8 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 **12-25 evening, his answers after the second Michigan race, and the Python:**
 - **The engineer's calls get through in traffic now**, "Still there" waiting for the engineer is **all right with him**, and the pace car calls and
   "Get ready" sound good. That race had no caution, so the human test (Pace car on an oval) stays under Next.
+- **The bug list** (his: "you're good to churn through them", branch `claude/recorder-tests`): closing one of two pages, the recorder's tests, replays with
+  races.db's numbers, "Cold tyres" twice; two had gone already. Cars with no timed lap: branch `claude/unplaced-cars`. Stop cost: parked by him.
 - **The old Python is in `archive/python`**, not deleted, its tests silenced. The `.venv` at the top stays: read-aloud runs from it.
 
 **12-25 evening, the Debrief's easy things (merged, his OK):**

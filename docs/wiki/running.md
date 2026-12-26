@@ -21,7 +21,8 @@
 - **C#, not Python** (12-08): he reads C#; a SimHub plugin and IRSDKSharper exist in .NET.
 - **The window is the app, the X closes it, no prompt** (12-08): "there should never be a case
   where I close Soma while it's relevant". The page tells Soma on close; Soma waits 5 s for a
-  page to come back (a reload) before stopping. Backstop: 10 min with no page and no iRacing
+  page to come back (a reload) before stopping, and
+  doesn't stop while another Soma page is open (12-25: a copy closing ended it under a minimised window). Backstop: 10 min with no page and no iRacing
   stops it, never mid-session.
 - **Settings are never lost to an older build** (12-08, after the 9:21 build wiped his track
   spots): unknown rows in a newer file are skipped, the rest kept; an unreadable file is copied

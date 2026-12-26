@@ -3,12 +3,11 @@
 [Backlog](../backlog.md). The short list first, the full text of each below it.
 
 - **Cars with no timed lap are missing**: practice and qualifying: "Safe to rejoin" can't see them
+- **Replays don't have the track's call windows**: calls land elsewhere than live
+
+Parked:
+
 - **Stop cost leftovers**: long practice stops read short
-- **Closing any copy of the page can end Soma**
-- **Replays start without races.db**: short runs never get a fuel call
-- **A second event in one run gets no soma.log**
-- **Session YAML lags at an event start**: harmless; counted as errors
-- **Recorder tests**: one is skipped for an old reason; one can't run
 
 ## Full text
 
@@ -20,36 +19,15 @@
   "Safe to rejoin" is the one that matters. The calls as he leaves the pits do see them (`Session.Unplaced`). The fix: take them
   in everywhere, with every call checked for a "P0"; the transcripts will show what changes.
 
+### Replays don't have the track's call windows
+
+- **Replays don't have the track's call windows** (12-25, Claude, from the sweep after the races.db numbers). Live, a call waits for a calm stretch
+  worked out from his laps there (`RecordedBins`); the golden transcripts have none, so they can't test when a call is said. The same fix as
+  `tests/priors.json` would move the time of many lines at once: do it alone, and read that diff by itself.
+
 ### Stop cost leftovers
 
-- **Stop cost leftovers** (12-19, Claude's flag from the Ricard pit test; the main fix, timing the loss between braking
+- **Stop cost leftovers** (parked by him 12-25, "saved for later"; 12-19, Claude's flag from the Ricard pit test; the main fix, timing the loss between braking
   points, is in the [archive](../backlog-done.md)): stops he sat in for minutes in practice read short (the Glen 12-15, 189 s
   stopped, 4.8 s lane). Check whether it still happens and whether it moves the briefing's lane time. (The two oval stops
   that read 0.0 s are gone, checked 12-23.)
-
-### Closing any copy of the page can end Soma
-
-- **Closing any copy of the page can end Soma** (12-09): the close beacon stops Soma unless a page
-  polls within 5 s; a minimized window's timers are throttled, so a second page (a reload, a headless
-  screenshot) closing ended it at 08:26. Count open pages, or have only the app window send it.
-
-### Replays start without races.db
-
-- **Replays start without races.db** (12-14): live, the fuel call starts from his races.db burn; a replay of a short run
-  (the Glen AI race, 3 laps) never has a burn, so no fuel or box call, and its golden can't test them. Give the replay
-  the same lookup.
-
-### A second event in one run gets no soma.log
-
-- **A second event in one run gets no soma.log** of its own (one log mirror per run).
-
-### Session YAML lags at an event start
-
-- **Session YAML lags telemetry ~0.8 s at an event start**: those frames are skipped and counted as
-  frame errors (12-08 race 2); harmless, could be expected rather than an error.
-
-### Recorder tests
-
-- **Stale skipped test:** `RecorderTests.EveryYamlTickIsAFrameTick` says the C# recorder isn't written; it is.
-- **Tests can't run the recorder** (needs IRSDKSharper data): the per-event folder switch is
-  checked by review and the split tool, not a test.

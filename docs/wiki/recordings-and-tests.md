@@ -24,6 +24,9 @@ Every live run records to `recordings/<start>/` (gitignored): `frames.txt` (ever
   recording (session, time, who, words, frame errors). A test replays them all and fails with the
   differing lines. Recordings not on the machine are listed, not failed (CI). To accept a change
   on purpose: `SOMA_GOLDEN=update`, review `git diff`, commit.
+- **Earlier races for replays** `tests/priors.json` (12-25): his burn, typical lap, stop cost and pit road as races.db had them before each recording,
+  so the calls that start from them are in the transcripts. `SOMA_GOLDEN=update` adds a recording that isn't in it; take one out to have it
+  worked out again. A plain `--replay` asks races.db as it is now.
 - **Turns for replays** `tests/turns.json` (12-24): the pit exit call needs a track's turns, and the maps are on this PC only.
   `CornersTests.HisTracksPrinted` writes it from the maps with `SOMA_GOLDEN=update`; do that after a new track's map.
 - **Scores** `tests/scores/pit-window.txt` (12-24): the pit window's predictions against his finished races in races.db.

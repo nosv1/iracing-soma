@@ -24,6 +24,29 @@ Checked against the code, the wiki and the human tests.
 
 ## Built 12-25
 
+- **"Cold tyres" twice** (12-25, found by the replays below: Nashville 12-19, Talladega 12-25). On an oval he gets in within 3 s of the pit exit, so it's
+  said at once; half a second later iRacing counts the set he got in on, and it was taken for new tyres. `ColdTyres.cs`.
+- **Closing any copy of the page can end Soma** (his, 12-25: "all these bugs look like plumbing, you're good to churn through them"). Each page has an
+  id now, and Soma stops 5 s after one closes only if no other has been heard from in 2 minutes (`OpenPages.cs`). A page that crashes without
+  saying so is caught by the no-page stop.
+  As it stood: **Closing any copy of the page can end Soma** (12-09): the close beacon stops Soma unless a page
+    polls within 5 s; a minimized window's timers are throttled, so a second page (a reload, a headless
+    screenshot) closing ended it at 08:26. Count open pages, or have only the app window send it.
+- **Replays start without races.db** (12-25). It was four lookups, not one: burn, typical lap, stop cost, pit road. They're one thing now
+  (`RacePriors.cs`), and a replay gets what races.db knew before that recording (`tests/priors.json`).
+  As it stood: **Replays start without races.db** (12-14): live, the fuel call starts from his races.db burn; a replay of a short run
+    (the Glen AI race, 3 laps) never has a burn, so no fuel or box call, and its golden can't test them. Give the replay
+    the same lookup.
+- **Recorder tests** (12-25). The recorder took iRacing's own data object, which a test can't make; now a small tick. Tested: YAML only on frame ticks, a new
+  event's own folder, blips.
+  As it stood: **Stale skipped test:** `RecorderTests.EveryYamlTickIsAFrameTick` says the C# recorder isn't written; it is.
+  - **Tests can't run the recorder** (needs IRSDKSharper data): the per-event folder switch is
+    checked by review and the split tool, not a test.
+- **Two that had gone already**, checked 12-25: a second event has its `soma.log` (the four newest looked at; fixed with the recording ending at the
+  disconnect, 12-16), and no frame was skipped in 628 run logs since 12-08.
+  As it stood: **A second event in one run gets no soma.log** of its own (one log mirror per run).
+  As it stood: **Session YAML lags telemetry ~0.8 s at an event start**: those frames are skipped and counted as
+    frame errors (12-08 race 2); harmless, could be expected rather than an error.
 - **The old Python** (12-25, his: "we can archive the python bits of this, don't delete, but can silence the tests"). In `archive/python`, its tests
   skipped. `trim_recording.py`, `split_events.py` and `make_icons.py` stayed where they were: still used. As it stood:
   - Ruff over baseline in the old Python (12-09): `player.py` SIM102, `session.py` PLR0911 + SIM102 (his WIP `f9a10f5`). Not fixed: nothing checks it.
