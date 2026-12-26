@@ -40,9 +40,3 @@ public class CaughtOutlierTests
     [Fact(Skip = "his call: a gain from the other car's off (P9 went off) said differently?")]
     public void GainFromAnOffIsCalledAsAnOff() { }
 }
-
-public class RecorderTests
-{
-    [Fact(Skip = "C# recorder not written yet (comes with the live loop)")]
-    public void EveryYamlTickIsAFrameTick() { }
-}

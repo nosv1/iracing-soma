@@ -5,6 +5,10 @@ using IRSDKSharper;
 
 namespace Soma.App;
 
+/// <summary>What the recorder takes from one telemetry update (12-25): iRacing's own data object can't be made in a test.
+/// <paramref name="FrameJson"/> is only asked for on a recorded tick.</summary>
+internal sealed record RecorderTick(int SessionUniqueId, int Tick, string Yaml, int YamlUpdate, Func<string> FrameJson);
+
 /// <summary>
 /// Records a live session in the Python recorder's format, so replay and the fixture tools
 /// read it unchanged: &lt;dir&gt;/&lt;yyyyMMdd-HHmmss&gt;/frames.txt (one JSON object of every
@@ -32,6 +36,7 @@ internal sealed class Recorder : IDisposable
     private bool _connected; // under _gate: a frame still on its way at the disconnect must not open a new recording
     private readonly Dictionary<string, string> _yamlIndex = [];
     private readonly string _parentDir;
+    private readonly TimeProvider _clock;
     private string? _yamlDir;
     private int _prevTick = int.MinValue;
     private int _prevSessionInfoUpdate = -1;
@@ -39,10 +44,11 @@ internal sealed class Recorder : IDisposable
 
     /// <summary><paramref name="finished"/>: called (writer thread) with a recording's folder once it has ended (a
     /// new event, or <see cref="End"/>) and it's marked finished; not on closing, when Soma is on its way out.</summary>
-    public Recorder(string parentDir, Action<string>? finished = null)
+    public Recorder(string parentDir, Action<string>? finished = null, TimeProvider? clock = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(parentDir);
         _parentDir = parentDir;
+        _clock = clock ?? TimeProvider.System;
         _frames = new FrameWriter(finished);
     }
 
@@ -55,7 +61,7 @@ internal sealed class Recorder : IDisposable
     /// first line is queued, so the writer thread sees them.</summary>
     private void StartFolder()
     {
-        string folder = Path.Combine(_parentDir, DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture));
+        string folder = Path.Combine(_parentDir, _clock.GetLocalNow().ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture));
         if (Directory.Exists(folder))
         {
             throw new IOException($"recording folder already exists: {folder}");
@@ -108,7 +114,19 @@ internal sealed class Recorder : IDisposable
         {
             return; // a recording must open with its session YAML
         }
-        if (data.GetInt(IrsdkVars.SessionUniqueId) == 0)
+        OnTick(new RecorderTick(data.GetInt(IrsdkVars.SessionUniqueId), data.GetInt(IrsdkVars.SessionTick), data.SessionInfoYaml,
+            data.SessionInfoUpdate, () => FrameJson(data)));
+    }
+
+    /// <summary>The same, from any source.</summary>
+    public void OnTick(RecorderTick update)
+    {
+        ArgumentNullException.ThrowIfNull(update);
+        if (string.IsNullOrEmpty(update.Yaml))
+        {
+            return;
+        }
+        if (update.SessionUniqueId == 0)
         {
             return; // a blip frame (no session: id 0, tick 0) seen mid-race, 12-08
         }
@@ -116,14 +134,14 @@ internal sealed class Recorder : IDisposable
         {
             if (_connected)
             {
-                Record(data);
+                Record(update);
             }
         }
     }
 
-    private void Record(IRacingSdkData data)
+    private void Record(RecorderTick update)
     {
-        int tick = data.GetInt(IrsdkVars.SessionTick);
+        int tick = update.Tick;
         bool restarted = tick < _prevTick;
         if (restarted)
         {
@@ -138,12 +156,12 @@ internal sealed class Recorder : IDisposable
         {
             StartFolder();
         }
-        if (!_frames.TryWrite(FrameJson(data)))
+        if (!_frames.TryWrite(update.FrameJson()))
         {
             _dropped++;
             return;
         }
-        SaveYamlIfChanged(data, tick);
+        SaveYamlIfChanged(update);
     }
 
     public void Dispose()
@@ -157,19 +175,18 @@ internal sealed class Recorder : IDisposable
 
     private string Dropped() => _dropped > 0 ? $" ({_dropped} frames dropped, disk too slow)" : "";
 
-    private void SaveYamlIfChanged(IRacingSdkData data, int tick)
+    private void SaveYamlIfChanged(RecorderTick update)
     {
-        int update = data.SessionInfoUpdate;
-        if (update == _prevSessionInfoUpdate || string.IsNullOrEmpty(data.SessionInfoYaml))
+        if (update.YamlUpdate == _prevSessionInfoUpdate)
         {
             return;
         }
-        _prevSessionInfoUpdate = update;
-        double unix = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0;
-        string fileName = string.Create(CultureInfo.InvariantCulture, $"{tick:D7}-{unix}.yaml");
+        _prevSessionInfoUpdate = update.YamlUpdate;
+        double unix = _clock.GetUtcNow().ToUnixTimeMilliseconds() / 1000.0;
+        string fileName = string.Create(CultureInfo.InvariantCulture, $"{update.Tick:D7}-{unix}.yaml");
         string yamlDir = _yamlDir ?? throw new InvalidOperationException("YAML before the first frame");
-        File.WriteAllBytes(Path.Combine(yamlDir, fileName), Cp1252.GetBytes(data.SessionInfoYaml));
-        _yamlIndex[tick.ToString(CultureInfo.InvariantCulture)] = fileName;
+        File.WriteAllBytes(Path.Combine(yamlDir, fileName), Cp1252.GetBytes(update.Yaml));
+        _yamlIndex[update.Tick.ToString(CultureInfo.InvariantCulture)] = fileName;
         File.WriteAllText(Path.Combine(yamlDir, "index.json"),
             JsonSerializer.Serialize(_yamlIndex, IndentedJson));
     }
