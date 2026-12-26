@@ -24,9 +24,17 @@ Checked against the code, the wiki and the human tests.
 
 ## Built 12-25
 
+- **A lap iRacing threw out counted in qualifying** (12-25, Langley, from the race's log). He touched the wall: no incident, so "Up to P7" at the
+  line, and iRacing's last lap time read -1 1.5 s later. Soma went on with it and said "Qualified P11"; he started P13. Now "Invalid lap, down to
+  P8", the lap before it stands, and the wrap-up waits for iRacing's time. `LapVerdict.cs` marks the lap, so the countdown to leave the pits
+  doesn't take it for his pace either.
+- **"Catching P7 Seams" with Seams behind him** (12-25, Langley, from the race's log): cut off by the spotter, he passed, and it was said again.
+  Every call about a car ahead or behind is dropped once it's on his other side (`Handler.OnOtherSide`), and "Slowest ahead" and "You're pulling
+  away" say the place as it is when they're said.
 - **A car counted in late in practice stayed quiet into the race** (12-25, found with the cars without a timed lap). iRacing's clock starts over
-  with each session, so "quiet for 60 s" from 1,500 s of practice held for the race's first 1,560 s. `Approach.cs`; the same in the lapping
-  car (`BlueFlags.cs`), blue flags ahead (`LappedAhead.cs`) and the caution's fuel call (`Fuel.cs`), between two races of one event.
+  with each session, so "quiet for 60 s" from 1,500 s of practice held for the race's first 1,560 s. Faster cars (Ricard 12-22: a prototype
+  not called in the race), the lapping car, blue flags ahead and the caution's fuel call had it. The five watches that remember cars now
+  share one memory that forgets by session (`QuietCars.cs`).
 - **The briefing's tiles match the Debrief's** (12-25, his: "the race briefing and the debrief page need to start matching ... those header panels").
   Same places, same order, the live weather with them; the grid card's line of facts went into the tiles. How: the wiki, How the code works.
 - **"Cold tyres" twice** (12-25, found by the replays below: Nashville 12-19, Talladega 12-25). On an oval he gets in within 3 s of the pit exit, so it's

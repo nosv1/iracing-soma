@@ -256,6 +256,10 @@ internal static class Handler
     {
         ArgumentNullException.ThrowIfNull(fact);
         ArgumentNullException.ThrowIfNull(session);
+        if (OnOtherSide(fact, session))
+        {
+            return null;
+        }
         Car? me = session.PlayerCar;
         return fact switch
         {
@@ -265,6 +269,21 @@ internal static class Handler
             LappedAheadFact { CarIdx: >= 0 } lapped => Ahead(session, me, lapped.CarIdx) is { } s ? lapped with { SecondsAhead = s } : null,
             _ => AtSayTime(fact, session),
         };
+    }
+
+    /// <summary>A call about a car ahead that he has passed since, or one behind that has passed him: nothing left to say (12-25,
+    /// Langley: "Catching P6 Seams" cut off, and said again as "Catching P7 Seams" once Seams was behind him).</summary>
+    public static bool OnOtherSide(EventFact fact, Session session)
+    {
+        ArgumentNullException.ThrowIfNull(fact);
+        ArgumentNullException.ThrowIfNull(session);
+        bool ahead = fact is CaughtFact or GapFact or SlowestAheadFact or WentOffFact or PassFact;
+        if ((!ahead && fact is not (BehindFact or PullingAwayFact)) || session.PlayerCar is not { Position: > 0 } me
+            || !session.Cars.TryGetValue(DriverNames.About(fact, session).CarAbout, out Car? car) || car.Position <= 0)
+        {
+            return false;
+        }
+        return ahead ? car.Position > me.Position : car.Position < me.Position;
     }
 
     /// <summary>A countdown behind him that another call came in on says what it's counting (his, 12-20: "3 seconds to
@@ -357,6 +376,8 @@ internal static class Handler
                     GapS = live,
                     Projection = behind.Projection is { } p ? Project(live, behind.RateS ?? behind.GainedS, session.LapsRemaining, p.SettingS) : null,
                 },
+            SlowestAheadFact slowest when session.Cars.TryGetValue(slowest.CarAbout, out Car? car) => slowest with { Position = car.Position },
+            PullingAwayFact away when session.Cars.TryGetValue(away.CarIdx, out Car? car) => away with { Position = car.Position },
             AroundFact around => AroundFact.Now(session, around.RangeS) ?? fact,
             CarPitsFact pits => pits.Exit.AheadOfHimS(session) is { } ahead
                 ? pits with { AheadS = ahead, Position = session.Cars.TryGetValue(pits.CarIdx, out Car? car) ? car.Position : pits.Position }

@@ -110,6 +110,7 @@ internal sealed class LiveSource : IDisposable
             IsOnTrack = data.GetBool(IrsdkVars.IsOnTrack),
             SessionState = (SessionState)data.GetInt(IrsdkVars.SessionState),
             PlayerIncidents = data.GetInt(IrsdkVars.PlayerCarMyIncidentCount),
+            PlayerLastLapS = data.GetFloat(IrsdkVars.LapLastLapTime),
             TrackWetness = data.GetInt(IrsdkVars.TrackWetness),
             Precipitation = data.GetFloat(IrsdkVars.Precipitation),
             Weather = new WeatherSample(data.GetInt(IrsdkVars.Lap), data.GetFloat(IrsdkVars.LapDistPct), Rolling: false,

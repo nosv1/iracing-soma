@@ -121,6 +121,9 @@ internal sealed class Player
     public double AroundRangeS { get; set; } = AroundFact.DefaultRangeS;
     public BestLapWatch BestLaps { get; } = new();
     public QualifyingWatch Qualifying { get; } = new();
+
+    /// <summary>Whether iRacing kept his last lap.</summary>
+    public LapVerdictWatch LapVerdict { get; } = new();
     /// <summary>Catching or managing, across laps (lap calls).</summary>
     public PaceWatch Pace { get; } = new();
     /// <summary>A qualifying wrap-up or drop to say this frame; null most frames.</summary>
@@ -319,6 +322,8 @@ internal sealed class Player
         NewIncidents = Incidents.Update(session);
         NewIncidentAllowance = Incidents.UpdateAllowance(session);
         MarkLapClean(session); // before the watches that read it (qualifying, 12-13)
+        LapVerdict.Update(session);
+        Qualifying.LapOpen = LapVerdict.Waiting;
         NewWentOff = Offs.Update(session);
         NewPass = Passes.Update(session, Offs);
         NewTyres = Tyres.Update(session);

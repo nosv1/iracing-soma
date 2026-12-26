@@ -48,10 +48,10 @@ public class HotLapTests
     {
         var watch = new HotLapWatch();
         Assert.NotNull(watch.Update(At(1500, 0.03)));
-        Session qualifying = At(1, 0.03, meOnOutLap: false, type: SessionType.OpenQualify);
-        qualifying.Events.Add(new SessionChanged(0, 0));
-        Assert.Null(watch.Update(qualifying));
-        Assert.Equal("Hot lap behind, 3 seconds", watch.Update(At(100, 0.03, type: SessionType.OpenQualify))?.ToSpeech());
+        Session garage = At(1, 0.03, meOnOutLap: false, type: SessionType.OpenQualify), qualifying = At(100, 0.03, type: SessionType.OpenQualify);
+        (garage.SubSessionId, qualifying.SubSessionId) = (1, 1);
+        Assert.Null(watch.Update(garage));
+        Assert.Equal("Hot lap behind, 3 seconds", watch.Update(qualifying)?.ToSpeech());
     }
 
     [Fact]

@@ -35,10 +35,9 @@ public class LappedAheadTests
     {
         var watch = new LappedAheadWatch();
         Assert.Equal(["Blue flag car ahead, 3 seconds"], Said(watch, At(1500, (0.04, 4)), At(1501, (0.03, 4))));
-        Session next = At(1);
-        next.Events.Add(new SessionChanged(0, 0));
-        Assert.Null(watch.Update(next));
-        Assert.Equal(["Blue flag car ahead, 3 seconds"], Said(watch, At(90, (0.04, 4)), At(91, (0.03, 4))));
+        Session[] next = [At(90, (0.04, 4)), At(91, (0.03, 4))];
+        Array.ForEach(next, s => s.SubSessionId++);
+        Assert.Equal(["Blue flag car ahead, 3 seconds"], Said(watch, next));
     }
 
     /// <summary>Three lapped cars 0.9 s and 0.45 s apart (under the 1 s group gap): one call.</summary>

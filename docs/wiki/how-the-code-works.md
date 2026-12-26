@@ -100,7 +100,8 @@ one small class per call, each with an `Update(session)` that returns a fact or 
 | `CarPenaltyWatch` | `CarPenalty.cs` | the car a place ahead or behind goes into the pits with its black flag on |
 | `CarPitsWatch` | `CarPits.cs` | a car of his class pitting: whether it comes out near him, what it took |
 | `BestLapWatch` | `BestLaps.cs` | the session's fastest lap and his best, as they happen |
-| `QualifyingWatch` | `Qualifying.cs` | your qualifying result, then drops |
+| `LapVerdictWatch` | `LapVerdict.cs` | whether iRacing kept his last lap (1.7 s after the line) |
+| `QualifyingWatch` | `Qualifying.cs` | your qualifying result, then drops; a lap iRacing threw out taken back |
 | `PaceWatch` | `Pace.cs` | catching vs managing; the fastest car behind |
 
 **6. Facts come out.** `Handler` turns session events and the watches' results into **facts**
@@ -282,6 +283,7 @@ the unit tests and fixtures).
 | `Incidents.cs` | Incident limits, the settling watch, budget |
 | `IrsdkVars.cs` | Every var name Soma reads |
 | `Lap.cs` | A completed lap and its interpolated crossing |
+| `LapVerdict.cs` | A lap iRacing threw out after the line, marked not clean |
 | `Pace.cs` | Catching or managing; fastest car behind |
 | `Passes.cs` | After a pass: the car or group ahead |
 | `PitBox.cs` | Countdown to his pit box on pit road (5, 3, 2, 1 s at the limit) |
@@ -295,6 +297,7 @@ the unit tests and fixtures).
 | `Player.cs` | Your milestones and all the watches |
 | `Proximity.cs` | A car level with you from lap distance (start window) |
 | `Qualifying.cs` | Qualifying result and drops |
+| `QuietCars.cs` | The cars a call was said about lately, forgotten with the session; shared by five watches |
 | `RaceHistory.cs` | A race and its field, for race history |
 | `RecordingLoader.cs` | Replays a recording folder as frames |
 | `Session.cs` | The session for the run: merge, detect changes, rank on track, laps left |

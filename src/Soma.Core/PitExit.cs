@@ -194,7 +194,7 @@ internal sealed class PitExitWatch
 
     private readonly LapClock _mine = new();
     private readonly Dictionary<int, double> _leftAt = [];
-    private readonly Dictionary<int, double> _saidAt = [];
+    private readonly QuietCars _said = new(QuietS);
     /// <summary>Off pit road, not yet over the blend line.</summary>
     private readonly HashSet<int> _blending = [];
     /// <summary>On pit road: whether each has been in its box, and when it was last seen.</summary>
@@ -232,7 +232,7 @@ internal sealed class PitExitWatch
         {
             if (ToExitS(session, car, spot) is { } its && mine.ExitS - its is >= -BesideS and { } atExit
                 && mine.TurnS - (its + spot.CarS) is { } atTurn && atTurn <= WithinS
-                && !(_saidAt.TryGetValue(car.Idx, out double said) && session.SessionTime - said < QuietS))
+                && !_said.IsQuiet(session, car.Idx))
             {
                 meets.Add((car.Idx, atExit, atTurn));
             }
@@ -244,7 +244,7 @@ internal sealed class PitExitWatch
     {
         foreach ((int idx, _, _) in meets)
         {
-            _saidAt[idx] = session.SessionTime;
+            _said.Said(session, idx);
         }
         // Several at once are one call, by the one he meets first.
         (_, double atExit, double atTurn) = meets.MinBy(m => m.AtTurnS);
@@ -266,7 +266,6 @@ internal sealed class PitExitWatch
             _blendAfter.Clear();
         }
         _leftAt.Clear();
-        _saidAt.Clear();
         _onPitRoad.Clear();
         _blending.Clear();
         _at = now;

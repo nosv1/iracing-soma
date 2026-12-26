@@ -55,7 +55,7 @@ internal sealed class ApproachWatch
     private double ArmBeyondS => Math.Max(WindowS, MarksS.Max());
 
     private readonly HashSet<int> _armed = [];
-    private readonly Dictionary<int, double> _countedAt = [];
+    private readonly QuietCars _counted = new(QuietS);
     private int? _leadIdx;
     private double _gapS;
     private int _lowestSaid;
@@ -68,10 +68,6 @@ internal sealed class ApproachWatch
     public ApproachFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (session.Events.OfType<SessionChanged>().Any())
-        {
-            _countedAt.Clear(); // the session clock starts over: a car counted late in practice was quiet for as long into the race
-        }
         if (session.PlayerCar is not { } me || MarksS.Count == 0 || !Applies(session, me))
         {
             _leadIdx = null;
@@ -104,7 +100,7 @@ internal sealed class ApproachWatch
     private ApproachFact? Count(Session session, Car me, List<Coming> faster, int leadAt)
     {
         Coming lead = faster[leadAt];
-        bool quiet = _countedAt.TryGetValue(lead.Car.Idx, out double at) && session.SessionTime - at < QuietS;
+        bool quiet = _counted.IsQuiet(session, lead.Car.Idx);
         bool sameApproach = _leadIdx is not null && (_leadIdx == lead.Car.Idx || (_named && quiet)); // the string's next car
         double before = sameApproach ? _gapS : double.MaxValue;
         if (!sameApproach)
@@ -135,13 +131,9 @@ internal sealed class ApproachWatch
         {
             cars.Add(faster[i].Car);
         }
-        if (_countedAt.Count + cars.Count > MaxCars)
-        {
-            _countedAt.Clear();
-        }
         foreach (Car car in cars)
         {
-            _countedAt[car.Idx] = session.SessionTime;
+            _counted.Said(session, car.Idx);
         }
         bool oneClass = !cars[0].SameClass(me) && cars.TrueForAll(c => c.SameClass(cars[0]));
         _group = (cars.Count, oneClass ? session.ClassNounOf(cars[0].Idx) : null);

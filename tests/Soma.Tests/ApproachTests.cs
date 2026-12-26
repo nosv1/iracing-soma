@@ -74,11 +74,12 @@ public class ApproachTests
     {
         var watch = new ApproachWatch();
         _ = new[] { 10, 4.9 }.Select((back, i) => watch.Update(At(1500 + i, SessionType.Practice, new Behind(1, back)))).ToList();
-        Session race = At(1, SessionType.Race, new Behind(1, 10));
-        race.Events.Add(new SessionChanged(0, 0));
-        Assert.Null(watch.Update(race));
-        Assert.Equal(["Prototype approaching, 5 seconds"],
-            [.. new[] { 10, 4.9 }.Select((back, i) => watch.Update(At(100 + i, SessionType.Race, new Behind(1, back)))?.ToSpeech()).OfType<string>()]);
+        Session[] race = [.. new[] { 10, 4.9 }.Select((back, i) => At(100 + i, SessionType.Race, new Behind(1, back)))];
+        Array.ForEach(race, s => s.SubSessionId++);
+        race[0].Events.Add(new SessionChanged(0, 0));
+        Assert.Null(watch.Update(race[0]));
+        race[0].Events.Clear();
+        Assert.Equal(["Prototype approaching, 5 seconds"], [.. race.Select(s => watch.Update(s)?.ToSpeech()).OfType<string>()]);
     }
 
     /// <summary>First seen inside the window (a start, off pit road): not counted in, as the lapping car call.</summary>

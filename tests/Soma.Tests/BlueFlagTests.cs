@@ -46,10 +46,9 @@ public class BlueFlagTests
     {
         var watch = new BlueFlagWatch();
         Assert.Equal(["P1 lapping you, 5 seconds back"], Said(watch, (1499, 0.1), (1500, 0.07), (1501, 0.05)));
-        Session next = At(1, 0.2);
-        next.Events.Add(new SessionChanged(0, 0));
-        Assert.Null(watch.Update(next));
-        Assert.Equal(["P1 lapping you, 5 seconds back"], Said(watch, (80, 0.2), (90, 0.07), (91, 0.05)));
+        Session[] next = [At(80, 0.2), At(90, 0.07), At(91, 0.05)];
+        Array.ForEach(next, s => s.SubSessionId++);
+        Assert.Equal(["P1 lapping you, 5 seconds back"], [.. next.Select(s => watch.Update(s)?.ToSpeech()).OfType<string>()]);
     }
 
     private static readonly double[] Closing = [0.07, 0.05, 0.03, 0.01];

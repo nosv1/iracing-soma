@@ -386,7 +386,7 @@ internal sealed class Pipeline(
             waiting.Add(leave);
         }
         _ahead.RemoveAll(a => !waiting.Contains(a.Fact));
-        foreach (EventFact fact in waiting)
+        foreach (EventFact fact in waiting.Where(f => !Handler.OnOtherSide(f, session)))
         {
             EventFact now = Handler.AtSayTime(fact, session);
             int at = _ahead.FindIndex(a => ReferenceEquals(a.Fact, fact));
@@ -860,6 +860,7 @@ internal sealed class Pipeline(
             CautionMoment? moment = _cautionClock.Update(_session);
             due.AddRange(_scheduler.AtCaution(moment, _session.CautionOut)
                 .Where(f => !(f is StrategyFact && _cautionClock.PittedThisCaution))); // already pitted: stale
+            due.RemoveAll(f => Handler.OnOtherSide(f, _session)); // waited for its spot, and he has passed the car since
             foreach (EventFact fact in due)
             {
                 EventFact said = Named(Handler.NamedIfInterrupted(AsSaidNow(fact, _session), _lastSaid), said: true);

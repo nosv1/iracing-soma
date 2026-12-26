@@ -37,6 +37,9 @@ another car are from before. Code: `Soma.Core/DriverNames.cs`, applied in `Pipel
   in"): races, at the start of a call about a car ahead or behind, or after a pass, when it isn't the one he last heard: "You're P8". At the
   end of the call it was cut off eight times out of eight at Michigan.
 - **Whose name** is fixed when the call is made, so a place changed while it waits doesn't change the driver.
+- **Passed since:** a call about a car ahead isn't said once he has passed it, nor one about a car behind once it has passed him, waiting for
+  its spot or cut off by the spotter (12-25, Langley: "Catching P6 Seams" came back as "Catching P7 Seams" with Seams behind him).
+- **Quiet times** (a car just said isn't said again for 60 s; the pit exit 30 s) start over with each session (`QuietCars.cs`).
 - **Still by position:** a run of cars ("the P2 to P4 group"), qualifying (P1, the iRating line), his own place, "After P5" in Safe
   to rejoin (clips rendered ahead), and any car iRacing gives no name for. Another class is "a prototype", a lapped car that.
 - **Replays for the golden transcripts** say positions: they're in a public repo.
@@ -232,7 +235,7 @@ paces against mine". `Approach.cs`.
 - **Counted** at 5, 3 and 1 s (a setting): "Prototype approaching, 5 seconds", "3 seconds", "1 second". Several classes
   together, or his own: "Faster car approaching".
 - **A string is one call:** cars each within 2 s of the next (his 1.5 to 2; a setting): "3 prototypes approaching, 5 seconds".
-  A car counted in stays quiet for 60 s, forgotten when the session changes.
+  A car counted in stays quiet for 60 s.
 - **After another call** the count says what it's counting (his): "3 seconds to approaching prototype". The lapping car's and
   the hot lap's countdown say their whole line again.
 - First seen inside the watch window (a start, off pit road): not counted in until it drops out, as the lapping car.
@@ -290,6 +293,10 @@ After his checkered in qualifying, once his result reaches the YAML (`ResultsPos
 later in a lone qualifying): "P6, 3.5 off P1" ("P1, 0.7 clear of P2" when on pole), plus "0.5 off
 P15 for iRating" when the iRating line (break-even position) is ahead of him. Then, until the session
 ends, places lost as later runners post times, "Down to P7": on track only at spot 1 or spot 2 (12-25), in the pits as they come. Fixture `quali_wrap`.
+
+A lap with an incident is "Invalid lap" at the line. One iRacing throws out without an incident (a touch of the wall) isn't known until it
+posts the lap, about 1.7 s later: said as a lap at the line, then "Invalid lap, down to P8", and the lap before it stands (12-25). The
+wrap-up waits for iRacing's time. Fixture `quali_wall_lap`.
 
 ## Catching or managing; fastest behind (12-09)
 

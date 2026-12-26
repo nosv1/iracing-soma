@@ -1316,6 +1316,14 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**12-25 night, after the second Langley race (P13 to P3; branch `claude/passed-and-invalid`, his OK to build, not merged):**
+- **Built:** a qualifying lap iRacing throws out after the line is taken back; a call about a car isn't said once it's on his other side; the five
+  watches that keep a car quiet share one memory. Texts in backlog-done.
+- **He asked** if the standard still held after a compaction. It hadn't in places: copies patched instead of shared, docs changed in one place of
+  four. **Lesson:** read CODING.md again after a compaction, before the next line of code.
+- **Open:** five methods over 60 lines and no check for it (Bugs and debt).
+- **`b98ec02`'s message** says Ricard 12-20; the recording is 12-22.
+
 **12-25 evening, his answers after the second Michigan race, the bug list and the Python (merged, his OK; publishing waits for the sim to be closed):**
 - **The engineer's calls get through in traffic now**, "Still there" waiting for the engineer is **all right with him**, and the pace car calls and
   "Get ready" sound good. That race had no caution, so the human test (Pace car on an oval) stays under Next.

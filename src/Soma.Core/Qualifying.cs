@@ -8,8 +8,8 @@ namespace Soma;
 /// settled for <see cref="DropSettleS"/>. When
 /// the session cools down, a wrap-up ("Qualified P7, ..."). 12-11 Langley: iRacing showed the checkered halfway
 /// through his second lap, so a wrap-up on the checkered spoke for his first lap only. A lap with an incident
-/// doesn't count (12-11 Charlotte: four wheels off, iRacing threw the lap out, Soma said "Up to P1" from P4); an
-/// incident that lands after the line (an off in the last tenth) is missed.</summary>
+/// doesn't count (12-11 Charlotte: four wheels off, iRacing threw the lap out, Soma said "Up to P1" from P4); and
+/// one iRacing throws out after the line is taken back (<see cref="LapVerdictWatch"/>): "Invalid lap, down to P8".</summary>
 internal sealed class QualifyingWatch
 {
     /// <summary>Two lap times closer than this are the same lap.</summary>
@@ -29,6 +29,13 @@ internal sealed class QualifyingWatch
     private double? _checkeredAt;
     private double _bestS = -1;
     private int? _saidPosition;
+
+    /// <summary>His best lap so far, and the best before it, in case iRacing throws it out.</summary>
+    private (int Lap, double Before)? _counted;
+
+    /// <summary>iRacing hasn't posted his last lap yet: the wrap-up waits. Set by the player.</summary>
+    public bool LapOpen { get; set; }
+
     private (int Position, double Since)? _drop;
 
     public QualifyingFact? Update(Session session)
@@ -41,6 +48,7 @@ internal sealed class QualifyingWatch
             _checkeredAt = null;
             _bestS = -1;
             _saidPosition = null;
+            _counted = null;
             _drop = null;
             _lastDist = null;
             return null;
@@ -50,11 +58,39 @@ internal sealed class QualifyingWatch
         {
             _checkeredAt = session.SessionTime;
         }
+        bool takenBack = TakeBack(session);
         if (session.State == SessionState.CoolDown)
         {
-            return _ended ? null : WrapUp(session);
+            return _ended || LapOpen ? null : WrapUp(session);
         }
-        return NewLap(session) ?? Dropped(session, atSpot);
+        return NewLap(session) ?? (takenBack ? Invalid(session) : Dropped(session, atSpot));
+    }
+
+    /// <summary>iRacing threw out the lap that was his best: the one before it stands.</summary>
+    private bool TakeBack(Session session)
+    {
+        if (_counted is not { } counted || session.PlayerCar is not { } me
+            || !me.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps)
+            || !laps.TryGetValue(counted.Lap, out Lap? lap) || lap.Clean != false)
+        {
+            return false;
+        }
+        (_bestS, _counted, _drop) = (counted.Before, null, null);
+        return true;
+    }
+
+    /// <summary>A lap that doesn't count: where the best one leaves him, if there is one.</summary>
+    private QualifyingFact Invalid(Session session)
+    {
+        int? before = _saidPosition;
+        if (_bestS <= 0)
+        {
+            _saidPosition = null;
+            return new QualifyingFact(0, null, null, null, QualifyingCall.Invalid);
+        }
+        QualifyingFact standing = Standing(session, _bestS, QualifyingCall.Invalid);
+        _saidPosition = standing.Position;
+        return standing with { Before = before };
     }
 
     private static bool OnTrack(Session session) => session.PlayerInCar && !session.PlayerOnPitRoad;
@@ -82,17 +118,16 @@ internal sealed class QualifyingWatch
         {
             return null;
         }
-        bool valid = done.Clean != false;
-        bool improved = valid && (_bestS <= 0 || lap < _bestS - SameLapS);
-        _bestS = improved ? lap : _bestS;
         _drop = null;
-        int? before = _saidPosition;
-        if (!valid && _bestS <= 0)
+        if (done.Clean == false)
         {
-            return new QualifyingFact(0, null, null, null, QualifyingCall.Invalid);
+            return Invalid(session);
         }
-        QualifyingCall call = !valid ? QualifyingCall.Invalid
-            : before is null ? QualifyingCall.FirstLap
+        bool improved = _bestS <= 0 || lap < _bestS - SameLapS;
+        _counted = improved ? (done.LapNumber, _bestS) : null;
+        _bestS = improved ? lap : _bestS;
+        int? before = _saidPosition;
+        QualifyingCall call = before is null ? QualifyingCall.FirstLap
             : improved ? QualifyingCall.Improved : QualifyingCall.NoImprovement;
         QualifyingFact standing = Standing(session, _bestS, call);
         _saidPosition = standing.Position;

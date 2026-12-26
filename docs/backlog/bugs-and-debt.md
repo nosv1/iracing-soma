@@ -6,6 +6,9 @@
 - **Lone qualifying counts cars that aren't on his track**: rejoin, pit exit and yellow calls
 - **"Hot lap behind" can come late**: after a car sat in its box
 - **Fastest lap misses each car's first timed laps**: before it has a place
+- **A fastest lap can be one iRacing threw out**: rare
+- **A repeated passing call keeps its old gap and group**: "P4 to P6 group ahead"
+- **Methods over 60 lines, and nothing checks**: five, the longest 179
 
 Parked:
 
@@ -33,6 +36,24 @@ Parked:
 
 - **Fastest lap misses each car's first timed laps** (12-25, same work): a car's laps before it has a place aren't kept, so "Fastest lap" and a race's
   opening pace miss them. Using them changes race lines (six recordings), so on its own, with that diff read.
+
+### A fastest lap can be one iRacing threw out
+
+- **A fastest lap can be one iRacing threw out** (12-25, the sweep after the qualifying lap at Langley): "Fastest lap" and "Personal best" go by the
+  line and don't take a lap back. Rare: in races.db's practices and races, 14 laps of other cars' beat that car's best and weren't kept, and none
+  of his. Its mark also stands, so a slower real best isn't said.
+
+### A repeated passing call keeps its old gap and group
+
+- **A repeated passing call keeps its old gap and group** (12-25, the sweep after "Catching P7 Seams"): cut off and said again, a gap call is
+  measured afresh, but "P4 to P6 group ahead" and its gap are as they were at the pass (Langley: three tries over 11 s).
+
+### Methods over 60 lines, and nothing checks
+
+- **Methods over 60 lines, and nothing checks** (12-25, his: "make sure we're still following coding standard"): rule 4 is 60 lines a method, and the
+  C# analyzers don't measure it. Over: `Pipeline.Handle` 179, `Handler.OnFrame` 171, `Pipeline.ApplyTuning` 92, `Player.HandleFrame` 80,
+  `Session.FromFrame` 75. A test that measures every method, with these five as a list that only shrinks, then split them one at a time, the
+  golden transcripts unchanged.
 
 ### Stop cost leftovers
 

@@ -28,6 +28,8 @@ internal sealed class Session
     public bool PlayerInCar { get; set; }
     /// <summary>The player's own incident count this session; -1 unknown (trimmed fixtures).</summary>
     public int PlayerIncidents { get; set; } = -1;
+    /// <summary>iRacing's time for his last lap: 0 before the first, -1 for one it threw out; null unknown (trimmed fixtures).</summary>
+    public double? PlayerLastLapS { get; set; }
     public IncidentLimits IncidentLimits { get; set; } = IncidentLimits.None;
     /// <summary>Metres; 0 when the YAML lacks it (hand-made fixtures).</summary>
     public double TrackLengthM { get; set; }
@@ -429,6 +431,7 @@ internal sealed class Session
             State = frame.SessionState,
             PlayerInCar = frame.IsOnTrack,
             PlayerIncidents = frame.PlayerIncidents,
+            PlayerLastLapS = frame.PlayerLastLapS,
             IncidentLimits = frame.Info.Weekend.Incidents ?? IncidentLimits.None,
             TrackLengthM = frame.Info.Weekend.TrackLengthM,
             Info = frame.Info,
@@ -551,6 +554,7 @@ internal sealed class Session
         State = newSession.State;
         PlayerInCar = newSession.PlayerInCar;
         PlayerIncidents = newSession.PlayerIncidents;
+        PlayerLastLapS = newSession.PlayerLastLapS;
         IncidentLimits = newSession.IncidentLimits;
         TrackLengthM = newSession.TrackLengthM;
         Info = newSession.Info;

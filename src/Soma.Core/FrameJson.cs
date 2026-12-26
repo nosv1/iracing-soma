@@ -49,6 +49,7 @@ internal static class FrameJson
             IsOnTrack = Required(root, IrsdkVars.IsOnTrack, tick).GetBoolean(),
             SessionState = (SessionState)ReadOptionalInt(root, IrsdkVars.SessionState, (int)SessionState.Invalid),
             PlayerIncidents = ReadOptionalInt(root, IrsdkVars.PlayerCarMyIncidentCount, -1),
+            PlayerLastLapS = root.TryGetProperty(IrsdkVars.LapLastLapTime, out _) ? ReadOptionalDouble(root, IrsdkVars.LapLastLapTime) : null,
             TrackWetness = ReadOptionalInt(root, IrsdkVars.TrackWetness, 0),
             Precipitation = root.TryGetProperty(IrsdkVars.Precipitation, out _) ? ReadOptionalDouble(root, IrsdkVars.Precipitation) : -1,
             Weather = WeatherReader.SampleOf(root),

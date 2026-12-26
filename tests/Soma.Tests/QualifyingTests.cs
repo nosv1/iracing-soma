@@ -41,6 +41,13 @@ public class QualifyingTests
     public void OutLapOffDoesNotTaintTheFirstLap() =>
         Assert.Equal(["P2, 1.9 off P1"], Said("quali_out_lap_off"));
 
+    /// <summary>His, 12-25 Langley: he touched the wall on his second lap. No incident, so at the line (105.4 s) it's a lap: 16.985,
+    /// P7. iRacing's last lap time reads -1 1.5 s later: the 17.518 stands, P8. Soma went on with P7 and said "Qualified P11"
+    /// when he started P13.</summary>
+    [Fact]
+    public void ALapIracingThrowsOutAfterTheLineIsTakenBack() =>
+        Assert.Equal(["P8, 1.0 off P1, 0.2 off P7 for iRating", "Up to P7, 0.5 off P1", "Invalid lap, down to P8"], Said("quali_wall_lap"));
+
     [Fact]
     public void WrapUpWhenItCoolsDown() =>
         Assert.Equal(["Qualified P7, 0.4 off P1"], Said("quali_cooldown"));

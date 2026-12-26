@@ -40,6 +40,44 @@ public class CutOffTests
     public void AHotLapGetsTheGapNow() =>
         Assert.Equal("Hot lap behind, 4 seconds", Handler.Again(new HotLapFact(5, First: true, CarIdx: 1), With(-0.045))?.ToSpeech());
 
+    /// <summary>His, 12-25 Langley: "Catching P6 Seams next lap" cut off at 207 s, then he passed Seams (car 2), and at 218 s it was said
+    /// again as "You're P6 / Catching P7 Seams next lap". Said while Seams is ahead; nothing once he's behind.</summary>
+    [Fact]
+    public void ACarHeHasPassedIsntCaughtAgain()
+    {
+        var caught = new CaughtFact(6, 0.3, new GapFact(6, 0.4, CarIdx: 2), new CatchProjection(1, 0));
+        var player = new Player(new PlayerConstants([]));
+        Session? session = null;
+        var said = new List<(bool Ahead, string? Said)>();
+        foreach (Frame frame in Recordings.Loader("langley_passed_seams").Frames())
+        {
+            session = Handler.OnFrame(session, frame, player).Session;
+            if (session is { PlayerCar: { } me } && session.Cars.TryGetValue(2, out Car? seams))
+            {
+                said.Add((seams.Position < me.Position, Handler.Again(caught, session)?.ToSpeech()));
+            }
+        }
+        Assert.Contains(said, s => s.Ahead);
+        Assert.All(said.Where(s => s.Ahead), s => Assert.NotNull(s.Said));
+        Assert.Contains(said, s => !s.Ahead);
+        Assert.All(said.Where(s => !s.Ahead), s => Assert.Null(s.Said));
+    }
+
+    /// <summary>The same for every call about a car ahead or behind (car 1; him P3): nothing once it's on his other side.</summary>
+    [Theory]
+    [InlineData(4, false)]
+    [InlineData(2, true)]
+    public void ACallAboutACarStopsWhenItChangesSides(int position, bool ahead)
+    {
+        Session session = With(ahead ? 0.02 : -0.02);
+        session.Cars[0].Position = 3;
+        session.Cars[1].Position = position;
+        EventFact[] aheadOfHim = [new SlowestAheadFact(2, 0.1) { CarAbout = 1 }, new WentOffFact(2, 1, 3, 1, Damage: false), new PassFact(2, 2, null, null) { CarAbout = 1 }];
+        EventFact[] behindHim = [new BehindFact(4, 0.3, 1.8, CarIdx: 1), new PullingAwayFact(4, 1)];
+        Assert.All(aheadOfHim, f => Assert.Equal(ahead, Handler.Again(f, session) is not null));
+        Assert.All(behindHim, f => Assert.Equal(!ahead, Handler.Again(f, session) is not null));
+    }
+
     [Fact]
     public void ACallWithNoGapIsSaidAsItWas() =>
         Assert.Equal("Checkered flag", Handler.Again(new FlagsChangedFact(SessionFlags.Checkered), With(0.1))?.ToSpeech());

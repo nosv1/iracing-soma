@@ -18,20 +18,13 @@ internal sealed class LappedAheadWatch
     /// <summary>A car said isn't said again for this long (passed, then repassed it in the pits).</summary>
     public const double QuietS = 60;
 
-    /// <summary>Rule 3: cars remembered (the field, at most).</summary>
-    public const int MaxRemembered = 64;
-
     private int? _carIdx;
     private double _gapS;
-    private readonly Dictionary<int, double> _saidAt = [];
+    private readonly QuietCars _said = new(QuietS);
 
     public LappedAheadFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (session.Events.OfType<SessionChanged>().Any())
-        {
-            _saidAt.Clear(); // the session clock starts over: the last race's times would be quiet far into this one
-        }
         Car? me = session.PlayerCar;
         if (!session.IsRace || me is not { LapDist: >= 0, TrackSurface: TrackSurface.OnTrack or TrackSurface.OffTrack }
             || session.BeforeStart || session.Flags.HasFlag(SessionFlags.Checkered) || session.CautionOut
@@ -45,14 +38,14 @@ internal sealed class LappedAheadWatch
         _carIdx = lapped.Car.Idx;
         _gapS = gapS;
         if (before <= MarkS || gapS > MarkS
-            || (_saidAt.TryGetValue(lapped.Car.Idx, out double at) && session.SessionTime - at < QuietS))
+            || _said.IsQuiet(session, lapped.Car.Idx))
         {
             return null;
         }
         if (!lapped.Car.SameClass(me))
         {
             // Another class: awareness only, no place or gap (12-13, his: "next car is a X").
-            Remember(lapped.Car.Idx, session.SessionTime);
+            _said.Said(session, lapped.Car.Idx);
             return new LappedAheadFact(1, MarkS, [], lapped.Car.Idx) { OtherClass = session.ClassNameOf(lapped.Car.Idx) };
         }
         List<Car> clump = Clump(session, me, lapped.Car, paceS);
@@ -60,25 +53,12 @@ internal sealed class LappedAheadWatch
         int last = clump.FindLastIndex(c => IsLapped(me, c)); // 0 at least: the clump starts from a lapped car
         clump.RemoveRange(last + 1, clump.Count - last - 1);
         List<Car> lappedCars = [.. clump.Where(c => IsLapped(me, c))];
-        if (_saidAt.Count + lappedCars.Count > MaxRemembered)
-        {
-            _saidAt.Clear();
-        }
         foreach (Car car in lappedCars)
         {
-            _saidAt[car.Idx] = session.SessionTime;
+            _said.Said(session, car.Idx);
         }
         int[] racing = [.. clump.Where(c => !IsLapped(me, c) && c.SameClass(me)).Select(c => c.Position).Order()];
         return new LappedAheadFact(lappedCars.Count, MarkS, racing, lapped.Car.Idx);
-    }
-
-    private void Remember(int carIdx, double time)
-    {
-        if (_saidAt.Count >= MaxRemembered)
-        {
-            _saidAt.Clear();
-        }
-        _saidAt[carIdx] = time;
     }
 
     /// <summary>A car of another class he's really catching (12-15, his): its last green lap is slower than his typical

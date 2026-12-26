@@ -24,22 +24,15 @@ internal sealed class BlueFlagWatch
     /// places three times in two minutes after his long repair).</summary>
     public const double QuietS = 60;
 
-    /// <summary>Rule 3: cars remembered for <see cref="QuietS"/> (the field, at most).</summary>
-    public const int MaxRemembered = 64;
-
     private int? _carIdx;
     private double _gapS = double.MaxValue;
-    private readonly Dictionary<int, double> _countedAt = [];
+    private readonly QuietCars _counted = new(QuietS);
     /// <summary>The lowest mark said this approach: a car hovering at a mark says it once.</summary>
     private int _lowestSaid = int.MaxValue;
 
     public BlueFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (session.Events.OfType<SessionChanged>().Any())
-        {
-            _countedAt.Clear(); // the session clock starts over: the last race's times would be quiet far into this one
-        }
         Car? me = session.PlayerCar;
         if (!session.IsRace || me is not { LapDist: >= 0, TrackSurface: TrackSurface.OnTrack or TrackSurface.OffTrack }
             || session.Flags.HasFlag(SessionFlags.Checkered) || session.CautionOut)
@@ -57,7 +50,7 @@ internal sealed class BlueFlagWatch
         }
         bool first = _carIdx != l.car.Idx;
         bool armed = first || _gapS > MarksS[0];
-        if (armed && _countedAt.TryGetValue(l.car.Idx, out double at) && session.SessionTime - at < QuietS)
+        if (armed && _counted.IsQuiet(session, l.car.Idx))
         {
             return null; // counted in a moment ago; stays quiet (and _carIdx unchanged)
         }
@@ -73,11 +66,7 @@ internal sealed class BlueFlagWatch
         _lowestSaid = passed;
         if (named)
         {
-            if (_countedAt.Count >= MaxRemembered)
-            {
-                _countedAt.Clear();
-            }
-            _countedAt[l.car.Idx] = session.SessionTime;
+            _counted.Said(session, l.car.Idx);
         }
         return new BlueFact(l.car.Position, passed, First: named, l.car.Idx);
     }
@@ -120,7 +109,7 @@ internal sealed class BlueFlagWatch
             {
                 continue;
             }
-            if (behindS > WindowS && _armed.Count < MaxRemembered)
+            if (behindS > WindowS && _armed.Count < QuietCars.MaxCars)
             {
                 _armed.Add(car.Idx); // seen beyond the window: it may be counted in from here
             }

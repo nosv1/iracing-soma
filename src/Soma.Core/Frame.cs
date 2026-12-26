@@ -38,6 +38,8 @@ internal sealed record Frame
     public SessionState SessionState { get; init; } = SessionState.Invalid;
     /// <summary>The player's own incident count this session; -1 in trimmed fixtures that lack it.</summary>
     public int PlayerIncidents { get; init; } = -1;
+    /// <summary>iRacing's time for his last lap: 0 before the first, -1 for one it threw out; null in fixtures that lack it.</summary>
+    public double? PlayerLastLapS { get; init; }
     /// <summary>irsdk_TrackWetness: 0 unknown, 1 dry ... 7 extremely wet; 0 in fixtures that lack it.</summary>
     public int TrackWetness { get; init; }
     /// <summary>irsdk_Precipitation, 0 to 1; -1 in fixtures that lack it.</summary>

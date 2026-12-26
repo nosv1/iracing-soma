@@ -202,7 +202,7 @@ internal sealed class WindowQueue
     private bool Relevant(Held held, Session session) => held.Fact switch
     {
         WentOffFact off => session.PlayerCar is { } me && session.Cars.TryGetValue(off.CarIdx, out Car? car)
-            && !car.OnPitRoad && car.TrackSurface != TrackSurface.NotInWorld && car.Position < me.Position
+            && !car.OnPitRoad && car.TrackSurface != TrackSurface.NotInWorld && !Handler.OnOtherSide(off, session)
             && Gaps.LiveS(session, car, me) is { } gap && gap <= WentOffWindowS,
         CarPitsFact pits => session.SessionTime <= pits.Exit.AtS + CarPitsFact.StaleAfterS
             && (pits.Moment == CarPitsMoment.Leaving || StillIn(held, pits.CarIdx, session)),

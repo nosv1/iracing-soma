@@ -16,21 +16,14 @@ internal sealed class HotLapWatch
     /// <summary>A car counted in isn't counted again for this long.</summary>
     public const double QuietS = 60;
 
-    /// <summary>Rule 3: cars remembered (the field, at most).</summary>
-    public const int MaxRemembered = 64;
-
     private int? _carIdx;
     private double _gapS;
     private int _lowestSaid = int.MaxValue;
-    private readonly Dictionary<int, double> _countedAt = [];
+    private readonly QuietCars _counted = new(QuietS);
 
     public HotLapFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (session.Events.OfType<SessionChanged>().Any())
-        {
-            _countedAt.Clear(); // the session clock starts over
-        }
         Car? me = session.PlayerCar;
         if (session.IsRace || session.SessionType == SessionType.LoneQualify || MarksS.Count == 0 || me is not { OnOutLap: true, LapDist: >= 0 }
             || me.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack) || Nearest(session, me) is not { } hot)
@@ -44,8 +37,7 @@ internal sealed class HotLapWatch
         _gapS = hot.GapS;
         int top = MarksS.Max();
         bool approach = first || before > top; // a new approach: named, and the quiet time checked
-        if (hot.GapS > top
-            || (approach && _countedAt.TryGetValue(hot.Car.Idx, out double at) && session.SessionTime - at < QuietS))
+        if (hot.GapS > top || (approach && _counted.IsQuiet(session, hot.Car.Idx)))
         {
             return null;
         }
@@ -64,11 +56,7 @@ internal sealed class HotLapWatch
         _lowestSaid = said;
         if (approach)
         {
-            if (_countedAt.Count >= MaxRemembered)
-            {
-                _countedAt.Clear();
-            }
-            _countedAt[hot.Car.Idx] = session.SessionTime;
+            _counted.Said(session, hot.Car.Idx);
         }
         return new HotLapFact(said, First: approach, hot.Car.Idx);
     }
