@@ -224,7 +224,7 @@
         + `${against ? versusCells(beside.get(l.lap), kinds.get(l.lap)) : ""}<td class="db-bar"><div><i style="width:${w}%"></i>${against ? versusTick(beside.get(l.lap), zero, span) : ""}</div></td><td>${n(l.fuelL)}</td><td>${n(burn, 2)}</td><td class="db-inc">${up}</td>${lapWeather(weatherOf.get(l.lap))}</tr>`;
     }).join("");
     const versusHead = against ? `<th title="${esc(against.rival.name)}'s lap at the same moment; the small number is its lap when it isn't yours">${esc(shortName(against.rival.name))}</th><th title="Your lap time less theirs: + you were slower, − you were quicker">You ±</th>` : "";
-    return `<div class="db-scroll"><table class="db-t db-laps-t"><thead><tr><th>Lap</th><th>Time</th>${versusHead}<th title="how far the lap was off ${mixed ? "your best on that track, wet or dry" : against ? "the best lap of you both" : "your best"}: a full bar is 4 % or more${against ? "; the tick is theirs" : ""}">Off best</th><th title="litres in the tank at the end of the lap">Fuel</th><th title="litres the lap used">Used</th><th title="incident points on the lap">Inc</th><th title="the track's temperature, on average over the lap">°C</th><th title="km/h, and where the wind came from, on average over the lap; ~ from all over">Wind</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="db-scroll"><table class="db-t db-laps-t"><thead><tr><th>Lap</th><th>Time</th>${versusHead}<th class="db-bar" title="how far the lap was off ${mixed ? "your best on that track, wet or dry" : against ? "the best lap of you both" : "your best"}: a full bar is 4 % or more${against ? "; the tick is theirs" : ""}">Off best</th><th title="litres in the tank at the end of the lap">Fuel</th><th title="litres the lap used">Used</th><th title="incident points on the lap">Inc</th><th title="the track's temperature, on average over the lap">°C</th><th title="km/h, and where the wind came from, on average over the lap; ~ from all over">Wind</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   const shortName = name => { const w = name.replace(/\d+$/, "").trim().split(/\s+/).filter((x, i) => i === 0 || !/^(jr|sr|i{1,3}|iv|v)\.?$/i.test(x)); return w[w.length - 1] || name; };
   // Why a lap isn't pace, in a word; "" when it is.
@@ -382,8 +382,8 @@
       }).join("");
       return win + rows;
     }).join("");
-    return `<section class="grp db-sections"><h3>Sections <span class="bf-hint">${d.sectionsMine ? "yours for this track" : "Soma's picks for this track, cut where your long flat-out runs end, never at the line"} (edit them on the Track tab); each run's window is its median + ${d.slowPercent} %, and a time over it is marked; wind in km/h, against you (head), behind you (tail) or across</span></h3>`
-      + `<table class="db-t"><thead>${head}</thead><tbody>${body}</tbody></table></section>`;
+    return `<section class="grp db-sections"><h3>Sections <span class="bf-hint">${d.sectionsMine ? "yours" : `<span title="cut where your long flat-out runs end, never at the line">Soma's picks</span>`}, edited on the Track tab</span></h3>`
+      + `<div class="db-scroll"><table class="db-t"><thead>${head}</thead><tbody>${body}</tbody></table></div><p class="note">≤ is the run's median + ${d.slowPercent} %; a time over it is amber.${w ? " Wind in km/h: head is against you, tail behind you." : ""}</p></section>`;
   }
 
   // Where the fuel weight's cost came from (12-22): his fuel plans here, or the panel's placeholder.
@@ -398,19 +398,20 @@
 
   // The tread at the session's last reading (12-23, his): a last row when it isn't the last stop's. In a race, the set as it
   // finished; iRacing updates it in the box and when the car leaves the track.
-  function treadEndRow(d, pct) {
+  function treadEndRow(d, pct, repairs) {
     const end = d.treadEnd;
     const last = d.stops.length ? d.stops[d.stops.length - 1].treadLeft : null;
     if (!end || (last && end.every((v, i) => pct(v) === pct(last[i])))) return "";
-    return `<tr><td title="tread at the session's last reading: after the flag in a race">End</td><td></td><td></td><td></td><td></td>${end.map(v => `<td>${pct(v)}</td>`).join("")}<td></td><td></td></tr>`;
+    return `<tr><td title="tread at the session's last reading: after the flag in a race">End</td><td></td><td></td><td></td><td></td>${end.map(v => `<td>${pct(v)}</td>`).join("")}${"<td></td>".repeat(repairs)}</tr>`;
   }
 
   function stopsTable(d) {
     const pct = v => v == null ? "–" : Math.round(v);
-    const end = treadEndRow(d, pct);
+    // The repair columns only when a stop had any, and a black flag on a line of its own: the table fits its column (12-25).
+    const needed = d.stops.some(s => s.repairS > 0), offered = d.stops.some(s => s.optRepairS > 0), end = treadEndRow(d, pct, needed + offered);
     if (!d.stops.length && !end) return "";
-    const rows = d.stops.map(s => `<tr><td>${s.lap}${s.blackFlag ? (s.stoppedS > 0 ? " · black flag" : " · black flag, drive-through") : ""}</td><td>${n(s.laneS)}</td><td>${n(s.stoppedS)}</td><td>${n(s.fuelAddedL)}</td><td>${s.tyresChanged}</td>${s.treadLeft.map(v => `<td>${pct(v)}</td>`).join("")}<td>${s.repairS > 0 ? n(s.repairS) : ""}</td><td>${s.optRepairS > 0 ? (s.optRepairDoneS != null ? `${n(s.optRepairDoneS)} of ${n(s.optRepairS)}` : n(s.optRepairS)) : ""}</td></tr>`).join("") + end;
-    return `<section class="grp"><h3>Stops</h3><div class="db-scroll"><table class="db-t"><thead><tr><th>Lap</th><th title="seconds on pit road">Lane s</th><th title="seconds stopped in the box">Stop s</th><th>Fuel L</th><th>Tyres</th><th title="tread left, %">LF %</th><th>RF %</th><th>LR %</th><th>RR %</th><th title="required repairs">Repair s</th><th title="optional repairs done of those on offer (iRacing keeps what's done for the next stop)">Optional s</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+    const rows = d.stops.map(s => `${s.blackFlag ? `<tr class="win"><td colspan="${9 + needed + offered}">Black flag, ${s.stoppedS > 0 ? "stopped" : "drive-through"}</td></tr>` : ""}<tr><td>${s.lap}</td><td>${n(s.laneS)}</td><td>${n(s.stoppedS)}</td><td>${n(s.fuelAddedL)}</td><td>${s.tyresChanged}</td>${s.treadLeft.map(v => `<td>${pct(v)}</td>`).join("")}${needed ? `<td>${s.repairS > 0 ? n(s.repairS) : ""}</td>` : ""}${offered ? `<td>${s.optRepairS > 0 ? (s.optRepairDoneS != null ? `${n(s.optRepairDoneS)} of ${n(s.optRepairS)}` : n(s.optRepairS)) : ""}</td>` : ""}</tr>`).join("") + end;
+    return `<section class="grp"><h3>Stops</h3><div class="db-scroll"><table class="db-t db-stops-t"><thead><tr><th>Lap</th><th title="seconds on pit road">Lane s</th><th title="seconds stopped in the box">Stop s</th><th>Fuel L</th><th>Tyres</th><th title="tread left, %">LF %</th><th>RF %</th><th>LR %</th><th>RR %</th>${needed ? `<th title="required repairs">Repair s</th>` : ""}${offered ? `<th title="optional repairs done of those on offer (iRacing keeps what's done for the next stop)">Optional s</th>` : ""}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
   }
 
   function paceStrip(d) {
@@ -432,7 +433,7 @@
     const top = p.board[0].typicalS;
     const rows = p.board.map((r, i) => `<tr${r.me ? ` class="best"` : ""}><td>${i + 1}</td><td>${esc(r.name)}</td><td>${lapTime(r.typicalS)}</td>`
       + `<td>${i ? signed(r.typicalS - top, 3) : ""}</td><td>${lapTime(r.bestS)}</td><td>${r.laps}</td></tr>`).join("");
-    return `<div class="db-scroll"><table class="db-t"><thead><tr><th>#</th><th>Driver</th><th title="the median of their green laps">Typical</th>`
+    return `<div class="db-scroll"><table class="db-t db-names"><thead><tr><th>#</th><th>Driver</th><th title="the median of their green laps">Typical</th>`
       + `<th title="to the quickest typical">Gap</th><th>Best</th><th title="green laps counted">Laps</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
@@ -487,7 +488,7 @@
   function outTable(d) {
     const out = d.race?.out ?? [];
     if (!out.length) return "";
-    return `<section class="grp"><h3>Out of the race</h3><table class="db-t db-out"><thead><tr><th>Place</th><th>Driver</th><th title="laps done">Laps</th><th>Why</th></tr></thead><tbody>`
+    return `<section class="grp"><h3>Out of the race</h3><table class="db-t db-names db-out"><thead><tr><th>Place</th><th>Driver</th><th title="laps done">Laps</th><th>Why</th></tr></thead><tbody>`
       + out.map(o => `<tr><td>${o.place ? `P${o.place}` : "–"}</td><td>${esc(o.name)}</td><td>${o.laps}</td><td title="${esc(OUT[o.why][1])}">${OUT[o.why][0]}</td></tr>`).join("") + `</tbody></table></section>`;
   }
 
