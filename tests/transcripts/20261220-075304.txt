@@ -1,5 +1,5 @@
 S0   1282.98  engineer  Cold tyres
-S0   1283.88  spotter   Car coming, at turn 1 with you
+S0   1283.88  spotter   Car coming, just ahead of you at turn 1
 S0   1288.28  engineer  Black flag
 S0   1288.68  engineer  Hot lap behind, 1 second
 S0   1293.48  engineer  Hot lap behind, 1 second
