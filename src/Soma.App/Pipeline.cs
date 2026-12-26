@@ -221,6 +221,11 @@ internal sealed class Pipeline(
 
     private SessionInfo? _info;
 
+    private Frame? _latest;
+
+    /// <summary>The weather in the latest frame (12-25, the briefing's tiles); null before one.</summary>
+    public SessionWeather? Weather => SessionWeather.Now(Volatile.Read(ref _latest)?.Weather);
+
     private int _sessionType;
 
     /// <summary>Rule 3: facts waiting from outside the frame loop.</summary>
@@ -710,6 +715,7 @@ internal sealed class Pipeline(
         }
         Volatile.Write(ref _weekend, frame.Info.Weekend);
         Volatile.Write(ref _info, frame.Info);
+        Volatile.Write(ref _latest, frame);
         UpdatePriorBurn(frame);
         SomaSettings? current = settings?.Current;
         LiveCombo? here = LiveCombo.From(frame.Info);

@@ -177,6 +177,7 @@ internal static class Program
         track = pipeline.Weekend is { TrackId: > 0 } w ? new { id = w.TrackId, name = w.TrackName } : null,
         session = LiveCombo.From(pipeline.Info) is { } now ? new { trackId = now.TrackId, carId = now.CarId } : null, // the briefing follows it (12-11)
         grid = pipeline.Grid, // the briefing's grid (12-25)
+        weather = pipeline.Weather, // and its weather, now
         licence = pipeline.Licence is { } lic
             ? new { text = lic.Text, wanted = lic.Wanted, climbing = lic.Climbing, cpi = lic.Cpi, holds = lic.Holds, laps = lic.LapsPerIncident }
             : null, // the safety rating setting's note (12-24)

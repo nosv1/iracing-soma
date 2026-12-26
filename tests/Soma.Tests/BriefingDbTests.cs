@@ -25,10 +25,10 @@ public class BriefingDbTests(ITestOutputHelper output)
         {
             output.WriteLine($"{row.Status,-8} {row.What}: {row.Value} [{row.Source}]");
         }
-        foreach (BriefingCard card in report.Cards)
-        {
-            output.WriteLine($"card {card.Label}: {card.Big} ({card.Small})");
-        }
+        output.WriteLine($"{report.Head}");
+        Assert.Equal(35, report.Head.RaceLaps);
+        Assert.InRange(report.Head.BestLapS!.Value, 16, report.TypicalLapS!.Value);
+        Assert.Null(report.Head.Safety); // nothing loaded
         output.WriteLine($"quali {report.QualiLaps} laps: {report.QualiFuel?.Value} [{report.QualiFuel?.Source}]");
         Assert.Equal(2, report.QualiLaps);
         Assert.Equal(35, report.Laps);

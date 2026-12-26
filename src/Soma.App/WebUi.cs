@@ -269,6 +269,9 @@ internal sealed class WebUi : IDisposable
             case "/icon-512.png":
                 RespondFile(context, "image/png", "icon-512.png");
                 break;
+            case "/tiles.js":
+                RespondFile(context, "text/javascript; charset=utf-8", "tiles.js");
+                break;
             case "/briefing.js":
                 RespondFile(context, "text/javascript; charset=utf-8", "briefing.js");
                 break;

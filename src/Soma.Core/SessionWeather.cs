@@ -31,6 +31,9 @@ internal sealed record SessionWeather(double TrackStartC, double TrackEndC, doub
     /// pick; the 20 min race at Road America, 12-24, has 0.98).</summary>
     private const double SteadyShare = 0.5;
 
+    /// <summary>One moment's (12-25, the briefing: "you're in preparation instead of after the fact").</summary>
+    public static SessionWeather? Now(WeatherSample? sample) => sample is { } s ? Of([s], [], []) : null;
+
     /// <summary>Null when he never drove.</summary>
     public static SessionWeather? Of(IReadOnlyList<WeatherSample> samples, IReadOnlyList<DebriefRun> runs, IReadOnlyList<DebriefSection> sections)
     {
@@ -93,7 +96,7 @@ internal static class WeatherReader
     }
 
     /// <summary>Null when the frame lacks the wind, the track's temperature or where he is.</summary>
-    private static WeatherSample? SampleOf(JsonElement frame) =>
+    public static WeatherSample? SampleOf(JsonElement frame) =>
         RawJson.Double(frame, IrsdkVars.WindDir) is { } from && RawJson.Double(frame, IrsdkVars.WindVel) is { } wind
             && RawJson.Double(frame, IrsdkVars.TrackTempCrew) is { } track && RawJson.Double(frame, IrsdkVars.AirTemp) is { } air
             && RawJson.Double(frame, IrsdkVars.YawNorth) is { } heading && RawJson.Double(frame, IrsdkVars.LapDistPct) is { } pct

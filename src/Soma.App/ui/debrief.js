@@ -140,22 +140,11 @@
     [...$("db-body").querySelectorAll(".db-scroll")].forEach((e, i) => { e.scrollLeft = scrolled[i] ?? 0; });
   }
 
-  // Weather (12-25, his: "weather information throughout on that page"), while he was in the car. Wind is named by where it
-  // comes from; the map's arrow points where it blows.
-  const SKIES = ["Clear", "Partly cloudy", "Mostly cloudy", "Overcast"], POINTS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-  const NAMES = { N: "north", NE: "north-east", E: "east", SE: "south-east", S: "south", SW: "south-west", W: "west", NW: "north-west" };
-  const point = w => POINTS[Math.round(w.fromDeg / 45) % 8];
-  const whole = v => { const r = Math.round(v); return r === 0 ? 0 : r; }; // never "-0"
-  const from = w => whole(w.highKmh) === 0 ? "none" : w.shifting ? "from all over" : `from the ${NAMES[point(w)]}`;
-  const windText = w => whole(w.kmh) === 0 ? "0" : `${w.shifting ? "~" : point(w)} ${whole(w.kmh)}`;
+  // The weather's words are the tiles' (tiles.js, the briefing's too); the map's arrow points where the wind blows.
+  const { whole, from, windText, point } = somaTiles;
   function weatherItems(w) {
-    if (!w || w.error) return [["Weather", w === undefined ? "…" : "–", w === undefined ? "reading the recording" : w ? w.error : "you never drove in this session"]];
-    const a = whole(w.trackStartC), b = whole(w.trackEndC), sky = w.skies.map(k => SKIES[k] ?? "Unknown");
-    return [
-      ["Track temp", a === b ? `${a} °C` : `${a} → ${b} °C`, `air ${whole(w.airC)} °C`],
-      ["Wind", `${windText(w.wind)} km/h`, `${from(w.wind)}, ${whole(w.wind.lowKmh)} to ${whole(w.wind.highKmh)}`],
-      ["Sky", sky.length > 1 ? `${sky[0]} → ${sky[sky.length - 1].toLowerCase()}` : sky[0], `humidity ${whole(w.humidityPercent)} %, ${w.rain ? "rain" : "no rain"}`, "words"],
-    ];
+    return w && !w.error ? somaTiles.weather(w)
+      : [["Weather", w === undefined ? "…" : "–", w === undefined ? "reading the recording" : w ? w.error : "you never drove in this session"]];
   }
   // What the car meets in a section (12-25, his OK): head or tail first, it changes his speed, then the side wind, smaller. Showing only the
   // bigger read "cross 19" in both halves of Michigan: a tail wind in one, a head wind in the other.
@@ -167,10 +156,10 @@
   }
 
   // "from P9 · of 20"; with other classes, his place over all of them too.
-  const finishText = f => [f.started ? `from P${f.started}` : "", `of ${f.of}`, f.overall ? `P${f.overall} overall` : ""].filter(Boolean).join(" \u00b7 ");
+  const finishText = f => somaTiles.join([f.started ? `from P${f.started}` : "", `of ${f.of}`, f.overall ? `P${f.overall} overall` : ""]);
   // The iRating line (12-25, his: where it was against where he finished): the last place that still gains.
-  const ratingText = (r, f) => [r.change != null ? `${r.change < 0 ? "\u2212" : "+"}${Math.abs(r.change).toFixed(0)} est.` : "", r.strengthOfField ? `field ${r.strengthOfField}` : "",
-    r.line < 1 ? "even a win loses" : `P${r.line} or better gains${!f ? "" : f.place > r.line ? `, ${f.place - r.line} short` : f.place < r.line ? `, ${r.line - f.place} to spare` : ", just made it"}`].filter(Boolean).join(" \u00b7 ");
+  const ratingText = (r, f) => somaTiles.join([r.change != null ? `${somaTiles.points(r.change)} est.` : "", r.strengthOfField ? `field ${r.strengthOfField}` : "",
+    somaTiles.line(r.line, f?.of ?? Infinity) + (!f || r.line < 1 || r.line >= f.of ? "" : f.place > r.line ? `, ${f.place - r.line} short` : f.place < r.line ? `, ${r.line - f.place} to spare` : ", just made it")]);
   const fieldText = i => { const more = i.others - i.fewer - i.same; return `field's middle ${i.middle}x, ${more ? `${more} of ${i.others}` : "nobody"} had more`; };
   // Qualifying against his race pace on the same kind of track, wet or dry; nothing to hold it against when the race had none of it.
   function qualifyingText(d, q) {
@@ -187,7 +176,6 @@
       [`Best${tag}`, lapTime(q.myBestS), q.bestPlace && q.bestOf > 1 ? `${q.bestPlace} of ${q.bestOf} · class best ${lapTime(q.classBestS)}` : ""],
     ];
     const race = d.race, yellow = d.laps.filter(l => l.caution).length;
-    // Two rows in a race (12-25, his screenshot: eleven tiles left Sky alone under ten): how it went and his pace, then the rest.
     const top = [
       ...(d.finish ? [["Finished", `P${d.finish.place}`, finishText(d.finish)]] : []),
       ...(race?.rating ? [["iRating", race.rating.mine, ratingText(race.rating, d.finish)]] : []),
@@ -200,8 +188,7 @@
       ["Incidents", `${inc}x`, [`${d.incidents.length} ${d.incidents.length === 1 ? "time" : "times"}`, race?.fieldIncidents ? fieldText(race.fieldIncidents) : ""].filter(Boolean).join(" \u00b7 ")],
       ...weatherItems(weather),
     ];
-    const row = items => `<div class="db-facts">${items.map(([k, v, s, kind]) => `<div><span>${esc(k)}</span><b${kind ? ` class="${kind}"` : ""}>${esc(v)}</b><small>${esc(s ?? "")}</small></div>`).join("")}</div>`;
-    return race ? row(top) + row(rest) : row([...top, ...rest]);
+    return somaTiles.rows(top, rest);
   }
 
   // Wet and dry apart (12-20, his): a heading where the track changes, and each lap against the best of its own kind.

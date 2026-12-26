@@ -193,6 +193,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             : Briefing.QualiExit(qAsk with { Run = qPlan.Laps }, qPlan, new QualiExitCosts(qLap, facts.DriveThrough ?? 0, settings.QualiExitBufferS));
         return report with
         {
+            Head = report.Head with { Safety = BriefingRows.Allows(now?.Info, report.Head.RaceLaps, settings.DesiredSafetyRating) },
             TankL = facts.TankL,
             BeforeGreenLaps = facts.BeforeGreen.Laps,
             LitresPerLap = facts.PerLap,

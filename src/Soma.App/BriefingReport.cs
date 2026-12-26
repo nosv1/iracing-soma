@@ -122,11 +122,26 @@ internal sealed record BriefingRow(string What, string Status, string Value, str
     public List<string> Evidence { get; init; } = [];
 }
 
-internal sealed record BriefingCard(string Label, string Big, string Small);
+/// <summary>The numbers in the tiles across the top (12-25, his: the briefing's and the Debrief's match). Null: not known yet.
+/// <paramref name="StopS"/>: a stop's time in the lane and the box, before the fill.</summary>
+internal sealed record BriefingHead(double? BestLapS, double? LeadersLapS, double? LapsATank, double? StopS, int RacesHere, int? BestFinishHere)
+{
+    /// <summary>The race's laps, its stops off the clock; the stops for fuel.</summary>
+    public int? RaceLaps { get; init; }
+
+    public int? Stops { get; init; }
+
+    /// <summary>Null outside an official session.</summary>
+    public SafetyAllows? Safety { get; init; }
+}
+
+/// <summary>What his safety rating allows (12-25): his licence, the rating he wants, the incidents this race's laps allow on the way
+/// there, null without its laps, and the laps one takes.</summary>
+internal sealed record SafetyAllows(string Text, double Wanted, int? Allowed, double LapsEach);
 
 /// <summary>The race briefing tab's content (Chris, 12-10 mock, 12-11 math).</summary>
 internal sealed record BriefingReport(
-    string Ready, List<BriefingCard> Cards, List<BriefingRow> Plan, List<BriefingRow> Rows, List<BriefingRow> Todo, int? Laps, double? Minutes)
+    string Ready, BriefingHead Head, List<BriefingRow> Plan, List<BriefingRow> Rows, List<BriefingRow> Todo, int? Laps, double? Minutes)
 {
     public int? QualiLaps { get; init; }
 
@@ -175,20 +190,17 @@ internal sealed record BriefingReport(
         ArgumentNullException.ThrowIfNull(length);
         List<BriefingRow> rows = BriefingRows.Checklist(facts);
         int known = rows.Count(r => r.Status == "Known");
-        return new BriefingReport($"{known} of {rows.Count} known", CardsOf(facts), BriefingRows.Plan(facts, length, plan, reserveLaps),
+        return new BriefingReport($"{known} of {rows.Count} known", HeadOf(facts, length, plan), BriefingRows.Plan(facts, length, plan, reserveLaps),
             rows, BriefingRows.Todo(rows), length.Laps, length.Minutes);
     }
 
-    private static List<BriefingCard> CardsOf(BriefingFacts f) =>
-    [
-        new("Lap", Num.Lap(f.Typical), f.Best is { } b ? $"typical · best {Num.Lap(b)}" : "no green laps yet"),
-        new("Fuel", f.PerLap is { } l ? $"{Num.F(l, 2)} L" : "?", f.PerLap is > 0 and { } p && f.TankL > 0
-            ? $"a lap · {Num.F(f.TankL / p, 0)} a tank" : "a lap"),
-        new("Pit stop", f.DriveThrough is { } d ? $"~{Num.F(d + (f.BoxInS ?? 0) + (f.LaunchS ?? 0), 0)} s" : "?",
-            f.DriveThrough is null ? "no stops here yet" : f.Box.Count == 0 ? "lane only: box in and out unknown" : "+ the fill"),
-        new("Here before", f.Here.Count == 0 ? "none" : BriefingFacts.Count(f.Here.Count, "race"),
-            f.Here.Count == 0 ? "first race" : $"best P{f.Here.Select(s => s.Race.Finish ?? 99).Min()}"),
-    ];
+    private static BriefingHead HeadOf(BriefingFacts f, RaceLength length, RacePlan? plan) =>
+        new(f.Best, f.LeadersLap, f.PerLap is > 0 and { } perLap && f.TankL > 0 ? f.TankL / perLap : null,
+            f.DriveThrough is { } lane ? lane + (f.BoxInS ?? 0) + (f.LaunchS ?? 0) : null, f.Here.Count, f.Here.Select(s => s.Race.Finish).OfType<int>().Order().Cast<int?>().FirstOrDefault())
+        {
+            RaceLaps = length.Laps ?? plan?.LapsAfterStops,
+            Stops = plan?.Stops,
+        };
 }
 
 /// <summary>Number formats for the briefing: invariant, a lap as m:ss.ss past a minute.</summary>

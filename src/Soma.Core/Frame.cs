@@ -42,6 +42,8 @@ internal sealed record Frame
     public int TrackWetness { get; init; }
     /// <summary>irsdk_Precipitation, 0 to 1; -1 in fixtures that lack it.</summary>
     public double Precipitation { get; init; } = -1;
+    /// <summary>The weather now (12-25, the briefing's tiles); null in recordings that lack it.</summary>
+    public WeatherSample? Weather { get; init; }
     /// <summary>The tyre compound he's on (an index into the YAML DriverTires); -1 unknown.</summary>
     public int PlayerTireCompound { get; init; } = -1;
     public bool InPitStall { get; init; }

@@ -12,8 +12,9 @@
   let qrun = null, qpos = 0;
   let session = "", follow = true, watching = false, reads = 0;
   // grid: the loaded event's (StartingGrid), null without a race in it; gridFor: its track and car; gridDrawn: what's on screen, as text.
-  let grid = null, gridFor = "", gridDrawn = "";
-  const takeGrid = status => { grid = status?.grid ?? null; gridFor = keyOf(status?.session); };
+  // weather: the loaded session's now; brief: the briefing drawn; tilesDrawn: the tiles on screen, as text.
+  let grid = null, gridFor = "", gridDrawn = "", weather = null, brief = null, tilesDrawn = "";
+  const takeGrid = status => { grid = status?.grid ?? null; gridFor = keyOf(status?.session); weather = status?.weather ?? null; };
   const keyOf = c => c ? `${c.trackId}:${c.carId}` : "";
   const liveIndex = () => session ? combos.findIndex(c => keyOf(c) === session) : -1;
   const label = c => `${c.track} · ${c.car} (${c.sessions} ${c.sessions === 1 ? "session" : "sessions"})`;
@@ -49,16 +50,16 @@
     set: "The grid", provisional: 'The grid so far <span class="bf-hint">qualifying is open</span>',
     byIRating: 'The field <span class="bf-hint">by iRating, no grid yet</span>',
   };
-  const points = v => `${v < 0 ? "\u2212" : "+"}${Math.abs(v).toFixed(0)}`;
+  const points = somaTiles.points;
   function showGrid() {
-    const shown = grid && gridFor && keyOf(combos[pick]) === gridFor ? grid : null;
+    const here = gridFor && keyOf(combos[pick]) === gridFor, shown = here ? grid : null;
+    showTiles(shown, here ? weather : null);
     const text = JSON.stringify(shown);
     if (text === gridDrawn) return; // the page asks every 2 s: drawn only on a change
     gridDrawn = text;
     $("bf-grid").hidden = !shown;
     if (!shown) return;
     $("bf-grid-h").innerHTML = GRID_TITLES[shown.order];
-    $("bf-grid-facts").innerHTML = gridFacts(shown).map(([label, big, small]) => `<span>${esc(label)} <b>${esc(big)}</b> ${esc(small)}</span>`).join("");
     const cols = GRID_COLUMNS.filter(c => c.when(shown));
     $("bf-grid-rows").innerHTML = `<table class="db-t"><thead><tr>${cols.map(c => `<th scope="col"${c.title ? ` title="${c.title}"` : ""}>${c.head}</th>`).join("")}</tr></thead>`
       + `<tbody>${gridRows(shown, cols)}</tbody></table>`;
@@ -76,7 +77,7 @@
     { head: "iRating", when: () => true, cell: r => r.iRating || "\u2013" },
     { head: "Rank", title: "Place by iRating in your class. \u25b2 on the grid ahead of it, \u25bc behind it, by that many places",
       when: g => ordered(g) && g.expected != null, cell: r => r.rank == null ? "\u2013" : `${r.rank}${arrow(r.aheadOfRank)}` },
-    { head: "Time", title: "Best qualifying lap", when: ordered, cell: r => r.qualiS ? lapText(r.qualiS, 3) : "no time" },
+    { head: "Time", title: "Best qualifying lap", when: ordered, cell: r => r.qualiS ? lap(r.qualiS) : "no time" },
     { head: "Worth", title: "Your iRating change if you finish in this place, an estimate", when: () => true, cell: r => r.changeHere != null ? points(r.changeHere) : "" },
   ];
   function arrow(places) {
@@ -84,16 +85,38 @@
     const n = Math.abs(places), up = places > 0, says = `${n} ${n === 1 ? "place" : "places"} ${up ? "ahead of" : "behind"} iRating rank`;
     return `<span class="bf-move ${up ? "up" : "down"}" title="${says}"><span aria-hidden="true">${up ? "\u25b2" : "\u25bc"}${n}</span><span class="vh">, ${says}</span></span>`;
   }
-  function gridFacts(g) {
-    const facts = [], mine = g.rows.find(r => r.me);
-    if (g.myPlace) facts.push([g.order === "set" ? "You start" : "You're", `P${g.myPlace}`, `of ${g.rows.length}${g.overallPlace ? ` in class, P${g.overallPlace} overall` : ""}`]);
-    if (g.expected == null) return facts; // no ratings in this field
-    facts.push(["Expected", `P${g.expected}`, "by iRating"]);
-    facts.push(g.iRatingLine === 0 ? ["iRating line", "none", "even a win loses"]
-      : g.iRatingLine >= g.rows.length ? ["iRating line", "any finish", "gains"] : ["iRating line", `P${g.iRatingLine}`, "or better gains"]);
-    facts.push(["Your iRating", String(g.myIRating), ""], ["Strength of field", String(g.strengthOfField), ""]);
-    if (g.myPlace && mine?.changeHere != null) facts.push([g.order === "set" ? "Finish where you start" : "Finish there", points(mine.changeHere), ""]);
-    return facts;
+  // The tiles (12-25, his): the Debrief's, in the same places, saying what's expected. What races.db or iRacing doesn't have is left out;
+  // the field, what his safety rating allows and the weather come with the loaded session.
+  const { join, lap } = somaTiles;
+  function expectedTiles(g) {
+    if (g?.expected == null) return g?.myPlace ? [["Start", `P${g.myPlace}`, `of ${g.rows.length}`]] : []; // no ratings in this field
+    const mine = g.rows.find(r => r.me), start = g.myPlace ? `${g.order === "set" ? "you start" : "you're"} P${g.myPlace}${g.overallPlace ? `, P${g.overallPlace} overall` : ""}` : "";
+    return [["Expected", `P${g.expected}`, join([`by iRating, of ${g.rows.length}`, start])],
+      ["iRating", g.myIRating, join([g.myPlace && mine?.changeHere != null ? `${points(mine.changeHere)} est. from P${g.myPlace}` : "", `field ${g.strengthOfField}`, somaTiles.line(g.iRatingLine, g.rows.length)])]];
+  }
+  function raceTile(b) {
+    const h = b.head, stop = h.stopS ? `, ~${h.stopS.toFixed(0)} s${h.stops > 1 ? " each" : ""} + the fill` : "";
+    const stops = h.stops == null ? "" : h.stops === 0 ? "no stop" : `${h.stops} ${h.stops === 1 ? "stop" : "stops"}${stop}`;
+    return b.minutes != null ? ["Race", `${+b.minutes.toFixed(1)} min`, join([h.raceLaps ? `${h.raceLaps} laps` : "", stops])]
+      : ["Race", h.raceLaps ?? "\u2013", h.raceLaps ? join(["laps", stops]) : "needs its length"];
+  }
+  function tiles(b, g, w) {
+    const h = b.head, s = h.safety;
+    const top = [
+      ...expectedTiles(g), raceTile(b),
+      ["Here before", h.racesHere || "\u2013", h.racesHere ? join([h.racesHere === 1 ? "race" : "races", h.bestFinishHere ? `best P${h.bestFinishHere}` : ""]) : "first race"],
+      ["Typical", lap(b.typicalLapS), h.leadersLapS ? `leaders ${lap(h.leadersLapS)}` : b.typicalLapS ? "" : "no green laps yet"],
+      ["Best", lap(h.bestLapS), h.bestLapS ? "yours here" : ""],
+    ], rest = [
+      ["Fuel a lap", b.litresPerLap ? `${b.litresPerLap.toFixed(2)} L` : "\u2013", join([b.tankL ? `tank ${b.tankL.toFixed(1)} L` : "", h.lapsATank ? `${Math.floor(h.lapsATank)} laps` : ""])],
+      ...(s ? [["Incidents", s.allowed == null ? "\u2013" : `${s.allowed}x`, `${s.allowed == null ? "" : "allowed \u00b7 "}${s.text}, you want ${s.wanted.toFixed(2)}`]] : []),
+      ...(w ? somaTiles.weather(w) : []),
+    ];
+    return somaTiles.rows(top, rest);
+  }
+  function showTiles(g, w) {
+    const html = brief ? tiles(brief, g, w) : "";
+    if (html !== tilesDrawn) $("bf-tiles").innerHTML = tilesDrawn = html; // the page asks every 2 s: drawn only on a change
   }
   // The line goes under the last place that gains; none when every place does, or none do.
   function gridRows(g, cols) {
@@ -310,8 +333,8 @@
       reach = { tankL: b.tankL, perLap: b.litresPerLap, lapS: b.typicalLapS };
       showReach();
       $("bf-green").placeholder = Number.isFinite(b.beforeGreenLaps) ? String(+b.beforeGreenLaps.toFixed(2)) : "";
-      // The cards are information, not answers (12-14, his): one quiet line.
-      $("bf-cards").innerHTML = b.cards.map(k => `<span>${esc(k.label)} <b>${esc(k.big)}</b> ${esc(k.small)}</span>`).join("");
+      brief = b;
+      showGrid();
       const open = new Set([...document.querySelectorAll(".bf-ev[open]")].map(d => d.dataset.what));
       $("bf-qout").innerHTML = rows([b.qualiFuel, b.qualiExit].filter(Boolean), open);
       showSaved();

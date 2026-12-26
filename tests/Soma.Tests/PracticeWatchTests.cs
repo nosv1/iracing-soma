@@ -133,7 +133,7 @@ public class PracticeWatchTests
         Assert.Null(watch.LastReadUtc);
     }
 
-    private static BriefingReport Report(List<BriefingRow> rows, List<BriefingRow> todo) => new("", [], [], rows, todo, null, null);
+    private static BriefingReport Report(List<BriefingRow> rows, List<BriefingRow> todo) => new("", new BriefingHead(null, null, null, null, 0, null), [], rows, todo, null, null);
 
     private static void CopyRecording(string from, string to)
     {

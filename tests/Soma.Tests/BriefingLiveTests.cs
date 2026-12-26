@@ -81,6 +81,8 @@ public class BriefingLiveTests
         Assert.Equal("25 laps × 4 turns ÷ 44 corners an incident", row.Source);
         Assert.Contains("4x allowed in 50 laps", BriefingRows.SafetyRow(info, new RaceLength(50, null), null, 3.0)!.Value, StringComparison.Ordinal);
         var timed = new RacePlan(28, null, false, 28, 90, 1, 60, 25);
+        Assert.Equal((2, 3.0), (BriefingRows.Allows(info, 25, 3.0)!.Allowed, BriefingRows.Allows(info, 25, 3.0)!.Wanted)); // the tile's
+        Assert.Null(BriefingRows.Allows(info, null, 3.0)!.Allowed);
         Assert.Contains("2x allowed in 25 laps", BriefingRows.SafetyRow(info, new RaceLength(null, 30), timed, 3.0)!.Value, StringComparison.Ordinal);
     }
 

@@ -24,6 +24,8 @@ Checked against the code, the wiki and the human tests.
 
 ## Built 12-25
 
+- **The briefing's tiles match the Debrief's** (12-25, his: "the race briefing and the debrief page need to start matching ... those header panels").
+  Same places, same order, the live weather with them; the grid card's line of facts went into the tiles. How: the wiki, How the code works.
 - **"Cold tyres" twice** (12-25, found by the replays below: Nashville 12-19, Talladega 12-25). On an oval he gets in within 3 s of the pit exit, so it's
   said at once; half a second later iRacing counts the set he got in on, and it was taken for new tyres. `ColdTyres.cs`.
 - **Closing any copy of the page can end Soma** (his, 12-25: "all these bugs look like plumbing, you're good to churn through them"). Each page has an

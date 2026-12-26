@@ -51,6 +51,7 @@ internal static class FrameJson
             PlayerIncidents = ReadOptionalInt(root, IrsdkVars.PlayerCarMyIncidentCount, -1),
             TrackWetness = ReadOptionalInt(root, IrsdkVars.TrackWetness, 0),
             Precipitation = root.TryGetProperty(IrsdkVars.Precipitation, out _) ? ReadOptionalDouble(root, IrsdkVars.Precipitation) : -1,
+            Weather = WeatherReader.SampleOf(root),
             PlayerTireCompound = ReadOptionalInt(root, IrsdkVars.PlayerTireCompound, -1),
             InPitStall = root.TryGetProperty(IrsdkVars.PlayerCarInPitStall, out JsonElement stall) && stall.ValueKind == JsonValueKind.True,
             PitStopActive = root.TryGetProperty(IrsdkVars.PitstopActive, out JsonElement active) && active.ValueKind == JsonValueKind.True,

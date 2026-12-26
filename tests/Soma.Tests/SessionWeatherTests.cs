@@ -91,4 +91,17 @@ public class SessionWeatherTests
         Assert.Empty(WeatherReader.Read(Path.Combine(Recordings.Root, "road_america_wind"), RoadAmerica, 1));
         Assert.Empty(WeatherReader.Read(Path.Combine(Recordings.Root, "road_america_wind"), 1, 2));
     }
+
+    /// <summary>The briefing's weather (12-25) is the frame's own, one moment of what the Debrief reads: Road America, 16 km/h.</summary>
+    [Fact]
+    public void NowIsTheLatestFrames()
+    {
+        string line = File.ReadLines(Path.Combine(Recordings.Root, "road_america_wind", "frames.txt")).Last();
+        using var frame = System.Text.Json.JsonDocument.Parse(line);
+        SessionWeather now = SessionWeather.Now(WeatherReader.SampleOf(frame.RootElement))!;
+        Assert.Equal((now.Wind.Kmh, now.Wind.Kmh), (now.Wind.LowKmh, now.Wind.HighKmh));
+        Assert.InRange(now.Wind.Kmh, 10, 25);
+        Assert.Equal(now.TrackStartC, now.TrackEndC);
+        Assert.Null(SessionWeather.Now(Recordings.Frames("pace_in")[0].Weather)); // a fixture without it
+    }
 }

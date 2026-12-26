@@ -186,6 +186,11 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   of the clock, 3 or more, not of the matched pairs: **by his stints when he stopped, else by thirds** (his, 12-25). A stop is 2 s or more
   standing in his box: not a drive-through, nor waiting there for the start. Two with no lap between them are one break. A short stint keeps its row
   ("too few laps"); past 8 the longest are shown. A driver who stopped inside one of his stints has the lap noted ("stop L26"). In a race, laps after a car's finish are left out (the winner's slow lap back).
+- **The tiles across the top** (12-25, his: "the race briefing and the debrief page need to start matching"): `tiles.js` draws both pages', so the
+  words, the lap times and the weather can't differ. The same things in the same places: what's expected on the briefing (Expected, iRating, Race, Here
+  before, Typical, Best; Fuel, Incidents allowed, weather), what happened on the Debrief (Finished, iRating, Laps, Qualifying, Typical, Best; Fuel,
+  Incidents, weather). The briefing's field, allowance and weather come with the loaded session: the weather is the latest frame's (`Frame.Weather`),
+  the Debrief's the whole session's.
 - **What only a race has in the Debrief** (12-25, his: "do each of those"): `DebriefRace.cs`, all from races.db.
   - **Place by lap** (`PlaceByLap.cs`) is counted from the line crossings of his class: one more than the cars that did that lap before him.
     iRacing's own place (`laps.position`) isn't used: at the line it's still the lap before's, and it's over every class. A lap under half the car's
