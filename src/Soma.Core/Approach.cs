@@ -147,7 +147,7 @@ internal sealed class ApproachWatch
     private static List<Coming> Faster(Session session, Car me)
     {
         var coming = new List<Coming>();
-        foreach (Car car in session.Cars.Values.Take(MaxCars))
+        foreach (Car car in session.OnRoad.Take(MaxCars))
         {
             if (car.Idx == me.Idx || !car.InFrame(session) || (session.IsRace && car.SameClass(me)) || car.ClassId == Car.NoClass
                 || car.OnPitRoad || car.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack)

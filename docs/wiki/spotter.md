@@ -42,7 +42,7 @@ ahead. Code: `Soma.Core/PitExit.cs`.
   I have to stay in the pit exit area before I get on the track"; Pocono's 300 m "sounds right"). The place timed to is the first
   turn or the blend line, whichever is later: at Spa and the Red Bull Ring the blend line is at or past turn 1.
 - **Quiet:** under a caution, on his own out lap, for a car still on its way to its box (a drive-through is said once it's out),
-  and once a car.
+  and once a car. A car leaving for its first laps counts (12-25), but the pit's times are learned from cars with a timed lap.
 - **Turns** are the Track tab's (his, else Soma's picks). No map yet: within 2 s in front of him at the exit line.
 
 ## Cars coming as he leaves the pits (12-24, his)

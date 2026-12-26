@@ -25,7 +25,7 @@ internal static class Yellows
         Car? nearest = null;
         double nearestM = MaxAheadM;
         int cars = 0;
-        foreach (Car car in session.Cars.Values)
+        foreach (Car car in session.OnRoad)
         {
             double aheadM = (((car.LapDist - me.LapDist) % 1 + 1) % 1) * session.TrackLengthM;
             if (car.Idx == me.Idx || car.LapDist < 0 || aheadM > MaxAheadM || !IsInTrouble(car, session.TrackLengthM))
@@ -54,7 +54,8 @@ internal static class Yellows
     };
 }
 
-/// <summary>The car that caused a yellow: its position, and whether he has lapped it.</summary>
+/// <summary>The car that caused a yellow: its position (0: iRacing hasn't placed it, so it isn't named), and
+/// whether he has lapped it.</summary>
 internal sealed record YellowCause(int Position, bool Lapped)
 {
     /// <summary>Another class's car, as said ("a GTP"); null for his own class (12-13).</summary>

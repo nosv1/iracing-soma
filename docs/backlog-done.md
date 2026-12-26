@@ -24,6 +24,14 @@ Checked against the code, the wiki and the human tests.
 
 ## Built 12-25
 
+- **Cars with no timed lap are missing in practice and qualifying** (12-24, Claude, from the Glen practice of 12-20). iRacing gives a car
+  no position there until it has a timed lap, and Soma only took in cars with one. So Safe to rejoin, Hot lap behind, Faster car
+  approaching and Car exiting the pits didn't know about a car on its first laps. Built 12-25: they're followed beside the placed cars
+  (`Session.Unplaced`), and the calls about the road read both (`Session.OnRoad`): those four, the yellow's cause, and a car close by that
+  holds a call back. Whatever ranks or counts by place still sees placed cars only, so nothing can say "P0" and a race is as it was. At the
+  Red Bull Ring (12-09, his out lap) it said "Safe to rejoin" with cars 0.8 and 3.1 s back; now "Wait, 3 seconds".
+  Found on the way: iRacing took every place away for minutes at a time in the Ricard practice of 12-22, and Soma was blind to the whole
+  field; and before Soma had timed a lap, its or his, no car got "Hot lap behind" (its class's estimated lap is used now).
 - **The old Python** (12-25, his: "we can archive the python bits of this, don't delete, but can silence the tests"). In `archive/python`, its tests
   skipped. `trim_recording.py`, `split_events.py` and `make_icons.py` stayed where they were: still used. As it stood:
   - Ruff over baseline in the old Python (12-09): `player.py` SIM102, `session.py` PLR0911 + SIM102 (his WIP `f9a10f5`). Not fixed: nothing checks it.

@@ -34,6 +34,8 @@ Fixtures in the recorder's format (`frames.txt` + `yaml_history/`), read with `L
 | `quali_off_track` | 12-11 Charlotte trucks lone qualifying, 60–140 s: lap 1 30.566 at 103.0 s (P2, then P4 as others post); lap 2 four wheels off at 131.7 s, an incident, the line at 133.3 s; iRacing threw the lap out | `trim_recording.py` |
 | `quali_out_lap_off` | 10-20 lone qualifying, 55–160 s: off on the out lap at 65.6 s (incidents 0 to 1), out lap ends at 92.9 s, a clean first timed lap to 155.9 s (iRacing 63.021) | `trim_recording.py` |
 | `snmp_spin` | 12-13 Southern National race, 412–472 s: contact at 444 s spins him on the track (P4); stopped facing backwards, turns round from 460 s, pulls away at 463.5 s; the field streaming past | `trim_recording.py` |
+| `ring_out_lap_off` | 12-09 practice at the Red Bull Ring, 110–132 s: off on his out lap at 127 s; nobody has a timed lap yet (every position 0), the cars coming are 0.8, 3.1 and 9.3 s back | the same as `glen_practice_spin` |
+| `glen_practice_spin` | 12-20 IMSA practice at the Glen, 1338–1360 s: he spins at 1355 s and stands on the track until he resets at 1358.6 s; the fourth car coming, 9.6 s back at 1356.5 s, has no timed lap (position 0) | `trim_recording.py`, the first YAML only, drivers' names and ids replaced |
 | `blue_behind_p1` | 12-13 Southern National race, 612–653 s: him P2; at 651.2 s P1 1.9 s up the road, a lapped car 1.05 s beyond it (past the 1 s group gap) | `trim_recording.py` |
 
 ## Cutting a fixture from a real recording

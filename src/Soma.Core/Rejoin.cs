@@ -285,7 +285,7 @@ internal sealed class RejoinWatch
     private static List<(Car Car, double AtS)> Coming(Session session, Car me)
     {
         var coming = new List<(Car Car, double AtS)>();
-        foreach (Car car in session.Cars.Values.Take(MaxCars))
+        foreach (Car car in session.OnRoad.Take(MaxCars))
         {
             if (car.Idx == me.Idx || !car.InFrame(session) || car.LapDist < 0 || car.OnPitRoad
                 || !OnCircuit(car)

@@ -181,7 +181,7 @@ internal sealed class WindowQueue
         {
             return false;
         }
-        foreach (Car car in session.Cars.Values)
+        foreach (Car car in session.OnRoad)
         {
             if (car.Idx == me.Idx || car.TrackSurface != TrackSurface.OnTrack || car.OnPitRoad || car.EstTimeS is not { } est)
             {

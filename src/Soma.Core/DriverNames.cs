@@ -65,7 +65,7 @@ internal sealed class DriverNames
             PassFact pass => At(pass.Position),
             LeaveFact leave => At(leave.Position),
             BestLapFact { Mine: false, Position: { } position } => At(position),
-            FlagsChangedFact { Cause: { OtherClass: null } cause } => At(cause.Position),
+            FlagsChangedFact { Cause: { OtherClass: null, Position: > 0 } cause } => At(cause.Position),
             _ => -1,
         };
         return about < 0 ? fact : fact with { CarAbout = about };

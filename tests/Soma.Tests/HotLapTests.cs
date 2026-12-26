@@ -42,6 +42,18 @@ public class HotLapTests
     public void AlreadyCloseIsSaidAtOnce() =>
         Assert.Equal(["Hot lap behind, 3 seconds", "1 second"], Said(new HotLapWatch(), At(0, 0.03), At(1, 0.02), At(2, 0.01)));
 
+    /// <summary>Counted in late in practice, then again in qualifying, where the session clock starts over: the 60 s of quiet don't carry (12-25).</summary>
+    [Fact]
+    public void CountedInPracticeIsNoQuietInQualifying()
+    {
+        var watch = new HotLapWatch();
+        Assert.NotNull(watch.Update(At(1500, 0.03)));
+        Session qualifying = At(1, 0.03, meOnOutLap: false, type: SessionType.OpenQualify);
+        qualifying.Events.Add(new SessionChanged(0, 0));
+        Assert.Null(watch.Update(qualifying));
+        Assert.Equal("Hot lap behind, 3 seconds", watch.Update(At(100, 0.03, type: SessionType.OpenQualify))?.ToSpeech());
+    }
+
     [Fact]
     public void QuietOnHisHotLap() =>
         Assert.Empty(Said(new HotLapWatch(), At(0, 0.07, meOnOutLap: false), At(1, 0.03, meOnOutLap: false)));

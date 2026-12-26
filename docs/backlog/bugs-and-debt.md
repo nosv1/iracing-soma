@@ -2,7 +2,6 @@
 
 [Backlog](../backlog.md). The short list first, the full text of each below it.
 
-- **Cars with no timed lap are missing**: practice and qualifying: "Safe to rejoin" can't see them
 - **Stop cost leftovers**: long practice stops read short
 - **Closing any copy of the page can end Soma**
 - **Replays start without races.db**: short runs never get a fuel call
@@ -11,14 +10,6 @@
 - **Recorder tests**: one is skipped for an old reason; one can't run
 
 ## Full text
-
-### Cars with no timed lap are missing
-
-- **Cars with no timed lap are missing in practice and qualifying** (12-24, Claude, from the Glen practice of 12-20). iRacing gives a car
-  no position there until it has a timed lap, and Soma only takes in cars with one (`Car.CarsFromFrame`; races were fixed 12-09).
-  So Safe to rejoin, Hot lap behind, Faster car approaching and Car exiting the pits don't know about a car on its first laps.
-  "Safe to rejoin" is the one that matters. The calls as he leaves the pits do see them (`Session.Unplaced`). The fix: take them
-  in everywhere, with every call checked for a "P0"; the transcripts will show what changes.
 
 ### Stop cost leftovers
 

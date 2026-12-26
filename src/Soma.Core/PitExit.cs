@@ -228,7 +228,7 @@ internal sealed class PitExitWatch
             return null;
         }
         List<(int Idx, double AtExitS, double AtTurnS)> meets = [];
-        foreach (Car car in session.Cars.Values.Where(c => c.Idx != me.Idx && c.InFrame(session)).Take(MaxCars))
+        foreach (Car car in session.OnRoad.Where(c => c.Idx != me.Idx && c.InFrame(session)).Take(MaxCars))
         {
             if (ToExitS(session, car, spot) is { } its && mine.ExitS - its is >= -BesideS and { } atExit
                 && mine.TurnS - (its + spot.CarS) is { } atTurn && atTurn <= WithinS
@@ -299,7 +299,7 @@ internal sealed class PitExitWatch
     /// <summary>Who is on pit road and who has just left it; how long those took to the turn.</summary>
     private void Watch(Session session, Car? me, PitExitSpot spot)
     {
-        foreach (Car car in session.Cars.Values.Where(c => c.Idx != me?.Idx).Take(MaxCars))
+        foreach (Car car in session.OnRoad.Where(c => c.Idx != me?.Idx).Take(MaxCars))
         {
             if (!car.InFrame(session) || car.LapDist < 0)
             {
@@ -323,21 +323,26 @@ internal sealed class PitExitWatch
                 && gone >= LapClock.Ahead(spot.Exit, spot.Turn))
             {
                 _leftAt.Remove(car.Idx);
-                Learn(session.SessionTime - left, spot);
+                if (!session.Unplaced.ContainsKey(car.Idx))
+                {
+                    Learn(session.SessionTime - left, spot);
+                }
             }
-            LearnBlend(car, spot);
+            LearnBlend(session, car, spot);
         }
     }
 
-    /// <summary>The first frame a car that left the pits is on the track proper.</summary>
-    private void LearnBlend(Car car, PitExitSpot spot)
+    /// <summary>The first frame a car that left the pits is on the track proper. The pit's times and places are learned from cars
+    /// iRacing has placed, as <see cref="Session.PitExitPct"/> is: they carry into the race.</summary>
+    private void LearnBlend(Session session, Car car, PitExitSpot spot)
     {
         if (!_blending.Contains(car.Idx) || car.TrackSurface == TrackSurface.ApproachingPits)
         {
             return;
         }
         _blending.Remove(car.Idx);
-        if (car.TrackSurface == TrackSurface.OnTrack && LapClock.Ahead(spot.Exit, car.LapDist) is < TurnWithinLap and { } after)
+        if (!session.Unplaced.ContainsKey(car.Idx) && car.TrackSurface == TrackSurface.OnTrack
+            && LapClock.Ahead(spot.Exit, car.LapDist) is < TurnWithinLap and { } after)
         {
             if (_blendAfter.Count >= MaxTimes)
             {
