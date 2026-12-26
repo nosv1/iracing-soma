@@ -123,7 +123,7 @@ S2    851.53  spotter   Car left
 S2    855.53  spotter   Still there
 S2    859.53  spotter   Still there
 S2    860.33  spotter   Clear
-S2    867.63  engineer  Box this lap / Fuel only, add 13 litres
+S2    867.63  engineer  Box this lap / Fuel only, add 11 litres
 S2    872.73  engineer  5 laps to go
 S2    872.73  engineer  Fastest lap, P1, 1:47.52
 S2    889.73  spotter   Car right
