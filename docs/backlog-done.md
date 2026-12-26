@@ -24,6 +24,10 @@ Checked against the code, the wiki and the human tests.
 
 ## Built 12-25
 
+- **The old Python** (12-25, his: "we can archive the python bits of this, don't delete, but can silence the tests"). In `archive/python`, its tests
+  skipped. `trim_recording.py`, `split_events.py` and `make_icons.py` stayed where they were: still used. As it stood:
+  - Ruff over baseline in the old Python (12-09): `player.py` SIM102, `session.py` PLR0911 + SIM102 (his WIP `f9a10f5`). Not fixed: nothing checks it.
+  - Python version (`src/soma`, `tests/*.py`): reference only since the C# switch; delete when nothing needs it.
 - **Easy things the Debrief left out** (12-25, his: "There's a lot of things that could be on this debrief page that aren't ... it's like easy
   stuff", then "do each of those"; not overtakes: "never mind, don't include overtakes"). Races only: his place by lap under the lap chart, green and
   caution laps, his iRating with the field's strength and the line, his incidents against the field's middle, his qualifying lap against his

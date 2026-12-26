@@ -3,7 +3,7 @@
 # global.json keeps the build on the newest .NET 10 SDK: the runner also has .NET 11 previews, and
 # without it dotnet picked one (12-20: its CA2026 broke the build, a rule .NET 10 does not have).
 # Golden transcripts list their full recordings (local only, gitignored) as not checked here.
-# The Python version (src/soma) is reference only since the C# switch (12-08) and not checked.
+# The Python version (archive/python) is reference only since the C# switch (12-08) and not checked.
 # The coding standard: nosv1/nosv1 CODING.md.
 name: check
 on: [push, pull_request]

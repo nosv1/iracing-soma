@@ -1316,6 +1316,11 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**12-25 evening, his answers after the second Michigan race, and the Python:**
+- **The engineer's calls get through in traffic now**, "Still there" waiting for the engineer is **all right with him**, and the pace car calls and
+  "Get ready" sound good. That race had no caution, so the human test (Pace car on an oval) stays under Next.
+- **The old Python is in `archive/python`**, not deleted, its tests silenced. The `.venv` at the top stays: read-aloud runs from it.
+
 **12-25 evening, the Debrief's easy things (merged, his OK):**
 - **Built:** place by lap, green and caution laps, iRating and the line, incidents against the field, qualifying against race pace, who was out.
 - **Found:** `laps.position` is a lap behind (it matched the crossings on 1,047 of 1,486 laps in one-class races), and over every class. Use
@@ -1328,7 +1333,6 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 - **Built:** the voice losing a place's number ("P Moose" for "P15 Moose", 6 lines in 10 since names came in); short lap calls in traffic, his
   place first, "Still there" not over the engineer, calls on time at their spot; the Debrief's laps split at his stops, a key for the chart's
   marks, where he finished.
-- **Ask him after the race:** do the calls get through, is "Still there" waiting all right with him (a safety call), the short words.
 - **Not checked by ear or in the running page:** the voice was checked by its phonemes, the page from static samples.
 - **Open:** the engineer's lap calls don't check they fit before the next corner.
 

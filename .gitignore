@@ -12,7 +12,7 @@ voices/
 *.bin
 
 # Benchmark run logs
-bench/runs/
+archive/python/bench/runs/
 
 # Editable-install metadata (pip install -e .)
 *.egg-info/

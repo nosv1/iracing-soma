@@ -37,4 +37,4 @@ Every live run records to `recordings/<start>/` (gitignored): `frames.txt` (ever
 - **Test first**: a reported problem becomes a fixture and a failing test, then the fix. For a
   change in what's said, the golden is edited to the wanted transcript first.
 - **CI** (GitHub, Windows runner): strict build + all tests on every push. The Python check was
-  retired with the C# switch (12-08).
+  retired with the C# switch (12-08), and its tests are silenced in `archive/python` (12-25).

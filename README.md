@@ -41,8 +41,8 @@ Release vs dev builds, Stream Deck keys, logs and the settings file: [Running So
 ## Code and checks
 
 C# / .NET 10. `src/Soma.Core` is pure logic (no audio, network or SDK), `src/Soma.App` handles iRacing, voice and
-the settings page, and the xUnit tests are in `tests/Soma.Tests`. `src/soma` and `main.py` are the old Python
-version, kept for reference.
+the settings page, and the xUnit tests are in `tests/Soma.Tests`. The old Python version is in
+`archive/python`, kept for reference.
 
 ```bat
 dotnet build Soma.slnx -c Release

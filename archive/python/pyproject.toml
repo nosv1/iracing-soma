@@ -23,6 +23,11 @@ dev = [
     "types-pyyaml>=6.0.12.20260906",
 ]
 
+# Silenced (12-25): kept to read, not run. No file matches, and the tests' conftest isn't loaded.
+[tool.pytest.ini_options]
+python_files = ["silenced"]
+addopts = "--noconftest"
+
 # The coding standard: nosv1/nosv1 CODING.md (standard/mypy.ini, standard/ruff.toml). Strictest settings;
 # today's findings are in checks-baseline.json, which only shrinks (tools/check_baseline.py).
 [tool.mypy]

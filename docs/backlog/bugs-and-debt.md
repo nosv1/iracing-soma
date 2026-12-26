@@ -9,7 +9,6 @@
 - **A second event in one run gets no soma.log**
 - **Session YAML lags at an event start**: harmless; counted as errors
 - **Recorder tests**: one is skipped for an old reason; one can't run
-- **The old Python**: delete it, or fix its lint
 
 ## Full text
 
@@ -54,11 +53,3 @@
 - **Stale skipped test:** `RecorderTests.EveryYamlTickIsAFrameTick` says the C# recorder isn't written; it is.
 - **Tests can't run the recorder** (needs IRSDKSharper data): the per-event folder switch is
   checked by review and the split tool, not a test.
-
-### The old Python
-
-- **Ruff over baseline in the old Python** (12-09): `src/soma/player.py` SIM102, `src/soma/session.py`
-  PLR0911 + SIM102 (his WIP `f9a10f5`), so CI's ruff step fails. His code; or delete `src/soma`
-  (reference only since C#).
-- **Python version** (`src/soma`, `tests/*.py`): reference only since the C# switch; delete when
-  nothing needs it. `trim_recording.py` and `split_events.py` stay (tooling).

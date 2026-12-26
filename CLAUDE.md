@@ -36,8 +36,8 @@ are in [Strategy math](docs/wiki/strategy-math.md)).
   remainder stays as a smaller entry). A human test to run goes under Next until he has. `BacklogTests` fails when a list and
   its texts drift apart, a list gets too long, or the front page misses a topic.
 - **Stack:** C# / .NET 10. `src/Soma.Core` is pure logic (no audio, network or SDK), `src/Soma.App` is the
-  thin shell (iRacing, voice, settings page), `tests/Soma.Tests` is xUnit. `src/soma` (Python) is the
-  old version, reference only.
+  thin shell (iRacing, voice, settings page), `tests/Soma.Tests` is xUnit. `archive/python` is the
+  old version, reference only, its tests silenced.
 - **Runs on Windows, not WSL.** iRacing's telemetry is Windows shared memory.
 - **Recorded data drives development** (his rule, notes 12-08): record every live run, replay it, every
   bug he flags becomes a test from the recording first, golden transcripts diff every change in what's said.
