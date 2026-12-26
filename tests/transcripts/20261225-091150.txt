@@ -7,6 +7,7 @@ S0    207.45  engineer  Off track, you're at 3x
 S0    298.47  engineer  Debris
 S0    300.07  engineer  10 minutes left in practice
 S0    320.17  engineer  Debris
+S0    332.07  engineer  Faster car approaching, 5 seconds
 S0    444.37  engineer  Off track, you're at 4x
 S0    488.25  engineer  Fastest lap of the session, 1:51.09
 S0    514.57  engineer  Fastest lap, P6, 1:48.71
@@ -43,10 +44,13 @@ S1    139.37  engineer  Black flag
 S1    150.87  engineer  Loss of control, you're at 2x
 S1    156.47  engineer  Remember, cold tyres
 S1    158.57  engineer  Cold tyres
-S1    159.47  engineer  Pit exit clear
+S1    159.37  engineer  Pit exit clear
 S1    160.97  engineer  Invalid lap
+S1    170.07  engineer  Hot lap behind, 5 seconds
+S1    173.37  engineer  3 seconds
 S1    219.48  engineer  Remember, cold tyres
 S1    219.48  engineer  Radio call 2
+S1    228.88  engineer  Hot lap behind, 1 second
 S1    278.68  engineer  P1
 S1    286.18  spotter   Car right
 S1    290.18  spotter   Still there

@@ -13,6 +13,7 @@ S1    363.02  engineer  Off track, you're at 1x
 S1    390.62  engineer  Invalid lap, down to P30
 S1    492.72  engineer  Up to P27, 2.1 off P1, 0.2 off P24 for iRating
 S1    594.42  engineer  Up to P26, 1.8 off P1, 0.1 off P24 for iRating
+S1    594.92  spotter   Car exiting pits, beside you
 S1    600.02  engineer  10 minutes left in qualifying
 S1    685.03  engineer  Down to P27
 S1    900.03  engineer  5 minutes left in qualifying

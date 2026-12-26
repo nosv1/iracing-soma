@@ -3,7 +3,9 @@ S0     60.02  engineer  P13 or better gains iRating
 S0     61.02  engineer  session changed
 S0     99.52  engineer  Cold tyres
 S0    120.12  engineer  1 minute left in practice
-S0    127.22  spotter   Safe to rejoin
+S0    127.22  spotter   Wait, 3 seconds
+S0    129.22  spotter   Wait, 2 seconds
+S0    129.32  spotter   Wait, 8 seconds
 S0    132.72  spotter   Car right
 S0    133.12  engineer  Off track, you're at 1x
 S0    136.72  spotter   Still there

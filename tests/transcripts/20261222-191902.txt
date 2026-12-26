@@ -1,8 +1,15 @@
 S0   2898.85  engineer  Strength of field 2330. You're 18th of 26 by iRating
 S0   2898.85  engineer  P15 or better gains iRating
 S0   3167.60  engineer  Cold tyres
+S0   3177.10  engineer  Hot lap behind, 5 seconds
+S0   3193.42  engineer  3 seconds
 S0   3226.22  engineer  Remember, cold tyres
 S0   3226.22  engineer  Radio call 2
+S0   3230.22  engineer  Hot lap behind, 1 second
+S0   3253.02  engineer  Hot lap behind, 1 second
+S0   3254.42  engineer  Hot lap behind, 3 seconds
+S0   3255.32  engineer  1 second
+S0   3256.62  engineer  Hot lap behind, 1 second
 S0   3260.82  engineer  Fastest lap, P4, 2:03.01
 S0   3272.52  spotter   Car right
 S0   3273.72  spotter   Clear
