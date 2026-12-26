@@ -325,7 +325,7 @@ internal sealed class BoxAheadWatch
         double tankSpace = Math.Max(0, (session.Info?.FuelMaxL ?? 0) - atEntryL);
         // The laps after the stop: only the part every stop costs comes off (not the fill or the tyres), the safe side (12-20).
         int lapsLeft = Prior is { FixedS: > 0 } prior ? session.HisLapsLeftAfterStop(prior.FixedS) ?? plan.LapsLeft : plan.LapsLeft;
-        double needed = FuelWatch.FillLitres(plan with { LapsLeft = lapsLeft }, perLap, fuel.ReserveLaps(session, Prior?.FixedS ?? 0));
+        double needed = FuelWatch.FillLitres(plan with { LapsLeft = lapsLeft }, perLap, fuel.ReserveLaps(session, lapsLeft, Prior?.FixedS ?? 0));
         double litres = Math.Ceiling(Math.Min(Fill(needed, session.Info?.FuelMaxL ?? 0, Strategy), tankSpace));
         // Ovals: fuel only (his, 12-13: tyres there go by green running, another strategy, not designed yet).
         double ageAtEntryL = SetAgeL + (session.FuelLevelL - atEntryL);

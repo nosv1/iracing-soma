@@ -46,10 +46,10 @@ fuller list, with keeping and gaining places, is in [mission](mission.md#who-spe
   its last stop, or no leader's pace yet; and an oval, for overtime. Until 12-25 the lap was always in it (1.1, then 1.3). Road America
   12-25, his call on lap 11: 1020 s left, 45 of them the leader's stop, 8.83 laps to its last line: 110.4 s a lap for one more, against
   its 123.0, and the race's fastest was 122.3. He took 35 L, had 5.1 left at the flag and came out half a second behind the car that undercut
-  him; at 0.3 it's 31 L, 1.5 s less in the box.
-  **Open (12-25, his to decide before it's merged):** against the fuel he really used, 0.3 leaves 1.0 to 1.2 L at the flag at Road America, Motegi
-  and Monza, 4.4 at the Glen 12-15, and is **1.2 L short at Ricard** (23 laps after the stop, 2 % more a lap than the burn before it, likely the full
-  tank's weight). Claude's: 0.3 plus 3 % of the laps after the stop. The litres to add at a stop are `(laps left − laps of fuel + reserve) × L/lap`, up to the tank's space.
+  him; at 0.3 it's 31 L, 1.5 s less in the box; with the 3 % below, 32 L, 1.2 s.
+  **And 3 % of the laps after the stop** (his OK, 12-25; a setting): against the fuel he really used, 0.3 alone leaves 1.0 to 1.2 L at the flag
+  at Road America, Motegi and Monza, 4.4 at the Glen 12-15, and is 1.2 L short at Ricard (23 laps after the stop, 2 % more a lap than the burn
+  before it, likely the full tank's weight). The briefing's fuel has the 0.3 only: its burn is from whole races. The litres to add at a stop are `(laps left − laps of fuel + reserve) × L/lap`, up to the tank's space.
 - **The fill counts the stop's own time** (12-20, his, the Glen: "not sure why I had > 1 lap spare"), timed races: his
   laps left are counted with the stop's fixed part (drive-through, box, launch; races.db) taken off his driving time:
   `ceil(progress this lap + (leader's time to finish − fixed part) ÷ his pace)`. Not the fill or the tyres: any error is

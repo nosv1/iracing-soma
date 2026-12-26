@@ -42,13 +42,24 @@ internal sealed class FuelWatch
 
     public double SpareLaps { get; set; } = DefaultSpareLaps;
 
-    /// <summary>The reserve, in the fill only (<see cref="FillLitres"/>): the spare, and a whole lap when one more is possible: a timed
-    /// road race's extra lap (<see cref="Session.ExtraLapPossible"/>), or an oval's overtime.</summary>
-    public double ReserveLaps(Session session, double stopS = 0)
+    /// <summary>And this share of the laps after the stop (his OK, 12-25): the burn known before it is a little off over a long stint.
+    /// Ricard 12-22: 2 % more a lap over 23 laps, half a lap of fuel, and 0.3 alone was 1.2 L short.</summary>
+    public const double DefaultSparePercent = 3;
+
+    /// <summary>Set on the page.</summary>
+    public double SparePercent { get; set; } = DefaultSparePercent;
+
+    /// <summary>The reserve, in the fill only (<see cref="FillLitres"/>): the spare, its share of the laps after the stop, and a whole lap
+    /// when one more is possible: a timed road race's extra lap (<see cref="Session.ExtraLapPossible"/>), or an oval's overtime.</summary>
+    /// <param name="session">The session this frame.</param>
+    /// <param name="lapsLeft">His laps left, the one he's on (he stops at its end) included.</param>
+    /// <param name="stopS">The stop's fixed part, as <see cref="Session.HisLapsLeftAfterStop"/>.</param>
+    public double ReserveLaps(Session session, int lapsLeft, double stopS = 0)
     {
         ArgumentNullException.ThrowIfNull(session);
+        double share = Math.Max(0, lapsLeft - 1) * Math.Max(0, SparePercent) / 100;
         bool extraLap = session.DurationType == DurationType.Timed && session.ExtraLapPossible(BorderS, Math.Max(0, stopS));
-        return Reserve(SpareLaps, session.Info?.Weekend.IsOval == true || extraLap);
+        return Reserve(SpareLaps + share, session.Info?.Weekend.IsOval == true || extraLap);
     }
 
     /// <summary>The spare, and the lap that may come on top. The briefing counts a timed race's extra lap in its laps.</summary>

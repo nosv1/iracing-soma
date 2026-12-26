@@ -217,7 +217,7 @@ Parked:
 
 ### Heads-up: a car that stopped may get by you
 
-- **Heads-up: a car that stopped may get by you** (12-25, his, Road America `20261225-200243`: "I was passed immediately on pit exit, by a car I was
+- **Heads-up: a car that stopped may get by you** (saved for later, his, 12-25; designed and scored, not built. Road America `20261225-200243`: "I was passed immediately on pit exit, by a car I was
   not aware of"). Lazarte, 1.8 s behind him, stopped on lap 8 of 20; he stopped on 12 and Lazarte got by before turn 1. "A heads up would have been
   nice ... this is for the proof, not for the action" (an exception to every call carrying its fix). His math: a driver pits; is his pace from before
   that stop quicker than mine; if he might pass me, say so, "especially if there's only one car in the window". Whether to answer the stop or stay
@@ -238,7 +238,10 @@ Parked:
     | the last chance to box | 31, 19 of 20; 0.5 s off | 32, 20 of 20; 0.4 s off |
 
     So the gap warns first; the sections say more once there's a lap of them. **The stop's length matters most:** on the class's middle stop instead,
-    3 or 4 of 20 are missed. Use his own fill. In the call, the sections of his track map, not tenths (his question). Lazarte: level by the gap
+    3 or 4 of 20 are missed. Use his own fill. In the call, the sections of his track map, not tenths (his question).
+    **Nothing to store** (his question, 12-25): live, Soma sees every car's place on track each frame, so it needs the last two laps in memory, and
+    old races are scored from the recordings, 4 s a race. In races.db it'd be 42 MB for 12 sections (races.db is 33 MB now), and a re-read of every
+    recording. Lazarte: level by the gap
     0.3 into his out lap, with that lap's box still to come; his sections 0.2 s quicker over lap 10, even over lap 11.
   - **Open (his):** the words, and once or again when it changes. Claude's: once, at his first line where it's within 2 s, only with his own stop to
     come: "Lazarte has stopped, he may come out ahead of you". And at the pit exit, the car that's for position by name ("2 cars coming, at turn 1

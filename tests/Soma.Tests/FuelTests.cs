@@ -353,7 +353,7 @@ public class HisLapsLeftTests
         Car me = PaceWindowTests.WithLaps(0, 123.6, 123.6, 123.6, 123.6, 123.6);
         (me.Position, me.LapDist, me.EventLapsCompleted) = (8, 0, 11);
         (session.Cars[1], session.Cars[0], session.Positions[1]) = (leader, me, 1);
-        Assert.Equal(reserve, new FuelWatch().ReserveLaps(session, 45), 9);
+        Assert.Equal(reserve, new FuelWatch { SparePercent = 0 }.ReserveLaps(session, 9, 45), 9);
     }
 
     /// <summary>An oval keeps its lap for overtime; a road race of laps has none to come.</summary>
@@ -365,7 +365,20 @@ public class HisLapsLeftTests
         Session session = SessionFlagTests.SessionWith(SessionFlags.None);
         session.DurationType = DurationType.Laps;
         session.Info = new SessionInfo(new WeekendInfo(1, 2, TrackId: 9, IsOval: oval), [], [], 0);
-        Assert.Equal(reserve, new FuelWatch().ReserveLaps(session), 9);
+        Assert.Equal(reserve, new FuelWatch().ReserveLaps(session, 1), 9);
+    }
+
+    /// <summary>3 % of the laps after the stop (his OK, 12-25): 8 at Road America is 0.54 laps in all, 23 at Ricard 0.99, where 0.3 was
+    /// 1.2 L short of the flag at 3.45 L a lap.</summary>
+    [Theory]
+    [InlineData(1, 0.3)]
+    [InlineData(9, 0.54)]
+    [InlineData(24, 0.99)]
+    public void ALongStintHasMoreSpare(int lapsLeft, double reserve)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None);
+        session.DurationType = DurationType.Laps;
+        Assert.Equal(reserve, new FuelWatch().ReserveLaps(session, lapsLeft), 9);
     }
 
     /// <summary>A tank of 12 laps, 11 used: 14 left is 13 short, a stop and a lap; 13 left is a stop; 2 left is a lap.</summary>
