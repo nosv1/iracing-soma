@@ -1,0 +1,3852 @@
+---
+WeekendInfo:
+ Encoding: UTF8
+ Locale: "en-US"
+ TrackName: "watkinsglen 2021 fullnoloop"
+ TrackID: 435
+ TrackLength: 5.3959 km
+ TrackLengthOfficial: 5.43 km
+ TrackDisplayName: "Watkins Glen"
+ TrackDisplayShortName: "Watkins"
+ TrackConfigName: "Classic Boot"
+ TrackCity: "Watkins Glen"
+ TrackState: "NY"
+ TrackCountry: "USA"
+ TrackAltitude: 469.17 m
+ TrackLatitude: 42.341051 m
+ TrackLongitude: -76.928818 m
+ TrackNorthOffset: 3.1207 rad
+ TrackNumTurns: 11
+ TrackPitSpeedLimit: 64.37 kph
+ TrackPaceSpeed: 96.55 kph
+ TrackNumPitStalls: 43
+ TrackType: road course
+ TrackDirection: neutral
+ TrackWeatherType: Realistic
+ TrackSkies: Dynamic
+ TrackSurfaceTemp: 24.37 C
+ TrackSurfaceTempCrew: 24.37 C
+ TrackAirTemp: 18.37 C
+ TrackAirPressure: 29.10 Hg
+ TrackAirDensity: 1.17 kg/m^3
+ TrackWindVel: 5.63 m/s
+ TrackWindDir: 1.74 rad
+ TrackRelativeHumidity: 94 %
+ TrackFogLevel: 0 %
+ TrackPrecipitation: 15 %
+ TrackCleanup: 0
+ TrackDynamicTrack: 1
+ TrackVersion: 2026.12.16.02
+ SeriesID: 419
+ SeasonID: 6671
+ SessionID: 331226564
+ SubSessionID: 90883762
+ LeagueID: 0
+ LeagueSeasonID: 0
+ Official: 1
+ RaceWeek: 0
+ EventType: Practice
+ Category: SportsCar
+ SimMode: full
+ TeamRacing: 1
+ MinDrivers: 1
+ MaxDrivers: 16
+ DCRuleSet: DriveFairShare_AllMustDrive
+ QualifierMustStartRace: 0
+ NumCarClasses: 3
+ NumCarTypes: 17
+ HeatRacing: 0
+ AltAssetTag: IMSA
+ BuildType: Release
+ BuildTarget: Members
+ BuildVersion: 2026.12.16.02
+ RaceFarm: "US-East-OH"
+ WeekendOptions:
+  NumStarters: 50
+  StartingGrid: 2x2 inline pole on left
+  QualifyScoring: best lap
+  CourseCautions: off
+  StandingStart: 1
+  ShortParadeLap: 0
+  Restarts: single file
+  WeatherType: Realistic
+  Skies: Dynamic
+  WindDirection: N
+  WindSpeed: 3.22 km/h
+  WeatherTemp: 25.56 C
+  RelativeHumidity: 45 %
+  FogLevel: 0 %
+  TimeOfDay: 8:45 am
+  Date: 2027-04-01
+  EarthRotationSpeedupFactor: 1
+  Unofficial: 0
+  CommercialMode: consumer
+  NightMode: variable
+  IsFixedSetup: 0
+  StrictLapsChecking: default
+  HasOpenRegistration: 1
+  HardcoreLevel: 0
+  NumJokerLaps: 0
+  IncidentLimit: unlimited
+  IncidentWarningInitialLimit: unlimited
+  IncidentWarningSubsequentLimit: unlimited
+  FastRepairsLimit: 0
+  GreenWhiteCheckeredLimit: 0
+ TelemetryOptions:
+  TelemetryDiskFile: ""
+
+SessionInfo:
+ CurrentSessionNum: 0
+ Sessions:
+ - SessionNum: 0
+   SessionLaps: unlimited
+   SessionTime: 7200.0000 sec
+   SessionNumLapsToAvg: 0
+   SessionType: Practice
+   SessionTrackRubberState: moderate usage
+   SessionName: "PRACTICE"
+   SessionSubType: 
+   SessionSkipped: 0
+   SessionRunGroupsUsed: 1
+   SessionEnforceTireCompoundChange: 0
+   ResultsPositions:
+   - Position: 1
+     ClassPosition: 0
+     CarIdx: 23
+     Lap: 5
+     Time: 100.9925
+     FastestLap: 5
+     FastestTime: 100.9925
+     LastTime: -1.0000
+     LapsLed: 0
+     LapsComplete: 9
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 2
+     ClassPosition: 1
+     CarIdx: 16
+     Lap: 4
+     Time: 101.5036
+     FastestLap: 4
+     FastestTime: 101.5036
+     LastTime: 102.1636
+     LapsLed: 0
+     LapsComplete: 6
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 3
+     ClassPosition: 2
+     CarIdx: 44
+     Lap: 3
+     Time: 102.5912
+     FastestLap: 3
+     FastestTime: 102.5912
+     LastTime: 102.5912
+     LapsLed: 0
+     LapsComplete: 3
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 4
+     ClassPosition: 3
+     CarIdx: 9
+     Lap: 2
+     Time: 102.6026
+     FastestLap: 2
+     FastestTime: 102.6026
+     LastTime: -1.0000
+     LapsLed: 0
+     LapsComplete: 3
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 5
+     ClassPosition: 4
+     CarIdx: 8
+     Lap: 1
+     Time: 103.1808
+     FastestLap: 1
+     FastestTime: 103.1808
+     LastTime: 104.8769
+     LapsLed: 0
+     LapsComplete: 3
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 6
+     ClassPosition: 5
+     CarIdx: 15
+     Lap: 3
+     Time: 103.5589
+     FastestLap: 3
+     FastestTime: 103.5589
+     LastTime: -1.0000
+     LapsLed: 0
+     LapsComplete: 4
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 7
+     ClassPosition: 6
+     CarIdx: 12
+     Lap: 2
+     Time: 104.1753
+     FastestLap: 2
+     FastestTime: 104.1753
+     LastTime: 104.1753
+     LapsLed: 0
+     LapsComplete: 2
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 8
+     ClassPosition: 7
+     CarIdx: 25
+     Lap: 6
+     Time: 104.2285
+     FastestLap: 6
+     FastestTime: 104.2285
+     LastTime: -1.0000
+     LapsLed: 0
+     LapsComplete: 7
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 9
+     ClassPosition: 0
+     CarIdx: 39
+     Lap: 5
+     Time: 104.2455
+     FastestLap: 5
+     FastestTime: 104.2455
+     LastTime: -1.0000
+     LapsLed: 0
+     LapsComplete: 7
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 10
+     ClassPosition: 8
+     CarIdx: 13
+     Lap: 4
+     Time: 105.4378
+     FastestLap: 4
+     FastestTime: 105.4378
+     LastTime: -1.0000
+     LapsLed: 0
+     LapsComplete: 5
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 11
+     ClassPosition: 9
+     CarIdx: 29
+     Lap: 5
+     Time: 106.1251
+     FastestLap: 5
+     FastestTime: 106.1251
+     LastTime: 106.1251
+     LapsLed: 0
+     LapsComplete: 5
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 12
+     ClassPosition: 1
+     CarIdx: 14
+     Lap: 4
+     Time: 107.5587
+     FastestLap: 4
+     FastestTime: 107.5587
+     LastTime: 109.1104
+     LapsLed: 0
+     LapsComplete: 7
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 13
+     ClassPosition: 2
+     CarIdx: 20
+     Lap: 3
+     Time: 107.5635
+     FastestLap: 3
+     FastestTime: 107.5635
+     LastTime: 107.6362
+     LapsLed: 0
+     LapsComplete: 6
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 14
+     ClassPosition: 10
+     CarIdx: 32
+     Lap: 2
+     Time: 107.8162
+     FastestLap: 2
+     FastestTime: 107.8162
+     LastTime: 119.5476
+     LapsLed: 0
+     LapsComplete: 6
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 15
+     ClassPosition: 11
+     CarIdx: 46
+     Lap: 6
+     Time: 108.5245
+     FastestLap: 6
+     FastestTime: 108.5245
+     LastTime: 108.5245
+     LapsLed: 0
+     LapsComplete: 6
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 16
+     ClassPosition: 12
+     CarIdx: 36
+     Lap: 4
+     Time: 108.8720
+     FastestLap: 4
+     FastestTime: 108.8720
+     LastTime: 118.0593
+     LapsLed: 0
+     LapsComplete: 6
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 17
+     ClassPosition: 3
+     CarIdx: 35
+     Lap: 6
+     Time: 109.5611
+     FastestLap: 6
+     FastestTime: 109.5611
+     LastTime: 110.8696
+     LapsLed: 0
+     LapsComplete: 9
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 18
+     ClassPosition: 13
+     CarIdx: 47
+     Lap: 1
+     Time: 109.6595
+     FastestLap: 1
+     FastestTime: 109.6595
+     LastTime: 109.6595
+     LapsLed: 0
+     LapsComplete: 1
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 19
+     ClassPosition: 0
+     CarIdx: 1
+     Lap: 3
+     Time: 112.8726
+     FastestLap: 3
+     FastestTime: 112.8726
+     LastTime: -1.0000
+     LapsLed: 0
+     LapsComplete: 4
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 20
+     ClassPosition: 4
+     CarIdx: 42
+     Lap: 3
+     Time: 113.7208
+     FastestLap: 3
+     FastestTime: 113.7208
+     LastTime: -1.0000
+     LapsLed: 0
+     LapsComplete: 5
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 21
+     ClassPosition: 1
+     CarIdx: 34
+     Lap: 6
+     Time: 113.9973
+     FastestLap: 6
+     FastestTime: 113.9973
+     LastTime: 113.9973
+     LapsLed: 0
+     LapsComplete: 6
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 22
+     ClassPosition: 2
+     CarIdx: 5
+     Lap: 8
+     Time: 114.0784
+     FastestLap: 8
+     FastestTime: 114.0784
+     LastTime: 114.0784
+     LapsLed: 0
+     LapsComplete: 8
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 23
+     ClassPosition: 3
+     CarIdx: 38
+     Lap: 5
+     Time: 114.3875
+     FastestLap: 5
+     FastestTime: 114.3875
+     LastTime: 117.4586
+     LapsLed: 0
+     LapsComplete: 9
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 24
+     ClassPosition: 4
+     CarIdx: 7
+     Lap: 2
+     Time: 114.6298
+     FastestLap: 2
+     FastestTime: 114.6298
+     LastTime: 114.6298
+     LapsLed: 0
+     LapsComplete: 2
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 25
+     ClassPosition: 5
+     CarIdx: 17
+     Lap: 5
+     Time: 114.6460
+     FastestLap: 5
+     FastestTime: 114.6460
+     LastTime: 114.6460
+     LapsLed: 0
+     LapsComplete: 5
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 26
+     ClassPosition: 6
+     CarIdx: 22
+     Lap: 3
+     Time: 115.5435
+     FastestLap: 3
+     FastestTime: 115.5435
+     LastTime: 125.0897
+     LapsLed: 0
+     LapsComplete: 4
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 27
+     ClassPosition: 7
+     CarIdx: 2
+     Lap: 1
+     Time: 115.9432
+     FastestLap: 1
+     FastestTime: 115.9432
+     LastTime: 115.9432
+     LapsLed: 0
+     LapsComplete: 1
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 28
+     ClassPosition: 8
+     CarIdx: 0
+     Lap: 2
+     Time: 116.4897
+     FastestLap: 2
+     FastestTime: 116.4897
+     LastTime: 120.5146
+     LapsLed: 0
+     LapsComplete: 4
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 29
+     ClassPosition: 9
+     CarIdx: 33
+     Lap: 5
+     Time: 116.6538
+     FastestLap: 5
+     FastestTime: 116.6538
+     LastTime: 116.6538
+     LapsLed: 0
+     LapsComplete: 5
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 30
+     ClassPosition: 10
+     CarIdx: 24
+     Lap: 3
+     Time: 117.2410
+     FastestLap: 3
+     FastestTime: 117.2410
+     LastTime: 125.8053
+     LapsLed: 0
+     LapsComplete: 4
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 31
+     ClassPosition: 11
+     CarIdx: 28
+     Lap: 4
+     Time: 117.3485
+     FastestLap: 4
+     FastestTime: 117.3485
+     LastTime: -1.0000
+     LapsLed: 0
+     LapsComplete: 8
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 32
+     ClassPosition: 12
+     CarIdx: 10
+     Lap: 4
+     Time: 117.3677
+     FastestLap: 4
+     FastestTime: 117.3677
+     LastTime: -1.0000
+     LapsLed: 0
+     LapsComplete: 5
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 33
+     ClassPosition: 13
+     CarIdx: 21
+     Lap: 3
+     Time: 119.1604
+     FastestLap: 3
+     FastestTime: 119.1604
+     LastTime: 119.1604
+     LapsLed: 0
+     LapsComplete: 3
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 34
+     ClassPosition: 14
+     CarIdx: 31
+     Lap: 5
+     Time: 120.3366
+     FastestLap: 5
+     FastestTime: 120.3366
+     LastTime: 134.2455
+     LapsLed: 0
+     LapsComplete: 7
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   - Position: 35
+     ClassPosition: 15
+     CarIdx: 27
+     Lap: 3
+     Time: 120.7962
+     FastestLap: 3
+     FastestTime: 120.7962
+     LastTime: 128.4327
+     LapsLed: 0
+     LapsComplete: 8
+     JokerLapsComplete: 0
+     LapsDriven: 0.000
+     Incidents: 0
+     ReasonOutId: 0
+     ReasonOutStr: Running
+   ResultsFastestLap:
+   - CarIdx: 23
+     FastestLap: 5
+     FastestTime: 100.9925
+   ResultsAverageLapTime: -1.0000
+   ResultsNumCautionFlags: 0
+   ResultsNumCautionLaps: 0
+   ResultsNumLeadChanges: 0
+   ResultsLapsComplete: -1
+   ResultsOfficial: 0
+
+CameraInfo:
+ Groups:
+ - GroupNum: 1
+   GroupName: "Nose"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamNose"
+ - GroupNum: 2
+   GroupName: "Gearbox"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamGearbox"
+ - GroupNum: 3
+   GroupName: "Roll Bar"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamRoll Bar"
+ - GroupNum: 4
+   GroupName: "LF Susp"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamLF Susp"
+ - GroupNum: 5
+   GroupName: "LR Susp"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamLR Susp"
+ - GroupNum: 6
+   GroupName: "Gyro"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamGyro"
+ - GroupNum: 7
+   GroupName: "RF Susp"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamRF Susp"
+ - GroupNum: 8
+   GroupName: "RR Susp"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamRR Susp"
+ - GroupNum: 9
+   GroupName: "Cockpit"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamCockpit"
+ - GroupNum: 10
+   GroupName: "Scenic"
+   IsScenic: true
+   Cameras:
+   - CameraNum: 1
+     CameraName: "Scenic_01"
+   - CameraNum: 2
+     CameraName: "Scenic_02"
+   - CameraNum: 3
+     CameraName: "Scenic_03"
+   - CameraNum: 4
+     CameraName: "Scenic_05"
+   - CameraNum: 5
+     CameraName: "Scenic_04"
+   - CameraNum: 6
+     CameraName: "Scenic_06"
+   - CameraNum: 7
+     CameraName: "Scenic_07"
+   - CameraNum: 8
+     CameraName: "Scenic_08"
+   - CameraNum: 9
+     CameraName: "Scenic_09"
+   - CameraNum: 10
+     CameraName: "Scenic_10"
+ - GroupNum: 11
+   GroupName: "TV1"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamTV1_01"
+   - CameraNum: 2
+     CameraName: "CamTV1_02"
+   - CameraNum: 3
+     CameraName: "CamTV1_03"
+   - CameraNum: 4
+     CameraName: "CamTV1_04"
+   - CameraNum: 5
+     CameraName: "CamTV1_06"
+   - CameraNum: 6
+     CameraName: "CamTV1_05"
+   - CameraNum: 7
+     CameraName: "CamTV1_07"
+   - CameraNum: 8
+     CameraName: "CamTV1_12"
+   - CameraNum: 9
+     CameraName: "CamTV1_09"
+   - CameraNum: 10
+     CameraName: "CamTV1_08"
+   - CameraNum: 11
+     CameraName: "CamTV1_10"
+   - CameraNum: 12
+     CameraName: "CamTV1_11"
+   - CameraNum: 13
+     CameraName: "CamTV1_13"
+   - CameraNum: 14
+     CameraName: "CamTV1_00"
+ - GroupNum: 12
+   GroupName: "TV2"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamTV2_04"
+   - CameraNum: 2
+     CameraName: "CamTV2_03"
+   - CameraNum: 3
+     CameraName: "CamTV2_01"
+   - CameraNum: 4
+     CameraName: "CamTV2_05"
+   - CameraNum: 5
+     CameraName: "CamTV2_06"
+   - CameraNum: 6
+     CameraName: "CamTV2_07"
+   - CameraNum: 7
+     CameraName: "CamTV2_08"
+   - CameraNum: 8
+     CameraName: "CamTV2_14"
+   - CameraNum: 9
+     CameraName: "CamTV2_10"
+   - CameraNum: 10
+     CameraName: "CamTV2_09"
+   - CameraNum: 11
+     CameraName: "CamTV2_11"
+   - CameraNum: 12
+     CameraName: "CamTV2_12"
+   - CameraNum: 13
+     CameraName: "CamTV2_13"
+   - CameraNum: 14
+     CameraName: "CamTV2_15"
+   - CameraNum: 15
+     CameraName: "CamTV2_16"
+   - CameraNum: 16
+     CameraName: "CamTV2_16b"
+   - CameraNum: 17
+     CameraName: "CamTV2_02"
+   - CameraNum: 18
+     CameraName: "CamTV2_00"
+   - CameraNum: 19
+     CameraName: "CamTV2_17"
+ - GroupNum: 13
+   GroupName: "TV3"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamTV3_02"
+   - CameraNum: 2
+     CameraName: "CamTV3_10"
+   - CameraNum: 3
+     CameraName: "CamTV3_11"
+   - CameraNum: 4
+     CameraName: "CamTV3_01"
+   - CameraNum: 5
+     CameraName: "CamTV3_03"
+   - CameraNum: 6
+     CameraName: "CamTV3_04"
+   - CameraNum: 7
+     CameraName: "CamTV3_05"
+   - CameraNum: 8
+     CameraName: "CamTV3_06"
+   - CameraNum: 9
+     CameraName: "CamTV3_07"
+   - CameraNum: 10
+     CameraName: "CamTV3_08"
+   - CameraNum: 11
+     CameraName: "CamTV3_09"
+   - CameraNum: 12
+     CameraName: "CamTV3_00"
+ - GroupNum: 14
+   GroupName: "TV Static"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamTV4_03"
+   - CameraNum: 2
+     CameraName: "CamTV4_15"
+   - CameraNum: 3
+     CameraName: "CamTV4_06"
+   - CameraNum: 4
+     CameraName: "CamTV4_05"
+   - CameraNum: 5
+     CameraName: "CamTV4_01"
+   - CameraNum: 6
+     CameraName: "CamTV4_02"
+   - CameraNum: 7
+     CameraName: "CamTV4_04"
+   - CameraNum: 8
+     CameraName: "CamTV4_07"
+   - CameraNum: 9
+     CameraName: "CamTV4_08"
+   - CameraNum: 10
+     CameraName: "CamTV4_09"
+   - CameraNum: 11
+     CameraName: "CamTV4_10"
+   - CameraNum: 12
+     CameraName: "CamTV4_11"
+   - CameraNum: 13
+     CameraName: "CamTV4_12"
+   - CameraNum: 14
+     CameraName: "CamTV4_13"
+   - CameraNum: 15
+     CameraName: "CamTV4_14"
+   - CameraNum: 16
+     CameraName: "CamTV4_00"
+   - CameraNum: 17
+     CameraName: "CamTV4_16"
+   - CameraNum: 18
+     CameraName: "CamTV4_17"
+   - CameraNum: 19
+     CameraName: "CamTV4_18"
+   - CameraNum: 20
+     CameraName: "CamTV4_19"
+ - GroupNum: 15
+   GroupName: "TV Mixed"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamTV1_01"
+   - CameraNum: 2
+     CameraName: "CamTV1_03"
+   - CameraNum: 3
+     CameraName: "CamTV1_06"
+   - CameraNum: 4
+     CameraName: "CamTV1_07"
+   - CameraNum: 5
+     CameraName: "CamTV1_08"
+   - CameraNum: 6
+     CameraName: "CamTV1_09"
+   - CameraNum: 7
+     CameraName: "CamTV1_10"
+   - CameraNum: 8
+     CameraName: "CamTV1_11"
+   - CameraNum: 9
+     CameraName: "CamTV1_12"
+   - CameraNum: 10
+     CameraName: "CamTV1_00"
+   - CameraNum: 11
+     CameraName: "CamTV2_00"
+   - CameraNum: 12
+     CameraName: "CamTV2_01"
+   - CameraNum: 13
+     CameraName: "CamTV2_02"
+   - CameraNum: 14
+     CameraName: "CamTV2_04"
+   - CameraNum: 15
+     CameraName: "CamTV2_05"
+   - CameraNum: 16
+     CameraName: "CamTV2_06"
+   - CameraNum: 17
+     CameraName: "CamTV2_07"
+   - CameraNum: 18
+     CameraName: "CamTV2_08"
+   - CameraNum: 19
+     CameraName: "CamTV2_09"
+   - CameraNum: 20
+     CameraName: "CamTV2_10"
+   - CameraNum: 21
+     CameraName: "CamTV2_11"
+   - CameraNum: 22
+     CameraName: "CamTV2_12"
+   - CameraNum: 23
+     CameraName: "CamTV2_14"
+   - CameraNum: 24
+     CameraName: "CamTV2_15"
+   - CameraNum: 25
+     CameraName: "CamTV3_00"
+   - CameraNum: 26
+     CameraName: "CamTV3_01"
+   - CameraNum: 27
+     CameraName: "CamTV3_03"
+   - CameraNum: 28
+     CameraName: "CamTV3_04"
+   - CameraNum: 29
+     CameraName: "CamTV3_05"
+   - CameraNum: 30
+     CameraName: "CamTV3_06"
+   - CameraNum: 31
+     CameraName: "CamTV3_07"
+   - CameraNum: 32
+     CameraName: "CamTV3_10"
+   - CameraNum: 33
+     CameraName: "CamTV4_00"
+   - CameraNum: 34
+     CameraName: "CamTV4_05"
+   - CameraNum: 35
+     CameraName: "CamTV4_07"
+   - CameraNum: 36
+     CameraName: "CamTV4_09"
+   - CameraNum: 37
+     CameraName: "CamTV4_11"
+   - CameraNum: 38
+     CameraName: "CamTV4_16"
+   - CameraNum: 39
+     CameraName: "CamRoll Bar"
+   - CameraNum: 40
+     CameraName: "CamTV1_02"
+   - CameraNum: 41
+     CameraName: "CamTV1_04"
+   - CameraNum: 42
+     CameraName: "CamTV1_05"
+   - CameraNum: 43
+     CameraName: "CamTV1_13"
+   - CameraNum: 44
+     CameraName: "CamTV2_03"
+   - CameraNum: 45
+     CameraName: "CamTV2_16"
+   - CameraNum: 46
+     CameraName: "CamTV2_16b"
+   - CameraNum: 47
+     CameraName: "CamTV2_17"
+   - CameraNum: 48
+     CameraName: "CamTV3_02"
+   - CameraNum: 49
+     CameraName: "CamTV3_08"
+   - CameraNum: 50
+     CameraName: "CamTV3_09"
+   - CameraNum: 51
+     CameraName: "CamTV3_11"
+   - CameraNum: 52
+     CameraName: "CamTV4_01"
+   - CameraNum: 53
+     CameraName: "CamTV4_02"
+   - CameraNum: 54
+     CameraName: "CamTV4_04"
+   - CameraNum: 55
+     CameraName: "CamTV4_06"
+   - CameraNum: 56
+     CameraName: "CamTV4_08"
+   - CameraNum: 57
+     CameraName: "CamTV4_10"
+   - CameraNum: 58
+     CameraName: "CamTV4_12"
+   - CameraNum: 59
+     CameraName: "CamTV4_13"
+   - CameraNum: 60
+     CameraName: "CamTV4_14"
+   - CameraNum: 61
+     CameraName: "CamTV4_15"
+   - CameraNum: 62
+     CameraName: "CamTV4_17"
+   - CameraNum: 63
+     CameraName: "CamTV4_18"
+   - CameraNum: 64
+     CameraName: "CamTV4_19"
+   - CameraNum: 65
+     CameraName: "CamTV2_13"
+ - GroupNum: 16
+   GroupName: "Pit Lane"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamPit Lane 0"
+ - GroupNum: 17
+   GroupName: "Pit Lane 2"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamPit Lane2"
+ - GroupNum: 18
+   GroupName: "Blimp"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamBlimp"
+ - GroupNum: 19
+   GroupName: "Chopper"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamChopper"
+ - GroupNum: 20
+   GroupName: "Chase"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamChase"
+ - GroupNum: 21
+   GroupName: "Far Chase"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamFar Chase"
+ - GroupNum: 22
+   GroupName: "Rear Chase"
+   Cameras:
+   - CameraNum: 1
+     CameraName: "CamRear Chase"
+
+RadioInfo:
+ SelectedRadioNum: 0
+ Radios:
+ - RadioNum: 0
+   HopCount: 2
+   NumFrequencies: 5
+   TunedToFrequencyNum: 0
+   ScanningIsOn: 1
+   Frequencies:
+   - FrequencyNum: 0
+     FrequencyName: "@TEAM"
+     Priority: 60
+     CarIdx: 45
+     EntryIdx: -1
+     ClubID: 0
+     CanScan: 1
+     CanSquawk: 1
+     Muted: 0
+     IsMutable: 0
+     IsDeletable: 0
+   - FrequencyNum: 1
+     FrequencyName: "@DRIVERS"
+     Priority: 15
+     CarIdx: -1
+     EntryIdx: -1
+     ClubID: 0
+     CanScan: 1
+     CanSquawk: 1
+     Muted: 0
+     IsMutable: 1
+     IsDeletable: 0
+   - FrequencyNum: 2
+     FrequencyName: "@ALLTEAMS"
+     Priority: 12
+     CarIdx: -1
+     EntryIdx: -1
+     ClubID: 0
+     CanScan: 1
+     CanSquawk: 1
+     Muted: 0
+     IsMutable: 1
+     IsDeletable: 0
+   - FrequencyNum: 3
+     FrequencyName: "@RACECONTROL"
+     Priority: 80
+     CarIdx: -1
+     EntryIdx: -1
+     ClubID: 0
+     CanScan: 1
+     CanSquawk: 0
+     Muted: 0
+     IsMutable: 0
+     IsDeletable: 0
+   - FrequencyNum: 4
+     FrequencyName: "@PRIVATE"
+     Priority: 70
+     CarIdx: -1
+     EntryIdx: 49
+     ClubID: 0
+     CanScan: 1
+     CanSquawk: 1
+     Muted: 0
+     IsMutable: 0
+     IsDeletable: 0
+
+DriverInfo:
+ DriverCarIdx: 45
+ DriverUserID: 1
+ PaceCarIdx: -1
+ DriverIsAdmin: 0
+ DriverHeadPosX: -0.656
+ DriverHeadPosY: 0.393
+ DriverHeadPosZ: 0.542
+ DriverCarIsElectric: 0
+ DriverCarIdleRPM: 1447.000
+ DriverCarRedLine: 7900.000
+ DriverCarEngCylinderCount: 8
+ DriverCarFuelKgPerLtr: 0.750
+ DriverCarFuelMaxLtr: 106.000
+ DriverCarMaxFuelPct: 1.000
+ DriverCarGearNumForward: 6
+ DriverCarGearNeutral: 1
+ DriverCarGearReverse: 1
+ DriverGearboxType: Sequential
+ DriverGearboxControlType: Sequential
+ DriverCarShiftAid: Antistall_Clutch
+ DriverCarSLFirstRPM: 6600.000
+ DriverCarSLShiftRPM: 7200.000
+ DriverCarSLLastRPM: 7320.000
+ DriverCarSLBlinkRPM: 7777.000
+ DriverCarVersion: 2026.12.03.02
+ DriverPitTrkPct: 0.034290
+ DriverCarEstLapTime: 105.6378
+ DriverSetupName: '27S1.W1.Watkins.AMGGT3.Driver.R.Wet.TM.sto'
+ DriverSetupIsModified: 1
+ DriverSetupLoadTypeName: user
+ DriverSetupPassedTech: 1
+ DriverIncidentCount: 3
+ DriverBrakeCurvingFactor: 0.001
+ DriverTires:
+ - TireIndex: 0
+   TireCompoundType: "Hard"
+ - TireIndex: 1
+   TireCompoundType: "Wet"
+ Drivers:
+ - CarIdx: 0
+   UserName: Driver 0
+   AbbrevName: 
+   Initials: 
+   UserID: 1
+   TeamID: 1
+   TeamName: Driver 0
+   CarNumber: "306"
+   CarNumberRaw: 306
+   CarPath: "porsche992rgt3"
+   CarClassID: 4011
+   CarID: 169
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Porsche 911 GT3 R (992)"
+   CarScreenNameShort: "Porsche 911 GT3 R (992)"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 105.3644
+   IRating: 1788
+   LicLevel: 18
+   LicSubLevel: 232
+   LicString: A 2.32
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '3,ffffff,7bb67b,ff8a00,000000'
+   HelmetDesignStr: 1,2e358f,ec232d,0a0a0a
+   SuitDesignStr: 18,ff7b1c,f1f1f1,000000
+   BodyType: 0
+   FaceType: 4
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,7bb67b,ff8a00
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 4
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 1
+   UserName: Driver 1
+   AbbrevName: 
+   Initials: 
+   UserID: 2
+   TeamID: 2
+   TeamName: Driver 1
+   CarNumber: "84"
+   CarNumberRaw: 84
+   CarPath: "mclaren720sgt3"
+   CarClassID: 4011
+   CarID: 188
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "McLaren 720S GT3 EVO"
+   CarScreenNameShort: "McLaren 720S GT3 EVO"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.7345
+   IRating: 6272
+   LicLevel: 20
+   LicSubLevel: 413
+   LicString: A 4.13
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '1,ff0000,00ff00,0000ff'
+   HelmetDesignStr: 9,0b0a0a,f4e520,f01507
+   SuitDesignStr: 35,0f1115,df1616,edf312
+   BodyType: 0
+   FaceType: 5
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Argentina
+   FlairID: 13
+   DivisionName: 
+   DivisionID: 0
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 2
+   UserName: Driver 2
+   AbbrevName: 
+   Initials: 
+   UserID: 3
+   TeamID: 3
+   TeamName: Driver 2
+   CarNumber: "38"
+   CarNumberRaw: 38
+   CarPath: "bmwm4gt3"
+   CarClassID: 4011
+   CarID: 132
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "BMW M4 GT3 EVO"
+   CarScreenNameShort: "BMW M4 GT3 EVO"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 105.9366
+   IRating: 1207
+   LicLevel: 14
+   LicSubLevel: 254
+   LicString: B 2.54
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '3,fffc00,fffc00,0021ff,000000'
+   HelmetDesignStr: 12,0d00ff,fffc00,ffffff
+   SuitDesignStr: 29,fffc00,2b00ff,0021ff
+   BodyType: 1
+   FaceType: 8
+   HelmetType: 0
+   CarNumberDesignStr: 25,0,0012ff,fffc00,0021ff
+   CarSponsor_1: 51
+   CarSponsor_2: 3
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 4
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 3
+   UserName: Driver 3
+   AbbrevName: 
+   Initials: 
+   UserID: 4
+   TeamID: 4
+   TeamName: Driver 3
+   CarNumber: "111"
+   CarNumberRaw: 111
+   CarPath: "dallarap217"
+   CarClassID: 2523
+   CarID: 128
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Dallara P217 LMP2"
+   CarScreenNameShort: "Dallara P217 LMP2"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "Dallara P217"
+   CarClassRelSpeed: 150
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0x33ceff
+   CarClassEstLapTime: 97.4192
+   IRating: 3717
+   LicLevel: 20
+   LicSubLevel: 499
+   LicString: A 4.99
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '0,de00fb,000bff,090909'
+   HelmetDesignStr: 17,ff0000,ffffff,0003ff
+   SuitDesignStr: 32,131588,ffffff,111111
+   BodyType: 0
+   FaceType: 8
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,000000,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 1
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 4
+   UserName: Driver 4
+   AbbrevName: 
+   Initials: 
+   UserID: 5
+   TeamID: 5
+   TeamName: Driver 4
+   CarNumber: "571"
+   CarNumberRaw: 571
+   CarPath: "ferrari296gt3"
+   CarClassID: 4011
+   CarID: 173
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Ferrari 296 GT3"
+   CarScreenNameShort: "Ferrari 296 GT3"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 105.5412
+   IRating: 1946
+   LicLevel: 14
+   LicSubLevel: 282
+   LicString: B 2.82
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '18,00e1ff,000000,3e3e3e,00e1ff'
+   HelmetDesignStr: 8,00e1ff,000000,3e3e3e
+   SuitDesignStr: 19,00e1ff,515151,000000
+   BodyType: 1
+   FaceType: 3
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 5
+   UserName: Driver 5
+   AbbrevName: 
+   Initials: 
+   UserID: 6
+   TeamID: 6
+   TeamName: Driver 5
+   CarNumber: "6"
+   CarNumberRaw: 6
+   CarPath: "mclaren720sgt3"
+   CarClassID: 4011
+   CarID: 188
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "McLaren 720S GT3 EVO"
+   CarScreenNameShort: "McLaren 720S GT3 EVO"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.7345
+   IRating: 3101
+   LicLevel: 19
+   LicSubLevel: 354
+   LicString: A 3.54
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '0,2a3795,ed2129,ffffff,000000'
+   HelmetDesignStr: 60,39ff14,00ffff,fe019a
+   SuitDesignStr: 5,0f283d,ffffff,10c0a3
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 1
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 6
+   UserName: Driver 6
+   AbbrevName: 
+   Initials: 
+   UserID: 7
+   TeamID: 7
+   TeamName: Driver 6
+   CarNumber: "11"
+   CarNumberRaw: 11
+   CarPath: "porsche963gtp"
+   CarClassID: 4029
+   CarID: 174
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Porsche 963 GTP"
+   CarScreenNameShort: "Porsche 963"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 93.5751
+   IRating: 784
+   LicLevel: 13
+   LicSubLevel: 157
+   LicString: B 1.57
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '2,ff0000,00ff00,0000ff'
+   HelmetDesignStr: 36,ff7300,003cf0,ffffff
+   SuitDesignStr: 11,ff6a0b,2144ed,eeeeee
+   BodyType: 0
+   FaceType: 8
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 8
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 7
+   UserName: Driver 7
+   AbbrevName: 
+   Initials: 
+   UserID: 8
+   TeamID: 8
+   TeamName: Driver 7
+   CarNumber: "615"
+   CarNumberRaw: 615
+   CarPath: "mclaren720sgt3"
+   CarClassID: 4011
+   CarID: 188
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "McLaren 720S GT3 EVO"
+   CarScreenNameShort: "McLaren 720S GT3 EVO"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.7345
+   IRating: 2230
+   LicLevel: 19
+   LicSubLevel: 376
+   LicString: A 3.76
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '13,208302,f6d600,ffffff;da9216'
+   HelmetDesignStr: 60,61ff00,ffffff,ffb000
+   SuitDesignStr: 25,ffffff,457f00,ffc106
+   BodyType: 0
+   FaceType: 4
+   HelmetType: 0
+   CarNumberDesignStr: 35,3,ffffff,000000,ff8200
+   CarSponsor_1: 239
+   CarSponsor_2: 188
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 8
+   UserName: Driver 8
+   AbbrevName: 
+   Initials: 
+   UserID: 9
+   TeamID: 9
+   TeamName: Driver 8
+   CarNumber: "9"
+   CarNumberRaw: 9
+   CarPath: "amvalkyriegtp"
+   CarClassID: 4029
+   CarID: 212
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Aston Martin Valkyrie LMH"
+   CarScreenNameShort: "Valkyrie LMH"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 95.0063
+   IRating: 1807
+   LicLevel: 14
+   LicSubLevel: 263
+   LicString: B 2.63
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '19,efd600,111111,d7162d'
+   HelmetDesignStr: 1,efd600,111111,d7162d
+   SuitDesignStr: 25,020203,ffffff,a366bd
+   BodyType: 0
+   FaceType: 1
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 6
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 9
+   UserName: Driver 9
+   AbbrevName: 
+   Initials: 
+   UserID: 10
+   TeamID: 10
+   TeamName: Driver 9
+   CarNumber: "48"
+   CarNumberRaw: 48
+   CarPath: "cadillacvseriesrgtp"
+   CarClassID: 4029
+   CarID: 168
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Cadillac V-Series.R"
+   CarScreenNameShort: "Cadillac V-Series.R"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 94.1655
+   IRating: 522
+   LicLevel: 14
+   LicSubLevel: 247
+   LicString: B 2.47
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '21,ffffff,00fff7,111111'
+   HelmetDesignStr: 60,ffffff,00fff7,111111
+   SuitDesignStr: 33,ffffff,00ffff,000000
+   BodyType: 0
+   FaceType: 8
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 9
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 10
+   UserName: Driver 10
+   AbbrevName: 
+   Initials: 
+   UserID: 11
+   TeamID: 11
+   TeamName: Driver 10
+   CarNumber: "12"
+   CarNumberRaw: 12
+   CarPath: "chevyvettez06rgt3"
+   CarClassID: 4011
+   CarID: 184
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Chevrolet Corvette Z06 GT3.R"
+   CarScreenNameShort: "Corvette GT3.R"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.7520
+   IRating: 1972
+   LicLevel: 19
+   LicSubLevel: 397
+   LicString: A 3.97
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '13,1a469c,ed1a23,fed700'
+   HelmetDesignStr: 54,020202,737476,000000
+   SuitDesignStr: 32,184a95,ffffff,357a86
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 11
+   UserName: Driver 11
+   AbbrevName: 
+   Initials: 
+   UserID: 12
+   TeamID: 12
+   TeamName: Driver 11
+   CarNumber: "510"
+   CarNumberRaw: 510
+   CarPath: "cadillacvseriesrgtp"
+   CarClassID: 4029
+   CarID: 168
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Cadillac V-Series.R"
+   CarScreenNameShort: "Cadillac V-Series.R"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 94.1655
+   IRating: 2300
+   LicLevel: 13
+   LicSubLevel: 132
+   LicString: B 1.32
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '0,00031a,00031a,ffffff,000000'
+   HelmetDesignStr: 35,ffffff,ffffff,ff0808
+   SuitDesignStr: 0,111111,000000,000000
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Thailand
+   FlairID: 208
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 12
+   UserName: Driver 12
+   AbbrevName: 
+   Initials: 
+   UserID: 13
+   TeamID: 13
+   TeamName: Driver 12
+   CarNumber: "44"
+   CarNumberRaw: 44
+   CarPath: "cadillacvseriesrgtp"
+   CarClassID: 4029
+   CarID: 168
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Cadillac V-Series.R"
+   CarScreenNameShort: "Cadillac V-Series.R"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 94.1655
+   IRating: 2029
+   LicLevel: 15
+   LicSubLevel: 327
+   LicString: B 3.27
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '1,ff0000,00ff00,0000ff;42ff00'
+   HelmetDesignStr: 14,0a31ff,fffc00,0aff1b
+   SuitDesignStr: 7,9600ff,d4ff00,ad00ff
+   BodyType: 0
+   FaceType: 10
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Brazil
+   FlairID: 31
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 13
+   UserName: Driver 13
+   AbbrevName: 
+   Initials: 
+   UserID: 14
+   TeamID: 14
+   TeamName: Driver 13
+   CarNumber: "070"
+   CarNumberRaw: 3070
+   CarPath: "bmwlmdh"
+   CarClassID: 4029
+   CarID: 159
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "BMW M Hybrid V8 (EVO)"
+   CarScreenNameShort: "BMW M Hybrid V8 (EVO)"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 93.2929
+   IRating: 1890
+   LicLevel: 19
+   LicSubLevel: 350
+   LicString: A 3.50
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '1,ff0000,00ff00,0000ff'
+   HelmetDesignStr: 56,0104eb,efefef,f70000
+   SuitDesignStr: 33,e5e5e5,1034cc,d30000
+   BodyType: 0
+   FaceType: 6
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,000000,ffffff
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 4
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 14
+   UserName: Driver 14
+   AbbrevName: 
+   Initials: 
+   UserID: 15
+   TeamID: 15
+   TeamName: Driver 14
+   CarNumber: "15"
+   CarNumberRaw: 15
+   CarPath: "dallarap217"
+   CarClassID: 2523
+   CarID: 128
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Dallara P217 LMP2"
+   CarScreenNameShort: "Dallara P217 LMP2"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "Dallara P217"
+   CarClassRelSpeed: 150
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0x33ceff
+   CarClassEstLapTime: 97.4192
+   IRating: 2386
+   LicLevel: 15
+   LicSubLevel: 320
+   LicString: B 3.20
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '0,ffffff,000000,0094ff'
+   HelmetDesignStr: 49,007dff,ffffff,000000
+   SuitDesignStr: 14,005dfa,ffffff,000000
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 243
+   CarSponsor_2: 301
+   ClubName: 
+   ClubID: 0
+   FlairName: Brazil
+   FlairID: 31
+   DivisionName: 
+   DivisionID: 2
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 15
+   UserName: Driver 15
+   AbbrevName: 
+   Initials: 
+   UserID: 16
+   TeamID: 16
+   TeamName: Driver 15
+   CarNumber: "16"
+   CarNumberRaw: 16
+   CarPath: "porsche963gtp"
+   CarClassID: 4029
+   CarID: 174
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Porsche 963 GTP"
+   CarScreenNameShort: "Porsche 963"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 93.5751
+   IRating: 2587
+   LicLevel: 18
+   LicSubLevel: 205
+   LicString: A 2.05
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '18,ffffff,1fff00,2f6dff.000000'
+   HelmetDesignStr: 59,ff9100,bdff00,000000
+   SuitDesignStr: 12,0a2d82,02fa2c,ffffff
+   BodyType: 0
+   FaceType: 6
+   HelmetType: 0
+   CarNumberDesignStr: 40,0,007fff,00ff1d,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Argentina
+   FlairID: 13
+   DivisionName: 
+   DivisionID: 2
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 16
+   UserName: Driver 16
+   AbbrevName: 
+   Initials: 
+   UserID: 17
+   TeamID: 17
+   TeamName: Driver 16
+   CarNumber: "17"
+   CarNumberRaw: 17
+   CarPath: "porsche963gtp"
+   CarClassID: 4029
+   CarID: 174
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Porsche 963 GTP"
+   CarScreenNameShort: "Porsche 963"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 93.5751
+   IRating: 1849
+   LicLevel: 13
+   LicSubLevel: 155
+   LicString: B 1.55
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '0,000000,000000,000000'
+   HelmetDesignStr: 10,038400,000000,ebff00
+   SuitDesignStr: 1,372a75,f1732e,ffffff
+   BodyType: 0
+   FaceType: 10
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,000000,000000,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Mexico
+   FlairID: 134
+   DivisionName: 
+   DivisionID: 4
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 17
+   UserName: Driver 17
+   AbbrevName: 
+   Initials: 
+   UserID: 18
+   TeamID: 18
+   TeamName: Driver 17
+   CarNumber: "18"
+   CarNumberRaw: 18
+   CarPath: "mercedesamgevogt3"
+   CarClassID: 4011
+   CarID: 156
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Mercedes-AMG GT3 2020"
+   CarScreenNameShort: "Mercedes GT3 2020"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 105.6378
+   IRating: 1642
+   LicLevel: 19
+   LicSubLevel: 342
+   LicString: A 3.42
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '25,000000,ffffff,ff7f00'
+   HelmetDesignStr: 67,000000,ffffff,ff7f00
+   SuitDesignStr: 20,ff02d1,2e358f,ec232d
+   BodyType: 0
+   FaceType: 5
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 4
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 18
+   UserName: Driver 18
+   AbbrevName: 
+   Initials: 
+   UserID: 19
+   TeamID: 19
+   TeamName: Driver 18
+   CarNumber: "19"
+   CarNumberRaw: 19
+   CarPath: "bmwm4gt3"
+   CarClassID: 4011
+   CarID: 132
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "BMW M4 GT3 EVO"
+   CarScreenNameShort: "BMW M4 GT3 EVO"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 105.9366
+   IRating: 590
+   LicLevel: 14
+   LicSubLevel: 206
+   LicString: B 2.06
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '15,3d3d3d,4c00b0,e17400.2c4a7e'
+   HelmetDesignStr: 43,ffffff,3dcbff,d03b3b
+   SuitDesignStr: 10,38df6d,ff4f80,000000
+   BodyType: 0
+   FaceType: 4
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,000000,2c4a7e
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 9
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 19
+   UserName: Driver 19
+   AbbrevName: 
+   Initials: 
+   UserID: 20
+   TeamID: 20
+   TeamName: Driver 19
+   CarNumber: "20"
+   CarNumberRaw: 20
+   CarPath: "amvalkyriegtp"
+   CarClassID: 4029
+   CarID: 212
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Aston Martin Valkyrie LMH"
+   CarScreenNameShort: "Valkyrie LMH"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 95.0063
+   IRating: 1767
+   LicLevel: 15
+   LicSubLevel: 341
+   LicString: B 3.41
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '10,01655c,ffffff,6e41bb;321e45'
+   HelmetDesignStr: 57,611c92,777bb7,f86795
+   SuitDesignStr: 1,ed24e0,9690cf,000000
+   BodyType: 0
+   FaceType: 4
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 221
+   CarSponsor_2: 526
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 20
+   UserName: Driver 20
+   AbbrevName: 
+   Initials: 
+   UserID: 21
+   TeamID: 21
+   TeamName: Driver 20
+   CarNumber: "21"
+   CarNumberRaw: 21
+   CarPath: "dallarap217"
+   CarClassID: 2523
+   CarID: 128
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Dallara P217 LMP2"
+   CarScreenNameShort: "Dallara P217 LMP2"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "Dallara P217"
+   CarClassRelSpeed: 150
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0x33ceff
+   CarClassEstLapTime: 97.4192
+   IRating: 2170
+   LicLevel: 17
+   LicSubLevel: 151
+   LicString: A 1.51
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '0,2e358f,ec232d,0a0a0a.a57907'
+   HelmetDesignStr: 1,2e358f,ec232d,0a0a0a
+   SuitDesignStr: 1,2e358f,ec232d,0a0a0a
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,2,1a45de,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 21
+   UserName: Driver 21
+   AbbrevName: 
+   Initials: 
+   UserID: 22
+   TeamID: 22
+   TeamName: Driver 21
+   CarNumber: "3"
+   CarNumberRaw: 3
+   CarPath: "chevyvettez06rgt3"
+   CarClassID: 4011
+   CarID: 184
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Chevrolet Corvette Z06 GT3.R"
+   CarScreenNameShort: "Corvette GT3.R"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.7520
+   IRating: 1406
+   LicLevel: 14
+   LicSubLevel: 280
+   LicString: B 2.80
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '6,000000,000000,000000,000000'
+   HelmetDesignStr: 39,ffffff,615d5d,84d7b1
+   SuitDesignStr: 33,000000,000000,ff6e1c
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 6
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 22
+   UserName: Driver 22
+   AbbrevName: 
+   Initials: 
+   UserID: 23
+   TeamID: 23
+   TeamName: Driver 22
+   CarNumber: "23"
+   CarNumberRaw: 23
+   CarPath: "lamborghinitemerariogt3"
+   CarClassID: 4011
+   CarID: 220
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Lamborghini Temerario GT3"
+   CarScreenNameShort: "Lamborghini Temerario GT3"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.9711
+   IRating: 782
+   LicLevel: 18
+   LicSubLevel: 237
+   LicString: A 2.37
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '2,ff0000,00ff00,0000ff'
+   HelmetDesignStr: 1,111111,cccccc,ed1c24
+   SuitDesignStr: 24,000000,47151a,ffffff
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 9
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 23
+   UserName: Driver 23
+   AbbrevName: 
+   Initials: 
+   UserID: 24
+   TeamID: 24
+   TeamName: Driver 23
+   CarNumber: "24"
+   CarNumberRaw: 24
+   CarPath: "cadillacvseriesrgtp"
+   CarClassID: 4029
+   CarID: 168
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Cadillac V-Series.R"
+   CarScreenNameShort: "Cadillac V-Series.R"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 94.1655
+   IRating: 4539
+   LicLevel: 20
+   LicSubLevel: 499
+   LicString: A 4.99
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '17,656561,0a0a0a,e90808'
+   HelmetDesignStr: 27,656561,0a0a0a,e90808
+   SuitDesignStr: 1,00aeef,0a0a0a,f26522
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 0
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 24
+   UserName: Driver 24
+   AbbrevName: 
+   Initials: 
+   UserID: 25
+   TeamID: 25
+   TeamName: Driver 24
+   CarNumber: "25"
+   CarNumberRaw: 25
+   CarPath: "lamborghinitemerariogt3"
+   CarClassID: 4011
+   CarID: 220
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Lamborghini Temerario GT3"
+   CarScreenNameShort: "Lamborghini Temerario GT3"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.9711
+   IRating: 1714
+   LicLevel: 15
+   LicSubLevel: 319
+   LicString: B 3.19
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '1,ff0000,00ff00,0000ff'
+   HelmetDesignStr: 35,000000,2e7228,3c8633
+   SuitDesignStr: 34,000000,000000,ffffff
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 5
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 25
+   UserName: Driver 25
+   AbbrevName: 
+   Initials: 
+   UserID: 26
+   TeamID: 26
+   TeamName: Driver 25
+   CarNumber: "26"
+   CarNumberRaw: 26
+   CarPath: "acuraarx06gtp"
+   CarClassID: 4029
+   CarID: 170
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Acura ARX-06"
+   CarScreenNameShort: "Acura ARX-06"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 93.1251
+   IRating: 1945
+   LicLevel: 18
+   LicSubLevel: 256
+   LicString: A 2.56
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '0,000000,000000,000000'
+   HelmetDesignStr: 61,0029ff,f7fbff,000000
+   SuitDesignStr: 9,ff0000,ffffff,2a00ff
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,000000,000000,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 26
+   UserName: Driver 26
+   AbbrevName: 
+   Initials: 
+   UserID: 27
+   TeamID: 27
+   TeamName: Driver 26
+   CarNumber: "10"
+   CarNumberRaw: 10
+   CarPath: "fordmustanggt3"
+   CarClassID: 4011
+   CarID: 185
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Ford Mustang GT3"
+   CarScreenNameShort: "Ford Mustang GT3"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 105.5380
+   IRating: 1155
+   LicLevel: 14
+   LicSubLevel: 230
+   LicString: B 2.30
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '10,10018f,000000,900b0b,ffffff'
+   HelmetDesignStr: 63,000000,900b0b,10018f
+   SuitDesignStr: 33,900b0b,10018f,000000
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 332
+   CarSponsor_2: 441
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 8
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 27
+   UserName: Driver 27
+   AbbrevName: 
+   Initials: 
+   UserID: 28
+   TeamID: 28
+   TeamName: Driver 27
+   CarNumber: "970"
+   CarNumberRaw: 970
+   CarPath: "mclaren720sgt3"
+   CarClassID: 4011
+   CarID: 188
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "McLaren 720S GT3 EVO"
+   CarScreenNameShort: "McLaren 720S GT3 EVO"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.7345
+   IRating: 1393
+   LicLevel: 17
+   LicSubLevel: 155
+   LicString: A 1.55
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '17,1f842d,ffffff,ffffff'
+   HelmetDesignStr: 1,111111,284a94,b82f37
+   SuitDesignStr: 25,ffffff,1f842d,000000
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 48,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 7
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 28
+   UserName: Driver 28
+   AbbrevName: 
+   Initials: 
+   UserID: 29
+   TeamID: 29
+   TeamName: Driver 28
+   CarNumber: "29"
+   CarNumberRaw: 29
+   CarPath: "mercedesamgevogt3"
+   CarClassID: 4011
+   CarID: 156
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Mercedes-AMG GT3 2020"
+   CarScreenNameShort: "Mercedes GT3 2020"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 105.6378
+   IRating: 2311
+   LicLevel: 14
+   LicSubLevel: 241
+   LicString: B 2.41
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '22,000000,000000,000000'
+   HelmetDesignStr: 31,000000,000000,000000
+   SuitDesignStr: 25,000000,000000,000000
+   BodyType: 0
+   FaceType: 4
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Netherlands
+   FlairID: 146
+   DivisionName: 
+   DivisionID: 2
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 29
+   UserName: Driver 29
+   AbbrevName: 
+   Initials: 
+   UserID: 30
+   TeamID: 30
+   TeamName: Driver 29
+   CarNumber: "30"
+   CarNumberRaw: 30
+   CarPath: "amvalkyriegtp"
+   CarClassID: 4029
+   CarID: 212
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Aston Martin Valkyrie LMH"
+   CarScreenNameShort: "Valkyrie LMH"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 95.0063
+   IRating: 2033
+   LicLevel: 14
+   LicSubLevel: 258
+   LicString: B 2.58
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '7,0a31ff,fffc00,0aff1b;00ff0a'
+   HelmetDesignStr: 9,000000,ffffff,f70000
+   SuitDesignStr: 12,0a31ff,fffc00,0aff1b
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Brazil
+   FlairID: 31
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 30
+   UserName: Driver 30
+   AbbrevName: 
+   Initials: 
+   UserID: 31
+   TeamID: 31
+   TeamName: Driver 30
+   CarNumber: "8"
+   CarNumberRaw: 8
+   CarPath: "ferrari499p"
+   CarClassID: 4029
+   CarID: 196
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Ferrari 499P"
+   CarScreenNameShort: "Ferrari 499P"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 93.2037
+   IRating: 1269
+   LicLevel: 14
+   LicSubLevel: 226
+   LicString: B 2.26
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '2,ff0000,00ff00,0000ff,ffffff'
+   HelmetDesignStr: 57,000000,9e0357,ff8a00
+   SuitDesignStr: 1,000000,9e0357,ff8a00
+   BodyType: 0
+   FaceType: 10
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,000000,9e0357,ff8a00
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Nicaragua
+   FlairID: 150
+   DivisionName: 
+   DivisionID: 7
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 31
+   UserName: Driver 31
+   AbbrevName: 
+   Initials: 
+   UserID: 32
+   TeamID: 32
+   TeamName: Driver 31
+   CarNumber: "32"
+   CarNumberRaw: 32
+   CarPath: "lamborghinitemerariogt3"
+   CarClassID: 4011
+   CarID: 220
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Lamborghini Temerario GT3"
+   CarScreenNameShort: "Lamborghini Temerario GT3"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.9711
+   IRating: 1566
+   LicLevel: 20
+   LicSubLevel: 437
+   LicString: A 4.37
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '19,4a4c4c,034b0c,eff7f7;000000'
+   HelmetDesignStr: 12,292929,034b0c,ffd700
+   SuitDesignStr: 27,292929,015001,ffd700
+   BodyType: 0
+   FaceType: 10
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 5
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 32
+   UserName: Driver 32
+   AbbrevName: 
+   Initials: 
+   UserID: 33
+   TeamID: 33
+   TeamName: Driver 32
+   CarNumber: "33"
+   CarNumberRaw: 33
+   CarPath: "cadillacvseriesrgtp"
+   CarClassID: 4029
+   CarID: 168
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Cadillac V-Series.R"
+   CarScreenNameShort: "Cadillac V-Series.R"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 94.1655
+   IRating: 1910
+   LicLevel: 18
+   LicSubLevel: 260
+   LicString: A 2.60
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '16,000000,ff0505,000000'
+   HelmetDesignStr: 67,027600,000000,0a0a0a
+   SuitDesignStr: 5,ff0000,ffffff,000000
+   BodyType: 0
+   FaceType: 10
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 5
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 33
+   UserName: Driver 33
+   AbbrevName: 
+   Initials: 
+   UserID: 34
+   TeamID: 34
+   TeamName: Driver 33
+   CarNumber: "34"
+   CarNumberRaw: 34
+   CarPath: "fordmustanggt3"
+   CarClassID: 4011
+   CarID: 185
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Ford Mustang GT3"
+   CarScreenNameShort: "Ford Mustang GT3"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 105.5380
+   IRating: 2147
+   LicLevel: 19
+   LicSubLevel: 375
+   LicString: A 3.75
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '23,f69229,ffffff,ffbc74;ffd428'
+   HelmetDesignStr: 8,f69229,ffffff,ffbc74
+   SuitDesignStr: 33,f69229,ffffff,ffbc74
+   BodyType: 0
+   FaceType: 4
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Bahamas
+   FlairID: 19
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 34
+   UserName: Driver 34
+   AbbrevName: 
+   Initials: 
+   UserID: 35
+   TeamID: 35
+   TeamName: Driver 34
+   CarNumber: "35"
+   CarNumberRaw: 35
+   CarPath: "lamborghinitemerariogt3"
+   CarClassID: 4011
+   CarID: 220
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Lamborghini Temerario GT3"
+   CarScreenNameShort: "Lamborghini Temerario GT3"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.9711
+   IRating: 1802
+   LicLevel: 14
+   LicSubLevel: 269
+   LicString: B 2.69
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '1,ff0000,00ff00,0000ff'
+   HelmetDesignStr: 3,0066ff,ffffff,ff0008
+   SuitDesignStr: 11,0057ff,ffffff,ff0008
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Somalia
+   FlairID: 194
+   DivisionName: 
+   DivisionID: 4
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 35
+   UserName: Driver 35
+   AbbrevName: 
+   Initials: 
+   UserID: 36
+   TeamID: 36
+   TeamName: Driver 35
+   CarNumber: "36"
+   CarNumberRaw: 36
+   CarPath: "dallarap217"
+   CarClassID: 2523
+   CarID: 128
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Dallara P217 LMP2"
+   CarScreenNameShort: "Dallara P217 LMP2"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "Dallara P217"
+   CarClassRelSpeed: 150
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0x33ceff
+   CarClassEstLapTime: 97.4192
+   IRating: 2217
+   LicLevel: 14
+   LicSubLevel: 211
+   LicString: B 2.11
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '12,000000,760202,168c82'
+   HelmetDesignStr: 32,000000,000000,000000
+   SuitDesignStr: 33,000000,7e0303,168c82
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 36
+   UserName: Driver 36
+   AbbrevName: 
+   Initials: 
+   UserID: 37
+   TeamID: 37
+   TeamName: Driver 36
+   CarNumber: "37"
+   CarNumberRaw: 37
+   CarPath: "amvalkyriegtp"
+   CarClassID: 4029
+   CarID: 212
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Aston Martin Valkyrie LMH"
+   CarScreenNameShort: "Valkyrie LMH"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 95.0063
+   IRating: 3489
+   LicLevel: 19
+   LicSubLevel: 382
+   LicString: A 3.82
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '12,12142d,ffffff,e31249.e31249'
+   HelmetDesignStr: 2,111111,d7162d,efd600
+   SuitDesignStr: 10,000000,10313c,fffc00
+   BodyType: 0
+   FaceType: 4
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Chile
+   FlairID: 44
+   DivisionName: 
+   DivisionID: 1
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 37
+   UserName: Driver 37
+   AbbrevName: 
+   Initials: 
+   UserID: 38
+   TeamID: 38
+   TeamName: Driver 37
+   CarNumber: "010"
+   CarNumberRaw: 3010
+   CarPath: "bmwm4gt3"
+   CarClassID: 4011
+   CarID: 132
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "BMW M4 GT3 EVO"
+   CarScreenNameShort: "BMW M4 GT3 EVO"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 105.9366
+   IRating: 3266
+   LicLevel: 20
+   LicSubLevel: 446
+   LicString: A 4.46
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '4,31e314,f1732e,ffffff'
+   HelmetDesignStr: 28,dc9d05,6f8789,080902
+   SuitDesignStr: 1,13f70f,f1732e,f3f3f3
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 1
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 38
+   UserName: Driver 38
+   AbbrevName: 
+   Initials: 
+   UserID: 39
+   TeamID: 39
+   TeamName: Driver 38
+   CarNumber: "39"
+   CarNumberRaw: 39
+   CarPath: "mclaren720sgt3"
+   CarClassID: 4011
+   CarID: 188
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "McLaren 720S GT3 EVO"
+   CarScreenNameShort: "McLaren 720S GT3 EVO"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.7345
+   IRating: 1801
+   LicLevel: 19
+   LicSubLevel: 363
+   LicString: A 3.63
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '1,ff0000,00ff00,0000ff'
+   HelmetDesignStr: 60,eaf1f1,e51023,121c9d
+   SuitDesignStr: 32,dee7eb,4a6bcc,688cd2
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 5
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 39
+   UserName: Driver 39
+   AbbrevName: 
+   Initials: 
+   UserID: 40
+   TeamID: 40
+   TeamName: Driver 39
+   CarNumber: "40"
+   CarNumberRaw: 40
+   CarPath: "dallarap217"
+   CarClassID: 2523
+   CarID: 128
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Dallara P217 LMP2"
+   CarScreenNameShort: "Dallara P217 LMP2"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "Dallara P217"
+   CarClassRelSpeed: 150
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0x33ceff
+   CarClassEstLapTime: 97.4192
+   IRating: 6237
+   LicLevel: 19
+   LicSubLevel: 386
+   LicString: A 3.86
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '15,ffffff,111111,5481fc'
+   HelmetDesignStr: 3,ffffff,111111,5481fc
+   SuitDesignStr: 2,ffffff,111111,5481fc
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 0
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 40
+   UserName: Driver 40
+   AbbrevName: 
+   Initials: 
+   UserID: 41
+   TeamID: 41
+   TeamName: Driver 40
+   CarNumber: "41"
+   CarNumberRaw: 41
+   CarPath: "porsche992rgt3"
+   CarClassID: 4011
+   CarID: 169
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Porsche 911 GT3 R (992)"
+   CarScreenNameShort: "Porsche 911 GT3 R (992)"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 105.3644
+   IRating: 1295
+   LicLevel: 18
+   LicSubLevel: 264
+   LicString: A 2.64
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '22,372a75,f1732e,ffffff'
+   HelmetDesignStr: 1,372a75,f1732e,ffffff
+   SuitDesignStr: 1,372a75,f1732e,ffffff
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 7
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 41
+   UserName: Driver 41
+   AbbrevName: 
+   Initials: 
+   UserID: 42
+   TeamID: 42
+   TeamName: Driver 41
+   CarNumber: "42"
+   CarNumberRaw: 42
+   CarPath: "amvantageevogt3"
+   CarClassID: 4011
+   CarID: 206
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Aston Martin Vantage GT3 EVO"
+   CarScreenNameShort: "AMR Vantage GT3 EVO"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 105.3852
+   IRating: 2614
+   LicLevel: 18
+   LicSubLevel: 224
+   LicString: A 2.24
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '3,b4c5d0,2b75e5,e6d327'
+   HelmetDesignStr: 1,838e95,2d2d2d,a8a8a8
+   SuitDesignStr: 16,838e95,2d2d2d,a8a8a8
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Canada
+   FlairID: 39
+   DivisionName: 
+   DivisionID: 2
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 42
+   UserName: Driver 42
+   AbbrevName: 
+   Initials: 
+   UserID: 43
+   TeamID: 43
+   TeamName: Driver 42
+   CarNumber: "43"
+   CarNumberRaw: 43
+   CarPath: "dallarap217"
+   CarClassID: 2523
+   CarID: 128
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Dallara P217 LMP2"
+   CarScreenNameShort: "Dallara P217 LMP2"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "Dallara P217"
+   CarClassRelSpeed: 150
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0x33ceff
+   CarClassEstLapTime: 97.4192
+   IRating: 1005
+   LicLevel: 14
+   LicSubLevel: 223
+   LicString: B 2.23
+   LicColor: 0x00c702
+   IsSpectator: 0
+   CarDesignStr: '15,ec232d,ffffff,2e358f'
+   HelmetDesignStr: 1,ec232d,ffffff,2e358f
+   SuitDesignStr: 1,ec232d,ffffff,2e358f
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 8
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 43
+   UserName: Driver 43
+   AbbrevName: 
+   Initials: 
+   UserID: 44
+   TeamID: 44
+   TeamName: Driver 43
+   CarNumber: "45"
+   CarNumberRaw: 45
+   CarPath: "mclaren720sgt3"
+   CarClassID: 4011
+   CarID: 188
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "McLaren 720S GT3 EVO"
+   CarScreenNameShort: "McLaren 720S GT3 EVO"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.7345
+   IRating: 2437
+   LicLevel: 18
+   LicSubLevel: 246
+   LicString: A 2.46
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '1,ff0000,00ff00,0000ff.000000'
+   HelmetDesignStr: 36,24ed32,2e358f,1e028c
+   SuitDesignStr: 22,11009a,e9e9e9,ab1515
+   BodyType: 1
+   FaceType: 8
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,313da2,eeeeee,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Brazil
+   FlairID: 31
+   DivisionName: 
+   DivisionID: 2
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 44
+   UserName: Driver 44
+   AbbrevName: 
+   Initials: 
+   UserID: 45
+   TeamID: 45
+   TeamName: Driver 44
+   CarNumber: "46"
+   CarNumberRaw: 46
+   CarPath: "cadillacvseriesrgtp"
+   CarClassID: 4029
+   CarID: 168
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Cadillac V-Series.R"
+   CarScreenNameShort: "Cadillac V-Series.R"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 94.1655
+   IRating: 2598
+   LicLevel: 20
+   LicSubLevel: 433
+   LicString: A 4.33
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '0,2a3795,ed2129,ffffff'
+   HelmetDesignStr: 43,2a3795,000000,000000
+   SuitDesignStr: 1,000000,000000,000000
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 2
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 45
+   UserName: Driver 45
+   AbbrevName: 
+   Initials: 
+   UserID: 46
+   TeamID: 46
+   TeamName: Driver 45
+   CarNumber: "47"
+   CarNumberRaw: 47
+   CarPath: "mercedesamgevogt3"
+   CarClassID: 4011
+   CarID: 156
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Mercedes-AMG GT3 2020"
+   CarScreenNameShort: "Mercedes GT3 2020"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 105.6378
+   IRating: 1912
+   LicLevel: 18
+   LicSubLevel: 267
+   LicString: A 2.67
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '13,ec232d,ffffff,2e358f'
+   HelmetDesignStr: 49,f8b800,ffffff,26437b
+   SuitDesignStr: 1,ec232d,ffffff,2e358f
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: 3
+   TeamIncidentCount: 3
+ - CarIdx: 46
+   UserName: Driver 46
+   AbbrevName: 
+   Initials: 
+   UserID: 47
+   TeamID: 47
+   TeamName: Driver 46
+   CarNumber: "49"
+   CarNumberRaw: 49
+   CarPath: "acuraarx06gtp"
+   CarClassID: 4029
+   CarID: 170
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Acura ARX-06"
+   CarScreenNameShort: "Acura ARX-06"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 93.1251
+   IRating: 1701
+   LicLevel: 18
+   LicSubLevel: 264
+   LicString: A 2.64
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '2,e3f52c,f30000,1f55e5'
+   HelmetDesignStr: 19,000000,ff0026,24ede1
+   SuitDesignStr: 22,ed0200,faff00,264ec9
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 4
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 47
+   UserName: Driver 47
+   AbbrevName: 
+   Initials: 
+   UserID: 48
+   TeamID: 48
+   TeamName: Driver 47
+   CarNumber: "50"
+   CarNumberRaw: 50
+   CarPath: "porsche963gtp"
+   CarClassID: 4029
+   CarID: 174
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "Porsche 963 GTP"
+   CarScreenNameShort: "Porsche 963"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "GTP"
+   CarClassRelSpeed: 179
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xffda59
+   CarClassEstLapTime: 93.5751
+   IRating: 2131
+   LicLevel: 17
+   LicSubLevel: 140
+   LicString: A 1.40
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '17,000000,ff7a00,ffffff'
+   HelmetDesignStr: 28,d2ff00,440087,ffffff
+   SuitDesignStr: 10,111111,510078,ffffff
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: Canada
+   FlairID: 39
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 48
+   UserName: Driver 48
+   AbbrevName: 
+   Initials: 
+   UserID: 49
+   TeamID: 49
+   TeamName: Driver 48
+   CarNumber: "51"
+   CarNumberRaw: 51
+   CarPath: "mclaren720sgt3"
+   CarClassID: 4011
+   CarID: 188
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "McLaren 720S GT3 EVO"
+   CarScreenNameShort: "McLaren 720S GT3 EVO"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.7345
+   IRating: 2274
+   LicLevel: 20
+   LicSubLevel: 434
+   LicString: A 4.34
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '4,181f37,e94c4c,383f55'
+   HelmetDesignStr: 1,000000,231f20,ffffff
+   SuitDesignStr: 1,181f37,e94c4c,383f55
+   BodyType: 0
+   FaceType: 0
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 3
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+ - CarIdx: 49
+   UserName: Driver 49
+   AbbrevName: 
+   Initials: 
+   UserID: 50
+   TeamID: 50
+   TeamName: Driver 49
+   CarNumber: "52"
+   CarNumberRaw: 52
+   CarPath: "mclaren720sgt3"
+   CarClassID: 4011
+   CarID: 188
+   CarIsPaceCar: 0
+   CarIsAI: 0
+   CarIsElectric: 0
+   CarScreenName: "McLaren 720S GT3 EVO"
+   CarScreenNameShort: "McLaren 720S GT3 EVO"
+   CarCfg: -1
+   CarCfgName: ""
+   CarCfgCustomPaintExt: ""
+   CarClassShortName: "IMSA23"
+   CarClassRelSpeed: 52
+   CarClassLicenseLevel: 0
+   CarClassMaxFuelPct: 1.000 %
+   CarClassWeightPenalty: 0.000 kg
+   CarClassPowerAdjust: 0.000 %
+   CarClassDryTireSetLimit: 0 %
+   CarClassColor: 0xff5888
+   CarClassEstLapTime: 104.7345
+   IRating: 1705
+   LicLevel: 18
+   LicSubLevel: 218
+   LicString: A 2.18
+   LicColor: 0x0153db
+   IsSpectator: 0
+   CarDesignStr: '21,ec232d,ffffff,2e358f,0574f6'
+   HelmetDesignStr: 34,ec232d,ffffff,2e358f
+   SuitDesignStr: 10,ec232d,ffffff,2e358f
+   BodyType: 0
+   FaceType: 2
+   HelmetType: 0
+   CarNumberDesignStr: 0,0,ffffff,777777,000000
+   CarSponsor_1: 0
+   CarSponsor_2: 0
+   ClubName: 
+   ClubID: 0
+   FlairName: United States
+   FlairID: 223
+   DivisionName: 
+   DivisionID: 4
+   CurDriverIncidentCount: -1
+   TeamIncidentCount: -1
+
+SplitTimeInfo:
+ Sectors:
+ - SectorNum: 0
+   SectorStartPct: 0.000000
+ - SectorNum: 1
+   SectorStartPct: 0.299100
+ - SectorNum: 2
+   SectorStartPct: 0.471175
+ - SectorNum: 3
+   SectorStartPct: 0.683962
+ - SectorNum: 4
+   SectorStartPct: 0.838660
+
+CarSetup:
+ UpdateCount: 6
+ TiresAero:
+  TireType:
+   TireType: Wet
+  LeftFront:
+   StartingPressure: 159 kPa
+   LastHotPressure: 159 kPa
+   LastTempsOMI: 35C, 35C, 35C
+   TreadRemaining: 100%, 100%, 100%
+  LeftRear:
+   StartingPressure: 159 kPa
+   LastHotPressure: 159 kPa
+   LastTempsOMI: 35C, 35C, 35C
+   TreadRemaining: 100%, 100%, 100%
+  RightFront:
+   StartingPressure: 159 kPa
+   LastHotPressure: 159 kPa
+   LastTempsIMO: 35C, 35C, 35C
+   TreadRemaining: 100%, 100%, 100%
+  RightRear:
+   StartingPressure: 159 kPa
+   LastHotPressure: 159 kPa
+   LastTempsIMO: 35C, 35C, 35C
+   TreadRemaining: 100%, 100%, 100%
+  AeroBalanceCalc:
+   FrontRhAtSpeed: 44 mm
+   RearRhAtSpeed: 52 mm
+   WingSetting: 7°
+   FrontDownforce: 42.7%
+ Chassis:
+  FrontBrakesLights:
+   ArbSetting: D5
+   TotalToeIn: -2.9 mm
+   FrontMasterCyl: 17.8 mm
+   RearMasterCyl: 17.8 mm
+   BrakePads: Medium friction
+   EnduranceLights: Not Fitted
+   NightLedStripColor: Blue
+   FrontSplitterHeight: 50.5 mm
+  LeftFront:
+   CornerWeight: 3482 N
+   RideHeight: 50.7 mm
+   BumpRubberGap: 14 mm
+   SpringRate: 275 N/mm
+   Camber: -4.0°
+  LeftRear:
+   CornerWeight: 3941 N
+   RideHeight: 80.8 mm
+   BumpRubberGap: 21 mm
+   SpringRate: 225 N/mm
+   Camber: -3.1°
+   ToeIn: +1.5 mm
+  Rear:
+   FuelLevel: 106.0 L
+   RarbRate: D3
+   WingAngle: 7°
+  InCarAdjustments:
+   BrakePressureBias: 53.75%
+   AbsSetting: 8 (ABS)
+   TcSetting: 3 (TC)
+   DashDisplayPage: Page 2
+   FWtdist: 46.9%
+   CrossWeight: 50.0%
+  RightFront:
+   CornerWeight: 3482 N
+   RideHeight: 50.7 mm
+   BumpRubberGap: 14 mm
+   SpringRate: 275 N/mm
+   Camber: -4.0°
+  RightRear:
+   CornerWeight: 3941 N
+   RideHeight: 80.8 mm
+   BumpRubberGap: 21 mm
+   SpringRate: 225 N/mm
+   Camber: -3.1°
+   ToeIn: +1.5 mm
+  Differential:
+   DiffFrictionFaces: 8
+   DiffPreload: 85 Nm
+ Dampers:
+  LeftFront:
+   LsCompDamping: 5 clicks
+   HsCompDamping: 6 clicks
+   LsRbdDamping: 6 clicks
+   HsRbdDamping: 3 clicks
+  LeftRear:
+   LsCompDamping: 5 clicks
+   HsCompDamping: 6 clicks
+   LsRbdDamping: 6 clicks
+   HsRbdDamping: 4 clicks
+  RightFront:
+   LsCompDamping: 5 clicks
+   HsCompDamping: 6 clicks
+   LsRbdDamping: 6 clicks
+   HsRbdDamping: 3 clicks
+  RightRear:
+   LsCompDamping: 5 clicks
+   HsCompDamping: 6 clicks
+   LsRbdDamping: 6 clicks
+   HsRbdDamping: 4 clicks
+
+...

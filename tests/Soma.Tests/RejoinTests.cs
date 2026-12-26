@@ -122,6 +122,44 @@ public class RejoinTests
         ], said);
     }
 
+    /// <summary>ring_out_lap_off: practice at the Red Bull Ring, 12-09, 110-132 s. Off on his out lap at 127 s, 38 kph, everyone on their
+    /// first lap and so without a place: on iRacing's clock one car 0.8 s back, one 3.1, the next 9.3. It said "Safe to rejoin". At
+    /// 129.3 s the last two are 5.9 s apart, under the 6 s he needs, so the gap is after the last.</summary>
+    [Fact]
+    public void ItIsntSafeWithCarsOnTheirFirstLapComing()
+    {
+        List<string> said = [.. Said("ring_out_lap_off").Select(s => $"{s.Time:F1} {s.Fact.ToSpeech()}")];
+
+        Assert.Equal(["127.2 Wait, 3 seconds", "129.2 Wait, 2 seconds", "129.3 Wait, 8 seconds"], said);
+    }
+
+    /// <summary>glen_practice_spin: the Glen practice of 12-20, 1338-1360 s; he spun at 1355 s and stood on the track. On iRacing's clock at
+    /// 1356.5 s the cars coming were 1.6, 4.9, 8.1 and 9.6 s back, the next over 6 s after those. The last of them (car 11) had no timed
+    /// lap, so Soma didn't know it was there: "Wait, 8 seconds", for a gap that car was driving in.</summary>
+    [Fact]
+    public void ACarWithNoTimedLapIsComingToo()
+    {
+        List<string> said = [.. Said("glen_practice_spin").Select(s => $"{s.Time:F1} {s.Fact.ToSpeech()}")];
+
+        Assert.Equal(["1356.5 Wait, 10 seconds"], said); // and he reset to the pits before the next
+    }
+
+    /// <summary>The same moment with every place taken away and only that car left on the road: 9.6 s is safe, 4 s isn't.</summary>
+    [Theory]
+    [InlineData(0, "Safe to rejoin")]
+    [InlineData(6, "Wait, 4 seconds")]
+    public void SafeKnowsACarWithNoTimedLap(double closerS, string first)
+    {
+        const int Unplaced = 11;
+        IEnumerable<Frame> frames = Recordings.Frames("glen_practice_spin").Select(f => f with
+        {
+            CarIdxPosition = [.. f.CarIdxPosition.Select(_ => 0)],
+            CarIdxTrackSurface = [.. f.CarIdxTrackSurface.Select((s, i) => i == f.PlayerCarIdx || i == Unplaced ? s : (int)TrackSurface.NotInWorld)],
+            CarIdxEstTime = [.. f.CarIdxEstTime.Select((s, i) => i == Unplaced ? s + closerS : s)],
+        });
+        Assert.Equal(first, SaidIn(frames)[0].Fact.ToSpeech());
+    }
+
     /// <summary>glen_quali_slide: 12-15 BWRL Glen qualifying (Merc GT3), 150-175 s. Braking from 55 m/s at 0.84 of the lap,
     /// the car stepped out: yaw 1.13 rad/s at 164.3 s (over the 1.0 spin mark), 56° sideways at 165.3 s and 31 m/s; he
     /// caught it, then ran off the track at 168.3 s at 32 kph and rolled back on at 170.4 s. With qualifying watched (12-23)

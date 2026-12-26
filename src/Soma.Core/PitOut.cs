@@ -112,7 +112,7 @@ internal sealed class PitOutWatch
         {
             return null;
         }
-        double[] near = [.. session.Cars.Values.Concat(session.Unplaced.Where(c => !JustLeft(c, here))).Where(c => c.Idx != me.Idx && !c.OnOutLap && OnTrack(session, c)).Take(MaxCars)
+        double[] near = [.. session.OnRoad.Where(c => c.Idx != me.Idx && !c.OnOutLap && OnTrack(session, c)).Take(MaxCars)
             .Select(c => TheirS(session, c, here) - his).OfType<double>().Where(d => d >= -AheadS - ClearSpareS && d <= WithinS + ClearSpareS)];
         double[] meets = [.. near.Where(d => d >= -AheadS && d <= WithinS)];
         bool early = his - here.CarS > LeadS;
@@ -127,11 +127,6 @@ internal sealed class PitOutWatch
         PitOutPlace place = Math.Abs(nearest) < PitExitWatch.BesideS ? PitOutPlace.Level : nearest > 0 ? PitOutPlace.Behind : PitOutPlace.Ahead;
         return new PitOutFact(meets.Length, place, here.TurnOne);
     }
-
-    /// <summary>Between pit exit and the turn: with no history of the car, taken as out of the pits itself (Ricard's open
-    /// qualifying, 12-22). One coming down the track was seen before it got there.</summary>
-    private static bool JustLeft(Car car, PitExitSpot spot) =>
-        LapClock.Ahead(spot.Exit, car.LapDist) <= LapClock.Ahead(spot.Exit, spot.Turn);
 
     private static bool OnTrack(Session session, Car car) =>
         car.InFrame(session) && car is { OnPitRoad: false, LapDist: >= 0, TrackSurface: TrackSurface.OnTrack or TrackSurface.OffTrack };

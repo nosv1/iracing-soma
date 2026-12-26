@@ -23,6 +23,9 @@ public class PitExitTests
         public bool Caution { get; init; }
         public bool HisOutLap { get; init; }
         public bool Oval { get; init; }
+
+        /// <summary>iRacing hasn't placed the cars leaving: no timed lap.</summary>
+        public bool Unplaced { get; init; }
         public double[] Turns { get; init; } = [Turn, 0.4];
 
         /// <summary>Not sent by iRacing between these times.</summary>
@@ -68,7 +71,7 @@ public class PitExitTests
             }
             foreach ((int idx, Car car) in cars)
             {
-                session.Cars[idx] = car;
+                (scene.Unplaced && idx > 0 ? session.Unplaced : session.Cars)[idx] = car;
             }
             if (watch.Update(session) is { } fact)
             {
@@ -103,6 +106,11 @@ public class PitExitTests
         Assert.Equal("Car exiting pits, you're closing fast", said);
         Assert.InRange(t, 9.9, 10.2);
     }
+
+    /// <summary>12-25: in practice and qualifying, a car leaving for its first laps.</summary>
+    [Fact]
+    public void ACarWithNoTimedLapYetIsStillThere() =>
+        Assert.Equal("Car exiting pits, you're closing fast", Assert.Single(Said(new Scene(12) { Unplaced = true })).Said);
 
     [Fact]
     public void SeveralAtOnceAreOneCall() =>

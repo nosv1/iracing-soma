@@ -68,9 +68,21 @@ internal sealed class Session
     /// <summary>{position: car idx}, his class only in a multiclass session (12-13).</summary>
     public Dictionary<int, int> Positions { get; private set; } = [];
 
-    /// <summary>Practice and qualifying: racers in the world that iRacing hasn't placed (no timed lap yet), as this frame has
-    /// them, with no history. They aren't in <see cref="Cars"/> (12-24, the Glen practice: one came by at turn 1).</summary>
-    public IReadOnlyList<Car> Unplaced { get; set; } = [];
+    /// <summary>Practice and qualifying: racers in the world that iRacing gives no place (no timed lap yet, or its results are
+    /// away: Ricard 12-22, 31 cars at once for two minutes), followed like the others. They aren't in <see cref="Cars"/>, so
+    /// nothing that ranks, counts or names by place meets a P0; what's about the road reads <see cref="OnRoad"/> (12-25).
+    /// Always empty in a race.</summary>
+    public Dictionary<int, Car> Unplaced { get; init; } = [];
+
+    /// <summary>Every car he can meet on the road, placed or not (12-25: "Safe to rejoin" didn't know about a car on its first
+    /// laps). A <see cref="Car.Position"/> of 0 here is no place: never said, never compared. In lone qualifying the others
+    /// aren't on his track.</summary>
+    public IEnumerable<Car> OnRoad => Unplaced.Count == 0 || SessionType == SessionType.LoneQualify ? Cars.Values
+        : Cars.Values.Where(c => !Unplaced.ContainsKey(c.Idx)).Concat(Unplaced.Values);
+
+    /// <summary>A car by its index, placed or not; null when it was never seen.</summary>
+    public Car? CarOf(int idx) => Unplaced.GetValueOrDefault(idx) ?? Cars.GetValueOrDefault(idx);
+
     /// <summary>The overall leader on track this frame, any class (races only; null otherwise).</summary>
     public int? OverallLeaderIdx { get; private set; }
     /// <summary>Events noticed on the latest frame; cleared every frame.</summary>
@@ -407,7 +419,7 @@ internal sealed class Session
             PlayerCarIdx = frame.PlayerCarIdx,
             Flags = SessionFlagsExtensions.FromRaw(frame.SessionFlags),
             Cars = cars,
-            Unplaced = [.. Car.CarsFromFrame(frame, racersInWorld: true).Values.Where(c => !cars.ContainsKey(c.Idx))],
+            Unplaced = Car.UnplacedFromFrame(frame, cars),
             Drivers = Driver.FromInfo(frame.Info),
             Positions = PositionsOf(cars, frame.PlayerCarIdx),
             OverallLeaderIdx = cars.Values.FirstOrDefault(c => c.OverallPosition == 1)?.Idx,
@@ -483,6 +495,41 @@ internal sealed class Session
                 }
             }
         }
+        FollowUnplaced(newSession);
+    }
+
+    /// <summary>Each car with no place keeps its history (its out lap, its speed) from frame to frame, starting from what's
+    /// known of it. Placed, it's the one in <see cref="Cars"/> again, told only whether it's on its out lap: the laps timed
+    /// before that aren't, as a race opens on qualifying's (12-25: six races said another pace with them).</summary>
+    private void FollowUnplaced(Session newSession)
+    {
+        if (Events.OfType<SessionChanged>().Any())
+        {
+            Unplaced.Clear();
+        }
+        foreach ((int idx, Car now) in newSession.Cars)
+        {
+            if (Unplaced.Remove(idx, out Car? followed))
+            {
+                followed.HandleFrame(now, CautionOut, timeFirstLap: true);
+                Cars[idx].OnOutLapAs(followed);
+            }
+        }
+        foreach ((int idx, Car newCar) in newSession.Unplaced)
+        {
+            if (!Unplaced.TryGetValue(idx, out Car? car))
+            {
+                // A copy: the one in Cars stays as it was when it lost its place, as a car missing from the frame does.
+                car = Cars.TryGetValue(idx, out Car? known) ? known.Copy() : newCar;
+                Unplaced[idx] = car;
+            }
+            car.HandleFrame(newCar, CautionOut, timeFirstLap: true);
+        }
+        foreach (Car gone in Unplaced.Values.Where(c => !newSession.Unplaced.ContainsKey(c.Idx)))
+        {
+            gone.Events.Clear();
+            gone.LeaveWorld();
+        }
     }
 
     private void UpdateSession(Session newSession)
@@ -529,7 +576,6 @@ internal sealed class Session
         PitRepairLeftS = newSession.PitRepairLeftS;
         PitOptRepairLeftS = newSession.PitOptRepairLeftS;
         Positions = PositionsOf(newSession.Cars, newSession.PlayerCarIdx);
-        Unplaced = newSession.Unplaced;
         OverallLeaderIdx = newSession.Cars.Values.FirstOrDefault(c => c.OverallPosition == 1)?.Idx;
         PaceCarOnPitRoad = newSession.PaceCarOnPitRoad;
         PaceCarLapDist = newSession.PaceCarLapDist;

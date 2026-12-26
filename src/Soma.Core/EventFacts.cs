@@ -66,8 +66,8 @@ internal sealed record FlagsChangedFact(SessionFlags NewFlag, YellowCause? Cause
         return Cause switch
         {
             { OtherClass: { } other } => $"{flag}. {char.ToUpperInvariant(other[0])}{other[1..]} caused it",
-            { } cause => $"{flag}. {Who(cause.Position)} caused it{(cause.Lapped ? ", lapped car" : "")}",
-            null => flag,
+            { Position: > 0 } cause => $"{flag}. {Who(cause.Position)} caused it{(cause.Lapped ? ", lapped car" : "")}",
+            _ => flag, // none found, or one with no place yet
         };
     }
 

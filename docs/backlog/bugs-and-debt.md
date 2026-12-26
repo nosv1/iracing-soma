@@ -2,8 +2,10 @@
 
 [Backlog](../backlog.md). The short list first, the full text of each below it.
 
-- **Cars with no timed lap are missing**: practice and qualifying: "Safe to rejoin" can't see them
 - **Replays don't have the track's call windows**: calls land elsewhere than live
+- **Lone qualifying counts cars that aren't on his track**: rejoin, pit exit and yellow calls
+- **"Hot lap behind" can come late**: after a car sat in its box
+- **Fastest lap misses each car's first timed laps**: before it has a place
 
 Parked:
 
@@ -11,19 +13,26 @@ Parked:
 
 ## Full text
 
-### Cars with no timed lap are missing
-
-- **Cars with no timed lap are missing in practice and qualifying** (12-24, Claude, from the Glen practice of 12-20). iRacing gives a car
-  no position there until it has a timed lap, and Soma only takes in cars with one (`Car.CarsFromFrame`; races were fixed 12-09).
-  So Safe to rejoin, Hot lap behind, Faster car approaching and Car exiting the pits don't know about a car on its first laps.
-  "Safe to rejoin" is the one that matters. The calls as he leaves the pits do see them (`Session.Unplaced`). The fix: take them
-  in everywhere, with every call checked for a "P0"; the transcripts will show what changes.
-
 ### Replays don't have the track's call windows
 
 - **Replays don't have the track's call windows** (12-25, Claude, from the sweep after the races.db numbers). Live, a call waits for a calm stretch
   worked out from his laps there (`RecordedBins`); the golden transcripts have none, so they can't test when a call is said. The same fix as
   `tests/priors.json` would move the time of many lines at once: do it alone, and read that diff by itself.
+
+### Lone qualifying counts cars that aren't on his track
+
+- **Lone qualifying counts cars that aren't on his track** (12-25, found with the cars without a timed lap): Safe to rejoin, Car exiting the pits and the
+  yellow's cause still count the cars with a place there. They're iRacing's ghosts of the others' own runs, not on his track.
+
+### "Hot lap behind" can come late
+
+- **"Hot lap behind" can come late** (12-25, same work): it times a car at its last lap, even when that lap had minutes in its box. The class's usual
+  lap when the last one is far off it.
+
+### Fastest lap misses each car's first timed laps
+
+- **Fastest lap misses each car's first timed laps** (12-25, same work): a car's laps before it has a place aren't kept, so "Fastest lap" and a race's
+  opening pace miss them. Using them changes race lines (six recordings), so on its own, with that diff read.
 
 ### Stop cost leftovers
 

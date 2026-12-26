@@ -70,7 +70,7 @@ public class PitOutTests
                 cars[c] = Moved(cars.GetValueOrDefault(c), c, t, at, scene.TheirOutLap && i == 1, TrackSurface.OnTrack);
                 if (scene.Unplaced)
                 {
-                    session.Unplaced = [cars[c]];
+                    session.Unplaced[c] = cars[c];
                 }
                 else
                 {

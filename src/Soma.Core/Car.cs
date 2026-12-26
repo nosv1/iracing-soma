@@ -91,6 +91,13 @@ internal sealed class Car
     /// in practice (his rule: a second lap or later since leaving the pits).</summary>
     public bool OnOutLap => _lapOnPitRoad && !OnPitRoad;
 
+    /// <summary>On its out lap when <paramref name="followed"/>, the same car as it was followed without a place, is.</summary>
+    public void OnOutLapAs(Car followed)
+    {
+        ArgumentNullException.ThrowIfNull(followed);
+        _lapOnPitRoad = followed._lapOnPitRoad;
+    }
+
     /// <summary>In this frame: a car missing from a frame keeps its last state in the session (12-12: three cars from
     /// the server he'd just left sat frozen on track, and read as cars beside him as he drove past them).</summary>
     public bool InFrame(Session session)
@@ -128,7 +135,6 @@ internal sealed class Car
         return entry is null ? 0 : entry.IsPaceCar ? NoClass : entry.CarClassId;
     }
 
-    /// <summary>Cars with a position this frame (position 0 = empty or unscored slot).</summary>
     /// <summary>Cars iRacing has placed. In a race (<paramref name="racersInWorld"/>), also real
     /// drivers in the world but not yet placed: every car is position 0 until its first crossing, so
     /// lap 1 had no field (12-09: three lap-1 passes never said). Not the pace car or spectators.
@@ -151,6 +157,52 @@ internal sealed class Car
             }
         }
         return cars;
+    }
+
+    /// <summary>Real drivers in the world that iRacing hasn't placed and <paramref name="placed"/> doesn't have. One that hasn't
+    /// been over the line yet is on its out lap, wherever it's first seen.</summary>
+    public static Dictionary<int, Car> UnplacedFromFrame(Frame frame, IReadOnlyDictionary<int, Car> placed)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(placed);
+        Dictionary<int, Car> unplaced = CarsFromFrame(frame, racersInWorld: true);
+        foreach (int idx in placed.Keys)
+        {
+            unplaced.Remove(idx);
+        }
+        foreach (Car car in unplaced.Values)
+        {
+            car._lapOnPitRoad = car.EventLapsCompleted < 0;
+        }
+        return unplaced;
+    }
+
+    /// <summary>The same car with the same history, followed on its own from here.</summary>
+    public Car Copy()
+    {
+        var copy = new Car(Idx, Position, SessionNum, SessionTime, TrackSurface, LapDist, EventLapsCompleted)
+        {
+            OfficialPosition = OfficialPosition,
+            OverallPosition = OverallPosition,
+            ClassId = ClassId,
+            EstTimeS = EstTimeS,
+            LapsPerS = LapsPerS,
+            PrevSessionLapNum = PrevSessionLapNum,
+            Flags = Flags,
+            OnPitRoad = OnPitRoad,
+            _wasOnPitRoad = _wasOnPitRoad,
+            _lapNotGreen = _lapNotGreen,
+            _lapOnPitRoad = _lapOnPitRoad,
+        };
+        foreach ((int session, Dictionary<int, Lap> laps) in Laps)
+        {
+            copy.Laps[session] = new Dictionary<int, Lap>(laps);
+        }
+        foreach ((int session, int lap) in BestLaps)
+        {
+            copy.BestLaps[session] = lap;
+        }
+        return copy;
     }
 
     /// <summary><paramref name="caution"/>: a caution is out this frame (the lap won't count as green).</summary>

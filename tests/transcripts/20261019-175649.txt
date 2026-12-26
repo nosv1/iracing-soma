@@ -1,8 +1,13 @@
+S0   2465.83  engineer  Hot lap behind, 3 seconds
+S0   2465.95  engineer  1 second
+S0   2472.03  engineer  Hot lap behind, 1 second
 S0   2472.13  spotter   Car left
 S0   2472.83  spotter   Clear
 S0   2494.85  engineer  Debris
 S0   2510.55  engineer  Radio call 2
+S0   2521.85  engineer  Hot lap behind, 1 second
 S0   2526.85  engineer  Debris
+S0   2540.75  engineer  Hot lap behind, 1 second
 S0   2544.05  engineer  Off track, you're at 1x
 S0   2582.45  engineer  Off track, you're at 2x
 S0   2621.75  engineer  Debris

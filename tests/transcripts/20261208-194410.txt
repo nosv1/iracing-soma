@@ -1,9 +1,16 @@
 S0   3865.95  engineer  Cold tyres
+S0   3868.15  engineer  Hot lap behind, 3 seconds
+S0   3871.65  engineer  1 second
 S0   3880.15  spotter   Wait, After P13, 6 seconds
+S0   3880.55  engineer  Hot lap behind, 3 seconds
 S0   3881.15  engineer  Loss of control, you're at 2x
+S0   3881.55  engineer  Hot lap behind, 1 second
 S0   3882.15  spotter   Wait, 4 seconds
+S0   3882.75  engineer  Hot lap behind, 3 seconds
 S0   3884.15  spotter   Wait, 3 seconds
+S0   3886.65  engineer  Hot lap behind, 1 second
 S0   3914.55  engineer  Remember, cold tyres
 S0   3914.55  engineer  Radio call 2
 S0   3922.15  engineer  Off track, you're at 3x
+S0   3940.95  engineer  Hot lap behind, 1 second
 frame errors: 0

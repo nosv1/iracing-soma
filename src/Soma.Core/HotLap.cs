@@ -27,6 +27,10 @@ internal sealed class HotLapWatch
     public HotLapFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
+        if (session.Events.OfType<SessionChanged>().Any())
+        {
+            _countedAt.Clear(); // the session clock starts over
+        }
         Car? me = session.PlayerCar;
         if (session.IsRace || session.SessionType == SessionType.LoneQualify || MarksS.Count == 0 || me is not { OnOutLap: true, LapDist: >= 0 }
             || me.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack) || Nearest(session, me) is not { } hot)
@@ -73,23 +77,33 @@ internal sealed class HotLapWatch
     private static (Car Car, double GapS)? Nearest(Session session, Car me)
     {
         (Car, double)? nearest = null;
-        foreach (Car car in session.Cars.Values)
+        foreach (Car car in session.OnRoad)
         {
             if (car.Idx == me.Idx || !car.InFrame(session) || car.LapDist < 0 || car.OnOutLap || car.OnPitRoad
                 || car.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack))
             {
                 continue;
             }
-            double behindLaps = (((me.LapDist - car.LapDist) % 1) + 1) % 1;
-            if (behindLaps >= 0.5 || (BlueFlagWatch.Pace(session, car) ?? BlueFlagWatch.Pace(session, me)) is not { } paceS)
+            if (BehindS(session, me, car) is { } behindS && (nearest is null || behindS < nearest.Value.Item2))
             {
-                continue;
-            }
-            if (nearest is null || behindLaps * paceS < nearest.Value.Item2)
-            {
-                nearest = (car, behindLaps * paceS);
+                nearest = (car, behindS);
             }
         }
         return nearest;
+    }
+
+    /// <summary>Seconds a car is behind him on the road, at its last lap, else at his, else at its class's (12-25, the Glen
+    /// practice: Soma just started, no lap timed yet, and a car 0.7 s back wasn't said); null when it isn't within half a lap
+    /// behind, or no lap is known. A car with no place at its class's first: what it has done so far, iRacing didn't count (a
+    /// spin, a reset to the pits with minutes in its box).</summary>
+    public static double? BehindS(Session session, Car me, Car car)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(me);
+        ArgumentNullException.ThrowIfNull(car);
+        double laps = (((me.LapDist - car.LapDist) % 1) + 1) % 1;
+        double? timed = BlueFlagWatch.Pace(session, car) ?? BlueFlagWatch.Pace(session, me), usual = session.ClassLapS(car);
+        double? lapS = car.Position > 0 ? timed ?? usual : usual ?? timed;
+        return me.LapDist < 0 || car.LapDist < 0 || laps >= 0.5 ? null : laps * lapS;
     }
 }

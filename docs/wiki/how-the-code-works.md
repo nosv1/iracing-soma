@@ -74,6 +74,11 @@ laps completed, track surface, speed, iRacing's estimated time. When a car cross
 `HandleNewLap` records a `Lap` (`Lap.cs`) with Soma's own interpolated crossing time, which is what
 lap times and per-lap gains come from.
 
+**Cars with no place** (12-25). In practice and qualifying iRacing gives a car no position until it has a timed lap (and at times takes
+everyone's away). Those are in `Session.Unplaced`, followed the same way until they're placed.
+A call about **the road** (who is near, coming, leaving the pits) reads `Session.OnRoad`, which has both. A call about **places** (rank, leader,
+gaps by place, fastest lap, how many cars) reads `Session.Cars` or `Session.Positions`, which never have them. In a race every car has a place.
+
 **5. The player's watches run.** `Player` (`Player.cs`) holds what's tracked *across* frames for you,
 one small class per call, each with an `Update(session)` that returns a fact or null:
 
@@ -263,7 +268,7 @@ the unit tests and fixtures).
 | `GridWatch.cs` | Grid alarm from 10 s left out of the car; lap-race gridding taken as 120 s |
 | `HotLap.cs` | Hot lap behind on his out lap, counted at 5 / 3 / 1 s |
 | `Calls.cs` | `FactKind`, `Moment`, track spots, `CallScheduler` (when, priority, one per spot) |
-| `Car.cs` | One car for the run: position, laps, lap distance, speed, estimated time, lap times, gains |
+| `Car.cs` | One car for the run, placed or not: position, laps, lap distance, speed, estimated time, lap times, gains |
 | `CorruptRecordingException.cs` | A recording or frame missing something Soma needs |
 | `Driver.cs` | A driver from the YAML |
 | `Enums.cs` | Flags, session types and states, track surfaces |
