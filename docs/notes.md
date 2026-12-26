@@ -1316,7 +1316,21 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
-**12-25 night, after the second Langley race (P13 to P3; branch `claude/passed-and-invalid`, his OK to build, not merged):**
+**Handoff, 12-25 22:10, end of the night (read this one first):**
+- **On `main` and in the release build:** everything up to the thrown-out qualifying lap, the passed cars and the shared quiet times.
+- **Waiting on him, two questions, both on `claude/undercut-and-reserve` (not merged; tests pass):**
+  1. **Fuel at a stop.** Built: 0.3 laps over (his number), a whole lap more only when one may come. Against the fuel really used it leaves 1.0 to 1.2 L
+     at Road America, Motegi and Monza, but is 1.2 L short at Ricard (23 laps after the stop). Claude's fix: 3 % of the laps after the stop on top.
+     Don't merge it without that or his word.
+  2. **The undercut heads-up** (Backlog, Strategy). Designed and scored, not built: the gap less his stop on the other car's out lap, then its sections
+     against his (the track map's, his idea) before pit entry. Proposed words: "Lazarte has stopped. You'd come out right with him."
+- **To look at:** Talladega 12-25 (`20261225-211730`, P14 to P4, four cautions): "Box. Fuel to the
+  end, 4 tyres" came at every caution, the last with about two minutes left (22:04:23). Worth a stop there? Read it against the human test (Pace car on an oval).
+- **To look at:** that recording wasn't archived (access denied for a moment); the raw copy is in `recordings/`.
+- **iRacing's frames** went to nothing on the grid at Road America as he got out of the car to refuel in VR, the graphics card at 15.1 of 16.3 GB. Not
+  Soma, as far as the numbers show. The reply reader stays on while he races (his).
+
+**12-25 night, after the second Langley race (P13 to P3; merged and published, his OK):**
 - **Built:** a qualifying lap iRacing throws out after the line is taken back; a call about a car isn't said once it's on his other side; the five
   watches that keep a car quiet share one memory. Texts in backlog-done.
 - **He asked** if the standard still held after a compaction. It hadn't in places: copies patched instead of shared, docs changed in one place of
