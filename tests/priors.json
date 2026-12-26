@@ -1,0 +1,548 @@
+{
+  "20261014-110000": {
+    "Track": 440,
+    "Car": 163,
+    "BurnL": [
+      null,
+      null
+    ],
+    "LapS": [
+      null,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261016-164405": {
+    "Track": 449,
+    "Car": 148,
+    "BurnL": [
+      null,
+      null
+    ],
+    "LapS": [
+      null,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261019-175649": {
+    "Track": 180,
+    "Car": 148,
+    "BurnL": [
+      null,
+      null
+    ],
+    "LapS": [
+      null,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261020-112829": {
+    "Track": 353,
+    "Car": 67,
+    "BurnL": [
+      null,
+      null
+    ],
+    "LapS": [
+      null,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261020-120232": {
+    "Track": 353,
+    "Car": 67,
+    "BurnL": [
+      0.49675464630126953,
+      null
+    ],
+    "LapS": [
+      61.413167317708336,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261208-174230": {
+    "Track": 324,
+    "Car": 178,
+    "BurnL": [
+      null,
+      null
+    ],
+    "LapS": [
+      null,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261208-182838": {
+    "Track": 145,
+    "Car": 157,
+    "BurnL": [
+      null,
+      null
+    ],
+    "LapS": [
+      null,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261208-190349": {
+    "Track": 523,
+    "Car": 156,
+    "BurnL": [
+      null,
+      null
+    ],
+    "LapS": [
+      null,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261208-194410": {
+    "Track": 605,
+    "Car": 178,
+    "BurnL": [
+      null,
+      null
+    ],
+    "LapS": [
+      null,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261208-194701": {
+    "Track": 605,
+    "Car": 178,
+    "BurnL": [
+      null,
+      null
+    ],
+    "LapS": [
+      null,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261209-084655": {
+    "Track": 605,
+    "Car": 178,
+    "BurnL": [
+      1.274200439453125,
+      null
+    ],
+    "LapS": [
+      89.67403157552083,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261209-092050": {
+    "Track": 605,
+    "Car": 178,
+    "BurnL": [
+      1.274200439453125,
+      1.2255477905273438
+    ],
+    "LapS": [
+      89.67403157552083,
+      109.63409313165128
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": 0.9665666222572327,
+      "ExitPct": 0.08965348452329636,
+      "ExitEstS": 6.602779388427734
+    }
+  },
+  "20261209-095906": {
+    "Track": 403,
+    "Car": 148,
+    "BurnL": [
+      null,
+      null
+    ],
+    "LapS": [
+      null,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261209-153636": {
+    "Track": 191,
+    "Car": 198,
+    "BurnL": [
+      2.1762237548828125,
+      null
+    ],
+    "LapS": [
+      51.125850677490234,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261209-164717": {
+    "Track": 14,
+    "Car": 36,
+    "BurnL": [
+      0.27265167236328125,
+      null
+    ],
+    "LapS": [
+      16.55393346150716,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261209-195604": {
+    "Track": 277,
+    "Car": 198,
+    "BurnL": [
+      null,
+      null
+    ],
+    "LapS": [
+      null,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261212-190750": {
+    "Track": 276,
+    "Car": 111,
+    "BurnL": [
+      1.9255847930908203,
+      null
+    ],
+    "LapS": [
+      40.37743250528971,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": 0.9159224033355713,
+      "ExitPct": 0.08683469146490097,
+      "ExitEstS": 3.3295629024505615
+    }
+  },
+  "20261214-180009": {
+    "Track": 435,
+    "Car": 156,
+    "BurnL": [
+      3.3936386108398438,
+      null
+    ],
+    "LapS": [
+      102.59783426920573,
+      null
+    ],
+    "Stop": {
+      "FixedS": 27.420690610827045,
+      "LitresPerS": 2.5903518478615277
+    },
+    "Pits": {
+      "EntryPct": 0.9534381628036499,
+      "ExitPct": 0.04077772796154022,
+      "ExitEstS": 3.3449220657348633
+    }
+  },
+  "20261215-193922": {
+    "Track": 435,
+    "Car": 156,
+    "BurnL": [
+      3.3852901458740234,
+      null
+    ],
+    "LapS": [
+      102.8655014038086,
+      null
+    ],
+    "Stop": {
+      "FixedS": 26.603195880255566,
+      "LitresPerS": 2.5903518478615277
+    },
+    "Pits": {
+      "EntryPct": 0.9533792734146118,
+      "ExitPct": 0.040808822959661484,
+      "ExitEstS": 3.3457186222076416
+    }
+  },
+  "20261218-201254": {
+    "Track": 239,
+    "Car": 156,
+    "BurnL": [
+      3.6379928588867188,
+      null
+    ],
+    "LapS": [
+      109.4357807310326,
+      null
+    ],
+    "Stop": {
+      "FixedS": 22.814307755620202,
+      "LitresPerS": 2.6109613691348375
+    },
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261219-221634": {
+    "Track": 400,
+    "Car": 111,
+    "BurnL": [
+      1.1506004333496094,
+      null
+    ],
+    "LapS": [
+      31.47686703999837,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": 0.8776734471321106,
+      "ExitPct": 0.13762307167053223,
+      "ExitEstS": 3.7970638275146484
+    }
+  },
+  "20261220-075304": {
+    "Track": 435,
+    "Car": 156,
+    "BurnL": [
+      3.3736658096313477,
+      null
+    ],
+    "LapS": [
+      102.73583475748698,
+      null
+    ],
+    "Stop": {
+      "FixedS": 26.316254024579138,
+      "LitresPerS": 2.5915546770747593
+    },
+    "Pits": {
+      "EntryPct": 0.9533752799034119,
+      "ExitPct": 0.04083242267370224,
+      "ExitEstS": 3.3425710201263428
+    }
+  },
+  "20261220-080353": {
+    "Track": 435,
+    "Car": 156,
+    "BurnL": [
+      3.3736658096313477,
+      3.2585220336914062
+    ],
+    "LapS": [
+      102.73583475748698,
+      118.96939849853516
+    ],
+    "Stop": {
+      "FixedS": 26.302341260885395,
+      "LitresPerS": 2.5915546770747593
+    },
+    "Pits": {
+      "EntryPct": 0.9533775448799133,
+      "ExitPct": 0.04083940386772156,
+      "ExitEstS": 3.343003511428833
+    }
+  },
+  "20261220-201622": {
+    "Track": 352,
+    "Car": 148,
+    "BurnL": [
+      null,
+      0.49380970001220703
+    ],
+    "LapS": [
+      null,
+      61.999948501586914
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261222-182728": {
+    "Track": 606,
+    "Car": 156,
+    "BurnL": [
+      3.6028976440429688,
+      null
+    ],
+    "LapS": [
+      123.13879903157552,
+      null
+    ],
+    "Stop": {
+      "FixedS": 32.780750315452515,
+      "LitresPerS": 2.5915546770747593
+    },
+    "Pits": {
+      "EntryPct": 0.930533230304718,
+      "ExitPct": 0.0482441708445549,
+      "ExitEstS": 4.629748344421387
+    }
+  },
+  "20261222-191902": {
+    "Track": 606,
+    "Car": 156,
+    "BurnL": [
+      3.5856714248657227,
+      null
+    ],
+    "LapS": [
+      124.51523335774739,
+      null
+    ],
+    "Stop": {
+      "FixedS": 32.85353632233861,
+      "LitresPerS": 2.5915546770747593
+    },
+    "Pits": {
+      "EntryPct": 0.9305242896080017,
+      "ExitPct": 0.04820876941084862,
+      "ExitEstS": 4.62657356262207
+    }
+  },
+  "20261224-200218": {
+    "Track": 596,
+    "Car": 156,
+    "BurnL": [
+      null,
+      null
+    ],
+    "LapS": [
+      null,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261225-091150": {
+    "Track": 195,
+    "Car": 156,
+    "BurnL": [
+      3.24761962890625,
+      null
+    ],
+    "LapS": [
+      110.15696716308594,
+      null
+    ],
+    "Stop": {
+      "FixedS": 18.538669695234265,
+      "LitresPerS": 2.6012218271859995
+    },
+    "Pits": {
+      "EntryPct": null,
+      "ExitPct": null,
+      "ExitEstS": null
+    }
+  },
+  "20261225-141904": {
+    "Track": 116,
+    "Car": 111,
+    "BurnL": [
+      2.252544403076172,
+      null
+    ],
+    "LapS": [
+      52.67379887898763,
+      null
+    ],
+    "Stop": null,
+    "Pits": {
+      "EntryPct": 0.8608396053314209,
+      "ExitPct": 0.9777753949165344,
+      "ExitEstS": 53.18160629272461
+    }
+  }
+}

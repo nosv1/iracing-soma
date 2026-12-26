@@ -25,6 +25,10 @@ public class GoldenTranscriptTests(ITestOutputHelper output)
         bool update = Environment.GetEnvironmentVariable("SOMA_GOLDEN") == "update";
         string[] goldens = Directory.GetFiles(TranscriptDir, "*.txt");
         Assert.NotEmpty(goldens);
+        if (update)
+        {
+            PriorsFile.AddMissing([.. goldens.Select(g => Path.GetFileNameWithoutExtension(g)), .. BackToBack.Select(run => run[^1])]);
+        }
         var failures = new System.Collections.Concurrent.ConcurrentBag<string>();
         int checkedCount = 0;
         Dictionary<string, string> recordings = Recordings.Full();
@@ -37,7 +41,7 @@ public class GoldenTranscriptTests(ITestOutputHelper output)
             new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, golden =>
             {
                 string name = Path.GetFileNameWithoutExtension(golden);
-                List<string> now = Transcript.Of(recordings[name], Program.Constants, Recordings.Turns(), Recordings.Ovals());
+                List<string> now = Transcript.Of(recordings[name], Program.Constants, Recordings.Turns(), Recordings.Ovals(), PriorsFile.For(name));
                 Interlocked.Increment(ref checkedCount);
                 if (update)
                 {
@@ -75,9 +79,9 @@ public class GoldenTranscriptTests(ITestOutputHelper output)
                 output.WriteLine($"not on this machine, not checked: {missing}");
                 continue;
             }
-            List<string> together = Transcript.OfRun([.. run.Select(name => recordings[name])], Program.Constants, Recordings.Turns(), Recordings.Ovals());
+            List<string> together = Transcript.OfRun([.. run.Select(name => recordings[name])], Program.Constants, Recordings.Turns(), Recordings.Ovals(), PriorsFile.For(run[^1]));
             Frame start = new RecordingLoader(recordings[run[^1]]).Frames().First();
-            List<string> alone = NextEventTests.PastTheHold(start, Transcript.Of(recordings[run[^1]], Program.Constants, Recordings.Turns(), Recordings.Ovals()));
+            List<string> alone = NextEventTests.PastTheHold(start, Transcript.Of(recordings[run[^1]], Program.Constants, Recordings.Turns(), Recordings.Ovals(), PriorsFile.For(run[^1])));
             List<string> after = NextEventTests.AfterTheSwitch(NextEventTests.PastTheHold(start, together), run[^1], alone.Count);
             if (Diff([.. alone], after) is { } diff)
             {

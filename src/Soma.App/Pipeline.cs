@@ -343,11 +343,13 @@ internal sealed class Pipeline(
         return join;
     }
 
-    /// <summary>His green burn from races.db for (track, car, wet); null without one. Looked up off the frame thread.</summary>
-    public Func<int, int, bool, double?>? GreenBurn { get; init; }
+    /// <summary>What his earlier races say for this track and car, from races.db; null and every call learns it live. Looked up off the
+    /// frame thread, unless <see cref="PriorsAtOnce"/>.</summary>
+    public RacePriors? Priors { get; init; }
 
-    /// <summary>His typical lap from races.db for (track, car, wet); null without one. Looked up with the burn.</summary>
-    public Func<int, int, bool, double?>? TypicalLap { get; init; }
+    /// <summary>Look the priors up before going on with the frame: a replay runs far ahead of a lookup, and would say something else each
+    /// time (12-25).</summary>
+    public bool PriorsAtOnce { get; init; }
 
     /// <summary>Sets the stop's fuel and tyres in iRacing (live only, 12-13); null in a replay.</summary>
     public Func<PitPlan, bool>? SetPitService { get; init; }
@@ -451,12 +453,6 @@ internal sealed class Pipeline(
         Log.Info($"pit service {(sent ? "set" : "NOT set (Windows refused)")} (fuel window, silent): {service.Say()}");
     }
 
-    /// <summary>His stop at a track in a car from races.db (the box-ahead call, 12-13); null when not known.</summary>
-    public Func<int, int, StopPrior?>? StopCost { get; init; }
-
-    /// <summary>Pit entry and exit at a track from races.db (12-14), until cars teach them live; null in a replay.</summary>
-    public Func<int, PitPrior>? PitPositions { get; init; }
-
     /// <summary>A green burn looked up for a track, car and dry / wet, as "track:car:wet".</summary>
     private sealed record PriorBurn(string Key, double? Litres, StopPrior? Stop = null, PitPrior? Pits = null, double? LapS = null);
 
@@ -472,7 +468,7 @@ internal sealed class Pipeline(
     /// stand until the new ones are back.</summary>
     private void UpdatePriorBurn(Frame frame)
     {
-        if (GreenBurn is not { } lookup || LiveCombo.From(frame.Info) is not { } combo)
+        if (Priors is not { } priors || LiveCombo.From(frame.Info) is not { } combo)
         {
             return;
         }
@@ -489,9 +485,17 @@ internal sealed class Pipeline(
             }
             _burnKey = key;
             // Fire and forget: the lookups log their own failures, and the calls wait (fuel for its own laps) meanwhile.
-            _ = Task.Run(() => Volatile.Write(ref _burnFound,
-                new PriorBurn(key, LookUp(lookup, combo.TrackId, combo.CarId, wet), LookUpStop(StopCost, combo.TrackId, combo.CarId),
-                    LookUpPits(PitPositions, combo.TrackId), LookUpLap(TypicalLap, combo.TrackId, combo.CarId, wet))));
+            void Find() => Volatile.Write(ref _burnFound,
+                new PriorBurn(key, LookUp(priors.GreenBurn, combo.TrackId, combo.CarId, wet), LookUpStop(priors.StopCost, combo.TrackId, combo.CarId),
+                    LookUpPits(priors.PitPositions, combo.TrackId), LookUpLap(priors.TypicalLap, combo.TrackId, combo.CarId, wet)));
+            if (PriorsAtOnce)
+            {
+                Find();
+            }
+            else
+            {
+                _ = Task.Run(Find);
+            }
         }
         if (Volatile.Read(ref _burnFound) is { } found && found.Key == _burnKey)
         {
@@ -516,11 +520,11 @@ internal sealed class Pipeline(
         }
     }
 
-    private static double? LookUpLap(Func<int, int, bool, double?>? lookup, int trackId, int carId, bool wet)
+    private static double? LookUpLap(Func<int, int, bool, double?> lookup, int trackId, int carId, bool wet)
     {
         try
         {
-            return lookup?.Invoke(trackId, carId, wet);
+            return lookup(trackId, carId, wet);
         }
         catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException or InvalidOperationException)
         {
@@ -529,12 +533,8 @@ internal sealed class Pipeline(
         }
     }
 
-    private static PitPrior? LookUpPits(Func<int, PitPrior>? lookup, int trackId)
+    private static PitPrior? LookUpPits(Func<int, PitPrior> lookup, int trackId)
     {
-        if (lookup is null)
-        {
-            return null;
-        }
         try
         {
             PitPrior pits = lookup(trackId);
@@ -549,12 +549,8 @@ internal sealed class Pipeline(
         }
     }
 
-    private static StopPrior? LookUpStop(Func<int, int, StopPrior?>? lookup, int trackId, int carId)
+    private static StopPrior? LookUpStop(Func<int, int, StopPrior?> lookup, int trackId, int carId)
     {
-        if (lookup is null)
-        {
-            return null;
-        }
         try
         {
             StopPrior? stop = lookup(trackId, carId);

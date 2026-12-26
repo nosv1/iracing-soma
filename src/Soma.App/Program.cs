@@ -68,7 +68,7 @@ internal static class Program
         }
         if (options.ReplayDir is { } dir && !options.Audio)
         {
-            foreach (string line in Transcript.Of(dir, Constants))
+            foreach (string line in Transcript.Of(dir, Constants, priors: File.Exists(RaceDbPath) ? RacePriors.From(RaceDbPath) : null))
             {
                 Console.WriteLine(line);
             }
@@ -518,10 +518,7 @@ internal static class Program
         StartRaceHistory(),
         RecordedBins)
         {
-            GreenBurn = (track, car, wet) => new BriefingSource(RaceDbPath).LitresPerLap(track, car, wet), // the fuel call's start (12-12)
-            TypicalLap = (track, car, wet) => new BriefingSource(RaceDbPath).TypicalLapS(track, car, wet), // "safe by" in 2-lap qualifying (12-25)
-            StopCost = (track, car) => new BriefingSource(RaceDbPath).Stop(track, car), // the box-ahead call (12-13)
-            PitPositions = track => new BriefingSource(RaceDbPath).PitPositions(track), // "Box, box" before anyone pits (12-14)
+            Priors = RacePriors.From(RaceDbPath),
             SetPitService = live ? PitCommands.Set : null, // live only: never from a replay
             TickPitService = live ? PitCommands.Tick : null,
             Prepare = voice.Prepare, // an incident line renders during its settle (12-22)

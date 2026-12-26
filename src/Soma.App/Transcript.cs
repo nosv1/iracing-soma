@@ -11,10 +11,10 @@ internal static class Transcript
     public const int MaxLines = 100_000;
 
     public static List<string> Of(string recordingDir, PlayerConstants constants, Func<int, double[]>? pitExitTurns = null,
-        Func<int, IReadOnlyList<OvalPlace>>? ovalPlaces = null)
+        Func<int, IReadOnlyList<OvalPlace>>? ovalPlaces = null, RacePriors? priors = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(recordingDir);
-        return OfRun([recordingDir], constants, pitExitTurns, ovalPlaces);
+        return OfRun([recordingDir], constants, pitExitTurns, ovalPlaces, priors);
     }
 
     /// <summary>Most recordings one Soma run takes in, one after another (rule 2).</summary>
@@ -23,9 +23,10 @@ internal static class Transcript
     /// <summary>Recordings one after another through one Soma, as live when he races one event and then joins another
     /// without closing it (12-20: Nashville, then Lime Rock); each starts with a "recording: name" line when there are
     /// more than one. <paramref name="pitExitTurns"/>: the turns of a track, for the pit exit call;
-    /// <paramref name="ovalPlaces"/>: an oval's, for where the pace car is.</summary>
+    /// <paramref name="ovalPlaces"/>: an oval's, for where the pace car is; <paramref name="priors"/>: what his
+    /// earlier races said, as live.</summary>
     public static List<string> OfRun(IReadOnlyList<string> recordingDirs, PlayerConstants constants, Func<int, double[]>? pitExitTurns = null,
-        Func<int, IReadOnlyList<OvalPlace>>? ovalPlaces = null)
+        Func<int, IReadOnlyList<OvalPlace>>? ovalPlaces = null, RacePriors? priors = null)
     {
         ArgumentNullException.ThrowIfNull(recordingDirs);
         ArgumentNullException.ThrowIfNull(constants);
@@ -50,6 +51,8 @@ internal static class Transcript
             PitExitTurns = pitExitTurns,
             OvalPlaces = ovalPlaces,
             NameDrivers = false,
+            Priors = priors,
+            PriorsAtOnce = true,
         };
         foreach (string dir in recordingDirs)
         {

@@ -143,8 +143,7 @@ public class RenderAheadTests
         var pipeline = new Pipeline(new Player(new PlayerConstants([])), null, (_, _) => { }, (fact, _) => { said.Add(fact); onFact(fact); })
         {
             Prepare = prepare,
-            GreenBurn = (_, _, _) => null,
-            PitPositions = _ => new PitPrior(0.861, 0.978, 53.2), // as races.db had it that night
+            Priors = new RacePriors((_, _, _) => null, (_, _, _) => null, (_, _) => null, _ => new PitPrior(0.861, 0.978, 53.2)), // as races.db had it that night
         };
         foreach (Frame frame in Recordings.Loader("talladega_leaves_caution").Frames())
         {
