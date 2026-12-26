@@ -1316,11 +1316,13 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
-**12-25 evening, the Debrief's easy things (branch `claude/debrief-easy`):**
+**12-25 evening, the Debrief's easy things (merged, his OK):**
 - **Built:** place by lap, green and caution laps, iRating and the line, incidents against the field, qualifying against race pace, who was out.
 - **Found:** `laps.position` is a lap behind (it matched the crossings on 1,047 of 1,486 laps in one-class races), and over every class. Use
   `PlaceByLap` for a place at the line.
-- **Checked** from static samples of real races, not on the running page.
+- **Then from his screenshots of the running page:** a race's tiles in two rows, the laps table and Stops fit their columns, headings over their
+  numbers, Sections as narrow as it needs, a section's wind as head or tail and then side (it showed only the bigger).
+- **Open:** on an oval the third column is mostly empty while Sections sits at the bottom.
 
 **12-25 evening, after Michigan (merged and published before his next race; he asked for updates between races):**
 - **Built:** the voice losing a place's number ("P Moose" for "P15 Moose", 6 lines in 10 since names came in); short lap calls in traffic, his
