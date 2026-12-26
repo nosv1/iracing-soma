@@ -3,7 +3,8 @@ S0   4107.75  engineer  P24 or better gains iRating
 S0   4140.10  engineer  1 minute left in practice
 S0   4201.30  engineer  Checkered flag
 S1      1.10  engineer  session changed
-S1     71.62  engineer  Cold tyres
+S1     64.22  engineer  Cold tyres
+S1     66.22  engineer  Pit exit clear
 S1    116.22  engineer  Remember, cold tyres
 S1    116.22  engineer  Radio call 2
 S1    168.12  spotter   Safe to rejoin
@@ -21,6 +22,7 @@ S1   1334.93  engineer  Qualified P27, 1.8 off P1, 0.1 off P24 for iRating
 S2      1.18  engineer  session changed
 S2      1.18  engineer  Gridding has started
 S2     59.08  engineer  1 minute until gridding closes
+S2     65.27  engineer  Plan: Full tanks, 2 stops, laps 24 and 48, tyres at 24. You can box up to 18 laps early
 S2     65.27  engineer  Strength of field 2465. You're 30th of 38 by iRating
 S2     65.27  engineer  P24 or better gains iRating
 S2     89.10  engineer  30 seconds
@@ -61,6 +63,7 @@ S2    905.40  engineer  Blue flag car ahead, 3 seconds
 S2    905.70  spotter   Car right
 S2    908.20  engineer  Yellow cleared
 S2    909.80  spotter   Clear
+S2    977.80  engineer  Fuel window open, box by lap 24
 S2    977.80  engineer  Faster than P25 by 1.0 seconds / Gap to P25 ahead is 2.2 seconds / You'll catch them in 2 laps
 S2   1011.20  engineer  Yellow, 2 cars. P22 caused it
 S2   1013.60  spotter   Car left
@@ -70,7 +73,6 @@ S2   1019.10  spotter   Clear
 S2   1023.10  engineer  P30 behind is faster than you by 0.4 seconds a lap / They'll catch you in 3 laps
 S2   1025.00  engineer  P21 to P27 group ahead, P27 is 1.5 a lap quicker, still minus 14 iRating there
 S2   1060.50  engineer  Fastest lap, P1, 1:40.53
-S2   1081.50  engineer  Plan: Full tanks, 2 stops, laps 25 and 50, fuel only. You can box up to 24 laps early
 S2   1081.50  engineer  Faster than P25 by 0.7 seconds / Gap to P25 ahead is 1.0 seconds / You'll catch them next lap
 S2   1085.10  engineer  Blue flag ahead of P21 to P27, 3 seconds
 S2   1121.20  spotter   Car left
@@ -142,6 +144,7 @@ S2   1881.92  spotter   Still there
 S2   1885.92  spotter   Still there
 S2   1889.92  spotter   Still there
 S2   1894.02  spotter   Clear
+S2   1904.92  engineer  Box up to 22 laps early now, was 18
 S2   1904.92  engineer  Even with P20, the slowest ahead
 S2   1935.82  spotter   Car left
 S2   1939.82  spotter   Still there
@@ -159,7 +162,8 @@ S2   1970.82  spotter   Car right
 S2   1974.82  spotter   Still there
 S2   1978.92  spotter   Clear
 S2   1981.92  engineer  Prototype approaching, 5 seconds
-S2   2015.22  engineer  3 seconds
+S2   2005.42  engineer  Box within 3 laps to stay ahead of the leader, no extra stop
+S2   2015.22  engineer  3 seconds to approaching prototype
 S2   2017.52  spotter   Car left
 S2   2019.62  spotter   Clear
 S2   2023.52  engineer  P20 to P22 group ahead, P22 is 0.1 a lap quicker, plus 12 iRating available
@@ -176,6 +180,7 @@ S2   2066.22  engineer  1 second
 S2   2082.92  spotter   Car left
 S2   2084.82  engineer  3 prototypes approaching, 3 seconds
 S2   2085.82  spotter   Clear
+S2   2108.22  engineer  Box this lap to stay ahead of the leader, no extra stop / Fuel only, add 53 litres
 S2   2112.02  engineer  Slowest ahead is P19, 0.1 quicker
 S2   2117.12  engineer  1 second to approaching prototypes
 S2   2128.12  spotter   Car left
@@ -184,8 +189,10 @@ S2   2150.32  engineer  2 prototypes approaching, 5 seconds
 S2   2156.62  engineer  P24 behind is faster than you by 0.3 seconds a lap / They'll catch you next lap
 S2   2168.42  engineer  3 seconds to approaching prototypes
 S2   2184.52  engineer  1 second
+S2   2199.62  engineer  Box, box
 S2   2208.32  spotter   Car right
 S2   2210.82  spotter   Clear
+S2   2210.82  engineer  Too late to box ahead of the leader. Stay out till they're by
 S2   2212.12  engineer  Prototype approaching, 3 seconds
 S2   2218.62  engineer  Yellow. A prototype caused it
 S2   2219.02  engineer  1 second to approaching prototype
@@ -275,6 +282,7 @@ S2   3384.53  engineer  3 seconds
 S2   3397.13  engineer  P1 lapping you, 5 seconds back
 S2   3407.43  engineer  3 seconds
 S2   3418.33  engineer  1 second to approaching prototype
+S2   3425.33  engineer  Too late to box ahead of the leader. Stay out till they're by
 S2   3429.03  engineer  The leader will lap you in 2 laps
 S2   3429.03  engineer  Faster than P25 by 0.5 seconds / Gap to P25 ahead is 1.7 seconds / You'll catch them next lap
 S2   3430.83  engineer  P25 ahead, you're 1.1 a lap quicker, still minus 4 iRating there
@@ -282,11 +290,13 @@ S2   3436.33  engineer  P24 ahead, you're 0.8 a lap quicker, plus 1 iRating avai
 S2   3457.13  engineer  P1 lapping you, 5 seconds back
 S2   3464.83  engineer  3 seconds
 S2   3526.63  engineer  Blue flag
+S2   3527.93  engineer  The leader will catch you this lap. Box this lap / Fuel only, add 10 litres
 S2   3537.53  engineer  P23 ahead, you're 0.7 a lap quicker, plus 7 iRating available
 S2   3538.83  engineer  Blue flag
 S2   3576.83  engineer  P1 lapping you, 1 second back
 S2   3591.33  engineer  3 prototypes approaching, 5 seconds
 S2   3613.23  engineer  3 seconds
+S2   3619.63  engineer  Box, box
 S2   3627.93  spotter   Car left
 S2   3630.03  spotter   Clear
 S2   3631.83  engineer  Stopping for 13 litres of fuel, tearoff and fast repair

@@ -80,7 +80,8 @@ S2    240.10  spotter   Car right
 S2    244.10  spotter   Still there
 S2    248.10  spotter   Still there
 S2    248.80  spotter   Clear
-S2    429.82  engineer  10 laps to go
+S2    429.82  engineer  9 laps to go
+S2    429.82  engineer  Short 4 laps on fuel, one stop does it
 S2    429.82  engineer  Slowest ahead is P20, 0.1 quicker
 S2    485.62  spotter   Car right
 S2    489.62  spotter   Still there
@@ -95,12 +96,12 @@ S2    521.62  spotter   Still there
 S2    525.62  spotter   Still there
 S2    529.62  spotter   Still there
 S2    530.42  spotter   Clear
-S2    540.82  engineer  Plan: Full tanks, one stop, lap 7, fuel only. You can box up to 2 laps early
+S2    540.82  engineer  Plan: Full tanks, one stop, lap 7, fuel only. You can box up to 3 laps early
+S2    540.82  engineer  Fuel window open, box by lap 7
 S2    540.82  engineer  Even with P22, the slowest ahead
 S2    544.22  spotter   Car left
 S2    545.52  spotter   Clear
 S2    606.52  engineer  Off track, you're at 5x
-S2    651.82  engineer  Fuel window open, box by lap 7
 S2    651.82  engineer  Slowest ahead is P22, 0.1 quicker
 S2    651.82  engineer  Personal best, 1:50.99
 S2    655.12  spotter   Car left
@@ -118,8 +119,8 @@ S2    851.53  spotter   Car left
 S2    855.53  spotter   Still there
 S2    859.53  spotter   Still there
 S2    860.33  spotter   Clear
-S2    867.63  engineer  Box this lap / Fuel only, add 16 litres
-S2    872.73  engineer  Halfway home, 9 minutes left
+S2    867.63  engineer  Box this lap / Fuel only, add 13 litres
+S2    872.73  engineer  5 laps to go
 S2    872.73  engineer  Fastest lap, P1, 1:47.52
 S2    889.73  spotter   Car right
 S2    893.73  spotter   Still there
@@ -143,7 +144,6 @@ S2    983.33  engineer  2
 S2    984.33  engineer  1
 S2    994.43  engineer  Fueled to the end
 S2   1001.23  engineer  Pit exit clear
-S2   1004.93  engineer  4 laps to go
 S2   1004.93  engineer  Personal best, 1:50.36
 S2   1014.73  engineer  You're P21, P20 5 seconds ahead, P22 1 second behind
 S2   1093.33  engineer  Fastest lap, P3, 1:47.11

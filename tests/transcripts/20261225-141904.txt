@@ -1,6 +1,7 @@
 S1     10.45  engineer  Strength of field 1731. You're 18th of 21 by iRating
 S1     10.45  engineer  P11 or better gains iRating
-S1     51.77  engineer  Cold tyres
+S1     29.55  engineer  Cold tyres
+S1     51.77  engineer  Safe by 2 minutes
 S1     55.37  engineer  Remember, cold tyres
 S1     87.98  engineer  Radio call 2
 S1    170.58  engineer  P4, 0.2 off P1
@@ -12,6 +13,7 @@ S2      1.15  engineer  session changed
 S2      1.15  engineer  Gridding has started
 S2     60.05  engineer  1 minute until gridding closes
 S2     62.25  engineer  Incident allowance, 2x
+S2     62.25  engineer  Plan: Full tanks, no stop, fuel to the end
 S2     62.25  engineer  Strength of field 1731. You're 18th of 21 by iRating
 S2     62.25  engineer  P11 or better gains iRating
 S2     90.07  engineer  30 seconds
@@ -33,6 +35,7 @@ S2    281.07  spotter   Clear
 S2    293.77  engineer  Pace car is rolling, 8 seconds behind you
 S2    312.97  engineer  Pace car in turn 2
 S2    361.57  engineer  Pace car entering turn 3
+S2    369.07  engineer  Stay out. Fuel to the end, 5 laps spare, tyres 0 of 8
 S2    375.57  engineer  Pace car in turn 4
 S2    389.17  engineer  Pace car on the front stretch
 S2    435.07  engineer  Pace car entering turn 1
@@ -58,7 +61,6 @@ S2    754.07  spotter   Clear
 S2    794.07  spotter   Car left
 S2    798.07  spotter   Still there
 S2    802.07  spotter   Still there
-S2    804.87  engineer  Fuel to the end, 6 laps spare
 S2    804.87  engineer  Catching P5 in 2 laps
 S2    804.87  engineer  Fastest lap, P9, 55.02
 S2    806.07  spotter   Still there
@@ -80,7 +82,7 @@ S2   1022.97  engineer  Box in 5
 S2   1024.97  engineer  3
 S2   1026.07  engineer  2
 S2   1027.07  engineer  1
-S2   1102.97  engineer  Fuel to the end, 7 laps spare
+S2   1102.97  engineer  Fueled to the end
 S2   1125.97  engineer  Pace car on the front stretch
 S2   1171.97  engineer  Pace car entering turn 1
 S2   1186.17  engineer  Pace car in turn 2
@@ -132,7 +134,7 @@ S2   1569.57  engineer  Box in 5
 S2   1571.47  engineer  3
 S2   1572.37  engineer  2
 S2   1573.37  engineer  1
-S2   1589.07  engineer  Fuel to the end, 8 laps spare
+S2   1589.07  engineer  Fueled to the end
 S2   1595.77  engineer  Cold tyres
 S2   1602.17  engineer  Remember, cold tyres
 S2   1602.17  engineer  10 laps to go

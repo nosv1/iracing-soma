@@ -4,10 +4,13 @@ S0    181.27  engineer  session changed
 S0    181.47  engineer  Checkered flag
 S0    182.75  engineer  Consider setting to wet tyres, track is moderately wet, no rain
 S1      1.17  engineer  session changed
-S1     40.80  engineer  Cold tyres
+S1     34.78  engineer  Cold tyres
+S1     40.80  engineer  Safe by 87 seconds
 S1     72.00  engineer  Rain starting, drizzle. Track is moderately wet, it'll get wetter
 S1     89.50  engineer  Remember, cold tyres
 S1     89.50  engineer  Radio call 2
+S1     89.50  engineer  Safe by 93 seconds
+S1    154.80  engineer  Safe by 87 seconds
 S1    180.03  engineer  5 minutes left in qualifying
 S1    268.95  engineer  P6, 2.2 off P1
 S1    317.95  engineer  Off track, you're at 1x
@@ -50,6 +53,7 @@ S2    508.13  engineer  Debris
 S2    535.65  engineer  1 second to approaching prototype
 S2    553.55  spotter   Car left
 S2    555.45  spotter   Clear
+S2    612.15  engineer  Short 52 laps on fuel, more than one stop
 S2    612.15  engineer  Even with P15, the slowest ahead
 S2    647.35  spotter   Car right
 S2    651.35  spotter   Still there
@@ -222,6 +226,7 @@ S2   2631.88  spotter   Car right
 S2   2635.88  spotter   Still there
 S2   2636.28  spotter   Clear
 S2   2659.88  engineer  3 prototypes approaching, 1 second
+S2   2689.48  engineer  Too late to box ahead of the leader. Stay out till they're by
 S2   2691.78  spotter   Car right
 S2   2692.28  spotter   Clear
 S2   2693.48  engineer  Catching P7 in 23 laps

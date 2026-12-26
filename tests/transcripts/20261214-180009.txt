@@ -1,4 +1,5 @@
-S0    154.40  engineer  Cold tyres
+S0    151.90  engineer  Cold tyres
+S0    152.70  engineer  Pit exit clear
 S0    188.70  spotter   Car left
 S0    192.72  spotter   Still there
 S0    196.72  spotter   Still there
@@ -24,6 +25,7 @@ S0    814.23  engineer  Down to P8
 S0    846.13  engineer  Qualified P8, 1.7 off P1
 S1      1.10  engineer  session changed
 S1      1.10  engineer  Gridding has started
+S1     44.08  engineer  Plan: Full tanks, one stop, lap 3, fuel only. You can box up to 20 laps early
 S1     45.20  engineer  2
 S1     46.12  engineer  1
 S1     47.12  engineer  Gridding has ended
@@ -52,5 +54,8 @@ S1    443.13  engineer  Box in 5
 S1    445.13  engineer  3
 S1    446.13  engineer  2
 S1    447.13  engineer  1
-S1    515.93  engineer  Cold tyres
+S1    510.03  engineer  Fueled to the end
+S1    511.03  engineer  Pit exit clear
+S1    512.93  engineer  Cold tyres
+S1    519.73  engineer  You're P11, nobody around you
 frame errors: 0

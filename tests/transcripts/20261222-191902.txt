@@ -1,6 +1,7 @@
 S0   2898.85  engineer  Strength of field 2330. You're 18th of 26 by iRating
 S0   2898.85  engineer  P15 or better gains iRating
-S0   3167.60  engineer  Cold tyres
+S0   3164.60  engineer  Cold tyres
+S0   3164.60  engineer  Pit exit clear
 S0   3226.22  engineer  Remember, cold tyres
 S0   3226.22  engineer  Radio call 2
 S0   3260.82  engineer  Fastest lap, P4, 2:03.01
@@ -49,6 +50,7 @@ S1   1140.02  engineer  1 minute left in qualifying
 S1   1366.32  engineer  Qualified P7, 1.5 off P1
 S2      1.07  engineer  session changed
 S2      1.07  engineer  Gridding has started
+S2     42.75  engineer  Plan: Full tanks, one stop, lap 23, 4 tyres. You can box up to 1 lap early
 S2     42.75  engineer  Strength of field 2289. You're 19th of 28 by iRating
 S2     42.75  engineer  P16 or better gains iRating
 S2     59.02  engineer  1 minute until gridding closes
@@ -73,6 +75,7 @@ S2    335.52  spotter   Clear
 S2    344.72  engineer  Yellow, 3 cars. A prototype caused it
 S2    346.82  engineer  Yellow cleared
 S2    385.62  engineer  P1 to P6 group ahead, plus 72 iRating available
+S2    572.82  engineer  41 minutes to your stop
 S2    572.82  engineer  Slowest ahead is P3, 1.2 quicker
 S2    589.02  spotter   Car left
 S2    593.02  spotter   Still there
@@ -88,7 +91,6 @@ S2    686.32  spotter   Car left
 S2    687.32  spotter   Clear
 S2    687.82  spotter   Car left
 S2    690.92  spotter   Clear
-S2    698.42  engineer  Plan: Full tanks, one stop, lap 23, fuel only. You can box up to 3 laps early
 S2    698.42  engineer  Slowest ahead is P5, 0.4 quicker
 S2    822.82  engineer  Slowest ahead is P6, 0.3 quicker
 S2    822.82  engineer  Fastest lap, P1, 2:02.01

@@ -4,11 +4,12 @@ S1    301.07  engineer  Qualified P1, 0.0 clear of P2
 S2      1.13  engineer  session changed
 S2      1.13  engineer  Gridding has started
 S2     32.75  engineer  Incident allowance, 5x
+S2     32.75  engineer  Plan: Full tanks, no stop, fuel to the end
 S2     32.75  engineer  Strength of field 1477. You're 17th of 24 by iRating
 S2     32.75  engineer  P12 or better gains iRating
+S2     33.35  engineer  Cold tyres
 S2     57.07  engineer  Gridding has ended
 S2     75.67  engineer  Pace car is rolling, 1 seconds ahead
-S2     76.37  engineer  Cold tyres
 S2    148.17  engineer  Get ready
 S2    155.77  engineer  Pace car in the pits
 S2    161.47  spotter   Car alongside
@@ -34,6 +35,7 @@ S2    220.17  spotter   Still there
 S2    223.67  spotter   Clear
 S2    234.17  engineer  Pace car is rolling, 19 seconds ahead
 S2    248.97  engineer  Pace car in turn 2
+S2    253.67  engineer  Stay out. Fuel to the end, 6 laps spare, tyres 0 of 7
 S2    260.27  engineer  Pace car on the back straight
 S2    284.57  engineer  Pace car entering turn 3
 S2    509.97  engineer  Get ready
@@ -45,7 +47,6 @@ S2    602.47  spotter   Clear
 S2    605.67  spotter   Car left
 S2    607.07  spotter   Two left
 S2    609.57  spotter   Car left
-S2    611.07  engineer  Fuel to the end, 7 laps spare
 S2    611.07  engineer  P2 ahead, 0.2 quicker
 S2    611.07  engineer  Fastest lap, P7, 42.16
 S2    613.57  spotter   Still there
@@ -108,7 +109,7 @@ S2   1140.77  engineer  3
 S2   1141.77  engineer  2
 S2   1142.87  engineer  1
 S2   1158.97  engineer  Cold tyres
-S2   1158.97  engineer  Fuel to the end, 8 laps spare
+S2   1158.97  engineer  Fueled to the end
 S2   1189.87  engineer  Remember, cold tyres
 S2   1192.07  engineer  Pace car entering turn 3
 S2   1234.57  engineer  10 laps to go
