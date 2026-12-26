@@ -150,8 +150,7 @@ internal sealed class WebUi : IDisposable
     /// <summary>Environment.TickCount64 of the last page poll (/api/state); 0 = none yet.</summary>
     private long _lastPageMs;
 
-    /// <summary>A closed window gets this long for a page to come back (a reload) before Soma stops.</summary>
-    public const int CloseGraceMs = 5000;
+    private readonly OpenPages _pages = new();
 
     /// <summary>Soma is stopping because its window closed (not a stop request or Ctrl+C).</summary>
     public bool ClosedByWindow { get; private set; }
@@ -319,6 +318,7 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/api/state":
                 Volatile.Write(ref _lastPageMs, Environment.TickCount64);
+                _pages.Seen(context.Request.QueryString["page"], Environment.TickCount64);
                 Respond(context, 200, "application/json", State());
                 break;
             default:
@@ -589,7 +589,7 @@ internal sealed class WebUi : IDisposable
         {
             case "/api/closing":
                 Respond(context, 200, "application/json", "{}");
-                StopIfNoPageReturns();
+                StopIfNoPageIsLeft(context.Request.QueryString["page"]);
                 break;
             case "/api/settings":
                 SomaSettings next = JsonSerializer.Deserialize<SomaSettings>(ReadBody(context), SettingsStore.Json)
@@ -657,14 +657,14 @@ internal sealed class WebUi : IDisposable
         }
     }
 
-    /// <summary>The window is closing (Chris, 12-08: the X closes Soma). A reload sends this too,
-    /// so stop only if no page asks for the state within <see cref="CloseGraceMs"/>.</summary>
-    private void StopIfNoPageReturns()
+    /// <summary>A window is closing (Chris, 12-08: the X closes Soma). A reload sends this too, and it may be one of two (12-25): stop
+    /// only if no page is open <see cref="OpenPages.CloseGraceMs"/> later.</summary>
+    private void StopIfNoPageIsLeft(string? page)
     {
-        long closedAt = Environment.TickCount64;
-        _ = Task.Delay(CloseGraceMs).ContinueWith(_ =>
+        _pages.Closed(page);
+        _ = Task.Delay(OpenPages.CloseGraceMs).ContinueWith(_ =>
         {
-            if (Volatile.Read(ref _lastPageMs) < closedAt)
+            if (!_pages.Any(Environment.TickCount64) && !ClosedByWindow)
             {
                 Log.Info("settings window closed");
                 ClosedByWindow = true;

@@ -967,7 +967,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       const r = await fetch(`/api/strategy?track=${s.trackId}&car=${s.carId}`, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ strategy: state.settings.strategy || "fullTanks", confirmed: true }), signal: AbortSignal.timeout(10000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const st = await fetch("/api/state", { cache: "no-store" }); if (st.ok) state = await st.json();
+      const st = await fetch(STATE, { cache: "no-store" }); if (st.ok) state = await st.json();
       drawPanel(); drawNeeds(); toast("Strategy confirmed");
     } catch (e) { banner(`Strategy not confirmed: ${e.message}. Is Soma running?`); }
   }
@@ -1175,9 +1175,11 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     });
   }
 
+  // This window's id: Soma stops when the last one closes, not when any does (12-25).
+  const PAGE = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`, STATE = `/api/state?page=${PAGE}`;
   async function load() {
     try {
-      const r = await fetch("/api/state", { cache: "no-store" });
+      const r = await fetch(STATE, { cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
       state = await r.json(); live = true; banner(""); bootStarted = state.status.started;
     } catch (e) {
@@ -1194,7 +1196,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   async function poll() {
     if (!live && location.port !== "5317") return; // preview: no Soma to poll
     try {
-      const r = await fetch("/api/state", { cache: "no-store" });
+      const r = await fetch(STATE, { cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
       const next = await r.json();
       if (fromSample) { location.reload(); return; } // first real answer: load the real settings
@@ -1247,7 +1249,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   // The grid header pins just under the page header, whatever height that is (banner, narrow window).
   new ResizeObserver(() => document.documentElement.style.setProperty("--head", `${$("pagehead").offsetHeight}px`)).observe($("pagehead"));
   // The X closes Soma (Chris, 12-08): tell it. A reload sends this too; Soma waits 5 s for a page.
-  addEventListener("pagehide", () => { if (location.port === "5317") navigator.sendBeacon("/api/closing", new Blob(["{}"], { type: "application/json" })); });
+  addEventListener("pagehide", () => { if (location.port === "5317") navigator.sendBeacon(`/api/closing?page=${PAGE}`, new Blob(["{}"], { type: "application/json" })); });
   load().then(() => { enter(shownPage()); loadTracks(); setInterval(poll, 2000); }); // the first page plays in with its data
 }
 </script>
