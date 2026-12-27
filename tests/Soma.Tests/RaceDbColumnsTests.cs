@@ -50,4 +50,32 @@ public class RaceDbColumnsTests
             File.Delete(path);
         }
     }
+
+    /// <summary>12-27 at 10:41 and 11:00: Soma opened races.db for the import and the practice watch at once, both dropped and
+    /// made the rating views, and the practice read failed ("view irating_by_category already exists"). Opens at the same
+    /// moment, 8 at a time, 60 rounds: every one succeeds.</summary>
+    [Fact]
+    public async Task OpensAtTheSameMomentAllSucceed()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"soma-opens-{Guid.NewGuid():N}.db");
+        try
+        {
+            using (new RaceDb(path)) { } // the tables exist; the race is on the views and columns each open makes again
+            for (int round = 0; round < 60; round++)
+            {
+                using var start = new Barrier(8);
+                Task[] opens = [.. Enumerable.Range(0, 8).Select(_ => Task.Run(() =>
+                {
+                    start.SignalAndWait(TimeSpan.FromSeconds(10));
+                    using var db = new RaceDb(path);
+                }))];
+                await Task.WhenAll(opens).WaitAsync(TimeSpan.FromSeconds(60)); // throws the first failed open's exception
+            }
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            File.Delete(path);
+        }
+    }
 }
