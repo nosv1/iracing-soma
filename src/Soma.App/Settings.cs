@@ -202,7 +202,7 @@ internal sealed record SomaSettings
     public double PitLeaveOutLapPercent { get; init; } = PitLeaveWatch.DefaultOutLapPercent;
     /// <summary>Cold tyres (12-21): said this many seconds before the pit exit line.</summary>
     public double ColdTyresBeforeExitS { get; init; } = ColdTyresWatch.DefaultBeforeExitS;
-    /// <summary>Lap time a kg of fuel costs (12-18, his placeholder from Gemini's 0.03–0.04 s, unverified): takes fuel out
+    /// <summary>Lap time a kg of fuel costs, seconds a lap (0.01 since 12-27, the Merc's measured; was his placeholder 0.035): takes fuel out
     /// of the debrief's tyre wear cost.</summary>
     public double FuelCostSPerKg { get; init; } = Debrief.DefaultFuelCostSPerKg;
     /// <summary>The debrief drops a lap this much slower than its run's median as a mistake (12-18).</summary>
