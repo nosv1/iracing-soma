@@ -3,6 +3,8 @@
 [Backlog](../backlog.md). The short list first, the full text of each below it.
 
 - **Mechanic**: setup help from telemetry; first the Merc at the Glen
+- **Balance map**: push and loose by corner, drawn on the track map
+- **Wind on the straights**: headwind per straight beside the trap speeds
 - **Setups over a race week**: burn, pace and falloff per setup
 - **Spot reminders**: your own words at your own points on track
 - **Watch my splits**: projected lap from the live delta
@@ -26,6 +28,30 @@
   (no change worth less than his lap spread); go back to the baseline between changes; ask what the tyres are being
   asked to do, not which setup is fastest. **First check, no driving needed:** how fast he builds brake pressure in each
   big stop (T6 on the 12-15 crash lap: about 0.7 s to the peak, ABS from 60 to 67 % pedal).
+
+### Balance map
+
+- **Balance map** (12-27, his: "a pretty wicked visual... we could probably put that in Soma"): the track outline
+  coloured by the car's balance in each corner, push blue, neutral gray, loose red, from a session's recordings; the
+  slide on the throttle labelled at the slow exits. Made by hand for Road America (both Merc races, 12-24 and 12-25):
+  steering against the yaw the speed needs (wheelbase 2.63 m, steering ratio fitted on light-cornering frames, 22.6),
+  folded so left and right read alike, median of every frame over 0.8 g per 1/400 of the lap; body slip from
+  `VelocityX/Y`. It found the rear stepping out flat out in second gear at T5, T6 and T8 (slip 2.1 to 2.7°, 3.2 to
+  3.9° at worst), worse the slower the corner, and a push in the Carousel and the Kink. Open: split the colour by
+  phase (braking, coast, throttle), since braking rotation and power oversteer both read red; 10 Hz frames make a
+  quick steering unwind read loose (check with the steering held still, as the hand-made one did); two setups side
+  by side, for the Setups tab. Scripts were throwaway (scratchpad); the Mechanic entry is its home.
+
+### Wind on the straights
+
+- **Wind on the straights** (12-27, his: "might need to start controlling for wind"): the headwind on each straight
+  (wind from `WindVel`/`WindDir` against the straight's heading on the track map) beside each car's trap speed
+  (speed from `CarIdxLapDistPct` over 0.5 s; checked against his own `Speed`: 0.15 km/h median off). Road America,
+  the field's median top speed, 12-24 (wind 2.5 km/h) to 12-25 (16 km/h from 15°): into T5 -3.2 km/h with 16 of
+  headwind, into T12 -2.8 with 15.7, the main straight +1.4 with 15.4 of tailwind. Fitted: about 0.14 km/h of top
+  speed per km/h of headwind, plus 0.9 km/h slower everywhere that day. So compare a setup against the field in the same
+  session (his gap to the other Mercs into T12 held at -1.1 in both), or correct by the wind. Two races only: refit
+  on more. Home: the Debrief and the Setups tab.
 
 ### Setups over a race week
 
