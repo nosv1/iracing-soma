@@ -32,9 +32,9 @@ restarts each session.
 
 | Table | One row per | Holds |
 | --- | --- | --- |
-| `events` | server (practice, qualifying and race share one) | track, config, category, car, his car index, fuel tank size, when; `offline` = 1 for an offline test drive (no server, `subsession_id` 0): leave it out of race questions, keep it for driving ones like the call windows |
+| `events` | server (practice, qualifying and race share one) | track, config, category, car, his car index, fuel tank size, when, whether it was official (iRating and safety rating count; builder 13); `offline` = 1 for an offline test drive (no server, `subsession_id` 0): leave it out of race questions, keep it for driving ones like the call windows |
 | `sessions` | session he was in | type, length, weather type and skies, air and track temperature (start and end), wetness, declared wet, his fuel start and end, grid, finish (overall and class), laps, best lap, the class's best lap, his incidents (the count Soma saw; iRacing's results only when they say more, 12-26), how it ended (iRacing's, so "Running" when he left before the results posted), green and caution laps, field size, SoF, his iRating, the iRating line, the estimated change |
-| `drivers` | driver per session | who, iRating, class, car, grid, finish, laps, best lap, incidents, how it ended: iRacing's results as they were, so incidents are 0 for every car, his too, until iRacing posts them, mostly after the recording ends |
+| `drivers` | driver per session | who, iRating, licence (iRacing's for the event's category, "A 3.45"; builder 13), class, car, grid, finish, laps, best lap, incidents, how it ended: iRacing's results as they were, so incidents are 0 for every car, his too, until iRacing posts them, mostly after the recording ends |
 | `laps` | lap of **every** car | lap time (iRacing's, or Soma's from the crossings), position, caution, pit road, stint lap (laps since leaving pit road), conditions; his fuel and incidents at the line, and whether he's on wet tyres (builder 9) |
 | `stops` | trip down pit road, every car | lap, lane time, time stopped, caution, driven in or towed; **loss** and **drive-through** (green stops); his fuel added, tyres changed (a set count rising or an odometer reset, builder 9), repair and optional repair time on offer and optional done before he left (9), tread left per tyre as reported in the box (none for a drive-through, 9) |
 | `incidents` | time his count went up | when, lap, where on the lap (0–1), how many |
@@ -44,6 +44,13 @@ restarts each session.
 | `lap_lines` | timing line crossed, his car | when he crossed it, the lap (the out lap is 0), and whether under caution or on pit road: any stretch of the lap is timed from these, so moving a section never reads the recordings again (builder 8) |
 
 The view `track_sessions` is `sessions` with the track and car attached.
+
+**His rating history** (12-27, his: "can I reach 2000?" should be a query). The view `rating_history` has one row per event he
+drove on a server, in order: category, track, car, official, his iRating and licence (safety rating split out) as it began,
+the race's line, his class finish and the estimated change (official races only), and `irating_next`, his iRating at the next
+event in that category: the real result when nothing in between went unrecorded. An event read from two recordings (Soma
+restarted mid-event) is one row. `irating_by_category` sums it per category: events, official races, how many at or ahead of
+the line, first, peak and now (the last event plus its estimate), latest licence. Only what Soma recorded.
 
 ## The numbers that need his eye
 
@@ -91,6 +98,13 @@ FROM laps a JOIN laps b ON b.recording = a.recording AND b.subsession_id = a.sub
   AND b.session_num = a.session_num AND b.car_idx = a.car_idx AND b.lap = a.lap + 1
 JOIN events e ON e.recording = a.recording AND e.subsession_id = a.subsession_id
 WHERE a.car_idx = e.my_car_idx AND b.caution = 0 AND b.pit_road = 0 GROUP BY e.track, e.car;
+
+-- Can he reach 2000? Where each category stands
+SELECT * FROM irating_by_category;
+
+-- Has a rival moved? Anyone's iRating and licence over time (user_id from drivers)
+SELECT e.started_utc, e.category, d.name, d.irating, d.licence FROM drivers d JOIN events e USING (recording, subsession_id)
+WHERE d.user_id = 123456 GROUP BY e.subsession_id ORDER BY e.recording;
 
 -- Where his incidents happen
 SELECT e.track, ROUND(i.lap_pct, 2) spot, SUM(i.added) FROM incidents i JOIN events e USING (recording, subsession_id)

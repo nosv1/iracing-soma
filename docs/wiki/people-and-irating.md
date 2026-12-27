@@ -16,3 +16,10 @@ Said on joining, over his car class only:
 - "P15 or better gains iRating": ported from the broadcast project (`irating.py`), the community's
   reverse-engineered formula, an estimate. Tested: the C# matches the Python on the Spa field to 4
   decimals (+95.2098 for a win, -96.1902 for last).
+
+## Rating history (12-27)
+
+races.db keeps every driver's licence beside their iRating, and whether each event was official; the views `rating_history`
+and `irating_by_category` answer "where does each category stand, and can I reach 2000?" ([Race database](race-database.md)).
+His: future proof, and everyone's, not just his. Only races Soma recorded; iRacing's data service has the full history but
+isn't available to Soma now (parked).

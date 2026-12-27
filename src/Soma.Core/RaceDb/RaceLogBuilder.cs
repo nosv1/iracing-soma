@@ -119,7 +119,7 @@ internal sealed class RaceLogBuilder(string recording)
             DriverYaml? me = ev.Driver(ev.DriverCarIdx);
             _log.Events.Add(new EventRow(ev.SubSessionId, ev.SessionId, ev.SeriesId, ev.TrackId, ev.Track, ev.TrackConfig,
                 ev.Category, info.Weekend.TrackLengthM, me?.Car ?? "", me?.CarId ?? 0, ev.DriverCarIdx, info.FuelMaxL,
-                _yamlAtUtc, recording));
+                _yamlAtUtc, recording) { Official = ev.Official });
         }
     }
 

@@ -93,7 +93,7 @@ internal static class RaceLogSummary
             }
             yield return new DriverRow(ev.SubSessionId, session.SessionNum, d.CarIdx, d.UserId, d.Name, d.IRating, d.CarClassId,
                 d.Car, grid.TryGetValue(d.CarIdx, out int start) ? start : null, r?.Position, r?.LapsComplete, r?.BestLapS,
-                r?.Incidents, r?.ReasonOut ?? "");
+                r?.Incidents, r?.ReasonOut ?? "") { Licence = d.LicString };
         }
     }
 }

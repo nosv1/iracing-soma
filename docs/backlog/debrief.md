@@ -12,7 +12,6 @@
 - **Proximity per lap**: a traffic lap from a clean one
 - **A rebuild of races.db in about a minute**: 5.6 minutes now
 - **A People tab**: everyone you've raced
-- **Rating history**: everyone's iRating and licence, every session, so questions like "can I reach 2000?" are a query
 
 Parked:
 
@@ -119,20 +118,6 @@ Parked:
 ### A People tab
 
 - **A People tab** (Claude, 12-08): everyone he's raced, how often, how he finished against them.
-
-### Rating history
-
-- **Rating history** (12-27, his: "can I reach 2000?" should be easy to answer next time, and future proof; store everyone's,
-  not just his). races.db has each session's category (events.category) and everyone's iRating, but no licence and no real
-  iRating after a race. Store, every session of any type: his and every driver's licence (iRacing's LicString for that
-  session's category, "A 3.45"), beside the iRating already there. Every race: his iRating before and after, "after" being
-  the estimate until his next start in that category shows the real number (which also checks the estimator). Questions
-  then become queries: can I reach 2000, is my oval safety rating sliding, which car gains most, how has a rival moved. One
-  saved view per category (races, first / peak / now, how often he finished at or ahead of the iRating line, latest
-  licence) as the first of them. Builder 12→13 is a full re-read: rebuild a copy, warn him first, never while he races.
-  Limit: only races Soma recorded; iRacing's data service has the full history but isn't available now (his, 12-27), so
-  it's parked. Found on the way: Talladega 12-25 recordings 111653 and 120245 are the same race (identical rows); 5 races
-  have no results (WG 12-14 x2, Ricard 12-19 and 12-22, Motegi 12-25).
 
 ### A race view in the Debrief
 
