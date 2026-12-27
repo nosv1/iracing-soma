@@ -9,7 +9,7 @@
 - **Push, manage or defend**: the field's trend, out of reach, defend or let go
 - **Push or bring it home**: iRating against safety rating
 - **Priority reminder**: the iRating line against the DQ
-- **Equal stints when a stop is still to come**: make it the default?
+- **Equal stints when a stop is still to come**: the default, with minutes of fuel spare?
 - **Safety cars and road-course cautions**: when a stop under one is worth it
 - **Strategy dial**: pick the strategy from the wheel
 - **Heads-up: a car that stopped may get by you**: before your own stop
@@ -63,6 +63,11 @@ Parked:
     who's in it and how far back the closest is ("Smith and Thompson in your pit window, clear by 3 seconds"). Claude's, not
     signed off (?): start it 2 s ahead of his expected exit; say who will catch him on the out lap (3 s back at pit exit isn't
     safe where the out lap costs 7); a slower car within 2 s ahead is said too; cars that have stopped running are left out.
+  - **Both gaps** (his, 12-27, asked pit exit or the end of the out lap): one car, say both, "5 back on pit exit, even after
+    the out lap(s)"; a group, Claude decides from that. Claude's (?): one car's after-gap says what happens ("1 back after
+    the out lap", "by you on the out lap"); a group gives its count, the closest car's pit-exit gap and the group's end
+    ("3 cars, the closest 2 back at pit exit, all by you on the out lap"), or names the one that matters when they split;
+    "after" is two laps on (the lap after the out lap is still about 0.5 s slow).
   - **A car serving a black flag** (12-25, Claude): the math places it by its fuel, as the live call did with Ahsan at Road America (115 s out).
     Before any of this is spoken, leave out a car with a black flag or damage to fix.
   - **Fuel only against tyres** (his, 12-24): the window for each service, side by side. Ricard, from the line before his stop:
@@ -193,6 +198,22 @@ Parked:
   splitting the tire stints equally"): right, fuel weight and tyre wear both grow with the square of a stint's length. It's
   the Aggressive strategy; the default, Full tanks, loses about 20 s at the Glen with 36 laps left (32 + 4), 1.5 s with 56.
   Minimal fuel fixes the stop's lap: Claude suggests 2 laps spare. His to decide: make it the default?
+  **Leaning yes, with a spare** (his, 12-27): "the risk of not taking full fuel is losing the ability to go longer in case
+  there is weather on the way or traffic in the pit window". A stop that isn't the last fills the even split + a spare
+  (his first idea 125 %; Claude: a percent gives short stints the least room; his: laps move slowly on a short track,
+  so **minutes of fuel**), capped at the tank; the start stays full (its fuel costs no pit time). The spare costs no pit
+  time if he stops as planned, only weight. **10 min** (his, 12-27: "a nice round number to start out with while covering
+  weather concerns"; 125 % at the Glen was about 7.5). Measured the same morning (agents, races.db and the frames):
+  - **Rare:** 2 of his 74 online races had 2 green stops or more, both Merc at the Glen; 3 stops that weren't the last.
+  - **His room used:** at 7 planned green stops he came in with 1.1 to 5.8 min of fuel (median 2.6); never boxed over 6 min
+    early. Glen 12-15's stretch (laps to go grew about 3.5 min) hit the tank, not a spare.
+  - **Weather:** one case, the Glen 12-20 drying; 10 min would have saved most early stoppers a stop (Tyres, Wets or drys).
+  - **Fuel cost, Merc: 0.005 to 0.012 s a lap per kg** (Ricard race and test agree; the Glen not measurable), not the
+    placeholder 0.035. So even stints gain little: the Glen, 36 left, his 84.8 L tank, 0.5 to 1.2 s; with 10 min spare,
+    0.8 to 2.0 s *slower* than Full tanks; Glen 12-15 after its lap-24 stop, 0.6 to 1.5 s quicker with the spare. The
+    backlog's 20 s was the 106 L tank at 0.035. Tyres decide it: even stints pay only when they fit one more set (about
+    20 s at Ricard's wear, against a 21 s tyre change).
+  - **Open, his:** the default (Claude now: keep Full tanks); the placeholder to 0.01 or wait for the Glen.
 
 ### Safety cars and road-course cautions
 

@@ -121,6 +121,12 @@ Parked:
   stayed on wets to the end of lap 29, at about 114 s a lap; on drys he then ran 104 to 106 s. At 3.19 L a lap on drys a
   tank runs 33 laps, so a stop at the end of lap 22 left one more just possible, lap 23 with a lap spare. So the dry
   tyre call is the strategist's too: the first lap the stop doesn't add one later.
+  **Warning and cost (12-27, an agent, from the frames):** no forecast to read (the YAML's weather is one snapshot, never
+  updated); the only lead was the rain stopping, its last shower 14 min before wetness 3 and about 19 min before drys were the
+  faster tyre. Drys went from about 5 % slower to 7 % quicker in 10 to 15 min, at one wetness level (4 to 3). He ran about
+  11 min on wets after drys were faster by class medians, roughly 30 to 35 s lost. Four cars that stopped on wets at 25 to 39
+  min stopped again for drys at 45 to 55; 10 min more fuel would have saved most of them that stop (their stops look like
+  repairs too; not proven). This set the 10 min spare in Strategy, Equal stints.
 
 ### Tyres on ovals
 
