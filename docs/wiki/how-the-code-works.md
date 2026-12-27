@@ -101,7 +101,7 @@ one small class per call, each with an `Update(session)` that returns a fact or 
 | `CarPitsWatch` | `CarPits.cs` | a car of his class pitting: whether it comes out near him, what it took |
 | `BestLapWatch` | `BestLaps.cs` | the session's fastest lap and his best, as they happen |
 | `LapVerdictWatch` | `LapVerdict.cs` | whether iRacing kept his last lap (1.7 s after the line) |
-| `QualifyingWatch` | `Qualifying.cs` | your qualifying result, then drops; a lap iRacing threw out taken back |
+| `QualifyingWatch` | `Qualifying.cs` | your qualifying laps once iRacing posts them, then drops and the result |
 | `PaceWatch` | `Pace.cs` | catching vs managing; the fastest car behind |
 
 **6. Facts come out.** `Handler` turns session events and the watches' results into **facts**

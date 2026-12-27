@@ -4,6 +4,15 @@ Bugs from the [backlog](backlog.md) once fixed (his, 12-23: "if bugs get fixed, 
 archive of some sort so backlog stays lean and relevant"). Newest first; each says when and how it was fixed, then the
 entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
+## Built 12-26
+
+- **"Qualified P12" when he was P10** (12-26, his flag, Michigan ARCA lone qualifying, `20261226-174651`). Soma ranked his lap on its own clock
+  against everyone else's posted by iRacing; its clock had his 38.084 at 38.101, behind 38.090 and 38.097. Once iRacing posts his lap (1.4 to
+  2.0 s after the line), the lap call is said, his place by iRacing's time (his OK on the wait; `Qualifying.cs`, `Posted`; fixture
+  `quali_posted_time`). A lap iRacing throws out after the line is one call now, "Invalid lap, still P8", not a lap taken back. **Sweep:** nothing else mixes the two clocks (the grid is iRacing's for
+  everyone, race calls Soma's for everyone); the "within 0.003 s" in `BestLaps.cs`, `Qualifying.cs` and the wiki was Langley only. Over 40
+  recordings one qualifying lap in 8 is a 60 Hz tick off (0.017 s), and some race laps too (Okayama 9 of 18).
+
 ## Built earlier, found in the 12-25 regroup
 
 Checked against the code, the wiki and the human tests.

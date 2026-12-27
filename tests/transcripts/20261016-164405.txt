@@ -7,9 +7,9 @@ S1     19.25  engineer  Cold tyres
 S1     66.35  engineer  Remember, cold tyres
 S1     66.35  engineer  Radio call 2
 S1    180.05  engineer  5 minutes left in qualifying
-S1    193.25  engineer  P6, 1.4 off P1
+S1    195.35  engineer  P6, 1.4 off P1
 S1    235.75  engineer  Down to P7
-S1    276.65  engineer  Up to P5, 1.0 off P1
+S1    278.75  engineer  Up to P6, 1.0 off P1
 S1    319.15  engineer  Down to P7
 S1    373.05  engineer  Off track, you're at 1x
 S1    376.15  engineer  Off track, you're at 2x

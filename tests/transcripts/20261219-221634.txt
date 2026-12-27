@@ -13,9 +13,9 @@ S1     39.45  engineer  Black flag
 S1     49.95  engineer  No service ticked
 S1     56.35  engineer  Safe by 2 minutes
 S1     72.77  engineer  Safe by 2 minutes
-S1    119.87  engineer  P8, 0.4 off P1
+S1    121.18  engineer  P8, 0.4 off P1
 S1    135.08  engineer  Down to P9
-S1    150.28  engineer  Up to P2, 0.1 off P1
+S1    151.68  engineer  Up to P2, 0.1 off P1
 S1    301.08  engineer  Qualified P2, 0.1 off P1
 S2      1.17  engineer  session changed
 S2      1.17  engineer  Gridding has started

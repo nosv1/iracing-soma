@@ -12,7 +12,7 @@ S1     89.50  engineer  Radio call 2
 S1     89.50  engineer  Safe by 93 seconds
 S1    154.80  engineer  Safe by 87 seconds
 S1    180.03  engineer  5 minutes left in qualifying
-S1    268.95  engineer  P6, 2.2 off P1
+S1    270.55  engineer  P6, 2.2 off P1
 S1    317.95  engineer  Off track, you're at 1x
 S1    319.45  engineer  Down to P8
 S1    383.85  engineer  Invalid lap, down to P12

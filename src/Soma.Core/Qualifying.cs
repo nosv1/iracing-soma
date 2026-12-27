@@ -1,19 +1,22 @@
 namespace Soma;
 
-/// <summary>Qualifying calls (Chris, 12-09; per lap 12-11). At the line after each of his timed laps, on Soma's own
-/// lap clock (within 0.003 s of iRacing's on his 35 Langley race laps, 12-11): his position and gap to P1, ranked
+/// <summary>Qualifying calls (Chris, 12-09; per lap 12-11). After each of his timed laps, once iRacing has posted it (1.4 to
+/// 2.0 s after the line; his, 12-26): his position and gap to P1 by iRacing's time for his lap, ranked
 /// against everyone's posted times ("Still P6, now 0.2 off P1", "No improvement, still P6"). Between his laps, places
 /// lost as others post ("Down to P17"): on track only as he passes spot 1 or spot 2, the place he has then (his, 12-25,
 /// Motegi: 12 calls in 2 min 35 s, "a little annoying while I'm on a hot lap"); in the pits or out of the car, once they've
 /// settled for <see cref="DropSettleS"/>. When
 /// the session cools down, a wrap-up ("Qualified P7, ..."). 12-11 Langley: iRacing showed the checkered halfway
 /// through his second lap, so a wrap-up on the checkered spoke for his first lap only. A lap with an incident
-/// doesn't count (12-11 Charlotte: four wheels off, iRacing threw the lap out, Soma said "Up to P1" from P4); and
-/// one iRacing throws out after the line is taken back (<see cref="LapVerdictWatch"/>): "Invalid lap, down to P8".</summary>
+/// doesn't count (12-11 Charlotte: four wheels off, iRacing threw the lap out, Soma said "Up to P1" from P4); nor does
+/// one iRacing throws out after the line (<see cref="LapVerdictWatch"/>): "Invalid lap, still P8".</summary>
 internal sealed class QualifyingWatch
 {
     /// <summary>Two lap times closer than this are the same lap.</summary>
     private const double SameLapS = 0.0005;
+
+    /// <summary>iRacing's time for his lap is this close to Soma's clock, or it's another lap's (a value left from before).</summary>
+    private const double PostedNearS = 0.1;
 
     /// <summary>Places lost are said once no one else has posted a faster time for this long (Chris, 12-11).</summary>
     public const double DefaultDropSettleS = 5;
@@ -30,10 +33,10 @@ internal sealed class QualifyingWatch
     private double _bestS = -1;
     private int? _saidPosition;
 
-    /// <summary>His best lap so far, and the best before it, in case iRacing throws it out.</summary>
-    private (int Lap, double Before)? _counted;
+    /// <summary>His last timed lap, over at the line, until iRacing posts it: its number and its time on Soma's clock.</summary>
+    private (int Lap, double OwnS)? _pending;
 
-    /// <summary>iRacing hasn't posted his last lap yet: the wrap-up waits. Set by the player.</summary>
+    /// <summary>iRacing hasn't posted his last lap yet: the lap call and the wrap-up wait. Set by the player.</summary>
     public bool LapOpen { get; set; }
 
     private (int Position, double Since)? _drop;
@@ -48,7 +51,7 @@ internal sealed class QualifyingWatch
             _checkeredAt = null;
             _bestS = -1;
             _saidPosition = null;
-            _counted = null;
+            _pending = null;
             _drop = null;
             _lastDist = null;
             return null;
@@ -58,25 +61,16 @@ internal sealed class QualifyingWatch
         {
             _checkeredAt = session.SessionTime;
         }
-        bool takenBack = TakeBack(session);
+        if (_pending is not null)
+        {
+            return LapOpen ? null : Posted(session);
+        }
         if (session.State == SessionState.CoolDown)
         {
             return _ended || LapOpen ? null : WrapUp(session);
         }
-        return NewLap(session) ?? (takenBack ? Invalid(session) : Dropped(session, atSpot));
-    }
-
-    /// <summary>iRacing threw out the lap that was his best: the one before it stands.</summary>
-    private bool TakeBack(Session session)
-    {
-        if (_counted is not { } counted || session.PlayerCar is not { } me
-            || !me.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps)
-            || !laps.TryGetValue(counted.Lap, out Lap? lap) || lap.Clean != false)
-        {
-            return false;
-        }
-        (_bestS, _counted, _drop) = (counted.Before, null, null);
-        return true;
+        QualifyingFact? lap = NewLap(session);
+        return lap is not null || _pending is not null ? lap : Dropped(session, atSpot); // a lap waiting carries the drops
     }
 
     /// <summary>A lap that doesn't count: where the best one leaves him, if there is one.</summary>
@@ -105,8 +99,8 @@ internal sealed class QualifyingWatch
             && (CallScheduler.Passed(from, to, Spots.Spot1) || CallScheduler.Passed(from, to, Spots.Spot2));
     }
 
-    /// <summary>His timed lap, at the line: said, improved or not, or invalid (an incident in it). The out lap has no
-    /// time. A lap started after the
+    /// <summary>His timed lap, at the line: invalid now if it had an incident, else it waits for iRacing's time. The out lap
+    /// has no time. A lap started after the
     /// checkered is a cool-down lap: ignored (Chris, 12-11). The checkered can come mid-lap (Langley: halfway
     /// through his second lap), so it's the lap's start that counts.</summary>
     private QualifyingFact? NewLap(Session session)
@@ -123,8 +117,29 @@ internal sealed class QualifyingWatch
         {
             return Invalid(session);
         }
+        _pending = (done.LapNumber, lap);
+        return LapOpen ? null : Posted(session);
+    }
+
+    /// <summary>iRacing has posted his lap, or there's nothing to wait for (recordings without it): said, improved or not, by
+    /// iRacing's time as everyone else's is (12-26 Michigan, his flag: Soma's clock had his 38.084 at 38.101, behind 38.090 and
+    /// 38.097, and said "Qualified P12" for P10); invalid if iRacing threw it out (12-25 Langley, a touch of the wall).</summary>
+    private QualifyingFact Posted(Session session)
+    {
+        if (_pending is not { } pending)
+        {
+            throw new InvalidOperationException("No lap is waiting for iRacing's time.");
+        }
+        _pending = null;
+        if (session.PlayerCar is { } me && me.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps)
+            && laps.TryGetValue(pending.Lap, out Lap? done) && done.Clean == false)
+        {
+            return Invalid(session);
+        }
+        double lap = session.PlayerLastLapS is { } posted && posted > 0 && Math.Abs(posted - pending.OwnS) <= PostedNearS
+            ? posted
+            : pending.OwnS;
         bool improved = _bestS <= 0 || lap < _bestS - SameLapS;
-        _counted = improved ? (done.LapNumber, _bestS) : null;
         _bestS = improved ? lap : _bestS;
         int? before = _saidPosition;
         QualifyingCall call = before is null ? QualifyingCall.FirstLap

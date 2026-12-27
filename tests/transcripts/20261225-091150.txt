@@ -51,7 +51,6 @@ S1    173.37  engineer  3 seconds
 S1    219.48  engineer  Remember, cold tyres
 S1    219.48  engineer  Radio call 2
 S1    228.88  engineer  Hot lap behind, 1 second
-S1    278.68  engineer  P1
 S1    286.18  spotter   Car right
 S1    286.78  engineer  Invalid lap
 S1    290.18  spotter   Still there
@@ -59,7 +58,7 @@ S1    292.68  spotter   Clear
 S1    300.08  engineer  10 minutes left in qualifying
 S1    356.08  spotter   Car right
 S1    357.48  spotter   Clear
-S1    395.48  engineer  P19, 8.8 off P1
+S1    395.58  engineer  P19, 8.8 off P1
 S1    419.58  engineer  Off track, you're at 3x
 S1    450.78  engineer  Down to P31
 S1    508.18  engineer  Invalid lap, still P31
@@ -68,7 +67,7 @@ S1    516.68  spotter   Clear
 S1    571.28  spotter   Car left
 S1    572.98  spotter   Clear
 S1    600.08  engineer  5 minutes left in qualifying
-S1    618.38  engineer  Up to P20, 2.5 off P1
+S1    619.28  engineer  Up to P20, 2.5 off P1
 S1    829.48  engineer  Down to P21
 S1    833.38  engineer  Qualified P21, 2.5 off P1
 S2      1.12  engineer  session changed

@@ -7,6 +7,7 @@
 - **Slowest car ahead**: skip cars that pitted that lap
 - **Overtake threat before a long straight**: a car within 0.4 s: defend, get a good exit
 - **Which line is faster, two wide on an oval**: which line to pick, coming up behind a field two wide
+- **Three wide that iRacing has stopped calling**: remember which side each car is on
 - **Rejoin report**: after a spin: your place, who's ahead and behind
 - **Ghost cars**: a car that stops reporting goes in a bin
 - **Other cars' flags**: "P5 has the meatball"
@@ -60,6 +61,22 @@ Parked:
   by side, is looking fast, especially if I have an option to pick which line". So from behind the field, where nobody is beside him and
   the spotter's side is no help. Claude's idea (?), not tested: split the cars ahead by their overlaps and name a car, not a side
   ("Smith's line is moving"), as he can see where Smith is. Measure first how often the cars ahead split into two lines from there.
+
+### Three wide that iRacing has stopped calling
+
+- **Three wide that iRacing has stopped calling** (12-26, his, Michigan ARCA `20261226-174651`, lap 13: he drifted up into the car on
+  his right, that car was pushed into one on the wall, got tapped and took him out). iRacing said "2 right" from 677.5 s, Soma said
+  "Two right", then "Car right" at 679.2 s when the car on the wall dropped to about a car length behind him (centres 5.0 m apart).
+  It was still overlapping the car beside him; contact came at 680.1 s. Positions along the lap alone can't tell a car on the wall from
+  one in his lane behind him, so remember it (his: "we're basically tracking"): a car iRacing has placed on a side (it overlapped him
+  alone, or made "2 right") keeps that lane until it can't have it; keep "two right" while it overlaps the car beside him. Live at
+  60 Hz, a few comparisons a frame.
+  - **Open (his):** the words with the fix in them ("Still two right, hold your line"?), how far back still counts, ovals only or
+    road courses too. Car length isn't in iRacing's data: measure it from where iRacing's own calls switch on and off.
+  - **To measure first:** how far other cars' positions drift (they come over the network), and how often a car is placed on a side
+    and then lost, across the oval recordings.
+  - **Proof in the car** (his, 12-26: "might need an in game overlay to prove this is working"): an overlay of the cars near him and
+    the lane Soma has each in, live, so he can see it match what's beside him before the call relies on it.
 
 ### Rejoin report
 

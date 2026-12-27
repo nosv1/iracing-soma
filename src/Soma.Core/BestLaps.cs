@@ -2,7 +2,7 @@ namespace Soma;
 
 /// <summary>Best laps as they happen, races and practice (Chris, 12-12: "overall session best, and personal session
 /// best when they happen"): the session's fastest lap when anyone beats it, and his own best when he beats it. The first
-/// timed lap after lap 1 only sets the mark. Lap times are Soma's own at the line (within 0.003 s of iRacing's, notes 12-11).</summary>
+/// timed lap after lap 1 only sets the mark. Lap times are Soma's own at the line (iRacing's to 0.001 s on most laps, a 60 Hz tick off, 0.017 s, on some; 12-26).</summary>
 internal sealed class BestLapWatch
 {
     /// <summary>A lap under this share of iRacing's estimated lap isn't a real lap (a tow or reset across the line).</summary>

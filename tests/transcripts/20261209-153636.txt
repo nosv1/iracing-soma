@@ -6,7 +6,7 @@ S1    209.52  engineer  Remember, cold tyres
 S1    209.52  engineer  Radio call 2
 S1    209.52  engineer  One lap short: push, or drop a lap
 S1    240.02  engineer  1 minute left in qualifying
-S1    288.02  engineer  P14, 0.9 off P1, 0.8 off P10 for iRating
+S1    289.92  engineer  P14, 0.9 off P1, 0.8 off P10 for iRating
 S1    301.12  engineer  Qualified P14, 0.9 off P1, 0.8 off P10 for iRating
 S2      1.08  engineer  session changed
 S2      1.08  engineer  Gridding has started

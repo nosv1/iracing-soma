@@ -41,12 +41,19 @@ public class QualifyingTests
     public void OutLapOffDoesNotTaintTheFirstLap() =>
         Assert.Equal(["P2, 1.9 off P1"], Said("quali_out_lap_off"));
 
-    /// <summary>His, 12-25 Langley: he touched the wall on his second lap. No incident, so at the line (105.4 s) it's a lap: 16.985,
-    /// P7. iRacing's last lap time reads -1 1.5 s later: the 17.518 stands, P8. Soma went on with P7 and said "Qualified P11"
-    /// when he started P13.</summary>
+    /// <summary>His, 12-25 Langley: he touched the wall on his second lap. No incident, so at the line (105.4 s) it looks like a lap:
+    /// 16.985, P7. iRacing's last lap time reads -1 1.5 s later: the 17.518 stands, P8. Soma went on with P7 and said "Qualified P11"
+    /// when he started P13. Since 12-26 the lap call waits for iRacing's time (his), so it's one call, not "Up to P7" taken back.</summary>
     [Fact]
-    public void ALapIracingThrowsOutAfterTheLineIsTakenBack() =>
-        Assert.Equal(["P8, 1.0 off P1, 0.2 off P7 for iRating", "Up to P7, 0.5 off P1", "Invalid lap, down to P8"], Said("quali_wall_lap"));
+    public void ALapIracingThrowsOutIsInvalidOnceItPosts() =>
+        Assert.Equal(["P8, 1.0 off P1, 0.2 off P7 for iRating", "Invalid lap, still P8"], Said("quali_wall_lap"));
+
+    /// <summary>His flag, 12-26 Michigan ARCA lone qualifying (`20261226-174651`): Soma said "Qualified P12"; iRacing had him
+    /// P10 on 38.084, the list 38.081, 38.084 (his), 38.090, 38.097. Soma's own clock had his lap about 0.02 s slower, behind
+    /// two of them. iRacing posts his time 1.4 s after the line (172.6 s, 174.0 s); the lap call waits for it (his, 12-26).</summary>
+    [Fact]
+    public void HisPlaceIsByIracingsTimeForHim() =>
+        Assert.Equal(["Up to P10, 0.2 off P1", "Qualified P10, 0.2 off P1"], Said("quali_posted_time").TakeLast(2));
 
     [Fact]
     public void WrapUpWhenItCoolsDown() =>

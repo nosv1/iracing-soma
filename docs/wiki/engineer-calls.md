@@ -294,9 +294,12 @@ later in a lone qualifying): "P6, 3.5 off P1" ("P1, 0.7 clear of P2" when on pol
 P15 for iRating" when the iRating line (break-even position) is ahead of him. Then, until the session
 ends, places lost as later runners post times, "Down to P7": on track only at spot 1 or spot 2 (12-25), in the pits as they come. Fixture `quali_wrap`.
 
-A lap with an incident is "Invalid lap" at the line. One iRacing throws out without an incident (a touch of the wall) isn't known until it
-posts the lap, about 1.7 s later: said as a lap at the line, then "Invalid lap, down to P8", and the lap before it stands (12-25). The
-wrap-up waits for iRacing's time. Fixture `quali_wall_lap`.
+A lap with an incident is "Invalid lap" at the line. Any other lap waits for iRacing's time, posted 1.4 to 2.0 s after the line
+(his, 12-26), and his place is by that time, as everyone else's is: Soma's own clock is iRacing's to 0.001 s on most laps, but one
+lap in 8 in qualifying is a 60 Hz tick off (0.017 s; 40 recordings, 12-26), and at Michigan that had his 38.084 at 38.101, behind
+two cars within 0.013 s: "Qualified P12" for P10. Fixture `quali_posted_time`. One iRacing throws out without an incident (a
+touch of the wall) is "Invalid lap, still P8", and the lap before it stands (12-25). The wrap-up waits for iRacing's time too.
+Fixture `quali_wall_lap`.
 
 ## Catching or managing; fastest behind (12-09)
 

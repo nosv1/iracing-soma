@@ -7,9 +7,8 @@ S1     53.45  engineer  Safe by 3 minutes
 S1     61.65  engineer  Remember, cold tyres
 S1     61.65  engineer  Radio call 2
 S1     61.65  engineer  Safe by 3 minutes
-S1     88.45  engineer  P8, 1.0 off P1, 0.2 off P7 for iRating
-S1    105.45  engineer  Up to P7, 0.5 off P1
-S1    106.95  engineer  Invalid lap, down to P8
+S1     89.65  engineer  P8, 1.0 off P1, 0.2 off P7 for iRating
+S1    106.95  engineer  Invalid lap, still P8
 S1    124.75  engineer  Down to P9
 S1    133.25  engineer  Down to P12
 S1    168.85  engineer  Off track, you're at 1x

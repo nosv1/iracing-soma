@@ -6,7 +6,7 @@ S1     29.88  engineer  Cold tyres
 S1    100.32  engineer  Remember, cold tyres
 S1    100.32  engineer  Radio call 2
 S1    180.02  engineer  5 minutes left in qualifying
-S1    311.02  engineer  P13, 1.6 off P1
+S1    312.22  engineer  P14, 1.6 off P1
 S1    364.42  engineer  Off track, you're at 1x
 S1    381.92  engineer  Down to P17
 S1    420.02  engineer  1 minute left in qualifying

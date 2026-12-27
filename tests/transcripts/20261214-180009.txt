@@ -17,10 +17,10 @@ S0    498.52  spotter   Car left
 S0    502.52  spotter   Still there
 S0    506.52  spotter   Still there
 S0    507.12  spotter   Clear
-S0    576.82  engineer  P6, 1.1 off P1
+S0    577.62  engineer  P6, 1.1 off P1
 S0    600.12  engineer  5 minutes left in qualifying
 S0    622.72  engineer  Down to P7
-S0    681.42  engineer  No improvement, still P7
+S0    682.32  engineer  Invalid lap, still P7
 S0    814.23  engineer  Down to P8
 S0    846.13  engineer  Qualified P8, 1.7 off P1
 S1      1.10  engineer  session changed

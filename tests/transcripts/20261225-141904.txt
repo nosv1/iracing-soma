@@ -4,9 +4,9 @@ S1     29.55  engineer  Cold tyres
 S1     51.77  engineer  Safe by 2 minutes
 S1     55.37  engineer  Remember, cold tyres
 S1     87.98  engineer  Radio call 2
-S1    170.58  engineer  P4, 0.2 off P1
+S1    171.98  engineer  P4, 0.2 off P1
 S1    197.98  engineer  Down to P7
-S1    225.38  engineer  P13, 0.2 off P1, 0.1 off P11 for iRating
+S1    226.88  engineer  P13, 0.2 off P1, 0.1 off P11 for iRating
 S1    252.88  engineer  Down to P15
 S1    301.08  engineer  Qualified P15, 0.2 off P1, 0.1 off P11 for iRating
 S2      1.15  engineer  session changed

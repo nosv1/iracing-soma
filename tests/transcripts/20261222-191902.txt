@@ -38,7 +38,7 @@ S1     22.22  engineer  Pit exit clear
 S1     24.22  engineer  Cold tyres
 S1     85.92  engineer  Remember, cold tyres
 S1     85.92  engineer  Radio call 2
-S1    278.52  engineer  P4, 2.0 off P1
+S1    279.72  engineer  P4, 2.0 off P1
 S1    361.72  engineer  Off track, you're at 1x
 S1    401.72  engineer  Invalid lap, down to P6
 S1    428.92  engineer  Off track, you're at 2x
@@ -48,7 +48,7 @@ S1    495.82  engineer  Off track, you're at 4x
 S1    525.82  engineer  Invalid lap, down to P11
 S1    583.02  engineer  Down to P17
 S1    600.02  engineer  10 minutes left in qualifying
-S1    648.62  engineer  Up to P6, 1.5 off P1
+S1    649.82  engineer  Up to P6, 1.5 off P1
 S1    652.92  engineer  Yellow
 S1    654.32  engineer  Yellow cleared
 S1    691.70  engineer  Down to P7
