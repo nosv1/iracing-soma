@@ -65,13 +65,6 @@ Parked:
   `reason_out` says "Running" for him in all 79 races, because he always leaves before iRacing posts how a race ended (the Debrief works out
   "Stopped" itself); `drivers.incidents` is 0 for every car until the results post, which the Debrief already reads as "not known".
 
-### Stop cost leftovers
-
-- **Stop cost leftovers** (parked by him 12-25, "saved for later"; 12-19, Claude's flag from the Ricard pit test; the main fix, timing the loss between braking
-  points, is in the [archive](../backlog-done.md)): stops he sat in for minutes in practice read short (the Glen 12-15, 189 s
-  stopped, 4.8 s lane). Check whether it still happens and whether it moves the briefing's lane time. (The two oval stops
-  that read 0.0 s are gone, checked 12-23.)
-
 ### Tags that link twins across sessions
 
 - **Tags that link twins across sessions** (12-27, his idea, worked out with Claude). A human feels where code was reused; Claude starts
@@ -84,3 +77,10 @@ Parked:
     the other.
   - A test keeps it honest: every tag used is on the list, every listed tag is used in two places or more.
   - Trial on one concept first (fuel per lap or the pit window), then see if the sweeps get better.
+
+### Stop cost leftovers
+
+- **Stop cost leftovers** (parked by him 12-25, "saved for later"; 12-19, Claude's flag from the Ricard pit test; the main fix, timing the loss between braking
+  points, is in the [archive](../backlog-done.md)): stops he sat in for minutes in practice read short (the Glen 12-15, 189 s
+  stopped, 4.8 s lane). Check whether it still happens and whether it moves the briefing's lane time. (The two oval stops
+  that read 0.0 s are gone, checked 12-23.)
