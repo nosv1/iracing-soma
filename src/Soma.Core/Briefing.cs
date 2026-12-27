@@ -77,11 +77,20 @@ internal sealed record StrategyLine(Strategy Strategy, double LapS, IReadOnlyLis
     public IReadOnlyList<double> ArriveL { get; init; } = [];
 
     public double FinishL { get; init; }
+
+    /// <summary>Each stop's fuel window (his, 12-27: "a hint at where the fuel window begins" on the strategy bars): the first
+    /// lap it can be made at the end of without adding a stop, the earlier stops as planned; at most its planned lap.</summary>
+    public IReadOnlyList<int> WindowOpenLaps { get; init; } = [];
 }
 
 /// <summary>How a strategy's fuel turns into laps (12-19): laps of fuel burnt before the green, the litres to reach the
 /// box with (the box call's margin), and the burn a lap.</summary>
-internal sealed record FuelRun(double BeforeGreenLaps, double MarginL);
+internal sealed record FuelRun(double BeforeGreenLaps, double MarginL)
+{
+    /// <summary>Full, then even: litres over the even split at each stop but the last (his, 12-27: minutes of fuel, so he can
+    /// stretch for weather or traffic in the pit window); 0 = none.</summary>
+    public double SpareL { get; init; }
+}
 
 /// <summary>What a stop costs here: lane, box, launch and the fill's fixed part; the fill rate; tyres (seconds, and
 /// whether this track takes them, over this share of the car's tank as built).</summary>
@@ -265,13 +274,14 @@ internal static class Briefing
 
     /// <summary>The fuel for each stint under a strategy (his, 12-13). Full tanks: fill to the end, each stop fills, the
     /// last tops up. Aggressive: the race's fuel in equal parts, start and every stop. One stop fewer: full tanks, one stop
-    /// fewer (the saving burn makes them reach). Aggressive two: start full, then the rest in equal parts. Stops arrive
+    /// fewer (the saving burn makes them reach). Aggressive two (Full, then even): start full, then the rest in equal parts,
+    /// each stop but the last <paramref name="spareL"/> over its part (up to a tank), the last what's left. Stops arrive
     /// empty but for the reserve, so a fill is the fuel burnt.
     /// Null with no plan; rule 2: at most <see cref="MaxStints"/> stops.</summary>
-    public static StintPlan? Stints(RacePlan plan, double tankL, Strategy strategy)
+    public static StintPlan? Stints(RacePlan plan, double tankL, Strategy strategy, double spareL = 0)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        if (tankL <= 0 || plan.FuelL <= 0 || plan.Stops > MaxStints)
+        if (tankL <= 0 || plan.FuelL <= 0 || plan.Stops > MaxStints || !(spareL >= 0))
         {
             return null;
         }
@@ -287,8 +297,7 @@ internal static class Briefing
         }
         if (strategy == Strategy.AggressiveTwo)
         {
-            double full = Math.Min(plan.FuelL, tankL), rest = stops > 0 ? (plan.FuelL - full) / stops : 0;
-            return new StintPlan(full, [.. Enumerable.Repeat(rest, rest > 0 ? stops : 0)]);
+            return FullThenEven(plan.FuelL, tankL, stops, spareL);
         }
         double fuel = strategy == Strategy.OneStopFewer ? (stops + 1) * tankL : plan.FuelL;
         double start = Math.Min(fuel, tankL), left = fuel - start;
@@ -300,6 +309,41 @@ internal static class Briefing
             left -= add;
         }
         return new StintPlan(start, adds);
+    }
+
+    /// <summary>Full, then even: a full start, then each stop the even part of what's left over the stops left, plus the spare
+    /// (up to a tank) at every stop but the last, which takes what's left.</summary>
+    private static StintPlan FullThenEven(double fuelL, double tankL, int stops, double spareL)
+    {
+        double full = Math.Min(fuelL, tankL), left = fuelL - full;
+        var adds = new List<double>(stops);
+        for (int i = 0; i < stops && left > 0; i++)
+        {
+            double even = left / (stops - i);
+            double add = i < stops - 1 ? Math.Min(left, Math.Max(even, Math.Min(tankL, even + spareL))) : left;
+            adds.Add(add);
+            left -= add;
+        }
+        return new StintPlan(full, adds);
+    }
+
+    /// <summary>The fuel window of each stop (the live call's rule, <see cref="FuelWindowWatch"/>): boxing at the end of lap L
+    /// adds no stop when the stops from this one on, each a tank of <paramref name="tankLaps"/> at most, cover the laps after
+    /// L. Opens at the stint's first lap at the earliest and its planned lap at the latest; the earlier stops as planned.</summary>
+    public static List<int> WindowOpens(IReadOnlyList<int> stintLaps, int laps, int tankLaps)
+    {
+        ArgumentNullException.ThrowIfNull(stintLaps);
+        int stops = Math.Max(0, stintLaps.Count - 1);
+        var opens = new List<int>(stops);
+        int stintStart = 1, stopLap = 0;
+        for (int i = 0; i < stops; i++)
+        {
+            stopLap += stintLaps[i];
+            int earliest = tankLaps > 0 ? laps - ((stops - i) * tankLaps) : stopLap;
+            opens.Add(Math.Clamp(earliest, stintStart, Math.Max(stintStart, stopLap)));
+            stintStart = stopLap + 1;
+        }
+        return opens;
     }
 
     /// <summary>The strategies side by side (12-13, his: "graphs for each strategy"). Stints split the race's laps
@@ -321,7 +365,7 @@ internal static class Briefing
                 ? OneStopFewer(plan, tankL, litresPerLap, typicalS, stop.FixedS, stop.LitresPerS) : null;
             double lapS = strategy == Strategy.OneStopFewer ? save?.LapS ?? 0 : typicalS;
             double burn = save?.LitresPerLap ?? litresPerLap;
-            if (lapS > 0 && burn > 0 && Stints(plan, tankL, strategy) is { } stints)
+            if (lapS > 0 && burn > 0 && Stints(plan, tankL, strategy, fuelRun.SpareL) is { } stints)
             {
                 lines.Add(Line(strategy, lapS, plan.Laps, stints, stop, fuelRun, burn, tankL));
             }
@@ -371,6 +415,7 @@ internal static class Briefing
             GreenL = green,
             ArriveL = arrive,
             FinishL = tank,
+            WindowOpenLaps = WindowOpens(stintLaps, laps, tankL > 0 ? GridPlan.StintLaps(tankL, burn, Math.Max(0, run.MarginL)) : 0),
         };
     }
 

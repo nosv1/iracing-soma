@@ -85,8 +85,15 @@ internal sealed class BoxAheadWatch
         _lastFuelL = session.FuelLevelL;
     }
 
-    /// <summary>His strategy (the briefing's): aggressive splits what's left evenly over the stops left.</summary>
-    public Strategy Strategy { get; set; } = Strategy.FullTanks;
+    /// <summary>His strategy (the briefing's): aggressive splits what's left evenly over the stops left. Full, then even is
+    /// the default (his, 12-27).</summary>
+    public Strategy Strategy { get; set; } = Strategy.AggressiveTwo;
+
+    /// <summary>Full, then even: minutes of fuel over the even split at a stop that isn't the last (his, 12-27: "10 min of
+    /// spare fuel is prob a nice round number to start out with while covering weather concerns"); set on the page.</summary>
+    public const double DefaultSpareMinutes = 10;
+
+    public double SpareMinutes { get; set; } = DefaultSpareMinutes;
 
     /// <summary>The stop here from races.db; null = not known, silent.</summary>
     public StopPrior? Prior { get; set; }
@@ -326,7 +333,8 @@ internal sealed class BoxAheadWatch
         // The laps after the stop: only the part every stop costs comes off (not the fill or the tyres), the safe side (12-20).
         int lapsLeft = Prior is { FixedS: > 0 } prior ? session.HisLapsLeftAfterStop(prior.FixedS) ?? plan.LapsLeft : plan.LapsLeft;
         double needed = FuelWatch.FillLitres(plan with { LapsLeft = lapsLeft }, perLap, fuel.ReserveLaps(session, lapsLeft, Prior?.FixedS ?? 0));
-        double litres = Math.Ceiling(Math.Min(Fill(needed, session.Info?.FuelMaxL ?? 0, Strategy), tankSpace));
+        double spareL = Strategy == Strategy.AggressiveTwo ? fuel.LitresFor(SpareMinutes) : 0;
+        double litres = Math.Ceiling(Math.Min(Fill(needed, session.Info?.FuelMaxL ?? 0, Strategy, spareL), tankSpace));
         // Ovals: fuel only (his, 12-13: tyres there go by green running, another strategy, not designed yet).
         double ageAtEntryL = SetAgeL + (session.FuelLevelL - atEntryL);
         PitRule rule = session.Info?.Weekend.PitRule ?? PitRule.FuelThenTyres;
@@ -337,14 +345,16 @@ internal sealed class BoxAheadWatch
     }
 
     /// <summary>This stop's fill: what's needed to the end, or under the aggressive strategies an equal share of it over
-    /// the stops still needed (each at most a tank). Aggressive two only starts full, so its stops are aggressive's.</summary>
-    public static double Fill(double neededL, double tankL, Strategy strategy)
+    /// the stops still needed (each at most a tank). Aggressive two only starts full, so its stops are aggressive's, plus
+    /// <paramref name="spareL"/> (up to a tank) when another stop is still to come (his, 12-27).</summary>
+    public static double Fill(double neededL, double tankL, Strategy strategy, double spareL = 0)
     {
         if (strategy is not (Strategy.Aggressive or Strategy.AggressiveTwo) || tankL <= 0 || neededL <= 0)
         {
             return neededL;
         }
-        return neededL / Math.Ceiling(neededL / tankL);
+        double stops = Math.Ceiling(neededL / tankL), even = neededL / stops;
+        return strategy == Strategy.AggressiveTwo && stops > 1 && spareL > 0 ? Math.Min(tankL, even + spareL) : even;
     }
 
     /// <summary>A stop's cost: the fixed part, then the fill and the tyres, one after the other or, under <see cref="PitRule.Together"/>,

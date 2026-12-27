@@ -114,6 +114,57 @@ public class BriefingEvidenceTests
         Assert.Equal(7, BriefingData.OwnFirst([.. his.Take(2), .. theirs]).Count);
     }
 
+    /// <summary>One recording, two servers, both raced as session 2 (12-27, 20261208-213203: subsession 90678312 at track 191,
+    /// 23 cars; 90678447 at track 605, 7 cars). The briefing read a race's laps and cars by recording and session number,
+    /// so each race got both servers'. Here the two servers share track and car, so his own laps would mix too.</summary>
+    [Fact]
+    public void TwoServersInOneRecordingStayApart()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"soma-two-servers-{Guid.NewGuid():N}.db");
+        try
+        {
+            using (var db = new RaceDb(path))
+            {
+                AddServer(db, 90678312, cars: 23, laps: 1);
+                AddServer(db, 90678447, cars: 7, laps: 12);
+
+                List<DbRace> races = BriefingData.Races(db, 191, 198);
+
+                Assert.Equal([90678312, 90678447], races.Select(r => r.SubsessionId).Order());
+                DbRace big = races.Single(r => r.SubsessionId == 90678312), small = races.Single(r => r.SubsessionId == 90678447);
+                Assert.Equal(23, BriefingData.RaceLaps(db, big).Count);
+                Assert.Equal(7 * 12, BriefingData.RaceLaps(db, small).Count);
+                Assert.All(BriefingData.RaceLaps(db, small), l => Assert.Equal(90678447, l.SubsessionId));
+                Assert.Equal(23, BriefingData.RaceCars(db, big).Count);
+                Assert.Equal(7, BriefingData.RaceCars(db, small).Count);
+                Assert.Equal(2, BriefingData.RunLaps(db, 191, 198).Count);
+            }
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            File.Delete(path);
+        }
+    }
+
+    /// <summary>A server in recording 20261208-213203: its event, its race (session 2), and each car's laps; his car is 0.</summary>
+    private static void AddServer(RaceDb db, int subsession, int cars, int laps)
+    {
+        const string Rec = "20261208-213203";
+        db.Run("INSERT INTO events (recording, subsession_id, track_id, car_id, my_car_idx, started_utc) VALUES ($p0, $p1, 191, 198, 0, $p2)",
+            Rec, subsession, $"2026-12-09T03:{subsession % 60:00}:00Z");
+        db.Run("INSERT INTO sessions (recording, subsession_id, session_num, type) VALUES ($p0, $p1, 2, 'Race')", Rec, subsession);
+        for (int car = 0; car < cars; car++)
+        {
+            db.Run("INSERT INTO drivers (recording, subsession_id, session_num, car_idx, car) VALUES ($p0, $p1, 2, $p2, 'Merc')", Rec, subsession, car);
+            for (int lap = 1; lap <= laps; lap++)
+            {
+                db.Run("INSERT INTO laps (recording, subsession_id, session_num, car_idx, lap, lap_time_s) VALUES ($p0, $p1, 2, $p2, $p3, 100.0)",
+                    Rec, subsession, car, lap);
+            }
+        }
+    }
+
     private static BriefingFacts Facts(List<RaceStats> here, List<Point>? lane = null) =>
         new(new MyLaps([], []), here, here, lane ?? [], 0, "road", SpotsSet: false);
 }

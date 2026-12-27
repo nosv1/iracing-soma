@@ -16,6 +16,9 @@ internal sealed record DbLap(string Recording, int SessionNum, int CarIdx, int L
 
     /// <summary>The session's type (Race, Practice ...), read with his own laps only.</summary>
     public string Session { get; init; } = "";
+
+    /// <summary>The server: one recording can hold two (12-27: 20261208-213203 raced on two, both session 2).</summary>
+    public int SubsessionId { get; init; }
 }
 
 /// <summary>One number behind a briefing row and where it came from: the session (date, time, type) and lap.</summary>
@@ -26,6 +29,9 @@ internal sealed record DbRace(string Recording, int SessionNum, int MyCarIdx, do
     int? Finish, int? FieldSize, double? IRatingChange, string Category, double TrackLengthM)
 {
     public string Track { get; init; } = "";
+
+    /// <summary>The server: one recording can hold two races with the same session number (12-27).</summary>
+    public int SubsessionId { get; init; }
 
     /// <summary>When it was raced, for the evidence lines: "12-08 17:42".</summary>
     public string When => BriefingData.When(Recording, "");
@@ -74,7 +80,7 @@ internal static class BriefingData
     /// <summary>Not a race against AI (12-14, his: "these test races aren't being used as pace numbers"): offline with
     /// other cars in it. A solo test drive (offline, his car alone) is real practice and stays. For pace, burn, races
     /// and qualifying only; pit stops, pit road and call windows keep AI sessions (the same whoever he drives against).</summary>
-    private const string NotAi = "NOT (e.offline = 1 AND (SELECT COUNT(DISTINCT d.car_idx) FROM drivers d WHERE d.recording = e.recording) > 1)";
+    private const string NotAi = "NOT (e.offline = 1 AND (SELECT COUNT(DISTINCT d.car_idx) FROM drivers d WHERE d.recording = e.recording AND d.subsession_id = e.subsession_id) > 1)";
 
     /// <summary>His laps at a track and car, every session, oldest first; not against AI.</summary>
     public static List<DbLap> MyLaps(RaceDb db, int trackId, int carId)
@@ -82,12 +88,12 @@ internal static class BriefingData
         ArgumentNullException.ThrowIfNull(db);
         return [.. db.Rows($"""
             SELECT l.recording, l.session_num, l.car_idx, l.lap, l.lap_time_s, l.fuel_l, l.caution, l.pit_road, l.position, l.wetness,
-                   s.type
+                   l.subsession_id, s.type
             FROM laps l JOIN events e ON e.recording = l.recording AND e.subsession_id = l.subsession_id
             LEFT JOIN sessions s ON s.recording = l.recording AND s.subsession_id = l.subsession_id AND s.session_num = l.session_num
             WHERE e.track_id = $p0 AND e.car_id = $p1 AND l.car_idx = e.my_car_idx AND {NotAi}
-            ORDER BY e.started_utc, l.recording, l.session_num, l.lap
-            """, trackId, carId).Select(r => ToLap(r) with { Session = r[10] as string ?? "" })];
+            ORDER BY e.started_utc, l.recording, l.subsession_id, l.session_num, l.lap
+            """, trackId, carId).Select(r => ToLap(r) with { Session = r[11] as string ?? "" })];
     }
 
     /// <summary>His laps at a track and car for the run plans (12-19), session by session, oldest first, not against AI;
@@ -98,10 +104,11 @@ internal static class BriefingData
         var sessions = new List<List<DebriefLap>>();
         string session = "";
         foreach (object?[] r in db.Rows($"""
-            SELECT l.lap, l.lap_time_s, l.pit_road, l.caution, l.stint_lap, l.fuel_l, l.incidents, l.recording || '/' || l.session_num
+            SELECT l.lap, l.lap_time_s, l.pit_road, l.caution, l.stint_lap, l.fuel_l, l.incidents,
+                   l.recording || '/' || l.subsession_id || '/' || l.session_num
             FROM laps l JOIN events e ON e.recording = l.recording AND e.subsession_id = l.subsession_id
             WHERE e.track_id = $p0 AND e.car_id = $p1 AND l.car_idx = e.my_car_idx AND {NotAi}
-            ORDER BY e.started_utc, l.recording, l.session_num, l.lap
+            ORDER BY e.started_utc, l.recording, l.subsession_id, l.session_num, l.lap
             """, trackId, carId).Take(RunPlans.MaxRuns * 50))
         {
             if (r[7] as string != session || sessions.Count == 0)
@@ -114,22 +121,25 @@ internal static class BriefingData
         return sessions;
     }
 
-    /// <summary>Every car's laps in one race session.</summary>
-    public static List<DbLap> RaceLaps(RaceDb db, string recording, int sessionNum)
+    /// <summary>Every car's laps in one race session: its recording, server and session number.</summary>
+    public static List<DbLap> RaceLaps(RaceDb db, DbRace race)
     {
         ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(race);
         return [.. db.Rows("""
-            SELECT recording, session_num, car_idx, lap, lap_time_s, fuel_l, caution, pit_road, position, wetness
-            FROM laps WHERE recording = $p0 AND session_num = $p1 ORDER BY car_idx, lap
-            """, recording, sessionNum).Select(ToLap)];
+            SELECT recording, session_num, car_idx, lap, lap_time_s, fuel_l, caution, pit_road, position, wetness, subsession_id
+            FROM laps WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 ORDER BY car_idx, lap
+            """, race.Recording, race.SubsessionId, race.SessionNum).Select(ToLap)];
     }
 
-    /// <summary>Each car's model in one recording (multi-class fields: the leaders and winner must be his car, 12-11).</summary>
-    public static Dictionary<int, string> RaceCars(RaceDb db, string recording)
+    /// <summary>Each car's model in one race's server (multi-class fields: the leaders and winner must be his car, 12-11).</summary>
+    public static Dictionary<int, string> RaceCars(RaceDb db, DbRace race)
     {
         ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(race);
         var cars = new Dictionary<int, string>();
-        foreach (object?[] r in db.Rows("SELECT DISTINCT car_idx, car FROM drivers WHERE recording = $p0", recording))
+        foreach (object?[] r in db.Rows("SELECT DISTINCT car_idx, car FROM drivers WHERE recording = $p0 AND subsession_id = $p1",
+            race.Recording, race.SubsessionId))
         {
             if (Int(r[0]) is { } idx && r[1] is string car)
             {
@@ -145,11 +155,11 @@ internal static class BriefingData
         ArgumentNullException.ThrowIfNull(db);
         return [.. db.Rows($"""
             SELECT s.recording, s.session_num, e.my_car_idx, s.fuel_start_l, s.laps_total, s.time_total_s,
-                   s.finish_position, s.field_size, s.irating_change_est, e.category, e.track_length_m, e.track
+                   s.finish_position, s.field_size, s.irating_change_est, e.category, e.track_length_m, e.track, s.subsession_id
             FROM sessions s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
             WHERE s.type = 'Race' AND ($p0 = 0 OR (e.track_id = $p0 AND e.car_id = $p1)) AND {NotAi}
             ORDER BY e.started_utc LIMIT 500
-            """, trackId, carId).Select(r => ToRace(r) with { Track = r[11] as string ?? "" })];
+            """, trackId, carId).Select(r => ToRace(r) with { Track = r[11] as string ?? "", SubsessionId = Int(r[12]) ?? 0 })];
     }
 
     /// <summary>The length of his last qualifying session at a track and car: laps, or seconds when timed.</summary>
@@ -238,7 +248,7 @@ internal static class BriefingData
 
     private static DbLap ToLap(object?[] r) => new(
         (string)r[0]!, Int(r[1]) ?? 0, Int(r[2]) ?? -1, Int(r[3]) ?? 0, Dbl(r[4]) is > 0 and { } t ? t : null, Dbl(r[5]),
-        Green: Int(r[6]) == 0 && Int(r[7]) == 0, Int(r[8]) ?? 0, Int(r[9]) ?? 1);
+        Green: Int(r[6]) == 0 && Int(r[7]) == 0, Int(r[8]) ?? 0, Int(r[9]) ?? 1) { SubsessionId = Int(r[10]) ?? 0 };
 
     private static DbRace ToRace(object?[] r) => new(
         (string)r[0]!, Int(r[1]) ?? 0, Int(r[2]) ?? -1, Dbl(r[3]), Int(r[4]), Dbl(r[5]), Int(r[6]), Int(r[7]), Dbl(r[8]),

@@ -54,8 +54,10 @@ internal sealed record SomaSettings
     public double TyreLifePercent { get; init; } = BoxAheadWatch.DefaultTyreLifePercent;
     /// <summary>"Box, box": the call window this many before pit entry (12-13, his: 1 or 2).</summary>
     public int BoxReminderWindows { get; init; } = BoxReminder.DefaultWindowsBefore;
-    /// <summary>His race strategy (12-13, the briefing's choice).</summary>
-    public Strategy Strategy { get; init; } = Strategy.FullTanks;
+    /// <summary>His race strategy (12-13, the briefing's choice); Full, then even by default (his, 12-27).</summary>
+    public Strategy Strategy { get; init; } = Strategy.AggressiveTwo;
+    /// <summary>Full, then even: minutes of fuel over the even split at a stop that isn't the last (his, 12-27).</summary>
+    public double StrategySpareMinutes { get; init; } = BoxAheadWatch.DefaultSpareMinutes;
     /// <summary>He confirmed the strategy for a track and car (12-13): Soma then sets the stop's fuel and tyres when it
     /// calls it. Null: not confirmed.</summary>
     public StrategyConfirmation? StrategyConfirmed { get; init; }
@@ -200,7 +202,7 @@ internal sealed record SomaSettings
     public double PitLeaveOutLapPercent { get; init; } = PitLeaveWatch.DefaultOutLapPercent;
     /// <summary>Cold tyres (12-21): said this many seconds before the pit exit line.</summary>
     public double ColdTyresBeforeExitS { get; init; } = ColdTyresWatch.DefaultBeforeExitS;
-    /// <summary>Lap time a kg of fuel costs (12-18, his placeholder from Gemini's 0.03–0.04 s, unverified): takes fuel out
+    /// <summary>Lap time a kg of fuel costs, seconds a lap (0.01 since 12-27, the Merc's measured; was his placeholder 0.035): takes fuel out
     /// of the debrief's tyre wear cost.</summary>
     public double FuelCostSPerKg { get; init; } = Debrief.DefaultFuelCostSPerKg;
     /// <summary>The debrief drops a lap this much slower than its run's median as a mistake (12-18).</summary>
@@ -354,7 +356,8 @@ internal sealed record SomaSettings
         LappedWithinLaps = Math.Clamp(LappedWithinLaps, 1, 100),
         BoxAheadWithinLaps = Math.Clamp(BoxAheadWithinLaps, 1, 20),
         BoxReminderWindows = Math.Clamp(BoxReminderWindows, 1, 5),
-        Strategy = Enum.IsDefined(Strategy) ? Strategy : Strategy.FullTanks,
+        Strategy = Enum.IsDefined(Strategy) ? Strategy : Strategy.AggressiveTwo,
+        StrategySpareMinutes = Math.Clamp(double.IsFinite(StrategySpareMinutes) ? StrategySpareMinutes : BoxAheadWatch.DefaultSpareMinutes, 0, 60),
         TyreLifePercent = Math.Clamp(double.IsFinite(TyreLifePercent) ? TyreLifePercent : BoxAheadWatch.DefaultTyreLifePercent, 10, 500),
         BoxAheadMarginS = Math.Clamp(double.IsFinite(BoxAheadMarginS) ? BoxAheadMarginS : BoxAheadWatch.DefaultMarginS, 0, 30),
         BoxAheadTyresS = Math.Clamp(double.IsFinite(BoxAheadTyresS) ? BoxAheadTyresS : BoxAheadWatch.DefaultTyresS, 0, 120),

@@ -3,6 +3,17 @@ namespace Soma.Tests;
 /// <summary>Box ahead of the class leader (Chris, 12-13, from his old endurance sheet).</summary>
 public class BoxAheadTests
 {
+    /// <summary>The live fill under Full, then even (his, 12-27): the even part and the spare while another stop is to come,
+    /// a tank at most; the last stop what's needed; Even stints no spare.</summary>
+    [Theory]
+    [InlineData(120, (int)Strategy.AggressiveTwo, 19.88, 79.88)]
+    [InlineData(160, (int)Strategy.AggressiveTwo, 30, 84.8)]
+    [InlineData(50, (int)Strategy.AggressiveTwo, 19.88, 50)]
+    [InlineData(120, (int)Strategy.Aggressive, 19.88, 60)]
+    [InlineData(120, (int)Strategy.FullTanks, 19.88, 120)]
+    public void FillWithTheSpare(double neededL, int strategy, double spareL, double fill) =>
+        Assert.Equal(fill, BoxAheadWatch.Fill(neededL, 84.8, (Strategy)strategy, spareL), 6);
+
     [Theory]
     [InlineData(BoxAheadCall.Within, 3, "Box within 3 laps to stay ahead of the leader, no extra stop")]
     [InlineData(BoxAheadCall.Within, 1, "Box this lap to stay ahead of the leader, no extra stop")]

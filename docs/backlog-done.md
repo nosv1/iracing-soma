@@ -4,6 +4,41 @@ Bugs from the [backlog](backlog.md) once fixed (his, 12-23: "if bugs get fixed, 
 archive of some sort so backlog stays lean and relevant"). Newest first; each says when and how it was fixed, then the
 entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
+## Built 12-27
+
+- **Full, then even with a 10 minute spare, the default** (12-27, merged, `f19ce25`). Every stop but the last takes its even
+  part of the fuel still needed and 10 minutes of fuel more (a setting), up to a tank; the briefing, the live fill and the
+  grid plan agree (`FuelWatch.LitresFor`); the grid plan names it with 2 stops or more. The fuel cost default went 0.035 to
+  0.01 s a lap per kg (the Merc's, measured). Also built from his ask the same morning: the fuel window hatched on the
+  strategy bars (`Briefing.WindowOpens`, the live call's rule). The open part, tyre stints, is in Strategy, Even tyre stints.
+  The entry as it stood:
+
+- **Equal stints when a stop is still to come** (12-20, his: "those two stints on either side should take minimal fuel, we're
+  splitting the tire stints equally"): right, fuel weight and tyre wear both grow with the square of a stint's length. It's
+  the Aggressive strategy; the default, Full tanks, loses about 20 s at the Glen with 36 laps left (32 + 4), 1.5 s with 56.
+  Minimal fuel fixes the stop's lap: Claude suggests 2 laps spare. His to decide: make it the default?
+  **Leaning yes, with a spare** (his, 12-27): "the risk of not taking full fuel is losing the ability to go longer in case
+  there is weather on the way or traffic in the pit window". A stop that isn't the last fills the even split + a spare
+  (his first idea 125 %; Claude: a percent gives short stints the least room; his: laps move slowly on a short track,
+  so **minutes of fuel**), capped at the tank; the start stays full (its fuel costs no pit time). The spare costs no pit
+  time if he stops as planned, only weight. **10 min** (his, 12-27: "a nice round number to start out with while covering
+  weather concerns"; 125 % at the Glen was about 7.5). Measured the same morning (agents, races.db and the frames):
+  - **Rare:** 2 of his 74 online races had 2 green stops or more, both Merc at the Glen; 3 stops that weren't the last.
+  - **His room used:** at 7 planned green stops he came in with 1.1 to 5.8 min of fuel (median 2.6); never boxed over 6 min
+    early. Glen 12-15's stretch (laps to go grew about 3.5 min) hit the tank, not a spare.
+  - **Weather:** one case, the Glen 12-20 drying; 10 min would have saved most early stoppers a stop (Tyres, Wets or drys).
+  - **Fuel cost, Merc: 0.005 to 0.012 s a lap per kg** (Ricard race and test agree; the Glen not measurable), not the
+    placeholder 0.035. So even stints gain little: the Glen, 36 left, his 84.8 L tank, 0.5 to 1.2 s; with 10 min spare,
+    0.8 to 2.0 s *slower* than Full tanks; Glen 12-15 after its lap-24 stop, 0.6 to 1.5 s quicker with the spare. The
+    backlog's 20 s was the 106 L tank at 0.035. Tyres decide it: even stints pay only when they fit one more set (about
+    20 s at Ricard's wear, against a 21 s tyre change).
+  - **Open, his:** the default (Claude now: keep Full tanks); the placeholder to 0.01 or wait for the Glen.
+
+- **The briefing mixed two servers' races** (12-27, found measuring the fuel cost, `7c250b9`): one recording, two servers,
+  both session 2 (`20261208-213203`); a race's laps and cars were read by recording and session number only. Now by the
+  server too, with four twins fixed (burn pairs, the races here, run plan sessions, the AI filter); test from the
+  recording's shape.
+
 ## Built 12-26
 
 - **"Qualified P12" when he was P10** (12-26, his flag, Michigan ARCA lone qualifying, `20261226-174651`). Soma ranked his lap on its own clock

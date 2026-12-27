@@ -4,6 +4,16 @@ namespace Soma.Tests;
 /// the flag; Spa 3 (3.3); Oschersleben 5 (6.0). Short and caution wording below; no recording has them.</summary>
 public class FuelTests
 {
+    /// <summary>Full, then even's spare on the grid (12-27): no lap of this race yet, so the earlier races' burn and lap,
+    /// the Glen's 3.39 L at 1:42.6: 10 minutes is 19.82 L. Neither known: none.</summary>
+    [Fact]
+    public void SpareMinutesInLitresBeforeAnyLap()
+    {
+        Assert.Equal(19.82, new FuelWatch { PriorLitresPerLap = 3.39, PriorLapS = 102.6 }.LitresFor(10), 2);
+        Assert.Equal(0, new FuelWatch { PriorLitresPerLap = 3.39 }.LitresFor(10));
+        Assert.Equal(0, new FuelWatch { PriorLitresPerLap = 3.39, PriorLapS = 102.6 }.LitresFor(0));
+    }
+
     [Theory]
     [InlineData(23.4, 20, true, false, "Fuel to the end, 3 laps spare")]
     [InlineData(20.4, 20, true, false, "Fuel to the end, just")]
@@ -212,7 +222,7 @@ public class FuelTests
         var oval = new TyreRule(Oval: true, 53, 50, 21); // no tyres: only the fuel's stops
         for (int lapsLeft = 14; lapsLeft <= 60; lapsLeft++)
         {
-            RacePlanFact plan = GridPlan.FullTanks(45.89, 53, 3.394, lapsLeft, 1.0, oval)!;
+            RacePlanFact plan = GridPlan.FromFuel(45.89, 53, 3.394, lapsLeft, 1.0, oval)!;
             FuelFact fuel = FuelWatch.PlanFor(new FuelNow(45.89, 53, 3.394, MarginL: 1.0), lapsLeft, 0, false)!;
             Assert.Equal(plan.StopLaps.Count <= 1, fuel.OneStopMakesIt || fuel.LapsOfFuel >= lapsLeft);
         }

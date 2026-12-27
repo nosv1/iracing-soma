@@ -11,16 +11,16 @@ public class GridPlanTests
     [Fact]
     public void RicardPitTest()
     {
-        RacePlanFact plan = GridPlan.FullTanks(15, 106, 3.58, 10, 1.0, Road30)!;
+        RacePlanFact plan = GridPlan.FromFuel(15, 106, 3.58, 10, 1.0, Road30)!;
         Assert.Equal([3], plan.StopLaps);
         Assert.Equal("Plan: Full tanks, one stop, lap 3, 4 tyres", plan.ToSpeech());
-        Assert.Equal("Plan: Full tanks, one stop, lap 3, fuel only", GridPlan.FullTanks(15, 106, 3.58, 10, 1.0, Road150)!.ToSpeech());
+        Assert.Equal("Plan: Full tanks, one stop, lap 3, fuel only", GridPlan.FromFuel(15, 106, 3.58, 10, 1.0, Road150)!.ToSpeech());
     }
 
     /// <summary>Full tank for a race it covers: no stop, never Save a stop.</summary>
     [Fact]
     public void FullTankNoStop() =>
-        Assert.Equal("Plan: Full tanks, no stop, fuel to the end", GridPlan.FullTanks(106, 106, 3.58, 20, 1.0, Road150)!.ToSpeech());
+        Assert.Equal("Plan: Full tanks, no stop, fuel to the end", GridPlan.FromFuel(106, 106, 3.58, 20, 1.0, Road150)!.ToSpeech());
 
     /// <summary>The Glen 90 min (12-15): 84.8 L, 3.39 L a lap, 54 laps: 24 laps a tank with the margin, so laps 24 and 48;
     /// the second stop's fill is the 6 laps left and the margin. A set lasting 150 % of 106 L (159 L) would run 163 L
@@ -28,9 +28,21 @@ public class GridPlanTests
     [Fact]
     public void TwoFullTanksThenTheRest()
     {
-        RacePlanFact plan = GridPlan.FullTanks(84.8, 84.8, 3.39, 54, 1.0, Road150)!;
+        RacePlanFact plan = GridPlan.FromFuel(84.8, 84.8, 3.39, 54, 1.0, Road150)!;
         Assert.Equal([24, 48], plan.StopLaps);
         Assert.Equal([true, false], plan.StopTyres);
+    }
+
+    /// <summary>Full, then even (his default, 12-27), the same Glen race with 10 minutes spare (10 × 60 ÷ 102.6 × 3.39 =
+    /// 19.8 L): lap 24 as before, then 30 laps need 102.7 L in two stops, 51.35 L each; the first takes 71.15 L with the spare,
+    /// 20 laps with the margin, so lap 44; the last fills the 10 left.</summary>
+    [Fact]
+    public void FullThenEvenWithTheSpare()
+    {
+        RacePlanFact plan = GridPlan.FromFuel(84.8, 84.8, 3.39, 54, 1.0, Road150, Strategy.AggressiveTwo, 19.8)!;
+        Assert.Equal([24, 44], plan.StopLaps);
+        Assert.StartsWith("Plan: Full, then even, 2 stops", plan.ToSpeech(), StringComparison.Ordinal);
+        Assert.Equal([24, 48], GridPlan.FromFuel(84.8, 84.8, 3.39, 54, 1.0, Road150, Strategy.OneStopFewer, 19.8)!.StopLaps); // Full tanks
     }
 
     /// <summary>Unknown burn, laps or tank: no plan.</summary>
@@ -39,5 +51,5 @@ public class GridPlanTests
     [InlineData(15, 106, 3.58, 0)]
     [InlineData(15, 0, 3.58, 10)]
     public void NothingKnownNoPlan(double fuelL, double tankL, double perLap, int lapsLeft) =>
-        Assert.Null(GridPlan.FullTanks(fuelL, tankL, perLap, lapsLeft, 1.0, Road150));
+        Assert.Null(GridPlan.FromFuel(fuelL, tankL, perLap, lapsLeft, 1.0, Road150));
 }

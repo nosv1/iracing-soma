@@ -26,7 +26,8 @@ When the builder changes what it writes, `RaceDb.BuilderVersion` goes up and eve
 ## Tables
 
 Times are in seconds, temperatures in °C and fuel in litres. NULL means not known. Every table has `recording`,
-`subsession_id` (the server) and `session_num`. `session_time_s` style times are iRacing's `SessionTime`, which
+`subsession_id` (the server) and `session_num`. A session is all three: one recording can hold two servers with the same
+session number (20261208-213203 raced two, both session 2; the briefing mixed their laps until 12-27). `session_time_s` style times are iRacing's `SessionTime`, which
 restarts each session.
 
 | Table | One row per | Holds |

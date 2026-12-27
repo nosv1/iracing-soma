@@ -286,6 +286,15 @@ His endurance sheet's strategies (his, 12-13; signed off the same night), picked
 - **Full tanks + a splash** (his "conservative with refuel"): start full, every stop fills, the last tops up.
 - **Aggressive** (minimum fuel per stint): the race's fuel in equal parts, start and every stop. Live: what's still
   needed ÷ the stops still needed (each at most a tank). The Glen: 62.7 L each.
+- **Full, then even** (the default since 12-27, his: "full then even with margin"): start full, then each stop the even
+  part of what's still needed, **plus a spare** at every stop but the last, up to a tank; the last takes what's left. The
+  spare is minutes of fuel (a setting, 10 by default: his, "a nice round number to start out with while covering weather
+  concerns"; minutes, not laps or a percent, as rain and a pit window move on a clock), litres = minutes × his burn a
+  minute. It costs no pit time if he stops as planned (it comes off the last fill), only the weight: at the Merc's
+  0.005 to 0.012 s a lap per kg, about 1 to 2 s at the Glen. Why: the risk of even stints is "losing the ability to go
+  longer in case there is weather on the way or traffic in the pit window" (his). Measured for it (backlog, Strategy,
+  Equal stints): 2 of his 74 races had 2 green stops; a drying Glen wanted about 10 min. The grid plan (none saved) and
+  the live fill follow it; his saved strategy, if Full tanks, stays Full tanks.
 - **One stop fewer**: full tanks, one stop fewer, on a saving burn = (stops × tank) ÷ the same laps (before green, race,
   reserve). Its time budget: the dropped stop (lane, box, launch, fill fixed) + the litres no longer added ÷ the fill
   rate, spread over the race's laps; target lap = his typical + that; target burn a minute = burn a lap ÷ target lap.
@@ -295,6 +304,11 @@ His endurance sheet's strategies (his, 12-13; signed off the same night), picked
   still reaching the box with the margin (road 1 L, ovals their laps), the last runs to the flag; a stop fills to the
   tank at most. Was: the laps split in proportion to each stint's fuel, which spread the reserve over every stint.
   Each strategy shows its fuel at the green, arriving at each stop, and at the flag.
+  **The fuel window, hatched** (his, 12-27: "a crossing pattern laps before the stint is due to end"): each stint's last
+  laps, from the lap its stop's window opens to the stop. The live call's rule (`FuelWindowWatch`): boxing at the end of
+  lap L adds no stop when the stops from this one on, a tank each at most, cover the laps after L; the earlier stops as
+  planned (`Briefing.WindowOpens`). The Glen's 54 laps on 24 lap tanks: laps 6 and 30 whatever the strategy, so even
+  stints show the shortest windows (their stops come earliest).
 - **Sets the service** (his, 12-18 after Monza: "if it says box, it should set the services for me"): every box call
   with a service sets the stop's fuel and tyres in iRacing (the SDK's pit command, as DRE does); live only, logged. It
   used to wait for a confirmed strategy (a tick in the briefing, or a saved race plan, for that track and car); at
@@ -317,8 +331,9 @@ His ask (12-18): a fuel placeholder so the tyres' cost can be tested. Per run (h
   track-limits lap is about as quick, just not a race lap); the Runs table counts the used laps with no incident as
   race laps.
 - **Lap time = base + fuel kg × fuel cost + run lap × tyre cost.** Fuel kg = the lap's average tank (start and end at
-  the line) × 0.75 kg/L (iRacing's GT3 density; not yet kept per car). Fuel cost is the panel's placeholder, 0.035 s a
-  lap per kg (his, from Gemini: 0.03–0.04, unverified). Tyre cost = the least-squares slope of (lap time − fuel kg ×
+  the line) × 0.75 kg/L (iRacing's GT3 density; not yet kept per car). Fuel cost is the panel's, 0.01 s a lap per kg
+  since 12-27 (the Merc measured 0.005 to 0.012: the Ricard race's fuel-only stop and the 12-19 test's runs agree; was
+  0.035, his from Gemini, unverified, 3 to 4 times too high). Tyre cost = the least-squares slope of (lap time − fuel kg ×
   fuel cost) on the run's lap number, over 4 used laps or more.
 - **The Glen practice, 12-15:** run 1 laps 1–14, 13 used (8 race laps), median 1:43.193; run 2 laps 16–19, 4 used.
   Paul Ricard test drive 12-18 (21x in 15 laps) is why incidents can't drop a lap.

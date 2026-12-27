@@ -210,6 +210,35 @@ public class StintPlanTests
         Assert.Equal([35.2], p.AddsL.Select(a => Math.Round(a, 6)));
     }
 
+    /// <summary>His, 12-27: Full, then even with a spare (10 minutes at the Glen, 19.88 L): the first stop takes its even
+    /// 51.6 L and the spare, the last what's left; the race's fuel is the same.</summary>
+    [Fact]
+    public void AggressiveTwoSpareOnEveryStopButTheLast()
+    {
+        StintPlan p = Briefing.Stints(Glen, 84.8, Strategy.AggressiveTwo, 19.88)!;
+        Assert.Equal([71.48, 31.72], p.AddsL.Select(a => Math.Round(a, 6)));
+        Assert.Equal(188.0, p.StartL + p.AddsL.Sum(), 6);
+        Assert.Equal([84.8, 18.4], Briefing.Stints(Glen, 84.8, Strategy.AggressiveTwo, 50)!.AddsL.Select(a => Math.Round(a, 6))); // a tank at most
+        Assert.Equal([35.2], Briefing.Stints(new RacePlan(30, null, false, 30, 120.0, 1, 0, 30), 84.8, Strategy.AggressiveTwo, 19.88)!
+            .AddsL.Select(a => Math.Round(a, 6))); // one stop: nothing to spare it for
+        Assert.All(Briefing.Stints(Glen, 84.8, Strategy.Aggressive, 19.88)!.AddsL, a => Assert.Equal(188.0 / 3, a, 6)); // even stints: none
+        Assert.Null(Briefing.Stints(Glen, 84.8, Strategy.AggressiveTwo, double.NaN));
+    }
+
+    /// <summary>The fuel window on the bars (his, 12-27), the Glen's 54 laps on 24 lap tanks: the first stop opens on lap 6 (the
+    /// two fills left cover 48 of the 48 laps after it), the second on lap 30, whatever the strategy; a window opens no
+    /// earlier than its stint and no later than its stop.</summary>
+    [Fact]
+    public void FuelWindowOpens()
+    {
+        Assert.Equal([6, 30], Briefing.WindowOpens([24, 24, 6], 54, 24)); // Full tanks
+        Assert.Equal([6, 30], Briefing.WindowOpens([18, 18, 18], 54, 24)); // Even stints: the same opening, an earlier stop
+        Assert.Equal([6, 30], Briefing.WindowOpens([24, 20, 10], 54, 24)); // Full, then even with the spare
+        Assert.Equal([1], Briefing.WindowOpens([3, 7], 10, 29)); // a tank covers the rest from the start: open from lap 1
+        Assert.Equal([10, 20], Briefing.WindowOpens([10, 10, 10], 30, 5)); // a tank too small: at the stop itself
+        Assert.Empty(Briefing.WindowOpens([30], 30, 24));
+    }
+
     [Fact]
     public void OneStopFewerIsTwoFullTanks()
     {

@@ -55,6 +55,10 @@ internal sealed record BriefingFacts(
     /// 0.184 against 0.189 over 142 laps, a lap of fuel over 35 laps: the whole reserve).</summary>
     public double? PerLap => Briefing.Median(Mine.Burns);
 
+    /// <summary>Full, then even's spare in litres: minutes of fuel at his typical lap and burn here; 0 when either is unknown.</summary>
+    public double SpareL(double minutes) =>
+        Typical is > 0 and { } lapS && PerLap is > 0 and { } burn && minutes > 0 ? minutes * 60 / lapS * burn : 0;
+
     public double? LeadersLap => Briefing.Median([.. Here.Select(s => s.LeadersLapS).OfType<double>()]);
 
     public double? FastestLeader => Here.Select(s => s.WinnerLapS).OfType<double>().Order().Cast<double?>().FirstOrDefault();

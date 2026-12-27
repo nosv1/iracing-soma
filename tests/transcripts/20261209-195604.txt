@@ -78,7 +78,7 @@ S2    391.27  spotter   Clear
 S2    402.27  spotter   Car left
 S2    406.27  spotter   Still there
 S2    410.27  spotter   Still there
-S2    412.67  engineer  Plan: Full tanks, 5 stops, laps 15, 31, 47, 63 and 79, fuel only. You can box up to 15 laps early
+S2    412.67  engineer  Plan: Full, then even, 5 stops, laps 15, 31, 47, 63 and 79, fuel only. You can box up to 15 laps early
 S2    412.67  engineer  Catching P10 in 6 laps
 S2    412.67  engineer  Fastest lap, P2, 53.16
 S2    414.27  spotter   Still there

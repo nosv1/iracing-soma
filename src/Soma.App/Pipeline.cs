@@ -487,6 +487,7 @@ internal sealed class Pipeline(
                 _player.Fuel.PriorLitresPerLap = null; // another track, car or dry / wet: the old numbers don't apply
                 _player.BoxAhead.Prior = null;
                 _player.QualiSafe.PriorLapS = null;
+                _player.Fuel.PriorLapS = null;
             }
             _burnKey = key;
             // Fire and forget: the lookups log their own failures, and the calls wait (fuel for its own laps) meanwhile.
@@ -507,6 +508,7 @@ internal sealed class Pipeline(
             _player.Fuel.PriorLitresPerLap = found.Litres;
             _player.BoxAhead.Prior = found.Stop;
             _player.QualiSafe.PriorLapS = found.LapS;
+            _player.Fuel.PriorLapS = found.LapS;
         }
     }
 
@@ -598,6 +600,7 @@ internal sealed class Pipeline(
         player.BoxAhead.WithinLaps = current.BoxAheadWithinLaps;
         player.BoxAhead.MarginS = current.BoxAheadMarginS;
         player.BoxAhead.TyresS = current.BoxAheadTyresS;
+        player.BoxAhead.SpareMinutes = current.StrategySpareMinutes;
         player.BoxAhead.TogetherTyresS = current.TogetherTyresS;
         player.BoxAhead.TyreLifePercent = current.TyreLifePercent;
         player.BoxReminder.WindowsBefore = current.BoxReminderWindows;
@@ -734,12 +737,12 @@ internal sealed class Pipeline(
         (SavedRacePlan? fits, RaceLength? savedFor) = SavedRacePlan.OnTheGrid(saved, here?.Race);
         _player.RacePlan = fits?.GridCall();
         _player.SavedPlanFor = savedFor;
-        // The live fill follows this track and car's saved strategy (12-14); none saved for this length, Full tanks, as the
-        // grid plan from the fuel in the car says (his, 12-19: not Save a stop unless he picked it, until its fuel saving
-        // is measured).
+        // The live fill follows this track and car's saved strategy (12-14); none saved for this length, his default (Full,
+        // then even since 12-27, his), as the grid plan from the fuel in the car says (his, 12-19: not Save a stop unless he
+        // picked it, until its fuel saving is measured; the grid plan does Full tanks or Full, then even).
         if (current is not null)
         {
-            _player.BoxAhead.Strategy = fits?.Strategy ?? Strategy.FullTanks;
+            _player.BoxAhead.Strategy = fits?.Strategy ?? (current.Strategy == Strategy.FullTanks ? Strategy.FullTanks : Strategy.AggressiveTwo);
         }
         if (current is not null && !ReferenceEquals(current, _rulesSeen))
         {
