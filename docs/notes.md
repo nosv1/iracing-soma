@@ -1316,6 +1316,39 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**Handoff, 12-27 morning (read this one first):**
+- **Merged and published 09:30 (his OK each time):**
+  - **Full, then even with a 10 min spare is the default.** His calls: even stints with a spare in **minutes** of fuel (not
+    laps or a percent), 10 to start; the start stays full.
+  - **Measured by three agents first.** Only 2 of his 74 races had 2 green stops. Wet case: the Glen 12-20 drying wanted
+    about 10 min. Fuel cost: the Merc measures 0.005 to 0.012 s a lap per kg; the default went 0.035 to 0.01.
+  - **His saved settings still say Full tanks and 0.035.** settings.json saves every value; he changes them on the page.
+  - **The briefing's strategies:**
+    - the fuel window hatched on the bars;
+    - every strategy reaches the flag (stops in whole laps, fills that fit);
+    - Save a stop's burn in whole laps, never "best";
+    - "best" boxed;
+    - a row per stop under the bars.
+  - **The briefing mixed two servers' races** in one recording (`20261208-213203`); fixed with 4 twins.
+- **Designed, his:**
+  - **Pit window gaps:** one car, both gaps ("5 back on pit exit, even after the out lap"). A group: Claude's wording, `?`
+    in Strategy.
+  - **Even tyre stints:** a new Strategy entry, open.
+- **Open, his:** Pocono 12-09's grid plan now says "Full, then even" with the same laps as Full tanks (the spare fills
+  every tank). Name it Full tanks then?
+- **Noted:** I pushed main once with a failing test (my command pushed after a failed test). Fixed a minute later
+  (`fd64049`). Since then main is pushed only after the test passes.
+- **From the iRating session** (its text):
+  - 12-27 morning, Rating history built (his design; branch `claude/rating-history`, not merged): races.db builder 13
+    keeps `events.official` and every driver's licence (`drivers.licence`, "A 3.45"); views `rating_history` and
+    `irating_by_category` answer "can I reach 2000?". Check passed (1274).
+  - The copy was rebuilt (150 recordings, 5.5 min) and is in `C:\Users\chris\iracing-soma-ratings\history\races.db`.
+    **When merging:** copy that file over `history/races.db` with Soma closed, before the first start of a builder-13
+    Soma, or it re-reads everything on start.
+  - The Talladega "duplicate" was one server in two recordings (34 servers are), and the 5 "no results" races were
+    offline sessions.
+  - Now: SportsCar 1905 (peak 1994, A 2.76), Formula 1793 (B 1.56), Oval 1681 (B 1.71).
+
 **Handoff, 12-26 night, after the Michigan ARCA races (read this one first):**
 - **Merged to `main`, published 22:54 (his OK: "you can merge and stuff whenever you want"):** qualifying ranks his lap by iRacing's time and the lap call
   waits for it, 1.4 to 2.0 s (his flag: "Qualified P12" for P10; his OK on the wait); his session incidents from the count Soma saw, not
