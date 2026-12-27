@@ -38,7 +38,7 @@ The box calls are race-only, so this is a short **race against AI**, not a test 
 
 | When | Soma says | Check |
 | --- | --- | --- |
-| In the car on the grid | "Plan: Full tanks, one stop, lap N, …. You can box up to N laps early" (since 12-20; the saved plan of this race's length, else your pick; none saved, Full tanks from the fuel in the car, since 12-19) | said; laps as the briefing showed |
+| In the car on the grid | "Plan: Full tanks, one stop, lap N, …. You can box up to N laps early" (since 12-20; the saved plan of this race's length, else your pick; none saved, your default strategy from the fuel in the car, since 12-19: Full, then even with the spare since 12-27, Full tanks if that's your pick) | said; laps as the briefing showed |
 | At the line, short of fuel | the fuel call (short by N laps; within half a lap, "cutting it close", in litres) | said; short means short of the laps left, not of the reserve (12-18) |
 | Just past pit entry, short, and the fuel won't reach your pit box the time after next (road: with 1 L left, a setting since 12-19; ovals 1.1 laps more) | "Box this lap, 4 tyres, add N litres" (fuel), or the leader's box calls when he's about to lap you | **iRacing's pit menu (F4): fuel to add N, all four tyres ticked** |
 | The call window before pit entry | "Box, box" | said |

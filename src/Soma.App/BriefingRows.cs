@@ -151,11 +151,11 @@ internal static class BriefingRows
     /// <summary>His strategy (12-13) in the plan: "Fuel to take" is its start, and a Stints row says what each stop adds
     /// and whether it takes tyres (road courses; a set lasts 1.5 of the car's tank as built, his 12-14; free ones always, 12-23).</summary>
     public static void UseStrategy(List<BriefingRow> rows, BriefingFacts f, RacePlan? plan, Strategy strategy,
-        (double LifePercent, double FullTankL, double S, PitRule Rule) tyres)
+        (double LifePercent, double FullTankL, double S, PitRule Rule) tyres, double spareMinutes = 0)
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(f);
-        if (plan is not { Stops: > 0 } || Briefing.Stints(plan, f.TankL, strategy) is not { } stints)
+        if (plan is not { Stops: > 0 } || Briefing.Stints(plan, f.TankL, strategy, f.SpareL(spareMinutes)) is not { } stints)
         {
             return;
         }
@@ -177,7 +177,9 @@ internal static class BriefingRows
         {
             Strategy.Aggressive => "Even stints: the least fuel in each",
             Strategy.OneStopFewer => "Save a stop: full tanks on a saving burn",
-            Strategy.AggressiveTwo => "Full, then even: start full, the other stints equal",
+            Strategy.AggressiveTwo => spareMinutes > 0
+                ? $"Full, then even: start full, the other stints equal, {Num.F(spareMinutes, 0)} min spare till the last stop"
+                : "Full, then even: start full, the other stints equal",
             _ => "Full tanks: a splash to finish",
         };
         rows.Insert(Math.Max(0, at + 1), new("Stints", "Thin", string.Join(" · ", stints.AddsL.Select(Stop)), name,

@@ -54,8 +54,10 @@ internal sealed record SomaSettings
     public double TyreLifePercent { get; init; } = BoxAheadWatch.DefaultTyreLifePercent;
     /// <summary>"Box, box": the call window this many before pit entry (12-13, his: 1 or 2).</summary>
     public int BoxReminderWindows { get; init; } = BoxReminder.DefaultWindowsBefore;
-    /// <summary>His race strategy (12-13, the briefing's choice).</summary>
-    public Strategy Strategy { get; init; } = Strategy.FullTanks;
+    /// <summary>His race strategy (12-13, the briefing's choice); Full, then even by default (his, 12-27).</summary>
+    public Strategy Strategy { get; init; } = Strategy.AggressiveTwo;
+    /// <summary>Full, then even: minutes of fuel over the even split at a stop that isn't the last (his, 12-27).</summary>
+    public double StrategySpareMinutes { get; init; } = BoxAheadWatch.DefaultSpareMinutes;
     /// <summary>He confirmed the strategy for a track and car (12-13): Soma then sets the stop's fuel and tyres when it
     /// calls it. Null: not confirmed.</summary>
     public StrategyConfirmation? StrategyConfirmed { get; init; }
@@ -354,7 +356,8 @@ internal sealed record SomaSettings
         LappedWithinLaps = Math.Clamp(LappedWithinLaps, 1, 100),
         BoxAheadWithinLaps = Math.Clamp(BoxAheadWithinLaps, 1, 20),
         BoxReminderWindows = Math.Clamp(BoxReminderWindows, 1, 5),
-        Strategy = Enum.IsDefined(Strategy) ? Strategy : Strategy.FullTanks,
+        Strategy = Enum.IsDefined(Strategy) ? Strategy : Strategy.AggressiveTwo,
+        StrategySpareMinutes = Math.Clamp(double.IsFinite(StrategySpareMinutes) ? StrategySpareMinutes : BoxAheadWatch.DefaultSpareMinutes, 0, 60),
         TyreLifePercent = Math.Clamp(double.IsFinite(TyreLifePercent) ? TyreLifePercent : BoxAheadWatch.DefaultTyreLifePercent, 10, 500),
         BoxAheadMarginS = Math.Clamp(double.IsFinite(BoxAheadMarginS) ? BoxAheadMarginS : BoxAheadWatch.DefaultMarginS, 0, 30),
         BoxAheadTyresS = Math.Clamp(double.IsFinite(BoxAheadTyresS) ? BoxAheadTyresS : BoxAheadWatch.DefaultTyresS, 0, 120),

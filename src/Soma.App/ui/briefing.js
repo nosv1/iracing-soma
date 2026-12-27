@@ -374,7 +374,7 @@
   const COLOURS = { fullTanks: "var(--s1)", aggressive: "var(--s2)", aggressiveTwo: "var(--s4)", oneStopFewer: "var(--s3)" };
   const lapText = (s, places = 2) => `${Math.floor(s / 60)}:${(s % 60).toFixed(places).padStart(places + 3, "0")}`;
   // chosen: the strategy saved for this track and car, and whether it's confirmed; the rows' Race this buttons read it.
-  let trace = null, hover = -1, chosen = { strategy: "fullTanks", confirmed: false };
+  let trace = null, hover = -1, chosen = { strategy: "aggressiveTwo", confirmed: false };
   // Each strategy row picks (12-14, his: the picker beside the charts, doubling as confirmed): Race this = pick and
   // confirm; the confirmed one's button takes the confirmation back; picked but not confirmed asks to confirm.
   function raceButton(s) {
@@ -386,7 +386,7 @@
   const litres = v => !Number.isFinite(v) ? "?" : v < 0 ? `${(-v).toFixed(1)} L short` : `${v.toFixed(1)} L`;
   function strategies(b) {
     const lines = b.strategies ?? [];
-    chosen = { strategy: b.strategy || "fullTanks", confirmed: !!b.confirmed };
+    chosen = { strategy: b.strategy || "aggressiveTwo", confirmed: !!b.confirmed };
     const appearing = $("bf-sg").hidden && lines.length > 0 && !!b.typicalLapS;
     $("bf-sg").hidden = !lines.length || !b.typicalLapS;
     if (appearing) chartsEnter();
@@ -402,7 +402,11 @@
       const segs = l.stintLaps.map((n, i) => { const from = lap + 1; lap += n;
         // Each stint's laps and its time at the strategy's lap (12-19, his: "stint durations in time as well as laps").
         const time = clockText(n * l.lapS);
-        return `<div class="sg-seg" style="flex:${n};background:${COLOURS[l.strategy]}" title="${esc(`${n} laps, about ${time} at ${lapText(l.lapS)}, ${l.fuelL[i].toFixed(1)} L`)}"><b>L${from}–${lap} · ${l.fuelL[i].toFixed(1)} L</b><span>${n} laps · ${time}</span></div>`; }).join("");
+        // The fuel window, hatched from the lap it opens to the stop (12-27, his: "a crossing pattern laps before the stint is due to end").
+        const open = l.windowOpenLaps?.[i], inWindow = Number.isInteger(open) && open >= from && open <= lap ? lap - open + 1 : 0;
+        const win = inWindow ? `<i class="sg-win" style="width:${(inWindow / n) * 100}%"></i>` : "";
+        const said = inWindow ? `; fuel window opens lap ${open}` : "";
+        return `<div class="sg-seg" style="flex:${n};background:${COLOURS[l.strategy]}" title="${esc(`${n} laps, about ${time} at ${lapText(l.lapS)}, ${l.fuelL[i].toFixed(1)} L${said}`)}">${win}<b>L${from}–${lap} · ${l.fuelL[i].toFixed(1)} L</b><span>${n} laps · ${time}</span></div>`; }).join("");
       let at = 0;
       const marks = l.stops.map((s, i) => { at += l.stintLaps[i];
         // The fuel he arrives in the box with (12-19, his: fuel at the milestones), then what the stop takes and costs.
@@ -411,7 +415,8 @@
       return `<div class="sg-row${l.strategy === chosen.strategy ? " chosen" : ""}"><h3><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])} <em>${d < 0.5 ? "best" : `+${d.toFixed(0)} s`} · at ${lapText(l.lapS)} · green ${litres(l.greenL)} · flag ${litres(l.finishL)}</em>${raceButton(l.strategy)}</h3>
         <div class="sg-bar">${segs}</div><div class="sg-stops">${marks}</div></div>`;
     }).join("");
-    $("bf-sg-legend").innerHTML = lines.map(l => `<span><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])}</span>`).join("");
+    $("bf-sg-legend").innerHTML = lines.map(l => `<span><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])}</span>`).join("")
+      + (lines.some(l => l.windowOpenLaps?.length) ? '<span><i class="sg-sw sg-sw-win"></i>Fuel window: box any lap in it without adding a stop</span>' : "");
     trace = { laps, lines: lines.map(l => {
       const lost = [0]; let at = 0, i = 0;
       for (let lap = 1; lap <= laps; lap++) {
@@ -538,7 +543,7 @@
   for (const id of ["bf-rlaps", "bf-timed", "bf-dry", "bf-wet"]) $(id).addEventListener("change", () => draw(true));
   for (const id of ["bf-seq", "bf-together"]) $(id).addEventListener("change", () => { pitsPicked = $("bf-together").checked ? "together" : "fuel"; void draw(true); });
   for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.addEventListener("change", () => { $("bf-confirm").checked = false; saveStrategy(el.value, false); });
-  $("bf-confirm").addEventListener("change", () => saveStrategy(document.querySelector('input[name="bf-sg"]:checked')?.value ?? "fullTanks", $("bf-confirm").checked));
+  $("bf-confirm").addEventListener("change", () => saveStrategy(document.querySelector('input[name="bf-sg"]:checked')?.value ?? "aggressiveTwo", $("bf-confirm").checked));
   $("bf-stints").addEventListener("click", e => {
     const s = e.target.closest("[data-race]")?.dataset.race;
     if (s) saveStrategy(s, !(s === chosen.strategy && chosen.confirmed));

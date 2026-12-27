@@ -175,7 +175,8 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             LitresPerS = facts.Fill?.LitresPerS ?? 0,
         });
         BriefingReport report = BriefingReport.Build(facts, length, plan, reserve);
-        BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, (settings.TyreLifePercent, fullTank, tyresS, rule));
+        BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, (settings.TyreLifePercent, fullTank, tyresS, rule),
+            settings.StrategySpareMinutes);
         if (BriefingRows.OneStopFewerRow(facts, plan) is { } fewer)
         {
             report.Plan.Add(fewer);
@@ -228,7 +229,8 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             fullTankL > 0 ? fullTankL : f.TankL, settings.TyreLifePercent, tyres.Rule);
         // Stints run as the live box call would (12-19): the formation burnt first, each stint to the box with the margin.
         double marginL = f.Kind == "road" ? settings.FuelRoadMarginL : settings.FuelOvalMarginLaps * perLap;
-        return Briefing.Compare(plan, f.TankL, typical, perLap, stop, new FuelRun(f.BeforeGreen.Laps, marginL));
+        return Briefing.Compare(plan, f.TankL, typical, perLap, stop,
+            new FuelRun(f.BeforeGreen.Laps, marginL) { SpareL = f.SpareL(settings.StrategySpareMinutes) });
     }
 
     /// <summary>A length that says something (laps or minutes); else null.</summary>

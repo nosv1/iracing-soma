@@ -26,8 +26,9 @@ internal sealed record DebriefRun(int FirstLap, int LastLap, int UsedLaps, int R
 /// time − fuel kg × fuel cost) over the used laps (strategy-math 10, awaiting his sign-off).</summary>
 internal static class Debrief
 {
-    /// <summary>His placeholder, 12-18 (Gemini's 0.03–0.04 s a lap per kg, unverified).</summary>
-    public const double DefaultFuelCostSPerKg = 0.035;
+    /// <summary>The Merc's, measured 12-27 (0.005 to 0.012 s a lap per kg: the Ricard race's fuel-only stop and the 12-19
+    /// test's heavy-light-heavy runs agree); was his placeholder 0.035 (Gemini's, unverified), his OK to change.</summary>
+    public const double DefaultFuelCostSPerKg = 0.01;
 
     /// <summary>A lap more than this much slower than the run's median is a mistake, not pace (12-18, Claude's pick).</summary>
     public const double DefaultSlowPercent = 2;

@@ -156,6 +156,18 @@ internal sealed class FuelWatch
     /// been based on my old races"; a caution on lap 1 and another a lap after the restart left the call silent).</summary>
     public double? PriorLitresPerLap { get; set; }
 
+    /// <summary>His typical green lap here from earlier races (races.db), seconds; with <see cref="PriorLitresPerLap"/>, his
+    /// burn a minute on the grid (12-27: Full, then even's spare is minutes of fuel, and the grid plan comes before any lap).</summary>
+    public double? PriorLapS { get; set; }
+
+    /// <summary>Minutes of fuel in litres: at this race's burn a minute, else the earlier races' burn and lap; 0 when neither
+    /// is known (12-27, Full, then even's spare; the grid plan and the live fill both read it, so they agree).</summary>
+    public double LitresFor(double minutes)
+    {
+        double? perMinute = LitresPerMinute ?? (PriorLitresPerLap is > 0 and { } l && PriorLapS is > 0 and { } s ? l / s * 60 : null);
+        return minutes > 0 && perMinute is > 0 and { } m ? minutes * m : 0;
+    }
+
     /// <summary>The margin a stint keeps to reach the box, as the plan's (his panel, the box call's settings): laps of fuel
     /// on an oval, litres on a road course.</summary>
     public double OvalMarginLaps { get; set; } = BoxAheadWatch.DefaultOvalMarginLaps;

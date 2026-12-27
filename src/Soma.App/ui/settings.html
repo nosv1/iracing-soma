@@ -82,6 +82,10 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .sg-row h3 em{font-style:normal;color:var(--soft);font-weight:400;font-size:14px}
 .sg-sw{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}
 .sg-bar{display:flex;gap:3px;height:44px}
+.sg-seg{position:relative}.sg-seg>b,.sg-seg>span{position:relative}/* the text over the fuel window's hatching */
+.sg-win,.sg-sw-win{background:repeating-linear-gradient(45deg,rgba(255,255,255,.38) 0 2px,transparent 2px 8px),repeating-linear-gradient(-45deg,rgba(255,255,255,.38) 0 2px,transparent 2px 8px)}
+.sg-win{position:absolute;top:0;right:0;bottom:0;border-left:2px solid rgba(255,255,255,.7);pointer-events:none}
+.sg-sw-win{background-color:var(--soft)}
 .sg-seg{min-width:0;border-radius:5px;color:#fff;font-size:13px;line-height:1.3;padding:5px 0;text-indent:10px;/* no side padding: it widens short stints, and the stop ticks below miss the gaps */overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;justify-content:center}
 .sg-stops{position:relative;height:22px;font-size:13px;color:var(--soft)}
 .sg-stops span{position:absolute;transform:translateX(-50%);white-space:nowrap}.sg-stops span.end{transform:translateX(-100%)}.sg-stops span.end::before{margin:0 0 1px auto}/* a stop near the flag: its text ends at its tick, inside the panel (12-20) */
@@ -396,7 +400,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
           </div>
           <!-- The picker for a briefing with no strategy charts (no typical lap yet); with them, Race this on each strategy picks (12-14, his). -->
           <div class="bf-strategy" id="bf-pick">
-            <span class="bf-seg bf-seg3" role="radiogroup" aria-label="Strategy"><input type="radio" name="bf-sg" id="bf-sg-full" value="fullTanks" checked><label for="bf-sg-full">Full tanks</label><input type="radio" name="bf-sg" id="bf-sg-agg" value="aggressive"><label for="bf-sg-agg">Even stints</label><input type="radio" name="bf-sg" id="bf-sg-agg2" value="aggressiveTwo"><label for="bf-sg-agg2">Full, then even</label><input type="radio" name="bf-sg" id="bf-sg-fewer" value="oneStopFewer"><label for="bf-sg-fewer">Save a stop</label></span>
+            <span class="bf-seg bf-seg3" role="radiogroup" aria-label="Strategy"><input type="radio" name="bf-sg" id="bf-sg-full" value="fullTanks"><label for="bf-sg-full">Full tanks</label><input type="radio" name="bf-sg" id="bf-sg-agg" value="aggressive"><label for="bf-sg-agg">Even stints</label><input type="radio" name="bf-sg" id="bf-sg-agg2" value="aggressiveTwo" checked><label for="bf-sg-agg2">Full, then even</label><input type="radio" name="bf-sg" id="bf-sg-fewer" value="oneStopFewer"><label for="bf-sg-fewer">Save a stop</label></span>
             <label class="bf-confirm"><input type="checkbox" id="bf-confirm">Confirmed: Soma sets your pit fuel and tyres when it calls the stop</label>
           </div>
           <ul class="bf-rows" id="bf-plan"></ul>
@@ -824,6 +828,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     { key: "paceCarPackSpeed", label: "Pace car's place: in the pack under (x its speed)", short: "and under", after: "times its speed", hint: "The line closes up and stretches, so a little over the pace car's own speed still counts. Michigan: 115 km/h behind it, up to 147 in line, 200 catching up.", min: 1.05, max: 3, step: 0.05, unit: "x" },
     { key: "turnLeadS", label: "Turn numbers: said before the turn (s)", short: "said", after: "before the turn", hint: "On the first out lap of practice, each turn's number this long before you reach it. Turns within this of each other are one line.", min: 0, max: 10, step: 0.5, unit: "s" },
     { key: "fuelRoadMarginL", label: "Box for fuel: road margin (litres)", short: "road: box with", after: "to spare", hint: "Box for fuel early enough to reach the pit box the time after next with this much in the tank. Litres, not laps, because the risk is the engine starving: it stutters at about 0.3 to 0.4 L (Ricard, 12-19). Ovals use laps (beside this), because there the risk is the pits closing for a caution.", min: 0, max: 10, step: 0.1, unit: "L" },
+    { key: "strategySpareMinutes", label: "Full, then even: spare fuel (min)", short: "spare fuel", hint: "Full, then even: each stop but the last takes this many minutes of fuel over its even share, up to a tank, so you can stay out longer for weather or traffic. It costs no pit time if you stop as planned, only the weight. 0 = even shares.", min: 0, max: 60, step: 1, unit: "min", zero: "even shares" },
     { key: "boxAheadMarginS", label: "Box ahead: clear of the leader (s)", short: "exit ahead of the leader by", hint: "Out of the pits at least this far ahead of the leader.", min: 0, max: 30, step: 0.5, unit: "s" },
     { key: "boxAheadTyresS", label: "Tyres: a change takes (s)", short: "a change takes", hint: "Added to the stop (sequential service: tyres after the fuel). 0 = fuel only. The rest of the stop comes from your stops here: drive-through, box, fill.", min: 0, max: 120, step: 0.5, unit: "s", zero: "fuel only" },
     { key: "togetherTyresS", label: "Tyres with the fuel: a change takes (s)", short: "with the fuel, a change takes", hint: "IMSA, NEC and DTM rules: the tyres go on while it fuels, so the stop is the longer of the two, and tyres are taken whenever the fill outlasts them. 11.7 s: the Merc at the Glen. 0 = fuel only.", min: 0, max: 120, step: 0.1, unit: "s", zero: "fuel only" },
@@ -870,7 +875,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     ["Cars ahead", [{ call: "caughtCall" }, { call: "slowestAhead", fields: ["slowestAheadPercent"] }, { call: "gapAhead" }, { call: "wentOff", fields: ["wentOffWindowS", "wentOffUpToSpeed", "wentOffSettleS"] }, { call: "lappedAhead", fields: ["lappedAheadMarkS"] }, { call: "pitExit", fields: ["pitExitWithinS", "pitExitLeadS"] }, { call: "pitOut", fields: ["pitOutWithinS", "pitOutLeadS"] }, { call: "aroundHim", fields: ["aroundRangeS"] }, { call: "carPits", fields: ["carPitsWithinS", "carPitsOverdueS", "carPitsFourTyresS"] }, { call: "carPenalty", fields: ["carPenaltyPlaces"] }]],
     ["Cars behind", [{ call: "fastestBehind", fields: ["behindRangeS"] }, { call: "fasterApproaching", fields: ["approachMarksS", "approachGroupS"] }, { call: "lappedComing", fields: ["lappedWithinLaps", "lappingWindowS"] }, { call: "hotLapBehind", fields: ["hotLapMarksS"] }, { call: "rejoin", fields: ["rejoinClearGapS", "rejoinSafeGapS", "rejoinWaitEveryS", "rejoinSlowPace", "rejoinTroubleS", "rejoinSpinYawRadS", "rejoinMaxSpeedKph", "rejoinGoingPace"] }]],
     ["Passes", [{ call: "positionGained", fields: ["passClearS", "passVisibleS", "passGroupS", "passSettleS"] }]],
-    ["Pits & fuel", [{ name: "Strategy", strategy: true }, { call: "racePlan" }, { name: "Tyres", fields: ["tyreLifePercent", "boxAheadTyresS", "togetherTyresS"] }, { call: "boxAhead", fields: ["boxAheadWithinLaps", "boxAheadMarginS", "fuelRoadMarginL", "fuelOvalMarginLaps"] }, { call: "boxReminder", fields: ["boxReminderWindows"] }, { call: "fuel", fields: ["fuelEveryLaps", "fuelSpareLaps", "fuelBurnOverPercent", "fuelCloseLaps", "fuelBorderS"] }, { call: "fuelWindow", fields: ["windowFuelMovedL"] }, { call: "cautionStrategy", fields: ["tyreSetsToUse"] }, { call: "pitService" }, { call: "pitBox", fields: ["pitBoxMarksS"] }, { call: "pitLeave", fields: ["pitLeaveMarksS", "pitLaunchS", "pitLeaveCushionS", "pitLeaveCautionCushionS", "pitLeaveOutLapPercent"] }, { call: "coldTyres", fields: ["coldTyresBeforeExitS"] }, { call: "pitStop" }]],
+    ["Pits & fuel", [{ name: "Strategy", strategy: true }, { call: "racePlan" }, { name: "Tyres", fields: ["tyreLifePercent", "boxAheadTyresS", "togetherTyresS"] }, { call: "boxAhead", fields: ["boxAheadWithinLaps", "boxAheadMarginS", "strategySpareMinutes", "fuelRoadMarginL", "fuelOvalMarginLaps"] }, { call: "boxReminder", fields: ["boxReminderWindows"] }, { call: "fuel", fields: ["fuelEveryLaps", "fuelSpareLaps", "fuelBurnOverPercent", "fuelCloseLaps", "fuelBorderS"] }, { call: "fuelWindow", fields: ["windowFuelMovedL"] }, { call: "cautionStrategy", fields: ["tyreSetsToUse"] }, { call: "pitService" }, { call: "pitBox", fields: ["pitBoxMarksS"] }, { call: "pitLeave", fields: ["pitLeaveMarksS", "pitLaunchS", "pitLeaveCushionS", "pitLeaveCautionCushionS", "pitLeaveOutLapPercent"] }, { call: "coldTyres", fields: ["coldTyresBeforeExitS"] }, { call: "pitStop" }]],
     ["Race & flags", [{ call: "rain" }, { call: "flags", fields: ["classStartMarginKph", "classStartHoldS"] }, { call: "penalty", fields: ["penaltyFromPitsS"] }, { call: "raceMilestone", fields: ["milestoneLaps", "milestonePercents"] }, { call: "paceCar" }, { call: "paceCarAt", fields: ["paceCarApartS", "paceCarPackGapM", "paceCarPackSpeed"] }, { call: "getReady" }, { call: "sessionTiming" }, { call: "gridAlarm", fields: ["gridAlarmS", "gridLengthS"] }, { call: "sessionBest" }, { call: "personalBest" }, { call: "sessionChanged" }]],
     ["Call windows", [{ name: "Straight", fields: ["straightFlatDegS"] }, { name: "Racing", fields: ["racingRangeS", "trafficS", "callMaxAgePercent"] }, { name: "Lap calls at the spots", order: true }]],
     ["Start & field", [{ call: "strengthOfField" }, { call: "iRatingLine" }, { call: "familiarDrivers" }, { call: "qualifyingResult", fields: ["qualifyingDropSettleS"] }, { call: "qualiExit", fields: ["qualiExitBufferS", "qualiExitMarksS"] }, { call: "qualiSafe", fields: ["qualiSafeMovedS"] }, { call: "spotIntro" }]],
@@ -932,8 +937,8 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     return here(c) || (state.settings.racePlans || []).some(here);
   }
   function strategyHtml() {
-    const s = state.settings.strategy || "fullTanks", ok = confirmedNow();
-    return `<div class="it" data-item="strategy"><span class="nm">Strategy</span><span class="fd">plan<button type="button" class="v${s !== (defaults().strategy || "fullTanks") ? " mine" : ""}" data-go="briefing">${esc(STRATEGIES[s] || s)}</button></span>`
+    const s = state.settings.strategy || "aggressiveTwo", ok = confirmedNow();
+    return `<div class="it" data-item="strategy"><span class="nm">Strategy</span><span class="fd">plan<button type="button" class="v${s !== (defaults().strategy || "aggressiveTwo") ? " mine" : ""}" data-go="briefing">${esc(STRATEGIES[s] || s)}</button></span>`
       + `<span class="fd">confirmed<button type="button" class="v${ok ? "" : " warn"}" data-go="briefing">${ok ? "yes" : "no"}</button></span></div>`;
   }
   function orderHtml() {
@@ -953,7 +958,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   }
   function drawCount() {
     const n = SETTINGS.filter(f => mine(f.key)).length + (state.facts || []).filter(f => f.built && callMine(f)).length
-      + (same(lapOrder(), LAP_DEFAULT) ? 0 : 1) + ((state.settings.strategy || "fullTanks") !== (defaults().strategy || "fullTanks") ? 1 : 0);
+      + (same(lapOrder(), LAP_DEFAULT) ? 0 : 1) + ((state.settings.strategy || "aggressiveTwo") !== (defaults().strategy || "aggressiveTwo") ? 1 : 0);
     $("mine-n").textContent = `(${n})`;
   }
   function drawNeeds() {
@@ -965,7 +970,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const s = (state.status || {}).session; if (!s || !live) return;
     try {
       const r = await fetch(`/api/strategy?track=${s.trackId}&car=${s.carId}`, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ strategy: state.settings.strategy || "fullTanks", confirmed: true }), signal: AbortSignal.timeout(10000) });
+        body: JSON.stringify({ strategy: state.settings.strategy || "aggressiveTwo", confirmed: true }), signal: AbortSignal.timeout(10000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const st = await fetch(STATE, { cache: "no-store" }); if (st.ok) state = await st.json();
       drawPanel(); drawNeeds(); toast("Strategy confirmed");
