@@ -1316,6 +1316,16 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**Handoff, 12-27 evening, setup and top speed (read this one first, with the afternoon's):**
+- **The setup look (his ask, morning):** the race sheet's car stepped out flat in second at T5, T6 and T8 (slip 2.1 to
+  2.7 degrees), pushed in the Carousel and the Kink. His change for the race: wing 9 to 8 with ride height to match; the soft rear
+  bar (D4 to D3, Claude's) had no time. Wind matters: about 0.14 km/h of top speed per km/h of headwind (two races).
+- **Slow on the straights (his, after the race):** answered in the debrief, C5. Mostly not drag: he brakes later and runs
+  3 to 10 km/h slower at the slowest point of T1, T3, T5, T12 and T14; T14's exit costs the main straight. Open, his:
+  car or habit; next, his braking points against a faster Merc's, or the soft rear bar.
+- **Backlog, his (Driving and setups):** Balance map (the track map coloured push/loose) and Wind on the straights;
+  the Top speed entry now has the measured answer. Scripts were throwaway (scratchpad).
+
 **Handoff, 12-27 afternoon, after the Road America 180 min (read this one first; next session: talk about the race):**
 - **The race:** P27 of 60, 20x, two repairs (lap 18, bumper, 42 s; lap 27, wheel, 179 s), a spin on the lap-19 out lap
   (cold tyres, turn 1 curb). His debrief and Claude's read: [debriefs/road-america-2026-12-27.md](debriefs/road-america-2026-12-27.md).

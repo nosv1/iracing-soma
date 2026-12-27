@@ -66,6 +66,25 @@ Race session time in seconds. Positions overall.
   field's pace taken out, 0.03 s a lap for each lap of age: 1.3 s a lap by the last 16. Tread at his stops: 89 to 96 % on lap
   43, 69 to 90 % on lap 68 (LF worst); the end isn't recorded. A change at either fuel stop would have gained about 20 s,
   a 21 s change: about even. In the backlog (Tyres when they're cheap).
+- **Slow on the straights?** (his, after the race: "setup felt good, maybe too good, was slow as hell on the straights";
+  B5.) Every GT3's speed from its track position over 0.5 s (his own within 0.15 km/h of `Speed`), the medians of each car's
+  passes, the 56 GT3s. Setup: wing 8 (9 in the 12-24 and 12-25 races), `road america endur.sto`.
+  - **At the end of the straights he was 40th to 45th of 56.** Main straight 253.8 km/h (the other six Mercs 255.3, the top 5,
+    three McLarens and two Corvettes, 256.1, Wood's Merc 256.1); into T5 256.7 (257.4, 258.3); into T12 262.5 (263.6, 264.8).
+    The Merc is mid-field by model (BoP): McLaren and Corvette 0.5 to 1.2 km/h quicker than the Mercs, every straight.
+  - **The damage cost about 1.5 km/h.** Against the other Mercs, into T12: -1.8 with the bumper off (laps 2 to 17), -1.4 to
+    lap 27, -0.3 to -1.0 after the lap-28 repair. Main straight -2.9, then -1.3 to -1.8.
+  - **What's left after the repair is the corners, not drag.** Down the main straight he's 2.5 km/h behind the Mercs at the
+    T14 exit (3.9 behind the top 5), 0.9 by mid-straight, then steady to the end: a slow exit carried, not drag (that would
+    grow). Kink to T12, flat out, it grows from -0.4 to -1.3 against the Mercs: about 1 km/h there is drag or power.
+  - **He brakes later and runs slower at the slowest point.** Against the Mercs, km/h: into T14 +6.0 at the braking point,
+    then -3.8 at the slowest; T12 +7.3 (78 %), then -2.2 to -2.6; T1 +0.8, then -7.8 to -8.5; T3 -9.8; T5 -5.7; T6 -2.8. Out of
+    T3, T5, T6 and T8 he's level by the exit. So the time is in the slowest part of T1, T3, T5, T12 and T14, and the
+    exits of T12 and T14 carry it down the next straight.
+  - **Open, his:** a setup or a driving question first? The car rotated more on the brakes on wing 8 (-12 against -5 to -8
+    in qualifying), so braking later and over-slowing the apex may be the car or the habit. Two ways to tell: his
+    braking points against a faster Merc's in the same race (Soma has every car's speed along the lap), or the soft rear
+    bar (D4 to D3) he planned but had no time for, then T14's exit against the Mercs again.
 
 ## Method
 
