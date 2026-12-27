@@ -1,3 +1,4 @@
+using System.Globalization;
 using Soma.App;
 
 namespace Soma.Tests;
@@ -356,5 +357,46 @@ public class RaceDbGlenTests
         watch.Update(Frame(true, 0, 0.76, 0, fuel: 84.8), onPitRoad: true);
         StopRow stop = watch.Amend(new StopRow(1, 2, 5, 24, 3050, 3120, 52.6, false, true, 0.95, 0.04), Frame(false, 0, 0.76, 0, fuel: 84.7));
         Assert.Equal((4, 79.6), (stop.TyresChanged ?? -1, Math.Round(stop.FuelAddedL ?? 0, 1)));
+    }
+}
+
+/// <summary>His incidents in a session (12-26): races.db said 0 for 30 of his 79 races. iRacing keeps its results' count at 0 until it
+/// posts the official results, mostly after the recording has ended; the count is the one Soma saw.</summary>
+public class RaceDbIncidentTests
+{
+    /// <summary>Michigan ARCA 12-26, lap 13: his count goes from 2 to 6 at 680.1 s while iRacing's results say 0 for every car.</summary>
+    [Fact]
+    public void ARaceKeepsTheCountHeHadNotTheResultsZero()
+    {
+        RaceLog log = RaceLogBuilder.FromRecording(Path.Combine(Recordings.Root, "michigan_incidents_unposted"));
+        SessionRow race = Assert.Single(log.Sessions);
+        Assert.Equal(("Race", 6), (race.Type, race.Incidents));
+        Assert.Equal((4, 6), (Assert.Single(log.Incidents).Added, log.Incidents[0].Total));
+        // The drivers table keeps iRacing's results as they were: 0 for him too until they're posted.
+        Assert.Equal(0, log.Drivers.Single(d => d.CarIdx == log.Events[0].MyCarIdx).Incidents);
+    }
+
+    [Theory]
+    [InlineData(6, 0, 6)] // the results not posted yet
+    [InlineData(7, 7, 7)] // posted (Glen practice 12-15: the recording began with his count at 7)
+    [InlineData(2, 5, 5)] // posted, with what came after the recording stopped
+    [InlineData(null, 3, 3)] // no count from the telemetry
+    [InlineData(4, null, 4)] // no result of his: a practice without a timed lap
+    [InlineData(null, null, null)]
+    public void TheCountSeenUnlessTheResultsSayMore(int? counted, int? posted, int? expected) =>
+        Assert.Equal(expected, RaceLogSummary.HisIncidents(counted, posted));
+
+    /// <summary>The same race in full (this PC only): 6 in the race; 0 in qualifying, and 0 in the practice, where he drove out of
+    /// the stall as it ended and iRacing has no result of his (null before).</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void MichiganInFull()
+    {
+        if (!Recordings.Full().TryGetValue("20261226-174651", out string? dir))
+        {
+            return; // full recordings are local only
+        }
+        RaceLog log = RaceLogBuilder.FromRecording(dir);
+        Assert.Equal("0: 0, 1: 0, 2: 6", string.Join(", ", log.Sessions.Select(s => $"{s.SessionNum}: {s.Incidents?.ToString(CultureInfo.InvariantCulture) ?? "none"}")));
     }
 }

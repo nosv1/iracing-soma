@@ -38,6 +38,7 @@ Fixtures in the recorder's format (`frames.txt` + `yaml_history/`), read with `L
 | `snmp_spin` | 12-13 Southern National race, 412–472 s: contact at 444 s spins him on the track (P4); stopped facing backwards, turns round from 460 s, pulls away at 463.5 s; the field streaming past | `trim_recording.py` |
 | `ring_out_lap_off` | 12-09 practice at the Red Bull Ring, 110–132 s: off on his out lap at 127 s; nobody has a timed lap yet (every position 0), the cars coming are 0.8, 3.1 and 9.3 s back | the same as `glen_practice_spin` |
 | `glen_practice_spin` | 12-20 IMSA practice at the Glen, 1338–1360 s: he spins at 1355 s and stands on the track until he resets at 1358.6 s; the fourth car coming, 9.6 s back at 1356.5 s, has no timed lap (position 0) | `trim_recording.py`, the first YAML only, drivers' names and ids replaced |
+| `michigan_incidents_unposted` | 12-26 Michigan ARCA race, 676–736 s: his incident count 2 at the start, 6 from 680.1 s (lap 13), into the pits; iRacing's results say 0 for every car throughout | `trim_recording.py`, every 3rd frame, the first YAML only, drivers' names and ids replaced |
 | `blue_behind_p1` | 12-13 Southern National race, 612–653 s: him P2; at 651.2 s P1 1.9 s up the road, a lapped car 1.05 s beyond it (past the 1 s group gap) | `trim_recording.py` |
 
 ## Cutting a fixture from a real recording

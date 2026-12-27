@@ -93,7 +93,7 @@ internal sealed class RaceLogBuilder(string recording)
             RawJson.Double(root, IrsdkVars.Speed) ?? 0,
             RawJson.BoolAt(root, IrsdkVars.CarIdxOnPitRoad, me),
             caution,
-            RawJson.Int(root, IrsdkVars.PlayerCarMyIncidentCount) ?? -1);
+            SessionConditions.MyIncidents(root) ?? -1);
     }
 
     public RaceLog Finish()
@@ -139,7 +139,7 @@ internal sealed class RaceLogBuilder(string recording)
 
     private void UpdateCars(JsonElement root, EventYaml ev, TickContext ctx, int me)
     {
-        int myIncidents = RawJson.Int(root, IrsdkVars.PlayerCarMyIncidentCount) ?? -1;
+        int? myIncidents = SessionConditions.MyIncidents(root);
         foreach (DriverYaml driver in ev.Drivers.Where(d => d.IsRacer))
         {
             if (CarTrack.Read(root, driver.CarIdx) is not { } car)
@@ -156,7 +156,7 @@ internal sealed class RaceLogBuilder(string recording)
             {
                 _myStop.Update(root, car.OnPitRoad);
             }
-            track.Update(car, ctx, SessionConditions.Extras(root, mine, myIncidents >= 0 ? myIncidents : null, _wetCompounds));
+            track.Update(car, ctx, SessionConditions.Extras(root, mine, myIncidents, _wetCompounds));
             if (mine && track.ClosedStop is { } stop)
             {
                 track.ReplaceLastStop(_myStop.Amend(stop, root));
@@ -178,7 +178,7 @@ internal sealed class RaceLogBuilder(string recording)
 
     private void UpdateIncidents(JsonElement root, int me, double t, int sub, int num)
     {
-        if (RawJson.Int(root, IrsdkVars.PlayerCarMyIncidentCount) is not { } count || count < 0)
+        if (SessionConditions.MyIncidents(root) is not { } count)
         {
             return;
         }

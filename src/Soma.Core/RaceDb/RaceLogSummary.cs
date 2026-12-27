@@ -37,12 +37,24 @@ internal static class RaceLogSummary
             LapsComplete = mine?.LapsComplete,
             BestLapS = mine?.BestLapS,
             ClassBestLapS = classBests.Length > 0 ? classBests.Min() : null,
-            Incidents = mine?.Incidents,
+            Incidents = HisIncidents(conditions.IncidentsEnd, mine?.Incidents),
             ReasonOut = mine?.ReasonOut ?? "",
             GreenLaps = myLaps.Count(l => !l.Caution),
             CautionLaps = myLaps.Count(l => l.Caution),
         };
         return session.Type == "Race" && info is not null ? WithIRating(row, info, mine) : row;
+    }
+
+    /// <summary>His incidents in a session (12-26): the count Soma saw, or iRacing's results when they say more. The results
+    /// keep every car at 0 until iRacing posts them, mostly after the recording has ended (Michigan 12-26: 0 there, 6 counted);
+    /// once posted they also hold what came after the recording stopped. Either alone when it's the only one; null with neither.</summary>
+    public static int? HisIncidents(int? counted, int? posted)
+    {
+        if (counted < 0 || posted < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(counted), $"incident counts go from 0 (counted {counted}, posted {posted})");
+        }
+        return counted is { } seen && posted is { } results ? Math.Max(seen, results) : counted ?? posted;
     }
 
     /// <summary>Strength of field, the iRating line and the estimated change at his class finish.</summary>

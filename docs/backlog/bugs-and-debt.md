@@ -9,6 +9,7 @@
 - **A fastest lap can be one iRacing threw out**: rare
 - **A repeated passing call keeps its old gap and group**: "P4 to P6 group ahead"
 - **Methods over 60 lines, and nothing checks**: five, the longest 179
+- **races.db's rows before 12-26 say 0 incidents**: a rebuild or the repair, your call
 
 Parked:
 
@@ -54,6 +55,35 @@ Parked:
   C# analyzers don't measure it. Over: `Pipeline.Handle` 179, `Handler.OnFrame` 171, `Pipeline.ApplyTuning` 92, `Player.HandleFrame` 80,
   `Session.FromFrame` 75. A test that measures every method, with these five as a list that only shrinks, then split them one at a time, the
   golden transcripts unchanged.
+
+### races.db's rows before 12-26 say 0 incidents
+
+- **races.db's rows before 12-26 say 0 incidents** (12-26, the fix for his Michigan race's 0): new recordings get his count, but the sessions
+  already read keep iRacing's 0 (30 races, 18 practices, 5 lone qualifyings, 9 test drives), and so do the manifest and anything that reads them.
+  Either a builder version bump (every recording read again: exact, slow) or a one-off SQL repair from the `incidents` table and his laps' counts
+  (raises only; it can't give the 0 for a practice he drove in with no result, which stays empty). Tried on a copy of races.db: every session
+  then agrees with its `incidents` table. Left with it, for later: `reason_out` says "Running" for him in all 79 races, because he always leaves
+  before iRacing posts how a race ended; the Debrief's "Stopped" is worked out instead. And `drivers.incidents` is 0 for every car until the
+  results post, which the Debrief already reads as "not known". Once the old rows are right, the Debrief's Incidents tile and its count against
+  the field can read `sessions.incidents` too: they take the last total in `incidents`, which misses a count he already had when the recording
+  began (the Glen practice 12-15: 7, the table has none). The repair, with Soma closed (then `--build-db` rewrites the manifest):
+
+  ```sql
+  -- races.db, 12-26: sessions.incidents from the count Soma saw. Raises only, so a posted result that says more stays.
+  -- His count: the last total in `incidents`, or his laps' count at the line when it never rose in the recording.
+  WITH counted AS (
+    SELECT s.recording, s.subsession_id, s.session_num, MAX(
+      COALESCE((SELECT MAX(i.total) FROM incidents i WHERE i.recording = s.recording AND i.subsession_id = s.subsession_id
+        AND i.session_num = s.session_num), -1),
+      COALESCE((SELECT MAX(l.incidents) FROM laps l JOIN events e ON e.recording = l.recording AND e.subsession_id = l.subsession_id
+        WHERE l.recording = s.recording AND l.subsession_id = s.subsession_id AND l.session_num = s.session_num
+        AND l.car_idx = e.my_car_idx), -1)) AS n
+    FROM sessions s)
+  UPDATE sessions AS s SET incidents = c.n
+  FROM counted c
+  WHERE c.recording = s.recording AND c.subsession_id = s.subsession_id AND c.session_num = s.session_num
+    AND c.n >= 0 AND (s.incidents IS NULL OR s.incidents < c.n);
+  ```
 
 ### Stop cost leftovers
 

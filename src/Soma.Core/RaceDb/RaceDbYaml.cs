@@ -27,9 +27,10 @@ internal sealed record SessionYaml(
     int SessionNum, string Type, int? LapsTotal, double? TimeTotalS, IReadOnlyList<ResultYaml> Results);
 
 /// <summary>One car's result so far. Positions are 1-based; <paramref name="ClassPosition"/> is iRacing's
-/// 0-based value plus one.</summary>
+/// 0-based value plus one. <paramref name="Incidents"/> is 0 for every car until iRacing posts the official results, mostly
+/// after the recording ends (12-26): his own count is the telemetry's (<see cref="RaceLogSummary.HisIncidents"/>).</summary>
 internal sealed record ResultYaml(
-    int CarIdx, int Position, int ClassPosition, int LapsComplete, double? BestLapS, int Incidents, string ReasonOut);
+    int CarIdx, int Position, int ClassPosition, int LapsComplete, double? BestLapS, int? Incidents, string ReasonOut);
 
 internal static class RaceDbYaml
 {
@@ -121,7 +122,7 @@ internal static class RaceDbYaml
                 results.Add(new ResultYaml(
                     carIdx, position, (Int(r, IrsdkVars.ClassPosition) ?? -1) + 1, Int(r, "LapsComplete") ?? 0,
                     FirstNumber(Text(r, IrsdkVars.FastestTime)) is > 0 and { } best ? best : null,
-                    Int(r, "Incidents") ?? 0, Text(r, "ReasonOutStr") ?? ""));
+                    Int(r, "Incidents") is >= 0 and { } incidents ? incidents : null, Text(r, "ReasonOutStr") ?? ""));
             }
         }
         return results;
