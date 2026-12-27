@@ -1320,8 +1320,8 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 - **Merged to `main`, published 22:54 (his OK: "you can merge and stuff whenever you want"):** qualifying ranks his lap by iRacing's time and the lap call
   waits for it, 1.4 to 2.0 s (his flag: "Qualified P12" for P10; his OK on the wait); his session incidents from the count Soma saw, not
   the results' 0 (built by an agent, his offer). Texts in backlog-done.
-- **His to decide:** the 0s already in races.db (30 races, 18 practices, 5 qualifyings, 9 test drives): repair in place with the SQL in
-  bugs-and-debt (Claude's pick, Soma closed, then `--build-db` for the manifest), or a builder bump.
+- **races.db repaired in place (his OK, 22:57):** the 62 sessions that read 0 now have the count Soma logged; copy before in
+  `history/races.db.before-incidents`; manifest rewritten. Left: the Debrief's Incidents tile should read `sessions.incidents` (bugs and debt).
 - **Designed, not built:** three wide that iRacing has stopped calling (Cars around you). His crash at Michigan, lap 13: iRacing said
   "2 right", Soma said "Two right", then "Car right" 1 s before contact with the car on the wall still overlapping. His idea: remember
   each car's lane ("we're basically tracking"), and an overlay to prove it works. Open: words, how far back counts, ovals only.

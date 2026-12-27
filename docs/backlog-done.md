@@ -18,7 +18,9 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
   practices, 5 of 76 lone qualifyings and all 9 test drives read 0 with incidents in the `incidents` table. Now the count Soma saw in the
   telemetry (`SessionConditions.IncidentsEnd`), the results only when they say more (`RaceLogSummary.HisIncidents`); a session he never got in
   the car for has none. Merged 12-26 (`96ada5b`), test from a fixture cut from the race (`michigan_incidents_unposted`). The rows
-  already in races.db stay as they were until a rebuild or the repair ([bugs and debt](backlog/bugs-and-debt.md)).
+  already in races.db were **repaired in place 12-26** (his OK): one SQL update from the `incidents` table and his laps' counts, raising
+  only; 62 sessions, after which every session agrees with its `incidents` table; the copy before is `history/races.db.before-incidents`,
+  and `--build-db` rewrote the manifest. The SQL is in `96ada5b`'s bugs-and-debt entry.
 
 ## Built earlier, found in the 12-25 regroup
 
