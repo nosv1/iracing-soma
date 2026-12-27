@@ -1316,6 +1316,20 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**Handoff, 12-26 night, after the Michigan ARCA races (read this one first):**
+- **Merged to `main`, published 22:54 (his OK: "you can merge and stuff whenever you want"):** qualifying ranks his lap by iRacing's time and the lap call
+  waits for it, 1.4 to 2.0 s (his flag: "Qualified P12" for P10; his OK on the wait); his session incidents from the count Soma saw, not
+  the results' 0 (built by an agent, his offer). Texts in backlog-done.
+- **His to decide:** the 0s already in races.db (30 races, 18 practices, 5 qualifyings, 9 test drives): repair in place with the SQL in
+  bugs-and-debt (Claude's pick, Soma closed, then `--build-db` for the manifest), or a builder bump.
+- **Designed, not built:** three wide that iRacing has stopped calling (Cars around you). His crash at Michigan, lap 13: iRacing said
+  "2 right", Soma said "Two right", then "Car right" 1 s before contact with the car on the wall still overlapping. His idea: remember
+  each car's lane ("we're basically tracking"), and an overlay to prove it works. Open: words, how far back counts, ovals only.
+- **Found:** Soma's clock is a 60 Hz tick (0.017 s) off iRacing's on one qualifying lap in 8 (40 recordings), not "within 0.003 s".
+  Race calls use it for every car, so they're consistent; noted only.
+- **Noted:** `reason_out` is 'Running' in all 79 of his races (the recording ends before iRacing posts it; the Debrief works out
+  "Stopped" itself). The Debrief's Incidents tile reads the `incidents` table, which misses a count he already had when recording began.
+
 **Handoff, 12-25 22:10, end of the night (read this one first):**
 - **On `main` and in the release build:** everything up to the thrown-out qualifying lap, the passed cars, the shared quiet times and the fuel below.
 - **Fuel at a stop (merged and published, his OK):** a stop's fuel is the laps left + 0.3 laps, the laps after the stop
