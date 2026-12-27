@@ -12,6 +12,7 @@
 - **Proximity per lap**: a traffic lap from a clean one
 - **A rebuild of races.db in about a minute**: 5.6 minutes now
 - **A People tab**: everyone you've raced
+- **Where your iRating settles**: each category's level from your own finishes
 
 Parked:
 
@@ -118,6 +119,19 @@ Parked:
 ### A People tab
 
 - **A People tab** (Claude, 12-08): everyone he's raced, how often, how he finished against them.
+
+### Where your iRating settles
+
+- **Where your iRating settles** (12-27, his: "how can we project a peak?"; not yet, idea noted). A category's level is the
+  rating at which his recorded official finishes would net zero change, using iRacing's formula (IRating.ChangeAt with his
+  rating swapped for a trial one, then a bounded search for the zero). It's where his rating heads, and a peak is a good
+  run above it. Explainer with his races and a simulation (artifact "Where iRating settles",
+  claude.ai/artifact/5vtVX5BwpBJZC9GMYcYLJo). First numbers, 71 official races, unweighted: sports car level 1872 (now
+  ~1905, peak 1994): his 2000 needs fewer bad races, not more pace, though he finishes ahead of 1850-2150 drivers 53% of
+  the time and is within 0.06 s on best lap. Oval 1778 (now ~1681), still climbing. Formula 2529 (now ~1793), only 14
+  races, mostly strong F4 fields. Simulated wander around the level is about ±65. Open, his: whether recent races count
+  more (his skill changes); finish-based level or head-to-head against drivers near the target; whether Soma keeps it as a
+  saved view beside irating_by_category, or says it somewhere.
 
 ### A race view in the Debrief
 
