@@ -1317,6 +1317,15 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 ## Next
 
 **Handoff, 12-27 morning (read this one first):**
+- **Later the same morning, merged and published 10:41 (his OK each time):**
+  - **Five strategies,** his order on the bars: Full tanks, Full, then even, Full, then even with spare (the default, spoken
+    "Full, then even with spare"), Even stints, Save a stop. Full, then even has no spare again. The picker is one per row.
+  - **Rating history merged** (builder 13), and its rebuilt races.db swapped in with the published build. The first swap,
+    before publishing, broke the builder-12 Soma's writes (positional inserts); undone, then redone together. Now every
+    insert names its columns (`RaceDbSchema.RowTable`, tested against a new database).
+  - **His saved strategy setting is still Full tanks,** and so is his saved 180 min Road America plan; he changes them on the page.
+  - **Flaky once:** DebriefTests.GlenPractice and VersusTests failed in one full run, passed on rerun (they copy races.db
+    while Soma Dev was writing it).
 - **Merged and published 09:30 (his OK each time):**
   - **Full, then even with a 10 min spare is the default.** His calls: even stints with a spare in **minutes** of fuel (not
     laps or a percent), 10 to start; the start stays full.
