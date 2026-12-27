@@ -13,6 +13,13 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
   everyone, race calls Soma's for everyone); the "within 0.003 s" in `BestLaps.cs`, `Qualifying.cs` and the wiki was Langley only. Over 40
   recordings one qualifying lap in 8 is a 60 Hz tick off (0.017 s), and some race laps too (Okayama 9 of 18).
 
+- **His incidents in races.db said 0** (12-26, found the night of the Michigan ARCA race: stored 0, he had 6). `sessions.incidents` came from
+  iRacing's results, which keep every car at 0 until the official results post, mostly after the recording ends: 30 of his 79 races, 18 of 82
+  practices, 5 of 76 lone qualifyings and all 9 test drives read 0 with incidents in the `incidents` table. Now the count Soma saw in the
+  telemetry (`SessionConditions.IncidentsEnd`), the results only when they say more (`RaceLogSummary.HisIncidents`); a session he never got in
+  the car for has none. Merged 12-26 (`96ada5b`), test from a fixture cut from the race (`michigan_incidents_unposted`). The rows
+  already in races.db stay as they were until a rebuild or the repair ([bugs and debt](backlog/bugs-and-debt.md)).
+
 ## Built earlier, found in the 12-25 regroup
 
 Checked against the code, the wiki and the human tests.
@@ -30,15 +37,6 @@ Checked against the code, the wiki and the human tests.
 - **Join facts timing**: strength of field / iRating line are said on joining, when the entry list
   can still change; "Race start" (the grid set) is the other moment. Needs the Race start column.
   **Built:** strength of field and the iRating line have both moments, Joining and Race start.
-
-## Built 12-26
-
-- **His incidents in races.db said 0** (12-26, found the night of the Michigan ARCA race: stored 0, he had 6). `sessions.incidents` came from
-  iRacing's results, which keep every car at 0 until the official results post, mostly after the recording ends: 30 of his 79 races, 18 of 82
-  practices, 5 of 76 lone qualifyings and all 9 test drives read 0 with incidents in the `incidents` table. Now the count Soma saw in the
-  telemetry (`SessionConditions.IncidentsEnd`), the results only when they say more (`RaceLogSummary.HisIncidents`); a session he never got in
-  the car for has none. Fixed on `claude/session-incidents`, test from a fixture cut from the race (`michigan_incidents_unposted`). The rows
-  already in races.db stay as they were until a rebuild or the repair ([bugs and debt](backlog/bugs-and-debt.md)).
 
 ## Built 12-25
 
