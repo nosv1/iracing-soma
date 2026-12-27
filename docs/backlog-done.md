@@ -31,6 +31,15 @@ Checked against the code, the wiki and the human tests.
   can still change; "Race start" (the grid set) is the other moment. Needs the Race start column.
   **Built:** strength of field and the iRating line have both moments, Joining and Race start.
 
+## Built 12-26
+
+- **His incidents in races.db said 0** (12-26, found the night of the Michigan ARCA race: stored 0, he had 6). `sessions.incidents` came from
+  iRacing's results, which keep every car at 0 until the official results post, mostly after the recording ends: 30 of his 79 races, 18 of 82
+  practices, 5 of 76 lone qualifyings and all 9 test drives read 0 with incidents in the `incidents` table. Now the count Soma saw in the
+  telemetry (`SessionConditions.IncidentsEnd`), the results only when they say more (`RaceLogSummary.HisIncidents`); a session he never got in
+  the car for has none. Fixed on `claude/session-incidents`, test from a fixture cut from the race (`michigan_incidents_unposted`). The rows
+  already in races.db stay as they were until a rebuild or the repair ([bugs and debt](backlog/bugs-and-debt.md)).
+
 ## Built 12-25
 
 - **No lap of spare fuel for a lap that can't come** (12-25, his, Road America: "we don't need a extra lap if the likelihood that an extra lap happens

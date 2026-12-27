@@ -38,6 +38,7 @@ internal sealed record SessionRow(int SubSessionId, int SessionNum, string Type)
     public double? BestLapS { get; init; }
     /// <summary>The fastest lap in his class this session.</summary>
     public double? ClassBestLapS { get; init; }
+    /// <summary>His incidents: the count Soma saw, iRacing's results when they say more (<see cref="RaceLogSummary.HisIncidents"/>).</summary>
     public int? Incidents { get; init; }
     public string ReasonOut { get; init; } = "";
     public int GreenLaps { get; init; }
@@ -51,7 +52,8 @@ internal sealed record SessionRow(int SubSessionId, int SessionNum, string Type)
     public double? IRatingChangeEst { get; init; }
 }
 
-/// <summary>A driver in a session: who, the car, grid and result (from iRacing's results).</summary>
+/// <summary>A driver in a session: who, the car, grid and result (from iRacing's results, so incidents are 0 for every car,
+/// his too, until iRacing posts them; his own count is the session's).</summary>
 internal sealed record DriverRow(
     int SubSessionId, int SessionNum, int CarIdx, int UserId, string Name, int IRating, int CarClassId, string Car,
     int? StartPosition, int? FinishPosition, int? LapsComplete, double? BestLapS, int? Incidents, string ReasonOut);

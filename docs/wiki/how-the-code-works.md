@@ -202,7 +202,8 @@ keeps the last 200 calls for the page's "What Soma said" tab.
     iRacing's own place (`laps.position`) isn't used: at the line it's still the lap before's, and it's over every class. A lap under half the car's
     middle lap is a tow (`TowLap`): no place, and no time anywhere in the Debrief. Cars can pass him after his last crossing, so the line under the chart also says where he finished.
   - **The iRating line** is the last place that still gains (`IRating.BreakEvenPosition`), an estimate like the change.
-  - **Incidents:** the middle of his class's other cars with a lap. In some races (leagues among them) iRacing gives every car 0; then only his own count shows.
+  - **Incidents:** the middle of his class's other cars with a lap. iRacing gives every car 0 until it posts the results, mostly after the recording
+    ends, and in some races (leagues among them) for good; then only his own count shows.
   - **Qualifying** is held against his typical race lap on the same kind of track, wet or dry.
   - **Out of the race:** iRacing says only disconnected, disqualified or running. "Stopped" is Soma's: running, but no line crossing in the lap
     and a quarter before the flag (the winner's last lap). Not the flag itself, because the recording ends when he leaves, before slower cars come round.

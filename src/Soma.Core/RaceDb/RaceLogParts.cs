@@ -114,6 +114,13 @@ internal sealed class SessionConditions
     public double? FuelStartL { get; private set; }
     public double? FuelEndL { get; private set; }
 
+    /// <summary>His incident count at the session's last reading (12-26), null if he was never in the car: iRacing's results
+    /// keep it at 0 until they're posted.</summary>
+    public int? IncidentsEnd => _drove ? _incidents : null;
+
+    private bool _drove;
+    private int? _incidents;
+
     /// <summary>His tread at the session's last reading, % (LF, RF, LR, RR): iRacing updates it in the box and when the car
     /// leaves the track, so after the flag it's the set as it finished (12-23, his: "do we not have the tire wear data from end
     /// of race?"; Ricard 12-22, read at 5912 s, after the flag).</summary>
@@ -143,6 +150,8 @@ internal sealed class SessionConditions
             TreadEnd[i] = PlayerStopWatch.Tread(root, Corners[i]) ?? TreadEnd[i];
             TreadEndStrips[i] = TreadStrips.Read(root, Corners[i]) ?? TreadEndStrips[i];
         }
+        _drove |= inCar;
+        _incidents = MyIncidents(root) ?? _incidents;
         if (inCar && RawJson.Double(root, IrsdkVars.FuelLevel) is > 0 and { } fuel)
         {
             FuelStartL ??= fuel;
@@ -165,6 +174,10 @@ internal sealed class SessionConditions
             }
         }
     }
+
+    /// <summary>His incident count this frame; null when iRacing sends none (or -1).</summary>
+    public static int? MyIncidents(JsonElement root) =>
+        RawJson.Int(root, IrsdkVars.PlayerCarMyIncidentCount) is >= 0 and { } count ? count : null;
 
     public static LapExtras Extras(JsonElement root, bool mine, int? incidents, IReadOnlyList<int> wetCompounds) => new(
         mine ? RawJson.Double(root, IrsdkVars.FuelLevel) : null, mine ? incidents : null,
