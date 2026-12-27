@@ -9,6 +9,8 @@
 - **Box call buried**: a box call should outrank the rest
 - **One countdown in the stall**: the leave count replaces the repair count
 - **Pit road**: "limiter" when you enter without it
+- **Cold tyres until it's clean**: keep warning every corner after a stop
+- **Repair calls, clearer**: what "spare 13 of 43 seconds" means, and repair costs
 
 ## Full text
 
@@ -49,3 +51,25 @@
 
 - **Pit road** (Claude): "limiter" if he enters without it (`OnPitRoad` + `EngineWarnings` bit);
   "traffic coming" at pit exit.
+
+### Cold tyres until it's clean
+
+- **Cold tyres until it's clean** (12-27, his, after Road America 12-27 (`20261227-110447`, 180 min, P27 of 60): "we spun on pit exit again. I hit the curb in turn 1 and spun
+  ... We need to make it annoying. It's like it needs to be a punishment. Like the cold tires needs to be like every turn
+  until I stop making errors like that"). The cold tyres call (before pit exit) once is too little: a short line before
+  every corner on the out lap, until the tyres are up to temperature or he's done a clean out lap (his to pick). Again
+  after a spin on cold tyres. Read the spin in the recording first: where, how many seconds after pit exit.
+
+### Repair calls, clearer
+
+- **Repair calls, clearer** (12-27, his, after Road America 12-27 (`20261227-110447`, 180 min, P27 of 60): "I get confused with a leader lapping me pit call, and if that is
+  still in line with the strategy. I need to watch that back"). What Soma said: lap 18, "To not get lapped, spare 13 of 43
+  seconds of optional repair", then "Optional repairs 43 seconds"; lap 27, "To stay ahead of P31 Zhou in the McLaren, spare
+  2 minutes 58 of 3 minutes optional repair". He did all of both (41.8 s and 179.4 s). "Spare" is unclear: skip that much,
+  or that much to spend? His to word, after he watches it back; and whether it fits the strategy.
+  - **Repair times, his question** ("front bumper repairs on the merc take 40 seconds, idk if that's a static thing"): not
+    fixed. His Merc's optional repairs on record: 24, 34, 42, 124, 179, 218, 309 s; they scale with the damage. The small
+    ones (34 at the Glen, 42 here) were front-end knocks.
+  - **What the damage cost**: from lap 1's contacts to the lap-18 stop he ran 124.7 s a lap at the same fuel as his
+    123.8 later, the field 0.3 s quicker then than later: about 0.8 to 1.1 s a lap, 12 to 17 s over 15 laps. The 42 s
+    repair paid back over the 66 laps after it.

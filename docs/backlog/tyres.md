@@ -42,6 +42,11 @@ Parked:
   know tire wear cost for that tho)"). Free (the fill outlasts the change) is being built with pit rules; cheap needs the
   tyre cost per lap (What a worn tyre and a litre cost) against the seconds they add. The rule, from his link (the [brief](../brief.md)): tyres pay
   when the drop-off over the stint is more than the change costs (24 s over 40 laps: 0.6 s a lap).
+  **Road America 12-27** (`20261227-110447`, his: "I think I did a full 120 minutes on that tire set ... not sure how much total
+  time we lost"): the set from his lap-27 stop ran 57 laps, about 118 min. With fuel (0.01 s a kg) and the field's pace
+  taken out, it lost 0.03 s a lap for each lap of age; by the last 16 laps, 1.3 s a lap against the set new. Tread at his
+  stops: 89 to 96 % on lap 43, 69 to 90 % on lap 68 (LF worst). Fresh tyres at either fuel stop would have gained about
+  20 s, a 21 s change: about even.
 
 ### Tyre life by green laps
 

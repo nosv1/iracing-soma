@@ -8,6 +8,7 @@
 - **Watch my splits**: projected lap from the live delta
 - **Braking smoothness**: pick one measure first
 - **Start reaction time**: needs 60 Hz at the start
+- **Top speed against the leaders**: match theirs, then set the car up from it
 
 ## Full text
 
@@ -53,3 +54,11 @@
 
 - **Start reaction time**: green to throttle onset; needs 60 Hz around the start (recordings are
   10 Hz).
+
+### Top speed against the leaders
+
+- **Top speed against the leaders** (12-27, his, after Road America 12-27 (`20261227-110447`, 180 min, P27 of 60); Wood "had what felt like a higher top speed car setup
+  than me"): "match the top speed of the leaders and then develop a setting or a setup off of that to make sure I have
+  enough top speed for the track". Soma has every car's place on track each frame, so each car's speed at the end of each
+  straight (0.5 kph off on his own car, the pit window work). First: his top speed against the leaders' and the cars he
+  races, per straight, in the Debrief; then the Mechanic's setup step. Wood finished P25 (two ahead).
