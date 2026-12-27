@@ -10,6 +10,7 @@
 - **A repeated passing call keeps its old gap and group**: "P4 to P6 group ahead"
 - **Methods over 60 lines, and nothing checks**: five, the longest 179
 - **The Debrief's Incidents from the session's count**: the last total in `incidents` misses a count he started with
+- **Tags that link twins across sessions**: Claude's map of where else a thing lives, kept in the code
 
 Parked:
 
@@ -70,3 +71,16 @@ Parked:
   points, is in the [archive](../backlog-done.md)): stops he sat in for minutes in practice read short (the Glen 12-15, 189 s
   stopped, 4.8 s lane). Check whether it still happens and whether it moves the briefing's lane time. (The two oval stops
   that read 0.0 s are gone, checked 12-23.)
+
+### Tags that link twins across sessions
+
+- **Tags that link twins across sessions** (12-27, his idea, worked out with Claude). A human feels where code was reused; Claude starts
+  each session cold and rediscovers it by search, which finds names, not ideas. While building or fixing, Claude knows the twins it just
+  read; a tag written then keeps that for the next session. The code is for Claude now, not for people, so it can look different for this.
+  - One exact spelling per concept, the same tag in every place it lives: C#, the page's JavaScript, the wiki formula, the human test, a
+    panel hint. Twins that can share code share it instead; the compiler links those.
+  - A list (`docs/tags.md`): each tag, one line on what it means, where it's defined. A new feature starts at the list.
+  - Reuse a tag only if a change to one place would have to change the other; similar isn't enough, a wrong merge carries one fix into
+    the other.
+  - A test keeps it honest: every tag used is on the list, every listed tag is used in two places or more.
+  - Trial on one concept first (fuel per lap or the pit window), then see if the sweeps get better.
