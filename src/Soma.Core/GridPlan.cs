@@ -20,7 +20,7 @@ internal static class GridPlan
         {
             return null;
         }
-        Strategy plan = strategy == Strategy.AggressiveTwo ? Strategy.AggressiveTwo : Strategy.FullTanks;
+        Strategy plan = strategy is Strategy.AggressiveTwo or Strategy.FullThenEvenSpare ? strategy : Strategy.FullTanks;
         var stops = new List<int>(Briefing.MaxStints);
         var withTyres = new List<bool>(Briefing.MaxStints);
         int stint = StintLaps(fuelL, litresPerLap, marginL);

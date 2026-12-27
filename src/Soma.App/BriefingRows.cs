@@ -177,9 +177,8 @@ internal static class BriefingRows
         {
             Strategy.Aggressive => "Even stints: the least fuel in each",
             Strategy.OneStopFewer => "Save a stop: full tanks on a saving burn",
-            Strategy.AggressiveTwo => spareMinutes > 0
-                ? $"Full, then even: start full, the other stints equal, {Num.F(spareMinutes, 0)} min spare till the last stop"
-                : "Full, then even: start full, the other stints equal",
+            Strategy.AggressiveTwo => "Full, then even: start full, the other stints equal",
+            Strategy.FullThenEvenSpare => $"Full, then even with spare: start full, the other stints equal, {Num.F(spareMinutes, 0)} min spare till the last stop",
             _ => "Full tanks: a splash to finish",
         };
         rows.Insert(Math.Max(0, at + 1), new("Stints", "Thin", string.Join(" · ", stints.AddsL.Select(Stop)), name,

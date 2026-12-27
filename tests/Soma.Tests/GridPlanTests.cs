@@ -33,15 +33,16 @@ public class GridPlanTests
         Assert.Equal([true, false], plan.StopTyres);
     }
 
-    /// <summary>Full, then even (his default, 12-27), the same Glen race with 10 minutes spare (10 × 60 ÷ 102.6 × 3.39 =
+    /// <summary>Full, then even with spare (his default, 12-27), the same Glen race with 10 minutes spare (10 × 60 ÷ 102.6 × 3.39 =
     /// 19.8 L): lap 24 as before, then 30 laps need 102.7 L in two stops, 51.35 L each; the first takes 71.15 L with the spare,
     /// 20 laps with the margin, so lap 44; the last fills the 10 left.</summary>
     [Fact]
     public void FullThenEvenWithTheSpare()
     {
-        RacePlanFact plan = GridPlan.FromFuel(84.8, 84.8, 3.39, 54, 1.0, Road150, Strategy.AggressiveTwo, 19.8)!;
+        RacePlanFact plan = GridPlan.FromFuel(84.8, 84.8, 3.39, 54, 1.0, Road150, Strategy.FullThenEvenSpare, 19.8)!;
         Assert.Equal([24, 44], plan.StopLaps);
-        Assert.StartsWith("Plan: Full, then even, 2 stops", plan.ToSpeech(), StringComparison.Ordinal);
+        Assert.StartsWith("Plan: Full, then even with spare, 2 stops", plan.ToSpeech(), StringComparison.Ordinal);
+        Assert.Equal([24, 38], GridPlan.FromFuel(84.8, 84.8, 3.39, 54, 1.0, Road150, Strategy.AggressiveTwo, 19.8)!.StopLaps); // no spare: 51.35 L, 14 whole laps
         Assert.Equal([24, 48], GridPlan.FromFuel(84.8, 84.8, 3.39, 54, 1.0, Road150, Strategy.OneStopFewer, 19.8)!.StopLaps); // Full tanks
     }
 

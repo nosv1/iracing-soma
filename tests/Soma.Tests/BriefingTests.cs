@@ -244,19 +244,20 @@ public class StintPlanTests
         Assert.Equal([35.2], p.AddsL.Select(a => Math.Round(a, 6)));
     }
 
-    /// <summary>His, 12-27: Full, then even with a spare (10 minutes at the Glen, 19.88 L): the first stop takes its even
-    /// 51.6 L and the spare, the last what's left; the race's fuel is the same.</summary>
+    /// <summary>His, 12-27: Full, then even with spare (10 minutes at the Glen, 19.88 L): the first stop takes its even
+    /// 51.6 L and the spare, the last what's left; the race's fuel is the same. Full, then even takes no spare.</summary>
     [Fact]
-    public void AggressiveTwoSpareOnEveryStopButTheLast()
+    public void FullThenEvenSpareOnEveryStopButTheLast()
     {
-        StintPlan p = Briefing.Stints(Glen, 84.8, Strategy.AggressiveTwo, 19.88)!;
+        StintPlan p = Briefing.Stints(Glen, 84.8, Strategy.FullThenEvenSpare, 19.88)!;
+        Assert.All(Briefing.Stints(Glen, 84.8, Strategy.AggressiveTwo, 19.88)!.AddsL, a => Assert.Equal(51.6, a, 6));
         Assert.Equal([71.48, 31.72], p.AddsL.Select(a => Math.Round(a, 6)));
         Assert.Equal(188.0, p.StartL + p.AddsL.Sum(), 6);
-        Assert.Equal([84.8, 18.4], Briefing.Stints(Glen, 84.8, Strategy.AggressiveTwo, 50)!.AddsL.Select(a => Math.Round(a, 6))); // a tank at most
-        Assert.Equal([35.2], Briefing.Stints(new RacePlan(30, null, false, 30, 120.0, 1, 0, 30), 84.8, Strategy.AggressiveTwo, 19.88)!
+        Assert.Equal([84.8, 18.4], Briefing.Stints(Glen, 84.8, Strategy.FullThenEvenSpare, 50)!.AddsL.Select(a => Math.Round(a, 6))); // a tank at most
+        Assert.Equal([35.2], Briefing.Stints(new RacePlan(30, null, false, 30, 120.0, 1, 0, 30), 84.8, Strategy.FullThenEvenSpare, 19.88)!
             .AddsL.Select(a => Math.Round(a, 6))); // one stop: nothing to spare it for
         Assert.All(Briefing.Stints(Glen, 84.8, Strategy.Aggressive, 19.88)!.AddsL, a => Assert.Equal(188.0 / 3, a, 6)); // even stints: none
-        Assert.Null(Briefing.Stints(Glen, 84.8, Strategy.AggressiveTwo, double.NaN));
+        Assert.Null(Briefing.Stints(Glen, 84.8, Strategy.FullThenEvenSpare, double.NaN));
     }
 
     /// <summary>The fuel window on the bars (his, 12-27), the Glen's 54 laps on 24 lap tanks: the first stop opens on lap 6 (the
