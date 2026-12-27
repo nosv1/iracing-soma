@@ -1316,6 +1316,14 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**Handoff, 12-27 afternoon, after the Road America 180 min (read this one first; next session: talk about the race):**
+- **The race:** P27 of 60, 20x, two repairs (lap 18, bumper, 42 s; lap 27, wheel, 179 s), a spin on the lap-19 out lap
+  (cold tyres, turn 1 curb). His debrief and Claude's read: [debriefs/road-america-2026-12-27.md](debriefs/road-america-2026-12-27.md).
+  Open there, his: A1 (a lapping call with cars between: build it), B1 blue flag repeats (116 lines), B2 the repair
+  calls' "spare 13 of 43 seconds", B3 cold tyres every corner, B4 the new car ahead, B5 top speed.
+- **Merged and published (his OK):** races.db opens as one write (the practice watch missed a read at each start since
+  the builder-13 merge; two opens at once). The debrief points are in the backlog topics.
+
 **Handoff, 12-27 morning (read this one first):**
 - **Later the same morning, merged and published 10:41 (his OK each time):**
   - **Five strategies,** his order on the bars: Full tanks, Full, then even, Full, then even with spare (the default, spoken
