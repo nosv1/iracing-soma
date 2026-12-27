@@ -742,7 +742,7 @@ internal sealed class Pipeline(
         // picked it, until its fuel saving is measured; the grid plan does Full tanks or Full, then even).
         if (current is not null)
         {
-            _player.BoxAhead.Strategy = fits?.Strategy ?? (current.Strategy == Strategy.FullTanks ? Strategy.FullTanks : Strategy.AggressiveTwo);
+            _player.BoxAhead.Strategy = fits?.Strategy ?? (current.Strategy is Strategy.FullTanks or Strategy.AggressiveTwo ? current.Strategy : Strategy.FullThenEvenSpare);
         }
         if (current is not null && !ReferenceEquals(current, _rulesSeen))
         {

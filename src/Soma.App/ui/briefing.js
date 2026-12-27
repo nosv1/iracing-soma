@@ -370,11 +370,11 @@
     `<span><span class="what">${esc(r.what)}</span>: ${esc(r.value)}</span><span class="src">${esc(r.source)}</span>${evidence(r, open)}</li>`).join("");
 
   // The strategy charts (12-13, his, from the mock): stint bars and a race trace, the numbers Soma's (Briefing.Compare).
-  const NAMES = { fullTanks: "Full tanks", aggressive: "Even stints", aggressiveTwo: "Full, then even", oneStopFewer: "Save a stop" };
-  const COLOURS = { fullTanks: "var(--s1)", aggressive: "var(--s2)", aggressiveTwo: "var(--s4)", oneStopFewer: "var(--s3)" };
+  const NAMES = { fullTanks: "Full tanks", aggressive: "Even stints", aggressiveTwo: "Full, then even", fullThenEvenSpare: "Full, then even with spare", oneStopFewer: "Save a stop" };
+  const COLOURS = { fullTanks: "var(--s1)", aggressive: "var(--s2)", aggressiveTwo: "var(--s4)", fullThenEvenSpare: "var(--s5)", oneStopFewer: "var(--s3)" };
   const lapText = (s, places = 2) => `${Math.floor(s / 60)}:${(s % 60).toFixed(places).padStart(places + 3, "0")}`;
   // chosen: the strategy saved for this track and car, and whether it's confirmed; the rows' Race this buttons read it.
-  let trace = null, hover = -1, chosen = { strategy: "aggressiveTwo", confirmed: false };
+  let trace = null, hover = -1, chosen = { strategy: "fullThenEvenSpare", confirmed: false };
   // Each strategy row picks (12-14, his: the picker beside the charts, doubling as confirmed): Race this = pick and
   // confirm; the confirmed one's button takes the confirmation back; picked but not confirmed asks to confirm.
   function raceButton(s) {
@@ -390,7 +390,7 @@
     : d < 0.5 ? '<strong class="sg-best">best</strong>' : `+${d.toFixed(0)} s`;
   function strategies(b) {
     const lines = b.strategies ?? [];
-    chosen = { strategy: b.strategy || "aggressiveTwo", confirmed: !!b.confirmed };
+    chosen = { strategy: b.strategy || "fullThenEvenSpare", confirmed: !!b.confirmed };
     const appearing = $("bf-sg").hidden && lines.length > 0 && !!b.typicalLapS;
     $("bf-sg").hidden = !lines.length || !b.typicalLapS;
     if (appearing) chartsEnter();
@@ -551,7 +551,7 @@
   for (const id of ["bf-rlaps", "bf-timed", "bf-dry", "bf-wet"]) $(id).addEventListener("change", () => draw(true));
   for (const id of ["bf-seq", "bf-together"]) $(id).addEventListener("change", () => { pitsPicked = $("bf-together").checked ? "together" : "fuel"; void draw(true); });
   for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.addEventListener("change", () => { $("bf-confirm").checked = false; saveStrategy(el.value, false); });
-  $("bf-confirm").addEventListener("change", () => saveStrategy(document.querySelector('input[name="bf-sg"]:checked')?.value ?? "aggressiveTwo", $("bf-confirm").checked));
+  $("bf-confirm").addEventListener("change", () => saveStrategy(document.querySelector('input[name="bf-sg"]:checked')?.value ?? "fullThenEvenSpare", $("bf-confirm").checked));
   $("bf-stints").addEventListener("click", e => {
     const s = e.target.closest("[data-race]")?.dataset.race;
     if (s) saveStrategy(s, !(s === chosen.strategy && chosen.confirmed));

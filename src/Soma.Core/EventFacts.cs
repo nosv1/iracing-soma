@@ -671,6 +671,7 @@ internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLa
         {
             Strategy.Aggressive => "Even stints",
             Strategy.AggressiveTwo => "Full, then even",
+            Strategy.FullThenEvenSpare => "Full, then even with spare",
             Strategy.OneStopFewer => "Save a stop",
             _ => "Full tanks",
         };

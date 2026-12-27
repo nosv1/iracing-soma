@@ -286,7 +286,9 @@ His endurance sheet's strategies (his, 12-13; signed off the same night), picked
 - **Full tanks + a splash** (his "conservative with refuel"): start full, every stop fills, the last tops up.
 - **Aggressive** (minimum fuel per stint): the race's fuel in equal parts, start and every stop. Live: what's still
   needed ÷ the stops still needed (each at most a tank). The Glen: 62.7 L each.
-- **Full, then even** (the default since 12-27, his: "full then even with margin"): start full, then each stop the even
+- **Full, then even** (12-14): start full, then each stop the even part of what's still needed; no spare.
+- **Full, then even with spare** (the default since 12-27, his: "full then even with margin"; its own bar since the same
+  morning, his five: Full tanks, Full, then even, with spare, Even stints, Save a stop): start full, then each stop the even
   part of what's still needed, **plus a spare** at every stop but the last, up to a tank; the last takes what's left. The
   spare is minutes of fuel (a setting, 10 by default: his, "a nice round number to start out with while covering weather
   concerns"; minutes, not laps or a percent, as rain and a pit window move on a clock), litres = minutes × his burn a

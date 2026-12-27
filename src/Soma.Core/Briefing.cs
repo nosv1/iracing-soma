@@ -57,12 +57,14 @@ internal sealed record QualiPlan(int Possible, int Laps, double FuelL);
 
 /// <summary>His race strategies (12-13, from his endurance sheet): conservative (full tanks, a splash to finish),
 /// aggressive (the fewest stops, equal stints, the least fuel in each), and one stop fewer (full tanks on a saving burn);
-/// aggressive two (12-14): one stint on a full tank, the start, and the rest equal.</summary>
+/// aggressive two (12-14): one stint on a full tank, the start, and the rest equal; and that with a spare (12-27, his:
+/// "full then even with margin", the default). In his order on the bars (12-27); saved by name, so the order is free.</summary>
 internal enum Strategy
 {
     FullTanks,
-    Aggressive,
     AggressiveTwo,
+    FullThenEvenSpare,
+    Aggressive,
     OneStopFewer,
 }
 
@@ -349,9 +351,9 @@ internal static class Briefing
             double each = plan.FuelL / (stops + 1);
             return new StintPlan(each, [.. Enumerable.Repeat(each, stops)]);
         }
-        if (strategy == Strategy.AggressiveTwo)
+        if (strategy is Strategy.AggressiveTwo or Strategy.FullThenEvenSpare)
         {
-            return FullThenEven(plan.FuelL, tankL, stops, spareL);
+            return FullThenEven(plan.FuelL, tankL, stops, strategy == Strategy.FullThenEvenSpare ? spareL : 0);
         }
         double fuel = strategy == Strategy.OneStopFewer ? (stops + 1) * tankL : plan.FuelL;
         double start = Math.Min(fuel, tankL), left = fuel - start;

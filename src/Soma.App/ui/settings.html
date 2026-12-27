@@ -17,7 +17,7 @@
    TYPE Barlow Condensed 700 + Barlow
    LAYOUT the panel (12-14, his): every setting on one wide screen, dark-cockpit: defaults dim, his changes blue,
           what needs him amber; columns flow to the window. Briefing, what was said and track spots are their own tabs */
-:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#7c4dff,#8f6bf0)}
+:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#7c4dff,#8f6bf0);--s5:light-dark(#c2255c,#d6457a)}
 :root{--mine:light-dark(#1f63b8,#8cc4ff);--minebg:light-dark(#e3efff,#16324f);--amber:light-dark(#7a4f00,#ffd27a);--amberbg:light-dark(#fff4d6,#2e2410);--amberline:light-dark(#e0b450,#6b5216);--name:light-dark(#2b333b,#c3cad1)}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#111418,#eceef0);--soft:light-dark(#5b6b7a,#9aa7b3);--line:light-dark(#dfe3e7,#2a2f35);--panel:light-dark(#f5f6f7,#1a1d21);--red:#d90c1c;--accent:light-dark(#1f63b8,#8cc4ff);--redsoft:light-dark(#fde7e8,#3a1418);--ok:light-dark(#1d7a3a,#5fd08a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -71,7 +71,7 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-form .bf-seg{flex:1 1 0;min-width:0;max-width:15em;grid-template-columns:repeat(2,minmax(0,1fr))}/* a toggle takes the room left in its row, up to 15em: rows never wrap (12-19) */.bf-form .bf-seg label{min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bf-step{display:flex;align-items:center;gap:8px}.bf-step button{min-width:40px;min-height:40px;font:600 20px Barlow,sans-serif;border-radius:8px}.bf-step output{min-width:2ch;text-align:center;font:700 24px "Barlow Condensed",sans-serif;color:var(--ink)}
 .bf-strategy{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px 0 8px}.bf-strategy[hidden]{display:none}
-.bf-seg.bf-seg3{grid-template-columns:repeat(4,auto)}
+.bf-seg.bf-seg3{grid-template-columns:repeat(3,auto)}/* five strategies (12-27): two rows */
 .bf-confirm{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
 .bf-confirm input{width:20px;height:20px}
 .sg-rows{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:4px}/* minmax: a short stint shrinks, never widens the panel (12-20) */
@@ -405,7 +405,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
           </div>
           <!-- The picker for a briefing with no strategy charts (no typical lap yet); with them, Race this on each strategy picks (12-14, his). -->
           <div class="bf-strategy" id="bf-pick">
-            <span class="bf-seg bf-seg3" role="radiogroup" aria-label="Strategy"><input type="radio" name="bf-sg" id="bf-sg-full" value="fullTanks"><label for="bf-sg-full">Full tanks</label><input type="radio" name="bf-sg" id="bf-sg-agg" value="aggressive"><label for="bf-sg-agg">Even stints</label><input type="radio" name="bf-sg" id="bf-sg-agg2" value="aggressiveTwo" checked><label for="bf-sg-agg2">Full, then even</label><input type="radio" name="bf-sg" id="bf-sg-fewer" value="oneStopFewer"><label for="bf-sg-fewer">Save a stop</label></span>
+            <span class="bf-seg bf-seg3" role="radiogroup" aria-label="Strategy"><input type="radio" name="bf-sg" id="bf-sg-full" value="fullTanks"><label for="bf-sg-full">Full tanks</label><input type="radio" name="bf-sg" id="bf-sg-agg2" value="aggressiveTwo"><label for="bf-sg-agg2">Full, then even</label><input type="radio" name="bf-sg" id="bf-sg-spare" value="fullThenEvenSpare" checked><label for="bf-sg-spare">Full, then even with spare</label><input type="radio" name="bf-sg" id="bf-sg-agg" value="aggressive"><label for="bf-sg-agg">Even stints</label><input type="radio" name="bf-sg" id="bf-sg-fewer" value="oneStopFewer"><label for="bf-sg-fewer">Save a stop</label></span>
             <label class="bf-confirm"><input type="checkbox" id="bf-confirm">Confirmed: Soma sets your pit fuel and tyres when it calls the stop</label>
           </div>
           <ul class="bf-rows" id="bf-plan"></ul>
@@ -890,7 +890,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   ];
   // Groups per column, in GROUPS order: each stays put when a row opens; a narrow window wraps whole columns.
   const COLUMNS = [3, 3, 1, 2, 4];
-  const STRATEGIES = { fullTanks: "Full tanks", aggressive: "Even stints", aggressiveTwo: "Full, then even", oneStopFewer: "Save a stop" };
+  const STRATEGIES = { fullTanks: "Full tanks", aggressive: "Even stints", aggressiveTwo: "Full, then even", fullThenEvenSpare: "Full, then even with spare", oneStopFewer: "Save a stop" };
   const momentLabel = m => (MOMENTS.find(([k]) => k === m) || [m, m])[1];
   const fieldOf = k => SETTINGS.find(f => f.key === k);
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -942,8 +942,8 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     return here(c) || (state.settings.racePlans || []).some(here);
   }
   function strategyHtml() {
-    const s = state.settings.strategy || "aggressiveTwo", ok = confirmedNow();
-    return `<div class="it" data-item="strategy"><span class="nm">Strategy</span><span class="fd">plan<button type="button" class="v${s !== (defaults().strategy || "aggressiveTwo") ? " mine" : ""}" data-go="briefing">${esc(STRATEGIES[s] || s)}</button></span>`
+    const s = state.settings.strategy || "fullThenEvenSpare", ok = confirmedNow();
+    return `<div class="it" data-item="strategy"><span class="nm">Strategy</span><span class="fd">plan<button type="button" class="v${s !== (defaults().strategy || "fullThenEvenSpare") ? " mine" : ""}" data-go="briefing">${esc(STRATEGIES[s] || s)}</button></span>`
       + `<span class="fd">confirmed<button type="button" class="v${ok ? "" : " warn"}" data-go="briefing">${ok ? "yes" : "no"}</button></span></div>`;
   }
   function orderHtml() {
@@ -963,7 +963,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   }
   function drawCount() {
     const n = SETTINGS.filter(f => mine(f.key)).length + (state.facts || []).filter(f => f.built && callMine(f)).length
-      + (same(lapOrder(), LAP_DEFAULT) ? 0 : 1) + ((state.settings.strategy || "aggressiveTwo") !== (defaults().strategy || "aggressiveTwo") ? 1 : 0);
+      + (same(lapOrder(), LAP_DEFAULT) ? 0 : 1) + ((state.settings.strategy || "fullThenEvenSpare") !== (defaults().strategy || "fullThenEvenSpare") ? 1 : 0);
     $("mine-n").textContent = `(${n})`;
   }
   function drawNeeds() {
@@ -975,7 +975,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const s = (state.status || {}).session; if (!s || !live) return;
     try {
       const r = await fetch(`/api/strategy?track=${s.trackId}&car=${s.carId}`, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ strategy: state.settings.strategy || "aggressiveTwo", confirmed: true }), signal: AbortSignal.timeout(10000) });
+        body: JSON.stringify({ strategy: state.settings.strategy || "fullThenEvenSpare", confirmed: true }), signal: AbortSignal.timeout(10000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const st = await fetch(STATE, { cache: "no-store" }); if (st.ok) state = await st.json();
       drawPanel(); drawNeeds(); toast("Strategy confirmed");
