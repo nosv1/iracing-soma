@@ -298,7 +298,14 @@ His endurance sheet's strategies (his, 12-13; signed off the same night), picked
 - **One stop fewer**: full tanks, one stop fewer, on a saving burn = (stops × tank) ÷ the same laps (before green, race,
   reserve). Its time budget: the dropped stop (lane, box, launch, fill fixed) + the litres no longer added ÷ the fill
   rate, spread over the race's laps; target lap = his typical + that; target burn a minute = burn a lap ÷ target lap.
-  The Glen: 3.07 L a lap, 1.78 L/min at 1:43.3 or faster (pushing: 1.99), a 10 % cut, 40 s to spend.
+  The Glen: 3.07 L a lap by the litres, 3.03 in whole laps (since 12-27): 1.76 L/min at 1:43.3 or faster (pushing: 1.99), a 12 % cut, 40 s to spend.
+  **Whole laps** (12-27, his: "if the formula is wrong, let's fix it"): the burn is then lowered (0.05 % steps) until every
+  stint runs whole laps to the box with the margin and the last tank reaches the flag; it was 5.1 L short at Road America.
+  Never "best" on the bars (his: the saving isn't tested): its time says "if you can save that much (untested)".
+- **Stops in whole laps, fills that fit** (12-27, his screenshots): a plan's stops are counted as its stints run (a tank
+  runs the whole laps that still reach the box with the margin, so 88 laps on 53 L tanks is 7 stops, not the 6 its litres
+  say), and a fill that doesn't fit on what he arrives with goes in at the next stop (106 L on 1.4 L lost 1.4 L a stop,
+  "flag 3.2 L short"). The best strategy's "best" is boxed; each stop's line under the bars has its own row.
 - **Stints run as the box call does** (his, 12-19: the briefing stopped Ricard on lap 22, the box call would say 23):
   the formation burns its laps (his Formation box, else Soma's), each stint runs the whole laps its fuel covers while
   still reaching the box with the margin (road 1 L, ovals their laps), the last runs to the flag; a stop fills to the

@@ -167,7 +167,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         RaceLength quali = ask.Quali ?? Given(now?.Quali) ?? (BriefingData.LastQualifying(db, ask.TrackId, ask.CarId) is var (ql, qs) && (ql is not null || qs is not null)
             ? new RaceLength(ql, ql is null ? qs / 60 : null) : new RaceLength(null, null));
         double reserve = FuelWatch.Reserve(settings.FuelSpareLaps, extraLap: facts.Kind != "road"); // a timed race's is in the plan's laps
-        RacePlan? plan = Briefing.Plan(facts.RaceInputs(), length, reserve, StopCosts.Measured with
+        RacePlan? plan = Briefing.Plan(facts.RaceInputs() with { MarginL = MarginL(facts, settings) }, length, reserve, StopCosts.Measured with
         {
             BoxInS = facts.BoxInS ?? 0,
             LaunchS = facts.LaunchS ?? 0,
@@ -177,7 +177,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         BriefingReport report = BriefingReport.Build(facts, length, plan, reserve);
         BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, (settings.TyreLifePercent, fullTank, tyresS, rule),
             settings.StrategySpareMinutes);
-        if (BriefingRows.OneStopFewerRow(facts, plan) is { } fewer)
+        if (BriefingRows.OneStopFewerRow(facts, plan, new FuelRun(facts.BeforeGreen.Laps, MarginL(facts, settings))) is { } fewer)
         {
             report.Plan.Add(fewer);
         }
@@ -214,6 +214,10 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         };
     }
 
+    /// <summary>The litres each stint reaches the box with, as the box call: road in litres, ovals in laps of his burn.</summary>
+    private static double MarginL(BriefingFacts f, SomaSettings settings) =>
+        f.Kind == "road" ? settings.FuelRoadMarginL : settings.FuelOvalMarginLaps * (f.PerLap ?? 0);
+
     /// <summary>The strategies for the charts: needs a stop, his lap and burn here, the drive-through and the fill rate.</summary>
     private static List<StrategyLine> StrategiesFor(BriefingFacts f, RacePlan? plan, SomaSettings settings,
         (double FullTankL, double TyresS, PitRule Rule) tyres)
@@ -228,7 +232,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         var stop = new StopModel(lane + box + fill.FixedS, fill.LitresPerS, tyres.TyresS, f.Kind == "road",
             fullTankL > 0 ? fullTankL : f.TankL, settings.TyreLifePercent, tyres.Rule);
         // Stints run as the live box call would (12-19): the formation burnt first, each stint to the box with the margin.
-        double marginL = f.Kind == "road" ? settings.FuelRoadMarginL : settings.FuelOvalMarginLaps * perLap;
+        double marginL = MarginL(f, settings);
         return Briefing.Compare(plan, f.TankL, typical, perLap, stop,
             new FuelRun(f.BeforeGreen.Laps, marginL) { SpareL = f.SpareL(settings.StrategySpareMinutes) });
     }

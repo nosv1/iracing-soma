@@ -190,7 +190,7 @@ internal static class BriefingRows
     public static double TenthUp(double litres) => Math.Ceiling(Math.Round(litres * 10, 6)) / 10;
 
     /// <summary>One stop fewer (his, 12-13: "the lap time I need and the burn for it, so I can see if it's possible").</summary>
-    public static BriefingRow? OneStopFewerRow(BriefingFacts f, RacePlan? plan)
+    public static BriefingRow? OneStopFewerRow(BriefingFacts f, RacePlan? plan, FuelRun? run = null)
     {
         ArgumentNullException.ThrowIfNull(f);
         if (plan is not { Stops: > 0 } || f.PerLap is not { } perLap || f.Typical is not { } typical)
@@ -200,7 +200,7 @@ internal static class BriefingRows
         const string what = "Save a stop";
         double box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
         if (f.DriveThrough is not { } lane || f.Fill is not { } fill
-            || Briefing.OneStopFewer(plan, f.TankL, perLap, typical, lane + box + fill.FixedS, fill.LitresPerS) is not { } t)
+            || Briefing.OneStopFewer(plan, f.TankL, perLap, typical, lane + box + fill.FixedS, fill.LitresPerS, run) is not { } t)
         {
             return new(what, "Missing", "Not yet", "Needs a stop here (pit test) and this car's fill rate", "The time a stop costs isn't known");
         }
