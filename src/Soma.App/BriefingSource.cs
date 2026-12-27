@@ -138,8 +138,8 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         using var db = new RaceDb(dbPath);
         MyLaps mine = Mine(BriefingData.MyLaps(db, ask.TrackId, ask.CarId), ask.Wet);
         List<RaceStats> all = [.. BriefingData.Races(db, 0, 0).Take(BriefingData.MaxRaces).Select(r => Stats(db, r, ask.Wet))];
-        HashSet<(string, int)> hereKeys = [.. BriefingData.Races(db, ask.TrackId, ask.CarId).Select(r => (r.Recording, r.SessionNum))];
-        List<RaceStats> here = [.. all.Where(s => hereKeys.Contains((s.Race.Recording, s.Race.SessionNum)))];
+        HashSet<(string, int, int)> hereKeys = [.. BriefingData.Races(db, ask.TrackId, ask.CarId).Select(r => (r.Recording, r.SubsessionId, r.SessionNum))];
+        List<RaceStats> here = [.. all.Where(s => hereKeys.Contains((s.Race.Recording, s.Race.SubsessionId, s.Race.SessionNum)))];
         List<(string When, double Litres, double StoppedS)> fuelStops = BriefingData.FuelStops(db, ask.CarId);
         object?[]? combo = BriefingData.Combos(db).FirstOrDefault(r => BriefingData.Int(r[0]) == ask.TrackId && BriefingData.Int(r[3]) == ask.CarId);
         LiveCombo? now = LiveFor(ask);
@@ -314,7 +314,8 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         for (int i = 1; i < laps.Count; i++)
         {
             DbLap prev = laps[i - 1], cur = laps[i];
-            if (cur.Green && cur.Wet == wet && cur.Recording == prev.Recording && cur.SessionNum == prev.SessionNum && cur.Lap == prev.Lap + 1
+            if (cur.Green && cur.Wet == wet && cur.Recording == prev.Recording && cur.SubsessionId == prev.SubsessionId
+                && cur.SessionNum == prev.SessionNum && cur.Lap == prev.Lap + 1
                 && prev.FuelL - cur.FuelL is > 0 and < 20 and { } burn)
             {
                 burns.Add(PointOf(cur, burn));
@@ -329,8 +330,8 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
     /// leaders and winner are the first three home in his car (multi-class fields, 12-11: his rule, no other car's data).</summary>
     private static RaceStats Stats(RaceDb db, DbRace race, bool wet)
     {
-        List<DbLap> laps = BriefingData.RaceLaps(db, race.Recording, race.SessionNum);
-        Dictionary<int, string> models = BriefingData.RaceCars(db, race.Recording);
+        List<DbLap> laps = BriefingData.RaceLaps(db, race);
+        Dictionary<int, string> models = BriefingData.RaceCars(db, race);
         string? mine = models.GetValueOrDefault(race.MyCarIdx);
         Dictionary<int, List<DbLap>> byCar = laps.GroupBy(l => l.CarIdx).ToDictionary(g => g.Key, g => g.ToList());
         List<(int Car, int Finish)> finishers = [.. byCar
