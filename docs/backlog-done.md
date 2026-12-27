@@ -10,7 +10,8 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
   every driver's licence; the views `rating_history` (one row per event, with his iRating at the next event in the category)
   and `irating_by_category` (events, official races, at or ahead of the line, first / peak / now, licence) answer it. The
   Talladega pair wasn't a duplicate: one server read from two recordings (Soma restarted mid-event, as 34 servers were); the
-  view counts it once. Left parked: iRacing's data service. The entry as it stood:
+  view counts it once. The 5 races with no results were offline (AI races and test sessions, no server), so they have no
+  iRating to post; the views leave them out. Left parked: iRacing's data service. The entry as it stood:
 
 - **Rating history** (12-27, his: "can I reach 2000?" should be easy to answer next time, and future proof; store everyone's,
   not just his). races.db has each session's category (events.category) and everyone's iRating, but no licence and no real
