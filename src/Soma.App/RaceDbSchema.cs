@@ -4,8 +4,35 @@ namespace Soma.App;
 /// session_time_s is iRacing's SessionTime (it restarts each session). NULL means not known.</summary>
 internal static class RaceDbSchema
 {
+    /// <summary>The tables a recording's rows go in, each with its columns in the table's order (12-27: inserts name their
+    /// columns, so a database with a column more, from a newer builder, still takes an older Soma's rows; a builder-12 Soma's
+    /// positional inserts failed on the builder-13 races.db). A test checks each list against a new database.</summary>
+    public static readonly RowTable Events = new("events", ["recording", "subsession_id", "session_id", "series_id", "track_id", "track", "track_config", "category", "track_length_m", "car", "car_id", "my_car_idx", "fuel_max_l", "started_utc", "official"]);
+
+    public static readonly RowTable Sessions = new("sessions", ["recording", "subsession_id", "session_num", "type", "laps_total", "time_total_s", "weather_type", "skies", "air_temp_start_c", "track_temp_start_c", "track_temp_end_c", "wetness_max", "declared_wet", "fuel_start_l", "fuel_end_l", "start_position", "finish_position", "finish_class_position", "laps_complete", "best_lap_s", "class_best_lap_s", "incidents", "reason_out", "green_laps", "caution_laps", "field_size", "strength_of_field", "my_irating", "irating_line", "irating_change_est", "tread_end_lf", "tread_end_rf", "tread_end_lr", "tread_end_rr"]);
+
+    public static readonly RowTable Drivers = new("drivers", ["recording", "subsession_id", "session_num", "car_idx", "user_id", "name", "irating", "car_class_id", "car", "start_position", "finish_position", "laps_complete", "best_lap_s", "incidents", "reason_out", "licence"]);
+
+    public static readonly RowTable Laps = new("laps", ["recording", "subsession_id", "session_num", "car_idx", "lap", "crossed_at_s", "lap_time_s", "official", "position", "caution", "pit_road", "stint_lap", "fuel_l", "incidents", "track_temp_c", "air_temp_c", "wetness", "precipitation", "wet_tyres"]);
+
+    public static readonly RowTable Stops = new("stops", ["recording", "subsession_id", "session_num", "car_idx", "lap", "in_at_s", "out_at_s", "lane_s", "stopped_s", "caution", "from_track", "in_pct", "out_pct", "loss_s", "drive_through_s", "fuel_added_l", "tyres_changed", "repair_s", "opt_repair_s", "wear_lf", "wear_rf", "wear_lr", "wear_rr", "box_in_s", "launch_s", "out_est_s", "opt_repair_done_s"]);
+
+    public static readonly RowTable Incidents = new("incidents", ["recording", "subsession_id", "session_num", "at_s", "lap", "lap_pct", "added", "total"]);
+
+    public static readonly RowTable Flags = new("flags", ["recording", "subsession_id", "session_num", "car_idx", "at_s", "lap", "flag"]);
+
+    public static readonly RowTable TrackBins = new("track_bins", ["recording", "subsession_id", "session_num", "bin", "laps", "calm_10", "calm_12", "calm_13", "calm_14", "calm_15", "calm_17"]);
+
+    public static readonly RowTable SectionMarks = new("section_marks", ["recording", "subsession_id", "session_num", "laps", "line", "ends", "brakes"]);
+
+    public static readonly RowTable LapLines = new("lap_lines", ["recording", "subsession_id", "session_num", "car_idx", "lap", "line", "at_s", "caution", "pit"]);
+
+    public static readonly RowTable Tread = new("tread", ["recording", "subsession_id", "session_num", "reading", "lap", "at_s", "tyre", "inner", "middle", "outer"]);
+
     /// <summary>Every table whose rows come from a recording (all carry <c>recording</c>).</summary>
-    public static readonly IReadOnlyList<string> Tables = ["events", "sessions", "drivers", "laps", "stops", "incidents", "flags", "track_bins", "section_marks", "lap_lines", "tread"];
+    public static readonly IReadOnlyList<RowTable> RowTables = [Events, Sessions, Drivers, Laps, Stops, Incidents, Flags, TrackBins, SectionMarks, LapLines, Tread];
+
+    public static readonly IReadOnlyList<string> Tables = [.. RowTables.Select(t => t.Name)];
 
     /// <summary>An offline test drive has no server: SubSessionID 0 (12-10: a minute of GT3 on Daytona's oval
     /// read as a race). Computed from the row, so a database from before gets it without a rebuild.</summary>
@@ -138,4 +165,10 @@ internal static class RaceDbSchema
                 MIN(h.started_utc) AS since, MAX(h.started_utc) AS latest
             FROM h JOIN ends ON ends.category = h.category GROUP BY h.category;
         """;
+}
+
+/// <summary>A table and its columns; <see cref="Insert"/> names them, values $p0, $p1, ... in the same order.</summary>
+internal sealed record RowTable(string Name, IReadOnlyList<string> Columns)
+{
+    public string Insert { get; } = $"INSERT INTO {Name} ({string.Join(", ", Columns)}) VALUES ({string.Join(",", Columns.Select((_, i) => $"$p{i}"))})";
 }

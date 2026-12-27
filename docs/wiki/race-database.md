@@ -12,6 +12,9 @@ recordings). Open it with any SQLite tool, or `python -c "import sqlite3; ..."`.
   counts.
 
 When the builder changes what it writes, `RaceDb.BuilderVersion` goes up and every recording is read again.
+Every insert names its columns (`RaceDbSchema`'s `RowTable` lists, checked against a new database by a test), so an
+older Soma still writes to a database with a column more (12-27: the builder-13 copy, swapped in before its code was
+published, failed every write of the builder-12 Soma). Still: put a rebuilt copy in only with its build published.
 
 **Code:** `Soma.Core/RaceDb/`, which is pure: frames in, rows out.
 

@@ -1,0 +1,53 @@
+using Soma.App;
+
+namespace Soma.Tests;
+
+/// <summary>Inserts name their columns (12-27): the builder-13 races.db, with a column more in events and drivers, failed every
+/// import of the released builder-12 Soma ("table events has 15 columns but 14 values were supplied").</summary>
+public class RaceDbColumnsTests
+{
+    /// <summary>Each table's list is a new database's columns, in order (generated ones, like events.offline, left out).</summary>
+    [Fact]
+    public void EveryListIsTheTablesColumns()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"soma-columns-{Guid.NewGuid():N}.db");
+        try
+        {
+            using var db = new RaceDb(path);
+            foreach (RowTable table in RaceDbSchema.RowTables)
+            {
+                List<string> columns = [.. db.Rows($"SELECT name FROM pragma_table_xinfo('{table.Name}') WHERE hidden = 0").Select(r => (string)r[0]!)];
+                Assert.Equal(columns, table.Columns);
+            }
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            File.Delete(path);
+        }
+    }
+
+    /// <summary>A database from a newer builder, a column more in every table: an older Soma's rows still go in, the new column NULL.</summary>
+    [Fact]
+    public void ANewerDatabaseTakesTheRows()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"soma-newer-{Guid.NewGuid():N}.db");
+        try
+        {
+            using var db = new RaceDb(path);
+            foreach (RowTable table in RaceDbSchema.RowTables)
+            {
+                db.Run($"ALTER TABLE {table.Name} ADD COLUMN from_a_newer_builder TEXT");
+            }
+            db.Import("michigan_incidents_unposted", RaceLogBuilder.FromRecording(Path.Combine(Recordings.Root, "michigan_incidents_unposted")));
+            Assert.True(db.Count("laps") > 0);
+            Assert.True(db.Count("drivers") > 0);
+            Assert.Equal(0L, (long)db.Rows("SELECT COUNT(*) FROM events WHERE from_a_newer_builder IS NOT NULL")[0][0]!);
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            File.Delete(path);
+        }
+    }
+}
