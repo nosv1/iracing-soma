@@ -4,7 +4,6 @@
 
 - **Event presets**: pick BWRL Glen and its rules fill in
 - **Stint timer and fuel cap**: two open questions
-- **Strategy stop labels overlap**
 - **Wind on a track map**: an arrow at each corner, before the race
 - **Pre-race readiness**: the engineer says what's missing for this track
 - **App grows past settings**: Prep, Live, Calls; the briefing's rules are in here
@@ -22,14 +21,6 @@
 
 - **Open, his:** the stint timer (my question: cap each stint at floor(timer ÷ lap) laps, one more stop when a
   strategy's stint runs past it?); the fuel cap (% of the tank as built, for the strategies' tank).
-
-### Strategy stop labels overlap
-
-- **Strategy stop labels overlap** (12-20, his: "still a lot of overlapping here, for after the race"): the stop labels
-  under each strategy bar run into each other when stops are close (Even stints 47 and 71, Full, then even 52 and 74, in
-  the Glen 2 h 40 briefing). Made worse the same morning: a stop past 75% now ends its label at its tick (so it stays in
-  the panel), which pushes it left into the one before. Wanted: labels that never overlap and never leave the panel
-  (a second row when two would touch, or a shorter label). Same check for any labelled ticks.
 
 ### Wind on a track map
 

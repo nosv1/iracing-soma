@@ -34,6 +34,18 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
     20 s at Ricard's wear, against a 21 s tyre change).
   - **Open, his:** the default (Claude now: keep Full tanks); the placeholder to 0.01 or wait for the Glen.
 
+- **Strategies reach the flag, and their stop labels stop overlapping** (12-27, his screenshots, `c362604`): every
+  strategy said "flag ... L short" (15 L on a 53 L tank, 3.2 on 106). Stops are counted in whole laps to the box, a fill
+  that doesn't fit goes in at the next stop, and Save a stop's burn runs whole laps (the Glen 3.07 to 3.03 L a lap); Save a
+  stop is never "best" (untested), "best" is boxed, and each stop's line under the bars has its own row. The entry as it
+  stood:
+
+- **Strategy stop labels overlap** (12-20, his: "still a lot of overlapping here, for after the race"): the stop labels
+  under each strategy bar run into each other when stops are close (Even stints 47 and 71, Full, then even 52 and 74, in
+  the Glen 2 h 40 briefing). Made worse the same morning: a stop past 75% now ends its label at its tick (so it stays in
+  the panel), which pushes it left into the one before. Wanted: labels that never overlap and never leave the panel
+  (a second row when two would touch, or a shorter label). Same check for any labelled ticks.
+
 - **The briefing mixed two servers' races** (12-27, found measuring the fuel cost, `7c250b9`): one recording, two servers,
   both session 2 (`20261208-213203`); a race's laps and cars were read by recording and session number only. Now by the
   server too, with four twins fixed (burn pairs, the races here, run plan sessions, the AI filter); test from the
