@@ -3,7 +3,7 @@
 [Backlog](../backlog.md). The short list first, the full text of each below it.
 
 - **The story finished**: how a "catching you" ended
-- **Next car ahead, after a pass**: who, the gap, faster or not
+- **Next car ahead, after a pass**: who, the gap, its tyres and fuel, faster or not
 - **Slowest car ahead**: skip cars that pitted that lap
 - **Overtake threat before a long straight**: a car within 0.4 s: defend, get a good exit
 - **Which line is faster, two wide on an oval**: which line to pick, coming up behind a field two wide
@@ -30,6 +30,11 @@ Parked:
 - **Next car ahead, after a pass** (12-08): once a pass holds a few seconds (his number), the new car
   ahead: name, iRating vs his, gap, faster or not (recent laps). Claude's additions, his to cut:
   same lap or lapped; pitted / when (`CarIdxOnPitRoad`, now recorded); raced before (history).
+  **His, 12-27 after Road America 12-27 (`20261227-110447`, 180 min, P27 of 60):** "when a new person ends up in front of me, I want to know if they're on
+  fresh tires, how much fuel they have ... their last lap, their typical lap ... so I know if I'm supposed to be faster than
+  him or not". Any new car ahead, not only after a pass (out of the pits, a pass on him). Soma knows its stops (tyres:
+  laps since a stop long enough for them; fuel: laps since its last stop against a full tank, as the pit window math
+  guesses it) and its laps (last, typical). Open, his: the words, and when (the straight after it's settled).
 
 ### Slowest car ahead
 

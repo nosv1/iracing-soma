@@ -29,6 +29,24 @@ internal sealed class RaceDb : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         _db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
         _db.Open();
+        try
+        {
+            Upgrade();
+        }
+        catch (SqliteException)
+        {
+            _db.Dispose(); // a failed open doesn't hold the file (12-27: the test's cleanup found it locked)
+            throw;
+        }
+    }
+
+    /// <summary>The tables, the columns an older Soma's database lacks, and the views, as one write (12-27: Soma opens races.db
+    /// twice at startup, the import and the practice watch; both dropped and made the rating views at once and one failed,
+    /// "view irating_by_category already exists", and two adding a missing column would fail the same way). The second
+    /// open waits for the first (SQLite's lock, the command timeout).</summary>
+    private void Upgrade()
+    {
+        using SqliteTransaction tx = _db.BeginTransaction(deferred: false);
         Run(RaceDbSchema.Create);
         if (!HasColumn("events", "offline"))
         {
@@ -67,6 +85,7 @@ internal sealed class RaceDb : IDisposable
             Run(RaceDbSchema.AddLicence);
         }
         Run(RaceDbSchema.RatingViews); // after the columns it reads
+        tx.Commit();
     }
 
     /// <summary>Whether a table already has a column (a database made by an older Soma may not).</summary>
