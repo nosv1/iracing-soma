@@ -384,6 +384,10 @@
   }
   // Litres as the strategies show them: one decimal; short (below zero) says so.
   const litres = v => !Number.isFinite(v) ? "?" : v < 0 ? `${(-v).toFixed(1)} L short` : `${v.toFixed(1)} L`;
+  // "best" boxed (12-27, his: "highlight it in some way"); Save a stop says its time only if the saving holds.
+  const standing = (strategy, d) => strategy === "oneStopFewer"
+    ? `${d < -0.5 ? `${(-d).toFixed(0)} s quicker` : d > 0.5 ? `+${d.toFixed(0)} s` : "even"} if you can save that much (untested)`
+    : d < 0.5 ? '<strong class="sg-best">best</strong>' : `+${d.toFixed(0)} s`;
   function strategies(b) {
     const lines = b.strategies ?? [];
     chosen = { strategy: b.strategy || "aggressiveTwo", confirmed: !!b.confirmed };
@@ -396,24 +400,28 @@
     $("bf-sg-none").textContent = (b.laps || b.minutes) && b.typicalLapS
       ? "No stop needed: the race fits in one tank." : "Needs the race's length and your lap here.";
     if ($("bf-sg").hidden) { trace = null; return; }
-    const laps = lines[0].stintLaps.reduce((a, n) => a + n, 0), best = Math.min(...lines.map(l => l.totalS));
+    // Best among the strategies he can drive as planned (12-27, his: Save a stop's saving isn't tested, so never "best").
+    const laps = lines[0].stintLaps.reduce((a, n) => a + n, 0);
+    const best = Math.min(...lines.filter(l => l.strategy !== "oneStopFewer").map(l => l.totalS));
     $("bf-stints").innerHTML = lines.map(l => {
       let lap = 0;
       const segs = l.stintLaps.map((n, i) => { const from = lap + 1; lap += n;
         // Each stint's laps and its time at the strategy's lap (12-19, his: "stint durations in time as well as laps").
         const time = clockText(n * l.lapS);
         // The fuel window, hatched from the lap it opens to the stop (12-27, his: "a crossing pattern laps before the stint is due to end").
-        const open = l.windowOpenLaps?.[i], inWindow = Number.isInteger(open) && open >= from && open <= lap ? lap - open + 1 : 0;
+        const open = l.windowOpenLaps?.[i], inWindow = Number.isInteger(open) && open >= from && open < lap ? lap - open + 1 : 0; // a one-lap window is no room: none drawn
         const win = inWindow ? `<i class="sg-win" style="width:${(inWindow / n) * 100}%"></i>` : "";
         const said = inWindow ? `; fuel window opens lap ${open}` : "";
         return `<div class="sg-seg" style="flex:${n};background:${COLOURS[l.strategy]}" title="${esc(`${n} laps, about ${time} at ${lapText(l.lapS)}, ${l.fuelL[i].toFixed(1)} L${said}`)}">${win}<b>L${from}–${lap} · ${l.fuelL[i].toFixed(1)} L</b><span>${n} laps · ${time}</span></div>`; }).join("");
       let at = 0;
       const marks = l.stops.map((s, i) => { at += l.stintLaps[i];
         // The fuel he arrives in the box with (12-19, his: fuel at the milestones), then what the stop takes and costs.
-        return `<span${at / laps > 0.75 ? ' class="end"' : ""} style="left:${(at / laps) * 100}%">in with ${litres(l.arriveL?.[i])} · ${s.tyres ? "4 tyres" : "fuel"} · ${s.seconds.toFixed(0)} s</span>`; }).join("");
+        // One row per stop (12-27, his: "the second pit should be one line lower than the first"), aligned by where it falls.
+        const side = at / laps > 0.75 ? ' class="end"' : at / laps < 0.25 ? ' class="start"' : "";
+        return `<span${side} style="left:${(at / laps) * 100}%;--row:${i}">in with ${litres(l.arriveL?.[i])} · ${s.tyres ? "4 tyres" : "fuel"} · ${s.seconds.toFixed(0)} s</span>`; }).join("");
       const d = l.totalS - best;
-      return `<div class="sg-row${l.strategy === chosen.strategy ? " chosen" : ""}"><h3><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])} <em>${d < 0.5 ? "best" : `+${d.toFixed(0)} s`} · at ${lapText(l.lapS)} · green ${litres(l.greenL)} · flag ${litres(l.finishL)}</em>${raceButton(l.strategy)}</h3>
-        <div class="sg-bar">${segs}</div><div class="sg-stops">${marks}</div></div>`;
+      return `<div class="sg-row${l.strategy === chosen.strategy ? " chosen" : ""}"><h3><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])} <em>${standing(l.strategy, d)} · at ${lapText(l.lapS)} · green ${litres(l.greenL)} · flag ${litres(l.finishL)}</em>${raceButton(l.strategy)}</h3>
+        <div class="sg-bar">${segs}</div><div class="sg-stops" style="--rows:${Math.max(1, l.stops.length)}">${marks}</div></div>`;
     }).join("");
     $("bf-sg-legend").innerHTML = lines.map(l => `<span><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])}</span>`).join("")
       + (lines.some(l => l.windowOpenLaps?.length) ? '<span><i class="sg-sw sg-sw-win"></i>Fuel window: box any lap in it without adding a stop</span>' : "");

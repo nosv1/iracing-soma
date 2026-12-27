@@ -53,6 +53,37 @@ public class BriefingTests
         Assert.Equal((0.2 + 54 + 1.1) * 3.394, plan.FuelL, 9);
     }
 
+    /// <summary>His screenshot, 12-27 (the Merc, 53 L tanks, 4.119 L a lap, 2:03.95, 88 laps): (0.2 + 88 + 0.3) × 4.119 =
+    /// 364.5 L is 7 tanks of litres, so 6 stops, and every strategy showed "flag 15.0 L short". A tank runs 12 whole laps to
+    /// the box with the 1 L margin (49.4 L of 53): 12 + 5 × 12 + the last tank's 12.9 = 84.9 laps, short of 88.3; 7 stops.</summary>
+    [Fact]
+    public void StopsCountedInWholeLaps()
+    {
+        BriefingInputs inputs = Inputs(typical: 123.95, perLap: 4.119, tank: 53, beforeGreen: 0.2) with { MarginL = 1.0 };
+        RacePlan plan = Briefing.Plan(inputs, new RaceLength(88, null), 0.3, StopCosts.Measured)!;
+        Assert.Equal(7, plan.Stops);
+        var stop = new StopModel(60, 2.1, 21, TyresHere: true, FullTankL: 106, TyreLifePercent: 150);
+        List<StrategyLine> lines = Briefing.Compare(plan, 53, 123.95, 4.119, stop, new FuelRun(0.2, 1.0) { SpareL = 20 });
+        Assert.NotEmpty(lines);
+        Assert.All(lines.Where(l => l.Strategy != Strategy.OneStopFewer), l => Assert.True(l.FinishL >= 0, $"{l.Strategy}: {l.FinishL:0.0} L at the flag"));
+    }
+
+    /// <summary>The same race on the Merc's 106 L (his second screenshot, 12-27): Full tanks arrived with 1.4 L at each full fill
+    /// and lost it (106 doesn't fit on top), so the last stop's 47.3 L left it "flag 3.2 L short". What doesn't fit now goes
+    /// in at the next stop: every strategy reaches the flag, and a full fill is the space, not 106.</summary>
+    [Fact]
+    public void AFillThatDoesntFitGoesInAtTheNextStop()
+    {
+        BriefingInputs inputs = Inputs(typical: 123.95, perLap: 4.12, tank: 106, beforeGreen: 0.4) with { MarginL = 1.0 };
+        RacePlan plan = Briefing.Plan(inputs, new RaceLength(88, null), 0.3, StopCosts.Measured)!;
+        var stop = new StopModel(60, 2.1, 21, TyresHere: true, FullTankL: 106, TyreLifePercent: 150);
+        List<StrategyLine> lines = Briefing.Compare(plan, 106, 123.95, 4.12, stop, new FuelRun(0.4, 1.0) { SpareL = 20 });
+        Assert.Contains(lines, l => l.Strategy == Strategy.OneStopFewer); // its burn now runs whole laps too (was 5.1 L short)
+        Assert.All(lines, l => Assert.True(l.FinishL >= 0, $"{l.Strategy}: {l.FinishL:0.0} L at the flag"));
+        StrategyLine full = lines.Single(l => l.Strategy == Strategy.FullTanks);
+        Assert.All(full.FuelL.Skip(1), l => Assert.True(l <= 106 - 1.0 + 1e-9, $"a fill of {l:0.0} L on top of what's left"));
+    }
+
     /// <summary>An hour at 50 s, 2 L a lap, 35 L tank: 73 laps, (0.9 + 73 + 1.1) × 2 = 150 L, 4 stops. Nothing
     /// measured for the car: pit lane only, 4 × 28 = 112 s off the clock, 70 laps. With box in 1.8, launch 2.1 and a fill
     /// of 3.4 s + L ÷ 7.8: 4 × 35.3 + 115 ÷ 7.8 = 155.9 s, 69 laps.</summary>
@@ -154,11 +185,14 @@ public class OneStopFewerTests
     public void TheGlen()
     {
         SaveTarget t = Briefing.OneStopFewer(Glen, 84.8, 3.4, 102.6, 32.7, 2.6)!;
-        Assert.Equal(3.4 * 169.6 / 188, t.LitresPerLap, 6); // 3.07
+        // The litres say 3.4 × 169.6 ÷ 188 = 3.067 L a lap; but a tank then runs 27 whole laps to the box (27.6 L of laps), and
+        // 27 + the last tank's 27.6 = 54.6 laps, short of the 55.3 the plan's litres hold (54 and the reserve). Whole laps
+        // (12-27, his): 26 steps of 0.05 % down, 3.027 L, a tank 28 whole laps; 28 + 28.0 = 56.0.
+        Assert.Equal(3.4 * 169.6 / 188 * (1 - (26 * 0.0005)), t.LitresPerLap, 6); // 3.027
         Assert.Equal(32.7 + (18.4 / 2.6), t.GainS, 6); // 39.8 s
         Assert.Equal(102.6 + (t.GainS / 54), t.LapS, 6); // 1:43.34
-        Assert.Equal(1.78, t.LitresPerMin, 2);
-        Assert.Equal(0.104, t.Cut, 3); // 1.99 to 1.78 L/min
+        Assert.Equal(1.76, t.LitresPerMin, 2);
+        Assert.Equal(0.116, t.Cut, 3); // 1.99 to 1.76 L/min (was 1.78, 10.4 %, before whole laps)
     }
 
     [Fact]
