@@ -7,7 +7,11 @@ namespace Soma;
 /// <summary>One event (server). <paramref name="StartedUtc"/>: when its first YAML was written.</summary>
 internal sealed record EventRow(
     int SubSessionId, int SessionId, int SeriesId, int TrackId, string Track, string TrackConfig, string Category,
-    double TrackLengthM, string Car, int CarId, int MyCarIdx, double FuelMaxL, string StartedUtc, string Recording);
+    double TrackLengthM, string Car, int CarId, int MyCarIdx, double FuelMaxL, string StartedUtc, string Recording)
+{
+    /// <summary>iRating and safety rating count (builder 13, 12-27).</summary>
+    public bool Official { get; init; }
+}
 
 /// <summary>One session as he ran it, with the weather and his result. Race only: grid, iRating.</summary>
 internal sealed record SessionRow(int SubSessionId, int SessionNum, string Type)
@@ -56,7 +60,11 @@ internal sealed record SessionRow(int SubSessionId, int SessionNum, string Type)
 /// his too, until iRacing posts them; his own count is the session's).</summary>
 internal sealed record DriverRow(
     int SubSessionId, int SessionNum, int CarIdx, int UserId, string Name, int IRating, int CarClassId, string Car,
-    int? StartPosition, int? FinishPosition, int? LapsComplete, double? BestLapS, int? Incidents, string ReasonOut);
+    int? StartPosition, int? FinishPosition, int? LapsComplete, double? BestLapS, int? Incidents, string ReasonOut)
+{
+    /// <summary>iRacing's licence for the event's category, "A 3.45" (builder 13, 12-27, his: everyone's, not just his).</summary>
+    public string Licence { get; init; } = "";
+}
 
 /// <summary>One completed lap of one car. <paramref name="Official"/>: the time is iRacing's
 /// (CarIdxLastLapTime), else Soma's from the line crossings. <paramref name="StintLap"/>: laps since

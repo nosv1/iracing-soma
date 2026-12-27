@@ -14,12 +14,18 @@ internal sealed record EventYaml(
     public DriverYaml? Driver(int carIdx) => Drivers.FirstOrDefault(d => d.CarIdx == carIdx);
 
     public SessionYaml? Session(int sessionNum) => Sessions.FirstOrDefault(s => s.SessionNum == sessionNum);
+
+    /// <summary>An official event: iRating and safety rating count (WeekendInfo.Official; builder 13, 12-27).</summary>
+    public bool Official { get; init; }
 }
 
 internal sealed record DriverYaml(
     int CarIdx, int UserId, string Name, int IRating, int CarClassId, string Car, int CarId, bool IsPaceCar, bool IsSpectator)
 {
     public bool IsRacer => !IsPaceCar && !IsSpectator && UserId > 0;
+
+    /// <summary>iRacing's licence for the event's category, "A 3.45" (builder 13, 12-27); "" when the YAML has none.</summary>
+    public string LicString { get; init; } = "";
 }
 
 /// <summary><paramref name="LapsTotal"/> is null for a timed session.</summary>
@@ -65,7 +71,7 @@ internal static class RaceDbYaml
             TrackTempC: Celsius(Text(weekend, "TrackSurfaceTemp")),
             DriverCarIdx: driverInfo is null ? -1 : Int(driverInfo, IrsdkVars.DriverCarIdx) ?? -1,
             Drivers: ReadDrivers(driverInfo),
-            Sessions: ReadSessions(root));
+            Sessions: ReadSessions(root)) { Official = Text(weekend, IrsdkVars.Official) == "1" };
     }
 
     private static List<DriverYaml> ReadDrivers(YamlMappingNode? driverInfo)
@@ -82,7 +88,8 @@ internal static class RaceDbYaml
                 drivers.Add(new DriverYaml(
                     carIdx, Int(d, IrsdkVars.UserId) ?? 0, Text(d, IrsdkVars.UserName) ?? "", Int(d, IrsdkVars.IRating) ?? 0,
                     Int(d, IrsdkVars.CarClassId) ?? 0, Text(d, "CarScreenName") ?? "", Int(d, "CarID") ?? 0,
-                    Int(d, IrsdkVars.CarIsPaceCar) == 1, Int(d, IrsdkVars.IsSpectator) == 1));
+                    Int(d, IrsdkVars.CarIsPaceCar) == 1, Int(d, IrsdkVars.IsSpectator) == 1)
+                { LicString = Text(d, IrsdkVars.LicString) ?? "" });
             }
         }
         return drivers;

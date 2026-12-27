@@ -24,6 +24,11 @@ internal static class RaceDbSchema
     public static readonly IReadOnlyList<string> AddTreadEnd =
         [.. new[] { "lf", "rf", "lr", "rr" }.Select(t => $"ALTER TABLE sessions ADD COLUMN tread_end_{t} REAL")];
 
+    /// <summary>Builder version 13 (12-27, his: "can I reach 2000?" answered from stored history): whether the event was
+    /// official, and every driver's licence. Older databases get the columns; rows read before keep them empty.</summary>
+    public const string AddOfficial = "ALTER TABLE events ADD COLUMN official INTEGER";
+    public const string AddLicence = "ALTER TABLE drivers ADD COLUMN licence TEXT";
+
     public const string AddOffline =
         "ALTER TABLE events ADD COLUMN offline INTEGER GENERATED ALWAYS AS (subsession_id = 0) VIRTUAL";
 
@@ -33,7 +38,7 @@ internal static class RaceDbSchema
         CREATE TABLE IF NOT EXISTS events (
             recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_id INTEGER, series_id INTEGER,
             track_id INTEGER, track TEXT, track_config TEXT, category TEXT, track_length_m REAL, car TEXT,
-            car_id INTEGER, my_car_idx INTEGER, fuel_max_l REAL, started_utc TEXT, 
+            car_id INTEGER, my_car_idx INTEGER, fuel_max_l REAL, started_utc TEXT, official INTEGER,
             offline INTEGER GENERATED ALWAYS AS (subsession_id = 0) VIRTUAL);
         CREATE TABLE IF NOT EXISTS sessions (
             recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL, type TEXT,
@@ -48,7 +53,7 @@ internal static class RaceDbSchema
             recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
             car_idx INTEGER NOT NULL, user_id INTEGER, name TEXT, irating INTEGER, car_class_id INTEGER, car TEXT,
             start_position INTEGER, finish_position INTEGER, laps_complete INTEGER, best_lap_s REAL,
-            incidents INTEGER, reason_out TEXT);
+            incidents INTEGER, reason_out TEXT, licence TEXT);
         CREATE TABLE IF NOT EXISTS laps (
             recording TEXT NOT NULL, subsession_id INTEGER NOT NULL, session_num INTEGER NOT NULL,
             car_idx INTEGER NOT NULL, lap INTEGER NOT NULL, crossed_at_s REAL, lap_time_s REAL, official INTEGER,
@@ -86,5 +91,51 @@ internal static class RaceDbSchema
         CREATE VIEW IF NOT EXISTS track_sessions AS
             SELECT e.track, e.track_config, e.car, s.* FROM sessions s
             JOIN events e ON e.subsession_id = s.subsession_id AND e.recording = s.recording;
+        """;
+
+    /// <summary>His rating history (12-27, his): one row per event he drove on a server, in order of its first recording (named by
+    /// local time; started_utc is empty in recordings from before 12-08). An event
+    /// read from two recordings (Soma restarted mid-event) is one row; its race is the one he ran the most laps of.
+    /// <c>irating</c> and <c>licence</c> are his as the event began; <c>irating_next</c> is his at the next event in the
+    /// category, so the real change when nothing in between went unrecorded; the estimate counts only when official.
+    /// Dropped and made again on every open, so a change here reaches an existing database.</summary>
+    public const string RatingViews = """
+        DROP VIEW IF EXISTS irating_by_category;
+        DROP VIEW IF EXISTS rating_history;
+        CREATE VIEW rating_history AS
+            WITH ev AS (
+                SELECT subsession_id, MIN(recording) AS recording, NULLIF(MIN(started_utc), '') AS started_utc, category,
+                    track, track_config, car, official
+                FROM events WHERE offline = 0 GROUP BY subsession_id),
+            me AS (
+                SELECT d.subsession_id, MAX(d.irating) AS irating, NULLIF(MAX(d.licence), '') AS licence FROM drivers d
+                JOIN events e ON e.recording = d.recording AND e.subsession_id = d.subsession_id AND d.car_idx = e.my_car_idx
+                WHERE d.irating > 0 GROUP BY d.subsession_id),
+            race AS (
+                SELECT subsession_id, field_size, strength_of_field, irating_line, finish_class_position, irating_change_est,
+                    ROW_NUMBER() OVER (PARTITION BY subsession_id ORDER BY laps_complete DESC, session_num DESC, recording) AS pick
+                FROM sessions WHERE type = 'Race' AND my_irating IS NOT NULL)
+            SELECT ev.recording, ev.started_utc, ev.subsession_id, ev.category, ev.track, ev.track_config, ev.car, ev.official,
+                me.irating, me.licence, CAST(substr(me.licence, instr(me.licence, ' ') + 1) AS REAL) AS safety_rating,
+                r.field_size, r.strength_of_field, r.irating_line, r.finish_class_position,
+                CASE WHEN ev.official = 1 THEN r.irating_change_est END AS irating_change_est,
+                LEAD(me.irating) OVER (PARTITION BY ev.category ORDER BY ev.recording) AS irating_next
+            FROM ev JOIN me ON me.subsession_id = ev.subsession_id
+            LEFT JOIN race r ON r.subsession_id = ev.subsession_id AND r.pick = 1;
+        CREATE VIEW irating_by_category AS
+            WITH h AS (
+                SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY recording) AS first_n,
+                    ROW_NUMBER() OVER (PARTITION BY category ORDER BY recording DESC) AS last_n
+                FROM rating_history),
+            ends AS (
+                SELECT category, MAX(CASE WHEN first_n = 1 THEN irating END) AS first_irating,
+                    MAX(CASE WHEN last_n = 1 THEN irating + COALESCE(ROUND(irating_change_est), 0) END) AS now_irating,
+                    MAX(CASE WHEN last_n = 1 THEN licence END) AS licence
+                FROM h GROUP BY category)
+            SELECT h.category, COUNT(*) AS events, SUM(h.official = 1 AND h.irating_line IS NOT NULL) AS official_races,
+                SUM(h.official = 1 AND h.finish_class_position <= h.irating_line) AS at_or_ahead_of_line,
+                ends.first_irating, MAX(MAX(h.irating), ends.now_irating) AS peak_irating, ends.now_irating, ends.licence,
+                MIN(h.started_utc) AS since, MAX(h.started_utc) AS latest
+            FROM h JOIN ends ON ends.category = h.category GROUP BY h.category;
         """;
 }

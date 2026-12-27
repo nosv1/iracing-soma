@@ -6,6 +6,24 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-27
 
+- **Rating history** (12-27, branch `claude/rating-history`, builder 13). races.db keeps whether each event was official and
+  every driver's licence; the views `rating_history` (one row per event, with his iRating at the next event in the category)
+  and `irating_by_category` (events, official races, at or ahead of the line, first / peak / now, licence) answer it. The
+  Talladega pair wasn't a duplicate: one server read from two recordings (Soma restarted mid-event, as 34 servers were); the
+  view counts it once. Left parked: iRacing's data service. The entry as it stood:
+
+- **Rating history** (12-27, his: "can I reach 2000?" should be easy to answer next time, and future proof; store everyone's,
+  not just his). races.db has each session's category (events.category) and everyone's iRating, but no licence and no real
+  iRating after a race. Store, every session of any type: his and every driver's licence (iRacing's LicString for that
+  session's category, "A 3.45"), beside the iRating already there. Every race: his iRating before and after, "after" being
+  the estimate until his next start in that category shows the real number (which also checks the estimator). Questions
+  then become queries: can I reach 2000, is my oval safety rating sliding, which car gains most, how has a rival moved. One
+  saved view per category (races, first / peak / now, how often he finished at or ahead of the iRating line, latest
+  licence) as the first of them. Builder 12→13 is a full re-read: rebuild a copy, warn him first, never while he races.
+  Limit: only races Soma recorded; iRacing's data service has the full history but isn't available now (his, 12-27), so
+  it's parked. Found on the way: Talladega 12-25 recordings 111653 and 120245 are the same race (identical rows); 5 races
+  have no results (WG 12-14 x2, Ricard 12-19 and 12-22, Motegi 12-25).
+
 - **Full, then even with a 10 minute spare, the default** (12-27, merged, `f19ce25`). Every stop but the last takes its even
   part of the fuel still needed and 10 minutes of fuel more (a setting), up to a tank; the briefing, the live fill and the
   grid plan agree (`FuelWatch.LitresFor`); the grid plan names it with 2 stops or more. The fuel cost default went 0.035 to

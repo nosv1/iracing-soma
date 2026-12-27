@@ -9,9 +9,9 @@ internal static class RaceDbWrite
         ArgumentNullException.ThrowIfNull(log);
         foreach (EventRow e in log.Events)
         {
-            db.Run("INSERT INTO events VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10,$p11,$p12,$p13)",
+            db.Run("INSERT INTO events VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10,$p11,$p12,$p13,$p14)",
                 recording, e.SubSessionId, e.SessionId, e.SeriesId, e.TrackId, e.Track, e.TrackConfig, e.Category,
-                e.TrackLengthM, e.Car, e.CarId, e.MyCarIdx, e.FuelMaxL, e.StartedUtc);
+                e.TrackLengthM, e.Car, e.CarId, e.MyCarIdx, e.FuelMaxL, e.StartedUtc, e.Official);
         }
         foreach (SessionRow s in log.Sessions)
         {
@@ -20,9 +20,9 @@ internal static class RaceDbWrite
         }
         foreach (DriverRow d in log.Drivers)
         {
-            db.Run("INSERT INTO drivers VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10,$p11,$p12,$p13,$p14)",
+            db.Run("INSERT INTO drivers VALUES ($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10,$p11,$p12,$p13,$p14,$p15)",
                 recording, d.SubSessionId, d.SessionNum, d.CarIdx, d.UserId, d.Name, d.IRating, d.CarClassId, d.Car,
-                d.StartPosition, d.FinishPosition, d.LapsComplete, d.BestLapS, d.Incidents, d.ReasonOut);
+                d.StartPosition, d.FinishPosition, d.LapsComplete, d.BestLapS, d.Incidents, d.ReasonOut, d.Licence);
         }
         foreach (LapRow l in log.Laps)
         {
