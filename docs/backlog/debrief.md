@@ -13,6 +13,7 @@
 - **A rebuild of races.db in about a minute**: 5.6 minutes now
 - **A People tab**: everyone you've raced
 - **Where your iRating settles**: each category's level from your own finishes
+- **Planned strategy against what you did**: the plan at the green, the stops you made, each re-plan
 
 Parked:
 
@@ -132,6 +133,17 @@ Parked:
   races, mostly strong F4 fields. Simulated wander around the level is about ±65. Open, his: whether recent races count
   more (his skill changes); finish-based level or head-to-head against drivers near the target; whether Soma keeps it as a
   saved view beside irating_by_category, or says it somewhere.
+
+### Planned strategy against what you did
+
+- **Planned strategy against what you did** (12-27, his: "debrief page should have planned strat and performed strat"; his
+  pick, option 1 of 3). The Debrief shows the plan at the green beside the stops he made, with each re-plan marked at the stop
+  that caused it. Road America 12-27: planned "Full tanks, 3 stops, laps 25, 50 and 75, tyres at 25 and 50"; made 4: lap 18
+  (74 L, tyres, 42 s repair), lap 27 (tyres, 179 s repair), lap 43 (fuel), lap 68 (fuel); re-plans after each ("This stint
+  will be 52 minutes, box up to 6 laps early"). The Stops table already has what he did. The plan isn't stored: only its
+  spoken line in the log ("strategy: FullThenEvenSpare, confirmed" and "Plan: ..."). Store it in races.db from the next race
+  (the plan and each re-plan, with the lap); older races from the log's lines if he wants them. Open, his: the layout (a
+  planned column in the Stops table, or the briefing's bars, planned over done).
 
 ### A race view in the Debrief
 
