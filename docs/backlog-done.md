@@ -6,6 +6,17 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-28
 
+- **Mutation testing's holes: the fuel calls** (12-28, same run; his: "lets keep grinding through this"; branch `claude/fuel-tests`).
+  `FuelTests`, `FuelWindowTests`, by hand: the first line after the plan quiet when the fuel keeps to it (his, 12-20: a stop already
+  passed, one lap off, to the end with and without a stop left), only the first line; the leader's one more lap only when the fuel
+  covers the laps but not one more, and only within 0.5 s a lap (each edge exact); the stint keeping the box's margin (road 1 L, oval
+  1.1 laps); the stint's minutes by his best, else iRacing's estimate; the line after leaving the box quiet. The window: "no room to
+  box early", once a stint, a stint starting open quiet, leaving the box afresh, open only at a line, not at a line in the pit lane,
+  two laps of fuel, no change said without the error bar, forgotten out of a race. Stryker after: `FuelWindow.cs` 79 of 83 (left:
+  argument checks, a reset the next line overwrites). `Fuel.cs` 145 of 200: the overnight 86% hid 84 timeouts; what they hid (the
+  burn, the plan's math) is the next entry. No code changed. The entry as it stood: "Fuel (86%): silent when the plan holds
+  (`AtLine`), laps from the fuel in the tank (`StintLaps`), the one-more-lap edge."
+
 - **Mutation testing's holes: leaving the pits** (12-28, same run; his: "start with step 1. We'll work out the who's due to pit
   later"; branch `claude/pit-leave-tests`). `PitLeaveWatch`, the leave-or-lose-a-lap count, scored 62%; the goldens said its lines
   (the Glen 12-20, Bugatti 12-09, Pocono 12-09) but weren't in the run. `PitLeaveTests`: the Glen's 4-minute repair and Bugatti's
