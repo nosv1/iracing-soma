@@ -131,7 +131,26 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
-**Handoff, 12-28 morning, mutation testing (read this one first):**
+**Handoff, 12-28 evening, mutation holes ground through (read this one first):**
+- **Merged and published (his OK each):** Road America's lappers (A1, B1 and his follow-ups); tyres under caution take this
+  caution's laps off the green laps left, no guess at later cautions; the oval green stop takes tyres by the share; in the pack
+  once the line from him reaches the pace car (his chain rule, every gap within 150 m; his 5 % speed idea measured, left out).
+  Test-only merges: the spotter's level car, the caution's moments, tyres or not, leaving the pits, the fuel calls and window
+  (`449ed09`, not published: nothing said changed). Texts in backlog-done.
+- **Next, his: the fuel math** (Bugs and debt, Mutation testing's holes): which laps count for his burn, its median and spread,
+  the plan's laps of fuel. Then who's due to pit, scored on races.db with a page to show him before any test (Strategy).
+- **The overnight report overstates** where its 1,350 timeouts fell (Stryker counts them caught): rerun a file alone, with every
+  test but the goldens, before trusting its score.
+- **Notes split (his):** entries a week old or older go to notes-archive.md at sign-off; nothing old enough today.
+- **His folder is on `claude/ask-list`** (the "soma listens" session's "You can ask" page; he asked for it there). Claude's fuel
+  worktree `iracing-soma-fuel` was removed after the merge.
+- **Human tests before he relies on them:** "Pace car on an oval" (the calls stop once he's in the line, not before).
+- **His calls today:** the caution "Let the leader by" wording is ignored for now (staying in past the pace car is on purpose).
+- **My misses:** three fuel tests landed in the wrong class of a shared file, so a class filter never ran them (one was wrong);
+  `WithLaps` cars have no best lap, so "not his best" tests couldn't fail (three fixed). A push of 12 MB of fixtures needed
+  `http.postBuffer`.
+
+**Handoff, 12-28 morning, mutation testing:**
 - **His idea, 12-27: code tags** so Claude can "feel" where a fix's twins are. Worked through by voice: a tag is memory across
   sessions for Claude, not search. On the backlog, Bugs and debt ("Tags that link twins across sessions"), a trial on one concept.
 - **Mutation testing, run (his "find all the holes!!", "good test!"):** Stryker.NET over all of Soma.Core, every test but the
