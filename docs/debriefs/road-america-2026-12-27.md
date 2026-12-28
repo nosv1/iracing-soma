@@ -76,16 +76,16 @@ Race session time in seconds. Positions overall.
     lap 27, -0.3 to -1.0 after the lap-28 repair. Main straight -2.9, then -1.3 to -1.8.
   - **Where the lap goes** (corrected the same evening: an earlier read here, from 0.5 s speeds, said he braked later and
     ran 3 to 10 km/h slower at the slowest point of five corners; on the brakes a 0.5 s average blurs, and braking later
-    read as a deficit). With 0.2 s speeds, the median of each driver's laps after the lap-28 repair, he loses 0.48 s a
-    lap to Wood (Merc, P25) and 0.45 s to the other Mercs' median:
-    - **The straights, 0.29 s to Wood** (0.15 to the Mercs), 1 to 2 km/h all the way along: from S/F to T1, T3 to T5,
-      the Kink to T12 (0.10 s; he gets 0.09 back by braking later into T12) and T14 to the line.
-    - **T1, 0.09 s to Wood and 0.20 to the Mercs:** the same braking point as the Mercs, then 148 km/h at the slowest
-      against Wood's 154 and the Mercs' 159. T3 costs 0.04 and 0.10.
-    - T14 0.07 to Wood (128 against 127 km/h at the slowest; Wood carries more through the middle), T6 0.03; T5, T7, T8,
-      the Carousel, T12 and T13 level or gaining.
-  - **Open, his:** the straights (setup: less drag, or the tow) and T1 (technique: he thinks he over-slows; the trace agrees
-    there, not at T12 or T14).
+    read as a deficit). Measured lap by lap instead, from track position (no speeds): his time from the line at every
+    6 m of each of his 50 clean laps after the lap-28 repair, against Wood's median lap (41 laps; Merc, P25). His median
+    lap 123.91 s, Wood's 123.52: 0.39 s. Per stretch, his median lap, and the share of his laps that lose there:
+    - **The straights, about 0.22 s:** the Kink to T12 +0.10 (88 % of laps), S/F to T1 +0.06 (88 %), T3 to T5 +0.06 (84 %).
+      1 to 2 km/h all the way along: drag, power or the tow.
+    - **T14 +0.10 (84 % of laps)** and **T1 +0.08 (70 %**; 148 km/h at the slowest against Wood's 154), T6 +0.04, T3 +0.02.
+    - **Where he gains:** T5 -0.09 (80 % of laps), T13 -0.06, T12 -0.05 (braking later), T7 and T8 -0.02.
+    Drawing: the track coloured by where the time goes, and a bar per stretch (made by hand; Balance map in the backlog).
+  - **Open, his:** the straights (setup: less drag, or the tow), and T14 and T1 (technique: he thinks he over-slows; the
+    laps agree there, and he gains at T5, T12 and T13).
 
 ## Method
 
