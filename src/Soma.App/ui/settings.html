@@ -232,26 +232,40 @@ tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .calls .t{color:var(--soft);font-variant-numeric:tabular-nums}
 .calls .who{font-weight:600;color:var(--soft)}
 .calls .who.spotter{color:var(--accent)}
-/* The chat (12-27, his): newest at the bottom, scrolling with it; his lines and Soma's written answers marked. */
+/* What Soma said (12-27, his): newest at the bottom, scrolling with it; his questions on the key marked. */
 .calls.chat{max-height:calc(100vh - 260px);overflow-y:auto}
 .calls li.you{background:var(--panel)}
-/* What he can ask, beside the chat (12-28, his: "a live list of calls and expected replies"): the request, its words, the
-   answer now. Under the chat on a narrow window. */
-.said-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(18em,26em);gap:12px 28px;align-items:start}
-@media (max-width:1100px){.said-grid{grid-template-columns:minmax(0,1fr)}}
-.asks h3{font:600 16px Barlow,sans-serif;margin:0 0 6px}
-.asks ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
-.asks li{padding:10px 14px;border-bottom:1px solid var(--line)}.asks li:last-child{border-bottom:0}
-.asks button{font:600 16px Barlow,sans-serif;padding:0;border:0;background:none;color:var(--accent);cursor:pointer;min-height:32px}
-.asks .words{display:block;color:var(--soft);font-size:14px}
-.asks .now{display:block;margin-top:4px}.asks .now.none{color:var(--soft)}
-.calls .who.you,.calls .who.soma{color:var(--ink)}
+/* The Ask tab (12-28, his): a box per request, what he says and what it's about on the left, the pieces Soma tells him
+   and the answer now on the right; one column on a narrow window. */
+.rq{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px 24px}
+.rq h3{margin:0 0 6px;font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
+.rq-ph{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.rq-ph li{display:flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 4px 0 12px;font-weight:600}
+.rq-ph button{font:600 18px Barlow,sans-serif;background:none;border:0;color:var(--soft);min-width:32px;min-height:32px;cursor:pointer}
+.rq-add{display:flex;gap:8px}
+.rq input[type=text]{flex:1 1 10em;width:auto;min-width:0;box-sizing:border-box}.rq input[data-act=who]{width:100%}
+.rq button.go{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
+.rq button.go:disabled{background:none;color:var(--soft);border-color:var(--line);cursor:default}
+.rq-checks{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.rq-checks li{display:flex;gap:10px;align-items:baseline}
+.rq-checks b{flex:none;font-size:13px;padding:1px 8px;border-radius:6px;border:1px solid var(--amberline);color:var(--amber)}
+.rq-checks b.refused{border-color:var(--red);color:var(--red)}
+.rq-about{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.rq-about button{font:600 15px Barlow,sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.rq-about button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.rq-pc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin-bottom:12px}
+.rq-pc label{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
+.rq-pc .n{min-width:1.2em;text-align:center;font-weight:700;color:var(--accent)}
+.rq-now{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;margin-bottom:10px}
+.rq-now div{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--soft)}
+.rq-now .long{color:var(--amber)}
+.rq-now p{margin:4px 0 0;font-size:17px}.rq-now p.none{color:var(--soft)}
+.rq-del{font:600 14px Barlow,sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--soft);cursor:pointer}
+.rq-end{display:flex;flex-wrap:wrap;gap:10px}
+.calls .who.you{color:var(--ink)}
 /* The question mic (12-27, his screenshot): a value like the rest, not a full-width dropdown. */
 select.v{appearance:none;max-width:16em;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 select.v.mine{color:var(--mine);font-weight:700}
-.ask{display:flex;gap:8px;margin-top:12px}
-#ask-talk[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-.ask input{flex:1;box-sizing:border-box;font:16px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .tag{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-left:6px;white-space:nowrap}
 input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
 .dash{color:var(--line)}
@@ -318,6 +332,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       <button type="button" role="tab" data-page="debrief">Debrief</button>
       <button type="button" role="tab" data-page="setups">Setups</button>
       <button type="button" role="tab" data-page="said">What Soma said</button>
+      <button type="button" role="tab" data-page="ask">Ask</button>
       <button type="button" role="tab" data-page="spots">Track</button>
     </nav>
     <div class="search"><label for="find" class="vh">Search settings</label><input type="search" id="find" placeholder="Search settings and calls" autocomplete="off"><ul id="found" hidden></ul></div>
@@ -476,14 +491,15 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     <div id="su-body"></div>
   </section>
   <section data-page="said" role="tabpanel">
-    <p class="sub">Soma's calls and your questions this run, newest at the bottom (the last 200). A typed question gets a written answer; one asked with the wheel's question key, a spoken one.</p>
-    <div class="said-grid"><div>
+    <p class="sub">Soma's calls and your questions on the wheel's key this run, newest at the bottom (the last 200).</p>
     <ul class="calls chat" id="calls"></ul>
     <p class="note" id="calls-empty">Nothing said yet.</p>
-    <form class="ask" id="ask"><label for="ask-in" class="vh">Ask Soma</label><input id="ask-in" maxlength="500" autocomplete="off" placeholder="Ask Soma"><button type="submit">Send</button><button type="button" id="ask-talk" aria-pressed="false" title="Hold, ask, let go: the same as the wheel's question key">Hold to talk</button></form>
-    </div>
-    <aside class="asks" aria-labelledby="asks-h"><h3 id="asks-h">You can ask</h3><p class="sub">Any of the words asks for it. The answer is what Soma would say now; click a name to ask it in the chat.</p><ul id="asks"></ul></aside>
-    </div>
+  </section>
+  <section data-page="ask" role="tabpanel">
+    <!-- The Ask tab (12-28, his): requests he builds, each answered from the race now. Drawn by drawAskTab. -->
+    <p class="sub">Your requests: what you say, what it's about, and what Soma tells you, in the order you tick it. Soma answers when it hears a whole phrase, its words in order. Each answer below is from the race now.</p>
+    <div id="rq-list"></div>
+    <div class="rq-end"><button type="button" class="go" id="rq-new">New request</button><button type="button" class="rq-del" id="rq-reset">Back to the starting requests</button></div>
   </section>
 </main>
 <div id="pop" role="dialog" aria-labelledby="pop-h" hidden></div>
@@ -1162,62 +1178,120 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     if (again && !again.disabled) again.focus();
   }
 
-  // The chat (12-27, his: "top to bottom newest on bottom, auto scrolling"): it follows the newest line unless he has
+  // What Soma said (12-27, his: "top to bottom newest on bottom, auto scrolling"): it follows the newest line unless he has
   // scrolled up to read; drawn only when a line comes, so a poll doesn't move what he's reading.
-  let chatDrawn = "", chatFollow = true;
+  let saidDrawn = "", saidFollow = true;
   function drawCalls() {
     const calls = (state.status || {}).calls || [], list = $("calls"), key = JSON.stringify(calls);
     $("calls-empty").hidden = calls.length > 0;
-    if (key === chatDrawn) return;
-    chatDrawn = key;
+    if (key === saidDrawn) return;
+    saidDrawn = key;
     list.innerHTML = calls.map(c => `<li class="${esc(c.who)}"><span class="t">${esc(c.at)}</span><span class="t">${esc(c.clock || "")}</span><span class="who ${esc(c.who)}">${esc(c.who)}</span><span>${esc(c.text)}</span></li>`).join("");
-    if (chatFollow) list.scrollTop = list.scrollHeight;
+    if (saidFollow) list.scrollTop = list.scrollHeight;
   }
-  // What he can ask (12-28): from the status, so a new request shows up here on its own.
-  let asksDrawn = "";
-  function drawAsks() {
-    const asks = (state.status || {}).asks || [], key = JSON.stringify([live, asks]);
-    if (key === asksDrawn) return;
-    asksDrawn = key;
-    $("asks").innerHTML = asks.map(a => `<li><button type="button" data-ask="${esc(a.name)}">${esc(a.name)}</button>`
-      + `<span class="words">${esc(a.words.join(", "))}</span>`
-      + `<span class="now${live && a.answer ? "" : " none"}">${esc(live && a.answer ? a.answer : live ? "Not in a session" : "Soma isn't running")}</span></li>`).join("");
+  $("calls").addEventListener("scroll", () => { const l = $("calls"); saidFollow = l.scrollHeight - l.scrollTop - l.clientHeight < 40; });
+  // The Ask tab (12-28, his: "a way for the user to pick these calls"): his requests from the settings, the subjects and
+  // pieces from Soma's one list (state.ask), the answers from the status. Drawn whole only when the requests change, so a
+  // poll doesn't move what he's typing; the answers are written in place.
+  const WORDS_PER_S = 2.6, LONG_S = 6; // Claude's: about how fast the engineer talks, and what fits a straight
+  const drafts = {}, checks = {};
+  let askDrawn = "";
+  const asks = () => state.settings.asks || [];
+  const groupOf = about => ((state.ask || {}).subjects || []).find(x => x.key === about)?.group;
+  function answerOf(i) {
+    const a = ((state.status || {}).askAnswers || [])[i];
+    return !live ? ["Soma isn't running", true] : a ? [a, false] : ["Not in a session", true];
   }
-  $("asks").addEventListener("click", e => {
-    const b = e.target.closest("button[data-ask]"); if (!b) return;
-    $("ask-in").value = b.dataset.ask; $("ask").requestSubmit();
+  function drawAnswers() {
+    for (const box of document.querySelectorAll("#rq-list .rq")) {
+      const [text, none] = answerOf(+box.dataset.i), secs = Math.max(1, Math.round(text.split(" ").length / WORDS_PER_S));
+      const p = box.querySelector(".rq-now p"), len = box.querySelector(".rq-now .len");
+      if (p.textContent !== text) { p.textContent = text; p.classList.toggle("none", none); }
+      len.textContent = none ? "" : `about ${secs} s to say${secs > LONG_S ? ": long for a straight" : ""}`;
+      len.classList.toggle("long", !none && secs > LONG_S);
+    }
+  }
+  function checksHtml(i) {
+    return (checks[i] || []).map(c => `<li><b class="${c.kind === "refused" ? "refused" : ""}">${c.kind === "refused" ? "Can't add" : c.kind === "inside" ? "Check" : "Sounds like"}</b><span>${esc(c.text)}</span></li>`).join("");
+  }
+  function requestHtml(r, i) {
+    const cat = state.ask || { subjects: [], pieces: [] }, group = groupOf(r.about), name = r.phrases[0] || `request ${i + 1}`;
+    const pieces = cat.pieces.filter(p => p.group === group);
+    return `<section class="rq" data-i="${i}" aria-label="${esc(name)}"><div>`
+      + `<h3>You say</h3><ul class="rq-ph">${r.phrases.map((p, j) => `<li><span>${esc(p)}</span><button type="button" data-act="rm" data-j="${j}" aria-label="Remove &quot;${esc(p)}&quot;">×</button></li>`).join("")}</ul>`
+      + `<div class="rq-add"><input type="text" data-act="draft" maxlength="60" autocomplete="off" placeholder="Add a phrase" aria-label="Add a phrase to ${esc(name)}" value="${esc(drafts[i] || "")}">`
+      + `<button type="button" class="go" data-act="add"${(drafts[i] || "").trim() && !(checks[i] || []).some(c => c.kind === "refused") ? "" : " disabled"}>Add</button></div>`
+      + `<ul class="rq-checks" role="status">${checksHtml(i)}</ul>`
+      + `<h3 style="margin-top:12px">About</h3><div class="rq-about" role="group" aria-label="What ${esc(name)} is about">`
+      + cat.subjects.map(x => `<button type="button" data-act="about" data-k="${esc(x.key)}" aria-pressed="${x.key === r.about}">${esc(x.label)}</button>`).join("") + `</div>`
+      + (r.about === "namedCar" ? `<input type="text" data-act="who" maxlength="60" placeholder="Name, number or car" aria-label="Which car: a name, number or car model" value="${esc(r.who || "")}">` : "")
+      + `</div><div><h3>Soma tells you</h3><div class="rq-pc">`
+      + pieces.map(p => { const n = r.pieces.indexOf(p.key) + 1; return `<label><input type="checkbox" data-act="piece" data-k="${esc(p.key)}"${n ? " checked" : ""}><span class="n">${n || ""}</span><span>${esc(p.label)}</span></label>`; }).join("")
+      + `</div><div class="rq-now"><div><span>Answer now</span><span class="len"></span></div><p></p></div>`
+      + `<button type="button" class="rq-del" data-act="del">Delete request</button></div></section>`;
+  }
+  function drawAskTab() {
+    const key = JSON.stringify(asks());
+    if (key !== askDrawn) {
+      askDrawn = key;
+      const at = document.activeElement?.closest?.(".rq") ? [document.activeElement.closest(".rq").dataset.i, document.activeElement.dataset.act, document.activeElement.dataset.k] : null;
+      $("rq-list").innerHTML = asks().map(requestHtml).join("") || `<p class="note">No requests. New request adds one.</p>`;
+      if (at) document.querySelector(`#rq-list .rq[data-i="${at[0]}"] [data-act="${at[1]}"]${at[2] ? `[data-k="${at[2]}"]` : ""}`)?.focus();
+    }
+    drawAnswers();
+  }
+  // A draft's checks, in place: the box he's typing in stays as it is.
+  function drawChecks(i) {
+    const box = document.querySelector(`#rq-list .rq[data-i="${i}"]`); if (!box) return;
+    box.querySelector(".rq-checks").innerHTML = checksHtml(i);
+    box.querySelector('[data-act="add"]').disabled = !(drafts[i] || "").trim() || (checks[i] || []).some(c => c.kind === "refused");
+  }
+  async function saveAsks(next) {
+    if (!live) { toast("Requests are saved through Soma when it's running"); return; }
+    try {
+      const r = await fetch("/api/asks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ asks: next }), signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(r.status === 400 ? "a phrase is on two requests" : `HTTP ${r.status}`);
+      const s = await r.json(); state.settings = s.settings; state.status = s.status; drawAskTab(); toast("Saved");
+    } catch (err) { banner(`Requests not saved: ${err.message}.`); }
+  }
+  const edit = (i, change) => { const next = structuredClone(asks()); change(next[i], next); return next; };
+  let checkTimer = 0;
+  function checkDraft(i, text) {
+    clearTimeout(checkTimer);
+    checkTimer = setTimeout(async () => {
+      if (!live || !text.trim()) { checks[i] = []; drawChecks(i); return; }
+      try {
+        const r = await fetch("/api/asks/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, index: i }), signal: AbortSignal.timeout(5000) });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        checks[i] = (await r.json()).checks; drawChecks(i);
+      } catch (err) { banner(`Phrase not checked: ${err.message}.`); }
+    }, 250);
+  }
+  $("rq-list").addEventListener("input", e => {
+    const box = e.target.closest(".rq"); if (!box || e.target.dataset.act !== "draft") return;
+    const i = +box.dataset.i; drafts[i] = e.target.value;
+    box.querySelector('[data-act="add"]').disabled = true; // until it's checked
+    checkDraft(i, e.target.value);
   });
-  $("calls").addEventListener("scroll", () => { const l = $("calls"); chatFollow = l.scrollHeight - l.scrollTop - l.clientHeight < 40; });
-  async function askSoma(e) {
-    e.preventDefault();
-    const box = $("ask-in"), text = box.value.trim(); if (!text) return;
-    if (!live) { toast("Questions go through Soma when it's running"); return; }
-    try {
-      const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(10000) });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const next = await r.json(); state.status = next.status; box.value = ""; chatFollow = true; drawCalls();
-      for (const ms of [300, 900]) setTimeout(() => void poll(), ms); // the answer comes with Soma's next frame; poll shows its own failures
-    } catch (err) { banner(`Not asked: ${err.message}. Is Soma running?`); }
-  }
-  $("ask").addEventListener("submit", e => void askSoma(e)); // askSoma shows its own failures in the banner
-  // The chat's mic button (12-27, his): held, it records a clip as the wheel's key does; Soma ends one it never hears let go
-  // of after 20 s. Mouse, touch, or Space/Enter held.
-  const talk = $("ask-talk");
-  let talking = false;
-  async function holdTalk(down) {
-    if (down === talking) return;
-    if (down && !live) { toast("The mic goes through Soma when it's running"); return; }
-    talking = down; talk.setAttribute("aria-pressed", String(down)); talk.textContent = down ? "Listening... let go" : "Hold to talk";
-    try {
-      const r = await fetch("/api/ask/hold", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ down }), signal: AbortSignal.timeout(5000) });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    } catch (err) { banner(`Mic button: ${err.message}. Is Soma running?`); }
-  }
-  talk.addEventListener("pointerdown", e => { talk.setPointerCapture(e.pointerId); void holdTalk(true); }); // holdTalk shows its own failures
-  for (const up of ["pointerup", "pointercancel", "lostpointercapture"]) talk.addEventListener(up, () => void holdTalk(false));
-  talk.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); void holdTalk(true); } });
-  talk.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); void holdTalk(false); } });
-  talk.addEventListener("blur", () => void holdTalk(false));
+  $("rq-list").addEventListener("change", e => {
+    const box = e.target.closest(".rq"); if (!box) return;
+    const i = +box.dataset.i, act = e.target.dataset.act, k = e.target.dataset.k;
+    if (act === "piece") void saveAsks(edit(i, r => { r.pieces = e.target.checked ? [...r.pieces.filter(p => p !== k), k] : r.pieces.filter(p => p !== k); }));
+    if (act === "who") void saveAsks(edit(i, r => { r.who = e.target.value.trim(); }));
+  });
+  $("rq-list").addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.dataset.act === "draft") { e.preventDefault(); e.target.closest(".rq").querySelector('[data-act="add"]').click(); }
+  });
+  $("rq-list").addEventListener("click", e => {
+    const b = e.target.closest("button[data-act]"), box = e.target.closest(".rq"); if (!b || !box) return;
+    const i = +box.dataset.i, act = b.dataset.act;
+    if (act === "add" && !b.disabled) { const text = drafts[i] || ""; drafts[i] = ""; checks[i] = []; void saveAsks(edit(i, r => { r.phrases = [...r.phrases, text]; })); }
+    if (act === "rm") void saveAsks(edit(i, r => { r.phrases = r.phrases.filter((_, j) => j !== +b.dataset.j); }));
+    if (act === "about" && b.dataset.k !== asks()[i].about) void saveAsks(edit(i, r => { r.about = b.dataset.k; r.pieces = []; r.who = ""; }));
+    if (act === "del" && confirm(`Delete ${asks()[i].phrases[0] ? `"${asks()[i].phrases[0]}"` : "this request"}?`)) void saveAsks(edit(i, (_, all) => all.splice(i, 1)));
+  });
+  $("rq-new").addEventListener("click", () => void saveAsks([...asks(), { phrases: [], about: "carAhead", pieces: [], who: "" }])); // saveAsks shows its own failures
+  $("rq-reset").addEventListener("click", () => { if (confirm("Put every request back to the starting ones? Yours go.")) void saveAsks(structuredClone((state.ask || {}).starting || [])); });
 
   function drawStatus() {
     const st = state.status || {};
@@ -1319,7 +1393,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       banner(fromSoma ? "Soma is restarting or closed. Reconnecting..." : "Preview: Soma isn't running here, so these are sample settings and changes aren't saved.");
       live = false;
     }
-    drawValues(); drawPanel(); drawStatus(); drawCalls(); drawAsks();
+    drawValues(); drawPanel(); drawStatus(); drawCalls(); drawAskTab();
   }
 
   async function poll() {
@@ -1338,7 +1412,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       }
       const before = state.status || {};
       if (!same(next.mics, state.mics)) { state.mics = next.mics; drawPanel(); } // the Quest's mic comes and goes with Link
-      state.status = next.status; drawStatus(); drawCalls(); drawAsks();
+      state.status = next.status; drawStatus(); drawCalls(); drawAskTab();
       if (!same(before.licence, next.status.licence)) redrawField("desiredSafetyRating"); // its note names the licence
       refreshDone(next.status.refresh || {});
       // races.db changed (a practice read, a Refresh, a finished recording) or the session moved: the tracks list again,
@@ -1347,7 +1421,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       if (changed || (before.track || {}).id !== (next.status.track || {}).id) loadTracks(changed);
       document.dispatchEvent(new CustomEvent("soma:status", { detail: next.status }));
       if (scanning && !next.scanningTracks) { scanning = false; drawScan(); pickTrack(picked); toast("Track maps updated"); }
-    } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); drawAsks(); }
+    } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); drawAnswers(); }
   }
 
   // Motion: "enter" plays a page's entrance (CSS), then comes off so a redraw after an edit doesn't move.
@@ -1368,7 +1442,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     for (const t of tabs) t.setAttribute("aria-selected", String(t.dataset.page === name));
     for (const s of document.querySelectorAll("section[data-page]")) s.hidden = s.dataset.page !== name;
     if (shownPage() !== was) enter(shownPage()); // the tab he's on again doesn't replay
-    if (name === "said" && chatFollow) $("calls").scrollTop = $("calls").scrollHeight; // hidden, it couldn't scroll
+    if (name === "said" && saidFollow) $("calls").scrollTop = $("calls").scrollHeight; // hidden, it couldn't scroll
     history.replaceState(null, "", `#${name}`);
     remember("page", name);
   }

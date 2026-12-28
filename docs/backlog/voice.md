@@ -106,6 +106,9 @@ Parked:
   - **The list beside the chat (12-28, his: "a live list of calls and expected replies"):** "You can ask" on What Soma said,
     each update with its words and what Soma would answer now, worked out once a second from the frames; a name clicked asks
     it in the chat. Built from `Requests.Known`, so a new update shows up there and in the chat's "I know" on its own.
+  - **Gone (12-28, his: "a half-baked thought ... not needed anymore"):** the typing box, Hold to talk, the word matcher
+    and the list beside the chat; the Ask tab (Requests you build) took their place. What Soma said is the log again,
+    with his questions on the key.
 
 ### Render ahead
 

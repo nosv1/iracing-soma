@@ -194,8 +194,7 @@ Soma listens on Windows' default and moves to it within 5 s (the log says which)
 | When | Do | Check |
 | --- | --- | --- |
 | On the page, before driving | hold the key, ask anything, let go | two quiet pips; the log has `question key down` and `question clip: ... (N s, the mic)`; What Soma said shows "(asked aloud ...)" |
-| Same, typed | What Soma said, type a question, Send | your line, then Soma's written "I can't answer that yet ..."; the log has `asked (typed): ...` |
-| On track, page open | What Soma said, "You can ask" | each update's answer changes as the race does (gap, place, fuel); a name clicked gets the same line in the chat |
+| On track, page open | the Ask tab | each request's answer changes as the race does (gap, place, fuel); type a phrase another request has: "Can't add" |
 | In the race, anywhere | ask what you'd want to know: gaps, fuel, laps left, a driver by name, the car ahead | a pip after each, unless a call was playing |
 | After the race | nothing | the clips are in the recording's `questions` folder, one per question |
 
@@ -204,7 +203,7 @@ Claude then runs them through Whisper and counts: words right, names right, how 
 **Runs:**
 - 12-27, ARCA Michigan (`20261227-194636`): 7 clips, all saved, pips heard; the mic left on Windows' default (in VR, loud
   enough: -23 to -28 dB). Scored in [voice-trials.md](../voice-trials.md): 6 of 7 with Whisper small, primed. Not tried: the
-  mic picker in VR, the chat between sessions.
+  mic picker in VR.
 
 ## Pages update live
 

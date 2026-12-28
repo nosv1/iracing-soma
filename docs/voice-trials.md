@@ -4,7 +4,7 @@ His bar (12-27): "If DRE is the standard, we need to be extremely better than it
 repeat himself. Every run of his clips through a recognizer is scored here against what he actually said, so a change
 to the model, the priming or the matching shows up as a number, not a feeling.
 
-**How the clips are made:** the wheel's question key (or the chat's Hold to talk), 16 kHz mono, from 0.5 s before the key
+**How the clips are made:** the wheel's question key (the chat's Hold to talk until 12-28), 16 kHz mono, from 0.5 s before the key
 to 0.3 s after; saved in the recording's `questions` folder (see [Running](wiki/running.md) and the human test Question
 clips). **How a run is made:** faster-whisper 1.2.1 on the CPU (int8, 8 threads, beam 5, English), each model plain and
 **primed** (Whisper's initial prompt: the update words and the session's driver names). Throwaway script, scratchpad.
