@@ -326,6 +326,7 @@ S2   3360.58  spotter   Clear
 S2   3365.38  engineer  Contact, you're at 12x
 S2   3373.68  engineer  Meatball
 S2   3374.88  engineer  Pace car is rolling, 20 seconds behind you
+S2   3419.18  engineer  Pace car in turn 2
 S2   3423.38  engineer  Off track, you're at 13x
 S2   3444.28  engineer  Stopping for 4 tyres, 35 litres of fuel, tearoff and fast repair
 S2   3454.58  engineer  Box in 5

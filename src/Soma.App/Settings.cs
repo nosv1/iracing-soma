@@ -138,8 +138,8 @@ internal sealed record SomaSettings
     /// <summary>Turn numbers on the first out lap of practice: said this long before each turn (12-19).</summary>
     public double TurnLeadS { get; init; } = TurnIntro.DefaultLeadS;
 
-    /// <summary>Where the pace car is, ovals (12-25): seconds between two of them; and when he's in the pack, so they stop: a car this
-    /// close ahead (m), at no more than this times the pace car's speed.</summary>
+    /// <summary>Where the pace car is, ovals (12-25): seconds between two of them; and when he's in the pack, so they stop: every car from
+    /// him up to the pace car this close to the next (m, 12-28), at no more than this times the pace car's speed.</summary>
     public double PaceCarApartS { get; init; } = PaceCarWatch.DefaultApartS;
     public double PaceCarPackGapM { get; init; } = PaceCarWatch.DefaultPackGapM;
     public double PaceCarPackSpeed { get; init; } = PaceCarWatch.DefaultPackSpeed;

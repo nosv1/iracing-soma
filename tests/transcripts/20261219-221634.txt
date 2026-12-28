@@ -43,6 +43,7 @@ S2    177.17  spotter   Car left
 S2    180.47  spotter   Clear
 S2    195.47  engineer  Stay out. Fuel to the end, 18 laps spare, tyres 0 of 14
 S2    198.17  engineer  Pace car is rolling, 2 seconds ahead
+S2    204.67  engineer  Pace car in turn 2
 S2    405.95  engineer  Get ready
 S2    412.55  engineer  Pace car in the pits
 S2    421.17  engineer  Green
@@ -111,6 +112,7 @@ S2   1556.68  engineer  2
 S2   1557.68  engineer  1
 S2   1573.48  engineer  Cold tyres
 S2   1573.48  engineer  Fueled to the end
+S2   1592.88  engineer  Pace car entering turn 3
 S2   1599.18  engineer  Remember, cold tyres
 S2   1602.88  engineer  Pace car in turn 4
 S2   1611.78  engineer  Pace car on the front stretch

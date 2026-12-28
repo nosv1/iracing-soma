@@ -10,7 +10,7 @@ internal sealed class PaceCarWatch
     /// <summary>Claude's default: short tracks go by every 3 to 5 s.</summary>
     public const double DefaultApartS = 6;
 
-    /// <summary>In the pack: a car (or the pace car) this close ahead.</summary>
+    /// <summary>In the pack: every car in the line from him up to the pace car this close to the next (his, 12-28).</summary>
     public const double DefaultPackGapM = 150;
 
     /// <summary>In the pack: no quicker than this times the pace car (115 km/h at Michigan, up to 147 in line, 200 catching it).</summary>
@@ -29,7 +29,7 @@ internal sealed class PaceCarWatch
     public double PackGapM { get; set; } = DefaultPackGapM;
     public double PackSpeed { get; set; } = DefaultPackSpeed;
 
-    /// <summary>In line behind the pace car (or caught up to those who are).</summary>
+    /// <summary>In line behind the pace car: an unbroken line of cars from him up to it.</summary>
     public bool InPack { get; private set; }
 
     private double? _prev;
@@ -91,9 +91,7 @@ internal sealed class PaceCarWatch
             (InPack, _slowSince) = (false, null);
             return;
         }
-        double gapM = session.TrackLengthM * session.Cars.Values
-            .Where(c => c.Idx != me.Idx && c.TrackSurface == TrackSurface.OnTrack && !c.OnPitRoad && c.LapDist >= 0).Take(IrsdkVars.CarSlots)
-            .Select(c => Ahead(me.LapDist, c.LapDist)).Append(Ahead(me.LapDist, paceDist)).Min();
+        double gapM = WidestLinkM(session, me, paceDist);
         if (InPack)
         {
             InPack = gapM <= PackGapM * LostGap && session.SpeedMs <= pace * PackSpeed * LostSpeed;
@@ -103,6 +101,23 @@ internal sealed class PaceCarWatch
         bool inLine = gapM <= PackGapM && session.SpeedMs <= pace * PackSpeed;
         _slowSince = inLine ? _slowSince ?? session.SessionTime : null;
         InPack = _slowSince is { } since && session.SessionTime - since >= PackHoldS;
+    }
+
+    /// <summary>The widest gap in the line from him up to the pace car, metres (his, 12-28: "as soon as it's all one clump"). Not just
+    /// the car ahead: 12-09 Pocono, 3369 s, he was 108 m behind a car slowing for the caution with the pace car 3,354 m on.</summary>
+    private static double WidestLinkM(Session session, Car me, double paceDist)
+    {
+        double toPace = Ahead(me.LapDist, paceDist);
+        IEnumerable<double> line = session.Cars.Values
+            .Where(c => c.Idx != me.Idx && c.TrackSurface == TrackSurface.OnTrack && !c.OnPitRoad && c.LapDist >= 0).Take(IrsdkVars.CarSlots)
+            .Select(c => Ahead(me.LapDist, c.LapDist)).Where(d => d < toPace).Order().Append(toPace);
+        double at = 0, widest = 0;
+        foreach (double d in line)
+        {
+            widest = Math.Max(widest, d - at);
+            at = d;
+        }
+        return widest * session.TrackLengthM;
     }
 }
 

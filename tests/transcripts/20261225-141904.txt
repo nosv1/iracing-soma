@@ -33,7 +33,9 @@ S2    278.27  spotter   Clear
 S2    279.57  spotter   Car right
 S2    281.07  spotter   Clear
 S2    293.77  engineer  Pace car is rolling, 8 seconds behind you
+S2    301.37  engineer  Pace car entering turn 1
 S2    312.97  engineer  Pace car in turn 2
+S2    326.87  engineer  Pace car on the back straight
 S2    361.57  engineer  Pace car entering turn 3
 S2    369.07  engineer  Stay out. Fuel to the end, 5 laps spare, tyres 0 of 7
 S2    375.57  engineer  Pace car in turn 4
@@ -74,6 +76,7 @@ S2    826.87  spotter   Clear
 S2    857.47  engineer  Faster than P4 by 0.1 seconds / Gap to P4 ahead is 1.4 seconds / You'll catch them in 6 laps
 S2    857.47  engineer  Fastest lap, P13, 51.96
 S2    888.47  engineer  Pace car is rolling, 25 seconds ahead
+S2    899.77  engineer  Pace car entering turn 1
 S2    913.57  engineer  Pace car in turn 2
 S2    925.47  engineer  Stay out. Fuel to the end, 7 laps spare, tyres 3 of 6
 S2    927.47  engineer  Pace car on the back straight
@@ -149,6 +152,7 @@ S2   1849.17  spotter   Clear
 S2   1898.87  engineer  Slowest ahead is P7, 0.5 quicker
 S2   1930.57  engineer  Pace car is rolling, 25 seconds ahead
 S2   1932.77  engineer  Contact, you're at 4x, 2 over your allowance, keep it clean
+S2   1941.87  engineer  Pace car entering turn 1
 S2   1955.77  engineer  Pace car in turn 2
 S2   1969.57  engineer  Pace car on the back straight
 S2   1971.37  engineer  6 laps to go
