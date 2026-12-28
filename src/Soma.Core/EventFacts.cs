@@ -432,6 +432,12 @@ internal sealed record TurnFact(IReadOnlyList<int> Numbers) : EventFact
     };
 }
 
+/// <summary>His slowest speed through a turn against his best lap's there, practice (his, 12-28), in km/h. Placeholder wording.</summary>
+internal sealed record MinSpeedFact(int Turn, int DiffKph) : EventFact
+{
+    public override string ToSpeech() => $"Turn {Turn}, {Math.Abs(DiffKph)} {(DiffKph < 0 ? "slower" : "faster")}";
+}
+
 /// <summary>What the stop is for, said on entering pit road (Chris, 12-09, from DRE: "if tire change
 /// was ticked and fuel ... and windshield, it would say stopping for that"). Placeholder wording.</summary>
 internal sealed record PitServiceFact(PitService Service, double FuelL) : EventFact

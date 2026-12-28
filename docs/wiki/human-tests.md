@@ -182,6 +182,20 @@ Any oval race with a caution (12-25, trucks or ARCA); no setup. The recordings c
 | In line behind it | nothing more | whether it stopped too early or too late |
 | Lights out, before the pace car pits | "Get ready", then "Pace car in the pits" | enough time for second gear |
 
+## Minimum speeds in practice
+
+Any practice session, a few clean laps (12-28, first at Motegi). The turns are the Track tab's; check they sit where you'd
+call the turns before relying on the numbers.
+
+| When | Soma says | Look at |
+| --- | --- | --- |
+| Out lap and first timed lap | nothing | no best lap yet, and the out lap never counts |
+| After a green lap, on the way out of a turn | "Turn 5, 4 slower" / "Turn 8, 3 faster" when 3 km/h or more off your best lap there | said soon enough after the turn to still remember it; the number matching the corner you felt |
+| A turn within 3 km/h of your best | nothing | too quiet or too chatty: the panel's "from" |
+| A spin or off in a turn | nothing for that turn | |
+
+**Runs:** none yet.
+
 ## Question clips
 
 His, 12-27: "a crap shoot of audio to process". Soma records what he asks and answers nothing yet; the clips are the test set

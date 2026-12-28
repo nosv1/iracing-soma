@@ -35,7 +35,7 @@ internal sealed class BestLapWatch
         foreach (Car car in session.Cars.Values)
         {
             // His class only (12-13): another class's laps aren't his session's best.
-            if (car.Events.Contains(CarEvent.NewLap) && car.InFrame(session) && (me is null || car.SameClass(me)) && NewLapS(session, car) is { } lapS
+            if (car.Events.Contains(CarEvent.NewLap) && car.InFrame(session) && (me is null || car.SameClass(me)) && GreenLapS(session, car) is { } lapS
                 && NewBest(session, car, lapS) is { } best && (_pending is not { SessionBest: true } || best.SessionBest))
             {
                 _pending = best; // the newest wins; a session best over his own
@@ -91,8 +91,8 @@ internal sealed class BestLapWatch
         return best;
     }
 
-    /// <summary>The lap this car just finished, when it's a timed green lap and plausible.</summary>
-    private static double? NewLapS(Session session, Car car)
+    /// <summary>The lap a car just finished, when it counts: green, after lap 1, not taken back (also the minimum speeds' best lap).</summary>
+    public static double? GreenLapS(Session session, Car car)
     {
         // Green laps only: no pit road or caution in it, and not a lap iRacing took back (Car: 45.25 against a 52.49 best).
         if (!car.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps) || laps.Count == 0
