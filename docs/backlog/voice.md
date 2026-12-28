@@ -33,6 +33,13 @@ Parked:
     the reply is rendered ahead and said in the next call window, as the other engineer calls are (the scheduler's unused
     "When asked" moment). Priming from Soma's own call catalog plus the session's drivers (Claude's, his OK in spirit:
     "having a primed list makes sense").
+  - **Laps to the fuel window, laps to must pit (his, 12-28):** "we need laps till fuel window opens and laps till must
+    pit"; laps till tyres isn't needed ("usually those come with the fuel window"). An answer when asked, not a planned
+    call ("this will come from a driver request ... now we have the ability to request information from Soma"). The race
+    milestones already say how much race is left. The numbers exist: the fuel window call's "opens" and "box by" laps
+    (`FuelWindowWatch`, strategy-math §11). The same ask as the Glen debrief's D5 ("how many laps left, or are we taking
+    tires next stop") and its note on reminders 10, 5, 3, 1 laps before the stop. Open, his: the words he'll use, and
+    whether the answer adds the tyres the next stop takes (D5's second question).
 
 ### DRE's voice commands as a menu
 
