@@ -82,4 +82,45 @@ public class AskRequestsTests
         Assert.Null(AskRequests.Named("nobody here", s));
         Assert.Null(AskRequests.Named("mclaren", s)); // two 720S here: which one isn't a guess
     }
+
+    /// <summary>The checks as he types (his, 12-28): the same phrase is refused; one inside another, or a couple of letters
+    /// off one, is said; a driver, number or make in the session is said too.</summary>
+    [Fact]
+    public void APhraseIsCheckedAgainstTheRest()
+    {
+        IReadOnlyList<AskRequest> asks = AskRequests.Starting;
+        DriverEntry[] drivers = [new(3, "George Sample", UserId: 1, CarName: "McLaren 720S GT3 EVO", CarNumber: "27")];
+        Assert.True(AskChecks.Refuses(AskChecks.Of("Fuel update", 0, asks, drivers)));
+        Assert.Contains(AskChecks.Of("gap", 0, asks, drivers), c => c.Kind == AskCheckKind.Inside && c.Text.Contains("gap behind", StringComparison.Ordinal));
+        Assert.Contains(AskChecks.Of("lap ahead", 0, asks, drivers), c => c.Kind == AskCheckKind.SoundsLike && c.Text.Contains("gap ahead", StringComparison.Ordinal));
+        Assert.Contains(AskChecks.Of("mclaren gap", 0, asks, drivers), c => c.Kind == AskCheckKind.SoundsLike);
+        Assert.Contains(AskChecks.Of("car 27", 0, asks, drivers), c => c.Kind == AskCheckKind.SoundsLike);
+        Assert.Empty(AskChecks.Of("tyre wear", 0, asks, drivers));
+        Assert.Empty(AskChecks.Of("", 0, asks, drivers));
+    }
+
+    /// <summary>The starting requests pass their own checks: no phrase refused or close to another's.</summary>
+    [Fact]
+    public void TheStartingRequestsDontClash()
+    {
+        IReadOnlyList<AskRequest> asks = AskRequests.Starting;
+        for (int i = 0; i < asks.Count; i++)
+        {
+            AskRequest[] others = [.. asks.Where((_, j) => j != i)];
+            Assert.All(asks[i].Phrases, p => Assert.Empty(AskChecks.Of(p, -1, others, [])));
+        }
+    }
+
+    /// <summary>Rule 5: what the page or a hand-edited file sends is cleaned: phrases made normal and unique, pieces kept to
+    /// the subject's own, a car's name only on a named-car request; none at all is the starting ones.</summary>
+    [Fact]
+    public void SavedRequestsAreCleaned()
+    {
+        AskRequest messy = new([" Gap  Behind? ", "gap behind", ""], AskSubject.CarBehind, [Piece.CarGap, Piece.YourFuel, Piece.CarGap], "Kirk");
+        AskRequest clean = Assert.Single(AskRequests.Checked([messy, null]));
+        Assert.Equal(["gap behind"], clean.Phrases);
+        Assert.Equal([Piece.CarGap], clean.Pieces);
+        Assert.Equal("", clean.Who);
+        Assert.Equal(AskRequests.Starting.Count, AskRequests.Checked(null).Length);
+    }
 }

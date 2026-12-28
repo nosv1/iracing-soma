@@ -111,6 +111,24 @@ internal static class AskRequests
         return hits.Length == 1 ? session.Cars.GetValueOrDefault(hits[0].CarIdx) : null;
     }
 
+    /// <summary>Rule 5: requests from the page or a hand-edited file, cleaned: at most <see cref="MaxRequests"/>, each with its
+    /// phrases normal, unique and short, its pieces its subject's own, once each; null or none read are the starting ones.</summary>
+    public static AskRequest[] Checked(IReadOnlyList<AskRequest?>? asks)
+    {
+        if (asks is null)
+        {
+            return [.. Starting];
+        }
+        return [.. asks.Take(MaxRequests).OfType<AskRequest>().Where(r => Enum.IsDefined(r.About)).Select(r => r with
+        {
+            Phrases = [.. (r.Phrases ?? []).Take(MaxPhrases * 2).Select(Normal).Where(p => p.Length is > 0 and <= MaxPhraseChars)
+                .Distinct().Take(MaxPhrases)],
+            Pieces = [.. (r.Pieces ?? []).Take(Enum.GetValues<Piece>().Length * 2).Where(Enum.IsDefined).Distinct()
+                .Where(p => AskPieces.Of(p).Group == AskPieces.GroupOf(r.About))],
+            Who = r.About == AskSubject.NamedCar ? (r.Who ?? "").Trim() is { Length: <= MaxPhraseChars } who ? who : "" : "",
+        })];
+    }
+
     private static string NoCar(AskRequest request, Session session) => request.About switch
     {
         AskSubject.CarAhead => session.PlayerCar?.Position == 1 ? "You're leading." : "No car ahead yet.",

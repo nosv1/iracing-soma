@@ -126,8 +126,7 @@ internal static class Program
         using WheelInput? wheel = options.Interactive ? new WheelInput() : null;
         using QuestionMic? mic = wheel is null ? null : StartQuestions(wheel, settings, () => recorder?.Folder, (audio, said, pipeline));
         ui.Wheel = wheel;
-        ui.Ask = options.Interactive ? text => Asked(said, pipeline, text) : null;
-        ui.HoldToAsk = mic is null ? null : mic.Hold;
+        ui.Drivers = () => pipeline.Info?.Drivers ?? [];
         Log.Info($"settings page: {WebUi.Url}");
         if (options.Interactive)
         {
@@ -197,12 +196,7 @@ internal static class Program
             : null, // the safety rating setting's note (12-24)
         raceDbChanges = RaceDb.Changes.Count, // every tab draws again after anything is read into races.db (12-11)
         calls = said.Recent(),
-        // What he can ask and its answer now (his, 12-28); no answer out of a session, as the chat says then.
-        asks = Requests.Known.Select((k, i) => new
-        {
-            name = k.Name, words = k.Words,
-            answer = pipeline.InSession ? pipeline.AnswersNow?.ElementAtOrDefault(i) : null,
-        }),
+        askAnswers = pipeline.InSession ? pipeline.AnswersNow : null, // the Ask tab's, in its requests' order (12-28)
         // The header's Refresh (12-19): under way, when races.db last had this session, and how the last one went.
         refresh = new { running = refresh.Running, done = refresh.Done, readUtc = watch.LastReadUtc, last = refresh.Last?.ToString() },
         // The session being recorded, as the Debrief keys it: the Debrief follows it (12-19, his).
@@ -499,31 +493,6 @@ internal static class Program
                 to.Said.Add(CallLog.You, $"(asked aloud, {seconds.ToString("0.0", CultureInfo.InvariantCulture)} s; not heard yet: the clips are read after the race)", null, to.Pipeline.Clock);
             },
         });
-    }
-
-    /// <summary>A question typed in the chat (his, 12-27): written answers only ("text for text"). Words it knows get the call
-    /// they ask for, from the next frame; the rest are noted for the question list. Every one is logged.</summary>
-    private static void Asked(CallLog said, Pipeline pipeline, string text)
-    {
-        said.Add(CallLog.You, text, null, pipeline.Clock);
-        Request? request = Requests.Match(text);
-        Log.Info($"asked (typed): {text} -> {request?.ToString() ?? "not known"}");
-        if (request is not { } known)
-        {
-            said.Add(CallLog.Soma, CallLog.NotYet, null, pipeline.Clock);
-        }
-        else if (!pipeline.InSession)
-        {
-            said.Add(CallLog.Soma, "Not in a session, so nothing to answer from.", null, pipeline.Clock);
-        }
-        else
-        {
-            pipeline.Ask(known, answer =>
-            {
-                said.Add(CallLog.Soma, answer, null, pipeline.Clock);
-                Log.Info($"answered (written): {answer}");
-            });
-        }
     }
 
     private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said, bool live)

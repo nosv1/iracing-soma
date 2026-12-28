@@ -41,7 +41,6 @@ internal sealed class QuestionMic : IDisposable
     private int _following;
     private bool _disposed;
     private bool _wasHeld;
-    private long _pageHeldAtMs = -1; // when the chat's mic button went down; -1 up
     private DateTime _pressedAt;
 
     private QuestionMic(QuestionMicInputs inputs)
@@ -59,9 +58,6 @@ internal sealed class QuestionMic : IDisposable
         mic.Follow();
         return mic;
     }
-
-    /// <summary>The chat's mic button (his, 12-27), held or let go: a second question key, for the desk.</summary>
-    public void Hold(bool down) => Interlocked.Exchange(ref _pageHeldAtMs, down ? Environment.TickCount64 : -1);
 
     /// <summary>Windows' recording devices, by name (cut to 31 characters by Windows).</summary>
     public static List<string> Names()
@@ -182,14 +178,12 @@ internal sealed class QuestionMic : IDisposable
             {
                 return; // the mic being replaced
             }
-            long at = Interlocked.Read(ref _pageHeldAtMs);
-            bool page = at >= 0 && Environment.TickCount64 - at <= MaxClipS * 1000; // a let-go lost on the way: up after the longest clip
-            bool held = page || Chord.IsHeld(_inputs.Key(), _inputs.Wheel.Held);
+            bool held = Chord.IsHeld(_inputs.Key(), _inputs.Wheel.Held);
             if (held && !_wasHeld)
             {
                 _clip.Start();
                 _pressedAt = DateTime.Now;
-                Log.Info(page ? "question key down (the chat's mic button)" : "question key down");
+                Log.Info("question key down");
             }
             else if (!held && _wasHeld)
             {

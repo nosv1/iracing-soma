@@ -246,57 +246,19 @@ internal sealed class Pipeline(
         _told.Enqueue(fact);
     }
 
-    /// <summary>Rule 3: questions from the chat waiting for a frame.</summary>
-    public const int MaxAsked = 8;
-
-    private readonly System.Collections.Concurrent.ConcurrentQueue<(Request Request, Action<string> Reply)> _asked = new();
     private long _frameAtMs = long.MinValue / 2;
 
-    /// <summary>Frames are coming (live, or a replay playing): a question gets its answer within one.</summary>
+    /// <summary>Frames are coming (live, or a replay playing): the Ask tab's answers are the race's now.</summary>
     public bool InSession => Environment.TickCount64 - Interlocked.Read(ref _frameAtMs) < 2000;
 
-    /// <summary>A question from the chat (his, 12-27): answered with the next frame, from the race as it stands then, by
-    /// <paramref name="reply"/> on the frame thread. Any thread; "busy" when <see cref="MaxAsked"/> are already waiting.</summary>
-    public void Ask(Request request, Action<string> reply)
-    {
-        ArgumentNullException.ThrowIfNull(reply);
-        if (_asked.Count >= MaxAsked)
-        {
-            reply("Still answering the last ones");
-            return;
-        }
-        _asked.Enqueue((request, reply));
-    }
-
-    /// <summary>The questions from the chat, each answered from this frame.</summary>
-    private void AnswerAsked(Session session, SomaSettings rules)
-    {
-        if (_asked.IsEmpty)
-        {
-            return;
-        }
-        string clock = RaceClock.Of(session).Label();
-        for (int i = 0; i < MaxAsked && _asked.TryDequeue(out (Request Request, Action<string> Reply) q); i++)
-        {
-            q.Reply(AnswerLine(q.Request, session, rules, clock));
-        }
-    }
-
-    /// <summary>The calls a request asks for, named as they'd be said, as one written line.</summary>
-    private string AnswerLine(Request request, Session session, SomaSettings rules, string clock)
-    {
-        List<EventFact> facts = Requests.Answer(request, session, _player, (rules.AroundRangeS, clock));
-        return string.Join(". ", facts.Select(f => Named(f, said: false).ToSpeech().Replace("\n", ". ", StringComparison.Ordinal).TrimEnd('.'))) + ".";
-    }
-
-    /// <summary>How often the page's list of what he can ask works out its answers (12-28): a second, like the page's poll.</summary>
+    /// <summary>How often the Ask tab's answers are worked out (12-28): a second, like the page's poll.</summary>
     public const int AnswersNowEveryMs = 1000;
 
     private string[]? _answersNow;
     private long _answersAtMs = long.MinValue / 2;
 
-    /// <summary>What each of <see cref="Requests.Known"/> would answer now, in its order, for the page (his, 12-28: "a live
-    /// list of calls and expected replies"); null before the first frame.</summary>
+    /// <summary>What each of his requests (<see cref="SomaSettings.Asks"/>) would answer now, in their order, for the Ask tab
+    /// (his, 12-28); null before the first frame.</summary>
     public IReadOnlyList<string>? AnswersNow => Volatile.Read(ref _answersNow);
 
     private void UpdateAnswersNow(Session session, SomaSettings rules)
@@ -307,8 +269,8 @@ internal sealed class Pipeline(
             return;
         }
         _answersAtMs = now;
-        string clock = RaceClock.Of(session).Label();
-        Volatile.Write(ref _answersNow, [.. Requests.Known.Select(k => AnswerLine(k.Request, session, rules, clock))]);
+        (string, double) asOf = (RaceClock.Of(session).Label(), rules.AroundRangeS);
+        Volatile.Write(ref _answersNow, [.. rules.Asks.Select(r => AskRequests.Answer(r, session, _player, asOf))]);
     }
 
     /// <summary>The type of the session under way (the practice call is practice only, 12-11).</summary>
@@ -842,8 +804,7 @@ internal sealed class Pipeline(
             SetWindowService();
             SetPenaltyTicks();
             Volatile.Write(ref _clock, RaceClock.Of(_session));
-            AnswerAsked(_session, current ?? Defaults); // the chat's questions, from this frame (12-27)
-            UpdateAnswersNow(_session, current ?? Defaults); // and the page's list of what he can ask (12-28)
+            UpdateAnswersNow(_session, current ?? Defaults); // the Ask tab's answers now (12-28)
             Volatile.Write(ref _sessionType, (int)_session.SessionType);
             Volatile.Write(ref _sessionState, (int)_session.State);
             Volatile.Write(ref _sessionNum, _session.SessionNum);

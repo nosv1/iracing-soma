@@ -78,6 +78,16 @@ internal static class AskPieces
         new(Piece.RaceInPits, PieceGroup.Race, "Cars in the pits", n => CarSaid.InPits(n.Session)),
     ];
 
+    /// <summary>Each subject as the Ask tab names it, in its order.</summary>
+    public static IReadOnlyList<(AskSubject Subject, string Label)> Subjects { get; } =
+    [
+        (AskSubject.CarAhead, "Car ahead"),
+        (AskSubject.CarBehind, "Car behind"),
+        (AskSubject.NamedCar, "A car"),
+        (AskSubject.You, "You"),
+        (AskSubject.Race, "The race"),
+    ];
+
     /// <summary>The group a subject's pieces come from.</summary>
     public static PieceGroup GroupOf(AskSubject subject) => subject switch
     {

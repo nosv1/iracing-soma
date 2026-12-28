@@ -63,19 +63,20 @@ public sealed class QuestionClipsTests
         Assert.Equal([B(1), B(2)], Done(capture.Update([])));
     }
 
-    /// <summary>The chat (12-27): his lines and Soma's written answers have no session time, and the page reads them as JSON.</summary>
+    /// <summary>A question asked on the key is a line of his in What Soma said (12-27), with no session time; the page reads
+    /// it as JSON. Notes and the Debrief read these lines too (12-28).</summary>
     [Fact]
-    public void AChatLineWithoutASessionTimeReachesThePage()
+    public void AnAskedLineWithoutASessionTimeReachesThePage()
     {
         var said = new Soma.App.CallLog();
-        said.Add(Soma.App.CallLog.You, "what's my gap to Kirk", null);
-        said.Add(Soma.App.CallLog.Soma, Soma.App.CallLog.NotYet, null);
+        said.Add(Soma.App.CallLog.You, "(asked aloud, 2.1 s; not heard yet: the clips are read after the race)", null);
+        said.Add("spotter", "Car left", 3008.5);
         said.Add("engineer", "Gap to P4 ahead is 0.9 seconds", 3009.234);
 
         using var json = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(said.Recent(), Soma.App.SettingsStore.Json));
         System.Text.Json.JsonElement[] lines = [.. json.RootElement.EnumerateArray()];
 
-        Assert.Equal(["you", "soma", "engineer"], lines.Select(l => l.GetProperty("who").GetString()));
+        Assert.Equal(["you", "spotter", "engineer"], lines.Select(l => l.GetProperty("who").GetString()));
         Assert.Equal(System.Text.Json.JsonValueKind.Null, lines[0].GetProperty("sessionS").ValueKind);
         Assert.Equal(3009.2, lines[2].GetProperty("sessionS").GetDouble());
     }
@@ -166,68 +167,11 @@ public sealed class ReplayStartTests
     }
 }
 
-/// <summary>The chat's updates (his, 12-27: "gap to car ahead, race update, strategy update ... fuel update"): his words to a
-/// call he already has, answered from the race as it stands.</summary>
-public sealed class RequestsTests
+/// <summary>The Ask tab's answers now (12-28): one for each of his requests, in their order, from the frames as they come.</summary>
+public sealed class AskAnswersTests
 {
-    [Theory]
-    [InlineData("gap to car ahead", "GapAhead")]
-    [InlineData("who's in front", "GapAhead")]
-    [InlineData("race update", "Race")]
-    [InlineData("where am I", "Race")]
-    [InlineData("fuel update", "Fuel")]
-    [InlineData("Strategy update?", "Strategy")]
-    [InlineData("when do I box", "Strategy")]
-    public void HisWordsAskForACall(string text, string expected) => Assert.Equal(Enum.Parse<Request>(expected), Requests.Match(text));
-
-    [Theory]
-    [InlineData("lap time around sebring")]
-    [InlineData("")]
-    [InlineData("fuelish")]
-    public void OtherWordsAreNoted(string text) => Assert.Null(Requests.Match(text));
-
-    /// <summary>Asked all through a race (the hand-made one with him P2, steady laps): each answer comes with the next frame, as
-    /// written calls, and once the gap is measured the gap answer is the gap call.</summary>
     [Fact]
-    public void EachUpdateIsAnsweredFromTheNextFrame()
-    {
-        var pipeline = new Soma.App.Pipeline(new Player(new PlayerConstants([])), null, (_, _) => { }, (_, _) => { });
-        var answers = new Dictionary<Request, List<string>>();
-        int frames = 0;
-        foreach (Frame frame in Recordings.Loader("laps_p2").Frames())
-        {
-            pipeline.Handle(frame);
-            if (++frames % 10 == 0)
-            {
-                foreach (Request request in Enum.GetValues<Request>())
-                {
-                    List<string> heard = answers.TryGetValue(request, out List<string>? list) ? list : answers[request] = [];
-                    pipeline.Ask(request, heard.Add);
-                }
-            }
-        }
-
-        int asked = answers[Request.Race].Count;
-        Assert.True(asked > 0, "no answers");
-        Assert.All(answers.Values, heard => Assert.Equal(asked, heard.Count));
-        Assert.Contains(answers[Request.GapAhead], a => a.Contains("Gap to P1", StringComparison.Ordinal)); // his place may go first, as on the calls
-        Assert.All(answers[Request.Race], a => Assert.StartsWith("You're P", a, StringComparison.Ordinal));
-        Assert.All(answers.Values.SelectMany(a => a), a => Assert.EndsWith(".", a, StringComparison.Ordinal));
-    }
-
-    /// <summary>The page's list of what he can ask (his, 12-28): every request is on it, with its words, and the chat's
-    /// answer to words it doesn't know names them all.</summary>
-    [Fact]
-    public void EveryRequestIsListedWithItsWords()
-    {
-        Assert.Equal(Enum.GetValues<Request>().Order(), Requests.Known.Select(k => k.Request).Order());
-        Assert.All(Requests.Known, k => Assert.All(k.Words, w => Assert.Equal(k.Request, Requests.Match(w))));
-        Assert.All(Requests.Known, k => Assert.Contains(k.Name.ToLowerInvariant(), Soma.App.CallLog.NotYet, StringComparison.Ordinal));
-    }
-
-    /// <summary>The list's answers now: one for each request, in its order, worked out from the frames as they come.</summary>
-    [Fact]
-    public void TheListAnswersEachRequestFromTheRace()
+    public void EachRequestIsAnsweredFromTheRace()
     {
         var pipeline = new Soma.App.Pipeline(new Player(new PlayerConstants([])), null, (_, _) => { }, (_, _) => { });
         Assert.Null(pipeline.AnswersNow);
@@ -237,8 +181,9 @@ public sealed class RequestsTests
         }
 
         IReadOnlyList<string> now = pipeline.AnswersNow ?? throw new InvalidOperationException("no answers");
-        Assert.Equal(Requests.Known.Count, now.Count);
-        Assert.StartsWith("You're P", now[Requests.Known.ToList().FindIndex(k => k.Request == Request.Race)], StringComparison.Ordinal);
+        Assert.Equal(AskRequests.Starting.Count, now.Count);
         Assert.All(now, a => Assert.EndsWith(".", a, StringComparison.Ordinal));
+        int race = AskRequests.Starting.ToList().FindIndex(r => r.About == AskSubject.Race);
+        Assert.StartsWith("You're P", now[race], StringComparison.Ordinal);
     }
 }

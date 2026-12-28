@@ -13,11 +13,8 @@ internal sealed class WebUi : IDisposable
     /// <summary>The wheel's buttons, for setting the question key; none in a replay.</summary>
     public WheelInput? Wheel { get; set; }
 
-    /// <summary>A question typed in the chat (12-27); none in a replay.</summary>
-    public Action<string>? Ask { get; set; }
-
-    /// <summary>The chat's mic button held (true) or let go (12-27); none in a replay.</summary>
-    public Action<bool>? HoldToAsk { get; set; }
+    /// <summary>This session's drivers, for the Ask tab's checks (12-28); none before a session loads.</summary>
+    public Func<IReadOnlyList<DriverEntry>>? Drivers { get; set; }
 
     /// <summary>Rule 3: a request body bigger than this is refused.</summary>
     private const int MaxBodyBytes = 64 * 1024;
@@ -428,6 +425,7 @@ internal sealed class WebUi : IDisposable
             TrackSections = current.TrackSections,
             QuestionButtons = current.QuestionButtons, // set by holding the buttons (/api/question/bind)
             QuestionMicName = current.QuestionMicName, // set by its own list (/api/question/mic)
+            Asks = current.Asks, // the Ask tab's own save (/api/asks)
             Unknown = current.Unknown,
         };
     }
@@ -649,11 +647,11 @@ internal sealed class WebUi : IDisposable
             case "/api/question/mic":
                 PickQuestionMic(context);
                 break;
-            case "/api/ask":
-                AskSoma(context);
+            case "/api/asks":
+                SaveAsks(context);
                 break;
-            case "/api/ask/hold":
-                HoldMic(context);
+            case "/api/asks/check":
+                CheckAsk(context);
                 break;
             case "/api/refresh":
                 Respond(context, 202, "application/json", _refresh() ? "{\"started\":true}" : "{\"started\":false}");
@@ -715,7 +713,16 @@ internal sealed class WebUi : IDisposable
         scanningTracks = _maps.Scanning,
         questionKeyWaiting = Wheel?.Capturing ?? false,
         mics = QuestionMic.Names(),
+        ask = AskCatalog, // the Ask tab's subjects and pieces, from the one list (12-28)
     }, SettingsStore.Json);
+
+    /// <summary>What the Ask tab offers: each subject with its group, each piece with its group and label.</summary>
+    private static readonly object AskCatalog = new
+    {
+        subjects = AskPieces.Subjects.Select(s => new { key = s.Subject, label = s.Label, group = AskPieces.GroupOf(s.Subject) }).ToArray(),
+        pieces = AskPieces.All.Select(e => new { key = e.Piece, group = e.Group, label = e.Label }).ToArray(),
+        starting = AskRequests.Starting,
+    };
 
     /// <summary>The question mic picked from Windows' list ("" = Windows' default); Soma moves to it within 5 s.</summary>
     private void PickQuestionMic(HttpListenerContext context)
@@ -732,32 +739,33 @@ internal sealed class WebUi : IDisposable
     }
 
     /// <summary>The chat's mic button: a clip runs while it's held, as with the wheel's key (a lost let-go ends at 20 s).</summary>
-    private void HoldMic(HttpListenerContext context)
+    /// <summary>The Ask tab's requests, saved whole (12-28, his); cleaned by <see cref="SomaSettings.Checked"/>. A phrase another
+    /// request has is refused here too, not only on the page.</summary>
+    private void SaveAsks(HttpListenerContext context)
     {
-        using JsonDocument doc = JsonDocument.Parse(ReadBody(context));
-        if (!doc.RootElement.TryGetProperty("down", out JsonElement d) || d.ValueKind is not (JsonValueKind.True or JsonValueKind.False)
-            || HoldToAsk is not { } hold)
+        AsksBody body = JsonSerializer.Deserialize<AsksBody>(ReadBody(context), SettingsStore.Json) ?? throw new ArgumentException("no requests");
+        AskRequest[] asks = AskRequests.Checked(body.Asks ?? []);
+        string[] phrases = [.. asks.SelectMany(a => a.Phrases)];
+        if (phrases.Length != phrases.Distinct().Count())
         {
-            Respond(context, 400, "application/json", "{\"error\":\"down: true or false, with Soma live\"}");
+            Respond(context, 400, "application/json", "{\"error\":\"a phrase is on two requests\"}");
             return;
         }
-        hold(d.GetBoolean());
-        Respond(context, 200, "application/json", "{}");
-    }
-
-    /// <summary>A question typed in the chat: Soma writes its answer (his, 12-27: text for text).</summary>
-    private void AskSoma(HttpListenerContext context)
-    {
-        using JsonDocument doc = JsonDocument.Parse(ReadBody(context));
-        string text = doc.RootElement.TryGetProperty("text", out JsonElement t) && t.ValueKind == JsonValueKind.String ? (t.GetString() ?? "").Trim() : "";
-        if (text.Length == 0 || text.Length > CallLog.MaxQuestion || Ask is not { } ask)
-        {
-            Respond(context, 400, "application/json", "{\"error\":\"a question of 1 to 500 characters, with Soma live\"}");
-            return;
-        }
-        ask(text);
+        _settings.Update(_settings.Current with { Asks = asks });
         Respond(context, 200, "application/json", State());
     }
+
+    private sealed record AsksBody(AskRequest?[]? Asks);
+
+    /// <summary>A phrase being typed for request <c>index</c>, against the saved requests and this session's drivers.</summary>
+    private void CheckAsk(HttpListenerContext context)
+    {
+        AskDraft draft = JsonSerializer.Deserialize<AskDraft>(ReadBody(context), SettingsStore.Json) ?? throw new ArgumentException("no phrase");
+        List<AskCheck> checks = AskChecks.Of(draft.Text, draft.Index, _settings.Current.Asks, Drivers?.Invoke() ?? []);
+        Respond(context, 200, "application/json", JsonSerializer.Serialize(new { checks, refused = AskChecks.Refuses(checks) }, SettingsStore.Json));
+    }
+
+    private sealed record AskDraft(string? Text, int Index);
 
     /// <summary>The question key (12-27): the next buttons held and let go on the wheel become it (Program saves it); the
     /// page shows the wait from <c>questionKeyWaiting</c>.</summary>
