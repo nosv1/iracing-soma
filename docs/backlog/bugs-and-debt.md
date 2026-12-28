@@ -12,6 +12,7 @@
 - **The Debrief's Incidents from the session's count**: the last total in `incidents` misses a count he started with
 - **Tags that link twins across sessions**: Claude's map of where else a thing lives, kept in the code
 - **Mutation testing's holes**: changes no test catches, the spotter's level car first
+- **An archiver test fails under load**: the question clips' copy, two of four full runs
 
 Parked:
 
@@ -94,6 +95,13 @@ Parked:
   - Fuel (86%): silent when the plan holds (`AtLine`), laps from the fuel in the tank (`StintLaps`), the one-more-lap edge.
   - Off track: the races.db builders, the Briefing, the call queue hold the most by count.
   How it runs (flags, the slowness, his cores): Claude's memory, `mutation-testing-setup`.
+
+### An archiver test fails under load
+
+- **An archiver test fails under load** (12-28, Claude; his: "I'm curious about the archive test, we'll take a look at it later").
+  `RecordingArchiveTests.QuestionClipsGoWithTheirRecording` (12-27) failed in two of four full runs on `claude/lappers-grouped`
+  and passed every time alone or in the fast run. Not from that branch's change (no archiver code touched). Find what it shares
+  with the tests running beside it (a folder, a clock-named file) before trusting the archive's clip copy.
 
 ### Stop cost leftovers
 
