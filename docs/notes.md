@@ -1316,6 +1316,22 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**Handoff, 12-27 night, the rejoin out lap and planned strategy (read this one first):**
+- **Merged, not published (his OK to merge; "we'll publish later"):** "Wait" on the out lap (`88ecf6b`). His flag: the
+  Road America spin at 2655 s, lap-19 out lap, stopped off the track with cars lapping him, nothing said. The rejoin watch
+  armed only after a second at 0.9 pace and pit road disarmed it (out lap peaked 0.85). Now watched whenever he's on track
+  under green, off pit road. Test from the recording (`road_america_out_lap_spin`); goldens gained three right calls.
+  **Publish with Soma closed**: the build he raced tonight doesn't have it.
+- **Designed, not built (his: "don't do the build yet"):** planned strategy against what he did, in the Debrief (backlog,
+  Debrief). Layout decided on a mockup (https://claude.ai/artifact/KE893TKqafanwUHFJYM6FG): one bar, the plan faded, his
+  stops as marks, re-plans dashed; the Stops table with a Planned column under it. Soma saves the plan and each re-plan
+  against the race's session as it says them; no backfill. Check first whether storing it bumps the races.db builder.
+- **Tonight's race:** recorded, not replayed or debriefed yet.
+- **Shared folder:** my branch was cut from an unmerged branch another session had checked out (sorted with that session,
+  rebased onto main). Check `git branch --show-current` before branching; merge in a temp worktree when another session
+  is working there.
+- **Left running, not mine:** a Stryker run (dotnet-stryker) since 4:11 PM, through his race.
+
 **Handoff, 12-27 night, asking Soma (read this one first; next: the live spoken answers):**
 - **Merged and published 19:40 (his OK):** the question key on the wheel (DirectInput, his R12 buttons 23 + 36, held
   together), the question mic picked on the page, What Soma said as a chat (newest at the bottom, a box, Hold to talk),
