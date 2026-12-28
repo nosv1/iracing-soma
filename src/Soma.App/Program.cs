@@ -123,8 +123,9 @@ internal static class Program
         }
         // The question key (his, 12-27): clips of what he asks, only recorded for now; none in a replay.
         using WheelInput? wheel = options.ReplayDir is null ? new WheelInput() : null;
-        using QuestionMic? mic = wheel is null ? null : StartQuestions(wheel, settings, () => recorder?.Folder, audio);
+        using QuestionMic? mic = wheel is null ? null : StartQuestions(wheel, settings, () => recorder?.Folder, (audio, said, pipeline));
         ui.Wheel = wheel;
+        ui.Ask = options.ReplayDir is null ? text => Asked(said, pipeline, text) : null;
         Log.Info($"settings page: {WebUi.Url}");
         if (options.ReplayDir is { } replayDir)
         {
@@ -468,15 +469,30 @@ internal static class Program
         }
     }
 
-    /// <summary>The question key set on the page is saved; each clip saved gets a blip, unless a call is playing.</summary>
-    private static QuestionMic? StartQuestions(WheelInput wheel, SettingsStore settings, Func<string?> recording, AudioOut audio)
+    /// <summary>The question key set on the page is saved; each clip saved gets a blip, unless a call is playing, and a
+    /// line in the chat.</summary>
+    private static QuestionMic StartQuestions(WheelInput wheel, SettingsStore settings, Func<string?> recording, (AudioOut Audio, CallLog Said, Pipeline Pipeline) to)
     {
         wheel.Captured += key => settings.Update(settings.Current with { QuestionButtons = key });
         byte[] blip = AudioOut.QuestionSavedClip();
-        return QuestionMic.TryStart(new QuestionMicInputs(wheel, () => settings.Current.QuestionButtons, recording, ResolveFromRepo(QuestionMic.Folder))
+        return QuestionMic.Start(new QuestionMicInputs(wheel, () => settings.Current.QuestionButtons, recording, ResolveFromRepo(QuestionMic.Folder))
         {
-            Saved = () => _ = audio.TryPlaySpotter(blip), // not over a call: the log has the clip either way
+            Mic = () => settings.Current.QuestionMicName,
+            Saved = seconds =>
+            {
+                _ = to.Audio.TryPlaySpotter(blip); // not over a call: the log has the clip either way
+                to.Said.Add(CallLog.You, $"(asked aloud, {seconds.ToString("0.0", CultureInfo.InvariantCulture)} s; not heard yet: the clips are read after the race)", null, to.Pipeline.Clock);
+            },
         });
+    }
+
+    /// <summary>A question typed in the chat (his, 12-27): written answers only. None yet, so each one is logged for the
+    /// question list.</summary>
+    private static void Asked(CallLog said, Pipeline pipeline, string text)
+    {
+        said.Add(CallLog.You, text, null, pipeline.Clock);
+        Log.Info($"asked (typed): {text}");
+        said.Add(CallLog.Soma, CallLog.NotYet, null, pipeline.Clock);
     }
 
     private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said, bool live)

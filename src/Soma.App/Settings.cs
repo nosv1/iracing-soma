@@ -31,6 +31,8 @@ internal sealed record SomaSettings
     /// <summary>The question key on the wheel (his, 12-27): one button or several held together; set on the page by holding
     /// them. None: no clips.</summary>
     public WheelButton[] QuestionButtons { get; init; } = [];
+    /// <summary>The mic for questions, as Windows names it (his, 12-27: the Quest's in VR); empty for Windows' default.</summary>
+    public string QuestionMicName { get; init; } = "";
     public Dictionary<FactKind, Moment[]> Facts { get; init; } = DefaultFacts();
     /// <summary>Race milestones (Chris, 12-09: his to set): laps left, and percent of the race left.</summary>
     public int[] MilestoneLaps { get; init; } = [10, 5, 3, 1];
@@ -353,6 +355,7 @@ internal sealed record SomaSettings
         VoiceThreads = Math.Clamp(VoiceThreads, 1, VoiceBank.MaxThreads),
         Volume = Math.Clamp(double.IsFinite(Volume) ? Volume : 1, 0, 2),
         QuestionButtons = Chord.Checked(QuestionButtons),
+        QuestionMicName = (QuestionMicName ?? "").Trim() is { Length: <= 64 } mic ? mic : "",
         Facts = MilestonesAtTheLine(Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts)),
         LapPriority = CheckedPriority(LapPriority),
         MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),

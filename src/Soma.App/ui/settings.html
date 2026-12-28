@@ -232,6 +232,15 @@ tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .calls .t{color:var(--soft);font-variant-numeric:tabular-nums}
 .calls .who{font-weight:600;color:var(--soft)}
 .calls .who.spotter{color:var(--accent)}
+/* The chat (12-27, his): newest at the bottom, scrolling with it; his lines and Soma's written answers marked. */
+.calls.chat{max-height:calc(100vh - 260px);overflow-y:auto}
+.calls li.you{background:var(--panel)}
+.calls .who.you,.calls .who.soma{color:var(--ink)}
+/* The question mic (12-27, his screenshot): a value like the rest, not a full-width dropdown. */
+select.v{appearance:none;max-width:16em;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+select.v.mine{color:var(--mine);font-weight:700}
+.ask{display:flex;gap:8px;margin-top:12px}
+.ask input{flex:1;box-sizing:border-box;font:16px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .tag{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-left:6px;white-space:nowrap}
 input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);margin:0}
 .dash{color:var(--line)}
@@ -456,9 +465,10 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     <div id="su-body"></div>
   </section>
   <section data-page="said" role="tabpanel">
-    <p class="sub">Every call this run, newest first (the last 200).</p>
-    <ul class="calls" id="calls"></ul>
+    <p class="sub">Soma's calls and your questions this run, newest at the bottom (the last 200). A typed question gets a written answer; one asked with the wheel's question key, a spoken one.</p>
+    <ul class="calls chat" id="calls"></ul>
     <p class="note" id="calls-empty">Nothing said yet.</p>
+    <form class="ask" id="ask"><label for="ask-in" class="vh">Ask Soma</label><input id="ask-in" maxlength="500" autocomplete="off" placeholder="Ask Soma"><button type="submit">Send</button></form>
   </section>
 </main>
 <div id="pop" role="dialog" aria-labelledby="pop-h" hidden></div>
@@ -959,7 +969,23 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const names = [...new Set(key.map(b => b.name || "Button"))];
     const shownKey = !key.length ? "none" : names.length === 1 ? `${names[0]} ${key.map(b => b.button).join(" + ")}` : key.map(b => `${b.name || "Button"} ${b.button}`).join(" + ");
     return `<div class="it" data-item="question" title="Hold it on the wheel and ask. For now Soma only records what you ask, as clips with the race's recording."><span class="nm">Question key</span>`
-      + `<span class="fd">wheel<button type="button" class="v${key.length ? " mine" : ""}" data-question="bind">${waiting ? "Hold the buttons, then let go" : esc(shownKey)}</button></span></div>`;
+      + `<span class="fd">wheel<button type="button" class="v${key.length ? " mine" : ""}" data-question="bind">${waiting ? "Hold the buttons, then let go" : esc(shownKey)}</button></span>`
+      + `<span class="fd">mic<select class="v${state.settings.questionMicName ? " mine" : ""}" data-mic aria-label="Question mic">${micOptions()}</select></span></div>`;
+  }
+  // Windows' mics (cut to 31 characters by Windows); one picked but not plugged in stays listed, marked.
+  function micOptions() {
+    const now = state.settings.questionMicName || "", mics = state.mics || [];
+    const list = [["", "Windows' default"], ...mics.map(m => [m, m]), ...(now && !mics.includes(now) ? [[now, `${now} (not there now)`]] : [])];
+    return list.map(([v, label]) => `<option value="${esc(v)}"${v === now ? " selected" : ""}>${esc(label)}</option>`).join("");
+  }
+  async function pickQuestionMic(name) {
+    if (!live) { toast("The mic is set through Soma when it's running"); return; }
+    try {
+      const r = await fetch("/api/question/mic", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }), signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const next = await r.json(); state.settings.questionMicName = next.settings.questionMicName; state.mics = next.mics;
+      drawPanel(); toast(name ? `Questions on ${name}, within 5 s` : "Questions on Windows' default mic");
+    } catch (e) { banner(`Mic not set: ${e.message}. Is Soma running?`); }
   }
   async function bindQuestionKey() {
     if (!live) { toast("The question key is set through Soma when it's running"); return; }
@@ -1119,11 +1145,29 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     if (again && !again.disabled) again.focus();
   }
 
+  // The chat (12-27, his: "top to bottom newest on bottom, auto scrolling"): it follows the newest line unless he has
+  // scrolled up to read; drawn only when a line comes, so a poll doesn't move what he's reading.
+  let chatDrawn = "", chatFollow = true;
   function drawCalls() {
-    const calls = ((state.status || {}).calls || []).slice().reverse();
+    const calls = (state.status || {}).calls || [], list = $("calls"), key = JSON.stringify(calls);
     $("calls-empty").hidden = calls.length > 0;
-    $("calls").innerHTML = calls.map(c => `<li><span class="t">${esc(c.at)}</span><span class="t">${esc(c.clock || "")}</span><span class="who ${esc(c.who)}">${esc(c.who)}</span><span>${esc(c.text)}</span></li>`).join("");
+    if (key === chatDrawn) return;
+    chatDrawn = key;
+    list.innerHTML = calls.map(c => `<li class="${esc(c.who)}"><span class="t">${esc(c.at)}</span><span class="t">${esc(c.clock || "")}</span><span class="who ${esc(c.who)}">${esc(c.who)}</span><span>${esc(c.text)}</span></li>`).join("");
+    if (chatFollow) list.scrollTop = list.scrollHeight;
   }
+  $("calls").addEventListener("scroll", () => { const l = $("calls"); chatFollow = l.scrollHeight - l.scrollTop - l.clientHeight < 40; });
+  async function askSoma(e) {
+    e.preventDefault();
+    const box = $("ask-in"), text = box.value.trim(); if (!text) return;
+    if (!live) { toast("Questions go through Soma when it's running"); return; }
+    try {
+      const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const next = await r.json(); state.status = next.status; box.value = ""; chatFollow = true; drawCalls();
+    } catch (err) { banner(`Not asked: ${err.message}. Is Soma running?`); }
+  }
+  $("ask").addEventListener("submit", e => void askSoma(e)); // askSoma shows its own failures in the banner
 
   function drawStatus() {
     const st = state.status || {};
@@ -1187,8 +1231,9 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       if (said) { const k = said.dataset.said; saidOpen = saidOpen === k ? null : k; drawPanel(); const again = document.querySelector(`button[data-said="${k}"]`); if (again) again.focus(); return; }
       const flip = e.target.closest("button[data-flip]"); if (flip) { flipMoment(flip.dataset.flip, flip.dataset.moment); return; }
       const mv = e.target.closest("button[data-move]"); if (mv) { moveLapCall(mv.dataset.move, +mv.dataset.by); return; }
-      if (e.target.closest("button[data-question]")) bindQuestionKey();
+      if (e.target.closest("button[data-question]")) void bindQuestionKey(); // shows its own failures
     });
+    $("board").addEventListener("change", e => { const m = e.target.closest("select[data-mic]"); if (m) void pickQuestionMic(m.value); }); // shows its own failures
     $("pop").addEventListener("input", popInput); $("pop").addEventListener("change", popInput);
     $("pop").addEventListener("click", e => { if (e.target.id === "pop-reset") popReset(); if (e.target.id === "pop-close") closePop(true); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && popKey) closePop(true); });
@@ -1242,6 +1287,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
         state.settings.strategy = next.settings.strategy; state.settings.strategyConfirmed = next.settings.strategyConfirmed; drawPanel();
       }
       const before = state.status || {};
+      if (!same(next.mics, state.mics)) { state.mics = next.mics; drawPanel(); } // the Quest's mic comes and goes with Link
       state.status = next.status; drawStatus(); drawCalls();
       if (!same(before.licence, next.status.licence)) redrawField("desiredSafetyRating"); // its note names the licence
       refreshDone(next.status.refresh || {});
@@ -1272,6 +1318,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     for (const t of tabs) t.setAttribute("aria-selected", String(t.dataset.page === name));
     for (const s of document.querySelectorAll("section[data-page]")) s.hidden = s.dataset.page !== name;
     if (shownPage() !== was) enter(shownPage()); // the tab he's on again doesn't replay
+    if (name === "said" && chatFollow) $("calls").scrollTop = $("calls").scrollHeight; // hidden, it couldn't scroll
     history.replaceState(null, "", `#${name}`);
     remember("page", name);
   }

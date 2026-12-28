@@ -13,6 +13,9 @@ internal sealed class WebUi : IDisposable
     /// <summary>The wheel's buttons, for setting the question key; none in a replay.</summary>
     public WheelInput? Wheel { get; set; }
 
+    /// <summary>A question typed in the chat (12-27); none in a replay.</summary>
+    public Action<string>? Ask { get; set; }
+
     /// <summary>Rule 3: a request body bigger than this is refused.</summary>
     private const int MaxBodyBytes = 64 * 1024;
 
@@ -421,6 +424,7 @@ internal sealed class WebUi : IDisposable
             TrackTurns = current.TrackTurns,
             TrackSections = current.TrackSections,
             QuestionButtons = current.QuestionButtons, // set by holding the buttons (/api/question/bind)
+            QuestionMicName = current.QuestionMicName, // set by its own list (/api/question/mic)
             Unknown = current.Unknown,
         };
     }
@@ -639,6 +643,12 @@ internal sealed class WebUi : IDisposable
             case "/api/question/bind":
                 BindQuestionKey(context);
                 break;
+            case "/api/question/mic":
+                PickQuestionMic(context);
+                break;
+            case "/api/ask":
+                AskSoma(context);
+                break;
             case "/api/refresh":
                 Respond(context, 202, "application/json", _refresh() ? "{\"started\":true}" : "{\"started\":false}");
                 break;
@@ -698,7 +708,36 @@ internal sealed class WebUi : IDisposable
         status = _status(),
         scanningTracks = _maps.Scanning,
         questionKeyWaiting = Wheel?.Capturing ?? false,
+        mics = QuestionMic.Names(),
     }, SettingsStore.Json);
+
+    /// <summary>The question mic picked from Windows' list ("" = Windows' default); Soma moves to it within 5 s.</summary>
+    private void PickQuestionMic(HttpListenerContext context)
+    {
+        using JsonDocument doc = JsonDocument.Parse(ReadBody(context));
+        string name = doc.RootElement.TryGetProperty("name", out JsonElement n) && n.ValueKind == JsonValueKind.String ? n.GetString() ?? "" : "";
+        if (name.Length > 0 && !QuestionMic.Names().Contains(name) && name != _settings.Current.QuestionMicName)
+        {
+            Respond(context, 400, "application/json", "{\"error\":\"no such mic\"}");
+            return;
+        }
+        _settings.Update(_settings.Current with { QuestionMicName = name });
+        Respond(context, 200, "application/json", State());
+    }
+
+    /// <summary>A question typed in the chat: Soma writes its answer (his, 12-27: text for text).</summary>
+    private void AskSoma(HttpListenerContext context)
+    {
+        using JsonDocument doc = JsonDocument.Parse(ReadBody(context));
+        string text = doc.RootElement.TryGetProperty("text", out JsonElement t) && t.ValueKind == JsonValueKind.String ? (t.GetString() ?? "").Trim() : "";
+        if (text.Length == 0 || text.Length > CallLog.MaxQuestion || Ask is not { } ask)
+        {
+            Respond(context, 400, "application/json", "{\"error\":\"a question of 1 to 500 characters, with Soma live\"}");
+            return;
+        }
+        ask(text);
+        Respond(context, 200, "application/json", State());
+    }
 
     /// <summary>The question key (12-27): the next buttons held and let go on the wheel become it (Program saves it); the
     /// page shows the wait from <c>questionKeyWaiting</c>.</summary>

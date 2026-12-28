@@ -42,6 +42,10 @@ Parked:
   - **His, 12-27:** "make that a chat log of some sort, similar to dre ... a way to directly interact with soma without
     having to speak to it". Claude's read: typed questions skip mishearing, so the answers can be built and tested
     before the voice is good; a spoken question then lands in the same chat as what Soma heard, where a mishearing shows.
+  - **Built (12-27, `claude/question-clips`):** What Soma said reads top to bottom, newest at the bottom, following the newest
+    line unless he scrolls up (his); a box to type in. A typed question is answered in writing, a spoken one aloud (his:
+    "text for text, speech for speech"); no answers yet, so every question is logged for the list. Next: what a spoken
+    clip heard, in its line, once Whisper reads the clips.
 
 ### Render ahead
 

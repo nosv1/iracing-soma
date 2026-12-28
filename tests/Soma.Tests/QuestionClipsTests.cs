@@ -63,6 +63,23 @@ public sealed class QuestionClipsTests
         Assert.Equal([B(1), B(2)], Done(capture.Update([])));
     }
 
+    /// <summary>The chat (12-27): his lines and Soma's written answers have no session time, and the page reads them as JSON.</summary>
+    [Fact]
+    public void AChatLineWithoutASessionTimeReachesThePage()
+    {
+        var said = new Soma.App.CallLog();
+        said.Add(Soma.App.CallLog.You, "what's my gap to Kirk", null);
+        said.Add(Soma.App.CallLog.Soma, Soma.App.CallLog.NotYet, null);
+        said.Add("engineer", "Gap to P4 ahead is 0.9 seconds", 3009.234);
+
+        using var json = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(said.Recent(), Soma.App.SettingsStore.Json));
+        System.Text.Json.JsonElement[] lines = [.. json.RootElement.EnumerateArray()];
+
+        Assert.Equal(["you", "soma", "engineer"], lines.Select(l => l.GetProperty("who").GetString()));
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, lines[0].GetProperty("sessionS").ValueKind);
+        Assert.Equal(3009.2, lines[2].GetProperty("sessionS").GetDouble());
+    }
+
     [Fact]
     public void AClipStartsWithTheAudioBeforeTheKeyAndEndsAfterTheTail()
     {

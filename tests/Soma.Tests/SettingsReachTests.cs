@@ -36,6 +36,7 @@ public class SettingsReachTests
         ["trackTurns"] = "the Track tab and the Debrief map",
         ["trackSections"] = "the Track tab and the Debrief's Sections table",
         ["questionButtons"] = "QuestionMic, every 20 ms of the mic (the question key, 12-27)",
+        ["questionMicName"] = "QuestionMic, every 5 s (which mic, 12-27)",
         ["unknown"] = "nobody: settings from a newer Soma, saved back as they were",
         ["qualiExitBufferS"] = "the briefing's sums (BriefingSource)",
         ["fuelCostSPerKg"] = "the Debrief tab, and the briefing's tyre plan until the fuel plan measures it",

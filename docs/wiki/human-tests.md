@@ -187,11 +187,14 @@ Any oval race with a caution (12-25, trucks or ARCA); no setup. The recordings c
 His, 12-27: "a crap shoot of audio to process". Soma records what he asks and answers nothing yet; the clips are the test set
 for hearing him (his bar: far better than DRE, whose mishearing made him repeat himself). Any race; no setup beyond the key.
 
-**Setup:** Voices & sound, **Question key**: tap it, hold the wheel button or buttons, let go. It shows the buttons.
+**Setup:** Voices & sound, **Question key**: tap the wheel value, hold the wheel button or buttons, let go; it shows the
+buttons. Pick **mic**: the Quest's ("Headset Microphone (Oculus Virt") in VR. It's there only while Link runs; until then
+Soma listens on Windows' default and moves to it within 5 s (the log says which).
 
 | When | Do | Check |
 | --- | --- | --- |
-| On the page, before driving | hold the key, ask anything, let go | two quiet pips; the log has `question key down` and `question clip: ... (N s)` |
+| On the page, before driving | hold the key, ask anything, let go | two quiet pips; the log has `question key down` and `question clip: ... (N s, the mic)`; What Soma said shows "(asked aloud ...)" |
+| Same, typed | What Soma said, type a question, Send | your line, then Soma's written "I can't answer that yet ..."; the log has `asked (typed): ...` |
 | In the race, anywhere | ask what you'd want to know: gaps, fuel, laps left, a driver by name, the car ahead | a pip after each, unless a call was playing |
 | After the race | nothing | the clips are in the recording's `questions` folder, one per question |
 
