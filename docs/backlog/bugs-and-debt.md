@@ -11,7 +11,7 @@
 - **Methods over 60 lines, and nothing checks**: five, the longest 179
 - **The Debrief's Incidents from the session's count**: the last total in `incidents` misses a count he started with
 - **Tags that link twins across sessions**: Claude's map of where else a thing lives, kept in the code
-- **Mutation testing's holes**: changes no test catches, the spotter's level car first
+- **Mutation testing's holes**: changes no test catches, the caution's moments next
 - **An archiver test fails under load**: the question clips' copy, two of four full runs
 
 Parked:
@@ -84,10 +84,9 @@ Parked:
 
 - **Mutation testing's holes** (12-28, his idea "find all the holes", the run 12-27 to 12-28). Stryker.NET changed Soma.Core one small
   thing at a time (13,787 changes) and ran every test but the golden transcripts against each: 79% caught, about 1,700 real holes left
-  (null checks and log text aside). Report: `logs/mutation/2026-12-28/` (gitignored; `mutation-report.html` line by line, `holes.txt`
+  (null checks and log text aside; the spotter's level car done 12-28, in the [archive](../backlog-done.md)). Report: `logs/mutation/2026-12-28/` (gitignored; `mutation-report.html` line by line, `holes.txt`
   per file). The goldens weren't in it (recordings are local), so a hole may be one they catch; check before writing its test. On track
   first, each a test from a recording:
-  - The spotter's level car (`Proximity.CarLevel`, 33%): the 2 m, cars on pit road or off track, the wrap at the line.
   - The caution's moments (`CautionClock.Update`, 20%): first line under yellow, after the pits; nothing tests them directly.
   - Tyres or not (`TyreStints.Advice`): never run by any test.
   - The pace car's pack (`PaceCarWatch.UpdatePack`, 24 survived).

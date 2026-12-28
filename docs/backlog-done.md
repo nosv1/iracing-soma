@@ -4,6 +4,17 @@ Bugs from the [backlog](backlog.md) once fixed (his, 12-23: "if bugs get fixed, 
 archive of some sort so backlog stays lean and relevant"). Newest first; each says when and how it was fixed, then the
 entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
+## Built 12-28
+
+- **Mutation testing's holes: the spotter's level car** (12-28, from the overnight Stryker run; his: "let's go ahead and write
+  these tests"; branch `claude/car-level-tests`). `Proximity.CarLevel`, "Car alongside" in a start's first seconds, scored 33%:
+  the one test showed a level car seen, none showed a car not level or not counted staying unseen (flip the 2 m, or say
+  "level" always, and nothing failed). `CarLevelTests`: the 2 m each way and a car in line, any car his, across the line, cars
+  on pit road, off track or gone, him in the pits, no track length, lists of other lengths. Stryker on the file after: 41 of 42
+  (97.6%); left, the exact 2.000 m, which two real cars never measure. No code changed: it was right, only unchecked.
+  The entry as it stood: "The spotter's level car (`Proximity.CarLevel`, 33%): the 2 m, cars on pit road or off track, the
+  wrap at the line."
+
 ## Built 12-27
 
 - **No "Wait" on an out lap** (12-27, his flag from the Road America race: spun at turn 1 at 2655 s on the lap-19 out
