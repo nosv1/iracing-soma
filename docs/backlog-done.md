@@ -6,6 +6,16 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-27
 
+- **No "Wait" on an out lap** (12-27, his flag from the Road America race: spun at turn 1 at 2655 s on the lap-19 out
+  lap, stopped off the track with three cars lapping him, nothing said; branch `claude/rejoin-out-lap`). The rejoin watch
+  armed only after a second at 0.9 of a normal pace and pit road disarmed it; the out lap peaked at 0.85. His rule: "if I'm
+  on track I need to be aware of other drivers". Now it watches whenever he's on the circuit under green, off pit road;
+  his own off, spin or incident still starts it. Test `ASpinOnTheOutLapSaysWait` (fixture `road_america_out_lap_spin`).
+  Sweep: no other call waits for him to be up to speed first (the went-off call's "back up to speed" is about the other
+  car recovering); a reset or tow starts in the stall, the same path, so fixed with it; the goldens gained three calls,
+  each read against iRacing's times: the 10-20 lap-1 spin, and out-lap offs in the 12-20 Glen and 12-25 practices. The
+  mission page and the settings hint said "after being up to speed"; changed.
+
 - **Rating history** (12-27, branch `claude/rating-history`, builder 13). races.db keeps whether each event was official and
   every driver's licence; the views `rating_history` (one row per event, with his iRating at the next event in the category)
   and `irating_by_category` (events, official races, at or ahead of the line, first / peak / now, licence) answer it. The

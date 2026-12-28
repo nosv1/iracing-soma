@@ -41,10 +41,10 @@ internal static class RejoinPhrases
 }
 
 /// <summary>
-/// His rules (12-13). Armed once he's been up to speed (<see cref="OffWatch.DefaultUpToSpeed"/> of a normal lap for
-/// <see cref="OffWatch.SteadyS"/>) under green, off pit road, in any session (his, 12-23: practice and qualifying too,
-/// to rejoin without going to the pits). Dropping below <see cref="SlowPace"/> starts
-/// the watch; getting back up to speed, a caution or pit road ends it, and once he's stopped and pulls away
+/// His rules (12-13). Watched whenever he's on the circuit under green, off pit road, in any session (his, 12-23:
+/// practice and qualifying too, to rejoin without going to the pits; 12-27, the Road America out lap: "if I'm on track I
+/// need to be aware of other drivers", so no waiting to be up to speed first). Dropping below <see cref="SlowPace"/> in
+/// trouble starts the watch; getting back up to speed, a caution or pit road ends it, and once he's stopped and pulls away
 /// (<see cref="GoingPace"/>) it falls silent; if he never stopped, it's silent while he's that much over his slowest
 /// (12-15, the Glen: ran wide at 84 kph, and "Wait" came 6 times up to 195 kph). While it runs, the cars behind on track and when
 /// each reaches his spot: none inside <see cref="ClearGapS"/> = "Safe to rejoin", once, and it stands until one is
@@ -122,7 +122,7 @@ internal sealed class RejoinWatch
 
     /// <summary>His recent (session time, estimated lap time, place on the lap), oldest first, back to <see cref="PaceSpanS"/>.</summary>
     private readonly Queue<(double T, double Est, double Dist)> _samples = new();
-    private bool _armed, _watching, _saidSafe, _stopped, _going;
+    private bool _watching, _saidSafe, _stopped, _going;
     private double _slowest = double.MaxValue;
     private int? _targetIdx;
 
@@ -146,14 +146,12 @@ internal sealed class RejoinWatch
         bool upToSpeed = UpToSpeed(me, p, now);
         if (!_watching)
         {
-            _armed |= upToSpeed;
-            _watching = _armed && p < SlowPace && InTrouble(now);
+            _watching = p < SlowPace && InTrouble(now);
             return null;
         }
         if (upToSpeed)
         {
             Reset();
-            _armed = true;
             return null;
         }
         _stopped |= p < GoingPace;
@@ -174,7 +172,7 @@ internal sealed class RejoinWatch
 
     private void Reset()
     {
-        (_armed, _watching, _saidSafe, _stopped, _going) = (false, false, false, false, false);
+        (_watching, _saidSafe, _stopped, _going) = (false, false, false, false);
         (_targetIdx, _saidAt, _fastSince) = (null, null, null);
         _slowest = double.MaxValue;
     }

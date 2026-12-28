@@ -1,7 +1,7 @@
 namespace Soma.Tests;
 
-/// <summary>"Wait" / "Safe to rejoin" (Chris, 12-13): the spotter, while he's stopped or slow after being up to
-/// speed, from clips rendered ahead.</summary>
+/// <summary>"Wait" / "Safe to rejoin" (Chris, 12-13): the spotter, while he's stopped or slow on track after his own
+/// off, spin or incident (the out lap too, 12-27), from clips rendered ahead.</summary>
 public class RejoinTests
 {
     /// <summary>snmp_spin: 12-13 Southern National race, 412-472 s. Contact with car 11 at 444 s spun him on the track
@@ -179,6 +179,27 @@ public class RejoinTests
         List<(double Time, EventFact Fact)> said = Said("glen_spin_pit_entry");
 
         Assert.Contains(said, s => s.Time is > 9833 and < 9842);
+    }
+
+    /// <summary>road_america_out_lap_spin: 12-27 Road America 180 min race (Merc GT3), 2630-2690 s. Off pit road at 2644 s
+    /// after the lap-18 repair, on cold tyres; spun at turn 1 (yaw to -1.27 rad/s at 2654 s, incidents 10 to 12 at 2655 s),
+    /// stopped off the track 2659 to 2667 s, back on at 2672 s, with cars lapping him (Fonseca Correa 1 s back at 2668.7 s).
+    /// Nothing was said: the watch armed only after a second at 0.9 of a normal pace, and pit road disarmed it; the out lap
+    /// reached 0.85. His rule, 12-27: "if I'm on track I need to be aware of other drivers". On iRacing's clock at 2658.7 s
+    /// (stopped, 8 kph) six cars were coming, 0.6 to 9.0 s back, none 6 s apart; the next after P25 (9.0 s) was 19 s back.
+    /// He pulled away at about 2667 s, as P25 went by.</summary>
+    [Fact]
+    public void ASpinOnTheOutLapSaysWait()
+    {
+        List<string> said = [.. Said("road_america_out_lap_spin").Select(s => $"{s.Time:F1} {s.Fact.ToSpeech()}")];
+
+        Assert.Equal([
+            "2658.7 Wait, After P25, 9 seconds",
+            "2660.7 Wait, 7 seconds",
+            "2662.7 Wait, 5 seconds",
+            "2664.7 Wait, 3 seconds",
+            "2666.7 Wait, 1 second",
+        ], said);
     }
 
     private static List<(double Time, EventFact Fact)> Said(string fixture) => SaidIn(Recordings.Loader(fixture).Frames());
