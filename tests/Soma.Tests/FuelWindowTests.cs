@@ -63,4 +63,132 @@ public class FuelWindowTests
         Assert.Equal("Plan: Full tanks, 2 stops, laps 31 and 63, tyres at each. You can box up to 11 laps early",
             new RacePlanFact(Strategy.FullTanks, [31, 63], [true, true]) { SpareLaps = 11 }.ToSpeech());
     }
+
+    [Theory]
+    [InlineData(0, "no room to box early", "No room to box early")]
+    [InlineData(-2, "no room to box early", "No room to box early")]
+    [InlineData(1, "box up to 1 lap early", "You can box up to 1 lap early")]
+    [InlineData(11, "box up to 11 laps early", "You can box up to 11 laps early")]
+    public void EarlyInWords(int laps, string early, string sentence)
+    {
+        Assert.Equal(early, SpareFact.Early(laps));
+        Assert.Equal(sentence, SpareFact.Sentence(laps));
+    }
+
+    /// <summary>His car at a race's line with <paramref name="lapsDone"/> laps done, or in the stall, or just out of it.</summary>
+    private static Session Line(int lapsDone, bool inStall = false, bool newLap = true, SessionType type = SessionType.Race, bool pitRoad = false)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2, type: type);
+        (session.InPitStall, session.PlayerOnPitRoad) = (inStall, pitRoad);
+        Car me = PaceWindowTests.WithLaps(0, 100, 100, 100);
+        (me.EventLapsCompleted, me.Position) = (lapsDone, 1);
+        if (newLap)
+        {
+            me.Events.Add(CarEvent.NewLap);
+        }
+        (session.Cars[0], session.Positions[1]) = (me, 0);
+        return session;
+    }
+
+    /// <summary>A 32-lap tank, 8 laps spare all stint (fuel and laps left fall together): the window opens once the fuel is down to
+    /// 9 laps (8 spare covers all but this lap), on lap 20: "box by lap 29". Said once: not again on the next line.</summary>
+    [Fact]
+    public void TheWindowOnceAStint()
+    {
+        var watch = new FuelWindowWatch();
+        string[] said = [.. Enumerable.Range(0, 7).Select(i => watch.Update(Line(15 + i), new StintCounts(1, 14 - i, 32, 70 - i), null)?.ToSpeech() ?? "-")];
+        Assert.Equal(["-", "-", "-", "-", "-", "Fuel window open, box by lap 29", "-"], said);
+    }
+
+    /// <summary>A stint that starts with the window open isn't news (12-20): nothing on its first line, nor after.</summary>
+    [Fact]
+    public void AStintStartingOpenIsQuiet()
+    {
+        var watch = new FuelWindowWatch();
+        Assert.Null(watch.Update(Line(20), new StintCounts(1, 9, 32, 65), null));
+        Assert.Null(watch.Update(Line(21), new StintCounts(1, 8, 32, 64), null));
+    }
+
+    /// <summary>Leaving the box starts a stint afresh. Last stint the window never opened; he leaves with 10 laps of fuel for 30
+    /// (one stop, 12 spare, said with the stint line), so the window is open from the first line: not news, quiet.</summary>
+    [Fact]
+    public void LeavingTheBoxStartsAfresh()
+    {
+        var watch = new FuelWindowWatch();
+        watch.Update(Line(15), new StintCounts(1, 14, 32, 70), null);
+        watch.Update(Line(16, inStall: true, newLap: false), null, null);
+        Assert.Null(watch.Update(Line(16, newLap: false), new StintCounts(1, 10, 32, 30), null));
+        Assert.Equal(12, watch.LeftWithSpare);
+        Assert.Null(watch.Update(Line(17), new StintCounts(1, 9, 32, 29), null));
+        Assert.Null(watch.Update(Line(18), new StintCounts(1, 8, 32, 28), null));
+    }
+
+    /// <summary>The spare said again only when it has moved: it last heard 11 (2 stops). A 20-lap fill now, the lowest burn the same:
+    /// 8 or 13 is news, 10 or 12 a lap's rounding, quiet; 3 stops is news whatever the spare.</summary>
+    [Theory]
+    [InlineData(76, "Box up to 8 laps early now, was 11")]
+    [InlineData(74, null)]
+    [InlineData(72, null)]
+    [InlineData(71, "Box up to 13 laps early now, was 11")]
+    [InlineData(85, "3 stops now, box up to 31 laps early")]
+    public void TheSpareAgainWhenItMoves(int lapsLeft, string? said)
+    {
+        var watch = new FuelWindowWatch();
+        watch.Said(11, 2);
+        var counts = new StintCounts(1, 20, 32, lapsLeft);
+        Assert.Null(watch.Update(Line(10), counts, counts));
+        Assert.Equal(said, watch.Update(Line(11), counts, counts)?.ToSpeech());
+    }
+    /// <summary>The window's open at a line it's checked at (the fuel service set each lap of it, B1), and only that frame.</summary>
+    [Fact]
+    public void OpenAtTheLineOnlyAtALine()
+    {
+        var watch = new FuelWindowWatch();
+        watch.Update(Line(20), new StintCounts(1, 9, 32, 65), null);
+        Assert.True(watch.OpenAtLine);
+        watch.Update(Line(20, newLap: false), new StintCounts(1, 9, 32, 65), null);
+        Assert.False(watch.OpenAtLine);
+    }
+
+    /// <summary>Crossing the line in the pit lane isn't a lap of the stint: the window opening there waits for a line on track.</summary>
+    [Fact]
+    public void NotAtALineInThePitLane()
+    {
+        var watch = new FuelWindowWatch();
+        watch.Update(Line(15), new StintCounts(1, 10, 32, 66), null);
+        Assert.Null(watch.Update(Line(16, pitRoad: true), new StintCounts(1, 9, 32, 65), null));
+        Assert.NotNull(watch.Update(Line(17), new StintCounts(1, 8, 32, 64), null));
+    }
+
+    /// <summary>Two laps of fuel with a lap spare is a window (one lap is the box call's): 3 laps for 34 has 1 spare, closed; 2 for
+    /// 33 the same spare, open.</summary>
+    [Fact]
+    public void TwoLapsOfFuelCanBeAWindow()
+    {
+        var watch = new FuelWindowWatch();
+        watch.Update(Line(30), new StintCounts(1, 3, 32, 34), null);
+        Assert.Equal("Fuel window open, box by lap 33", watch.Update(Line(31), new StintCounts(1, 2, 32, 33), null)?.ToSpeech());
+    }
+
+    /// <summary>A change in the spare needs the error bar: none before the lowest burn is known, nor when the lowest burn needs
+    /// another stop count (92 laps: 3 stops at 30 laps a tank, 28 spare, the window shut; 2 at 31).</summary>
+    [Fact]
+    public void NoChangeWithoutTheErrorBar()
+    {
+        var watch = new FuelWindowWatch();
+        watch.Said(11, 2);
+        watch.Update(Line(10), new StintCounts(1, 20, 32, 76), null);
+        Assert.Null(watch.Update(Line(11), new StintCounts(1, 20, 32, 76), null));
+        Assert.Null(watch.Update(Line(12), new StintCounts(1, 30, 30, 92), new StintCounts(1, 31, 31, 92)));
+    }
+
+    /// <summary>Out of a race (a practice between), the window forgets: back in a race its first line is a new stint's, quiet though open.</summary>
+    [Fact]
+    public void OutOfARaceItForgets()
+    {
+        var watch = new FuelWindowWatch();
+        watch.Update(Line(15), new StintCounts(1, 14, 32, 70), null);
+        watch.Update(Line(16, type: SessionType.Practice), new StintCounts(1, 13, 32, 69), null);
+        Assert.Null(watch.Update(Line(17), new StintCounts(1, 9, 32, 65), null));
+    }
 }

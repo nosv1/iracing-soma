@@ -271,6 +271,132 @@ public class FuelTests
         Assert.Equal("Stay out. Fuel to the end, 2 laps spare, tyres 9 of 12",
             new StrategyFact(new FuelFact(10.5, 8, true, true), new TyreStintFact(1, 9, 12.4), 2.4).ToSpeech());
     }
+
+    /// <summary>His car at the line (just over it, <paramref name="lapsDone"/> laps done) with <paramref name="fuelL"/>: a lap race,
+    /// 26 to go, his 2 L a lap from earlier races, a road course (1 L kept for the box).</summary>
+    private static Session AtTheLine(double fuelL, int lapsDone = 10)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+        (session.DurationType, session.SessionLapsRemain, session.FuelLevelL) = (DurationType.Laps, 26, fuelL);
+        Car me = PaceWindowTests.WithLaps(0, 100, 100, 100, 100, 100);
+        (me.LapDist, me.Position, me.EventLapsCompleted) = (0, 1, lapsDone);
+        me.Events.Add(CarEvent.NewLap);
+        session.Cars[0] = me;
+        session.Positions[1] = 0;
+        return session;
+    }
+
+    /// <summary>His, 12-20: the first line after the plan was said is silent when the fuel keeps to it, and says the stint when it
+    /// doesn't. 46 L from the line at 2 L a lap, 1 L kept: a 22-lap stint, the box at lap 32 from lap 10. A stop already passed
+    /// (lap 10) isn't the next one. 60 L is 30 laps for 26: to the end, so a plan with no stop left keeps, one with a stop doesn't.</summary>
+    [Theory]
+    [InlineData(46, new[] { 32 }, null)]
+    [InlineData(46, new[] { 10, 32 }, null)]
+    [InlineData(46, new[] { 33 }, "22 laps to your stop")]
+    [InlineData(46, new[] { 31 }, "22 laps to your stop")]
+    [InlineData(46, new int[0], "22 laps to your stop")]
+    [InlineData(60, new int[0], null)]
+    [InlineData(60, new[] { 10 }, null)]
+    [InlineData(60, new[] { 20 }, "Fueled to the end")]
+    public void TheFirstLineAfterThePlanIsQuietIfItKeeps(double fuelL, int[] stops, string? said) =>
+        Assert.Equal(said, new FuelWatch { PriorLitresPerLap = 2, PlanSaidStops = stops }.Update(AtTheLine(fuelL))?.ToSpeech());
+
+    /// <summary>Only the first line goes by the plan: the next, with the fuel where it was, is the usual line (said when it changes).</summary>
+    [Fact]
+    public void OnlyTheFirstLineGoesByThePlan()
+    {
+        var watch = new FuelWatch { PriorLitresPerLap = 2, PlanSaidStops = [32] };
+        Assert.Null(watch.Update(AtTheLine(46)));
+        Assert.Null(watch.Update(AtTheLine(44, lapsDone: 11)));
+    }
+
+    /// <summary>A timed race, the leader at the line on 60 s laps, both of them: with 655 s left it does 11 more, and 0.45 s a lap
+    /// quicker would make it 12 (<see cref="HisLapsLeftTests.TheLeadersExtraLapIsWhatItMustFindALap"/>). His fuel at 2 L a lap, from the line.</summary>
+    private static Session TimedAtTheLine(double fuelL, double remainS, bool inStall = false, bool newLap = true)
+    {
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+        (session.SessionTimeRemain, session.FuelLevelL, session.InPitStall) = (remainS, fuelL, inStall);
+        Car leader = PaceWindowTests.WithLaps(1, 60, 60, 60, 60, 60);
+        Car me = PaceWindowTests.WithLaps(0, 60, 60, 60, 60, 60);
+        (leader.Position, me.Position) = (1, 2);
+        if (newLap)
+        {
+            me.Events.Add(CarEvent.NewLap);
+        }
+        (session.Cars[1], session.Cars[0], session.Positions[1], session.Positions[2]) = (leader, me, 1, 0);
+        return session;
+    }
+
+    /// <summary>The leader's one more lap is said only when the fuel covers the laps left but not one more: 22 L is exactly 11 laps
+    /// (it does), 24 exactly 12 (one more is covered: nothing to say), 21.8 short already. And only on the border: 0.5 s a lap exactly
+    /// is (654.5 s left: 654.5 / 11 = 59.5), 600 s (5.5 a lap) isn't.</summary>
+    [Theory]
+    [InlineData(22, 655, true)]
+    [InlineData(24, 655, false)]
+    [InlineData(21.8, 655, false)]
+    [InlineData(22, 654.5, true)]
+    [InlineData(22, 600, false)]
+    public void TheLeadersExtraLapOnlyWhenItLeavesHimShort(double fuelL, double remainS, bool border) =>
+        Assert.Equal(border, new FuelWatch { PriorLitresPerLap = 2 }.Update(TimedAtTheLine(fuelL, remainS))?.ExtraLapGainS is not null);
+
+    /// <summary>Leaving the box with a plan: the stint keeps the box's margin, 1 L on a road course, 1.1 laps (2.2 L) on an oval.
+    /// 47 L out at 0.3 into a lap: 47.6 from its start, 23 laps on a road course, 22 on an oval.</summary>
+    [Theory]
+    [InlineData(false, "This stint will be 23 laps")]
+    [InlineData(true, "This stint will be 22 laps")]
+    public void TheStintKeepsTheBoxsMargin(bool oval, string said)
+    {
+        Session At(bool inStall)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+            (session.DurationType, session.SessionLapsRemain, session.FuelLevelL, session.InPitStall) = (DurationType.Laps, 26, 47, inStall);
+            session.Info = new SessionInfo(new WeekendInfo(0, 0, IsOval: oval), [], []);
+            Car me = PaceWindowTests.WithLaps(0, 100, 100, 100, 100, 100);
+            (me.LapDist, me.Position) = (0.3, 1);
+            (session.Cars[0], session.Positions[1]) = (me, 0);
+            return session;
+        }
+        var watch = new FuelWatch { PriorLitresPerLap = 2, PlanSaidStops = [40] };
+        Assert.Null(watch.Update(At(inStall: true)));
+        Assert.Equal(said, watch.Update(At(inStall: false))?.ToSpeech());
+    }
+
+    /// <summary>A timed race's stint in minutes goes by his typical lap; before he has one (two laps), his best (90 s), else
+    /// iRacing's estimate (120 s); the leader's 100 s laps give the laps left. 46 L at 0.3: 21.7 laps from here, 32.6 minutes at 90 s, 43.4 at 120.</summary>
+    [Theory]
+    [InlineData(true, "This stint will be 33 minutes")]
+    [InlineData(false, "This stint will be 43 minutes")]
+    public void TheStintsMinutesBeforeATypicalLap(bool best, string said)
+    {
+        Session At(bool inStall)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+            (session.DurationType, session.SessionTimeRemain, session.FuelLevelL, session.InPitStall) = (DurationType.Timed, 2600, 46, inStall);
+            session.Info = new SessionInfo(new WeekendInfo(0, 0), [], [], EstLapTimeS: 120);
+            Car leader = PaceWindowTests.WithLaps(1, 100, 100, 100, 100, 100);
+            Car me = PaceWindowTests.WithLaps(0, 100, 90);
+            if (best)
+            {
+                me.UpdateBestLap(me.Laps[2][2]);
+            }
+            (me.LapDist, me.Position, leader.Position) = (0.3, 2, 1);
+            (session.Cars[0], session.Cars[1], session.Positions[1], session.Positions[2]) = (me, leader, 1, 0);
+            return session;
+        }
+        var watch = new FuelWatch { PriorLitresPerLap = 2, PlanSaidStops = [40] };
+        Assert.Null(watch.Update(At(inStall: true)));
+        Assert.Equal(said, watch.Update(At(inStall: false))?.ToSpeech());
+    }
+    /// <summary>Leaving the box says where the fuel stands (22 L for 11 laps, the leader's extra lap on the border) and it counts as
+    /// said: the next line, the same, is quiet.</summary>
+    [Fact]
+    public void TheLineAfterLeavingTheBoxIsQuietIfNothingChanged()
+    {
+        var watch = new FuelWatch { PriorLitresPerLap = 2 };
+        Assert.Null(watch.Update(TimedAtTheLine(22, 655, inStall: true, newLap: false)));
+        Assert.NotNull(watch.Update(TimedAtTheLine(22, 655, newLap: false))?.ExtraLapGainS);
+        Assert.Null(watch.Update(TimedAtTheLine(22, 655)));
+    }
 }
 
 /// <summary>His rule (12-13): "we cannot use oval caution code for road courses". The caution strategy call is ovals only.</summary>
