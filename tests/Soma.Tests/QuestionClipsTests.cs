@@ -165,3 +165,53 @@ public sealed class ReplayStartTests
         Assert.True(new ReplayStart(null, 100).Reached(0, 100));
     }
 }
+
+/// <summary>The chat's updates (his, 12-27: "gap to car ahead, race update, strategy update ... fuel update"): his words to a
+/// call he already has, answered from the race as it stands.</summary>
+public sealed class RequestsTests
+{
+    [Theory]
+    [InlineData("gap to car ahead", "GapAhead")]
+    [InlineData("who's in front", "GapAhead")]
+    [InlineData("race update", "Race")]
+    [InlineData("where am I", "Race")]
+    [InlineData("fuel update", "Fuel")]
+    [InlineData("Strategy update?", "Strategy")]
+    [InlineData("when do I box", "Strategy")]
+    public void HisWordsAskForACall(string text, string expected) => Assert.Equal(Enum.Parse<Request>(expected), Requests.Match(text));
+
+    [Theory]
+    [InlineData("lap time around sebring")]
+    [InlineData("")]
+    [InlineData("fuelish")]
+    public void OtherWordsAreNoted(string text) => Assert.Null(Requests.Match(text));
+
+    /// <summary>Asked all through a race (the hand-made one with him P2, steady laps): each answer comes with the next frame, as
+    /// written calls, and once the gap is measured the gap answer is the gap call.</summary>
+    [Fact]
+    public void EachUpdateIsAnsweredFromTheNextFrame()
+    {
+        var pipeline = new Soma.App.Pipeline(new Player(new PlayerConstants([])), null, (_, _) => { }, (_, _) => { });
+        var answers = new Dictionary<Request, List<string>>();
+        int frames = 0;
+        foreach (Frame frame in Recordings.Loader("laps_p2").Frames())
+        {
+            pipeline.Handle(frame);
+            if (++frames % 10 == 0)
+            {
+                foreach (Request request in Enum.GetValues<Request>())
+                {
+                    List<string> heard = answers.TryGetValue(request, out List<string>? list) ? list : answers[request] = [];
+                    pipeline.Ask(request, heard.Add);
+                }
+            }
+        }
+
+        int asked = answers[Request.Race].Count;
+        Assert.True(asked > 0, "no answers");
+        Assert.All(answers.Values, heard => Assert.Equal(asked, heard.Count));
+        Assert.Contains(answers[Request.GapAhead], a => a.Contains("Gap to P1", StringComparison.Ordinal)); // his place may go first, as on the calls
+        Assert.All(answers[Request.Race], a => Assert.StartsWith("You're P", a, StringComparison.Ordinal));
+        Assert.All(answers.Values.SelectMany(a => a), a => Assert.EndsWith(".", a, StringComparison.Ordinal));
+    }
+}

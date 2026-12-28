@@ -246,6 +246,43 @@ internal sealed class Pipeline(
         _told.Enqueue(fact);
     }
 
+    /// <summary>Rule 3: questions from the chat waiting for a frame.</summary>
+    public const int MaxAsked = 8;
+
+    private readonly System.Collections.Concurrent.ConcurrentQueue<(Request Request, Action<string> Reply)> _asked = new();
+    private long _frameAtMs = long.MinValue / 2;
+
+    /// <summary>Frames are coming (live, or a replay playing): a question gets its answer within one.</summary>
+    public bool InSession => Environment.TickCount64 - Interlocked.Read(ref _frameAtMs) < 2000;
+
+    /// <summary>A question from the chat (his, 12-27): answered with the next frame, from the race as it stands then, by
+    /// <paramref name="reply"/> on the frame thread. Any thread; "busy" when <see cref="MaxAsked"/> are already waiting.</summary>
+    public void Ask(Request request, Action<string> reply)
+    {
+        ArgumentNullException.ThrowIfNull(reply);
+        if (_asked.Count >= MaxAsked)
+        {
+            reply("Still answering the last ones");
+            return;
+        }
+        _asked.Enqueue((request, reply));
+    }
+
+    /// <summary>The calls a question asks for, named as they'd be said, as one written line.</summary>
+    private void AnswerAsked(Session session, SomaSettings rules)
+    {
+        if (_asked.IsEmpty)
+        {
+            return;
+        }
+        string clock = RaceClock.Of(session).Label();
+        for (int i = 0; i < MaxAsked && _asked.TryDequeue(out (Request Request, Action<string> Reply) q); i++)
+        {
+            List<EventFact> facts = Requests.Answer(q.Request, session, _player, (rules.AroundRangeS, clock));
+            q.Reply(string.Join(". ", facts.Select(f => Named(f, said: false).ToSpeech().Replace("\n", ". ", StringComparison.Ordinal).TrimEnd('.'))) + ".");
+        }
+    }
+
     /// <summary>The type of the session under way (the practice call is practice only, 12-11).</summary>
     public SessionType SessionType => (SessionType)Volatile.Read(ref _sessionType);
 
@@ -708,6 +745,7 @@ internal sealed class Pipeline(
     public void Handle(Frame frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
+        Interlocked.Exchange(ref _frameAtMs, Environment.TickCount64);
         if (_session is { } was && frame.Info.Weekend.SubSessionId != was.SubSessionId && !was.SwitchPending(frame))
         {
             StartEvent(was.SubSessionId, frame.Info.Weekend.SubSessionId);
@@ -774,6 +812,7 @@ internal sealed class Pipeline(
             SetWindowService();
             SetPenaltyTicks();
             Volatile.Write(ref _clock, RaceClock.Of(_session));
+            AnswerAsked(_session, current ?? Defaults); // the chat's questions, from this frame (12-27)
             Volatile.Write(ref _sessionType, (int)_session.SessionType);
             Volatile.Write(ref _sessionState, (int)_session.State);
             Volatile.Write(ref _sessionNum, _session.SessionNum);

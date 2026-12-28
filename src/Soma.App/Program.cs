@@ -495,13 +495,29 @@ internal static class Program
         });
     }
 
-    /// <summary>A question typed in the chat (his, 12-27): written answers only. None yet, so each one is logged for the
-    /// question list.</summary>
+    /// <summary>A question typed in the chat (his, 12-27): written answers only ("text for text"). Words it knows get the call
+    /// they ask for, from the next frame; the rest are noted for the question list. Every one is logged.</summary>
     private static void Asked(CallLog said, Pipeline pipeline, string text)
     {
         said.Add(CallLog.You, text, null, pipeline.Clock);
-        Log.Info($"asked (typed): {text}");
-        said.Add(CallLog.Soma, CallLog.NotYet, null, pipeline.Clock);
+        Request? request = Requests.Match(text);
+        Log.Info($"asked (typed): {text} -> {request?.ToString() ?? "not known"}");
+        if (request is not { } known)
+        {
+            said.Add(CallLog.Soma, CallLog.NotYet, null, pipeline.Clock);
+        }
+        else if (!pipeline.InSession)
+        {
+            said.Add(CallLog.Soma, "Not in a session, so nothing to answer from.", null, pipeline.Clock);
+        }
+        else
+        {
+            pipeline.Ask(known, answer =>
+            {
+                said.Add(CallLog.Soma, answer, null, pipeline.Clock);
+                Log.Info($"answered (written): {answer}");
+            });
+        }
     }
 
     private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said, bool live)

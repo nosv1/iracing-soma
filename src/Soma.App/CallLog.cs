@@ -14,8 +14,9 @@ internal sealed class CallLog
     /// <summary>A written answer (his, 12-27: "text for text, speech for speech").</summary>
     public const string Soma = "soma";
 
-    /// <summary>The answer to every typed question until Soma has answers: it's noted, so the question list grows.</summary>
-    public const string NotYet = "I can't answer that yet. It's noted for the question list.";
+    /// <summary>The answer to a typed question no words match (<see cref="Requests.Match"/>): it's noted, so the list grows,
+    /// and the ones it knows are named (he doesn't know the words yet, 12-27).</summary>
+    public const string NotYet = "I can't answer that yet; it's noted. I know: gap ahead, race update, fuel update, strategy update.";
 
     /// <summary>Longest typed question taken.</summary>
     public const int MaxQuestion = 500;

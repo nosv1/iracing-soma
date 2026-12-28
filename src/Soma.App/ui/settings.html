@@ -1166,6 +1166,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(10000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const next = await r.json(); state.status = next.status; box.value = ""; chatFollow = true; drawCalls();
+      for (const ms of [300, 900]) setTimeout(() => void poll(), ms); // the answer comes with Soma's next frame; poll shows its own failures
     } catch (err) { banner(`Not asked: ${err.message}. Is Soma running?`); }
   }
   $("ask").addEventListener("submit", e => void askSoma(e)); // askSoma shows its own failures in the banner
