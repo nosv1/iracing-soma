@@ -1316,6 +1316,19 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**Handoff, 12-28 morning, mutation testing (read this one first):**
+- **His idea, 12-27: code tags** so Claude can "feel" where a fix's twins are. Worked through by voice: a tag is memory across
+  sessions for Claude, not search. On the backlog, Bugs and debt ("Tags that link twins across sessions"), a trial on one concept.
+- **Mutation testing, run (his "find all the holes!!", "good test!"):** Stryker.NET over all of Soma.Core, every test but the
+  goldens, 13.5 h overnight in a scratchpad worktree: 79% caught, about 1,700 holes. The holes by area, on track first, are on
+  Bugs and debt ("Mutation testing's holes"); report in `logs/mutation/2026-12-28/`. Next: the spotter's level car, the caution's
+  moments, tyres or not, each a test from a recording (check the goldens don't already catch it).
+- **Lessons:** Stryker needs the SDK's MSBuild (`--msbuild-path`) or it fails on .NET 10; it instruments every file whatever
+  `mutate` says, so one file runs fast only with a test filter; it has no progress in a log (use `--open-report` so he can
+  watch); 14 workers on all cores runs his fans loud, re-pin the processes live instead. During races a watcher kept it on
+  2 idle cores. Claude's b4b616e broke BacklogTests (a text out of its list's order), fixed by another session in fd64049:
+  run BacklogTests before pushing a backlog change.
+
 **Handoff, 12-27 night, damage and the last tyres (read this one first):**
 - **Talked, not built:** his Road America questions (was the damage worth repairing, pit early or wait for the window, tyres
   at the last stop, the lapping confusion), answered from the recording and written into the debrief as B6
