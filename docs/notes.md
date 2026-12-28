@@ -1360,6 +1360,10 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
   from 0.5 s speeds, wrongly said he over-slowed five corners). Lap by lap (50 of his laps against Wood's median), 0.39 s:
   about 0.22 on the straights, T14 0.10 and T1 0.08 on most laps; he gains at T5, T12, T13. Open, his: drag, T14 and T1.
   **Lesson:** speeds from track position in 0.2 s steps for braking zones; check a blur before reading a corner.
+- **Wing 7? (his question, last):** maybe; the risk is the braking zones more than understeer. Less wing alone makes it
+  looser at speed; the Carousel push likely came from the matched ride height and costs 0 against Wood. 9 to 8 was worth about
+  1 km/h; 7 might give 0.1 s/lap, against his T5 (0.09) and T12 (0.05) braking gains. Test: practice on 7, lap by lap against
+  a Merc in the same session: straights, T5/T12 braking, Carousel and Kink. TC on the Merc: 7 to 11 dry, higher = less help.
 - **Backlog, his (Driving and setups):** Balance map (the track map coloured push/loose) and Wind on the straights;
   the Top speed entry now has the measured answer. Scripts were throwaway (scratchpad).
 
