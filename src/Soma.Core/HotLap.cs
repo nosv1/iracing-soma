@@ -5,7 +5,7 @@ namespace Soma;
 /// on his track (12-25). Hot lap, his rule: any car on track on a
 /// second lap or later since leaving the pits. The nearest such car behind him on track (within half a lap); its gap, at
 /// its pace, counted at each mark as it closes, like the blue flag countdown. Unlike that one, a car already inside the
-/// first mark when first seen (he's just come out of the pits in front of it) is said at once, at the mark above its gap.</summary>
+/// first mark when first seen (he's just come out of the pits in front of it) is said at once, at its gap in whole seconds (12-28).</summary>
 internal sealed class HotLapWatch
 {
     /// <summary>Claude's defaults (12-12), the blue flag's; set on the page.</summary>
@@ -45,9 +45,10 @@ internal sealed class HotLapWatch
         {
             _lowestSaid = int.MaxValue;
         }
-        // First seen inside the marks: the mark just above its gap; after that, each mark it closes past.
+        // First seen inside the marks: its gap now, whole seconds (12-28, his, as the closing count); after that, each mark it
+        // closes past.
         int? mark = first
-            ? MarksS.Where(m => m >= hot.GapS).Select(m => (int?)m).Min()
+            ? Math.Max(1, (int)Math.Round(hot.GapS, MidpointRounding.AwayFromZero))
             : MarksS.Where(m => before > m && hot.GapS <= m && m < _lowestSaid).Select(m => (int?)m).Min();
         if (mark is not { } said)
         {

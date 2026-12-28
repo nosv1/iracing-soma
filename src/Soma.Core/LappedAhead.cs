@@ -3,7 +3,8 @@ namespace Soma;
 /// <summary>Catching a car he's lapping (Chris, 12-12: "if I'm catching a guy that isn't for position, I need that heads
 /// up" at 3 s; a clump is one call, like the P4 to P6 group: "next 3 cars are blue flags"). The nearest car ahead of him
 /// on track (within half a lap) that is at least half a lap behind him in the race; said once as its gap, at his pace,
-/// closes past the mark. A car first seen inside the mark (out of the pits behind it, a restart) isn't said.</summary>
+/// closes past the mark. A car first seen inside the mark after a restart isn't said; off pit road it is, at once (12-28, his:
+/// "if I come out of pits and there's a lapped car within 3 seconds, I need that call").</summary>
 internal sealed class LappedAheadWatch
 {
     /// <summary>His number (12-12); set on the page.</summary>
@@ -20,21 +21,26 @@ internal sealed class LappedAheadWatch
 
     private int? _carIdx;
     private double _gapS;
+    /// <summary>He's been in the pits since a car was last looked at: the first one ahead is said even inside the mark.</summary>
+    private bool _fromPits;
     private readonly QuietCars _said = new(QuietS);
 
     public LappedAheadFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
         Car? me = session.PlayerCar;
-        if (!session.IsRace || me is not { LapDist: >= 0, TrackSurface: TrackSurface.OnTrack or TrackSurface.OffTrack }
-            || session.BeforeStart || session.Flags.HasFlag(SessionFlags.Checkered) || session.CautionOut
+        bool stopped = !session.IsRace || session.BeforeStart || session.Flags.HasFlag(SessionFlags.Checkered) || session.CautionOut;
+        _fromPits = !stopped && (_fromPits || ClosingCount.InPits(me));
+        if (stopped || me is not { LapDist: >= 0, OnPitRoad: false, TrackSurface: TrackSurface.OnTrack or TrackSurface.OffTrack }
             || BlueFlagWatch.Pace(session, me) is not { } paceS || Nearest(session, me) is not { } lapped)
         {
             _carIdx = null;
             return null;
         }
         double gapS = lapped.Laps * paceS;
-        double before = _carIdx == lapped.Car.Idx ? _gapS : 0; // first seen this frame: no crossing
+        // First seen this frame: no crossing, unless he's just come off pit road.
+        double before = _carIdx == lapped.Car.Idx ? _gapS : _fromPits ? double.MaxValue : 0;
+        _fromPits = false;
         _carIdx = lapped.Car.Idx;
         _gapS = gapS;
         if (before <= MarkS || gapS > MarkS

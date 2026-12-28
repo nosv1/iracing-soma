@@ -10,6 +10,10 @@ Every live run records to `recordings/<start>/` (gitignored): `frames.txt` (ever
 - **manifest.json** at the archive's root (12-16, his): every archived recording, newest first, with its path, start, sizes,
   track, car and each session's result. Written from the folders and races.db after each archive run (`ArchiveManifest.cs`),
   or by hand with `--build-db`. A field that changes meaning or goes away raises `version`.
+- **Finding a recording** (12-28, his: "not as straightforward as it should be"): once archived, `recordings/` is empty. The
+  archive is `%OneDrive%\Soma shares\` (`RecordingFiles.DefaultArchive`); grep its `manifest.json` for the start stamp
+  (`20261227-110447`) and the `path` beside it is the folder under there (`road/<car>/<stamp>`): `frames.txt.gz`,
+  `yaml_history.tar.gz` (its `index.json` sorts after the `.yaml` names), `soma.log`.
 - **Ends when iRacing disconnects** (12-16, his), not when Soma closes: marked finished, read into races.db, compressed into
   the OneDrive archive, manifest rewritten. Coming back to the same race starts a second folder. Closing Soma with iRacing
   still running, or before the compressing is done, leaves the raw copy for the next start.

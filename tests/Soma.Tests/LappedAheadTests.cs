@@ -28,6 +28,20 @@ public class LappedAheadTests
         Assert.Equal(["Blue flag car ahead, 3 seconds"], Said(new LappedAheadWatch(),
             At(0, (0.05, 4)), At(1, (0.04, 4)), At(2, (0.03, 4)), At(3, (0.02, 4)), At(4, (0.01, 4))));
 
+    /// <summary>Out of the pits with a lapped car already 2.7 s ahead (inside the 3 s mark): said at once (12-28, his: "I need
+    /// that call so that I know that I'm approaching a lapped car"). After a restart it isn't (the next test's first frame).</summary>
+    [Fact]
+    public void ALappedCarCloseOffPitRoadIsSaid()
+    {
+        Session inLane = At(0, (0.03, 4));
+        inLane.PlayerCar!.OnPitRoad = true;
+        Assert.Equal(["Blue flag car ahead, 3 seconds"], Said(new LappedAheadWatch(), inLane, At(1, (0.03, 4)), At(2, (0.02, 4))));
+    }
+
+    [Fact]
+    public void ALappedCarFirstSeenInsideTheMarkIsNotSaid() =>
+        Assert.Empty(Said(new LappedAheadWatch(), At(0, (0.03, 4)), At(1, (0.02, 4))));
+
     /// <summary>Two races in one event: said 1,500 s into the first, caught again 90 s into the second. The clock started
     /// over, so the 60 s of quiet (12-25) isn't 1,470 more.</summary>
     [Fact]

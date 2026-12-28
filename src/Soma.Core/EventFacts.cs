@@ -401,14 +401,17 @@ internal sealed record HotLapFact(int SecondsBack, bool First, int CarIdx = -1) 
     }
 }
 
-/// <summary>A car of his class lapping him, counted in (Chris, 12-09). Placeholder wording.</summary>
-/// <paramref name="CarIdx"/>: the car, so a repeat can measure its gap again (12-13); -1 unknown.
-internal sealed record BlueFact(int Position, int SecondsBack, bool First, int CarIdx = -1) : EventFact
+/// <summary>A car of his class lapping him, counted in (Chris, 12-09), or a string of them (his, 12-28: "a group of cars lapping
+/// me, not just one at a time"). Placeholder wording.</summary>
+/// <paramref name="CarIdx"/>: the first car, so a repeat can measure its gap again (12-13); -1 unknown. <paramref name="Cars"/>:
+/// how many, each within the group gap of the next.
+internal sealed record BlueFact(int Position, int SecondsBack, bool First, int CarIdx = -1, int Cars = 1) : EventFact
 {
     public override string ToSpeech()
     {
         string back = SecondsBack == 1 ? "1 second" : $"{SecondsBack} seconds";
-        return First ? $"{Who(Position)} lapping you, {back} back" : back;
+        string who = Cars > 1 ? $"{Who(Position)} and {Cars - 1} more" : Who(Position);
+        return First ? $"{who} lapping you, {back} back" : back;
     }
 }
 
@@ -569,10 +572,11 @@ internal static class CountdownPhrases
     /// <summary>Seconds back a lapping car is counted in from, rendered ahead.</summary>
     private const int LappingSeconds = 5;
 
-    /// <summary>The marks a string of faster cars is named at, and for one or more the count after another call (12-20).</summary>
+    /// <summary>A string of faster cars named, at any whole second up to the top mark (named inside the marks, it's said at its
+    /// gap, 12-28), and for one or two the count after another call (12-20).</summary>
     private static IEnumerable<string> Approaching(string? className, int cars) =>
     [
-        .. ApproachWatch.DefaultMarksS.Select(s => new ApproachFact(s, First: true, -1, cars, className).ToSpeech()),
+        .. Enumerable.Range(1, ApproachWatch.DefaultMarksS.Max()).Select(s => new ApproachFact(s, First: true, -1, cars, className).ToSpeech()),
         .. cars > 2 ? [] : ApproachWatch.DefaultMarksS.Select(s => new ApproachFact(s, First: false, -1, cars, className) { Interrupted = true }.ToSpeech()),
     ];
 
@@ -624,7 +628,7 @@ internal static class CountdownPhrases
         .. PitLeaveWatch.DefaultMarksS.Where(m => m >= 10).Select(m => new LeaveFact(m, First: true).ToSpeech()),
         new PitBoxFact(5, First: true).ToSpeech(),
         new BoxReminderFact().ToSpeech(),
-        .. new[] { SessionFlags.Blue, SessionFlags.Yellow, SessionFlags.Green, SessionFlags.Debris }.Select(FlagsChangedFact.Phrase),
+        .. new[] { SessionFlags.Yellow, SessionFlags.Green, SessionFlags.Debris }.Select(FlagsChangedFact.Phrase),
         new YellowClearedFact().ToSpeech(),
         new PaceCarFact(Rolling: false).ToSpeech(), new GetReadyFact().ToSpeech(),
         .. Enum.GetValues<OvalSpot>().Select(s => new PaceCarAtFact(s).ToSpeech()),

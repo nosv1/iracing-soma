@@ -41,8 +41,8 @@ Race session time in seconds. Positions overall.
 - **B1. Blue flags said too often** (his: "what was the repeated blue flag calls"). Recording: 116 blue flag lines and 74
   "lapping you" in 3 hours. 58 were a bare "Blue flag" (iRacing's flag on him), at a median 68 s apart, 12 of them within
   30 s of the one before (12:02:44 and 12:02:49, say); 19 "Blue flag car ahead" (a car he was lapping). Kirk alone was "lapping
-  you" 7 times over laps 28 to 34 while he sat behind. Open: once per car, quiet while the same car stays behind, and
-  whether the bare flag is needed when the car is already named.
+  you" 7 times over laps 28 to 34 while he sat behind. Decided 12-28 (his), built on `claude/lappers-grouped`: each mark
+  once per car until it leaves the window; the bare flag is gone; no lapping calls while the rejoin call runs.
 - **B2. Repair calls, clearer** (his: "I get confused with a leader lapping me pit call, and if that is still in line with the
   strategy. I need to watch that back"). "Spare 13 of 43 seconds" reads two ways (skip 13, or 13 to spend). He did both
   repairs in full. In the backlog (Pit stops, Repair calls, clearer).

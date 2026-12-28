@@ -102,12 +102,8 @@ public class ApproachTests
         Assert.Equal("Hot lap behind, 3 seconds", Handler.NamedIfInterrupted(new HotLapFact(3, First: false, 2), null).ToSpeech());
     }
 
-    /// <summary>"Blue flag" in a race of two classes: only with a car of his class, a lap up, close behind.</summary>
-    [Theory]
-    [InlineData(Gtp, 6, 2, false)]
-    [InlineData(Gt3, 6, 2, true)]
-    [InlineData(Gt3, 5, 2, false)] // his class, racing him
-    [InlineData(Gt3, 6, 8, false)] // a lap up, but not who it's for
-    public void BlueFlagIsForHisClass(int classId, int lap, double backS, bool said) =>
-        Assert.Equal(said, BlueFlagWatch.IsOwnClassFlag(At(0, SessionType.Race, new Behind(1, backS, 95, classId, lap), new Behind(2, 4, 90, Gtp, 6))));
+    /// <summary>iRacing's "Blue flag" isn't said (his, 12-28: "we're already tracking blue flags"; the lapping count says who and
+    /// how far).</summary>
+    [Fact]
+    public void TheBlueFlagIsNotSaid() => Assert.False(Handler.IsSpokenIn(SessionType.Race, SessionFlags.Blue));
 }

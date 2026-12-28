@@ -95,7 +95,7 @@ S2   1650.95  engineer  1
 S2   1667.05  engineer  Fueled to the end
 S2   1675.85  spotter   Car coming, just behind you at turn 1
 S2   1678.75  engineer  P16 is leaving his box. He will exit 2 seconds behind you, no new tires
-S2   1688.65  engineer  Blue flag ahead of P13 and P14, 3 seconds
+S2   1681.15  engineer  Blue flag ahead of P13 and P14, 3 seconds
 S2   1696.55  spotter   Car right
 S2   1697.25  spotter   Clear
 S2   1714.95  spotter   Car right

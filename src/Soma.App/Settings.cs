@@ -143,8 +143,10 @@ internal sealed record SomaSettings
     public double PaceCarApartS { get; init; } = PaceCarWatch.DefaultApartS;
     public double PaceCarPackGapM { get; init; } = PaceCarWatch.DefaultPackGapM;
     public double PaceCarPackSpeed { get; init; } = PaceCarWatch.DefaultPackSpeed;
-    /// <summary>Car lapping you: cars first seen inside this window aren't counted in until they drop out.</summary>
+    /// <summary>Car lapping you: after a start or caution, cars first seen inside this window aren't counted in until they drop
+    /// out; and lappers each this close to the next are one call (12-28).</summary>
     public double LappingWindowS { get; init; } = BlueFlagWatch.DefaultWindowS;
+    public double LappingGroupS { get; init; } = BlueFlagWatch.DefaultGroupGapS;
     /// <summary>Faster cars approaching (12-20): marks, seconds behind, and how close each is to the next to be one call.</summary>
     public int[] ApproachMarksS { get; init; } = [.. ApproachWatch.DefaultMarksS];
     public double ApproachGroupS { get; init; } = ApproachWatch.DefaultGroupGapS;
@@ -428,6 +430,7 @@ internal sealed record SomaSettings
         DebriefSlowPercent = Math.Clamp(double.IsFinite(DebriefSlowPercent) ? DebriefSlowPercent : Debrief.DefaultSlowPercent, 0.5, 20),
         FuelCostSPerKg = Math.Clamp(double.IsFinite(FuelCostSPerKg) ? FuelCostSPerKg : Debrief.DefaultFuelCostSPerKg, 0, 0.2),
         LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),
+        LappingGroupS = Math.Clamp(double.IsFinite(LappingGroupS) ? LappingGroupS : BlueFlagWatch.DefaultGroupGapS, 0, 5),
         LappedAheadMarkS = Math.Clamp(LappedAheadMarkS, 1, 10),
         ClassStartMarginKph = Math.Clamp(ClassStartMarginKph, 1, 60),
         ClassStartHoldS = Math.Clamp(ClassStartHoldS, 0.1, 3),

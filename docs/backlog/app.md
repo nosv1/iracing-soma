@@ -30,7 +30,7 @@ Parked:
 
 - **Every tuning number a setting** (his rule, 12-09): each goes in its call's tap panel. Done: pass
   clear / group gaps, quiet-after laps, behind range, milestones, voice speeds. Left (Soma.Core):
-  lapping marks 5/3/1 s, re-arm 8 s, quiet 60 s (`BlueFlags.cs`); incident close-to-line 4, settle
+  lapping marks 5/3/1 s (`BlueFlags.cs`; the window and group gap are settings), quiet 60 s (`ClosingCount.cs`); incident close-to-line 4, settle
   2 s (`EventFacts.cs`, `Incidents.cs`); tie 0.05 s (`SlowestAheadFact`), gained 0.05 s (`Pace.cs`);
   in-a-fight 0.3 s (`Passes.cs`); pit marks, gridding marks, practice / quali marks (`PitStop.cs`,
   `Session.cs`); tyre wetness 3 / 2 (`Tyres.cs`); yellow range 600 m, slow 15 m/s (`Yellows.cs`);
