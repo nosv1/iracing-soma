@@ -219,7 +219,7 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   telemetry vars per frame to `frames.txt`, each new session YAML to `yaml_history/`. A new event
   starts a new folder.
 - **Logs** (`Log.cs`): `logs/<start time>.log`, first lines include the build time.
-- **Program** (`Program.cs`): options (`--replay`, `--realtime`, `--no-record`), wiring, shutdown
+- **Program** (`Program.cs`): options (`--replay`, `--realtime`, `--from`, `--no-record`), wiring, shutdown
   (waits for the recording to flush). `DevWatch` ends `dotnet watch` when the dev window closes.
 
 ## Tests and the recorded-data loop

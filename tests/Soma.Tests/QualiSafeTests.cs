@@ -36,6 +36,7 @@ public class QualiSafeTests
     /// 125.0 given. Worked: pit exit at 15.4 s, 464.6 left, 0.054 round: 464.6 − 118.2 − 2 × 125 = 96.4; 88 at spot 2, halfway
     /// round the slower out lap. At the line, 338.4 − 125 − 125 = 88.4: it hasn't moved, so nothing. He was done with 88.9 left.</summary>
     [Fact]
+    [Trait("Category", "Golden")]
     public void TwoLapQualifyingEndsAtTheClock()
     {
         if (TwoLaps("20261224-211759", lapS: 125.0) is { } said)
@@ -47,6 +48,7 @@ public class QualiSafeTests
     /// <summary>10-19, `20261019-175649` (this PC only): the line at 235.3 s read a hair below zero for a frame, taken for leaving the
     /// pits again: "One lap short" with 244 s left for one lap of 95. Nothing is due there: the last lap has started.</summary>
     [Fact]
+    [Trait("Category", "Golden")]
     public void TheLineIsNotThePitExit()
     {
         if (TwoLaps("20261019-175649", lapS: 95.0) is { } said)
@@ -83,6 +85,7 @@ public class QualiSafeTests
     /// − 51.3 − 410.4 = 22.1. The out lap's end at 182.8 s, 1017.2 left: − 600 − 102.6 − 3 laps (307.8) = 6.8: the off at
     /// 165-170 s cost him 16 s. The next line, 286.2 s: 6.0, moved under 5 s, so nothing.</summary>
     [Fact]
+    [Trait("Category", "Golden")]
     public void GlenQualifying()
     {
         if (!Recordings.Full().TryGetValue("20261215-193922", out string? dir))

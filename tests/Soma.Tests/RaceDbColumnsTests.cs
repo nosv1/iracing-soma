@@ -53,8 +53,10 @@ public class RaceDbColumnsTests
 
     /// <summary>12-27 at 10:41 and 11:00: Soma opened races.db for the import and the practice watch at once, both dropped and
     /// made the rating views, and the practice read failed ("view irating_by_category already exists"). Opens at the same
-    /// moment, 8 at a time, 60 rounds: every one succeeds.</summary>
+    /// moment, 8 at a time, 60 rounds: every one succeeds. Each on its own thread (12-27): on the shared pool, a full test run
+    /// left the 8 waiting for threads (90 s), and after 10 s they went ahead one by one, not at the same moment.</summary>
     [Fact]
+    [Trait("Category", "Slow")] // 60 rounds to catch a race that shows only sometimes: before a merge, not on every change
     public async Task OpensAtTheSameMomentAllSucceed()
     {
         string path = Path.Combine(Path.GetTempPath(), $"soma-opens-{Guid.NewGuid():N}.db");
@@ -64,11 +66,11 @@ public class RaceDbColumnsTests
             for (int round = 0; round < 60; round++)
             {
                 using var start = new Barrier(8);
-                Task[] opens = [.. Enumerable.Range(0, 8).Select(_ => Task.Run(() =>
+                Task[] opens = [.. Enumerable.Range(0, 8).Select(_ => Task.Factory.StartNew(() =>
                 {
-                    start.SignalAndWait(TimeSpan.FromSeconds(10));
+                    Assert.True(start.SignalAndWait(TimeSpan.FromSeconds(10)), "the 8 opens didn't start together");
                     using var db = new RaceDb(path);
-                }))];
+                }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default))];
                 await Task.WhenAll(opens).WaitAsync(TimeSpan.FromSeconds(60)); // throws the first failed open's exception
             }
         }

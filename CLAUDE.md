@@ -57,7 +57,10 @@ The hub's [CODING.md](https://github.com/nosv1/nosv1/blob/main/CODING.md) at its
 no recursion, small methods.
 
 - **Check:** `dotnet build Soma.slnx -c Release` then `dotnet test Soma.slnx -c Release`. CI runs both on
-  every push (`.github/workflows/check.yml`). Golden transcripts check against the full recordings only on
+  every push (`.github/workflows/check.yml`). **Two tiers** (his, 12-27: "speed up development without costing
+  reliability"): while working and before a branch commit, the fast run, `--filter "Category!=Golden&Category!=Slow"`
+  (about 10 s); the full run before every merge to main. `Golden` = a test that replays a full recording, `Slow` = one
+  that's slow on purpose (repeats to catch a race); tag a new one so, or the fast run slows down again. Golden transcripts check against the full recordings only on
   this PC (they're gitignored); after an intended change in what's said, `SOMA_GOLDEN=update` and read the
   `git diff` of `tests/transcripts/` line by line.
 - **Human-in-the-loop tests** ([docs/wiki/human-tests.md](docs/wiki/human-tests.md), his, 12-14): checks only a drive

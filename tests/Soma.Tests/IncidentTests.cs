@@ -335,6 +335,7 @@ public class IncidentTests
     /// (the finish rule) = 8 laps; × 14 turns ÷ 43.9 (from B 1.47 up past his default 3.00) = 2.55: "Incident allowance, 2x". No P1 on the
     /// grid, so the leader's estimate is empty there. Qualifying's incidents stay as they were (official races only).</summary>
     [Fact]
+    [Trait("Category", "Golden")]
     public void OscherslebenAllowanceOnTheGrid()
     {
         if (!Recordings.Full().TryGetValue("20261223-101650", out string? dir))

@@ -9,6 +9,7 @@ public class WindowServiceTests
     /// a lap away, so 9.66 L there and 75.1 L of tank space; 24 laps left less the 3.79 in the tank plus 0.3 spare and 3 % of
     /// the 23 after the stop is 21.2 laps, 73.2 L, 74 up (12-25; it took 72.2 L from the box to the flag). Set once (one line in the window before his stop); his from 2927.9 s (71 to 73).</summary>
     [Fact]
+    [Trait("Category", "Golden")]
     public void RicardSetsTheWindowsServiceUntilHeChangesIt()
     {
         if (!Recordings.Full().TryGetValue("20261222-191902", out string? ricard))

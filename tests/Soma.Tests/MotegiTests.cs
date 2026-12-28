@@ -45,6 +45,7 @@ public class MotegiTests
     /// was 16 L and he finished with 6.26 L, 1.9 laps, against 1.1 meant: the leader's own stop shortens the race a lap, 13 L; without a
     /// lap in the reserve that couldn't come (12-25), 11 L, 1.2 L at the flag.</summary>
     [Fact]
+    [Trait("Category", "Golden")]
     public void WhatHeFlagged()
     {
         if (Replay() is not { } heard)

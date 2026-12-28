@@ -36,6 +36,19 @@ public sealed class RecordingArchiveTests : IDisposable
             new RecordingLoader(archived).Frames().Select(f => f.SessionTick));
     }
 
+    /// <summary>12-27: the raw copy is deleted once archived, so anything not copied is lost; question clips are copied.</summary>
+    [Fact]
+    public void QuestionClipsGoWithTheirRecording()
+    {
+        File.WriteAllText(Path.Combine(_raw, Recorder.FinishedFile), "");
+        string clips = Directory.CreateDirectory(Path.Combine(_raw, QuestionMic.Folder)).FullName;
+        File.WriteAllBytes(Path.Combine(clips, "20261227-193000.000.wav"), [1, 2, 3]);
+
+        string archived = RecordingArchiver.Archive(_raw, _archive);
+
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(Path.Combine(archived, QuestionMic.Folder, "20261227-193000.000.wav")));
+    }
+
     /// <summary>12-13: a startup scan held a file open while the first archive run deleted raw copies, and three were
     /// left half deleted (archived and checked, so nothing was lost, but they couldn't be read or archived again).</summary>
     [Fact]

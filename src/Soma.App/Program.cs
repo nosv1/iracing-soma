@@ -7,7 +7,8 @@ namespace Soma.App;
 /// Soma, live:            Soma [--no-record] [--voice NAME] [--model voices/kokoro-v1.0.int8.onnx]
 ///                        (records to recordings/ by default; settings page at http://localhost:5317/,
 ///                        voices from settings.json unless --voice)
-/// Replay a recording:    Soma --replay recordings/20261019-175649 [--audio] [--realtime]
+/// Replay a recording:    Soma --replay recordings/20261019-175649 [--audio] [--realtime] [--from [SESSION:]SECONDS]
+///                        (--from: full speed and silent to there, then real time with the chat and question key)
 /// Race database:         Soma --build-db   (reads every recording not yet in history/races.db, then exits)
 /// Ctrl+C stops.
 /// </summary>
@@ -121,14 +122,27 @@ internal static class Program
         {
             return 1;
         }
+        // The question key (his, 12-27): clips of what he asks, only recorded for now; in a replay only one played in real time.
+        using WheelInput? wheel = options.Interactive ? new WheelInput() : null;
+        using QuestionMic? mic = wheel is null ? null : StartQuestions(wheel, settings, () => recorder?.Folder, (audio, said, pipeline));
+        ui.Wheel = wheel;
+        ui.Ask = options.Interactive ? text => Asked(said, pipeline, text) : null;
+        ui.HoldToAsk = mic is null ? null : mic.Hold;
         Log.Info($"settings page: {WebUi.Url}");
+        if (options.Interactive)
+        {
+            OpenSettingsPage(); // a replay played in real time too (12-27: his first one showed nothing)
+        }
         if (options.ReplayDir is { } replayDir)
         {
-            Replay(replayDir, pipeline, options.Realtime, stop.Token);
+            if (options.From is not null)
+            {
+                audio.Volume = 0; // the race up to the start goes by in seconds: its calls only in the chat
+            }
+            Replay(replayDir, pipeline, new ReplayPlan(options.Realtime, options.From, () => ApplySound(audio, settings.Current)), stop.Token);
             return 0;
         }
 
-        OpenSettingsPage();
         // Startup line (Chris, 12-08): picked by ear from five takes; the period and 1.2x pace
         // stop Kokoro dragging out "ready".
         if (settings.Current.MomentsOf(FactKind.SomaReady).Count > 0)
@@ -464,6 +478,48 @@ internal static class Program
         }
     }
 
+    /// <summary>The question key set on the page is saved; each clip saved gets a blip, unless a call is playing, and a
+    /// line in the chat.</summary>
+    private static QuestionMic StartQuestions(WheelInput wheel, SettingsStore settings, Func<string?> recording, (AudioOut Audio, CallLog Said, Pipeline Pipeline) to)
+    {
+        wheel.Captured += key => settings.Update(settings.Current with { QuestionButtons = key });
+        byte[] blip = AudioOut.QuestionSavedClip();
+        return QuestionMic.Start(new QuestionMicInputs(wheel, () => settings.Current.QuestionButtons, recording, ResolveFromRepo(QuestionMic.Folder))
+        {
+            Mic = () => settings.Current.QuestionMicName,
+            Saved = seconds =>
+            {
+                _ = to.Audio.TryPlaySpotter(blip); // not over a call: the log has the clip either way
+                to.Said.Add(CallLog.You, $"(asked aloud, {seconds.ToString("0.0", CultureInfo.InvariantCulture)} s; not heard yet: the clips are read after the race)", null, to.Pipeline.Clock);
+            },
+        });
+    }
+
+    /// <summary>A question typed in the chat (his, 12-27): written answers only ("text for text"). Words it knows get the call
+    /// they ask for, from the next frame; the rest are noted for the question list. Every one is logged.</summary>
+    private static void Asked(CallLog said, Pipeline pipeline, string text)
+    {
+        said.Add(CallLog.You, text, null, pipeline.Clock);
+        Request? request = Requests.Match(text);
+        Log.Info($"asked (typed): {text} -> {request?.ToString() ?? "not known"}");
+        if (request is not { } known)
+        {
+            said.Add(CallLog.Soma, CallLog.NotYet, null, pipeline.Clock);
+        }
+        else if (!pipeline.InSession)
+        {
+            said.Add(CallLog.Soma, "Not in a session, so nothing to answer from.", null, pipeline.Clock);
+        }
+        else
+        {
+            pipeline.Ask(known, answer =>
+            {
+                said.Add(CallLog.Soma, answer, null, pipeline.Clock);
+                Log.Info($"answered (written): {answer}");
+            });
+        }
+    }
+
     private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said, bool live)
     {
         Pipeline? pipeline = null; // the calls below run inside pipeline.Handle, after it's assigned
@@ -527,17 +583,26 @@ internal static class Program
         return pipeline;
     }
 
-    private static void Replay(string dir, Pipeline pipeline, bool realtime, CancellationToken stop)
+    /// <summary>A recording through the pipeline. With a start (his, 12-27: "loading a recording or a session at a certain
+    /// time"), the frames before it run through at full speed, the calls silent (the chat shows them), then real time.</summary>
+    private static void Replay(string dir, Pipeline pipeline, ReplayPlan plan, CancellationToken stop)
     {
         var loader = new RecordingLoader(dir);
         double? previousTime = null;
+        bool reached = plan.From is null;
         foreach (Frame frame in loader.Frames())
         {
             if (stop.IsCancellationRequested)
             {
                 return;
             }
-            if (realtime && previousTime is { } prev && frame.SessionTime > prev)
+            if (!reached && plan.From is { } from && from.Reached(frame.SessionNum, frame.SessionTime))
+            {
+                reached = true;
+                Log.Info($"replay: playing from {from}");
+                plan.OnReached();
+            }
+            if (reached && plan.Realtime && previousTime is { } prev && frame.SessionTime > prev)
             {
                 // Bounded: a gap in the recording waits at most 1 s.
                 Thread.Sleep(TimeSpan.FromSeconds(Math.Min(frame.SessionTime - prev, 1.0)));
@@ -547,8 +612,17 @@ internal static class Program
         }
     }
 
+    /// <summary>How a replay plays: in real time or not, from where, and what to do when it gets there.</summary>
+    private sealed record ReplayPlan(bool Realtime, ReplayStart? From, Action OnReached);
+
     private sealed record Options(string? ReplayDir, bool Audio, bool Realtime, bool Record, string? Model, string? Voice, bool BuildDb = false)
     {
+        /// <summary>--from [session:]seconds: a replay plays in real time from there (12-27).</summary>
+        public ReplayStart? From { get; init; }
+
+        /// <summary>Live, or a replay played in real time: the chat, the wheel key and the mic work (12-27).</summary>
+        public bool Interactive => ReplayDir is null || Realtime;
+
         public static Options? Parse(string[] args)
         {
             string? replay = null;
@@ -558,6 +632,7 @@ internal static class Program
             bool realtime = false;
             bool record = true;
             bool buildDb = false;
+            ReplayStart? from = null;
             for (int i = 0; i < args.Length; i++)
             {
                 bool hasValue = i + 1 < args.Length;
@@ -570,10 +645,18 @@ internal static class Program
                     case "--realtime": realtime = true; audio = true; break;
                     case "--no-record": record = false; break;
                     case "--build-db": buildDb = true; break;
+                    case "--from" when hasValue:
+                        from = ReplayStart.Parse(args[++i]);
+                        if (from is null)
+                        {
+                            return null; // not [session:]seconds
+                        }
+                        break;
                     default: return null;
                 }
             }
-            return new Options(replay, audio, realtime, record, model, voice, buildDb);
+            bool playing = realtime || from is not null; // a start point plays from there in real time, aloud
+            return new Options(replay, audio || playing, playing, record, model, voice, buildDb) { From = from };
         }
     }
 }

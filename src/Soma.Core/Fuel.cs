@@ -266,6 +266,14 @@ internal sealed class FuelWatch
         return new Stint(false, Minutes: Math.Max(1, (int)Math.Round(laps * lapS / 60, MidpointRounding.AwayFromZero)));
     }
 
+    /// <summary>The stint as it stands, for "strategy update" in the chat (his, 12-27): "38 minutes to your stop", or fueled
+    /// to the end; null until the burn and laps left are known.</summary>
+    public FuelFact? StintNow(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return Now(session) is { } plan && session.PlayerCar is { } me ? plan with { Stint = StintOf(session, me, plan) } : null;
+    }
+
     /// <summary>The plan as it stands (green burn), for other calls: null until the burn and laps left are known.</summary>
     public FuelFact? Now(Session session)
     {

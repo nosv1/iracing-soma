@@ -41,3 +41,6 @@ settings.json.tmp
 
 # Who he races with (history/races.json), local like the recordings
 /history/
+
+# Question clips recorded with no recording open (QuestionMic)
+/questions/

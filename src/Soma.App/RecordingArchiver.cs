@@ -190,7 +190,31 @@ internal static class RecordingArchiver
                 File.Copy(from, Path.Combine(partial, extra));
             }
         }
+        CopyQuestionClips(rawDir, partial);
         Directory.Move(partial, final);
+    }
+
+    /// <summary>Most question clips one recording keeps; past it the recording stays raw rather than lose any.</summary>
+    public const int MaxQuestionClips = 10_000;
+
+    /// <summary>The question clips go with their recording (12-27): the raw copy is deleted after this.</summary>
+    private static void CopyQuestionClips(string rawDir, string partial)
+    {
+        string from = Path.Combine(rawDir, QuestionMic.Folder);
+        if (!Directory.Exists(from))
+        {
+            return;
+        }
+        string[] clips = Directory.GetFiles(from);
+        if (clips.Length > MaxQuestionClips)
+        {
+            throw new IOException($"{clips.Length} question clips, over {MaxQuestionClips}: kept raw");
+        }
+        string to = Directory.CreateDirectory(Path.Combine(partial, QuestionMic.Folder)).FullName;
+        foreach (string clip in clips)
+        {
+            File.Copy(clip, Path.Combine(to, Path.GetFileName(clip)));
+        }
     }
 
     /// <summary>index.json first, then each YAML in tick order: the order frames ask for them.</summary>

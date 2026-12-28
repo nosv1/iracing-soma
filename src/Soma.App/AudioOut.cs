@@ -64,17 +64,24 @@ internal sealed class AudioOut : IDisposable
 
     /// <summary>The grid alarm (Chris, 12-12): three short 1 kHz beeps, 0.1 s on, 0.06 s off, near full scale. Not a
     /// voice: he's tuned out the calls by then.</summary>
-    public static byte[] AlarmClip()
+    public static byte[] AlarmClip() => Tones(0.8, (1000, 100), (0, 60), (1000, 100), (0, 60), (1000, 100), (0, 60));
+
+    /// <summary>A question clip saved (12-27): two quiet rising pips, so he knows it was heard.</summary>
+    public static byte[] QuestionSavedClip() => Tones(0.3, (660, 60), (0, 30), (990, 80));
+
+    /// <summary>Tones in a row at 24 kHz: each (Hz, ms), 0 Hz is silence; <paramref name="level"/> of full scale. One
+    /// phase over the whole clip, so the tones join without clicks.</summary>
+    private static byte[] Tones(double level, params (int Hz, int Ms)[] parts)
     {
         const int rate = 24_000;
-        const int beeps = 3;
-        const int onSamples = rate / 10;
-        const int offSamples = rate * 6 / 100;
-        var samples = new short[beeps * (onSamples + offSamples)];
-        for (int i = 0; i < samples.Length; i++)
+        var samples = new short[parts.Sum(p => rate * p.Ms / 1000)];
+        int at = 0;
+        foreach ((int hz, int ms) in parts)
         {
-            bool on = i % (onSamples + offSamples) < onSamples;
-            samples[i] = on ? (short)(Math.Sin(2 * Math.PI * 1000 * i / rate) * short.MaxValue * 0.8) : (short)0;
+            for (int end = at + rate * ms / 1000; at < end; at++)
+            {
+                samples[at] = hz > 0 ? (short)(Math.Sin(2 * Math.PI * hz * at / rate) * short.MaxValue * level) : (short)0;
+            }
         }
         var bytes = new byte[samples.Length * 2];
         Buffer.BlockCopy(samples, 0, bytes, 0, bytes.Length);

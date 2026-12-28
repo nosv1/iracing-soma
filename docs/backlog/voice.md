@@ -19,6 +19,10 @@ Parked:
 
 - **Requests** (12-13, his, maybe today): he asks, Soma answers: car ahead, race update, best lap, and more.
   The rejoin report is the race update said on its own.
+  - **Hearing him first (12-27, his):** "If DRE is the standard, we need to be extremely better than it"; mishearing and
+    repeating himself is what he minds most. Step one, built on `claude/question-clips`: a question key on the wheel (one
+    button or several together, set on the page) records clips with the race, no answers; the human test Question clips.
+    Next: run them through Whisper, count words and names right and the time each took, then his question list.
 
 ### DRE's voice commands as a menu
 
@@ -35,6 +39,18 @@ Parked:
 
 - **Chat out of the seat** (12-09): the What Soma said tab becomes a conversation, e.g. strategy
   before a race. Needs the voice router / LLM.
+  - **His, 12-27:** "make that a chat log of some sort, similar to dre ... a way to directly interact with soma without
+    having to speak to it". Claude's read: typed questions skip mishearing, so the answers can be built and tested
+    before the voice is good; a spoken question then lands in the same chat as what Soma heard, where a mishearing shows.
+  - **Built (12-27, `claude/question-clips`):** What Soma said reads top to bottom, newest at the bottom, following the newest
+    line unless he scrolls up (his); a box to type in. A typed question is answered in writing, a spoken one aloud (his:
+    "text for text, speech for speech"); every question is logged for the list. Next: what a spoken clip heard, in its
+    line, once Whisper reads the clips.
+  - **Typed updates answered (12-27, his: "wire up the normal calls to words i'd use ... gap to car ahead, race update,
+    strategy update ... fuel update ... phrases instead of specific questions"):** a word in his line picks the update
+    (`Requests`: fuel, then strategy/stint/stop/box/pit, then gap/ahead/front, then race/update/where/position), answered
+    on the next frame with the calls he has: the gap call; who's around him and the race clock; the fuel call; the stint
+    call. Anything else is noted, and the reply names the four. His words to come: the clips and the log show them.
 
 ### Render ahead
 
