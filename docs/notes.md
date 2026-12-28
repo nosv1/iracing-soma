@@ -1316,6 +1316,26 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**Handoff, 12-27 night, asking Soma (read this one first; next: the live spoken answers):**
+- **Merged and published 19:40 (his OK):** the question key on the wheel (DirectInput, his R12 buttons 23 + 36, held
+  together), the question mic picked on the page, What Soma said as a chat (newest at the bottom, a box, Hold to talk),
+  typed updates answered in writing (gap ahead, race, fuel, strategy, from the calls he has), `--replay --from`, and the
+  tests in two tiers (fast run 10 s; full before a merge; CLAUDE.md's Check).
+- **His first clips, scored:** [voice-trials.md](voice-trials.md). ARCA Michigan, 7 questions: Whisper small, primed with
+  the update words and the drivers, heard 6 in 0.95 s each; "fuel" heard "dual" by every model. His own words: strategy
+  update, gap behind, race update, fuel status, pace difference behind, car behind, laps left.
+- **His design calls (voice backlog, Requests):** answers in the medium asked (typed written, spoken spoken); a spoken
+  answer waits for the next call window, rendered ahead ("question, wait for the answer, get the answer"); "pace
+  difference behind" is the pace call for the car right behind, on demand.
+- **Next, the live version:** Whisper.net with small.en in Soma, primed from the call catalog plus the session's
+  drivers and his mishearings; answers through the "When asked" moment. Measure the time with iRacing live. To design
+  with him first: gap behind, car behind, laps left. Not yet tried: the mic picker in VR (the default was the Quest's).
+- **Noted:** I pushed `claude/question-clips` once before reading a failing full run (a flaky test,
+  `RenderAheadTests.TheLeaveCountIsPreparedInTheStall`, passes alone; flaked under load before). The rejoin session
+  branched off my unmerged branch by accident; sorted between us, both merged. A replay built `-c Release` can't be
+  Ctrl+C'd (no console): the docs say plain `dotnet run`. Whisper's scratch setup: faster-whisper 1.2.1 in a venv; its
+  PyAV decoder failed, so the script hands it the WAV samples.
+
 **Handoff, 12-27 evening, setup and top speed (read this one first, with the afternoon's):**
 - **The setup look (his ask, morning):** the race sheet's car stepped out flat in second at T5, T6 and T8 (slip 2.1 to
   2.7 degrees), pushed in the Carousel and the Kink. His change for the race: wing 9 to 8 with ride height to match; the soft rear

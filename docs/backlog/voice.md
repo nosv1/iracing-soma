@@ -29,6 +29,10 @@ Parked:
   - **"Pace difference behind" (his, 12-27):** "what the lap time difference was, basically, whether or not he was catching
     me" (he was). The pace call for the car right behind, said now without its news filter: "P10 is faster than you by
     0.7 seconds a lap. They'll catch you in 4 laps", or the slower wording. Gap behind, car behind and laps left: to design.
+  - **When a spoken answer is said (his, 12-27):** not at once. "It's a question, wait for the answer, get the answer":
+    the reply is rendered ahead and said in the next call window, as the other engineer calls are (the scheduler's unused
+    "When asked" moment). Priming from Soma's own call catalog plus the session's drivers (Claude's, his OK in spirit:
+    "having a primed list makes sense").
 
 ### DRE's voice commands as a menu
 
