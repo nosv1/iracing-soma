@@ -42,6 +42,17 @@ internal abstract record EventFact
     protected static string OneDecimal(double value) =>
         value.ToString("0.0", CultureInfo.InvariantCulture);
 
+    /// <summary>1:30.2; under a minute, 58.4.</summary>
+    public static string LapTime(double seconds)
+    {
+        long tenths = (long)Math.Round(seconds * 10, MidpointRounding.AwayFromZero);
+        long minutes = tenths / 600;
+        double rest = (tenths % 600) / 10.0;
+        return minutes > 0
+            ? $"{minutes}:{rest.ToString("00.0", System.Globalization.CultureInfo.InvariantCulture)}"
+            : rest.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     /// <summary>What finishing in the place ahead is worth in all (Chris, 12-09; an estimate), said after any
     /// place he gains on track (12-10: "anytime I make a change on the track, it's a new iRating available").</summary>
     protected static string IRatingSaid(double total)
@@ -282,17 +293,6 @@ internal sealed record PassFact(int Position, int GroupFront, double? GapS, doub
             said += $", {IRatingSaid(total)}";
         }
         return Own + said;
-    }
-
-    /// <summary>1:30.2; under a minute, 58.4.</summary>
-    public static string LapTime(double seconds)
-    {
-        long tenths = (long)Math.Round(seconds * 10, MidpointRounding.AwayFromZero);
-        long minutes = tenths / 600;
-        double rest = (tenths % 600) / 10.0;
-        return minutes > 0
-            ? $"{minutes}:{rest.ToString("00.0", System.Globalization.CultureInfo.InvariantCulture)}"
-            : rest.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
     }
 }
 

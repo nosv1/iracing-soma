@@ -186,7 +186,7 @@ internal sealed class DriverNames
     }
 
     /// <summary>His rule for one car; in full when another driver here has the same name; null without one.</summary>
-    private static string? Spoken(Session session, int carIdx)
+    public static string? Spoken(Session session, int carIdx)
     {
         IReadOnlyList<DriverEntry> drivers = session.Info?.Drivers ?? [];
         if (carIdx < 0 || drivers.FirstOrDefault(d => d.CarIdx == carIdx && !d.IsPaceCar) is not { } him || Short(him.UserName) is not { Length: > 0 } name)

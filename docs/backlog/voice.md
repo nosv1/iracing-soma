@@ -62,9 +62,10 @@ Parked:
     worked out only as it leaves, for "A car you're racing pits") and laps since. To build, his: **car numbers** (iRacing's
     `CarNumber`, not read yet). To check: his incidents and allowance on demand.
   - **Phrases, his:** a phrase asks for its request when the whole phrase is heard, its words in order (his: "by
-    default"), capitals and punctuation aside; the longer phrase wins. The loose words go.
-  - **Starting requests (Claude's, editable):** car ahead (name and place, gap, last lap, typical lap, last stop), gap
-    ahead, gap behind, race update, fuel update, strategy update.
+    default"), capitals and punctuation aside; the phrase of most words wins, and two of as many words on different
+    requests are no answer, not a guess. The loose words go.
+  - **Starting requests (Claude's, editable):** car ahead (name and place, gap, last lap, typical lap; last stop once
+    every car keeps it), gap ahead, gap behind, race update, fuel update, strategy update.
   - **Checked as he types (his: "we need to check it against the other call requests to see if there's potential
     conflict"):** refused: the same phrase on another request. Warned: a phrase inside another (which request each goes
     to); one that sounds like another, by Soma's phonemes, a setting for how close (warn by default, his: "we'll see how it

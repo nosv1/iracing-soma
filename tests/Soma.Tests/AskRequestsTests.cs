@@ -1,0 +1,85 @@
+namespace Soma.Tests;
+
+/// <summary>Requests he builds on the Ask tab (his, 12-28): whole phrases, pieces from one list, answers from the race.</summary>
+public class AskRequestsTests
+{
+    private static AskRequest Starting(string phrase) => AskRequests.Starting.Single(r => r.Phrases.Contains(phrase));
+
+    /// <summary>His words, as he says them: the whole phrase, its words in order, anywhere in the question.</summary>
+    [Theory]
+    [InlineData("gap behind", "gap behind")]
+    [InlineData("Gap behind?", "gap behind")]
+    [InlineData("what's the gap ahead", "gap ahead")]
+    [InlineData("car ahead", "car ahead")]
+    [InlineData("give me a race update please", "race update")]
+    [InlineData("Fuel update.", "fuel update")]
+    public void HisPhraseAsksForItsRequest(string said, string phrase) =>
+        Assert.Same(Starting(phrase), AskRequests.Match(said, AskRequests.Starting));
+
+    /// <summary>A word alone isn't a phrase (12-28: "gap behind" went to the gap ahead when single words asked), nor the
+    /// words out of order.</summary>
+    [Theory]
+    [InlineData("gap")]
+    [InlineData("behind gap")]
+    [InlineData("fuel status")]
+    [InlineData("pace difference behind")]
+    [InlineData("")]
+    public void OtherWordsAskForNothing(string said) => Assert.Null(AskRequests.Match(said, AskRequests.Starting));
+
+    /// <summary>The longer phrase wins; two of one length on different requests is no answer, not a guess.</summary>
+    [Fact]
+    public void TheLongerPhraseWinsAndATieIsNone()
+    {
+        AskRequest gap = new(["gap"], AskSubject.CarAhead, [Piece.CarGap]), behind = Starting("gap behind");
+        Assert.Same(behind, AskRequests.Match("gap behind", [gap, behind]));
+        Assert.Same(gap, AskRequests.Match("gap please", [gap, behind]));
+        AskRequest fuel = new(["fuel"], AskSubject.You, [Piece.YourFuel]);
+        Assert.Null(AskRequests.Match("fuel gap", [gap, fuel]));
+    }
+
+    /// <summary>Every piece has one entry, and its label is unique in its group: the Ask tab lists them from here.</summary>
+    [Fact]
+    public void EveryPieceHasOneEntry()
+    {
+        Assert.Equal(Enum.GetValues<Piece>().Order(), AskPieces.All.Select(e => e.Piece).Order());
+        Assert.All(AskPieces.All.GroupBy(e => e.Group), g => Assert.Equal(g.Count(), g.Select(e => e.Label).Distinct().Count()));
+        Assert.All(AskRequests.Starting, r => Assert.All(r.Pieces, p => Assert.Equal(AskPieces.GroupOf(r.About), AskPieces.Of(p).Group)));
+    }
+
+    /// <summary>From a recording: each starting request answers in whole sentences; the car ones name the car.</summary>
+    [Fact]
+    public void TheStartingRequestsAnswerFromARace()
+    {
+        var player = new Player(new PlayerConstants([]));
+        Session? session = null;
+        foreach (Frame frame in Recordings.Loader("laps_p2").Frames())
+        {
+            session = Handler.OnFrame(session, frame, player).Session;
+        }
+
+        Session race = session ?? throw new InvalidOperationException("no frames");
+        Dictionary<string, string> said = AskRequests.Starting.ToDictionary(r => r.Phrases[0], r => AskRequests.Answer(r, race, player, ("Lap 5 · 12:34 left", 2.0)));
+        Assert.All(said.Values, a => Assert.EndsWith(".", a, StringComparison.Ordinal));
+        Assert.Matches(@"^(\w[\w' .-]*, )?P1\. [0-9.]+ ahead", said["gap ahead"]);
+        Assert.StartsWith(said["gap ahead"].TrimEnd('.'), said["car ahead"], StringComparison.Ordinal);
+        Assert.Contains("Lap 5 · 12:34 left", said["race update"], StringComparison.Ordinal);
+    }
+
+    /// <summary>A car by its painted number, a driver's name or its model; a model several cars share names none.</summary>
+    [Fact]
+    public void ACarByNumberNameOrModel()
+    {
+        Session? session = null;
+        foreach (Frame frame in Recordings.Loader("black_flag_from_pits").Frames())
+        {
+            session = Handler.OnFrame(session, frame, null).Session;
+        }
+
+        Session s = session ?? throw new InvalidOperationException("no frames");
+        DriverEntry george = s.Info!.Drivers.Single(d => d.UserName == "George Sample");
+        Assert.Equal(george.CarIdx, AskRequests.Named("1", s)?.Idx);
+        Assert.Equal(george.CarIdx, AskRequests.Named("sample", s)?.Idx);
+        Assert.Null(AskRequests.Named("nobody here", s));
+        Assert.Null(AskRequests.Named("mclaren", s)); // two 720S here: which one isn't a guess
+    }
+}
