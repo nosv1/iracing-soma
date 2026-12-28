@@ -6,6 +6,14 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-28
 
+- **Mutation testing's holes: tyres or not** (12-28, same run; his: "we can test the tire advice as it stands"; branch
+  `claude/tyre-stint-tests`). `TyreStintWatch`, the caution pit call's tyre half on ovals, was run only by the goldens.
+  `TyreStintTests`: the even share, caution laps shrinking the race, all green under 3 laps, a new set and a new session
+  starting their counts, only race laps past the first, his planned sets capping the sets left, no advice without a limit,
+  laps left or a race, take once the set has done its share. Stryker on the file after: 44 of 45 (left, a counter's
+  starting value no test can see). No code changed. The entry as it stood: "Tyres or not (`TyreStints.Advice`): never run by
+  any test."
+
 - **Mutation testing's holes: the caution's moments** (12-28, same run; his OK; branch `claude/caution-clock-tests`).
   `CautionClock`, the first line under the caution and the first after a whole lap with the pits open, scored 20%: only the
   goldens ran it. `CautionClockTests`: the Pocono caution from its recording (`pocono_caution`: 633 s, 852 s, pitted from
