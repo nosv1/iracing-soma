@@ -1316,6 +1316,16 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**Handoff, 12-27 night, damage and the last tyres (read this one first):**
+- **Talked, not built:** his Road America questions (was the damage worth repairing, pit early or wait for the window, tyres
+  at the last stop, the lapping confusion), answered from the recording and written into the debrief as B6
+  ([road-america-2026-12-27.md](debriefs/road-america-2026-12-27.md)). The finding that shapes it: iRacing shows the repair
+  seconds only on pit road, never on track. His idea: tell Soma on the question key ("I've got damage", "boxing this lap").
+- **Open, his:** what the damage loss is measured against (Claude's pick: the same cars' median lap). Then it goes on the
+  Pit stops backlog page.
+- **Tonight's ARCA Michigan race** (`20261227-194636`, no stop, qualified P1): recorded, not replayed. Its archive copy failed
+  once (OneDrive access), then went through at 20:28:46.
+
 **Handoff, 12-27 night, the rejoin out lap and planned strategy (read this one first):**
 - **Merged, not published (his OK to merge; "we'll publish later"):** "Wait" on the out lap (`88ecf6b`). His flag: the
   Road America spin at 2655 s, lap-19 out lap, stopped off the track with cars lapping him, nothing said. The rejoin watch

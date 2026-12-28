@@ -52,6 +52,32 @@ Race session time in seconds. Positions overall.
   typical lap ... so I know if I'm supposed to be faster than him or not"). In the backlog (Cars around you, Next car ahead).
 - **B5. Top speed against the leaders** (his: Wood "had what felt like a higher top speed car setup than me ... match the top
   speed of the leaders and then develop a setting or a setup off of that"). In the backlog (Driving and setups).
+- **B6. Damage, repairs and the last tyres, worked out live** (his, 12-27 night: "the big question in today's race, was how
+  much time was i losing with the damage and was it going to be worth repairing ... do i pit super early and repair it at a
+  stop cost, or wait til fuel window ... was tyres going to be worth it on the last stop ... confusion with putting tires on
+  or not while getting lapped or preventing lapped"). Not in the backlog yet: waiting on his answer to the open question below.
+  - **iRacing hides the repair seconds on track.** `PitOptRepairLeft` and `PitRepairLeft` read 0 on every frame of the race
+    off pit road; the 42 s first showed at 2544.6 s, 21 s after pit entry (2523.7), short of the stall. The real cost is
+    known only once he's committed to the stop.
+  - **Contact shows live in the incident count:** lap 1, 0 to 4 (276 s) and 4 to 8 (370 s); lap 27, 13 to 17 (3695 s, the
+    wheel, boxed the same lap). A 4x jump is a trigger; a light touch can bend the car at 0x.
+  - **Repairs add on top of service:** lap 27, 4 tyres + 179.4 s repair = 196.1 s in the box. Repairing at the fuel stop saves
+    the extra stop, not the repair seconds.
+  - **His three questions, the sums:** (1) pit early or wait: about 1 s a lap to the lap-18 window is about 17 s, under an
+    extra stop, so waiting was right; early pays only when the loss a lap beats an extra stop's cost over the laps to the
+    window. (2) Repair or run it: 42 s against about 1 s a lap for 66 laps, repair was right; Soma can say this on pit road,
+    when the real seconds show. (3) Tyres at lap 68: about even (C, tyres: about 20 s gained, a 21 s change).
+  - **Lapping (Claude's read, his call):** on a road course under green, a lap down to the leader doesn't change where he
+    finishes against the cars he races; only total time does. Being lapped while in the box is the cheapest way to be lapped
+    (no yielding). "To not get lapped, spare 13 of 43 seconds" may chase a goal worth nothing. Goes with B2.
+  - **The live shape (proposed):** start watching at a 4x **or when he says so on the question key** ("I've got damage":
+    measure the loss from now; "boxing this lap": re-plan from this stop: fuel, tyres, and the repair when its seconds show).
+    Loss measured lap by lap; top speed against the same cars is the cleaner sign (-2.9 km/h on the main straight with the
+    bumper off). On track: the pit-early sum. On pit road: repair or not, with the real seconds. Timing catch: his rule is a
+    spoken answer waits for the next call window; "boxing" needs its answer before pit entry.
+  - **Open, his:** what the loss is measured against. Here the contact was on lap 1, so no clean laps of his own before it.
+    Claude's pick: the median lap of the same cars in the race (as with Wood), his own clean laps from before the contact
+    when he has them.
 
 ## C. His questions, answered from the recording
 
