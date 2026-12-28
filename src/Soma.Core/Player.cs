@@ -357,8 +357,9 @@ internal sealed class Player
         UpdatePenalty(session);
         NewPitBox = PitBox.Update(session);
         NewPit = PitStop.Update(session);
-        NewBlue = BlueFlags.Update(session);
-        NewApproach = Approach.Update(session);
+        NewRejoin = Rejoin.Update(session); // before the counts behind him, which wait while it runs (12-28)
+        NewBlue = BlueFlags.Update(session, Rejoin.Waiting);
+        NewApproach = Approach.Update(session, Rejoin.Waiting);
         NewLappedAhead = LappedAhead.Update(session);
         (NewGridMark, NewGridAlarm) = Grid.Update(session);
         NewQualiExit = QualiExit.Update(session);
@@ -370,7 +371,6 @@ internal sealed class Player
             NewFuel = NewFuel is { Caution: false } ? null : NewFuel; // the plan just said is the fuel's line
         }
         NewHotLap = HotLap.Update(session);
-        NewRejoin = Rejoin.Update(session);
         NewPitExit = PitExits.Update(session);
         NewPitOut = PitOut.Update(session, PitExits.Here);
         NewAround = PitOut.JustOut && session.IsRace && !session.CautionOut ? AroundFact.Now(session, AroundRangeS) : null;

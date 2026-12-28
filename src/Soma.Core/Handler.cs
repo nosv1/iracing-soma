@@ -190,9 +190,10 @@ internal static class Handler
 
     /// <summary>Qualifying (Chris, 12-08): only yellows, in case other cars are out, and his own
     /// black and meatball; green, white and checkered are noise there. Every other session says
-    /// every flag but white (his, 12-13: "Last lap" says it, every race that had one said both).</summary>
+    /// every flag but white (his, 12-13: "Last lap" says it, every race that had one said both) and blue (his, 12-28: "we're
+    /// already tracking blue flags", the lapping count says who and how far).</summary>
     public static bool IsSpokenIn(SessionType type, SessionFlags flag) =>
-        flag != SessionFlags.White
+        flag is not (SessionFlags.White or SessionFlags.Blue)
         && (type is not (SessionType.LoneQualify or SessionType.OpenQualify)
             || flag is SessionFlags.Yellow or SessionFlags.YellowWaving or SessionFlags.Black or SessionFlags.Meatball);
 
@@ -201,10 +202,8 @@ internal static class Handler
     private static List<EventFact> FlagFacts(Session session, FlagsChanged flags)
     {
         YellowCause? cause = (flags.CurFlags & ~flags.OldFlags & Yellows.Mask) != 0 ? Yellows.Find(session) : null;
-        // Nobody can be lapping him before he's done a lap (12-09: "Blue flag" 2.7 s after the green).
-        bool lapOne = session.IsRace && session.PlayerCar is not { EventLapsCompleted: >= 1 };
         List<EventFact> facts = [.. flags.NewFlags
-            .Where(flag => IsSpokenIn(session.SessionType, flag) && !(flag == SessionFlags.Blue && (lapOne || (session.IsRace && !BlueFlagWatch.IsOwnClassFlag(session))))
+            .Where(flag => IsSpokenIn(session.SessionType, flag)
                 && !(flag == SessionFlags.Green && !session.ClassStarted) // his class's green comes later (12-13)
                 && !(flag == SessionFlags.Black && session.IsRace)) // PenaltyWatch says it, with what's known (12-24)
             .Select(flag => new FlagsChangedFact(flag, (flag & Yellows.Mask) != 0 ? cause : null))

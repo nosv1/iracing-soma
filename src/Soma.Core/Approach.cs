@@ -50,12 +50,13 @@ internal sealed class ApproachWatch
     /// <summary>The lapping car's watch window (one setting), as <see cref="ClosingCount.WindowS"/>.</summary>
     public double WindowS { get => _count.WindowS; set => _count.WindowS = value; }
 
-    public ApproachFact? Update(Session session)
+    /// <summary>The next count; null most frames. <paramref name="rejoining"/>: the rejoin call is running (12-28, his).</summary>
+    public ApproachFact? Update(Session session, bool rejoining = false)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (session.PlayerCar is not { } me || !Applies(session, me))
+        if (rejoining || session.PlayerCar is not { } me || !Applies(session, me))
         {
-            _count.Pause(onPitRoad: !Stopped(session) && ClosingCount.InPits(session.PlayerCar));
+            _count.Pause(countCloseAfter: !Stopped(session) && (rejoining || ClosingCount.InPits(session.PlayerCar)));
             return null;
         }
         if (_count.Step(session, Faster(session, me)) is not { } counted)

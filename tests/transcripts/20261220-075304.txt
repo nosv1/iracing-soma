@@ -17,14 +17,13 @@ S0   1356.50  spotter   Wait, 10 seconds
 S0   1358.20  engineer  Hot lap behind, 1 second
 S0   1362.08  engineer  Cold tyres
 S0   1362.88  spotter   Car coming, just behind you at turn 1
-S0   1367.68  engineer  Hot lap behind, 5 seconds
-S0   1368.08  engineer  3 seconds
+S0   1367.68  engineer  Hot lap behind, 3 seconds
 S0   1402.60  engineer  Hot lap behind, 5 seconds
 S0   1405.80  engineer  3 seconds
 S0   1414.40  engineer  Remember, cold tyres
 S0   1414.40  engineer  Radio call 2
 S0   1427.30  engineer  Hot lap behind, 1 second
-S0   1436.50  engineer  Hot lap behind, 5 seconds
+S0   1436.50  engineer  Hot lap behind, 4 seconds
 S0   1449.60  engineer  3 seconds
 S0   1490.50  engineer  Prototype approaching, 5 seconds
 S0   1507.30  engineer  3 seconds

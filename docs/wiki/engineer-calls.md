@@ -219,10 +219,15 @@ Since 12-28 (his, after Road America) it's counted as the faster cars are, one s
 - **After a start or a caution**, a car first seen inside the window isn't counted until it drops out (12-09 Pocono, restarting
   beside the leaders). **Off pit road**, the cars already close are counted at once: at Road America they caught him in the
   lane and were never counted.
+- **Not while he's told to wait** (his, 12-28: "I'm in a don't get killed by rejoin state"): from the trouble until he sets off
+  again or drives on (not until he's up to speed: in the 12-20 race he drove on slowly for 100 s with prototypes passing); then
+  the cars already close are counted at once, as off pit road.
+- **A car first counted inside the marks** is said at its gap now, whole seconds ("3 seconds back" at 3.2 s), then the marks
+  below it (his, 12-28: not "5 seconds" at 3 s and "3 seconds" 0.2 s later).
 
-Since 12-20 this is his own class only; another class is "approaching" (next). iRacing's "Blue flag" too: with more than one
-class it's said only when a car of his class, a lap up, is within 3 s behind (his: "only call blue flag when it's the same
-class"). iRacing waves it at 0.7 to 2 s.
+Since 12-20 this is his own class only; another class is "approaching" (next). iRacing's own "Blue flag" isn't said since
+12-28 (his: "we're already tracking blue flags ... I'm ignoring the flag itself"; at Road America it was 58 bare calls, a
+median 68 s apart). Before, with more than one class, it was said only for a car of his class a lap up within 3 s.
 
 ## Rain (12-20)
 
@@ -249,7 +254,8 @@ paces against mine". `Approach.cs`.
 - **After another call** the count says what it's counting (his): "3 seconds to approaching prototype". The lapping car's and
   the hot lap's countdown say their whole line again.
 - Counted as the lapping car is (12-28, one shared count): only the nearest; each mark once until it drops out of the watch
-  window; first seen inside the window after a start or a caution, not counted until it drops out; off pit road, counted at once.
+  window; first seen inside the window after a start or a caution, not counted until it drops out; off pit road and after the
+  rejoin call, counted at once; first counted inside the marks, said at its gap.
 - On his out lap in practice "Hot lap behind" speaks instead.
 - A car on its first laps counts too (12-25): another class at once, his own class once Soma has timed a lap of it.
 
@@ -269,7 +275,7 @@ His ask: "a heads up in practice when a car is on a hot lap and I'm on an outlap
 his track, 12-25), while he's on his out lap (out of the pits, not yet across the line). A hot lap, his rule: any car on track on a lap after its own
 out lap. The nearest such car behind him (within half a lap), its gap at its pace, counted at 5, 3 and 1 s (setting) as
 it closes: "Hot lap behind, 5 seconds", "3 seconds", "1 second" (my wording, the blue flag's shape). A car already inside
-5 s when he comes out is said at once, at the mark above its gap; a car counted in stays quiet for 60 s. A car with no timed lap yet counts
+5 s when he comes out is said at once, at its gap in whole seconds (12-28; before, the mark above it); a car counted in stays quiet for 60 s. A car with no timed lap yet counts
 (12-25), its gap at its class's estimated lap; so does any car before Soma has timed a lap, its or his.
 
 ## Grid alarm (12-12)
@@ -295,7 +301,8 @@ it on the road, each within After a pass's group gap (1 s) of the one before, bo
 he's racing behind a blue flag car in the clump, which it may hold up, is named; the clump ends at the last lapped car
 (12-12 Charlotte, him P2: the leader beside the first lapped car was left out; his call): "3 blue flags ahead of P1, 3
 seconds", "Blue flag ahead of P3 to P5, 3 seconds". A car first seen
-inside the mark (out of the pits behind it) isn't said; a car said stays quiet for 60 s. Not under caution or before the
+inside the mark after a restart isn't said; off pit road it is, at once (12-28, his: "if I come out of pits and there's a lapped
+car within 3 seconds, I need that call"); a car said stays quiet for 60 s. Not under caution or before the
 green. The mark is a setting (1 to 10 s).
 
 ## Qualifying result (12-09)

@@ -79,6 +79,18 @@ public class BlueFlagTests
         Assert.Empty(steps.Select(s => watch.Update(WithFarther(s.Time, s.Near, s.Far))).OfType<BlueFact>());
     }
 
+    /// <summary>Quiet while the rejoin call runs (12-28, his: "I'm in a don't get killed by rejoin state"); back up to speed, a
+    /// lapper already close is counted at once, at its gap now (2.25 s: "2 seconds", not the 3 s mark above it).</summary>
+    [Fact]
+    public void QuietWhileRejoiningThenCountedAtOnce()
+    {
+        var watch = new BlueFlagWatch();
+        Assert.Null(watch.Update(At(0, 0.1), rejoining: true));
+        Assert.Null(watch.Update(At(1, 0.03), rejoining: true));
+        Assert.Equal(["P1 lapping you, 2 seconds back", "1 second"],
+            new[] { At(2, 0.025), At(3, 0.02), At(4, 0.01) }.Select(s => watch.Update(s)?.ToSpeech()).OfType<string>());
+    }
+
     private static readonly double[] Closing = [0.07, 0.05, 0.03, 0.01];
 
     [Fact]
@@ -118,10 +130,9 @@ public class BlueFlagTests
         List<string> said = [.. SaidIn("road_america_lappers_rejoin").Select(s => $"{s.Time:F1} car {s.Fact.CarIdx}: {s.Fact.ToSpeech()}")];
 
         Assert.Equal([
-            "6060.2 car 40: P5 and 1 more lapping you, 5 seconds back",
-            "6060.4 car 40: 3 seconds",
+            "6060.2 car 40: P5 and 1 more lapping you, 3 seconds back",
             "6063.6 car 40: 1 second",
-            "6065.8 car 10: P6 lapping you, 5 seconds back",
+            "6065.8 car 10: P6 lapping you, 4 seconds back",
             "6066.8 car 10: 3 seconds",
             "6099.2 car 10: 1 second",
         ], said);

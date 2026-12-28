@@ -122,9 +122,14 @@ internal sealed class RejoinWatch
 
     /// <summary>His recent (session time, estimated lap time, place on the lap), oldest first, back to <see cref="PaceSpanS"/>.</summary>
     private readonly Queue<(double T, double Est, double Dist)> _samples = new();
-    private bool _watching, _saidSafe, _stopped, _going;
+    private bool _watching, _saidSafe, _stopped, _going, _drivingOn;
     private double _slowest = double.MaxValue;
     private int? _targetIdx;
+
+    /// <summary>He's being told to wait: in trouble, and not yet set off again or driving on. The counts behind him wait
+    /// (12-28, his: "I'm in a don't get killed by rejoin state"; "once I get rejoined, then we can resume"). Not until he's
+    /// up to speed: the 12-20 race drove on slowly for 100 s after "Safe to rejoin", prototypes passing. As of the last update.</summary>
+    public bool Waiting => _watching && !_going && !_drivingOn;
 
     public RejoinFact? Update(Session session)
     {
@@ -158,8 +163,8 @@ internal sealed class RejoinWatch
         _going |= _stopped && p >= GoingPace;
         _slowest = Math.Min(_slowest, p);
         // Not latched: a car that slows again (the slide becomes a spin) hears "Wait" again.
-        bool drivingOn = !_stopped && p >= _slowest + GoingPace;
-        return _going || drivingOn || !CanDecide(session, me) ? null : Call(session, me, now);
+        _drivingOn = !_stopped && p >= _slowest + GoingPace;
+        return _going || _drivingOn || !CanDecide(session, me) ? null : Call(session, me, now);
     }
 
     /// <summary>His rule (12-23): "wait until I can actually act on the wait call ... mid-slide, I don't need to hear
@@ -172,7 +177,7 @@ internal sealed class RejoinWatch
 
     private void Reset()
     {
-        (_watching, _saidSafe, _stopped, _going) = (false, false, false, false);
+        (_watching, _saidSafe, _stopped, _going, _drivingOn) = (false, false, false, false, false);
         (_targetIdx, _saidAt, _fastSince) = (null, null, null);
         _slowest = double.MaxValue;
     }

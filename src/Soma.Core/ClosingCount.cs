@@ -18,8 +18,11 @@ internal sealed record Counted(int Mark, bool First, IReadOnlyList<Car> Cars);
 /// <item>Cars each within <see cref="GroupGapS"/> of the next are one call, with their number (12-20, 12-28).</item>
 /// <item>Each mark is said once an approach, as the gap falls past it; the approach ends when the car drops out of the window
 /// (12-28, his: "once per car, until that number changes"). A car named isn't named again for <see cref="QuietS"/>.</item>
+/// <item>A car first counted already inside the marks is said at its gap now, whole seconds, then the marks below it (12-28,
+/// his: not "5 seconds" at 3 s and "3 seconds" 0.2 s later; as a cut-off count is said again).</item>
 /// <item>A car first seen inside the window after a start or a caution isn't counted until it has dropped out (12-09 Pocono,
-/// a restart beside the leaders). Off pit road, the cars already close are counted at once (12-28).</item>
+/// a restart beside the leaders). Off pit road, and back up to speed after a spin or an off, the cars already close are
+/// counted at once (12-28, his: "once I get rejoined, then we can resume the racing state").</item>
 /// </list>
 /// </summary>
 internal sealed class ClosingCount
@@ -54,17 +57,18 @@ internal sealed class ClosingCount
     private double _gapS;
     private int _lowestSaid;
     private bool _named;
-    private bool _offPitRoad;
+    private bool _countClose;
     /// <summary>The string as it was named, for the counts after.</summary>
     private List<Car> _group = [];
 
-    /// <summary>Nothing is counted this frame. <paramref name="onPitRoad"/>: he's in the lane, so whoever is behind him as he comes
-    /// out is counted at once; otherwise (a caution, the flag, a new session) everyone is first seen again after it.</summary>
-    public void Pause(bool onPitRoad)
+    /// <summary>Nothing is counted this frame. <paramref name="countCloseAfter"/>: he's in the pits or rejoining, so whoever is
+    /// behind him when it's over is counted at once; otherwise (a caution, the flag, a new session) everyone is first seen
+    /// again after it.</summary>
+    public void Pause(bool countCloseAfter)
     {
         _leadIdx = null;
-        _offPitRoad = onPitRoad;
-        if (!onPitRoad)
+        _countClose = countCloseAfter;
+        if (!countCloseAfter)
         {
             _armed.Clear();
         }
@@ -81,11 +85,11 @@ internal sealed class ClosingCount
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(behind);
-        foreach (Closing c in behind.Where(c => (_offPitRoad || c.GapS > ArmBeyondS) && _armed.Count < MaxCars))
+        foreach (Closing c in behind.Where(c => (_countClose || c.GapS > ArmBeyondS) && _armed.Count < MaxCars))
         {
             _armed.Add(c.Car.Idx);
         }
-        _offPitRoad = false;
+        _countClose = false;
         if (MarksS.Count == 0 || behind.Count == 0 || !_armed.Contains(behind[0].Car.Idx) || behind[0].GapS > ArmBeyondS)
         {
             _leadIdx = null;
@@ -105,7 +109,9 @@ internal sealed class ClosingCount
             (_named, _lowestSaid) = (false, int.MaxValue);
         }
         (_leadIdx, _gapS) = (lead.Car.Idx, lead.GapS);
-        int? mark = MarksS.Where(m => before > m && lead.GapS <= m && m < _lowestSaid).Select(m => (int?)m).Min();
+        int? mark = before == double.MaxValue && lead.GapS <= MarksS.Max()
+            ? Math.Max(1, (int)Math.Round(lead.GapS, MidpointRounding.AwayFromZero))
+            : MarksS.Where(m => before > m && lead.GapS <= m && m < _lowestSaid).Select(m => (int?)m).Min();
         if (mark is not { } passed || lead.GapS > lead.GainS || (!_named && quiet))
         {
             return null;

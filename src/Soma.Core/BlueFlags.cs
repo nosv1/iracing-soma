@@ -3,7 +3,8 @@ namespace Soma;
 /// <summary>A car of his class lapping him, counted in (Chris, 12-09: "a blue flag warning with the gap behind as
 /// it's decreasing"; other classes are <see cref="ApproachWatch"/>'s since 12-20, his). The nearest cars behind him on track that
 /// are a lap or more ahead in the race, counted by <see cref="ClosingCount"/> as faster cars are (his, 12-28): its gap said as it
-/// passes each mark, a string of them one call. Before iRacing's own blue flag.</summary>
+/// passes each mark, a string of them one call. Before iRacing's own blue flag, which isn't said (12-28, his: "we're already
+/// tracking blue flags").</summary>
 internal sealed class BlueFlagWatch
 {
     /// <summary>Marks in seconds behind (Claude's, like gridding).</summary>
@@ -23,14 +24,16 @@ internal sealed class BlueFlagWatch
 
     public double GroupGapS { get => _count.GroupGapS; set => _count.GroupGapS = value; }
 
-    public BlueFact? Update(Session session)
+    /// <summary>The next count; null most frames. <paramref name="rejoining"/>: the rejoin call is running (12-28, his: no
+    /// lapping calls "while I'm being told to wait").</summary>
+    public BlueFact? Update(Session session, bool rejoining = false)
     {
         ArgumentNullException.ThrowIfNull(session);
         Car? me = session.PlayerCar;
         bool stopped = !session.IsRace || session.Flags.HasFlag(SessionFlags.Checkered) || session.CautionOut;
-        if (stopped || me is not { LapDist: >= 0, OnPitRoad: false, TrackSurface: TrackSurface.OnTrack or TrackSurface.OffTrack })
+        if (stopped || rejoining || me is not { LapDist: >= 0, OnPitRoad: false, TrackSurface: TrackSurface.OnTrack or TrackSurface.OffTrack })
         {
-            _count.Pause(onPitRoad: !stopped && ClosingCount.InPits(me));
+            _count.Pause(countCloseAfter: !stopped && (rejoining || ClosingCount.InPits(me)));
             return null;
         }
         if (_count.Step(session, Lappers(session, me)) is not { } counted)
@@ -40,19 +43,6 @@ internal sealed class BlueFlagWatch
         Car lead = counted.Cars[0];
         return new BlueFact(lead.Position, counted.Mark, counted.First, lead.Idx, counted.Cars.Count);
     }
-
-    /// <summary>iRacing's blue flag is worth saying (his, 12-20: "only call blue flag when it's the same class"): always with
-    /// one class; with more, only when a car of his class, a lap up, is within <see cref="FlagWithinS"/> behind him.</summary>
-    public static bool IsOwnClassFlag(Session session)
-    {
-        ArgumentNullException.ThrowIfNull(session);
-        return !session.IsMulticlass || session.PlayerCar is not { LapDist: >= 0 } me
-            || session.Cars.Values.Any(car => IsLapper(session, me, car) && ClosingCount.BackS(session, me, car) <= FlagWithinS);
-    }
-
-    /// <summary>How far back a car can be when iRacing waves the blue flag for it: nearly all of 98 at the Glen 12-20 came with
-    /// a car a lap up 0.7 to 2 s back.</summary>
-    public const double FlagWithinS = 3;
 
     /// <summary>A car of his class on track (off pit road, as the faster cars), at least half a lap ahead in the race. A car missing from this frame isn't there
     /// (12-12 Michigan: a car from an earlier race, still held by the running Soma, sat frozen past turn 4 a lap "up": "P37
