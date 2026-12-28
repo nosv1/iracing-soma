@@ -38,4 +38,15 @@ public class LoaderTests
         Dictionary<int, Driver> drivers = Driver.FromInfo(ValidByTick()[600].Info);
         Assert.Equal([0, 1], drivers.Keys.Order());
     }
+
+    /// <summary>Each car's number as painted, from the driver list (his, 12-28: "the number or even just the car model" is
+    /// all he may have to ask by).</summary>
+    [Fact]
+    public void EachCarHasItsNumber()
+    {
+        Frame first = Recordings.Loader("black_flag_from_pits").Frames().First(f => f.Info.Drivers.Count > 1);
+        DriverEntry sample = first.Info.Drivers.Single(d => d.UserName == "George Sample");
+        Assert.Equal("1", sample.CarNumber);
+        Assert.All(first.Info.Drivers.Where(d => d.IsRacer), d => Assert.NotEqual("", d.CarNumber));
+    }
 }
