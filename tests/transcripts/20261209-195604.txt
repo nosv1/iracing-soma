@@ -163,7 +163,7 @@ S2   1109.58  spotter   Clear
 S2   1119.68  engineer  P1 to P8 group ahead, even pace with P8, plus 56 iRating available
 S2   1189.08  engineer  Pace car is rolling, 11 seconds ahead
 S2   1191.38  engineer  Personal best, 53.12
-S2   1191.38  engineer  Box. Fill it, another stop to come, keep the tyres, 8 of 18 green laps
+S2   1191.38  engineer  Box. Fill it, another stop to come, keep the tyres, 8 of 24 green laps
 S2   1285.78  engineer  Stopping for 35 litres of fuel and tearoff
 S2   1295.78  engineer  Box in 5
 S2   1297.88  engineer  3
@@ -191,7 +191,7 @@ S2   1574.18  spotter   Clear
 S2   1616.28  engineer  P14 behind is faster than you by 0.5 seconds a lap / They'll catch you in 5 laps
 S2   1645.28  engineer  Pace car is rolling, 10 seconds ahead
 S2   1645.28  engineer  Fuel window open, box by lap 32
-S2   1645.28  engineer  Box. Fill it, another stop to come, keep the tyres, 9 of 14 green laps
+S2   1645.28  engineer  Box. Fill it, another stop to come, keep the tyres, 9 of 22 green laps
 S2   1742.48  engineer  Stopping for 35 litres of fuel and tearoff
 S2   1752.18  engineer  Box in 5
 S2   1754.28  engineer  3
@@ -243,7 +243,7 @@ S2   2132.58  spotter   Car left
 S2   2136.58  spotter   Still there
 S2   2138.58  spotter   Clear
 S2   2148.48  engineer  Fastest lap of the session, 52.78
-S2   2148.48  engineer  Box. Fill it, another stop to come, keep the tyres, 11 of 13 green laps
+S2   2148.48  engineer  Box. Fill it, another stop to come, keep the tyres, 11 of 21 green laps
 S2   2150.68  engineer  Pace car is rolling, 7 seconds ahead
 S2   2245.78  engineer  Stopping for 35 litres of fuel and tearoff
 S2   2255.88  engineer  Box in 5
@@ -267,7 +267,7 @@ S2   2517.88  spotter   Car right
 S2   2521.88  spotter   Still there
 S2   2525.38  spotter   Three wide
 S2   2528.78  spotter   Clear
-S2   2550.38  engineer  Box. Fill it, another stop to come, 4 tyres
+S2   2550.38  engineer  Box. Fill it, another stop to come, keep the tyres, 11 of 20 green laps
 S2   2550.98  engineer  Pace car is rolling, 10 seconds ahead
 S2   2648.88  engineer  Stopping for 4 tyres, 35 litres of fuel and tearoff
 S2   2659.08  engineer  Box in 5
@@ -307,7 +307,7 @@ S2   2951.18  spotter   Clear
 S2   2979.28  engineer  P20 behind is faster than you by 0.7 seconds a lap / They'll catch you in 4 laps
 S2   3007.58  engineer  Pace car is rolling, 14 seconds ahead
 S2   3012.08  engineer  Fuel window open, box by lap 46
-S2   3012.08  engineer  Box. Fill it, another stop to come, 4 tyres
+S2   3012.08  engineer  Box. Fill it, another stop to come, keep the tyres, 12 of 18 green laps
 S2   3105.48  engineer  Stopping for 35 litres of fuel and tearoff
 S2   3115.38  engineer  Box in 5
 S2   3117.58  engineer  3
@@ -355,7 +355,7 @@ S2   3785.88  spotter   Car left
 S2   3788.58  spotter   Clear
 S2   3793.98  engineer  Contact, you're at 17x
 S2   3831.28  engineer  Pace car is rolling, 22 seconds ahead
-S2   3844.58  engineer  Box. Fill it, another stop to come, keep the tyres, 1 of 7 green laps
+S2   3844.58  engineer  Box. Fill it, another stop to come, keep the tyres, 1 of 18 green laps
 S2   4151.88  engineer  Get ready
 S2   4163.38  engineer  Pace car in the pits
 S2   4167.48  engineer  Green
@@ -440,19 +440,19 @@ S2   4591.00  spotter   Clear
 S2   4666.20  spotter   Car left
 S2   4666.60  spotter   Clear
 S2   4678.80  engineer  Gap to P23 ahead is 21.9 seconds, you're 1.8 a lap quicker, still minus 50 iRating there
-S2   4705.10  engineer  Box this lap / 4 tyres, add 33 litres
+S2   4705.10  engineer  Box this lap / Fuel only, add 33 litres
 S2   4747.20  engineer  Box, box
 S2   4748.00  spotter   Car left
 S2   4750.90  spotter   Clear
 S2   4757.30  spotter   Car left
-S2   4759.00  engineer  Box this lap / 4 tyres, add 35 litres
+S2   4759.00  engineer  Box this lap / Fuel only, add 35 litres
 S2   4761.30  spotter   Still there
 S2   4765.30  spotter   Still there
 S2   4768.50  spotter   Clear
 S2   4797.50  engineer  Contact, you're at 21x
 S2   4812.60  engineer  Box, box
 S2   4814.90  engineer  Pace car is rolling, 21 seconds ahead
-S2   4829.00  engineer  Box. Fill it, another stop to come, 4 tyres
+S2   4829.00  engineer  Box. Fill it, another stop to come, keep the tyres, 12 of 16 green laps
 S2   4859.20  engineer  Pace car in turn 2
 S2   4927.90  engineer  Stopping for 35 litres of fuel and tearoff
 S2   4936.70  engineer  Box in 5
