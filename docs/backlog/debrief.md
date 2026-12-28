@@ -142,8 +142,9 @@ Parked:
   (74 L, tyres, 42 s repair), lap 27 (tyres, 179 s repair), lap 43 (fuel), lap 68 (fuel); re-plans after each ("This stint
   will be 52 minutes, box up to 6 laps early"). The Stops table already has what he did. The plan isn't stored: only its
   spoken line in the log ("strategy: FullThenEvenSpare, confirmed" and "Plan: ..."). Store it in races.db from the next race
-  (the plan and each re-plan, with the lap); older races from the log's lines if he wants them. Open, his: the layout (a
-  planned column in the Stops table, or the briefing's bars, planned over done).
+  (the plan and each re-plan, with the lap); older races from the log's lines if he wants them. Layout (his, 12-27): "we might
+  need to see both": a planned column in the Stops table, and the done strategy laid over the briefing's planned bars ("cool,
+  but I'm not sure how that's going to look"): a mockup on the Road America race first.
 
 ### A race view in the Debrief
 
