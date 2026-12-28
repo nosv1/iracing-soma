@@ -74,17 +74,18 @@ Race session time in seconds. Positions overall.
     The Merc is mid-field by model (BoP): McLaren and Corvette 0.5 to 1.2 km/h quicker than the Mercs, every straight.
   - **The damage cost about 1.5 km/h.** Against the other Mercs, into T12: -1.8 with the bumper off (laps 2 to 17), -1.4 to
     lap 27, -0.3 to -1.0 after the lap-28 repair. Main straight -2.9, then -1.3 to -1.8.
-  - **What's left after the repair is the corners, not drag.** Down the main straight he's 2.5 km/h behind the Mercs at the
-    T14 exit (3.9 behind the top 5), 0.9 by mid-straight, then steady to the end: a slow exit carried, not drag (that would
-    grow). Kink to T12, flat out, it grows from -0.4 to -1.3 against the Mercs: about 1 km/h there is drag or power.
-  - **He brakes later and runs slower at the slowest point.** Against the Mercs, km/h: into T14 +6.0 at the braking point,
-    then -3.8 at the slowest; T12 +7.3 (78 %), then -2.2 to -2.6; T1 +0.8, then -7.8 to -8.5; T3 -9.8; T5 -5.7; T6 -2.8. Out of
-    T3, T5, T6 and T8 he's level by the exit. So the time is in the slowest part of T1, T3, T5, T12 and T14, and the
-    exits of T12 and T14 carry it down the next straight.
-  - **Open, his:** a setup or a driving question first? The car rotated more on the brakes on wing 8 (-12 against -5 to -8
-    in qualifying), so braking later and over-slowing the apex may be the car or the habit. Two ways to tell: his
-    braking points against a faster Merc's in the same race (Soma has every car's speed along the lap), or the soft rear
-    bar (D4 to D3) he planned but had no time for, then T14's exit against the Mercs again.
+  - **Where the lap goes** (corrected the same evening: an earlier read here, from 0.5 s speeds, said he braked later and
+    ran 3 to 10 km/h slower at the slowest point of five corners; on the brakes a 0.5 s average blurs, and braking later
+    read as a deficit). With 0.2 s speeds, the median of each driver's laps after the lap-28 repair, he loses 0.48 s a
+    lap to Wood (Merc, P25) and 0.45 s to the other Mercs' median:
+    - **The straights, 0.29 s to Wood** (0.15 to the Mercs), 1 to 2 km/h all the way along: from S/F to T1, T3 to T5,
+      the Kink to T12 (0.10 s; he gets 0.09 back by braking later into T12) and T14 to the line.
+    - **T1, 0.09 s to Wood and 0.20 to the Mercs:** the same braking point as the Mercs, then 148 km/h at the slowest
+      against Wood's 154 and the Mercs' 159. T3 costs 0.04 and 0.10.
+    - T14 0.07 to Wood (128 against 127 km/h at the slowest; Wood carries more through the middle), T6 0.03; T5, T7, T8,
+      the Carousel, T12 and T13 level or gaining.
+  - **Open, his:** the straights (setup: less drag, or the tow) and T1 (technique: he thinks he over-slows; the trace agrees
+    there, not at T12 or T14).
 
 ## Method
 
