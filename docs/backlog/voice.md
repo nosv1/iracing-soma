@@ -26,6 +26,9 @@ Parked:
   - **Run 1 (12-27, ARCA Michigan, 7 clips), [voice-trials.md](../voice-trials.md):** Whisper small, primed with the update
     words and the drivers, heard 6 of 7 in 0.95 s each; "fuel" heard "dual" by every model. Next: the live version (hold
     the key, Soma answers aloud), small primed, his own words in the prime and the matching.
+  - **"Pace difference behind" (his, 12-27):** "what the lap time difference was, basically, whether or not he was catching
+    me" (he was). The pace call for the car right behind, said now without its news filter: "P10 is faster than you by
+    0.7 seconds a lap. They'll catch you in 4 laps", or the slower wording. Gap behind, car behind and laps left: to design.
 
 ### DRE's voice commands as a menu
 
