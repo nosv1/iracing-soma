@@ -220,6 +220,7 @@ public class RaceDbTests
     /// <summary>12-09 Pocono, 1 h ARCA race (full recording, this PC only): 8 cautions of ~340 s in the
     /// transcript; 11 stops of his, the first from the stall before the start.</summary>
     [Fact]
+    [Trait("Category", "Golden")]
     public void PoconoRaceAsHeRanIt()
     {
         if (!Recordings.Full().TryGetValue("20261209-195604", out string? dir))

@@ -72,6 +72,7 @@ public class BriefingEvidenceTests
     /// leaving five of 4.1-5.6 s. Charlotte 12-11 (Trucks, car 111) logged his sit in
     /// the stall before the start as a lap-1 stop (4.5 L, 88.5 s). Full recordings, this PC only.</summary>
     [Fact]
+    [Trait("Category", "Golden")]
     public void OnlyAMeasuredStopTimesTheFill()
     {
         Dictionary<string, string> full = Recordings.Full();
