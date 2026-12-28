@@ -89,6 +89,6 @@
   straight (0.5 kph off on his own car, the pit window work). First: his top speed against the leaders' and the cars he
   races, per straight, in the Debrief; then the Mechanic's setup step. Wood finished P25 (two ahead).
   **Measured by hand, 12-27** (Road America debrief, C5): 40th to 45th of 56 GT3s at the straights' ends, about 1.5 km/h of
-  it the damage; after the repair the main straight's gap is T14's exit carried (2.5 km/h at the exit, 1 by the end), and
-  he brakes later but runs 3 to 10 km/h slower at the slowest point of T1, T3, T5, T12 and T14. So the Debrief wants
-  speed **along** the lap against a car, not only at the end of a straight: where the gap starts says corner or drag.
+  it the damage; after the repair, 0.39 s a lap to Wood, lap by lap: about 0.22 on the straights (1 to 2 km/h all
+  along), T14 0.10 and T1 0.08; he gains at T5, T12 and T13. Time from the line at each point of each lap is the measure. So the Debrief wants speed **along** the lap against a car, in 0.2 s steps:
+  0.5 s blurs the braking and made a later braking point read as a slower corner (12-27, corrected).

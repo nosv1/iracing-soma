@@ -2,8 +2,11 @@ S0   1282.98  engineer  Cold tyres
 S0   1283.88  spotter   Car coming, just ahead of you at turn 1
 S0   1288.28  engineer  Black flag
 S0   1288.68  engineer  Hot lap behind, 1 second
+S0   1293.18  spotter   Wait, 1 second
 S0   1293.48  engineer  Hot lap behind, 1 second
+S0   1293.48  spotter   Wait, 1 second
 S0   1293.68  engineer  Off track, you're at 3x
+S0   1294.88  spotter   Wait, After P11, 11 seconds
 S0   1295.28  engineer  Hot lap behind, 5 seconds
 S0   1309.00  engineer  Cold tyres
 S0   1309.90  engineer  Pit exit clear

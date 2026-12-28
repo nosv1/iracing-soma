@@ -74,17 +74,18 @@ Race session time in seconds. Positions overall.
     The Merc is mid-field by model (BoP): McLaren and Corvette 0.5 to 1.2 km/h quicker than the Mercs, every straight.
   - **The damage cost about 1.5 km/h.** Against the other Mercs, into T12: -1.8 with the bumper off (laps 2 to 17), -1.4 to
     lap 27, -0.3 to -1.0 after the lap-28 repair. Main straight -2.9, then -1.3 to -1.8.
-  - **What's left after the repair is the corners, not drag.** Down the main straight he's 2.5 km/h behind the Mercs at the
-    T14 exit (3.9 behind the top 5), 0.9 by mid-straight, then steady to the end: a slow exit carried, not drag (that would
-    grow). Kink to T12, flat out, it grows from -0.4 to -1.3 against the Mercs: about 1 km/h there is drag or power.
-  - **He brakes later and runs slower at the slowest point.** Against the Mercs, km/h: into T14 +6.0 at the braking point,
-    then -3.8 at the slowest; T12 +7.3 (78 %), then -2.2 to -2.6; T1 +0.8, then -7.8 to -8.5; T3 -9.8; T5 -5.7; T6 -2.8. Out of
-    T3, T5, T6 and T8 he's level by the exit. So the time is in the slowest part of T1, T3, T5, T12 and T14, and the
-    exits of T12 and T14 carry it down the next straight.
-  - **Open, his:** a setup or a driving question first? The car rotated more on the brakes on wing 8 (-12 against -5 to -8
-    in qualifying), so braking later and over-slowing the apex may be the car or the habit. Two ways to tell: his
-    braking points against a faster Merc's in the same race (Soma has every car's speed along the lap), or the soft rear
-    bar (D4 to D3) he planned but had no time for, then T14's exit against the Mercs again.
+  - **Where the lap goes** (corrected the same evening: an earlier read here, from 0.5 s speeds, said he braked later and
+    ran 3 to 10 km/h slower at the slowest point of five corners; on the brakes a 0.5 s average blurs, and braking later
+    read as a deficit). Measured lap by lap instead, from track position (no speeds): his time from the line at every
+    6 m of each of his 50 clean laps after the lap-28 repair, against Wood's median lap (41 laps; Merc, P25). His median
+    lap 123.91 s, Wood's 123.52: 0.39 s. Per stretch, his median lap, and the share of his laps that lose there:
+    - **The straights, about 0.22 s:** the Kink to T12 +0.10 (88 % of laps), S/F to T1 +0.06 (88 %), T3 to T5 +0.06 (84 %).
+      1 to 2 km/h all the way along: drag, power or the tow.
+    - **T14 +0.10 (84 % of laps)** and **T1 +0.08 (70 %**; 148 km/h at the slowest against Wood's 154), T6 +0.04, T3 +0.02.
+    - **Where he gains:** T5 -0.09 (80 % of laps), T13 -0.06, T12 -0.05 (braking later), T7 and T8 -0.02.
+    Drawing: the track coloured by where the time goes, and a bar per stretch (made by hand; Balance map in the backlog).
+  - **Open, his:** the straights (setup: less drag, or the tow), and T14 and T1 (technique: he thinks he over-slows; the
+    laps agree there, and he gains at T5, T12 and T13).
 
 ## Method
 

@@ -1320,9 +1320,10 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 - **The setup look (his ask, morning):** the race sheet's car stepped out flat in second at T5, T6 and T8 (slip 2.1 to
   2.7 degrees), pushed in the Carousel and the Kink. His change for the race: wing 9 to 8 with ride height to match; the soft rear
   bar (D4 to D3, Claude's) had no time. Wind matters: about 0.14 km/h of top speed per km/h of headwind (two races).
-- **Slow on the straights (his, after the race):** answered in the debrief, C5. Mostly not drag: he brakes later and runs
-  3 to 10 km/h slower at the slowest point of T1, T3, T5, T12 and T14; T14's exit costs the main straight. Open, his:
-  car or habit; next, his braking points against a faster Merc's, or the soft rear bar.
+- **Slow on the straights (his, after the race):** answered in the debrief, C5 (corrected 12-27 evening; my first read,
+  from 0.5 s speeds, wrongly said he over-slowed five corners). Lap by lap (50 of his laps against Wood's median), 0.39 s:
+  about 0.22 on the straights, T14 0.10 and T1 0.08 on most laps; he gains at T5, T12, T13. Open, his: drag, T14 and T1.
+  **Lesson:** speeds from track position in 0.2 s steps for braking zones; check a blur before reading a corner.
 - **Backlog, his (Driving and setups):** Balance map (the track map coloured push/loose) and Wind on the straights;
   the Top speed entry now has the measured answer. Scripts were throwaway (scratchpad).
 

@@ -42,6 +42,10 @@ S1    135.17  engineer  Cold tyres
 S1    135.97  engineer  Pit exit clear
 S1    139.37  engineer  Black flag
 S1    150.87  engineer  Loss of control, you're at 2x
+S1    150.87  spotter   Wait, 7 seconds
+S1    151.87  spotter   Wait, 7 seconds
+S1    153.87  spotter   Wait, 6 seconds
+S1    155.87  spotter   Wait, 5 seconds
 S1    156.47  engineer  Remember, cold tyres
 S1    158.57  engineer  Cold tyres
 S1    159.37  engineer  Pit exit clear
