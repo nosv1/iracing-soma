@@ -10,6 +10,9 @@ internal sealed class WebUi : IDisposable
 {
     public const string Url = "http://localhost:5317/";
 
+    /// <summary>The wheel's buttons, for setting the question key; none in a replay.</summary>
+    public WheelInput? Wheel { get; set; }
+
     /// <summary>Rule 3: a request body bigger than this is refused.</summary>
     private const int MaxBodyBytes = 64 * 1024;
 
@@ -135,6 +138,9 @@ internal sealed class WebUi : IDisposable
         string said = string.Join(" · ", samples.Select(f => f.ToSpeech().Replace("\n", " / ", StringComparison.Ordinal)));
         return note is null ? said : $"{said} ({note})";
     }
+
+    /// <summary>How long the page waits for the question key's buttons.</summary>
+    private const int QuestionKeyWaitMs = 15_000;
 
     private readonly HttpListener _listener = new();
     private readonly SettingsStore _settings;
@@ -414,6 +420,7 @@ internal sealed class WebUi : IDisposable
             RacePlans = current.RacePlans,
             TrackTurns = current.TrackTurns,
             TrackSections = current.TrackSections,
+            QuestionButtons = current.QuestionButtons, // set by holding the buttons (/api/question/bind)
             Unknown = current.Unknown,
         };
     }
@@ -629,6 +636,9 @@ internal sealed class WebUi : IDisposable
                 _ = _refresh(); // one already running reads the same recordings
                 Respond(context, 202, "application/json", started ? "{\"started\":true}" : "{\"started\":false}");
                 break;
+            case "/api/question/bind":
+                BindQuestionKey(context);
+                break;
             case "/api/refresh":
                 Respond(context, 202, "application/json", _refresh() ? "{\"started\":true}" : "{\"started\":false}");
                 break;
@@ -687,7 +697,21 @@ internal sealed class WebUi : IDisposable
         facts = Catalog,
         status = _status(),
         scanningTracks = _maps.Scanning,
+        questionKeyWaiting = Wheel?.Capturing ?? false,
     }, SettingsStore.Json);
+
+    /// <summary>The question key (12-27): the next buttons held and let go on the wheel become it (Program saves it); the
+    /// page shows the wait from <c>questionKeyWaiting</c>.</summary>
+    private void BindQuestionKey(HttpListenerContext context)
+    {
+        if (Wheel is not { } wheel)
+        {
+            Respond(context, 409, "application/json", "{\"error\":\"no wheel reader in a replay\"}");
+            return;
+        }
+        wheel.BeginCapture(QuestionKeyWaitMs);
+        Respond(context, 202, "application/json", State());
+    }
 
     private static string ReadBody(HttpListenerContext context)
     {

@@ -28,6 +28,9 @@ internal sealed record SomaSettings
     public double Squelch { get; init; } = 0.5;
     /// <summary>Overall volume of both voices: 0 silent, 1 normal, 2 louder (soft-limited).</summary>
     public double Volume { get; init; } = 1;
+    /// <summary>The question key on the wheel (his, 12-27): one button or several held together; set on the page by holding
+    /// them. None: no clips.</summary>
+    public WheelButton[] QuestionButtons { get; init; } = [];
     public Dictionary<FactKind, Moment[]> Facts { get; init; } = DefaultFacts();
     /// <summary>Race milestones (Chris, 12-09: his to set): laps left, and percent of the race left.</summary>
     public int[] MilestoneLaps { get; init; } = [10, 5, 3, 1];
@@ -349,6 +352,7 @@ internal sealed record SomaSettings
         EngineerSpeed = Math.Clamp(double.IsFinite(EngineerSpeed) ? EngineerSpeed : 1.0, VoiceBank.MinSpeed, VoiceBank.MaxSpeed),
         VoiceThreads = Math.Clamp(VoiceThreads, 1, VoiceBank.MaxThreads),
         Volume = Math.Clamp(double.IsFinite(Volume) ? Volume : 1, 0, 2),
+        QuestionButtons = Chord.Checked(QuestionButtons),
         Facts = MilestonesAtTheLine(Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts)),
         LapPriority = CheckedPriority(LapPriority),
         MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),

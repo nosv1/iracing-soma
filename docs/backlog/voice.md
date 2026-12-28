@@ -19,6 +19,10 @@ Parked:
 
 - **Requests** (12-13, his, maybe today): he asks, Soma answers: car ahead, race update, best lap, and more.
   The rejoin report is the race update said on its own.
+  - **Hearing him first (12-27, his):** "If DRE is the standard, we need to be extremely better than it"; mishearing and
+    repeating himself is what he minds most. Step one, built on `claude/question-clips`: a question key on the wheel (one
+    button or several together, set on the page) records clips with the race, no answers; the human test Question clips.
+    Next: run them through Whisper, count words and names right and the time each took, then his question list.
 
 ### DRE's voice commands as a menu
 

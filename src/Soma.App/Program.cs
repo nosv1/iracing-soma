@@ -121,6 +121,10 @@ internal static class Program
         {
             return 1;
         }
+        // The question key (his, 12-27): clips of what he asks, only recorded for now; none in a replay.
+        using WheelInput? wheel = options.ReplayDir is null ? new WheelInput() : null;
+        using QuestionMic? mic = wheel is null ? null : StartQuestions(wheel, settings, () => recorder?.Folder, audio);
+        ui.Wheel = wheel;
         Log.Info($"settings page: {WebUi.Url}");
         if (options.ReplayDir is { } replayDir)
         {
@@ -462,6 +466,17 @@ internal static class Program
                 Thread.Sleep(ArchiveRetry);
             }
         }
+    }
+
+    /// <summary>The question key set on the page is saved; each clip saved gets a blip, unless a call is playing.</summary>
+    private static QuestionMic? StartQuestions(WheelInput wheel, SettingsStore settings, Func<string?> recording, AudioOut audio)
+    {
+        wheel.Captured += key => settings.Update(settings.Current with { QuestionButtons = key });
+        byte[] blip = AudioOut.QuestionSavedClip();
+        return QuestionMic.TryStart(new QuestionMicInputs(wheel, () => settings.Current.QuestionButtons, recording, ResolveFromRepo(QuestionMic.Folder))
+        {
+            Saved = () => _ = audio.TryPlaySpotter(blip), // not over a call: the log has the clip either way
+        });
     }
 
     private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said, bool live)

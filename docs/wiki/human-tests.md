@@ -14,6 +14,7 @@ transcript and the log; every miss becomes a test cut from that recording before
 | [A car you're racing pits](#a-car-youre-racing-pits) | the pitting-car call: fill rate, pit lane times, its words; the call for a car serving a black flag |
 | [Black flag](#black-flag) | the black flag calls, his pit service off and back on |
 | [Pace car on an oval](#pace-car-on-an-oval) | where the pace car is, "Get ready" |
+| [Question clips](#question-clips) | the question key, the wheel reader, the mic, where clips are saved |
 | [Pages update live](#pages-update-live) | the header's Refresh, when races.db reads the live recording, what the briefing, debrief or Track tab redraw on |
 
 Each run gets a line under its test: the date, the recording, what passed, what didn't.
@@ -180,6 +181,23 @@ Any oval race with a caution (12-25, trucks or ARCA); no setup. The recordings c
 | Caution, you're driving round to the pack | "Pace car in turn 2", "Pace car on the back straight", "Pace car entering turn 3", at least 6 s apart | the pace car really there when it's said; too many on a short track |
 | In line behind it | nothing more | whether it stopped too early or too late |
 | Lights out, before the pace car pits | "Get ready", then "Pace car in the pits" | enough time for second gear |
+
+## Question clips
+
+His, 12-27: "a crap shoot of audio to process". Soma records what he asks and answers nothing yet; the clips are the test set
+for hearing him (his bar: far better than DRE, whose mishearing made him repeat himself). Any race; no setup beyond the key.
+
+**Setup:** Voices & sound, **Question key**: tap it, hold the wheel button or buttons, let go. It shows the buttons.
+
+| When | Do | Check |
+| --- | --- | --- |
+| On the page, before driving | hold the key, ask anything, let go | two quiet pips; the log has `question key down` and `question clip: ... (N s)` |
+| In the race, anywhere | ask what you'd want to know: gaps, fuel, laps left, a driver by name, the car ahead | a pip after each, unless a call was playing |
+| After the race | nothing | the clips are in the recording's `questions` folder, one per question |
+
+Claude then runs them through Whisper and counts: words right, names right, how long each took.
+
+**Runs:** none yet.
 
 ## Pages update live
 

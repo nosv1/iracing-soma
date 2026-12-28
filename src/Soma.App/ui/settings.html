@@ -875,7 +875,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   // The panel (12-14, his): every setting and call on one screen, by topic; the columns flow to the window's width.
   // An item is a call (its key: where it's said, then its own numbers) or a row of settings by name.
   const GROUPS = [
-    ["Voices & sound", [{ name: "Engineer", fields: ["engineerVoice", "engineerSpeed"] }, { name: "Spotter", fields: ["spotterVoice", "spotterSpeed"] }, { name: "Radio", fields: ["radioEffect", "squelch", "volume"] }, { name: "Voice engine", fields: ["voiceThreads"] }]],
+    ["Voices & sound", [{ name: "Engineer", fields: ["engineerVoice", "engineerSpeed"] }, { name: "Spotter", fields: ["spotterVoice", "spotterSpeed"] }, { name: "Radio", fields: ["radioEffect", "squelch", "volume"] }, { name: "Voice engine", fields: ["voiceThreads"] }, { name: "Question key", question: true }]],
     ["Spotter timing", [{ name: "Clear", fields: ["clearHoldS"] }, { name: "Still there", fields: ["stillThereS"] }, { name: "Fewer cars", fields: ["countDropHoldS"] }]],
     ["Pace, shared", [{ name: "Typical lap", fields: ["paceLaps", "paceTrim"] }, { name: "Road", fields: ["seeS", "catchWithinS"] }, { name: "Ovals", fields: ["seeOvalS", "catchWithinOvalS"] }, { name: "Quiet after", fields: ["quietAfterLaps"] }]],
     ["Cars ahead", [{ call: "caughtCall" }, { call: "slowestAhead", fields: ["slowestAheadPercent"] }, { call: "gapAhead" }, { call: "wentOff", fields: ["wentOffWindowS", "wentOffUpToSpeed", "wentOffSettleS"] }, { call: "lappedAhead", fields: ["lappedAheadMarkS"] }, { call: "pitExit", fields: ["pitExitWithinS", "pitExitLeadS"] }, { call: "pitOut", fields: ["pitOutWithinS", "pitOutLeadS"] }, { call: "aroundHim", fields: ["aroundRangeS"] }, { call: "carPits", fields: ["carPitsWithinS", "carPitsOverdueS", "carPitsFourTyresS"] }, { call: "carPenalty", fields: ["carPenaltyPlaces"] }]],
@@ -953,7 +953,29 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const rows = order.map((k, i) => `<span class="fd">${i + 1}<span class="${changed ? "rk mine" : "rk"}">${esc(name(k))}</span>${i ? `<button type="button" class="v" data-move="${esc(k)}" data-by="-1" aria-label="Say ${esc(name(k))} first">&#9650;</button>` : ""}</span>`).join("");
     return `<div class="it" data-item="order" title="One call per spot: the first takes spot 1, the next spot 2. Car ahead = faster than, slowest ahead or gap ahead, the first that applies."><span class="nm">Lap calls at the spots</span>${rows}</div>`;
   }
-  const itemHtml = it => it.call ? callHtml(it) : it.strategy ? strategyHtml() : it.order ? orderHtml()
+  // The question key on the wheel (12-27): tap, hold the buttons, let go. Soma only records the questions for now.
+  function questionHtml() {
+    const key = state.settings.questionButtons || [], waiting = !!state.questionKeyWaiting;
+    const names = [...new Set(key.map(b => b.name || "Button"))];
+    const shownKey = !key.length ? "none" : names.length === 1 ? `${names[0]} ${key.map(b => b.button).join(" + ")}` : key.map(b => `${b.name || "Button"} ${b.button}`).join(" + ");
+    return `<div class="it" data-item="question" title="Hold it on the wheel and ask. For now Soma only records what you ask, as clips with the race's recording."><span class="nm">Question key</span>`
+      + `<span class="fd">wheel<button type="button" class="v${key.length ? " mine" : ""}" data-question="bind">${waiting ? "Hold the buttons, then let go" : esc(shownKey)}</button></span></div>`;
+  }
+  async function bindQuestionKey() {
+    if (!live) { toast("The question key is set through Soma when it's running"); return; }
+    try {
+      const r = await fetch("/api/question/bind", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      state = Object.assign(state, await r.json()); drawPanel();
+      for (let i = 0; i < 80 && state.questionKeyWaiting; i++) { // 20 s at most; Soma waits 15
+        await new Promise(done => setTimeout(done, 250));
+        const st = await fetch(STATE, { cache: "no-store" }); if (!st.ok) break;
+        const next = await st.json(); state.questionKeyWaiting = next.questionKeyWaiting; state.settings.questionButtons = next.settings.questionButtons;
+      }
+      drawPanel(); toast((state.settings.questionButtons || []).length ? "Question key set" : "No buttons pressed: the key is as it was");
+    } catch (e) { banner(`Question key not set: ${e.message}. Is Soma running?`); }
+  }
+  const itemHtml = it => it.call ? callHtml(it) : it.strategy ? strategyHtml() : it.order ? orderHtml() : it.question ? questionHtml()
     : `<div class="it" data-item="${esc(it.name)}"><span class="nm">${esc(it.name)}</span>${it.fields.map(fieldHtml).join("")}</div>`;
   function drawPanel() {
     const group = ([title, items]) => `<section class="grp" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${items.map(itemHtml).join("")}</section>`;
@@ -983,9 +1005,9 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     } catch (e) { banner(`Strategy not confirmed: ${e.message}. Is Soma running?`); }
   }
   async function resetAll() {
-    if (!state.defaults || !confirm("Put every setting back to its default? Your track spots and strategy stay.")) return;
+    if (!state.defaults || !confirm("Put every setting back to its default? Your track spots, strategy and question key stay.")) return;
     const s = state.settings;
-    state.settings = Object.assign(structuredClone(state.defaults), { trackSpots: s.trackSpots, strategy: s.strategy, strategyConfirmed: s.strategyConfirmed });
+    state.settings = Object.assign(structuredClone(state.defaults), { trackSpots: s.trackSpots, strategy: s.strategy, strategyConfirmed: s.strategyConfirmed, questionButtons: s.questionButtons });
     closePop(); saidOpen = null; drawPanel(); drawValues(); save(true);
   }
 
@@ -1065,7 +1087,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const out = [], about = keys => (keys || []).map(fieldOf).filter(Boolean).map(f => `${f.label} ${hintOf(f)}`).join(" ");
     for (const [group, items] of GROUPS) for (const it of items) {
       const fact = it.call && (state.facts || []).find(f => f.key === it.call);
-      const title = fact ? fact.label : it.name, key = fact ? fact.key : it.strategy ? "strategy" : it.order ? "order" : it.name;
+      const title = fact ? fact.label : it.name, key = fact ? fact.key : it.strategy ? "strategy" : it.order ? "order" : it.question ? "question" : it.name;
       out.push({ text: `${title} ${fact ? fact.example : ""} ${group} ${about(it.fields)}`.toLowerCase(), title, where: group, go: () => openItem(key) });
     }
     const sec = document.querySelector('section[data-page="spots"]');
@@ -1164,7 +1186,8 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       const said = e.target.closest("button[data-said]");
       if (said) { const k = said.dataset.said; saidOpen = saidOpen === k ? null : k; drawPanel(); const again = document.querySelector(`button[data-said="${k}"]`); if (again) again.focus(); return; }
       const flip = e.target.closest("button[data-flip]"); if (flip) { flipMoment(flip.dataset.flip, flip.dataset.moment); return; }
-      const mv = e.target.closest("button[data-move]"); if (mv) moveLapCall(mv.dataset.move, +mv.dataset.by);
+      const mv = e.target.closest("button[data-move]"); if (mv) { moveLapCall(mv.dataset.move, +mv.dataset.by); return; }
+      if (e.target.closest("button[data-question]")) bindQuestionKey();
     });
     $("pop").addEventListener("input", popInput); $("pop").addEventListener("change", popInput);
     $("pop").addEventListener("click", e => { if (e.target.id === "pop-reset") popReset(); if (e.target.id === "pop-close") closePop(true); });
