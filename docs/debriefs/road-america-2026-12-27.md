@@ -27,11 +27,13 @@ Race session time in seconds. Positions overall.
 
 ## A. Bugs: the fix is clear
 
-- [ ] **A1. "Lapping you" names a car with cars between** (his: "it said kirk was lapping me after one my pit stops but there
+- [x] **A1. "Lapping you" names a car with cars between** (his: "it said kirk was lapping me after one my pit stops but there
   were cars between me and him"). Recording, every car placed between its line crossings, the clock from the spotter's
   session time: at 12:56:34 Kirk was 3.4 % of a lap behind (about 4 s) with Bourdon and Jordaan between; at 12:57:53, 5.5 %
   with Bourdon, Tripode and Ciao. Right after Kirk's own stop (out at 5697 s). The call should go to the car that's next
   behind, or wait until the lapping car is. (Laps 28 to 34 were right: nobody between, Kirk 1 to 7 s back.)
+  Merged 12-28: the cars between were lappers too (40 and 1, then 10), caught in the lane and never counted; only the
+  nearest is counted now, and off pit road at once (`claude/lappers-grouped`).
 - [x] **A2. The practice watch missed a read at each start** ("view irating_by_category already exists", 10:41 and 11:00): two
   opens of races.db at once both remade the rating views. Fixed on `claude/rating-views-race` (`472b4dd`): opening is one
   write; a failed open no longer locks the file. Not merged yet.
@@ -41,7 +43,7 @@ Race session time in seconds. Positions overall.
 - **B1. Blue flags said too often** (his: "what was the repeated blue flag calls"). Recording: 116 blue flag lines and 74
   "lapping you" in 3 hours. 58 were a bare "Blue flag" (iRacing's flag on him), at a median 68 s apart, 12 of them within
   30 s of the one before (12:02:44 and 12:02:49, say); 19 "Blue flag car ahead" (a car he was lapping). Kirk alone was "lapping
-  you" 7 times over laps 28 to 34 while he sat behind. Decided 12-28 (his), built on `claude/lappers-grouped`: each mark
+  you" 7 times over laps 28 to 34 while he sat behind. Decided 12-28 (his), merged 12-28: each mark
   once per car until it leaves the window; the bare flag is gone; no lapping calls while the rejoin call runs.
 - **B2. Repair calls, clearer** (his: "I get confused with a leader lapping me pit call, and if that is still in line with the
   strategy. I need to watch that back"). "Spare 13 of 43 seconds" reads two ways (skip 13, or 13 to spend). He did both
