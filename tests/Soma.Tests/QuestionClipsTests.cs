@@ -133,3 +133,35 @@ public sealed class QuestionClipsTests
         Assert.Equal([2, 3, 4, 5], clip.Write([6]));
     }
 }
+
+/// <summary>A replay from a set time (his, 12-27), to try the chat and the mic button at a moment of a race.</summary>
+public sealed class ReplayStartTests
+{
+    [Theory]
+    [InlineData("2655", null, 2655.0)]
+    [InlineData("2:2655.5", 2, 2655.5)]
+    [InlineData("0:0", 0, 0.0)]
+    public void AStartIsSecondsWithASessionIfWanted(string text, int? session, double seconds) =>
+        Assert.Equal(new ReplayStart(session, seconds), ReplayStart.Parse(text));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("abc")]
+    [InlineData("-5")]
+    [InlineData("1:2:3")]
+    [InlineData("x:20")]
+    [InlineData("NaN")]
+    public void AnythingElseIsNoStart(string text) => Assert.Null(ReplayStart.Parse(text));
+
+    [Fact]
+    public void TheStartIsReachedInItsSessionOrAnyLaterOne()
+    {
+        var start = new ReplayStart(2, 2655);
+
+        Assert.False(start.Reached(1, 3000)); // qualifying ran past 2655 s: not it
+        Assert.False(start.Reached(2, 2654.9));
+        Assert.True(start.Reached(2, 2655));
+        Assert.True(start.Reached(3, 10));
+        Assert.True(new ReplayStart(null, 100).Reached(0, 100));
+    }
+}

@@ -16,6 +16,9 @@ internal sealed class WebUi : IDisposable
     /// <summary>A question typed in the chat (12-27); none in a replay.</summary>
     public Action<string>? Ask { get; set; }
 
+    /// <summary>The chat's mic button held (true) or let go (12-27); none in a replay.</summary>
+    public Action<bool>? HoldToAsk { get; set; }
+
     /// <summary>Rule 3: a request body bigger than this is refused.</summary>
     private const int MaxBodyBytes = 64 * 1024;
 
@@ -649,6 +652,9 @@ internal sealed class WebUi : IDisposable
             case "/api/ask":
                 AskSoma(context);
                 break;
+            case "/api/ask/hold":
+                HoldMic(context);
+                break;
             case "/api/refresh":
                 Respond(context, 202, "application/json", _refresh() ? "{\"started\":true}" : "{\"started\":false}");
                 break;
@@ -723,6 +729,20 @@ internal sealed class WebUi : IDisposable
         }
         _settings.Update(_settings.Current with { QuestionMicName = name });
         Respond(context, 200, "application/json", State());
+    }
+
+    /// <summary>The chat's mic button: a clip runs while it's held, as with the wheel's key (a lost let-go ends at 20 s).</summary>
+    private void HoldMic(HttpListenerContext context)
+    {
+        using JsonDocument doc = JsonDocument.Parse(ReadBody(context));
+        if (!doc.RootElement.TryGetProperty("down", out JsonElement d) || d.ValueKind is not (JsonValueKind.True or JsonValueKind.False)
+            || HoldToAsk is not { } hold)
+        {
+            Respond(context, 400, "application/json", "{\"error\":\"down: true or false, with Soma live\"}");
+            return;
+        }
+        hold(d.GetBoolean());
+        Respond(context, 200, "application/json", "{}");
     }
 
     /// <summary>A question typed in the chat: Soma writes its answer (his, 12-27: text for text).</summary>
