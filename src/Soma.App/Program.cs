@@ -129,6 +129,10 @@ internal static class Program
         ui.Ask = options.Interactive ? text => Asked(said, pipeline, text) : null;
         ui.HoldToAsk = mic is null ? null : mic.Hold;
         Log.Info($"settings page: {WebUi.Url}");
+        if (options.Interactive)
+        {
+            OpenSettingsPage(); // a replay played in real time too (12-27: his first one showed nothing)
+        }
         if (options.ReplayDir is { } replayDir)
         {
             if (options.From is not null)
@@ -139,7 +143,6 @@ internal static class Program
             return 0;
         }
 
-        OpenSettingsPage();
         // Startup line (Chris, 12-08): picked by ear from five takes; the period and 1.2x pace
         // stop Kokoro dragging out "ready".
         if (settings.Current.MomentsOf(FactKind.SomaReady).Count > 0)

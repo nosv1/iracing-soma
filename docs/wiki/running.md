@@ -16,10 +16,12 @@
   gitignored). Install it from Edge as an app for its own icon.
 - **Logs**: `logs/<start>.log`, and a copy in each recording as `soma.log`.
 - **A race again, from a moment** (12-27, his: to try the chat and the mic button at a point of a race):
-  `dotnet run --project src/Soma.App -c Release -- --replay <recording folder> --from 2:2655` (session 2 at
+  `dotnet run --project src/Soma.App -- --replay <recording folder> --from 2:2655` (session 2 at
   2655 s; `--from 2655` takes the first session that gets there). The race up to there runs through in seconds,
   silent, its calls in the chat; then it plays in real time, aloud, with the chat, the question key and the mic
-  button working. One Soma at a time: close Soma first. Clips from a replay go to `questions/` at the repo root.
+  button working, and its window opens. One Soma at a time: close Soma first. Stop it with Ctrl+C or by closing its
+  window. Not `-c Release`: that build has no console (the Stream Deck one), so Ctrl+C never reaches it (12-27).
+  Clips from a replay go to `questions/` at the repo root.
 
 ## Decisions
 
