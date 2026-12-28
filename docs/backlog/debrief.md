@@ -142,7 +142,9 @@ Parked:
   (74 L, tyres, 42 s repair), lap 27 (tyres, 179 s repair), lap 43 (fuel), lap 68 (fuel); re-plans after each ("This stint
   will be 52 minutes, box up to 6 laps early"). The Stops table already has what he did. The plan isn't stored: only its
   spoken line in the log ("strategy: FullThenEvenSpare, confirmed" and "Plan: ..."). Store it in races.db from the next race
-  (the plan and each re-plan, with the lap); older races from the log's lines if he wants them. Layout (his, 12-27): "we might
+  (the plan and each re-plan, with the lap), saved against that race's session as Soma says it, so the Debrief knows the
+  race's plan with nothing to pick (his, 12-27: "the debrief should know the race plan"). No backfill of older races (his,
+  12-27: "not too worried about old races right now"). Layout (his, 12-27): "we might
   need to see both": a planned column in the Stops table, and the done strategy laid over the briefing's planned bars ("cool,
   but I'm not sure how that's going to look"). Decided on the mockup (his and Claude's pick, 12-27):
   one bar with the plan faded behind, his stops as solid marks (repairs amber), Soma's re-plans dashed with their spoken
