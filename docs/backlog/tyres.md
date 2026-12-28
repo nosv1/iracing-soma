@@ -10,7 +10,7 @@
 - **Did they take tyres**: read from how long a car stood in its box
 - **Other cars' tyre times and tanks**: what their stops really take
 - **Wets or drys, proved by lap times**: say it once, when one is proved quicker
-- **Tyres on ovals**: fuel only for now; yours to design
+- **Tyres on ovals in the grid plan**: the race plan still says fuel only
 
 Parked:
 
@@ -140,9 +140,11 @@ Parked:
   min stopped again for drys at 45 to 55; 10 min more fuel would have saved most of them that stop (their stops look like
   repairs too; not proven). This set the 10 min spare in Strategy, Equal stints.
 
-### Tyres on ovals
+### Tyres on ovals in the grid plan
 
-- **Tyres on ovals** (12-13): fuel only by default for now; tyres there go by green running and more, his to design.
+- **Tyres on ovals in the grid plan** (12-28, what's left of "Tyres on ovals", 12-13; the green stop built 12-28, in the
+  [archive](../backlog-done.md)): the race plan said on the grid still never has tyres on an oval. The live box call goes by
+  the caution call's even share of green laps; the plan could share the race's laps over the sets the same way.
 
 ### Tyres or not, decided in the box
 

@@ -346,6 +346,7 @@ internal sealed class Player
         {
             NewFuel = leaving with { Stint = stint with { SpareLaps = spare } };
         }
+        BoxAhead.OvalTyres = TyreStints.Advice(session); // an oval's green stop goes by the caution call's share (12-28)
         NewBoxAhead = BoxAhead.Update(session, Fuel, PaceWindow);
         bool boxCallSets = NewBoxAhead is { Service: not null };
         NewWindowService = WindowService.Update(session,

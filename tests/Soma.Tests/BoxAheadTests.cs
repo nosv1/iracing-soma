@@ -79,6 +79,35 @@ public class BoxAheadTests
         Assert.Equal((BoxAheadCall.Fuel, litres), (box.Call, box.Service!.Litres));
     }
 
+    /// <summary>An oval's green stop takes tyres by the caution call's even share (his, 12-28: "we can have that call for a green
+    /// flag pit stop too"): this set at its share, 4 tyres; short of it, or no share (no set limit), fuel only. A road course
+    /// keeps its own rule whatever the share says. The fuel call of <see cref="TheFillCountsTheStopsTime"/>.</summary>
+    [Theory]
+    [InlineData(true, 20, true)]
+    [InlineData(true, 19, false)]
+    [InlineData(true, null, false)]
+    [InlineData(false, 20, false)]
+    internal void AnOvalsGreenStopTakesTyresByTheShare(bool oval, int? greenLapsOnSet, bool tyres)
+    {
+        Session Frame(double lapDist)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+            (session.SessionTimeRemain, session.FuelLevelL, session.TrackLengthM, session.PriorPitEntryPct) = (1743, 5.47, 5430, 0.953);
+            session.Info = new SessionInfo(new WeekendInfo(0, 0, TrackLengthM: 5430, IsOval: oval), [], [], 0, PitStallPct: 0.99) { FuelMaxL = 106 };
+            Car leader = PaceWindowTests.WithLaps(1, 92.53, 92.53, 92.53, 92.53, 92.53);
+            (leader.Position, leader.LapDist, leader.EventLapsCompleted) = (1, 0.434, 78);
+            Car me = PaceWindowTests.WithLaps(0, 104.05, 104.05, 104.05, 104.05, 104.05);
+            (me.Position, me.LapDist, me.EventLapsCompleted, me.SessionNum) = (6, lapDist, 67, 2);
+            (session.Cars[1], session.Cars[0], session.Positions[1]) = (leader, me, 1);
+            return session;
+        }
+        var watch = new BoxAheadWatch { OvalTyres = greenLapsOnSet is { } on ? new TyreStintFact(1, on, 20) : null };
+        var fuel = new FuelWatch { PriorLitresPerLap = 3.242 };
+        watch.Update(Frame(0.957), fuel, new PaceWindow());
+        BoxAheadFact? box = watch.Update(Frame(0.959), fuel, new PaceWindow());
+        Assert.Equal(tyres, box?.Service?.Tyres);
+    }
+
     /// <summary>Ricard 12-22 (league, GTP and GT3; Ricard debrief A1), his last lap. The GTP leader took the checkered at 5826.4
     /// s: iRacing's state went to Checkered and its clock jumped from 0 to 174.6 s, counting down its own end of the session.
     /// At 5891 s, just past pit entry (0.9305, the median of 55 cars entering that race) with 3.10 L at 3.55 L a lap, Soma

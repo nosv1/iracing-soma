@@ -52,7 +52,8 @@ internal static class GridPlan
     private const double RoundingLaps = 1e-6;
 }
 
-/// <summary>The box call's tyre rule as it stands (<see cref="BoxAheadWatch.Tyres"/>): ovals never; free ones always
+/// <summary>The box call's road tyre rule (<see cref="BoxAheadWatch.Tyres"/>); ovals never in the plan (live, the box call goes by
+/// the caution call's share, 12-28, which the grid can't know yet); free ones always
 /// (<see cref="BoxAheadWatch.Free"/>, with the fill rate known).</summary>
 internal sealed record TyreRule(bool Oval, double FullTankL, double LifePercent, double TyresS, PitRule Rule = PitRule.FuelThenTyres,
     double LitresPerS = 0)
