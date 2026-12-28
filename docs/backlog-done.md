@@ -6,6 +6,18 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-28
 
+- **Mutation testing's holes: leaving the pits** (12-28, same run; his: "start with step 1. We'll work out the who's due to pit
+  later"; branch `claude/pit-leave-tests`). `PitLeaveWatch`, the leave-or-lose-a-lap count, scored 62%; the goldens said its lines
+  (the Glen 12-20, Bugatti 12-09, Pocono 12-09) but weren't in the run. `PitLeaveTests`: the Glen's 4-minute repair and Bugatti's
+  let-by from their recordings (`glen_long_repair`, `bugatti_let_by`; each "Go now" checked against when the leader really reached
+  pit exit: 22.2 and 21.6 s on, his drive out, cushion and out lap), then by hand: the line ready ahead, each mark once, two marks
+  passed together, after "Go now" only that car, a new stop counting everyone, the counted car kept to "Go now", the repair he'd
+  leave (once a stop; the sum), the leader on the line, who goes by with the leader (class, ahead on the road, a 2 s string), the
+  pace car under caution (and a jump that isn't its speed), only in a race, his out lap by his typical lap and their gain (by his
+  best before a typical). Stryker on the file after: 164 of 218 measured (left: exact decimal ties, equivalents, due to pit by his
+  call, the caution let-by). No code changed. Left as a smaller entry: due to pit; the caution "Let the leader by". The entry as it
+  stood: "Leaving the pits (`PitLeave`, 62%): who to let by, who's due to pit, the time to the exit."
+
 - **Mutation testing's holes: the pace car's pack** (12-28, same run; his: "let's keep it the chaining method ... as soon as it's
   all one clump"; branch `claude/pace-car-pack-tests`). `PaceCarWatch`, "Pace car in turn 2" while he catches the pack, scored
   63%. The pack was the car right ahead within 150 m: at Pocono 12-09 (3369 s) a car slowing for the caution put him in it with the

@@ -11,7 +11,7 @@
 - **Methods over 60 lines, and nothing checks**: five, the longest 179
 - **The Debrief's Incidents from the session's count**: the last total in `incidents` misses a count he started with
 - **Tags that link twins across sessions**: Claude's map of where else a thing lives, kept in the code
-- **Mutation testing's holes**: changes no test catches, leaving the pits next
+- **Mutation testing's holes**: changes no test catches, fuel next
 - **Tests that fail under load**: the archiver's clip copy, two of four full runs; a briefing test once
 
 Parked:
@@ -84,10 +84,10 @@ Parked:
 
 - **Mutation testing's holes** (12-28, his idea "find all the holes", the run 12-27 to 12-28). Stryker.NET changed Soma.Core one small
   thing at a time (13,787 changes) and ran every test but the golden transcripts against each: 79% caught, about 1,700 real holes left
-  (null checks and log text aside; the spotter's level car, the caution's moments, tyres or not and the pace car's pack done 12-28, in the [archive](../backlog-done.md)). Report: `logs/mutation/2026-12-28/` (gitignored; `mutation-report.html` line by line, `holes.txt`
+  (null checks and log text aside; the spotter's level car, the caution's moments, tyres or not, the pace car's pack and leaving the pits done 12-28, in the [archive](../backlog-done.md)). Report: `logs/mutation/2026-12-28/` (gitignored; `mutation-report.html` line by line, `holes.txt`
   per file). The goldens weren't in it (recordings are local), so a hole may be one they catch; check before writing its test. On track
   first, each a test from a recording:
-  - Leaving the pits (`PitLeave`, 62%): who to let by, who's due to pit, the time to the exit.
+  - Leaving the pits, what's left: who's due to pit (`PitLeave.DueToPit`, untested by his call until it's scored: Strategy, Pit window traffic), and too late for the pace car under caution, which says "Let the leader by" for the pace car and the field (the wording his; never said in a recording).
   - Fuel (86%): silent when the plan holds (`AtLine`), laps from the fuel in the tank (`StintLaps`), the one-more-lap edge.
   - Off track: the races.db builders, the Briefing, the call queue hold the most by count.
   How it runs (flags, the slowness, his cores): Claude's memory, `mutation-testing-setup`.

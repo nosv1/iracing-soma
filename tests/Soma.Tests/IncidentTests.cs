@@ -55,6 +55,7 @@ public class IncidentTests
     {
         Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
         Car car = PaceWindowTests.WithLaps(0, 60, 61, 59, 62, 70);
+        car.UpdateBestLap(car.Laps[2][3]);
         session.Cars[0] = car;
         Assert.Equal(61, IncidentWatch.LapS(session, car)!.Value, 9);
     }
