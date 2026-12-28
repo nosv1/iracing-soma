@@ -39,6 +39,9 @@ Parked:
 
 - **Chat out of the seat** (12-09): the What Soma said tab becomes a conversation, e.g. strategy
   before a race. Needs the voice router / LLM.
+  - **His, 12-27:** "make that a chat log of some sort, similar to dre ... a way to directly interact with soma without
+    having to speak to it". Claude's read: typed questions skip mishearing, so the answers can be built and tested
+    before the voice is good; a spoken question then lands in the same chat as what Soma heard, where a mishearing shows.
 
 ### Render ahead
 
