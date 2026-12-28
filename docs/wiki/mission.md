@@ -131,7 +131,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Flags | Proof | Green. Yellow, 2 cars. P4 caused it. Yellow cleared. Debris. Meatball. Black flag. Checkered flag | When the flag changes |
 | Incidents | Action | Off track, you're at 2x. 1 a minute from here | Each incident: what it was and his count; the rate he can afford when close to a limit |
 | Car ahead went off | Proof | P4 towed (or his place once he's passed them) | A car ahead within 10 s: once it's back up to speed, towed, or passed |
-| Car lapping you | Proof | The leader will lap you in 6 laps (boxing now adds a stop, stay out, planned stop in 31 laps). P2 lapping you, 3 seconds back | At the line when the leader will lap him, once; then a countdown as a lapping car of his class arrives |
+| Car lapping you | Proof | The leader will lap you in 6 laps (boxing now adds a stop, stay out, planned stop in 31 laps). P2 lapping you, 3 seconds back. P5 and 1 more lapping you, 5 seconds back | At the line when the leader will lap him, once; then a countdown as the nearest lapping car of his class arrives, a bunch of them one call |
 | Faster car approaching | Both | Prototype approaching, 5 seconds. 3 prototypes approaching, 5 seconds. 3 seconds to approaching prototype | Races: a faster class, lapping him or not; practice: anyone faster. A countdown as they arrive |
 | Lapped car ahead | Proof | Blue flag car ahead, 3 seconds. Blue flag ahead of P12 to P14, 3 seconds | Once, as he closes to 3 s of a car he's lapping |
 | Rain | Both | Rain starting, light. Track is moderately wet, it'll get wetter. Rain stopped, it'll start drying | In the car: rain starting, stopping, heavier or easing |

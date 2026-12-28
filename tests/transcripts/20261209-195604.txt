@@ -376,7 +376,6 @@ S2   4232.70  spotter   Still there
 S2   4235.80  spotter   Clear
 S2   4236.40  spotter   Car right
 S2   4239.90  spotter   Clear
-S2   4241.20  engineer  P22 lapping you, 5 seconds back
 S2   4250.40  spotter   Car left
 S2   4254.40  spotter   Still there
 S2   4258.20  spotter   Clear
@@ -550,8 +549,6 @@ S2   6362.20  engineer  Get ready
 S2   6373.70  engineer  Pace car in the pits
 S2   6378.50  engineer  Green
 S2   6384.40  engineer  3 laps to go
-S2   6386.90  engineer  P22 lapping you, 5 seconds back
-S2   6389.50  engineer  3 seconds
 S2   6410.10  engineer  Pace car is rolling, 26 seconds behind you
 S2   6453.20  engineer  Stay out. Fuel to the end, 13 laps spare, no tyres left
 S2   6454.40  engineer  Pace car in turn 2

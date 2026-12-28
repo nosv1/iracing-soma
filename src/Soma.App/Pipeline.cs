@@ -660,6 +660,7 @@ internal sealed class Pipeline(
         player.PaceCar.PackGapM = current.PaceCarPackGapM;
         player.PaceCar.PackSpeed = current.PaceCarPackSpeed;
         player.BlueFlags.WindowS = current.LappingWindowS;
+        player.BlueFlags.GroupGapS = current.LappingGroupS;
         player.Approach.WindowS = current.LappingWindowS;
         player.Approach.MarksS = current.ApproachMarksS;
         player.Approach.GroupGapS = current.ApproachGroupS;

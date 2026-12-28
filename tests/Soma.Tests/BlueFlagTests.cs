@@ -51,6 +51,34 @@ public class BlueFlagTests
         Assert.Equal(["P1 lapping you, 5 seconds back"], [.. next.Select(s => watch.Update(s)?.ToSpeech()).OfType<string>()]);
     }
 
+    /// <summary>12-27 Road America, laps 45 to 46: "Ruiz lapping you, 5 seconds back" three times in two minutes as Ruiz hovered
+    /// about 5 s back. His rule (12-28): "once per car, until that number changes"; the approach ends only when it drops out of
+    /// the window.</summary>
+    [Fact]
+    public void HoveringByAMarkForMinutesSaysItOnce() =>
+        Assert.Equal(["P1 lapping you, 5 seconds back"],
+            Said(new BlueFlagWatch(), (-1, 0.1), (0, 0.05), (70, 0.07), (71, 0.05), (140, 0.075), (141, 0.05)));
+
+    /// <summary>A second lapper, car 2, farther back: it waits until it's the nearest (12-28).</summary>
+    private static Session WithFarther(double time, double nearBehind, double farBehind)
+    {
+        Session session = At(time, nearBehind);
+        var far = new Car(2, 2, 0, time, TrackSurface.OnTrack, 0.5 - farBehind, 6);
+        far.Laps[0] = new Dictionary<int, Lap> { [5] = new Lap(2, 0, 5, 90.0, 0, 0) };
+        session.Cars[2] = far;
+        return session;
+    }
+
+    /// <summary>A restart with car 1 right behind him (not counted until it drops out); car 2 comes from beyond the window. 12-28
+    /// Road America: a lapper 5 s back was named with two closer ones between, "I thought would be lapping me before him".</summary>
+    [Fact]
+    public void AFartherLapperWaitsForTheNearestOne()
+    {
+        var watch = new BlueFlagWatch();
+        (double Time, double Near, double Far)[] steps = [(0, 0.01, 0.12), (1, 0.01, 0.05), (2, 0.008, 0.03), (3, 0.009, 0.015)];
+        Assert.Empty(steps.Select(s => watch.Update(WithFarther(s.Time, s.Near, s.Far))).OfType<BlueFact>());
+    }
+
     private static readonly double[] Closing = [0.07, 0.05, 0.03, 0.01];
 
     [Fact]
@@ -76,6 +104,41 @@ public class BlueFlagTests
         var watch = new BlueFlagWatch();
         (double Time, double Behind)[] steps = [(-1, 0.1), (0, 0.07), (1, 0.055), (2, 0.03), (3, 0.01)];
         Assert.Empty(steps.Select(s => watch.Update(Ghost(s.Time, s.Behind))).OfType<BlueFact>());
+    }
+
+    /// <summary>road_america_lappers_rejoin: 12-27 Road America 180 min race (Merc GT3), 6040-6110 s, every 2nd frame. Off pit
+    /// road at 6060 s after the lap-43 stop, with lappers already close: cars 40 and 1 (0.3 s apart) 3 s back, both by him at
+    /// 6066 s; car 10 then 1 to 2 s behind him for the rest of it, and on for minutes after. Nothing was said: first seen inside
+    /// the window, they were never counted, and farther lappers were named instead, as if next (his, 12-28: "I saw 2 other
+    /// cars that I thought would be lapping me before him"). His rule: the nearest lappers are counted, a bunch of them one
+    /// call, as faster cars are.</summary>
+    [Fact]
+    public void LappersAlreadyCloseOffPitRoadAreCounted()
+    {
+        List<string> said = [.. SaidIn("road_america_lappers_rejoin").Select(s => $"{s.Time:F1} car {s.Fact.CarIdx}: {s.Fact.ToSpeech()}")];
+
+        Assert.Equal([
+            "6060.2 car 40: P5 and 1 more lapping you, 5 seconds back",
+            "6060.4 car 40: 3 seconds",
+            "6063.6 car 40: 1 second",
+            "6065.8 car 10: P6 lapping you, 5 seconds back",
+            "6066.8 car 10: 3 seconds",
+            "6099.2 car 10: 1 second",
+        ], said);
+    }
+
+    private static List<(double Time, BlueFact Fact)> SaidIn(string fixture)
+    {
+        Session? session = null;
+        var player = new Player(new PlayerConstants([]));
+        var said = new List<(double, BlueFact)>();
+        foreach (Frame frame in Recordings.Loader(fixture).Frames())
+        {
+            FrameResult packet = Handler.OnFrame(session, frame, player);
+            session = packet.Session;
+            said.AddRange(packet.EventFacts.OfType<BlueFact>().Select(f => (frame.SessionTime, f)));
+        }
+        return said;
     }
 
     /// <summary>12-09 Pocono: restarting beside the leaders, each car already a second back was

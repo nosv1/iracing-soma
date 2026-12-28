@@ -34,7 +34,6 @@ S2    254.80  engineer  Personal best, 16.28
 S2    270.90  engineer  Personal best, 16.08
 S2    276.70  spotter   Car left
 S2    277.10  spotter   Clear
-S2    279.20  engineer  P1 lapping you, 5 seconds back
 S2    328.20  engineer  Blue flag ahead of P3 to P6, 3 seconds
 S2    362.30  spotter   Car right
 S2    364.00  spotter   Clear

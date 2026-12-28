@@ -401,14 +401,17 @@ internal sealed record HotLapFact(int SecondsBack, bool First, int CarIdx = -1) 
     }
 }
 
-/// <summary>A car of his class lapping him, counted in (Chris, 12-09). Placeholder wording.</summary>
-/// <paramref name="CarIdx"/>: the car, so a repeat can measure its gap again (12-13); -1 unknown.
-internal sealed record BlueFact(int Position, int SecondsBack, bool First, int CarIdx = -1) : EventFact
+/// <summary>A car of his class lapping him, counted in (Chris, 12-09), or a string of them (his, 12-28: "a group of cars lapping
+/// me, not just one at a time"). Placeholder wording.</summary>
+/// <paramref name="CarIdx"/>: the first car, so a repeat can measure its gap again (12-13); -1 unknown. <paramref name="Cars"/>:
+/// how many, each within the group gap of the next.
+internal sealed record BlueFact(int Position, int SecondsBack, bool First, int CarIdx = -1, int Cars = 1) : EventFact
 {
     public override string ToSpeech()
     {
         string back = SecondsBack == 1 ? "1 second" : $"{SecondsBack} seconds";
-        return First ? $"{Who(Position)} lapping you, {back} back" : back;
+        string who = Cars > 1 ? $"{Who(Position)} and {Cars - 1} more" : Who(Position);
+        return First ? $"{who} lapping you, {back} back" : back;
     }
 }
 

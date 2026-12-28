@@ -263,7 +263,7 @@ internal static class Handler
         Car? me = session.PlayerCar;
         return fact switch
         {
-            BlueFact { CarIdx: >= 0 } blue => Behind(session, me, blue.CarIdx) is { } s ? blue with { SecondsBack = s } : null,
+            BlueFact { CarIdx: >= 0 } blue => Coming(session, me, blue.CarIdx) is { } s ? blue with { SecondsBack = s } : null,
             ApproachFact { CarIdx: >= 0 } coming => Coming(session, me, coming.CarIdx) is { } s ? coming with { SecondsBack = s } : null,
             HotLapFact { CarIdx: >= 0 } hot => HotLap(session, me, hot.CarIdx) is { } s ? hot with { SecondsBack = s } : null,
             LappedAheadFact { CarIdx: >= 0 } lapped => Ahead(session, me, lapped.CarIdx) is { } s ? lapped with { SecondsAhead = s } : null,
@@ -301,29 +301,20 @@ internal static class Handler
         };
     }
 
-    /// <summary>Whole seconds an approaching car is behind him, as <see cref="ApproachWatch"/> measures; null as <see cref="Behind"/>.</summary>
+    /// <summary>Whole seconds a car lapping him or approaching is behind him, as <see cref="ClosingCount"/> measures; null when it
+    /// isn't within half a lap behind or is under half a second away.</summary>
     private static int? Coming(Session session, Car? me, int carIdx) =>
-        me is not null && session.CarOf(carIdx) is { } car && ApproachWatch.BackS(session, me, car) is >= 0.5 and { } s
+        me is not null && session.CarOf(carIdx) is { } car && ClosingCount.BackS(session, me, car) is >= 0.5 and { } s
             ? (int)Math.Round(s, MidpointRounding.AwayFromZero) : null;
 
-    /// <summary>Whole seconds a car on a hot lap is behind him, as <see cref="HotLapWatch"/> measures; null as <see cref="Behind"/>.</summary>
+    /// <summary>Whole seconds a car on a hot lap is behind him, as <see cref="HotLapWatch"/> measures; null when it isn't within half a lap behind
+    /// or is under <see cref="MinRepeatS"/> away.</summary>
     private static int? HotLap(Session session, Car? me, int carIdx) =>
         me is not null && session.CarOf(carIdx) is { } car && HotLapWatch.BehindS(session, me, car) is >= MinRepeatS and { } s
             ? Math.Max(1, (int)Math.Round(s, MidpointRounding.AwayFromZero)) : null;
 
-    /// <summary>Whole seconds a car is behind him on the road at its pace (as the countdowns measure); null when it's
-    /// not within half a lap behind or under half a second away.</summary>
-    private static int? Behind(Session session, Car? me, int carIdx)
-    {
-        if (me is null || !session.Cars.TryGetValue(carIdx, out Car? car) || me.LapDist < 0 || car.LapDist < 0)
-        {
-            return null;
-        }
-        double laps = (((me.LapDist - car.LapDist) % 1) + 1) % 1;
-        return Seconds(laps, BlueFlagWatch.Pace(session, car) ?? BlueFlagWatch.Pace(session, me));
-    }
-
-    /// <summary>Whole seconds a car is ahead of him on the road at his pace; null as <see cref="Behind"/>.</summary>
+    /// <summary>Whole seconds a car is ahead of him on the road at his pace; null when it isn't within half a lap ahead or is
+    /// under <see cref="MinRepeatS"/> away.</summary>
     private static int? Ahead(Session session, Car? me, int carIdx)
     {
         if (me is null || !session.Cars.TryGetValue(carIdx, out Car? car) || me.LapDist < 0 || car.LapDist < 0)
