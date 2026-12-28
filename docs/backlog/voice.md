@@ -23,6 +23,9 @@ Parked:
     repeating himself is what he minds most. Step one, built on `claude/question-clips`: a question key on the wheel (one
     button or several together, set on the page) records clips with the race, no answers; the human test Question clips.
     Next: run them through Whisper, count words and names right and the time each took, then his question list.
+  - **Run 1 (12-27, ARCA Michigan, 7 clips), [voice-trials.md](../voice-trials.md):** Whisper small, primed with the update
+    words and the drivers, heard 6 of 7 in 0.95 s each; "fuel" heard "dual" by every model. Next: the live version (hold
+    the key, Soma answers aloud), small primed, his own words in the prime and the matching.
 
 ### DRE's voice commands as a menu
 

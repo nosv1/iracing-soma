@@ -200,7 +200,10 @@ Soma listens on Windows' default and moves to it within 5 s (the log says which)
 
 Claude then runs them through Whisper and counts: words right, names right, how long each took.
 
-**Runs:** none yet.
+**Runs:**
+- 12-27, ARCA Michigan (`20261227-194636`): 7 clips, all saved, pips heard; the mic left on Windows' default (in VR, loud
+  enough: -23 to -28 dB). Scored in [voice-trials.md](../voice-trials.md): 6 of 7 with Whisper small, primed. Not tried: the
+  mic picker in VR, the chat between sessions.
 
 ## Pages update live
 
