@@ -703,6 +703,7 @@ internal sealed class Pipeline(
         player.ClassStart.MarginKph = current.ClassStartMarginKph;
         player.ClassStart.HoldS = current.ClassStartHoldS;
         player.TyreStints.SetsToUse = current.TyreSetsToUse;
+        player.TyreStints.CautionLaps = current.CautionLaps;
         spotter.ClearHoldS = current.ClearHoldS;
         spotter.StillThereIntervalS = current.StillThereS;
         spotter.CountDropHoldS = current.CountDropHoldS;

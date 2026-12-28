@@ -224,6 +224,8 @@ internal sealed record SomaSettings
     public int RunPlanKnown { get; init; } = 2;
     /// <summary>Tyre sets to use in a race with a set limit, the start included; 0 = all.</summary>
     public int TyreSetsToUse { get; init; }
+    /// <summary>His line crossings under a caution, for the race's first (12-28; Pocono: 3); later ones go by the race's last.</summary>
+    public int CautionLaps { get; init; } = TyreStintWatch.DefaultCautionLaps;
 
     /// <summary>Rule 3: milestones of each kind.</summary>
     public const int MaxMilestones = 16;
@@ -414,6 +416,7 @@ internal sealed record SomaSettings
                 QualiRunLaps = p.QualiRunLaps is > 0 and <= SavedRacePlan.MaxQualiRun ? p.QualiRunLaps : null,
                 QualiLapS = p.QualiLapS is > 0 and < SavedRacePlan.MaxClockS ? p.QualiLapS : null })],
         TyreSetsToUse = Math.Clamp(TyreSetsToUse, 0, 20),
+        CautionLaps = Math.Clamp(CautionLaps, 1, 20),
         TrackTurns = [.. (TrackTurns ?? []).Where(t => t is { TrackId: > 0 }).TakeLast(TrackTurnsSaved.MaxTracks)
             .Select(t => t with { Pcts = TrackTurnsSaved.Clean(t.Pcts) })],
         TrackSections = [.. (TrackSections ?? []).Where(t => t is { TrackId: > 0 }).TakeLast(TrackSectionsSaved.MaxTracks)

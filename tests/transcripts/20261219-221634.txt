@@ -48,7 +48,7 @@ S2    412.55  engineer  Pace car in the pits
 S2    421.17  engineer  Green
 S2    430.87  spotter   Car left
 S2    434.87  spotter   Clear
-S2    457.17  engineer  Box. Fuel to the end, 4 tyres
+S2    457.17  engineer  Stay out. Fuel to the end, 19 laps spare, tyres 0 of 11
 S2    457.37  engineer  Pace car is rolling, 4 seconds ahead
 S2    463.87  engineer  Pace car in turn 2
 S2    672.47  engineer  Get ready
@@ -63,7 +63,7 @@ S2    754.67  engineer  Fastest lap of the session, 32.14
 S2    771.57  engineer  Pace car is rolling, 13 seconds behind you
 S2    780.57  engineer  Pace car in turn 2
 S2    788.87  engineer  Fastest lap, P3, 30.62
-S2    788.87  engineer  Stay out. Fuel to the end, 17 laps spare, tyres 2 of 3
+S2    788.87  engineer  Stay out. Fuel to the end, 17 laps spare, tyres 2 of 10
 S2    789.37  engineer  Pace car on the back straight
 S2    808.37  engineer  Pace car entering turn 3
 S2    818.47  engineer  Pace car in turn 4

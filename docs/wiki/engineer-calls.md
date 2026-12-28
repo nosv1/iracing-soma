@@ -374,6 +374,11 @@ His, before Michigan: "as it goes through the different turns, and while I'm not
   the pace car rolling is a second trigger. Two grid moments: **Caution: first line** (his first
   crossing behind the pace car, pits closed) and **Caution: after the pits** (his first crossing after
   a whole lap with `PitsOpen`). Fuel under caution is ticked for the first line.
+- **Tyres under caution** (12-09, ovals with a set limit; `TyreStints.cs`): the green laps left shared evenly over the sets left
+  (his plan's "tyre sets to use" caps them): take them once this set has run its share. Green laps left = laps left less the
+  laps this caution still runs (his, 12-28; no guess at later cautions): a caution runs the same at a track (Pocono: 13 of them,
+  3 of his crossings each), so the race's last one says how long, its first the "Caution length" setting (3). The green
+  stop on an oval goes by the same share (12-28).
 - **Under caution, nothing about pace**: lap calls skip a lap with a caution in it; after-pass and
   car-lapping-you are off; only green laps (no pit road, no caution, for both cars) are compared.
 - **Leave or lose a lap**: in the stall with repairs running, threat (pace car under caution, else
