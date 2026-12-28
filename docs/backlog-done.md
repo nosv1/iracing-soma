@@ -6,6 +6,17 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-28
 
+- **Mutation testing's holes: the pace car's pack** (12-28, same run; his: "let's keep it the chaining method ... as soon as it's
+  all one clump"; branch `claude/pace-car-pack-tests`). `PaceCarWatch`, "Pace car in turn 2" while he catches the pack, scored
+  63%. The pack was the car right ahead within 150 m: at Pocono 12-09 (3369 s) a car slowing for the caution put him in it with the
+  pace car 3,354 m on, and the calls stopped. Now every gap in the line from him up to the pace car is within 150 m. His other
+  idea, every car within 5 % of the pace car's speed, measured over 17 cautions: it held at Talladega's short lines, rarely at
+  Pocono's (0 to 38 % of the time, never in 4), so left out. `PaceCarWatchTests`: the Pocono caution from its recording
+  (`pocono_strung_out`), then each edge by hand: every gap, the hold and a break, cars on pit road or off, his speed, staying in,
+  pit road, race / oval / running, a stopped pace car, a car on the line, a place exactly 6 s on, a half-lap jump. Stryker on the
+  file after: 72 of 78, null checks aside (left: exact floating-point ties at 150 m, 300 m, 1.3x and 1.56x, and two that can't
+  change the answer). The entry as it stood: "The pace car's pack (`PaceCarWatch.UpdatePack`, 24 survived)."
+
 - **Tyres on ovals: the green stop** (12-28, his: "when we're pitting with green flag and we're at the tire change ... we can
   have that call for a green flag pit stop too. And then it'll be on me for now to manage the risk"; "this will be for ovals";
   branch `claude/oval-green-tyres`). The box call's service on an oval was always fuel only; now "4 tyres" when the caution

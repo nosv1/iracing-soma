@@ -349,8 +349,12 @@ His, before Michigan: "as it goes through the different turns, and while I'm not
 
 - **Where the pace car is** (`PaceCarWatch.cs`): said as it comes to each turn and straight, at least 6 s apart (a setting: short tracks go
   by every 3 to 5 s), the first one 6 s after "Pace car is rolling". Quiet on pit road, where the leave count is about the pace car already.
-- **In the pack, it stops:** a car or the pace car within 150 m ahead, and he's down to 1.3 times the pace car's speed, for 2 s (both
-  settings). Out of it again: on pit road, twice as far back, or a good deal quicker. Michigan 12-12: 217 to 279 km/h catching it, 115 in line.
+- **In the pack, it stops:** an unbroken line of cars from him up to the pace car, every one within 150 m of the next, and he's down to
+  1.3 times the pace car's speed, for 2 s (both settings). Out of it again: on pit road, a gap in the line twice as wide, or a good deal
+  quicker. Michigan 12-12: 217 to 279 km/h catching it, 115 in line. His, 12-28: "as soon as it's all one clump". Until then only the car
+  ahead counted: at Pocono 12-09 (3369 s) a car slowing for the caution put him "in the pack" with the pace car 3,354 m on, and nothing more
+  was said. Over 17 cautions (Pocono, Talladega) he sat 7 to 330 m behind the pace car in line, up to 21 cars between, and the line
+  stretches and closes up to 1.3 times its speed: every car within 5 % of its speed held at Talladega's short lines, rarely at Pocono's.
 - **The turns** (`OvalPlaces.cs`) come from the traced map, not the Track tab's: those go by a corner's radius, and Talladega's are too wide
   to count. A bend is where the track turns more than its average over the lap; under 50 degrees it's a dogleg or the tri-oval. Two bends
   are turns 1 to 4, each split half way round; three (Pocono) are a turn each. No map yet, nothing said. Your edited turns aren't used here.
