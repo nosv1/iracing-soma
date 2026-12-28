@@ -16,7 +16,9 @@ proceed as a generic assistant.
 **Before reviewing or writing any code, fetch and read the coding standard:**
 <https://raw.githubusercontent.com/nosv1/nosv1/main/CODING.md>
 
-Then read [docs/notes.md](docs/notes.md) (session notes; update at sign-off, commit as Claude).
+Then read [docs/notes.md](docs/notes.md) (session notes; update at sign-off, commit as Claude). At sign-off, entries a
+week old or older move to [docs/notes-archive.md](docs/notes-archive.md), word for word (his, 12-28); search the archive
+when needed, don't read it at session start.
 The idea and the first milestone's spec live in the hub:
 <https://raw.githubusercontent.com/nosv1/nosv1/main/ideas/iracing-race-engineer.md>
 
