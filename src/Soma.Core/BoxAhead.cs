@@ -56,6 +56,11 @@ internal sealed class BoxAheadWatch
     public static bool Tyres(double ageL, double nextL, double tankL, double lifePercent, double tyresS) =>
         tyresS > 0 && tankL > 0 && ageL + nextL > tankL * lifePercent / 100;
 
+    /// <summary>An oval's tyres, the caution call's even share of the green laps as it stands (his, 12-28: "we can have that
+    /// call for a green flag pit stop too ... it'll be on me for now to manage the risk"); null without a set limit. Set by the
+    /// player each frame. Road courses keep their own rule.</summary>
+    public TyreStintFact? OvalTyres { get; set; }
+
     /// <summary>Fuel burnt on the set he's on (12-14): reset when iRacing counts a new set (the start counts as one).</summary>
     public double SetAgeL { get; private set; }
 
@@ -335,12 +340,13 @@ internal sealed class BoxAheadWatch
         double needed = FuelWatch.FillLitres(plan with { LapsLeft = lapsLeft }, perLap, fuel.ReserveLaps(session, lapsLeft, Prior?.FixedS ?? 0));
         double spareL = Strategy == Strategy.FullThenEvenSpare ? fuel.LitresFor(SpareMinutes) : 0;
         double litres = Math.Ceiling(Math.Min(Fill(needed, session.Info?.FuelMaxL ?? 0, Strategy, spareL), tankSpace));
-        // Ovals: fuel only (his, 12-13: tyres there go by green running, another strategy, not designed yet).
         double ageAtEntryL = SetAgeL + (session.FuelLevelL - atEntryL);
         PitRule rule = session.Info?.Weekend.PitRule ?? PitRule.FuelThenTyres;
         double fillS = Prior is { LitresPerS: > 0 } rate ? litres / rate.LitresPerS : 0;
-        bool tyres = session.Info?.Weekend.IsOval != true && (Free(rule, fillS, TyresFor(rule))
-            || Tyres(ageAtEntryL, atEntryL + litres, session.Info?.FullTankL ?? 0, TyreLifePercent, TyresFor(rule)));
+        // Ovals: tyres by green running (his, 12-13), the caution call's even share (12-28); without a set limit, fuel only.
+        bool tyres = session.Info?.Weekend.IsOval == true
+            ? OvalTyres is { Take: true }
+            : Free(rule, fillS, TyresFor(rule)) || Tyres(ageAtEntryL, atEntryL + litres, session.Info?.FullTankL ?? 0, TyreLifePercent, TyresFor(rule));
         return new PitPlan(tyres, litres);
     }
 

@@ -6,6 +6,13 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-28
 
+- **Tyres on ovals: the green stop** (12-28, his: "when we're pitting with green flag and we're at the tire change ... we can
+  have that call for a green flag pit stop too. And then it'll be on me for now to manage the risk"; "this will be for ovals";
+  branch `claude/oval-green-tyres`). The box call's service on an oval was always fuel only; now "4 tyres" when the caution
+  call's even share says this set has done its share (`TyreStintWatch`, a set limit needed; without one, fuel only as before).
+  Road courses keep their rule. Left: the grid plan (Tyres on ovals in the grid plan). The entry as it stood: "Tyres on ovals
+  (12-13): fuel only by default for now; tyres there go by green running and more, his to design."
+
 - **Mutation testing's holes: tyres or not** (12-28, same run; his: "we can test the tire advice as it stands"; branch
   `claude/tyre-stint-tests`). `TyreStintWatch`, the caution pit call's tyre half on ovals, was run only by the goldens.
   `TyreStintTests`: the even share, caution laps shrinking the race, all green under 3 laps, a new set and a new session
