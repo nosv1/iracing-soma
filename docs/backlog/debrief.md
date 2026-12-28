@@ -144,7 +144,10 @@ Parked:
   spoken line in the log ("strategy: FullThenEvenSpare, confirmed" and "Plan: ..."). Store it in races.db from the next race
   (the plan and each re-plan, with the lap); older races from the log's lines if he wants them. Layout (his, 12-27): "we might
   need to see both": a planned column in the Stops table, and the done strategy laid over the briefing's planned bars ("cool,
-  but I'm not sure how that's going to look"): a mockup on the Road America race first.
+  but I'm not sure how that's going to look"). Decided on the mockup (his and Claude's pick, 12-27):
+  one bar with the plan faded behind, his stops as solid marks (repairs amber), Soma's re-plans dashed with their spoken
+  line; under it the Stops table with a Planned column and laps off the plan. Labels stack a row each: with many stops,
+  shorter labels and the rest in a hover tip. Mockup: https://claude.ai/artifact/KE893TKqafanwUHFJYM6FG
 
 ### A race view in the Debrief
 
