@@ -6,6 +6,14 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-28
 
+- **Mutation testing's holes: the caution's moments** (12-28, same run; his OK; branch `claude/caution-clock-tests`).
+  `CautionClock`, the first line under the caution and the first after a whole lap with the pits open, scored 20%: only the
+  goldens ran it. `CautionClockTests`: the Pocono caution from its recording (`pocono_caution`: 633 s, 852 s, pitted from
+  727 s), then each edge by hand: once each, a lap started before the pits opened, the pits closing and opening again, a lap
+  from the very frame they open, each caution its own, nothing under green or outside a race, pitted for the whole caution.
+  Stryker on the file after: 24 of 24 (100%). No code changed. The entry as it stood: "The caution's moments
+  (`CautionClock.Update`, 20%): first line under yellow, after the pits; nothing tests them directly."
+
 - **Mutation testing's holes: the spotter's level car** (12-28, from the overnight Stryker run; his: "let's go ahead and write
   these tests"; branch `claude/car-level-tests`). `Proximity.CarLevel`, "Car alongside" in a start's first seconds, scored 33%:
   the one test showed a level car seen, none showed a car not level or not counted staying unseen (flip the 2 m, or say
