@@ -3,7 +3,7 @@
 [Backlog](../backlog.md). The short list first, the full text of each below it.
 
 - **Requests**: you ask, Soma answers
-- **Your phrases per call**: you name what you'll say; the page checks it against the rest
+- **Requests you build**: your phrase, what it's about, the pieces Soma tells you
 - **DRE's voice commands as a menu**: 521 to pick from
 - **"Keep me posted on X"**: a watch list by voice
 - **Chat out of the seat**: talk strategy before a race
@@ -42,26 +42,38 @@ Parked:
     tires next stop") and its note on reminders 10, 5, 3, 1 laps before the stop. Open, his: the words he'll use, and
     whether the answer adds the tyres the next stop takes (D5's second question).
 
-### Your phrases per call
+### Requests you build
 
-- **Your phrases per call** (12-28, his: "the user can input their own words to get an expected call ... those defined user
-  requests can already get sent to Whisper as primed words"). Found first: the word matching sent "gap behind" to the gap
-  ahead (his: "kinda silly of us"), and words like "front", "pit", "where" would catch other questions as the list grew.
-  - **Phrases, his:** a phrase asks for its call when the whole phrase is heard, its words in order (his: "by default"),
-    capitals and punctuation aside; the longer phrase wins. The loose words go. Each call Soma can answer on demand gets
-    a phrase box in its tap panel ("When asked" is already one of its moments); every phrase goes into Whisper's prime.
-  - **Starting phrases (Claude's, editable):** gap ahead, gap behind, race update, fuel update, strategy update. His
-    "exhaust the list on these four first": gap behind is the gap call's twin, "Gap to Moose behind is 1.2 seconds"
-    (wording his, open).
+- **Requests you build** (12-28, his: "the user can input their own words to get an expected call ... those defined user
+  requests can already get sent to Whisper as primed words"; then "there needs to be a way for the user to pick these
+  calls ... I say car ahead ... Soma has the information for their typical lap, their last lap time, their last pit stop").
+  Found first: the word matching sent "gap behind" to the gap ahead (his: "kinda silly of us"), and words like "front",
+  "pit", "where" would catch other questions as the list grew. Mockup: https://claude.ai/artifact/RBTJ6fNHrDhtzx6MGF1Kec
+  - **The Ask tab, his:** its own tab. A request is his phrases, what it's about (the car ahead, the car behind, a car by
+    name, number or model, him, the race) and the pieces Soma tells him, ticked, said in the order ticked; its answer from
+    the race now and about how long it takes to say (amber over 6 s). New request, delete, back to the starting ones.
+  - **Pieces from the code, his ("generate it from the code ... new calls without having to wire anything up. It's just
+    looking up"):** one list in Soma.Core, an entry per piece: its subject, its label, how it's worked out, how it's said.
+    The Ask tab, the matching and Whisper's prime read that list; a new piece is one entry. Not found by reflection
+    (CODING.md rule 8). A test answers every piece from a recording.
+  - **Pieces, checked against the code 12-28:** ready: a car's name and place, gap, last lap, best lap, typical lap, pace
+    against his, car model; his place, fuel, laps left, stint; who's around him, the clock, the leader, the flag, cars in
+    the pits. To bring out, his "every car keeps that information": each car's last stop (lap; tyres or fuel only, now
+    worked out only as it leaves, for "A car you're racing pits") and laps since. To build, his: **car numbers** (iRacing's
+    `CarNumber`, not read yet). To check: his incidents and allowance on demand.
+  - **Phrases, his:** a phrase asks for its request when the whole phrase is heard, its words in order (his: "by
+    default"), capitals and punctuation aside; the longer phrase wins. The loose words go.
+  - **Starting requests (Claude's, editable):** car ahead (name and place, gap, last lap, typical lap, last stop), gap
+    ahead, gap behind, race update, fuel update, strategy update.
   - **Checked as he types (his: "we need to check it against the other call requests to see if there's potential
-    conflict"):** refused: the same phrase on another call. Warned: a phrase inside another ("gap" in "gap behind": which
-    call each goes to); one that sounds like another, by Soma's phonemes, a setting for how close (warn by default, his:
-    "we'll see how it goes"); his past questions from the log that would now go elsewhere ("2 of your questions would now
-    go to Gap behind"). The default phrases pass every check (a test).
-  - **Drivers too, his:** names, car numbers and car models ("the Mercedes or the AMG or the McLaren 720"): in the car
-    with the black box off, the number or the model may be all he has. Primed for Whisper and checked against the phrases,
-    live, since they change every race. Asking about a car by name, number or model is its own request, to design.
-  - **Which calls get a box:** Claude brings the list of calls Soma can work out on demand; his to sign off.
+    conflict"):** refused: the same phrase on another request. Warned: a phrase inside another (which request each goes
+    to); one that sounds like another, by Soma's phonemes, a setting for how close (warn by default, his: "we'll see how it
+    goes"); his past questions from the log that would now go elsewhere. The starting requests pass every check (a test).
+  - **Drivers too, his:** names, car numbers and car models ("the Mercedes or the AMG or the McLaren 720"): with the black
+    box off, the number or the model may be all he has. Primed for Whisper and checked against the phrases when a session
+    loads.
+  - **The chat goes, his ("a half-baked thought ... not needed anymore"):** What Soma said is the list of what Soma said
+    again; the typing box and Hold to talk go. The Ask tab shows every answer.
 
 ### DRE's voice commands as a menu
 
