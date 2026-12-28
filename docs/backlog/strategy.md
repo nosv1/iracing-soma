@@ -78,7 +78,13 @@ Parked:
     tank's range: Ricard 80 %, Monza 61 %, Glen 12-15 53 %, the wet Glen 12-20 12 %. **It didn't improve the names** (3 dry
     races, 40 % right with or without): a lap out is a minute out. Split by where each car is in its stops: due within 3 laps
     19 % right of 109; not due yet or done stopping about 72 % of 72. Of the wrong names, 77 of 108 stopped in the meantime.
-    So (?): name the settled cars with their gaps, and the ones due as "if they stay out". The bad Ricard
+    So (?): name the settled cars with their gaps, and the ones due as "if they stay out".
+    **Due to pit in the leave count (his, 12-28):** the green leave-the-pits count (`PitLeave.DueToPit`) drops a car's out-lap
+    allowance when it's "due": within 2 laps of its longest stint so far, never before its first stop. No test reached it (mutation
+    run 12-28). His model: "everybody starts off with a full tank ... my burn rate ... a no later than", then "when people do pit,
+    we just track their fuel ... a walking number of everybody's fuel level and their must pit by". The fill at a stop from its
+    time stood, as `PitWindow` places cars in the pits. To do: score both rules against races.db (each car's stints as bars, the
+    laps called due shaded, its real stops marked, a hit rate per race) and show him the page before either goes into tests. The bad Ricard
     misses were cars just out of the pits (placed from the wrong moment, and their slow out lap left out), retired cars, and
     cars stopping as he came out: all handled in the scoring below.
   - **Built: the math and its score, nothing spoken** (12-24, `PitWindow.cs`, `tests/scores/pit-window.txt`; how it's marked is
