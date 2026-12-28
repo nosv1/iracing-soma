@@ -197,6 +197,12 @@ internal static class Program
             : null, // the safety rating setting's note (12-24)
         raceDbChanges = RaceDb.Changes.Count, // every tab draws again after anything is read into races.db (12-11)
         calls = said.Recent(),
+        // What he can ask and its answer now (his, 12-28); no answer out of a session, as the chat says then.
+        asks = Requests.Known.Select((k, i) => new
+        {
+            name = k.Name, words = k.Words,
+            answer = pipeline.InSession ? pipeline.AnswersNow?.ElementAtOrDefault(i) : null,
+        }),
         // The header's Refresh (12-19): under way, when races.db last had this session, and how the last one went.
         refresh = new { running = refresh.Running, done = refresh.Done, readUtc = watch.LastReadUtc, last = refresh.Last?.ToString() },
         // The session being recorded, as the Debrief keys it: the Debrief follows it (12-19, his).

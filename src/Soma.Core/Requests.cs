@@ -39,6 +39,19 @@ internal static class Requests
         (Request.Race, ["race", "update", "where", "position", "situation"]), // not "around": "lap time around Sebring" isn't one
     ];
 
+    /// <summary>Each request as the page and the chat name it, in his order (12-27: "gap to car ahead, race update, strategy
+    /// update, fuel update"), with the words that ask for it.</summary>
+    public static IReadOnlyList<(Request Request, string Name, string[] Words)> Known { get; } =
+    [
+        (Request.GapAhead, "Gap ahead", WordsOf(Request.GapAhead)),
+        (Request.Race, "Race update", WordsOf(Request.Race)),
+        (Request.Fuel, "Fuel update", WordsOf(Request.Fuel)),
+        (Request.Strategy, "Strategy update", WordsOf(Request.Strategy)),
+    ];
+
+    private static string[] WordsOf(Request request) => Array.Find(Rules, r => r.Request == request).Words
+        ?? throw new InvalidOperationException($"no words for {request}");
+
     /// <summary>The request his words ask for; null when none matches (noted for the question list).</summary>
     public static Request? Match(string? text)
     {

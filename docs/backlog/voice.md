@@ -68,6 +68,9 @@ Parked:
     (`Requests`: fuel, then strategy/stint/stop/box/pit, then gap/ahead/front, then race/update/where/position), answered
     on the next frame with the calls he has: the gap call; who's around him and the race clock; the fuel call; the stint
     call. Anything else is noted, and the reply names the four. His words to come: the clips and the log show them.
+  - **The list beside the chat (12-28, his: "a live list of calls and expected replies"):** "You can ask" on What Soma said,
+    each update with its words and what Soma would answer now, worked out once a second from the frames; a name clicked asks
+    it in the chat. Built from `Requests.Known`, so a new update shows up there and in the chat's "I know" on its own.
 
 ### Render ahead
 

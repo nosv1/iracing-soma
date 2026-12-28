@@ -235,6 +235,16 @@ tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 /* The chat (12-27, his): newest at the bottom, scrolling with it; his lines and Soma's written answers marked. */
 .calls.chat{max-height:calc(100vh - 260px);overflow-y:auto}
 .calls li.you{background:var(--panel)}
+/* What he can ask, beside the chat (12-28, his: "a live list of calls and expected replies"): the request, its words, the
+   answer now. Under the chat on a narrow window. */
+.said-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(18em,26em);gap:12px 28px;align-items:start}
+@media (max-width:1100px){.said-grid{grid-template-columns:minmax(0,1fr)}}
+.asks h3{font:600 16px Barlow,sans-serif;margin:0 0 6px}
+.asks ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
+.asks li{padding:10px 14px;border-bottom:1px solid var(--line)}.asks li:last-child{border-bottom:0}
+.asks button{font:600 16px Barlow,sans-serif;padding:0;border:0;background:none;color:var(--accent);cursor:pointer;min-height:32px}
+.asks .words{display:block;color:var(--soft);font-size:14px}
+.asks .now{display:block;margin-top:4px}.asks .now.none{color:var(--soft)}
 .calls .who.you,.calls .who.soma{color:var(--ink)}
 /* The question mic (12-27, his screenshot): a value like the rest, not a full-width dropdown. */
 select.v{appearance:none;max-width:16em;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -467,9 +477,13 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   </section>
   <section data-page="said" role="tabpanel">
     <p class="sub">Soma's calls and your questions this run, newest at the bottom (the last 200). A typed question gets a written answer; one asked with the wheel's question key, a spoken one.</p>
+    <div class="said-grid"><div>
     <ul class="calls chat" id="calls"></ul>
     <p class="note" id="calls-empty">Nothing said yet.</p>
     <form class="ask" id="ask"><label for="ask-in" class="vh">Ask Soma</label><input id="ask-in" maxlength="500" autocomplete="off" placeholder="Ask Soma"><button type="submit">Send</button><button type="button" id="ask-talk" aria-pressed="false" title="Hold, ask, let go: the same as the wheel's question key">Hold to talk</button></form>
+    </div>
+    <aside class="asks" aria-labelledby="asks-h"><h3 id="asks-h">You can ask</h3><p class="sub">Any of the words asks for it. The answer is what Soma would say now; click a name to ask it in the chat.</p><ul id="asks"></ul></aside>
+    </div>
   </section>
 </main>
 <div id="pop" role="dialog" aria-labelledby="pop-h" hidden></div>
@@ -1159,6 +1173,20 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     list.innerHTML = calls.map(c => `<li class="${esc(c.who)}"><span class="t">${esc(c.at)}</span><span class="t">${esc(c.clock || "")}</span><span class="who ${esc(c.who)}">${esc(c.who)}</span><span>${esc(c.text)}</span></li>`).join("");
     if (chatFollow) list.scrollTop = list.scrollHeight;
   }
+  // What he can ask (12-28): from the status, so a new request shows up here on its own.
+  let asksDrawn = "";
+  function drawAsks() {
+    const asks = (state.status || {}).asks || [], key = JSON.stringify([live, asks]);
+    if (key === asksDrawn) return;
+    asksDrawn = key;
+    $("asks").innerHTML = asks.map(a => `<li><button type="button" data-ask="${esc(a.name)}">${esc(a.name)}</button>`
+      + `<span class="words">${esc(a.words.join(", "))}</span>`
+      + `<span class="now${live && a.answer ? "" : " none"}">${esc(live && a.answer ? a.answer : live ? "Not in a session" : "Soma isn't running")}</span></li>`).join("");
+  }
+  $("asks").addEventListener("click", e => {
+    const b = e.target.closest("button[data-ask]"); if (!b) return;
+    $("ask-in").value = b.dataset.ask; $("ask").requestSubmit();
+  });
   $("calls").addEventListener("scroll", () => { const l = $("calls"); chatFollow = l.scrollHeight - l.scrollTop - l.clientHeight < 40; });
   async function askSoma(e) {
     e.preventDefault();
@@ -1291,7 +1319,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       banner(fromSoma ? "Soma is restarting or closed. Reconnecting..." : "Preview: Soma isn't running here, so these are sample settings and changes aren't saved.");
       live = false;
     }
-    drawValues(); drawPanel(); drawStatus(); drawCalls();
+    drawValues(); drawPanel(); drawStatus(); drawCalls(); drawAsks();
   }
 
   async function poll() {
@@ -1310,7 +1338,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       }
       const before = state.status || {};
       if (!same(next.mics, state.mics)) { state.mics = next.mics; drawPanel(); } // the Quest's mic comes and goes with Link
-      state.status = next.status; drawStatus(); drawCalls();
+      state.status = next.status; drawStatus(); drawCalls(); drawAsks();
       if (!same(before.licence, next.status.licence)) redrawField("desiredSafetyRating"); // its note names the licence
       refreshDone(next.status.refresh || {});
       // races.db changed (a practice read, a Refresh, a finished recording) or the session moved: the tracks list again,
@@ -1319,7 +1347,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       if (changed || (before.track || {}).id !== (next.status.track || {}).id) loadTracks(changed);
       document.dispatchEvent(new CustomEvent("soma:status", { detail: next.status }));
       if (scanning && !next.scanningTracks) { scanning = false; drawScan(); pickTrack(picked); toast("Track maps updated"); }
-    } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); }
+    } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); drawAsks(); }
   }
 
   // Motion: "enter" plays a page's entrance (CSS), then comes off so a redraw after an edit doesn't move.

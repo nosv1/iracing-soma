@@ -16,7 +16,8 @@ internal sealed class CallLog
 
     /// <summary>The answer to a typed question no words match (<see cref="Requests.Match"/>): it's noted, so the list grows,
     /// and the ones it knows are named (he doesn't know the words yet, 12-27).</summary>
-    public const string NotYet = "I can't answer that yet; it's noted. I know: gap ahead, race update, fuel update, strategy update.";
+    public static readonly string NotYet = "I can't answer that yet; it's noted. I know: "
+        + string.Join(", ", Requests.Known.Select(k => k.Name.ToLowerInvariant())) + ".";
 
     /// <summary>Longest typed question taken.</summary>
     public const int MaxQuestion = 500;

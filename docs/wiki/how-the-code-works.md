@@ -132,7 +132,9 @@ they're held for a spot, a window or a caution moment (`Pipeline.RenderAhead`, `
 moment its count moves. A line is rendered sentence by sentence, so a gap measured again when it's said costs that sentence
 only. A line due now goes before anything rendering ahead.
 `Loudness` evens them out, `RadioEffect` adds the team-radio sound, `AudioOut` plays them. `CallLog`
-keeps the last 200 calls for the page's "What Soma said" tab.
+keeps the last 200 calls for the page's "What Soma said" tab. Beside it, "You can ask" (12-28) lists `Requests.Known`, each with
+its words and its answer now: `Pipeline.AnswersNow`, the same written line a typed question gets, worked out once a second on
+the frame thread.
 
 ## Around the edges
 

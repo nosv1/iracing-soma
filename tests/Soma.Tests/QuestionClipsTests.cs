@@ -214,4 +214,31 @@ public sealed class RequestsTests
         Assert.All(answers[Request.Race], a => Assert.StartsWith("You're P", a, StringComparison.Ordinal));
         Assert.All(answers.Values.SelectMany(a => a), a => Assert.EndsWith(".", a, StringComparison.Ordinal));
     }
+
+    /// <summary>The page's list of what he can ask (his, 12-28): every request is on it, with its words, and the chat's
+    /// answer to words it doesn't know names them all.</summary>
+    [Fact]
+    public void EveryRequestIsListedWithItsWords()
+    {
+        Assert.Equal(Enum.GetValues<Request>().Order(), Requests.Known.Select(k => k.Request).Order());
+        Assert.All(Requests.Known, k => Assert.All(k.Words, w => Assert.Equal(k.Request, Requests.Match(w))));
+        Assert.All(Requests.Known, k => Assert.Contains(k.Name.ToLowerInvariant(), Soma.App.CallLog.NotYet, StringComparison.Ordinal));
+    }
+
+    /// <summary>The list's answers now: one for each request, in its order, worked out from the frames as they come.</summary>
+    [Fact]
+    public void TheListAnswersEachRequestFromTheRace()
+    {
+        var pipeline = new Soma.App.Pipeline(new Player(new PlayerConstants([])), null, (_, _) => { }, (_, _) => { });
+        Assert.Null(pipeline.AnswersNow);
+        foreach (Frame frame in Recordings.Loader("laps_p2").Frames())
+        {
+            pipeline.Handle(frame);
+        }
+
+        IReadOnlyList<string> now = pipeline.AnswersNow ?? throw new InvalidOperationException("no answers");
+        Assert.Equal(Requests.Known.Count, now.Count);
+        Assert.StartsWith("You're P", now[Requests.Known.ToList().FindIndex(k => k.Request == Request.Race)], StringComparison.Ordinal);
+        Assert.All(now, a => Assert.EndsWith(".", a, StringComparison.Ordinal));
+    }
 }
