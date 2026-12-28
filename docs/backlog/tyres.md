@@ -3,7 +3,7 @@
 [Backlog](../backlog.md). The short list first, the full text of each below it.
 
 - **What a worn tyre and a litre cost**: lap time per lap of tyre age and per kg of fuel, measured
-- **Tyres when they're cheap, not only free**: change them when the falloff costs more than the stop
+- **Tyres when they're cheap, not only free**: at a green stop, when the falloff costs more than the change
 - **Tyre life by green laps**: how long a set lasts; stop using tank size for it
 - **Tyre options in the race strategies**: 4, 2 or none, per stop
 - **Tyre change time per car**: from your own stops, not the 21 s setting
@@ -47,6 +47,13 @@ Parked:
   taken out, it lost 0.03 s a lap for each lap of age; by the last 16 laps, 1.3 s a lap against the set new. Tread at his
   stops: 89 to 96 % on lap 43, 69 to 90 % on lap 68 (LF worst). Fresh tyres at either fuel stop would have gained about
   20 s, a 21 s change: about even.
+  **The green-flag stop call** (12-28, his: "if we're on a green flag stop, we can probably go a bit further on the tires,
+  and we want to minimize the time lost in the pits ... we would need to measure the tire cost"): fuel only by default; tyres
+  when what the old set costs over the laps left beats what the change adds in the box. Measure before advising: first show
+  "tyre cost here" in the Briefing and the Debrief (s a lap after N laps on a set, the change's seconds, and how many stints
+  it's from) so he can check it against his feel; then the live call at a green stop, saying "no tyre data here" for a car
+  and track not measured yet. The caution call's even share of green laps stays as it is (his, same day: "sounds good-ish").
+  Answers the debrief's B6 tyre question at Road America too.
 
 ### Tyre life by green laps
 
