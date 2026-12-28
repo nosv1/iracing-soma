@@ -87,7 +87,7 @@ Parked:
   (null checks and log text aside; the spotter's level car, the caution's moments, tyres or not, the pace car's pack and leaving the pits done 12-28, in the [archive](../backlog-done.md)). Report: `logs/mutation/2026-12-28/` (gitignored; `mutation-report.html` line by line, `holes.txt`
   per file). The goldens weren't in it (recordings are local), so a hole may be one they catch; check before writing its test. On track
   first, each a test from a recording:
-  - Leaving the pits, what's left: who's due to pit (`PitLeave.DueToPit`, untested by his call until it's scored: Strategy, Pit window traffic), and too late for the pace car under caution, which says "Let the leader by" for the pace car and the field (the wording his; never said in a recording).
+  - Leaving the pits, what's left: who's due to pit (`PitLeave.DueToPit`, untested by his call until it's scored: Strategy, Pit window traffic), and too late for the pace car under caution, which says "Let the leader by" for the pace car and the field (never said in a recording; his, 12-28: "ignoring this for now, if i don't exit before pace car it's on purpose").
   - Fuel (86%): silent when the plan holds (`AtLine`), laps from the fuel in the tank (`StintLaps`), the one-more-lap edge.
   - Off track: the races.db builders, the Briefing, the call queue hold the most by count.
   How it runs (flags, the slowness, his cores): Claude's memory, `mutation-testing-setup`.
