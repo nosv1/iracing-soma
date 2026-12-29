@@ -139,6 +139,16 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**Handoff, 12-28 night, the fuel math tested (his: "handle the test for the fuel math real quick"; he'll do more of the mutation
+report another session):**
+- **Merged (by the worktrees session, his ask), not published (tests only):** `FuelMathTests`. `Fuel.cs` 145 to 189 of 200 run
+  alone; left are six argument checks and five that can't change an answer (backlog-done has the list).
+- **Next in the mutation report, his:** off track (the races.db builders, the Briefing, the call queue hold the most); who's due
+  to pit waits on scoring it on races.db with a page for him first (Strategy, Pit window traffic).
+- **Flaky under load:** `RenderAheadTests.TheRepairCountIsQuietWhileTheLeaveCountRuns` failed once in a full run (18 s there,
+  0.8 s alone); on Bugs and debt with its sibling.
+- **Notes:** the 12-22 handoff moved to the archive (a week old).
+
 **Handoff, 12-28 late night, the worktrees merged (read this one first; his: "need this folder to be on main and merged
 with the other worktrees, if all the tests pass the other worktrees can be deleted"):**
 - **His folder is on `main`** at `ddae42c`, pushed. Merged after a full run each, the last at 1529 passed, 10 skipped,
@@ -481,18 +491,3 @@ capped at 12 lines, Claude's number, by `BacklogTests`. No change to the app, so
   carry the tag): "4 tyres" whenever the fill is over about 30 L. Rejoin: an off or spin says "Wait" at once, braking hard on
   track for something says nothing (no written test; offered).
 - **Built-not-moved:** about 13 backlog entries say "built" but never left; offered to move them to the archive, no answer.
-
-**Handoff, 12-22 22:30, after the Ricard league race (read this one first):** class P7 to P9 (P16 overall), 45 laps, 14x,
-recording `20261222-191902` (archived). The work list is [debriefs/league-ricard-2026-12-22.md](debriefs/league-ricard-2026-12-22.md)
-(on `claude/ricard-prep`, with the 12-22 pit test notes; not merged). He was fried: nothing below has his answers yet.
-- **His main ask (B1):** the fuel window sets the service every lap until the box-by lap, silently. Autofill had 71 L, about
-  1 L short; he set 73 himself. Open: the fill, and whether Soma stops once he changes it.
-- **Bug (A1):** "Box this lap, add 9 litres" on his last lap: the GTP leader's checkered made `SessionTimeRemain` jump 0 to
-  174.6 s. Four more places read that clock.
-- **Late off-track (A2):** 3.3 s = 2.0 s settle + 1.4 s render; render the lines ahead; the settle is his call.
-- **Built tonight, `claude/typical-board`** (on `claude/ricard-prep`): the Debrief's class typical laps as a leaderboard
-  under the strip (his ask, his screenshot); and YamlDotNet 18.1.2 (an advisory, GHSA-r5w3-c3gf-w53h, failed every build
-  as NU1903, CI too). 816 pass, 12 skipped. **Unseen by him; not merged, not published** (the release Soma was open).
-  His race typical was 14th of 26 in class (2:05.22) though he finished P9.
-- **Not pushed.**
-
