@@ -76,6 +76,9 @@ internal sealed class Player
 
     /// <summary>Turn numbers on the first out lap of practice (12-19); fed by the app with the track's turns.</summary>
     public TurnIntro Turns { get; } = new();
+
+    /// <summary>Each turn's slowest speed against his best lap's, practice (12-28); fed by the app with the track's turns.</summary>
+    public MinSpeedWatch MinSpeeds { get; } = new();
     public PaceCarWatch PaceCar { get; } = new();
     public GetReadyWatch GetReady { get; } = new();
     /// <summary>"Box, box" before pit entry on the lap he's coming in (12-13).</summary>

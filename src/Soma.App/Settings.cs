@@ -141,6 +141,10 @@ internal sealed record SomaSettings
     /// <summary>Turn numbers on the first out lap of practice: said this long before each turn (12-19).</summary>
     public double TurnLeadS { get; init; } = TurnIntro.DefaultLeadS;
 
+    /// <summary>Minimum speeds in practice (12-28): said when a turn's is this far from his best lap's, and no further (a spin isn't one).</summary>
+    public double MinSpeedFromKph { get; init; } = MinSpeedWatch.DefaultFromKph;
+    public double MinSpeedUpToKph { get; init; } = MinSpeedWatch.DefaultUpToKph;
+
     /// <summary>Where the pace car is, ovals (12-25): seconds between two of them; and when he's in the pack, so they stop: every car from
     /// him up to the pace car this close to the next (m, 12-28), at no more than this times the pace car's speed.</summary>
     public double PaceCarApartS { get; init; } = PaceCarWatch.DefaultApartS;
@@ -288,6 +292,7 @@ internal sealed record SomaSettings
         [FactKind.QualifyingResult] = [Moment.OnChange],
         [FactKind.SpotIntro] = [Moment.OnChange],
         [FactKind.TurnIntro] = [Moment.OnChange],
+        [FactKind.MinSpeed] = [Moment.OnChange], // on the way out of the turn (12-28)
         [FactKind.FastestBehind] = [Moment.Spot2],
         [FactKind.BoxReminder] = [Moment.OnChange], // its own place: a call window before pit entry
         [FactKind.BoxAhead] = [Moment.OnChange], // at the line, a lap before pit entry: strategy can cut in (12-13, his)
@@ -407,6 +412,8 @@ internal sealed record SomaSettings
         FuelBorderS = Math.Clamp(double.IsFinite(FuelBorderS) ? FuelBorderS : FuelWatch.DefaultBorderS, 0, 5),
         FuelOvalMarginLaps = Math.Clamp(double.IsFinite(FuelOvalMarginLaps) ? FuelOvalMarginLaps : BoxAheadWatch.DefaultOvalMarginLaps, 0, 5),
         TurnLeadS = Math.Clamp(double.IsFinite(TurnLeadS) ? TurnLeadS : TurnIntro.DefaultLeadS, 0, 10),
+        MinSpeedFromKph = Math.Clamp(double.IsFinite(MinSpeedFromKph) ? MinSpeedFromKph : MinSpeedWatch.DefaultFromKph, 1, 20),
+        MinSpeedUpToKph = Math.Clamp(double.IsFinite(MinSpeedUpToKph) ? MinSpeedUpToKph : MinSpeedWatch.DefaultUpToKph, 5, 60),
         PaceCarApartS = Math.Clamp(double.IsFinite(PaceCarApartS) ? PaceCarApartS : PaceCarWatch.DefaultApartS, 0, 60),
         PaceCarPackGapM = Math.Clamp(double.IsFinite(PaceCarPackGapM) ? PaceCarPackGapM : PaceCarWatch.DefaultPackGapM, 20, 1000),
         PaceCarPackSpeed = Math.Clamp(double.IsFinite(PaceCarPackSpeed) ? PaceCarPackSpeed : PaceCarWatch.DefaultPackSpeed, 1.05, 3),

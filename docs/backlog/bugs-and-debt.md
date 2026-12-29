@@ -11,8 +11,9 @@
 - **Methods over 60 lines, and nothing checks**: five, the longest 179
 - **The Debrief's Incidents from the session's count**: the last total in `incidents` misses a count he started with
 - **Tags that link twins across sessions**: Claude's map of where else a thing lives, kept in the code
-- **Mutation testing's holes**: changes no test catches, leaving the pits next
+- **Mutation testing's holes**: changes no test catches, the fuel math next
 - **Tests that fail under load**: the archiver's clip copy, two of four full runs; a briefing test once
+- **Test drives aren't practice**: no best-lap call, the box call unchecked
 
 Parked:
 
@@ -24,7 +25,8 @@ Parked:
 
 - **Replays don't have the track's call windows** (12-25, Claude, from the sweep after the races.db numbers). Live, a call waits for a calm stretch
   worked out from his laps there (`RecordedBins`); the golden transcripts have none, so they can't test when a call is said. The same fix as
-  `tests/priors.json` would move the time of many lines at once: do it alone, and read that diff by itself.
+  `tests/priors.json` would move the time of many lines at once: do it alone, and read that diff by itself. The same gap (12-28, Claude): replays get
+  no turns either, so the turn numbers and minimum speeds never show in a golden; their own tests feed `tests/turns.json`.
 
 ### Lone qualifying counts cars that aren't on his track
 
@@ -84,11 +86,14 @@ Parked:
 
 - **Mutation testing's holes** (12-28, his idea "find all the holes", the run 12-27 to 12-28). Stryker.NET changed Soma.Core one small
   thing at a time (13,787 changes) and ran every test but the golden transcripts against each: 79% caught, about 1,700 real holes left
-  (null checks and log text aside; the spotter's level car, the caution's moments, tyres or not and the pace car's pack done 12-28, in the [archive](../backlog-done.md)). Report: `logs/mutation/2026-12-28/` (gitignored; `mutation-report.html` line by line, `holes.txt`
+  (null checks and log text aside; the spotter's level car, the caution's moments, tyres or not, the pace car's pack, leaving the pits and the fuel calls done 12-28, in the [archive](../backlog-done.md)). Report: `logs/mutation/2026-12-28/` (gitignored; `mutation-report.html` line by line, `holes.txt`
   per file). The goldens weren't in it (recordings are local), so a hole may be one they catch; check before writing its test. On track
   first, each a test from a recording:
-  - Leaving the pits (`PitLeave`, 62%): who to let by, who's due to pit, the time to the exit.
-  - Fuel (86%): silent when the plan holds (`AtLine`), laps from the fuel in the tank (`StintLaps`), the one-more-lap edge.
+  - Leaving the pits, what's left: who's due to pit (`PitLeave.DueToPit`, untested by his call until it's scored: Strategy, Pit window traffic), and too late for the pace car under caution, which says "Let the leader by" for the pace car and the field (never said in a recording; his, 12-28: "ignoring this for now, if i don't exit before pace car it's on purpose").
+  - **The report's scores are high where it timed out** (found 12-28): 14 workers on a loaded PC timed 1,350 changes out, and Stryker
+    counts a timeout as caught. `Fuel.cs` read 86% with 84 timeouts; run alone it's 145 of 200. Rerun a file alone before trusting its score.
+  - The fuel math, hidden that way: which laps count for his burn (`KeepBurn`: clean, 0 to 20 L, a lap time), the burn's median and
+    spread, and the plan's laps of fuel (`PlanFor`: from the lap's start, the tank's stint, to the end or not).
   - Off track: the races.db builders, the Briefing, the call queue hold the most by count.
   How it runs (flags, the slowness, his cores): Claude's memory, `mutation-testing-setup`.
 
@@ -99,6 +104,13 @@ Parked:
   and passed every time alone or in the fast run. Not from that branch's change (no archiver code touched). Find what it shares
   with the tests running beside it (a folder, a clock-named file) before trusting the archive's clip copy. A second, 12-28:
   `BriefingDbTests.TsukubaBeforeGreenHasItsSource` failed once the same way (full run, passes alone); maybe one cause.
+
+### Test drives aren't practice
+
+- **Test drives aren't practice** (12-28, his voice notes 17:46 "No new PB call?" and 17:52 "No box this lap call?", Motegi
+  test drive `20261228-170539`). iRacing's test drive isn't a Practice session (Soma reads it as Unknown); the best-lap call
+  takes practice and races only, so no personal best was said. The turn numbers and minimum speeds take Unknown as practice.
+  The box call: not checked (it works from a race's length). Sweep every `SessionType.Practice` gate for the same.
 
 ### Stop cost leftovers
 

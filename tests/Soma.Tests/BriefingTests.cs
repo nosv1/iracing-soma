@@ -325,6 +325,22 @@ public class StrategyCompareTests
         Assert.InRange(Math.Abs(fewer.TotalS - full.TotalS), 0, 2);
     }
 
+    /// <summary>Motegi, his 90 min plan (12-28): 51 laps at 3.316 L, 84.8 L tank, the Merc's 106 L as built at 160 % life
+    /// (169.6 L), tyres after fuel at 21 s. The plans with two stops change at stop 2 (171 L of race past 169.6). Save a stop burns
+    /// 3.22 L a lap, 166 L in all: counted in litres it skipped the tyres and showed 22 s quicker at its break-even lap, 21 s of it
+    /// tyres. Its laps now count at the push burn: it takes tyres too, and ties at its break-even lap.</summary>
+    [Fact]
+    public void ASavingBurnDoesntStretchTheSet()
+    {
+        var plan = new RacePlan(51, null, false, 51, 171.0, 2, 0, 51);
+        var stop = new StopModel(23.2, 2.6, 21, TyresHere: true, FullTankL: 106, TyreLifePercent: 160);
+        List<StrategyLine> lines = Briefing.Compare(plan, 84.8, 108.65, 3.316, stop, new FuelRun(0.27, 1.0) { SpareL = 20 });
+        StrategyLine fewer = lines.Single(l => l.Strategy == Strategy.OneStopFewer), full = lines.Single(l => l.Strategy == Strategy.FullTanks);
+        Assert.Equal([true], fewer.Stops.Select(s => s.Tyres));
+        Assert.Equal(1, full.Stops.Count(s => s.Tyres));
+        Assert.InRange(Math.Abs(fewer.TotalS - full.TotalS), 0, 3);
+    }
+
     /// <summary>Ricard 12-19 (his: the briefing stopped on lap 22 where the box call would say 23): 45 laps at 3.58 L a lap,
     /// an 84.8 L tank, one stop. Stints run as the box call does: with 0.2 laps before the green, 84.08 L at the green
     /// runs 23 laps and reaches the box with the 1 L margin (1.74 L in); with a full formation lap, 22 laps. The stop

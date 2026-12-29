@@ -10,6 +10,7 @@
 - **Overtime fuel reserve**: ovals, only when cautions are likely
 - **Save a stop**: back on the grid once a fuel-save test prices it
 - **Strategy math sign-off**: the ? items, together
+- **Say the fuel rate**: litres a lap as you drive
 
 ## Full text
 
@@ -80,3 +81,8 @@
 - **Strategy math sign-off** (12-10, his rule: "if I know the math and agree to it, it's still my plan"):
   [wiki/strategy-math.md](../wiki/strategy-math.md) lists every formula with **?** on Claude's unapproved
   choices. Go through them with him; each answer becomes a setting or a test.
+
+### Say the fuel rate
+
+- **Say the fuel rate** (12-28, his voice note 18:12: "would be cool to announce fuel rate", while short shifting to save
+  fuel at Motegi). Open, his: when (each lap, or when it moves), and against what (the plan's rate, the save target).

@@ -149,9 +149,10 @@ internal static class BriefingRows
     }
 
     /// <summary>His strategy (12-13) in the plan: "Fuel to take" is its start, and a Stints row says what each stop adds
-    /// and whether it takes tyres (road courses; a set lasts 1.5 of the car's tank as built, his 12-14; free ones always, 12-23).</summary>
-    public static void UseStrategy(List<BriefingRow> rows, BriefingFacts f, RacePlan? plan, Strategy strategy,
-        (double LifePercent, double FullTankL, double S, PitRule Rule) tyres, double spareMinutes = 0)
+    /// and whether it takes tyres, as <paramref name="line"/>, the strategy's own line, has it (12-28: the row had its own tyre
+    /// count and disagreed with the strategies and the box call); without a line (no fill rate or pace yet), no tyres said.</summary>
+    public static void UseStrategy(List<BriefingRow> rows, BriefingFacts f, RacePlan? plan, Strategy strategy, StrategyLine? line,
+        double spareMinutes = 0)
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(f);
@@ -159,15 +160,8 @@ internal static class BriefingRows
         {
             return;
         }
-        double full = tyres.FullTankL > 0 ? tyres.FullTankL : f.TankL;
-        double age = stints.StartL;
-        string Stop(double add, int i)
-        {
-            bool free = f.Fill is { LitresPerS: > 0 } fill && BoxAheadWatch.Free(tyres.Rule, add / fill.LitresPerS, tyres.S);
-            bool change = f.Kind == "road" && (free || BoxAheadWatch.Tyres(age, add, full, tyres.LifePercent, 1));
-            age = change ? add : age + add;
-            return $"stop {i + 1}: add {Num.F(TenthUp(add), 1)} L" + (change ? ", 4 tyres" : ", fuel only");
-        }
+        string Stop(double add, int i) => $"stop {i + 1}: add {Num.F(TenthUp(add), 1)} L" + (line is null || i >= line.Stops.Count ? ""
+            : line.Stops[i].Tyres ? ", 4 tyres" : ", fuel only");
         int at = rows.FindIndex(r => r.What == "Fuel to take");
         if (at >= 0)
         {

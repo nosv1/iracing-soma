@@ -6,6 +6,53 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-28
 
+- **Lap time, fuel and tread chart** (12-28, his: "were gonna need a chart for lap times vs fuel vs tread percent", "in the debrief
+  somehow either as pop out window or expandable window"; branch `claude/debrief-tyre-age`). Never an entry: asked for and built
+  the same evening, on the tyre age it reads. A button in the Laps panel opens three charts on one lap axis; how it works in the
+  wiki, How the code works.
+
+- **His tyres lap by lap in the Debrief** (12-28, his: "the laps panel should show when I'm on new tires, or show the tire age per lap.
+  Because just because I pit doesn't mean I took new tires ... just assume it's linear"; branch `claude/debrief-tyre-age`). The Laps
+  table's **Set** (laps on the set, "new" on a new set's first lap) and **Tread %** (the most worn tyre, straight between readings; each
+  tyre in the hint). A new set is told by the readings, not a stop: tyres changed, or a reading above the one before (Motegi 12-28, the
+  lap-31 garage reset: 0 changed, 70 % in, 94 % at the end). `TyreAge.cs`, `TyreAgeTests` (by hand, and the Motegi drive from races.db).
+  No builder bump: stops and the session's end reading already had the tread. Asked for in chat, no backlog entry before.
+
+- **Minimum speeds in practice** (12-28, his: "in my old ACC Soma, I had it in practice telling my min speeds through
+  corners"; "that's actually useful"; commit `d53b847`, branch `claude/min-speed`). Never an entry: asked for and built the
+  same evening. "Turn 5, 4 slower" on the way out of each turn against his best green lap's, from 3 km/h off up to 25 (the
+  Practice tab's Minimum speeds panel). Driven the same night at Motegi (`20261228-170539`): "useful". He merged it
+  expecting it to go by section later: that, and which lap it's against, are the entry Minimum speeds, next.
+
+- **Save a stop's tyres** (12-28, his: "Let's fix the strategy bugs"; commit `b3b0449`, branch `claude/min-speed`). Never an
+  entry: found in his question that evening ("22 seconds quicker if you can save that much"). 21 s of it was the tyre change
+  the two-stop plans took and Save a stop didn't, because a set's life counts in litres and a saving burn uses fewer. Its laps
+  now count at the push burn; the strategy lines age a set by the litres burnt on it, as the live box call does; the Stints
+  row reads the strategy's own tyre stops. Left open: Tyres at the stop before a short last stint (the tyres page).
+
+- **Mutation testing's holes: the fuel calls** (12-28, same run; his: "lets keep grinding through this"; branch `claude/fuel-tests`).
+  `FuelTests`, `FuelWindowTests`, by hand: the first line after the plan quiet when the fuel keeps to it (his, 12-20: a stop already
+  passed, one lap off, to the end with and without a stop left), only the first line; the leader's one more lap only when the fuel
+  covers the laps but not one more, and only within 0.5 s a lap (each edge exact); the stint keeping the box's margin (road 1 L, oval
+  1.1 laps); the stint's minutes by his best, else iRacing's estimate; the line after leaving the box quiet. The window: "no room to
+  box early", once a stint, a stint starting open quiet, leaving the box afresh, open only at a line, not at a line in the pit lane,
+  two laps of fuel, no change said without the error bar, forgotten out of a race. Stryker after: `FuelWindow.cs` 79 of 83 (left:
+  argument checks, a reset the next line overwrites). `Fuel.cs` 145 of 200: the overnight 86% hid 84 timeouts; what they hid (the
+  burn, the plan's math) is the next entry. No code changed. The entry as it stood: "Fuel (86%): silent when the plan holds
+  (`AtLine`), laps from the fuel in the tank (`StintLaps`), the one-more-lap edge."
+
+- **Mutation testing's holes: leaving the pits** (12-28, same run; his: "start with step 1. We'll work out the who's due to pit
+  later"; branch `claude/pit-leave-tests`). `PitLeaveWatch`, the leave-or-lose-a-lap count, scored 62%; the goldens said its lines
+  (the Glen 12-20, Bugatti 12-09, Pocono 12-09) but weren't in the run. `PitLeaveTests`: the Glen's 4-minute repair and Bugatti's
+  let-by from their recordings (`glen_long_repair`, `bugatti_let_by`; each "Go now" checked against when the leader really reached
+  pit exit: 22.2 and 21.6 s on, his drive out, cushion and out lap), then by hand: the line ready ahead, each mark once, two marks
+  passed together, after "Go now" only that car, a new stop counting everyone, the counted car kept to "Go now", the repair he'd
+  leave (once a stop; the sum), the leader on the line, who goes by with the leader (class, ahead on the road, a 2 s string), the
+  pace car under caution (and a jump that isn't its speed), only in a race, his out lap by his typical lap and their gain (by his
+  best before a typical). Stryker on the file after: 164 of 218 measured (left: exact decimal ties, equivalents, due to pit by his
+  call, the caution let-by). No code changed. Left as a smaller entry: due to pit; the caution "Let the leader by". The entry as it
+  stood: "Leaving the pits (`PitLeave`, 62%): who to let by, who's due to pit, the time to the exit."
+
 - **Mutation testing's holes: the pace car's pack** (12-28, same run; his: "let's keep it the chaining method ... as soon as it's
   all one clump"; branch `claude/pace-car-pack-tests`). `PaceCarWatch`, "Pace car in turn 2" while he catches the pack, scored
   63%. The pack was the car right ahead within 150 m: at Pocono 12-09 (3369 s) a car slowing for the caution put him in it with the

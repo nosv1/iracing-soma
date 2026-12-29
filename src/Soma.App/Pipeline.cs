@@ -646,6 +646,8 @@ internal sealed class Pipeline(
         player.Fuel.OvalMarginLaps = current.FuelOvalMarginLaps; // the fuel call's stops count as the plan's (12-20)
         player.Fuel.RoadMarginL = current.FuelRoadMarginL;
         player.Turns.LeadS = current.TurnLeadS;
+        player.MinSpeeds.FromKph = current.MinSpeedFromKph;
+        player.MinSpeeds.UpToKph = current.MinSpeedUpToKph;
         player.PaceCar.ApartS = current.PaceCarApartS;
         player.PaceCar.PackGapM = current.PaceCarPackGapM;
         player.PaceCar.PackSpeed = current.PaceCarPackSpeed;
@@ -860,9 +862,14 @@ internal sealed class Pipeline(
             {
                 facts.Add(safe);
             }
-            if (_player.Turns.Update(_session, TrackTurnsSaved.For(rules.TrackTurns, frame.Info.Weekend.TrackId, TurnPicks)) is { } turn)
+            double[] turnPcts = TrackTurnsSaved.For(rules.TrackTurns, frame.Info.Weekend.TrackId, TurnPicks);
+            if (_player.Turns.Update(_session, turnPcts) is { } turn)
             {
                 facts.Add(turn);
+            }
+            if (_player.MinSpeeds.Update(_session, turnPcts) is { } minSpeed)
+            {
+                facts.Add(minSpeed);
             }
             facts.AddRange(PaceCarFacts(_session, frame.Info.Weekend.TrackId));
             while (_cut.TryDequeue(out EventFact? cut))
