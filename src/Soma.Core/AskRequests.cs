@@ -16,7 +16,7 @@ internal static class AskRequests
     /// <summary>Claude's, editable (12-28): his "car ahead", and the four he had, with gap behind as gap ahead's twin.</summary>
     public static IReadOnlyList<AskRequest> Starting { get; } =
     [
-        new(["car ahead"], AskSubject.CarAhead, [Piece.CarName, Piece.CarGap, Piece.CarLastLap, Piece.CarTypicalLap]),
+        new(["car ahead"], AskSubject.CarAhead, [Piece.CarName, Piece.CarGap, Piece.CarLastLap, Piece.CarTypicalLap, Piece.CarLastStop]),
         new(["gap ahead"], AskSubject.CarAhead, [Piece.CarName, Piece.CarGap]),
         new(["gap behind"], AskSubject.CarBehind, [Piece.CarName, Piece.CarGap]),
         new(["race update"], AskSubject.Race, [Piece.RaceAround, Piece.RaceClock]),

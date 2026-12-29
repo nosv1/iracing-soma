@@ -58,14 +58,17 @@ Parked:
     (CODING.md rule 8). A test answers every piece from a recording.
   - **Pieces, checked against the code 12-28:** ready: a car's name and place, gap, last lap, best lap, typical lap, pace
     against his, car model; his place, fuel, laps left, stint; who's around him, the clock, the leader, the flag, cars in
-    the pits. To bring out, his "every car keeps that information": each car's last stop (lap; tyres or fuel only, now
-    worked out only as it leaves, for "A car you're racing pits") and laps since. To build, his: **car numbers** (iRacing's
-    `CarNumber`, not read yet). To check: his incidents and allowance on demand.
+    the pits. Built 12-28: **car numbers**, and his "every car keeps that information": each car's last stop and laps
+    since, in races, ovals too (his), in his words: "pit 3 laps before/after you, probably took tires" (the kind a guess
+    from how long it stood; before his own stop, "pit 4 laps ago"; "probably fuel only" and "probably stops again" are
+    Claude's). A stop of 3 s or more is kept (Pocono's splashes stood 5 to 6 s); its lap is his as it went in. Open: no
+    kind on an oval until his own stop times a fill (a splash under 10 s doesn't) and the tyre times there are known; the pit
+    window's "lap it last filled up" (`PitWindow.FilledAt`) still counts only 10 s stops, so misses those splashes. To
+    check: his incidents and allowance on demand.
   - **Phrases, his:** a phrase asks for its request when the whole phrase is heard, its words in order (his: "by
     default"), capitals and punctuation aside; the phrase of most words wins, and two of as many words on different
     requests are no answer, not a guess. The loose words go.
-  - **Starting requests (Claude's, editable):** car ahead (name and place, gap, last lap, typical lap; last stop once
-    every car keeps it), gap ahead, gap behind, race update, fuel update, strategy update.
+  - **Starting requests (Claude's, editable):** car ahead (name and place, gap, last lap, typical lap, last stop), gap ahead, gap behind, race update, fuel update, strategy update.
   - **Checked as he types (his: "we need to check it against the other call requests to see if there's potential
     conflict"):** refused: the same phrase on another request. Warned: a phrase inside another (which request each goes
     to); one that sounds like another, by Soma's phonemes, a setting for how close (warn by default, his: "we'll see how it

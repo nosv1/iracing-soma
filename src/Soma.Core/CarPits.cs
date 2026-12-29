@@ -28,6 +28,11 @@ internal enum StopKind
     StopsAgain,
 }
 
+/// <summary>A car's last stop this race (his, 12-28: "every car keeps that information"): its laps done as it left, his own as
+/// it went in (Pocono, 12-09: a car in with him that stood two minutes left a lap after him), and what the stop was, guessed as
+/// the leaving call guesses it.</summary>
+internal sealed record CarLastStop(int Laps, int HisLaps, StopKind Kind);
+
 /// <summary>When a car on pit road will be at pit exit: the session time, and that place in race distance on the lap's
 /// clock. Kept with the call so its gap is worked out again as it's said.</summary>
 internal sealed record CarExit(double AtS, double RaceLaps, double OutLapShare)
@@ -181,6 +186,7 @@ internal sealed class OwnStopWatch
 /// one they bring out near him is said.
 /// Leaving its box near him, it's said with what the stop was. A car with a black flag to serve or damage to fix is said only then: until it
 /// goes, nothing shows how long it stands (Road America, 12-24). A car a lap up or down is never within the seconds.
+/// Every car's last stop is kept, on ovals too, for the Ask tab (his, 12-28); the call stays off on ovals.
 /// </summary>
 internal sealed class CarPitsWatch
 {
@@ -200,6 +206,10 @@ internal sealed class CarPitsWatch
     /// <summary>Off pit road for less than this and back on it: still the same visit.</summary>
     public const double FlickerS = 3;
 
+    /// <summary>Stopped this long on pit road, it's kept as the car's last stop: shorter than a service (<see cref="CarStop.ServiceS"/>)
+    /// for an oval's fuel splash (Pocono, 12-09: the field under the caution stood 5 to 6 s, him too); a drive-through doesn't stop.</summary>
+    private const double KeptStopS = 3;
+
     /// <summary>Rule 3: pit lane times kept.</summary>
     private const int MaxLanes = 32;
 
@@ -218,10 +228,15 @@ internal sealed class CarPitsWatch
     public OwnStopWatch Mine { get; } = new();
 
     /// <summary>One car's time on pit road.</summary>
-    private sealed class Visit(double inAtS, double exitLaps, int lap)
+    private sealed class Visit(double inAtS, double? exitLaps, int lap, int hisLaps)
     {
         public double InAtS { get; } = inAtS;
-        public double ExitLaps { get; } = exitLaps;
+
+        /// <summary>His laps done as it went in.</summary>
+        public int HisLaps { get; } = hisLaps;
+
+        /// <summary>Pit exit in race laps; null when it went in before pit exit was known: kept, not said.</summary>
+        public double? ExitLaps { get; } = exitLaps;
         public int Lap { get; } = lap;
         public double StoppedS { get; set; }
         public double? StoppedAtS { get; set; }
@@ -240,7 +255,7 @@ internal sealed class CarPitsWatch
     }
 
     private readonly Dictionary<int, Visit> _visits = [];
-    private readonly Dictionary<int, int> _filledAt = [];
+    private readonly Dictionary<int, CarLastStop> _stops = [];
     private readonly Queue<double> _lanes = [];
     private double _lastS = double.NaN;
 
@@ -250,7 +265,7 @@ internal sealed class CarPitsWatch
     public CarPitsFact? Update(Session session, double? litresPerLap)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (!session.IsRace || session.BeforeStart || session.Events.OfType<SessionChanged>().Any() || session.Info?.Weekend.IsOval != false)
+        if (!session.IsRace || session.BeforeStart || session.Events.OfType<SessionChanged>().Any())
         {
             Reset();
             return null;
@@ -260,9 +275,10 @@ internal sealed class CarPitsWatch
         _lastS = session.SessionTime;
         foreach (Car car in session.Cars.Values.Where(c => c.InFrame(session)).Take(IrsdkVars.CarSlots))
         {
-            Follow(session, car, Math.Clamp(dt, 0, 1));
+            Follow(session, car, Math.Clamp(dt, 0, 1), litresPerLap);
         }
-        bool quiet = session.CautionOut || !session.PlayerInCar || session.Flags.HasFlag(SessionFlags.Checkered);
+        bool quiet = session.CautionOut || !session.PlayerInCar || session.Flags.HasFlag(SessionFlags.Checkered)
+            || session.Info?.Weekend.IsOval != false; // the stops are kept on ovals (12-28), the call isn't made there
         return quiet || KnownNow(session, litresPerLap) is not { } known || session.PlayerCar is not { OnPitRoad: false } me
             ? null
             : session.Cars.Values.Where(c => c.Idx != me.Idx && c.SameClass(me) && c.OnPitRoad && _visits.ContainsKey(c.Idx))
@@ -272,20 +288,24 @@ internal sealed class CarPitsWatch
     private void Reset()
     {
         _visits.Clear();
-        _filledAt.Clear();
+        _stops.Clear();
         _lanes.Clear();
         _lastS = double.NaN;
         Mine.Reset();
     }
 
+    /// <summary>A car's last service stop this race; null before one.</summary>
+    public CarLastStop? LastStopOf(int carIdx) => _stops.GetValueOrDefault(carIdx);
+
     /// <summary>A car's visit, his own too: in, stopped, moving off, out.</summary>
-    private void Follow(Session session, Car car, double dt)
+    private void Follow(Session session, Car car, double dt, double? litresPerLap)
     {
-        if (car.Events.Contains(CarEvent.EnteredPitRoad) && !_visits.ContainsKey(car.Idx) && session.PitExitPct is { } exit)
+        if (car.Events.Contains(CarEvent.EnteredPitRoad) && !_visits.ContainsKey(car.Idx))
         {
-            double share = ExitShare(session, exit);
-            double lap = car.EventLapsCompleted + (car.LapDist > exit ? 1 : 0);
-            _visits[car.Idx] = new Visit(session.SessionTime, lap + share, car.EventLapsCompleted + 1);
+            double? exitLaps = session.PitExitPct is { } exit
+                ? car.EventLapsCompleted + (car.LapDist > exit ? 1 : 0) + ExitShare(session, exit)
+                : null;
+            _visits[car.Idx] = new Visit(session.SessionTime, exitLaps, car.EventLapsCompleted + 1, session.PlayerCar?.EventLapsCompleted ?? 0);
         }
         if (!_visits.TryGetValue(car.Idx, out Visit? visit))
         {
@@ -293,7 +313,7 @@ internal sealed class CarPitsWatch
         }
         if (!car.OnPitRoad)
         {
-            Out(session, car, visit);
+            Out(session, car, visit, litresPerLap);
             return;
         }
         visit.OffAtS = null;
@@ -311,7 +331,7 @@ internal sealed class CarPitsWatch
     }
 
     /// <summary>Off pit road for good, not a flicker at its entry (Monza, 12-18: on and off it three times in 3 s).</summary>
-    private void Out(Session session, Car car, Visit visit)
+    private void Out(Session session, Car car, Visit visit, double? litresPerLap)
     {
         visit.OffAtS ??= session.SessionTime;
         if (session.SessionTime - visit.OffAtS < FlickerS)
@@ -319,16 +339,20 @@ internal sealed class CarPitsWatch
             return;
         }
         _visits.Remove(car.Idx);
-        if (visit.StoppedS < CarStop.ServiceS)
+        if (visit.StoppedS < KeptStopS)
         {
             return;
         }
-        _filledAt[car.Idx] = car.EventLapsCompleted;
-        if (_lanes.Count >= MaxLanes)
+        if (visit.StoppedS >= CarStop.ServiceS)
         {
-            _lanes.Dequeue();
+            if (_lanes.Count >= MaxLanes)
+            {
+                _lanes.Dequeue();
+            }
+            _lanes.Enqueue(visit.OffAtS.Value - visit.InAtS - visit.StoppedS);
         }
-        _lanes.Enqueue(visit.OffAtS.Value - visit.InAtS - visit.StoppedS);
+        StopKind kind = visit.Held || KnownNow(session, litresPerLap) is not { } known ? StopKind.Unknown : KindOf(car, visit, known);
+        _stops[car.Idx] = new CarLastStop(car.EventLapsCompleted, visit.HisLaps, kind);
     }
 
     /// <summary>Seconds the overall leader still has to spend in the pits in a timed road race (12-25, Motegi): the stops its
@@ -345,7 +369,7 @@ internal sealed class CarPitsWatch
         {
             return 0;
         }
-        int used = Math.Max(0, leader.EventLapsCompleted - _filledAt.GetValueOrDefault(leader.Idx));
+        int used = Math.Max(0, leader.EventLapsCompleted - (LastStopOf(leader.Idx)?.Laps ?? 0));
         int tankLaps = (int)(info.FuelMaxL / perLap);
         LeaderMaySkipStop = MaySkipStop(laps, tankLaps, used);
         double stopsS = StopsS(laps, tankLaps, used, new FuelStop(prior.FixedS, perLap / prior.LitresPerS));
@@ -394,20 +418,30 @@ internal sealed class CarPitsWatch
     /// <summary>The laps of fuel a car needs at least: what it has used, or what it's short of to the flag.</summary>
     private double LapsNeeded(Car car, Visit visit, Known known)
     {
-        int used = visit.Lap - _filledAt.GetValueOrDefault(car.Idx);
+        int used = visit.Lap - (LastStopOf(car.Idx)?.Laps ?? 0);
         int toFlag = known.RaceLaps - visit.Lap;
         int inTank = known.TankLaps is { } tank ? Math.Max(0, tank - used) : 0;
         return Math.Clamp(toFlag - inTank, 0, Math.Max(0, used));
     }
 
-    private CarPitsFact? Say(Session session, Car car, Visit visit, Known known)
+    /// <summary>What the visit's fuel takes at least, and four tyres; hidden: tyres take too little longer to be told apart.</summary>
+    private (double FuelS, double TyresS, bool Hidden) Times(Car car, Visit visit, Known known)
     {
         double fuelS = known.Fuel.FixedS + (LapsNeeded(car, visit, known) * known.Fuel.PerLapS);
         double tyresS = known.Together ? Math.Max(fuelS, TogetherTyresS) : fuelS + TyresS;
-        bool hidden = tyresS - fuelS < OverdueS;
+        return (fuelS, tyresS, tyresS - fuelS < OverdueS);
+    }
+
+    private CarPitsFact? Say(Session session, Car car, Visit visit, Known known)
+    {
+        (double fuelS, double tyresS, bool hidden) = Times(car, visit, known);
         CarPitsFact? At(CarPitsMoment moment, double stopS, StopKind kind, bool near = true)
         {
-            var exit = new CarExit(Math.Max(session.SessionTime, visit.InAtS + known.DriveS + stopS), visit.ExitLaps, PitLane.UsualOutLapShare);
+            if (visit.ExitLaps is not { } exitLaps)
+            {
+                return null;
+            }
+            var exit = new CarExit(Math.Max(session.SessionTime, visit.InAtS + known.DriveS + stopS), exitLaps, PitLane.UsualOutLapShare);
             return exit.AheadOfHimS(session) is { } ahead && (!near || Math.Abs(ahead) <= WithinS)
                 ? new CarPitsFact(moment, car.Idx, car.Position, ahead, kind, exit, hidden)
                 : null;
@@ -419,7 +453,7 @@ internal sealed class CarPitsWatch
                 return null;
             }
             visit.Left = true;
-            return At(CarPitsMoment.Leaving, visit.StoppedS, visit.Held ? StopKind.Unknown : KindOf(visit.StoppedS, fuelS, tyresS, hidden), near: !visit.Warned || visit.OverdueSeen);
+            return At(CarPitsMoment.Leaving, visit.StoppedS, visit.Held ? StopKind.Unknown : KindOf(car, visit, known), near: !visit.Warned || visit.OverdueSeen);
         }
         if (visit.Held)
         {
@@ -445,10 +479,15 @@ internal sealed class CarPitsWatch
         return At(CarPitsMoment.TyresNearHim, tyresS, StopKind.FourTyres);
     }
 
-    private StopKind KindOf(double stoppedS, double fuelS, double tyresS, bool hidden) =>
-        stoppedS < fuelS - OverdueS ? StopKind.StopsAgain
-        : hidden ? StopKind.Unknown
-        : stoppedS <= fuelS + OverdueS ? StopKind.FuelOnly
-        : Math.Abs(stoppedS - tyresS) <= TyresSpreadS ? StopKind.FourTyres
-        : StopKind.Unknown;
+    /// <summary>What the stop was from how long it stood. Before its last stop is kept: it's read against the one before.</summary>
+    private StopKind KindOf(Car car, Visit visit, Known known)
+    {
+        (double fuelS, double tyresS, bool hidden) = Times(car, visit, known);
+        double stoppedS = visit.StoppedS;
+        return stoppedS < fuelS - OverdueS ? StopKind.StopsAgain
+            : hidden ? StopKind.Unknown
+            : stoppedS <= fuelS + OverdueS ? StopKind.FuelOnly
+            : Math.Abs(stoppedS - tyresS) <= TyresSpreadS ? StopKind.FourTyres
+            : StopKind.Unknown;
+    }
 }

@@ -138,7 +138,8 @@ keeps the last 200 calls for the page's "What Soma said" tab, with his questions
 said, the car's name, number or model). Every piece is one entry in `AskPieces.All` (its group, its label, how it's said); the
 tab lists them from there, so a new piece is one line. `AskRequests.Match` takes the request whose phrase he said whole, words
 in order, the one of most words winning (a tie is no answer); `AskRequests.Answer` says its pieces from the race now.
-`Pipeline.AnswersNow` works every request out once a second on the frame thread for the tab. `AskChecks` checks a phrase as
+`Pipeline.AnswersNow` works every request out once a second on the frame thread for the tab. A car's last stop comes from
+`CarPitsWatch.LastStopOf`: every car's, kept in races, ovals too, from 3 s stopped. `AskChecks` checks a phrase as
 he types it: refused when another request has it, said when it's inside another, a letter off one, or a driver, number or
 make in the session.
 

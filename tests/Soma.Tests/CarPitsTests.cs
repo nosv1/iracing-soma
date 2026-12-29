@@ -221,4 +221,32 @@ public class CarPitsTests
     public void WhereTyresGoOnWithTheFuelNothingIsSaidOfThem() =>
         Assert.Equal(["P8 has entered pits. He will exit 2 seconds ahead of you", "P8 is leaving his box. He will exit 2 seconds ahead of you"],
             Said(new Scene(2, FuelOnlyS) { Tag = "IMSA" }));
+
+    /// <summary>pocono_caution, an oval (his, 12-28: "yes ovals too"): under the caution the field pits on its lap 8 with him
+    /// (car 21, out at 762 s), car 13 first, in at 722.6 s before any car has shown where pit exit is; car 10 comes in again on
+    /// its lap 9, at 846.6 s. Car 3 goes in with him and stands 114 s: out a lap after him, its stop is still his lap 8 (7 done).
+    /// Every car keeps its last stop: its laps done leaving, and his going in. Car 12 never stops, car 27 is still in at the end:
+    /// none. Most stood 5 to 6 s, a splash: kept, under a service's 10 s.</summary>
+    [Fact]
+    public void EveryCarKeepsItsLastStopOnAnOval()
+    {
+        Session? session = null;
+        var player = new Player(new PlayerConstants([]));
+        foreach (Frame frame in Recordings.Loader("pocono_caution").Frames())
+        {
+            session = Handler.OnFrame(session, frame, player).Session;
+        }
+        (int, int)? Of(int idx) => player.CarPits.LastStopOf(idx) is { } stop ? (stop.Laps, stop.HisLaps) : null;
+        Assert.Equal((8, 7), Of(21));
+        Assert.Equal((8, 7), Of(13));
+        Assert.Equal((9, 8), Of(10));
+        Assert.Equal((8, 7), Of(3));
+        Assert.Null(Of(12));
+        Assert.Null(Of(27));
+        string? StopSaid(int idx) => CarSaid.LastStop(new AskNow(session!, player, session!.Cars[idx], "", 0));
+        Assert.Equal("pit 1 lap after you", StopSaid(10)); // no kind: his own 6 s splash doesn't time a fill
+        Assert.Equal("pit the same lap as you", StopSaid(3));
+        Assert.Equal("no stop yet", StopSaid(12));
+        Assert.Equal("1 lap since its stop", CarSaid.LapsSince(player.CarPits.LastStopOf(10)!, session!.Cars[10].EventLapsCompleted));
+    }
 }

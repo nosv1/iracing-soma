@@ -123,4 +123,24 @@ public class AskRequestsTests
         Assert.Equal("", clean.Who);
         Assert.Equal(AskRequests.Starting.Count, AskRequests.Checked(null).Length);
     }
+
+    /// <summary>His words for a car's last stop (12-28): "pit x laps before/after you, probably took tires", in his laps; before
+    /// his own stop, how long ago. The kind is a guess from how long it stood, so "probably".</summary>
+    [Theory]
+    [InlineData(8, StopKind.FourTyres, 8, 20, "pit the same lap as you, probably took tires")]
+    [InlineData(5, StopKind.FuelOnly, 8, 20, "pit 3 laps before you, probably fuel only")]
+    [InlineData(7, StopKind.StopsAgain, 8, 20, "pit 1 lap before you, probably stops again")]
+    [InlineData(9, StopKind.Unknown, 8, 20, "pit 1 lap after you")]
+    [InlineData(12, StopKind.Unknown, 8, 20, "pit 4 laps after you")]
+    [InlineData(8, StopKind.FourTyres, -1, 12, "pit 4 laps ago, probably took tires")]
+    [InlineData(12, StopKind.Unknown, -1, 12, "pit this lap")]
+    public void ACarsLastStopAgainstHis(int hisLapsThen, object kind, int hisStop, int hisLapsNow, string said) =>
+        Assert.Equal(said, CarSaid.Stop(new CarLastStop(hisLapsThen, hisLapsThen, (StopKind)kind), hisStop < 0 ? null : new CarLastStop(hisStop, hisStop, StopKind.Unknown), hisLapsNow));
+
+    [Theory]
+    [InlineData(9, 10, "1 lap since its stop")]
+    [InlineData(8, 10, "2 laps since its stop")]
+    [InlineData(10, 10, null)] // "pit this lap" says it
+    public void LapsSinceItsStop(int laps, int now, string? said) =>
+        Assert.Equal(said, CarSaid.LapsSince(new CarLastStop(laps, laps, StopKind.Unknown), now));
 }

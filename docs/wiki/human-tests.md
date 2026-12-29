@@ -194,7 +194,7 @@ Soma listens on Windows' default and moves to it within 5 s (the log says which)
 | When | Do | Check |
 | --- | --- | --- |
 | On the page, before driving | hold the key, ask anything, let go | two quiet pips; the log has `question key down` and `question clip: ... (N s, the mic)`; What Soma said shows "(asked aloud ...)" |
-| On track, page open | the Ask tab | each request's answer changes as the race does (gap, place, fuel); type a phrase another request has: "Can't add" |
+| On track, page open | the Ask tab | each request's answer changes as the race does (gap, place, fuel); once the car ahead has pitted, car ahead says "pit N laps before/after you" (ovals too); type a phrase another request has: "Can't add" |
 | In the race, anywhere | ask what you'd want to know: gaps, fuel, laps left, a driver by name, the car ahead | a pip after each, unless a call was playing |
 | After the race | nothing | the clips are in the recording's `questions` folder, one per question |
 

@@ -34,6 +34,8 @@ internal enum Piece
     CarBestLap,
     CarModel,
     CarNumber,
+    CarLastStop,
+    CarLapsSinceStop,
     YourPlace,
     YourFuel,
     YourLapsLeft,
@@ -66,6 +68,8 @@ internal static class AskPieces
         new(Piece.CarBestLap, PieceGroup.Car, "Best lap", n => n.Car is { } c ? Said("best", c.BestLap(n.Session.SessionNum)?.LapTimeS) : null),
         new(Piece.CarModel, PieceGroup.Car, "Car model", n => CarSaid.Entry(n)?.CarName is { Length: > 0 } model ? model : null),
         new(Piece.CarNumber, PieceGroup.Car, "Car number", n => CarSaid.Entry(n)?.CarNumber is { Length: > 0 } number ? $"number {number}" : null),
+        new(Piece.CarLastStop, PieceGroup.Car, "Last stop", n => CarSaid.LastStop(n)),
+        new(Piece.CarLapsSinceStop, PieceGroup.Car, "Laps since its stop", n => n.Car is { } c && n.Player.CarPits.LastStopOf(c.Idx) is { } stop ? CarSaid.LapsSince(stop, c.EventLapsCompleted) : null),
         new(Piece.YourPlace, PieceGroup.You, "Place", n => n.Session.PlayerCar is { Position: > 0 } me ? EventFact.YoureAt(me.Position) : null),
         new(Piece.YourFuel, PieceGroup.You, "Fuel", n => n.Player.Fuel.Now(n.Session)?.ToSpeech()),
         new(Piece.YourLapsLeft, PieceGroup.You, "Laps left", n => n.Session.HisLapsLeft is { } left ? (left == 1 ? "1 lap left" : $"{left} laps left") : null),
@@ -179,6 +183,51 @@ internal static class CarSaid
         int count = session.Cars.Values.Count(c => c.OnPitRoad && c.InFrame(session) && c.Idx != session.PlayerCar?.Idx);
         return count switch { 0 => "No cars in the pits", 1 => "1 car in the pits", _ => $"{count} cars in the pits" };
     }
+
+    /// <summary>The request's car's last stop against his own, or "no stop yet"; races only, as the pit watch keeps them.</summary>
+    public static string? LastStop(AskNow now)
+    {
+        ArgumentNullException.ThrowIfNull(now);
+        if (now.Car is not { } car || !now.Session.IsRace || now.Session.PlayerCar is not { } me)
+        {
+            return null;
+        }
+        return now.Player.CarPits.LastStopOf(car.Idx) is { } stop
+            ? Stop(stop, now.Player.CarPits.LastStopOf(me.Idx), me.EventLapsCompleted)
+            : "no stop yet";
+    }
+
+    /// <summary>His words (12-28): "pit x laps before/after you, probably took tires", in his laps; before his own stop, how
+    /// long ago. The kind is a guess from how long it stood, hence "probably"; nothing when it can't be told.</summary>
+    public static string Stop(CarLastStop stop, CarLastStop? his, int hisLapsNow)
+    {
+        ArgumentNullException.ThrowIfNull(stop);
+        int ago = hisLapsNow - stop.HisLaps;
+        string when = his is { } mine ? Versus(stop.HisLaps - mine.HisLaps)
+            : ago <= 0 ? "pit this lap"
+            : $"pit {Laps(ago)} ago";
+        string kind = stop.Kind switch
+        {
+            StopKind.FourTyres => ", probably took tires",
+            StopKind.FuelOnly => ", probably fuel only",
+            StopKind.StopsAgain => ", probably stops again",
+            _ => "",
+        };
+        return when + kind;
+    }
+
+    /// <summary>"2 laps since its stop", in the car's own laps; nothing on the lap it came out.</summary>
+    public static string? LapsSince(CarLastStop stop, int carLapsNow)
+    {
+        ArgumentNullException.ThrowIfNull(stop);
+        int since = carLapsNow - stop.Laps;
+        return since > 0 ? $"{Laps(since)} since its stop" : null;
+    }
+
+    private static string Versus(int laps) => laps == 0 ? "pit the same lap as you"
+        : $"pit {Laps(Math.Abs(laps))} {(laps < 0 ? "before" : "after")} you";
+
+    private static string Laps(int laps) => laps == 1 ? "1 lap" : $"{laps} laps";
 
     private static string? NullIfEmpty(this string text) => text.Length > 0 ? text : null;
 }
