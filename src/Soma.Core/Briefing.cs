@@ -423,7 +423,10 @@ internal static class Briefing
             double burn = save?.LitresPerLap ?? litresPerLap;
             if (lapS > 0 && burn > 0 && Stints(plan, tankL, strategy, fuelRun.SpareL) is { } stints)
             {
-                lines.Add(Line(strategy, lapS, plan.Laps, stints, stop, fuelRun, burn, tankL));
+                // A set wears by the lap, not the litre: a saving burn's laps count at his push burn (12-28: counted in litres,
+                // Save a stop at Motegi stretched the set past the race and skipped the tyres the others took, 21 s of its 22).
+                StopModel wear = stop with { FullTankL = stop.FullTankL * burn / litresPerLap };
+                lines.Add(Line(strategy, lapS, plan.Laps, stints, wear, fuelRun, burn, tankL));
             }
         }
         return lines;
@@ -442,6 +445,7 @@ internal static class Briefing
         var stintLaps = new List<int>(count);
         var arrive = new List<double>(count);
         var added = new List<double>(count); // what goes in at each stop, carried litres included
+        var burnt = new List<double>(count); // each stint's litres burnt, the formation's in the first: the set's age (12-28)
         double tank = stints.StartL - (Math.Max(0, run.BeforeGreenLaps) * burn), green = tank, carry = 0;
         int lapsSoFar = 0;
         for (int i = 0; i < count; i++)
@@ -452,6 +456,7 @@ internal static class Briefing
             stintLaps.Add(n);
             lapsSoFar += n;
             tank -= n * burn;
+            burnt.Add((n * burn) + (i == 0 ? stints.StartL - green : 0));
             if (stintsAfter > 0)
             {
                 arrive.Add(tank);
@@ -462,7 +467,7 @@ internal static class Briefing
                 tank = after;
             }
         }
-        List<StopCost> stops = Costs(added, stints.StartL, stop);
+        List<StopCost> stops = Costs(added, arrive, burnt, stop);
         return new StrategyLine(strategy, lapS, stintLaps, [stints.StartL, .. added], stops, (laps * lapS) + stops.Sum(s => s.Seconds))
         {
             GreenL = green,
@@ -472,17 +477,20 @@ internal static class Briefing
         };
     }
 
-    /// <summary>Each stop's cost from the litres that go in. Each stint burns its fuel; a set lasts 1.5 tanks (his, 12-14),
-    /// changed at the last stop before it runs out.</summary>
-    private static List<StopCost> Costs(List<double> added, double startL, StopModel stop)
+    /// <summary>Each stop's cost from the litres that go in. Tyres as the live box call takes them: the litres burnt on the set,
+    /// and the tank after the stop, against the set's life (the life setting's share of the car's tank, his 12-14); changed at the
+    /// last stop before it runs out. 12-28: the briefing counted the litres put in instead (the fuel left at each arrival and the
+    /// formation's counted as wear), so Motegi's plan booked four tyres for the last 8 laps that the box call wouldn't.</summary>
+    private static List<StopCost> Costs(List<double> added, List<double> arrive, List<double> burnt, StopModel stop)
     {
         var stops = new List<StopCost>(added.Count);
-        double age = startL;
-        foreach (double l in added)
+        double age = burnt.Count > 0 ? burnt[0] : 0;
+        for (int i = 0; i < added.Count; i++)
         {
+            double l = added[i], tankAfter = (i < arrive.Count ? arrive[i] : 0) + l, next = i + 1 < burnt.Count ? burnt[i + 1] : l;
             bool tyres = stop.TyresHere && (BoxAheadWatch.Free(stop.Rule, l / stop.LitresPerS, stop.TyresS)
-                || BoxAheadWatch.Tyres(age, l, stop.FullTankL, stop.TyreLifePercent, stop.TyresS));
-            age = tyres ? l : age + l;
+                || BoxAheadWatch.Tyres(age, tankAfter, stop.FullTankL, stop.TyreLifePercent, stop.TyresS));
+            age = tyres ? next : age + next;
             stops.Add(new StopCost(l, tyres,
                 BoxAheadWatch.StopSeconds(new StopPrior(stop.FixedS, stop.LitresPerS), l, tyres ? stop.TyresS : 0, stop.Rule)));
         }

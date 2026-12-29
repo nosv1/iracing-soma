@@ -175,7 +175,8 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             LitresPerS = facts.Fill?.LitresPerS ?? 0,
         });
         BriefingReport report = BriefingReport.Build(facts, length, plan, reserve);
-        BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, (settings.TyreLifePercent, fullTank, tyresS, rule),
+        List<StrategyLine> strategies = StrategiesFor(facts, plan, settings, (fullTank, tyresS, rule));
+        BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, strategies.Find(s => s.Strategy == settings.Strategy),
             settings.StrategySpareMinutes);
         if (BriefingRows.OneStopFewerRow(facts, plan, new FuelRun(facts.BeforeGreen.Laps, MarginL(facts, settings))) is { } fewer)
         {
@@ -207,7 +208,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             QualiExit = BriefingRows.QualiExitRow(facts, qAsk, qExit, settings.QualiExitBufferS),
             QualiLeaveByS = qExit is null || qExit.ByS > qExit.StartS ? null : Math.Ceiling(qExit.ByS),
             Strategy = settings.Strategy,
-            Strategies = StrategiesFor(facts, plan, settings, (fullTank, tyresS, rule)),
+            Strategies = strategies,
             PitRule = rule,
             TypicalLapS = facts.Typical,
             Confirmed = settings.StrategyConfirmed?.Holds(ask.TrackId, ask.CarId) == true || settings.RacePlans.Any(p => p.Is(ask.TrackId, ask.CarId)),
