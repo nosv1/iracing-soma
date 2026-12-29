@@ -129,6 +129,14 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
   a guess, two timed laps. To settle it: both setups back to back in a test session, same weather.
 - **Lesson:** iRacing's session YAML only hears of an in-car change once he's out of the car; the frames have it live. Its CarSetup section is UTF-8.
 
+### 2026-12-28 (evening): a sortable mutation table (tooling, his ask)
+
+- **His ask:** "can't sort mutation report by column". Stryker's HTML viewer has no column sort, so there's nothing to turn on.
+- **Built:** `logs/mutation/sortable.py <mutation-report.json>` writes `files.html` next to the report: one row per file (score,
+  valid, killed, timeout, survived, no coverage, compile error, ignored), click a header to sort, a click again flips it; file
+  names link into the report. Made for `logs/mutation/2026-12-28/`. `logs/` is gitignored, so it isn't in the repo. Unseen by me
+  in the browser: if the links open the front page, the paths need fixing.
+
 ## Next
 
 **Handoff, 12-28 evening, mutation holes ground through (read this one first):**
