@@ -83,6 +83,7 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .sg-row h3 em{font-style:normal;color:var(--soft);font-weight:400;font-size:14px}
 .sg-sw{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}
 .sg-bar{display:flex;gap:3px;height:44px}
+.sg-group{margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--line);font:600 15px/1.3 Barlow,sans-serif;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}/* the costed rows (12-29, his: "list them below the existing strategies") */
 .sg-best{font-weight:700;color:var(--ink);border:1.5px solid currentColor;border-radius:4px;padding:0 5px;font-style:normal}
 .sg-seg{position:relative}.sg-seg>b,.sg-seg>span{position:relative}/* the text over the fuel window's hatching */
 .sg-win,.sg-sw-win{background:repeating-linear-gradient(45deg,rgba(255,255,255,.38) 0 2px,transparent 2px 8px),repeating-linear-gradient(-45deg,rgba(255,255,255,.38) 0 2px,transparent 2px 8px)}
@@ -451,7 +452,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       </div>
       <div class="bf-col bf-wide">
         <section class="grp" aria-label="Strategies">
-          <h3 title="Laps and fuel per stint; under each stop, what it takes and what it costs against driving by. No tyre wear, fuel weight or safety cars yet.">Strategies <span class="bf-hint">Race this picks and confirms: Soma sets your pit fuel and tyres at the stop</span></h3>
+          <h3 title="Laps and fuel per stint; under each stop, what it takes and what it costs against driving by. The rows below them price the fuel's weight and the tyres' wear too. No safety cars yet.">Strategies <span class="bf-hint">Race this picks and confirms: Soma sets your pit fuel and tyres at the stop</span></h3>
           <div id="bf-sg" hidden>
             <div class="sg-rows" id="bf-stints"></div>
             <h3 class="bf-sub">Race trace <span class="bf-hint">seconds lost to your typical lap; each drop is a stop, lower is worse</span></h3>

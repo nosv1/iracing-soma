@@ -405,13 +405,42 @@ are one pot for the race, and "on the grid it could say how big that pot is".
 - **Worked example** (`CarPitsTests`): 40 laps, 30-lap tank, 0.8 s of filling a lap, 4 s around it. A car in at the end of lap 13 has
   17 laps left and 27 to go: 10 laps, 8 s, a 12 s stop. With 25 s of pit lane it's out 37 s after it went in.
 
+## 13. Costed strategies (`CostedTyres.cs`, `Briefing.cs` Costed, `BoxAhead.cs` PricedTyres), his design 12-29 **? awaiting his sign-off**
+
+His ask (12-28, after Motegi practice): "use the fuel and tyre costs in the strategies"; then (12-29) "list them below the existing
+strategies so that when i click race this it's not confusing to soma which strat we're using".
+
+- **The same strategies again, below the plain ones:** the same stints and fuel, each its own Race this.
+- **A lap = the typical lap + (kg aboard − baseline kg) × fuel cost + (laps on the set − mid-stint) × falloff.** Baseline (his,
+  12-29: "half tank, mid stint as a baseline"): half the tank as filled this week (the Merc at Motegi, 106 L × 0.8 BoP = 84.8 L,
+  so 42.4 L × 0.75 kg/L) and half the laps a full tank runs (Motegi 25, so 12.5). Moving the baseline moves every costed total
+  by the same amount, so it never changes their order; it keeps a costed row next to its plain twin. A stint from s litres over n
+  laps averages s − burn × n ÷ 2 aboard; a set is new at the race's start and at a stop that takes tyres. Fuel cost: the
+  briefing's (measured, else the setting); falloff: the median of the tyre plan's runs here, below zero read as none.
+- **Tyres by price** (his: "if we show that the tires cost more than a stop, then we choose to not or to change tires"): every
+  combination of tyres or not at each stop, priced as the wear (falloff × the ages summed over each stint's laps) plus what
+  tyres add to each stop under the race's rule (all of their time one after the other; together, only what outlasts the
+  fill). The cheapest wins; a tie goes to the fresher set (free tyres are taken). A set past its life (green litres against
+  the life setting's share of the car's tank) is never a choice; with none possible, tyres at every stop. 6 stops at most
+  (64 combinations); past that, the life rule. Checked against his old sheet (`scratch.gs`): the same shape, every
+  combination with the impossible dropped and the best kept; its tyres were a rule, never a gain.
+- **Live** (his: "we should try and rework the optimal strat"): with a costed plan saved, the box call prices the tyres again
+  at each road stop from the race as it stands: the set's green laps and litres at pit entry, the next stint the whole laps
+  this stop's tank covers to the box with the margin, the rest in even stints of a tank at most. The falloff is the one the
+  plan was saved with. Ovals keep the caution call's share.
+- **Motegi, his 90 min plan:** a set 25 laps old with 26 to go at 0.05 s a lap per lap: kept, 48.75 s of wear; changed,
+  21 + 16.25 = 37.25 s. At his falloff after practice (about zero), no tyres unless the set's life needs them.
+- **?** The straight-line falloff (tyres often fall off late); the 0.75 kg/L for every car; a costed plan in a timed race
+  that saves enough pit time for another lap (his sheet ranked most laps first), not seen.
+
 ## Not modelled yet (strategy he might expect)
 
 - **Pit loss:** time lost to a stop (lane time − the same distance at racing speed + service time). Needed
   for "pit now or stay out" and undercut calls. **Parts measured 12-11:** a stop = drive-through (per track in
   races.db, 23–55 s) + 1.8 s into the box + service + 2.1 s out. **Fill rate, first estimate:** time stopped ≈ 3.4 s
   + litres ÷ 7.8 L/s (ARCA at Pocono, five fuel-only stops of 4.8–18.1 L). No sports-car refuelling recorded yet.
-- **Tyre wear vs lap time:** no deg model. Tyre calls today are wet vs dry only.
+- **Tyre wear vs lap time:** a straight line per lap on the set (section 10), used by the costed strategies (section 13);
+  the caution call still spreads the sets evenly.
 - **Box or stay out under caution: priced in places** (his design, 12-12, to build). Today's tyre rule only spreads
   the sets evenly (any unused set with few laps left says box), so it could send him in three times in a 40-lap
   race. His model:

@@ -425,7 +425,8 @@ internal static class Briefing
     }
 
     /// <summary>The strategies side by side (12-13, his: "graphs for each strategy"). Stints split the race's laps
-    /// by their share of the fuel; one stop fewer runs at its break-even lap. No tyre wear or fuel weight yet.</summary>
+    /// by their share of the fuel; one stop fewer runs at its break-even lap. With <paramref name="costs"/>, each line's costed twin follows
+    /// the plain ones (12-29, his): the fuel's weight and the tyres' wear priced, the tyres the cheapest combination.</summary>
     public static List<StrategyLine> Compare(RacePlan plan, double tankL, double typicalS, double litresPerLap, StopModel stop,
         FuelRun? run = null, LapCosts? costs = null)
     {
