@@ -52,6 +52,10 @@ internal sealed class BoxAheadWatch
 
     public double TyreLifePercent { get; set; } = DefaultTyreLifePercent;
 
+    /// <summary>His saved plan is a costed one (12-29): each road stop's tyres priced again from the race as it stands, at this
+    /// falloff (seconds a lap per lap on the set), <see cref="CostedTyres"/>. Null: the set's life decides.</summary>
+    public double? CostedTyreSPerLap { get; set; }
+
     /// <summary>Tyres at a stop: the set, having run <paramref name="ageL"/> of fuel under green, would pass its life in the
     /// next stint's green laps (<paramref name="nextL"/>, laps × burn); and tyres take time at all. Taken at the last stop
     /// before the set runs out. The briefing, the grid plan and the box call all count it so (12-28).</summary>
@@ -354,10 +358,60 @@ internal sealed class BoxAheadWatch
         PitRule rule = session.Info?.Weekend.PitRule ?? PitRule.FuelThenTyres;
         double fillS = Prior is { LitresPerS: > 0 } rate ? litres / rate.LitresPerS : 0;
         // Ovals: tyres by green running (his, 12-13), the caution call's even share (12-28); without a set limit, fuel only.
+        var road = (atEntryL + litres, Math.Max(0, lapsLeft - Math.Max(0, me.LapDist) - toEntry), perLap);
         bool tyres = session.Info?.Weekend.IsOval == true
             ? OvalTyres is { Take: true }
-            : Free(rule, fillS, TyresFor(rule)) || RoadTyres(session, ageAtEntryL, (atEntryL + litres, Math.Max(0, lapsLeft - Math.Max(0, me.LapDist) - toEntry), perLap), TyresFor(rule));
+            : PricedTyres(session, ageAtEntryL, road, litres) ?? (Free(rule, fillS, TyresFor(rule)) || RoadTyres(session, ageAtEntryL, road, TyresFor(rule)));
         return new PitPlan(tyres, litres);
+    }
+
+    /// <summary>A costed plan's tyres at this stop (12-29, his: "rework the optimal strat"): the cheapest combination from here, as
+    /// the briefing's costed lines choose (<see cref="CostedTyres"/>). The next stint the whole laps this stop's tank covers to the
+    /// box with the margin, the rest in even stints of a tank at most; each stop's tyres what they add to it under the race's
+    /// rule; the set's life a hard limit. Null: not a costed plan, or past <see cref="CostedTyres.MaxStops"/>.</summary>
+    private bool? PricedTyres(Session session, double ageL, (double TankAfterL, double LapsToFlag, double PerLap) fuel, double litres)
+    {
+        if (CostedTyreSPerLap is not { } falloff || fuel.PerLap <= 0)
+        {
+            return null;
+        }
+        int toFlag = (int)Math.Round(fuel.LapsToFlag);
+        int next = Math.Min(GridPlan.StintLaps(fuel.TankAfterL, fuel.PerLap, RoadMarginL), toFlag);
+        List<int> later = EvenStints(toFlag - next, GridPlan.StintLaps(session.Info?.FuelMaxL ?? 0, fuel.PerLap, RoadMarginL));
+        if (later.Count >= CostedTyres.MaxStops)
+        {
+            return null;
+        }
+        PitRule rule = session.Info?.Weekend.PitRule ?? PitRule.FuelThenTyres;
+        List<TyreStop> stops = [new TyreStop(TyresAdd(litres, rule), next), .. later.Select(n => new TyreStop(TyresAdd(n * fuel.PerLap, rule), n))];
+        var choice = new TyreChoice((int)Math.Round(ageL / fuel.PerLap), ageL, stops, falloff)
+        {
+            PerLap = fuel.PerLap,
+            LifeL = (session.Info?.FullTankL ?? 0) * TyreLifePercent / 100,
+        };
+        return CostedTyres.Cheapest(choice) is [var here, ..] ? here : null;
+    }
+
+    /// <summary><paramref name="laps"/> in the fewest stints of <paramref name="tankLaps"/> at most, as even as whole laps go.</summary>
+    private static List<int> EvenStints(int laps, int tankLaps)
+    {
+        if (laps <= 0 || tankLaps <= 0)
+        {
+            return [];
+        }
+        int count = Math.Min(CostedTyres.MaxStops, (laps + tankLaps - 1) / tankLaps);
+        return [.. Enumerable.Range(0, count).Select(i => (laps / count) + (i < laps % count ? 1 : 0))];
+    }
+
+    /// <summary>What tyres add to a stop of <paramref name="litres"/>: all of their time one after the other, under
+    /// <see cref="PitRule.Together"/> only what outlasts the fill.</summary>
+    private double TyresAdd(double litres, PitRule rule)
+    {
+        StopPrior prior = Prior ?? new StopPrior(0, 0);
+        double tyresS = TyresFor(rule);
+        return prior.LitresPerS > 0
+            ? StopSeconds(prior, litres, tyresS, rule) - StopSeconds(prior, litres, 0, rule)
+            : tyresS;
     }
 
     /// <summary>A road course's tyres by the set's life: this stop's tank against the set's age, or, at the stop before the last

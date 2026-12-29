@@ -177,6 +177,9 @@ internal sealed record BriefingReport(
     /// <summary>His strategy, and whether it's confirmed for this track and car (12-13).</summary>
     public Strategy Strategy { get; init; }
 
+    /// <summary>His pick is the costed twin (12-29).</summary>
+    public bool StrategyCosted { get; init; }
+
     public bool Confirmed { get; init; }
 
     /// <summary>The pit rules the plan uses (12-23): his pick, else the loaded session's, else fuel then tyres.</summary>

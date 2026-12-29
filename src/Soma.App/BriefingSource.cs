@@ -176,7 +176,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         });
         BriefingReport report = BriefingReport.Build(facts, length, plan, reserve);
         List<StrategyLine> strategies = StrategiesFor(facts, plan, settings, (fullTank, tyresS, rule));
-        StrategyLine? picked = strategies.Find(s => s.Strategy == settings.Strategy);
+        StrategyLine? picked = strategies.Find(s => s.Strategy == settings.Strategy && s.Costed == settings.StrategyCosted);
         BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, picked, settings.StrategySpareMinutes);
         if (BriefingRows.OneStopFewerRow(facts, plan, new FuelRun(facts.BeforeGreen.Laps, MarginL(facts, settings))) is { } fewer)
         {
@@ -208,6 +208,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             QualiExit = BriefingRows.QualiExitRow(facts, qAsk, qExit, settings.QualiExitBufferS),
             QualiLeaveByS = qExit is null || qExit.ByS > qExit.StartS ? null : Math.Ceiling(qExit.ByS),
             Strategy = settings.Strategy,
+            StrategyCosted = settings.StrategyCosted,
             Strategies = strategies,
             PitRule = rule,
             TypicalLapS = facts.Typical,
@@ -241,7 +242,9 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
                 // The box call's reserve at each stop (12-29): its spare laps (an oval's overtime lap; a timed race's extra lap is
                 // in the plan's laps) and the burn over the measured on the laps after.
                 Reserve = new StopReserve(FuelWatch.Reserve(settings.FuelSpareLaps, extraLap: f.Kind != "road"), settings.FuelBurnOverPercent),
-            });
+            },
+            // The costed twins (12-29, his): the fuel cost the briefing uses and his falloff here (none measured: none).
+            LapCosts.Of(f.FuelCostUsed, Briefing.Median(f.TyreFalloffs)));
     }
 
     /// <summary>A length that says something (laps or minutes); else null.</summary>

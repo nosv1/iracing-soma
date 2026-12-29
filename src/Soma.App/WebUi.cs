@@ -356,13 +356,15 @@ internal sealed class WebUi : IDisposable
         _settings.Update(current with
         {
             Strategy = choice.Strategy,
+            StrategyCosted = choice.Costed,
             StrategyConfirmed = choice.Confirmed ? new StrategyConfirmation(ask.TrackId, ask.CarId, DateTime.UtcNow) : null,
         });
-        Log.Info($"strategy: {choice.Strategy}{(choice.Confirmed ? $", confirmed for track {ask.TrackId}, car {ask.CarId}" : ", not confirmed")}");
+        Log.Info($"strategy: {choice.Strategy}{(choice.Costed ? " (costed)" : "")}{(choice.Confirmed ? $", confirmed for track {ask.TrackId}, car {ask.CarId}" : ", not confirmed")}");
         Respond(context, 200, "application/json", "{}");
     }
 
-    private sealed record StrategyChoice(Strategy Strategy, bool Confirmed);
+    /// <summary>A strategy picked on the briefing: which, confirmed or not, and its costed twin or the plain one (12-29).</summary>
+    private sealed record StrategyChoice(Strategy Strategy, bool Confirmed, bool Costed = false);
 
     /// <summary>Save race plan (12-14, his): the briefing's inputs for this track and car (asked as the briefing is), its
     /// strategy confirmed, and its qualifying leave-by time for the live countdown, all at once.</summary>
@@ -378,21 +380,22 @@ internal sealed class WebUi : IDisposable
         SomaSettings current = _settings.Current;
         BriefingReport report = _briefing.Report(ask, current);
         double? leaveBy = report.QualiLeaveByS;
-        (int[] stopLaps, bool[] stopTyres) = report.Strategies.FirstOrDefault(l => l.Strategy == choice.Strategy) is { } line
-            ? SavedRacePlan.StopsOf(line)
-            : ([], []);
+        StrategyLine? line = report.Strategies.FirstOrDefault(l => l.Strategy == choice.Strategy && l.Costed == choice.Costed);
+        (int[] stopLaps, bool[] stopTyres) = line is null ? ([], []) : SavedRacePlan.StopsOf(line);
         DateTime now = DateTime.UtcNow;
         _settings.Update(current with
         {
             Strategy = choice.Strategy,
+            StrategyCosted = choice.Costed,
             StrategyConfirmed = new StrategyConfirmation(ask.TrackId, ask.CarId, now),
             RacePlans = SavedRacePlan.Saving(current.RacePlans, SavedRacePlan.From(ask, now) with
             {
                 Strategy = choice.Strategy, StopLaps = stopLaps, StopTyres = stopTyres, QualiLeaveByS = leaveBy,
+                Costed = choice.Costed, TyreSPerLap = line?.TyreSPerLap ?? 0,
                 QualiRunLaps = report.QualiRun, QualiLapS = report.TypicalLapS,
             }),
         });
-        Log.Info($"race plan saved: track {ask.TrackId}, car {ask.CarId}, {choice.Strategy} confirmed, leave-by {(leaveBy is { } t ? Num.Clock(t) : "none")}");
+        Log.Info($"race plan saved: track {ask.TrackId}, car {ask.CarId}, {choice.Strategy}{(choice.Costed ? " (costed)" : "")} confirmed, leave-by {(leaveBy is { } t ? Num.Clock(t) : "none")}");
         Respond(context, 200, "application/json", "{}");
     }
 
@@ -421,6 +424,7 @@ internal sealed class WebUi : IDisposable
         return page with
         {
             Strategy = current.Strategy,
+            StrategyCosted = current.StrategyCosted,
             StrategyConfirmed = current.StrategyConfirmed,
             RacePlans = current.RacePlans,
             TrackTurns = current.TrackTurns,

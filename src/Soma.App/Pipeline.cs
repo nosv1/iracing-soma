@@ -775,6 +775,8 @@ internal sealed class Pipeline(
         if (current is not null)
         {
             _player.BoxAhead.Strategy = fits?.Strategy ?? (current.Strategy is Strategy.FullTanks or Strategy.AggressiveTwo ? current.Strategy : Strategy.FullThenEvenSpare);
+            // A costed plan's tyres are priced again at each stop (12-29, his: "we should try and rework the optimal strat").
+            _player.BoxAhead.CostedTyreSPerLap = fits is { Costed: true } costed ? costed.TyreSPerLap : null;
         }
         if (current is not null && !ReferenceEquals(current, _rulesSeen))
         {

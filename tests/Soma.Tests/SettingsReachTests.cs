@@ -32,6 +32,7 @@ public class SettingsReachTests
         ["trafficS"] = "Pipeline.WatchTraffic, each frame (short lap calls, 12-25)",
         ["strategy"] = "the briefing (its strategy rows); live, only a saved plan sets the fill (12-19)",
         ["strategyConfirmed"] = "Pipeline, the strategy reminder (the briefing's)",
+        ["strategyCosted"] = "the briefing (its costed rows, 12-29); live, only a saved costed plan prices the tyres",
         ["racePlans"] = "Pipeline.Handle, each frame (the briefing's)",
         ["trackTurns"] = "the Track tab and the Debrief map",
         ["trackSections"] = "the Track tab and the Debrief's Sections table",

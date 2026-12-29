@@ -64,6 +64,8 @@ internal sealed record SomaSettings
     public int BoxReminderWindows { get; init; } = BoxReminder.DefaultWindowsBefore;
     /// <summary>His race strategy (12-13, the briefing's choice); Full, then even by default (his, 12-27).</summary>
     public Strategy Strategy { get; init; } = Strategy.FullThenEvenSpare;
+    /// <summary>His pick is the strategy's costed twin (12-29, his: listed below the plain ones): its tyres chosen by price.</summary>
+    public bool StrategyCosted { get; init; }
     /// <summary>Full, then even: minutes of fuel over the even split at a stop that isn't the last (his, 12-27).</summary>
     public double StrategySpareMinutes { get; init; } = BoxAheadWatch.DefaultSpareMinutes;
     /// <summary>He confirmed the strategy for a track and car (12-13): Soma then sets the stop's fuel and tyres when it
@@ -643,6 +645,12 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
     /// <summary>The strategy saved and its stops (12-14, for the plan on the grid): the laps it stops on and whether each
     /// takes tyres; empty when the briefing had no stop (or not enough to know).</summary>
     public Strategy Strategy { get; init; }
+
+    /// <summary>The costed twin was saved (12-29): live, the box call prices each stop's tyres again at the falloff it was
+    /// priced with (seconds a lap per lap on the set).</summary>
+    public bool Costed { get; init; }
+
+    public double TyreSPerLap { get; init; }
 
     /// <summary>The briefing's leave-by time for qualifying with this plan, session clock seconds left (12-14; on the plan
     /// since 12-19, so the plan picked for the race gives its countdown and it doesn't expire); null: none.</summary>
