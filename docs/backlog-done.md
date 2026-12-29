@@ -6,6 +6,13 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-28
 
+- **His tyres lap by lap in the Debrief** (12-28, his: "the laps panel should show when I'm on new tires, or show the tire age per lap.
+  Because just because I pit doesn't mean I took new tires ... just assume it's linear"; branch `claude/debrief-tyre-age`). The Laps
+  table's **Set** (laps on the set, "new" on a new set's first lap) and **Tread %** (the most worn tyre, straight between readings; each
+  tyre in the hint). A new set is told by the readings, not a stop: tyres changed, or a reading above the one before (Motegi 12-28, the
+  lap-31 garage reset: 0 changed, 70 % in, 94 % at the end). `TyreAge.cs`, `TyreAgeTests` (by hand, and the Motegi drive from races.db).
+  No builder bump: stops and the session's end reading already had the tread. Asked for in chat, no backlog entry before.
+
 - **Mutation testing's holes: the fuel calls** (12-28, same run; his: "lets keep grinding through this"; branch `claude/fuel-tests`).
   `FuelTests`, `FuelWindowTests`, by hand: the first line after the plan quiet when the fuel keeps to it (his, 12-20: a stop already
   passed, one lap off, to the end with and without a stop left), only the first line; the leader's one more lap only when the fuel

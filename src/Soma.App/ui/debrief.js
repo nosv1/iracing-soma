@@ -194,7 +194,8 @@
   // Wet and dry apart (12-20, his): a heading where the track changes, and each lap against the best of its own kind.
   // Against a driver, two more columns: the lap he was on at the time, and the two lap times apart. His lap is a tick on the bar.
   function lapsTable(d, w, against) {
-    const beside = new Map((against?.rows ?? []).map(r => [r.lap, r])), kinds = new Map((against?.mine ?? []).map(l => [l.lap, l])), wide = against ? 10 : 8;
+    const beside = new Map((against?.rows ?? []).map(r => [r.lap, r])), kinds = new Map((against?.mine ?? []).map(l => [l.lap, l])), wide = against ? 12 : 10;
+    const tyresOf = new Map((d.tyres ?? []).map(t => [t.lap, t]));
     const weatherOf = new Map((w?.laps ?? []).map(l => [l.lap, l]));
     const bestOf = wet => { const t = d.laps.filter(l => l.wet === wet && l.timeS > 0 && !l.pitRoad).map(l => l.timeS); return t.length ? Math.min(...t) : 0; };
     const bests = { wet: bestOf(true), dry: bestOf(false) }, mixed = d.laps.some(l => l.wet) && d.laps.some(l => !l.wet);
@@ -209,10 +210,20 @@
       const w = l.timeS > 0 && !l.pitRoad ? Math.max(2, Math.min(100, (l.timeS - zero) / span * 100)) : 0;
       prev = l;
       return head + `<tr class="${l.pitRoad ? "pit" : ""}${l.timeS === best ? " best" : ""}"><td>${l.lap}</td><td>${l.pitRoad ? "pit" : lapTime(l.timeS)}</td>`
-        + `${against ? versusCells(beside.get(l.lap), kinds.get(l.lap)) : ""}<td class="db-bar"><div><i style="width:${w}%"></i>${against ? versusTick(beside.get(l.lap), zero, span) : ""}</div></td><td>${n(l.fuelL)}</td><td>${n(burn, 2)}</td><td class="db-inc">${up}</td>${lapWeather(weatherOf.get(l.lap))}</tr>`;
+        + `${against ? versusCells(beside.get(l.lap), kinds.get(l.lap)) : ""}<td class="db-bar"><div><i style="width:${w}%"></i>${against ? versusTick(beside.get(l.lap), zero, span) : ""}</div></td><td>${n(l.fuelL)}</td><td>${n(burn, 2)}</td>${lapTyres(tyresOf.get(l.lap))}<td class="db-inc">${up}</td>${lapWeather(weatherOf.get(l.lap))}</tr>`;
     }).join("");
     const versusHead = against ? `<th title="${esc(against.rival.name)}'s lap at the same moment; the small number is its lap when it isn't yours">${esc(shortName(against.rival.name))}</th><th title="Your lap time less theirs: + you were slower, − you were quicker">You ±</th>` : "";
-    return `<div class="db-scroll"><table class="db-t db-laps-t"><thead><tr><th>Lap</th><th>Time</th>${versusHead}<th class="db-bar" title="how far the lap was off ${mixed ? "your best on that track, wet or dry" : against ? "the best lap of you both" : "your best"}: a full bar is 4 % or more${against ? "; the tick is theirs" : ""}">Off best</th><th title="litres in the tank at the end of the lap">Fuel</th><th title="litres the lap used">Used</th><th title="incident points on the lap">Inc</th><th title="the track's temperature, on average over the lap">°C</th><th title="km/h, and where the wind came from, on average over the lap; ~ from all over">Wind</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="db-scroll"><table class="db-t db-laps-t"><thead><tr><th>Lap</th><th>Time</th>${versusHead}<th class="db-bar" title="how far the lap was off ${mixed ? "your best on that track, wet or dry" : against ? "the best lap of you both" : "your best"}: a full bar is 4 % or more${against ? "; the tick is theirs" : ""}">Off best</th><th title="litres in the tank at the end of the lap">Fuel</th><th title="litres the lap used">Used</th><th title="laps on this set of tyres, this one included; new: a new set went on before it. Told by the tread readings, not by a stop: a stop can be fuel only">Set</th><th title="tread left on the most worn tyre at the end of the lap, %: a straight line between iRacing's readings (in the box, and when you leave the track); – after the last reading">Tread %</th><th title="incident points on the lap">Inc</th><th title="the track's temperature, on average over the lap">°C</th><th title="km/h, and where the wind came from, on average over the lap; ~ from all over">Wind</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  // His tyres on a lap (12-28, his: "just because I pit doesn't mean I took new tires"): laps on the set, "new" where one went on, and
+  // the tread left on the most worn tyre, with each tyre's in the hint.
+  const TYRES = ["LF", "RF", "LR", "RR"];
+  function lapTyres(t) {
+    if (!t) return "<td>–</td><td>–</td>";
+    const set = t.newTyres === 4 ? "new" : t.newTyres ? `${t.newTyres} new` : t.lapsOnSet;
+    const each = t.tyres.map((v, i) => `${TYRES[i]} ${v == null ? "–" : Math.round(v)}`).join(" \u00b7 ");
+    const hint = t.treadPct == null ? "no reading after this lap yet" : each + (t.assumed ? "; the set taken as new: no reading before your first lap" : "");
+    return `<td title="${t.lapsOnSet} ${t.lapsOnSet === 1 ? "lap" : "laps"} on the set">${set}</td><td title="${esc(hint)}">${t.treadPct == null ? "–" : Math.round(t.treadPct)}</td>`;
   }
   const shortName = name => { const w = name.replace(/\d+$/, "").trim().split(/\s+/).filter((x, i) => i === 0 || !/^(jr|sr|i{1,3}|iv|v)\.?$/i.test(x)); return w[w.length - 1] || name; };
   // Why a lap isn't pace, in a word; "" when it is.
