@@ -394,7 +394,7 @@
     const appearing = $("bf-sg").hidden && lines.length > 0 && !!b.typicalLapS;
     $("bf-sg").hidden = !lines.length || !b.typicalLapS;
     if (appearing) chartsEnter();
-    $("bf-pick").hidden = !$("bf-sg").hidden;
+    $("bf-sg-pick").hidden = !$("bf-sg").hidden;
     $("bf-sg-none").hidden = !$("bf-sg").hidden;
     // With the length and his lap known, no lines means no stop (12-14, his: a 20 minute race said "needs the length").
     $("bf-sg-none").textContent = (b.laps || b.minutes) && b.typicalLapS

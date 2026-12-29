@@ -165,4 +165,29 @@ public partial class PageTests
         Assert.Contains("@keyframes rise", page, StringComparison.Ordinal);
         Assert.Empty(KeptAnimation().Matches(page).Select(m => m.Value));
     }
+
+    [GeneratedRegex("""<!--.*?-->|<(script|style)\b.*?</\1>""", RegexOptions.Singleline)]
+    private static partial Regex NotMarkup();
+
+    [GeneratedRegex("\\sid=\"([^\"]+)\"")]
+    private static partial Regex IdAttribute();
+
+    /// <summary>His 12-29 screenshot: the strategy fallback stayed beside the charts, because it shared its id with
+    /// the track picker and the page's lookup found the picker. Every id in a page's markup is its own (ids the
+    /// scripts build are left out: their templates hold one of several branches).</summary>
+    [Fact]
+    public void EveryIdOnAPageIsUnique()
+    {
+        string[] pages = Directory.GetFiles(Path.Combine(Recordings.RepoRoot, "src", "Soma.App", "ui"), "*.html");
+        Assert.NotEmpty(pages);
+        List<string> twice = [];
+        foreach (string path in pages)
+        {
+            string markup = NotMarkup().Replace(File.ReadAllText(path), "");
+            List<string> ids = [.. IdAttribute().Matches(markup).Select(m => m.Groups[1].Value)];
+            Assert.True(ids.Count > 0, $"read no ids off {Path.GetFileName(path)}");
+            twice.AddRange(ids.GroupBy(i => i, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => $"{Path.GetFileName(path)}: {g.Key}"));
+        }
+        Assert.True(twice.Count == 0, $"ids used twice: {string.Join(", ", twice)}");
+    }
 }
