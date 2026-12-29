@@ -11,6 +11,7 @@
 - **Save a stop**: back on the grid once a fuel-save test prices it
 - **Strategy math sign-off**: the ? items, together
 - **Say the fuel rate**: litres a lap as you drive
+- **Save only in the stint that needs it**: Save a stop's saving burn in one stint, not spread
 
 ## Full text
 
@@ -86,3 +87,12 @@
 
 - **Say the fuel rate** (12-28, his voice note 18:12: "would be cool to announce fuel rate", while short shifting to save
   fuel at Motegi). Open, his: when (each lap, or when it moves), and against what (the plan's rate, the save target).
+
+### Save only in the stint that needs it
+
+- **Save only in the stint that needs it** (12-28, his, Motegi 90 min after practice). Save a stop spreads the saving burn
+  over every stint (both at 3.22 L a lap at Motegi). The first stint doesn't need it: 84.8 L at his normal 3.32 L a lap
+  runs 25 laps and arrives on the reserve the two-stop plan arrives on. The save goes where the laps run out: stint 2,
+  26 laps on 84.8 L, 1 L kept at the flag, is 3.22 L a lap, 2.5 L saved in all. The price changes with it: the 24 s the
+  skipped stop is worth spreads over 26 laps, up to about 0.9 s a lap in stint 2 before it stops paying, not 0.46 over all
+  51. The briefing should say which stint saves, its burn and its break-even lap, and the live box call the same.
