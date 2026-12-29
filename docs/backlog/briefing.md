@@ -119,3 +119,13 @@
     this week (the Merc at Motegi, 106 L × 0.8 BoP = 84.8, so 42.4 L) and mid-stint, half the laps a full tank runs on the
     set (about 13 at Motegi). A set's age counts from its first green lap, green running only. The reference moves every
     costed total by the same amount, so it never changes their order; it keeps a costed row comparable to its plain twin.
+  - **The costs choose the tyres** (his, 12-29: "if we show that the tires cost more than a stop, then we choose to not or
+    to change tires"). Every combination of tyres or not at each stop is priced (laps × age on the set × falloff, plus each
+    stop's tyre seconds under the race's pit rule) and the cheapest wins; a set past its life (his 160 %, green running only)
+    is never a choice. Not stop by stop: a set fitted at stop 1 also pays in stint 3. 6 stops is 64 combinations. So a costed
+    row can differ from its twin: Race this saves it as its own pick, and the live box call takes the tyres it chose.
+  - **Checked against his old sheet** (`scratch.gs`, his Apps Script): the same shape, every combination (`cartesianProduct`,
+    there for driver orders), the impossible ones dropped, the best kept. Its tyres were a rule, not a price: Aggressive
+    every stop, Conservative every stop but the last short one (the flex stint, built 12-28); a fresh set never gained
+    anything there. It ranks a timed race by most laps first, then the shortest time; the costed rows keep the briefing's
+    laps and rank by time.
