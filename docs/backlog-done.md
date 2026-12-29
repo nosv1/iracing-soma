@@ -7,15 +7,30 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 ## Built 12-28
 
 - **Tyres at the stop before a short last stint** (12-28, his: "fix the strategies splash and dash including a tire change";
-  commit `5ebda4a`, branch `claude/splash-tyres`). At the stop before the last, when the last stint is shorter in whole laps,
-  the set won't reach the flag and a new one from there will, the tyres go on there and the last stop is fuel only (his old
-  sheet's flex stint). Briefing, grid plan and box call share it. Motegi 90 min: Full tanks 25, 25, 1 and Full, then even with
-  spare 25, 19, 7 change at lap 25; the Glen's Full, then even (24, 16, 14) at stop 1. Even splits unchanged. The entry:
+  commit `5ebda4a`, branch `claude/splash-tyres`). At the stop before the last, when the last stint is no longer in whole laps
+  (an even one too, his 12-28: "yes"), the set won't reach the flag and a new one from there will, the tyres go on there and
+  the last stop is fuel only (his old sheet's flex stint). Briefing, grid plan and box call share it. With it (his, 12-28: "should
+  match briefing and calls"): a set's life counts green running only in all three (his rule from the Motegi plan; the formation,
+  cautions, reserve and fuel left at the flag no longer count, so Motegi's 169.1 L fits his 160 % and takes no tyres), and the
+  briefing's Box ahead row prices the picked strategy's first stop. The Glen's Full, then even (24, 16, 14) and Even stints
+  (18, 18, 18) change at stop 1. The entry:
   **Tyres at the stop before a short last stint** (12-28, his voice notes 18:07): "The amount of not optimal it is to take
   four tyres on a one or two lap stint, we got to fix that. The full tank strategy goes full tank, full tank, splash and
   dash, the four tyre stop, the last stop." "If the final stop is going to be a splash and dash or a shorter stint, that tyre
   switch should go to the stop before it." Today a set lasts 1.5 of the car's tank (his, 12-14) and goes on at the stop where
   it runs out.
+
+- **Lap time, fuel and tread chart** (12-28, his: "were gonna need a chart for lap times vs fuel vs tread percent", "in the debrief
+  somehow either as pop out window or expandable window"; branch `claude/debrief-tyre-age`). Never an entry: asked for and built
+  the same evening, on the tyre age it reads. A button in the Laps panel opens three charts on one lap axis; how it works in the
+  wiki, How the code works.
+
+- **His tyres lap by lap in the Debrief** (12-28, his: "the laps panel should show when I'm on new tires, or show the tire age per lap.
+  Because just because I pit doesn't mean I took new tires ... just assume it's linear"; branch `claude/debrief-tyre-age`). The Laps
+  table's **Set** (laps on the set, "new" on a new set's first lap) and **Tread %** (the most worn tyre, straight between readings; each
+  tyre in the hint). A new set is told by the readings, not a stop: tyres changed, or a reading above the one before (Motegi 12-28, the
+  lap-31 garage reset: 0 changed, 70 % in, 94 % at the end). `TyreAge.cs`, `TyreAgeTests` (by hand, and the Motegi drive from races.db).
+  No builder bump: stops and the session's end reading already had the tread. Asked for in chat, no backlog entry before.
 
 - **Minimum speeds in practice** (12-28, his: "in my old ACC Soma, I had it in practice telling my min speeds through
   corners"; "that's actually useful"; commit `d53b847`, branch `claude/min-speed`). Never an entry: asked for and built the

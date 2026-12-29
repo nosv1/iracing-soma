@@ -63,6 +63,12 @@ Parked:
   the time a worn set loses over the laps still to run is more than the tyre change costs. The case that showed it:
   the Glen 2 h 40 briefing's Full tanks stops on lap 92 of 94 and takes 4 tyres (117 s) for 2 laps. Needs the
   falloff measured (the warm-up filter first: Ricard reads -0.091). Touches the strategies, the grid plan and box ahead.
+  **12-28, his** (Motegi 90 min, "noted for now"): "160% should be based on green flag running only". Today the check is
+  the litres burnt on the set, the formation lap's included, plus the tank after the stop (`BoxAheadWatch.Tyres`, the
+  briefing's `Costs` and the live `ServiceFor`), so fuel the set never runs on counts as wear. Motegi: 51 laps × 3.316 L =
+  169.1 L of green running against 169.6 L of life (160 % of 106), but the check read 171.0 (0.9 L formation, 1 L left at
+  the flag), so every strategy took tyres at its last stop. To build: a set's age and the next stint in green laps × burn
+  only, in the briefing and the live box call alike.
 
 ### Tyre options in the race strategies
 
