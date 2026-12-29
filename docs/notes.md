@@ -160,7 +160,8 @@ with the other worktrees, if all the tests pass the other worktrees can be delet
 - **Release build published** 23:55 from `ddae42c`, Soma and the sim closed.
 - **Before relying on them:** the Ask tab row in Question clips, and Pit stop, end to end (the box call's tyre choice moved). Both
   are under Next.
-- **Left alone (his call, 12-28):** `claude/ask-list` (2 commits, "You can ask" in What Soma said) and `claude/setup-brief` (13 days).
+- **Left alone (his call, 12-28):** `claude/ask-list` (2 commits, "You can ask" in What Soma said). `claude/setup-brief` merged 12-29
+  (his: "i'd like to see it"): `docs/setup-brief.md`, the Mercedes GT3 brief from 12-15.
 - **My miss:** I removed the fuel worktree as clean while its session had just pushed one more commit; nothing lost, it's merged.
   Check the branch against origin right before a removal.
 
