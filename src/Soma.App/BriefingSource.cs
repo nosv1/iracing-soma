@@ -176,13 +176,13 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         });
         BriefingReport report = BriefingReport.Build(facts, length, plan, reserve);
         List<StrategyLine> strategies = StrategiesFor(facts, plan, settings, (fullTank, tyresS, rule));
-        BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, strategies.Find(s => s.Strategy == settings.Strategy),
-            settings.StrategySpareMinutes);
+        StrategyLine? picked = strategies.Find(s => s.Strategy == settings.Strategy);
+        BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, picked, settings.StrategySpareMinutes);
         if (BriefingRows.OneStopFewerRow(facts, plan, new FuelRun(facts.BeforeGreen.Laps, MarginL(facts, settings))) is { } fewer)
         {
             report.Plan.Add(fewer);
         }
-        if (BriefingRows.BoxAheadRow(facts, plan, (tyresS, settings.TyreLifePercent, fullTank, rule), settings.BoxAheadMarginS) is { } boxAhead)
+        if (BriefingRows.BoxAheadRow(facts, plan, picked, tyresS, settings.BoxAheadMarginS) is { } boxAhead)
         {
             report.Plan.Add(boxAhead);
         }

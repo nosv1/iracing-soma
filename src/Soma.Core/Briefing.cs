@@ -445,7 +445,7 @@ internal static class Briefing
         var stintLaps = new List<int>(count);
         var arrive = new List<double>(count);
         var added = new List<double>(count); // what goes in at each stop, carried litres included
-        var burnt = new List<double>(count); // each stint's litres burnt, the formation's in the first: the set's age (12-28)
+        var burnt = new List<double>(count); // each stint's green laps × burn: the set's age (his, 12-28: green running only)
         double tank = stints.StartL - (Math.Max(0, run.BeforeGreenLaps) * burn), green = tank, carry = 0;
         int lapsSoFar = 0;
         for (int i = 0; i < count; i++)
@@ -456,7 +456,7 @@ internal static class Briefing
             stintLaps.Add(n);
             lapsSoFar += n;
             tank -= n * burn;
-            burnt.Add((n * burn) + (i == 0 ? stints.StartL - green : 0));
+            burnt.Add(n * burn);
             if (stintsAfter > 0)
             {
                 arrive.Add(tank);
@@ -467,7 +467,7 @@ internal static class Briefing
                 tank = after;
             }
         }
-        List<StopCost> stops = Costs(added, arrive, burnt, stop);
+        List<StopCost> stops = Costs(added, burnt, stop);
         return new StrategyLine(strategy, lapS, stintLaps, [stints.StartL, .. added], stops, (laps * lapS) + stops.Sum(s => s.Seconds))
         {
             GreenL = green,
@@ -477,21 +477,20 @@ internal static class Briefing
         };
     }
 
-    /// <summary>Each stop's cost from the litres that go in. Tyres as the live box call takes them: the litres burnt on the set,
-    /// and the tank after the stop, against the set's life (the life setting's share of the car's tank, his 12-14); changed at the
-    /// last stop before it runs out. 12-28: the briefing counted the litres put in instead (the fuel left at each arrival and the
-    /// formation's counted as wear), so Motegi's plan booked four tyres for the last 8 laps that the box call wouldn't. A short last
-    /// stint's tyres go on at the stop before it (12-28, his: no four tyres for a splash).</summary>
-    private static List<StopCost> Costs(List<double> added, List<double> arrive, List<double> burnt, StopModel stop)
+    /// <summary>Each stop's cost from the litres that go in. Tyres as the live box call and the grid plan take them: the set's green
+    /// laps × burn so far and the next stint's against the set's life (the life setting's share of the car's tank, his 12-14; green
+    /// running only, his 12-28, so no formation, reserve or fuel left at the flag); changed at the last stop before it runs out. A
+    /// last stint no longer than the one before has its tyres at the stop before it (12-28, his: no four tyres for a splash).</summary>
+    private static List<StopCost> Costs(List<double> added, List<double> burnt, StopModel stop)
     {
         var stops = new List<StopCost>(added.Count);
         double age = burnt.Count > 0 ? burnt[0] : 0;
         for (int i = 0; i < added.Count; i++)
         {
-            double l = added[i], tankAfter = (i < arrive.Count ? arrive[i] : 0) + l, next = i + 1 < burnt.Count ? burnt[i + 1] : l;
+            double l = added[i], next = i + 1 < burnt.Count ? burnt[i + 1] : 0;
             bool tyres = stop.TyresHere && (BoxAheadWatch.Free(stop.Rule, l / stop.LitresPerS, stop.TyresS)
-                || BoxAheadWatch.Tyres(age, tankAfter, stop.FullTankL, stop.TyreLifePercent, stop.TyresS)
-                || BeforeShortLast(i, (added, arrive, burnt), age, stop));
+                || BoxAheadWatch.Tyres(age, next, stop.FullTankL, stop.TyreLifePercent, stop.TyresS)
+                || BeforeShortLast(i, burnt, age, stop));
             age = tyres ? next : age + next;
             stops.Add(new StopCost(l, tyres,
                 BoxAheadWatch.StopSeconds(new StopPrior(stop.FixedS, stop.LitresPerS), l, tyres ? stop.TyresS : 0, stop.Rule)));
@@ -499,17 +498,17 @@ internal static class Briefing
         return stops;
     }
 
-    /// <summary>Stop <paramref name="i"/> is the one before the last and takes the tyres a short last stint would have
-    /// (<see cref="BoxAheadWatch.TyresBeforeShortLast"/>): fuel to the flag is the next stint's burn and the tank after the last stop.</summary>
-    private static bool BeforeShortLast(int i, (List<double> Added, List<double> Arrive, List<double> Burnt) s, double age, StopModel stop)
+    /// <summary>Stop <paramref name="i"/> is the one before the last and takes the tyres a last stint no longer than the one
+    /// before would have (<see cref="BoxAheadWatch.TyresBeforeShortLast"/>): to the flag is the last two stints' green burn.</summary>
+    private static bool BeforeShortLast(int i, List<double> burnt, double age, StopModel stop)
     {
-        int last = s.Added.Count - 1;
-        if (i != last - 1 || s.Burnt.Count <= last + 1 || s.Arrive.Count <= last)
+        int stops = burnt.Count - 1;
+        if (stops < 2 || i != stops - 2)
         {
             return false;
         }
-        double toFlag = s.Burnt[last] + s.Arrive[last] + s.Added[last];
-        return BoxAheadWatch.TyresBeforeShortLast(age, toFlag, s.Burnt[last + 1] < s.Burnt[last], stop.FullTankL, stop.TyreLifePercent, stop.TyresS);
+        double next = burnt[stops - 1], last = burnt[stops];
+        return BoxAheadWatch.TyresBeforeShortLast(age, next + last, last <= next, stop.FullTankL, stop.TyreLifePercent, stop.TyresS);
     }
 
     /// <summary>Rule 2: stops planned at most.</summary>

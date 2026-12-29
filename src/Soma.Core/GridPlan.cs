@@ -5,7 +5,7 @@ namespace Soma;
 /// fuel he starts with: he runs it down, then each stop fills what the rest needs, a tank at most; not Save a stop
 /// for now (his: its estimate, about a litre a lap saved for a couple of seconds, isn't realistic; it comes back once a
 /// fuel-save test in practice measures what saving costs in lap time). Each stop is at the last lap the fuel reaches the box with its margin (the
-/// box call's rule); tyres by the box call's rule (a set's life, road courses only; at the stop before a shorter last stint
+/// box call's rule); tyres by the box call's rule (a set's life, road courses only; at the stop before a last stint no longer
 /// when a new set there reaches the flag, 12-28). Full, then even (the default since
 /// 12-27, his) fills each stop as the box call does (<see cref="BoxAheadWatch.Fill"/>): the even part of the rest and the
 /// spare when another stop is to come.</summary>
@@ -37,7 +37,7 @@ internal static class GridPlan
             int after = rest - stint; // laps left after the next stop: one stop covers them when they fit in a tank
             bool beforeLast = after > 0 && (after * litresPerLap) + marginL <= tankL;
             bool take = tyres.Take(lapsOnSet * litresPerLap, stint * litresPerLap)
-                || (beforeLast && tyres.TakeBeforeShortLast(lapsOnSet * litresPerLap, rest * litresPerLap, after < stint));
+                || (beforeLast && tyres.TakeBeforeShortLast(lapsOnSet * litresPerLap, rest * litresPerLap, after <= stint));
             stops.Add(lap);
             withTyres.Add(take);
             lapsOnSet = take ? 0 : lapsOnSet;
@@ -67,6 +67,6 @@ internal sealed record TyreRule(bool Oval, double FullTankL, double LifePercent,
             || BoxAheadWatch.Tyres(ageL, nextL, FullTankL, LifePercent, TyresS));
 
     /// <summary>At the stop before the last: the tyres a short last stint would have (<see cref="BoxAheadWatch.TyresBeforeShortLast"/>).</summary>
-    public bool TakeBeforeShortLast(double ageL, double toFlagL, bool lastShorter) => !Oval
-        && BoxAheadWatch.TyresBeforeShortLast(ageL, toFlagL, lastShorter, FullTankL, LifePercent, TyresS);
+    public bool TakeBeforeShortLast(double ageL, double toFlagL, bool lastNotLonger) => !Oval
+        && BoxAheadWatch.TyresBeforeShortLast(ageL, toFlagL, lastNotLonger, FullTankL, LifePercent, TyresS);
 }

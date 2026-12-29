@@ -121,9 +121,10 @@ internal static class BriefingRows
     }
 
     /// <summary>Box ahead of the leader (his, 12-13, from his endurance sheet): the most he can trail P1 and still stop and
-    /// come out ahead of the leader on the road = the leaders' lap − the first stop − the margin. The first stop fills
-    /// what's left of the race's fuel, up to a tank. Null without a fuel stop.</summary>
-    public static BriefingRow? BoxAheadRow(BriefingFacts f, RacePlan? plan, (double S, double LifePercent, double FullTankL, PitRule Rule) tyres, double marginS)
+    /// come out ahead of the leader on the road = the leaders' lap − the first stop − the margin. The first stop is the picked
+    /// strategy's own (<paramref name="line"/>: its litres, its tyres, its seconds), as the box call would make it (12-28: the row
+    /// filled what was left up to a tank and had its own tyre count). Null without a fuel stop.</summary>
+    public static BriefingRow? BoxAheadRow(BriefingFacts f, RacePlan? plan, StrategyLine? line, double tyresS, double marginS)
     {
         ArgumentNullException.ThrowIfNull(f);
         if (plan is not { Stops: > 0 })
@@ -131,17 +132,14 @@ internal static class BriefingRows
             return null;
         }
         const string what = "Box ahead of the leader";
-        if (f.DriveThrough is not { } lane || f.Fill is not { } fill || Briefing.LeadersLap(f.Inputs()) is not { } lead)
+        if (f.DriveThrough is not { } lane || f.Fill is not { } fill || Briefing.LeadersLap(f.Inputs()) is not { } lead
+            || line is not { Stops.Count: > 0 })
         {
-            return new(what, "Missing", "Not yet", "Needs a stop here (pit test) and this car's fill rate", "The stop's cost isn't known");
+            return new(what, "Missing", "Not yet", "Needs a stop here (pit test), this car's fill rate and your pace", "The stop's cost isn't known");
         }
-        double litres = Math.Min(plan.FuelL - f.TankL, f.TankL), box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0);
-        // The first stop, on a set that ran the start's tank; a set lasts 1.5 tanks, road courses only (his, 12-13, 12-14).
-        double tyresS = f.Kind == "road" && (BoxAheadWatch.Free(tyres.Rule, litres / fill.LitresPerS, tyres.S)
-            || BoxAheadWatch.Tyres(f.TankL, litres, tyres.FullTankL > 0 ? tyres.FullTankL : f.TankL, tyres.LifePercent, tyres.S))
-            ? tyres.S : 0;
-        double stop = BoxAheadWatch.StopSeconds(new StopPrior(lane + box + fill.FixedS, fill.LitresPerS), litres, tyresS, tyres.Rule);
-        double limit = lead - stop - marginS;
+        StopCost first = line.Stops[0];
+        double litres = first.Litres, box = (f.BoxInS ?? 0) + (f.LaunchS ?? 0), stop = first.Seconds, limit = lead - stop - marginS;
+        tyresS = first.Tyres ? tyresS : 0;
         return new(what, f.LeadersLap is null || f.Box.Count == 0 ? "Thin" : "Known",
             limit > 0 ? $"Trail P1 by under {Num.F(limit, 0)} s" : "Not possible: a stop is longer than a lap",
             $"{Num.Lap(lead)} leaders' lap − {Num.F(stop, 0)} s stop ({Num.F(lane, 1)} lane + {Num.F(box, 1)} box + {Num.F(fill.FixedS + (litres / fill.LitresPerS), 1)} fill of {Num.F(litres, 0)} L + {Num.F(tyresS, 0)} tyres) − {Num.F(marginS, 0)} s clear",
