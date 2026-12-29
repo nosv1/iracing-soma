@@ -480,7 +480,8 @@ internal static class Briefing
     /// <summary>Each stop's cost from the litres that go in. Tyres as the live box call takes them: the litres burnt on the set,
     /// and the tank after the stop, against the set's life (the life setting's share of the car's tank, his 12-14); changed at the
     /// last stop before it runs out. 12-28: the briefing counted the litres put in instead (the fuel left at each arrival and the
-    /// formation's counted as wear), so Motegi's plan booked four tyres for the last 8 laps that the box call wouldn't.</summary>
+    /// formation's counted as wear), so Motegi's plan booked four tyres for the last 8 laps that the box call wouldn't. A short last
+    /// stint's tyres go on at the stop before it (12-28, his: no four tyres for a splash).</summary>
     private static List<StopCost> Costs(List<double> added, List<double> arrive, List<double> burnt, StopModel stop)
     {
         var stops = new List<StopCost>(added.Count);
@@ -489,12 +490,26 @@ internal static class Briefing
         {
             double l = added[i], tankAfter = (i < arrive.Count ? arrive[i] : 0) + l, next = i + 1 < burnt.Count ? burnt[i + 1] : l;
             bool tyres = stop.TyresHere && (BoxAheadWatch.Free(stop.Rule, l / stop.LitresPerS, stop.TyresS)
-                || BoxAheadWatch.Tyres(age, tankAfter, stop.FullTankL, stop.TyreLifePercent, stop.TyresS));
+                || BoxAheadWatch.Tyres(age, tankAfter, stop.FullTankL, stop.TyreLifePercent, stop.TyresS)
+                || BeforeShortLast(i, (added, arrive, burnt), age, stop));
             age = tyres ? next : age + next;
             stops.Add(new StopCost(l, tyres,
                 BoxAheadWatch.StopSeconds(new StopPrior(stop.FixedS, stop.LitresPerS), l, tyres ? stop.TyresS : 0, stop.Rule)));
         }
         return stops;
+    }
+
+    /// <summary>Stop <paramref name="i"/> is the one before the last and takes the tyres a short last stint would have
+    /// (<see cref="BoxAheadWatch.TyresBeforeShortLast"/>): fuel to the flag is the next stint's burn and the tank after the last stop.</summary>
+    private static bool BeforeShortLast(int i, (List<double> Added, List<double> Arrive, List<double> Burnt) s, double age, StopModel stop)
+    {
+        int last = s.Added.Count - 1;
+        if (i != last - 1 || s.Burnt.Count <= last + 1 || s.Arrive.Count <= last)
+        {
+            return false;
+        }
+        double toFlag = s.Burnt[last] + s.Arrive[last] + s.Added[last];
+        return BoxAheadWatch.TyresBeforeShortLast(age, toFlag, s.Burnt[last + 1] < s.Burnt[last], stop.FullTankL, stop.TyreLifePercent, stop.TyresS);
     }
 
     /// <summary>Rule 2: stops planned at most.</summary>

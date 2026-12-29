@@ -56,6 +56,14 @@ internal sealed class BoxAheadWatch
     public static bool Tyres(double ageL, double nextL, double tankL, double lifePercent, double tyresS) =>
         tyresS > 0 && tankL > 0 && ageL + nextL > tankL * lifePercent / 100;
 
+    /// <summary>Tyres at the stop before the last instead of on a short last stint (his, 12-28: "if the final stop is going to be a
+    /// splash and dash or a shorter stint, that tyre switch should go to the stop before it"; his old sheet's flex stint, "the
+    /// final pit will only be a refuel stop and no tire change"): the last stint is the shorter, the set he's on, having run
+    /// <paramref name="ageL"/>, won't reach the flag <paramref name="toFlagL"/> away (fuel to the flag, the tank after the last
+    /// stop included, as <see cref="Tyres"/> counts it), and a new set here will. Asked only at the stop before the last.</summary>
+    public static bool TyresBeforeShortLast(double ageL, double toFlagL, bool lastShorter, double tankL, double lifePercent, double tyresS) =>
+        lastShorter && Tyres(ageL, toFlagL, tankL, lifePercent, tyresS) && !Tyres(0, toFlagL, tankL, lifePercent, tyresS);
+
     /// <summary>An oval's tyres, the caution call's even share of the green laps as it stands (his, 12-28: "we can have that
     /// call for a green flag pit stop too ... it'll be on me for now to manage the risk"); null without a set limit. Set by the
     /// player each frame. Road courses keep their own rule.</summary>
@@ -346,8 +354,28 @@ internal sealed class BoxAheadWatch
         // Ovals: tyres by green running (his, 12-13), the caution call's even share (12-28); without a set limit, fuel only.
         bool tyres = session.Info?.Weekend.IsOval == true
             ? OvalTyres is { Take: true }
-            : Free(rule, fillS, TyresFor(rule)) || Tyres(ageAtEntryL, atEntryL + litres, session.Info?.FullTankL ?? 0, TyreLifePercent, TyresFor(rule));
+            : Free(rule, fillS, TyresFor(rule)) || RoadTyres(session, ageAtEntryL, (atEntryL + litres, needed + atEntryL, perLap, lapsLeft - 1), TyresFor(rule));
         return new PitPlan(tyres, litres);
+    }
+
+    /// <summary>A road course's tyres by the set's life: this stop's tank against the set's age, or, at the stop before the last
+    /// (the rest fits in one more tank), the tyres a shorter last stint would have (12-28, <see cref="TyresBeforeShortLast"/>).
+    /// <paramref name="fuel"/>: the tank after this stop, the fuel from pit entry to the flag (the reserve included), his burn,
+    /// and the laps after this one. Stints compare in whole laps, as the briefing's (an even split is no shorter last stint).</summary>
+    private bool RoadTyres(Session session, double ageL, (double TankAfterL, double ToFlagL, double PerLap, int LapsAfter) fuel, double tyresS)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        double tankL = session.Info?.FullTankL ?? 0, lastL = fuel.ToFlagL - fuel.TankAfterL;
+        if (Tyres(ageL, fuel.TankAfterL, tankL, TyreLifePercent, tyresS))
+        {
+            return true;
+        }
+        if (lastL <= 0 || lastL > (session.Info?.FuelMaxL ?? 0) || fuel.PerLap <= 0)
+        {
+            return false; // no stop after this one, or more than one
+        }
+        int laps = GridPlan.StintLaps(fuel.TankAfterL, fuel.PerLap, RoadMarginL);
+        return TyresBeforeShortLast(ageL, fuel.ToFlagL, fuel.LapsAfter - laps < laps, tankL, TyreLifePercent, tyresS);
     }
 
     /// <summary>This stop's fill: what's needed to the end, or under the aggressive strategies an equal share of it over

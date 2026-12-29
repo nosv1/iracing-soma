@@ -46,6 +46,17 @@ public class GridPlanTests
         Assert.Equal([24, 48], GridPlan.FromFuel(84.8, 84.8, 3.39, 54, 1.0, Road150, Strategy.OneStopFewer, 19.8)!.StopLaps); // Full tanks
     }
 
+    /// <summary>Motegi 90 min, Full, then even (12-28): 51 laps at 3.316 L, 84.8 L, 20 L spare: laps 25 and 43, then 8 laps. With a
+    /// set lasting 155 % (164.3 L) the set runs out at the last stop (169.1 L by the flag): four tyres went on for the last 8 laps.
+    /// A new set at lap 25 runs 26 laps (86.2 L), so tyres there and the last stop fuel only (his old sheet's flex stint).</summary>
+    [Fact]
+    public void TyresAtTheStopBeforeAShortLastStint()
+    {
+        RacePlanFact plan = GridPlan.FromFuel(84.8, 84.8, 3.316, 51, 1.0, Road150 with { LifePercent = 155 }, Strategy.FullThenEvenSpare, 20)!;
+        Assert.Equal([25, 43], plan.StopLaps);
+        Assert.Equal([true, false], plan.StopTyres);
+    }
+
     /// <summary>Unknown burn, laps or tank: no plan.</summary>
     [Theory]
     [InlineData(15, 106, 0, 10)]
