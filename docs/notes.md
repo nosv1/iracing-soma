@@ -139,7 +139,21 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
-**Handoff, 12-28 evening, mutation holes ground through (read this one first):**
+**Handoff, 12-28 night, Motegi practice, minimum speeds, tyre age (read this one first):**
+- **Merged and published 23:37 (his OK each):** `c64895e` minimum speeds in practice ("Turn 5, 4 slower" against his best green
+  lap; he merged it "with expectation to change it to per section later") and Save a stop's tyres (a saving burn no longer
+  stretches the set; the lines age a set as the live box call does). `da30743` the Debrief's tyre age (Set, Tread %), a "Lap time,
+  fuel and tread" pop-out chart (his ask; he saw it live), and the archive's `.partial` rename retrying (two tests flaked on it).
+- **Tomorrow, his race:** Motegi 90 min, Merc GT3, tyres after fuel. His test drive (`20261228-170539`) said no tyres: 24 laps
+  left 74 to 83 % tread; stint 2 on the same set ran about 1:49.5 to 1:50, the reset set 1:48.3. Fuel cost set to 0.01 (his).
+- **Open, his:** tyre life 170 % or the middle-stop placement ("fresh tyres on the first stint, work backwards"); the "use the
+  fuel and tyre cost" tick box comes after the strategy bugs; save only in the stint that needs it (not on the backlog yet).
+  The splash-and-dash tyres fix is another session's (`claude/splash-tyres`).
+- **His folder is on `claude/debrief-tyre-age`**, fully merged. His practice notes and bugs are on the backlog (`cd1e30c`).
+- **My misses:** `git merge` takes no `--author` (author it with `GIT_AUTHOR_NAME`/`EMAIL`); my repeat loop grepped the wrong
+  word and hid a failure; I told him the live box call wouldn't take tyres at stop 2 when it would.
+
+**Handoff, 12-28 evening, mutation holes ground through:**
 - **Merged and published (his OK each):** Road America's lappers (A1, B1 and his follow-ups); tyres under caution take this
   caution's laps off the green laps left, no guess at later cautions; the oval green stop takes tyres by the share; in the pack
   once the line from him reaches the pace car (his chain rule, every gap within 150 m; his 5 % speed idea measured, left out).
