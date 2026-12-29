@@ -204,6 +204,12 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   is above the one before (tread never grows; Motegi 12-28, a garage reset at lap 31 gave a new set with no tyres changed). A reading
   the same as the one before over laps is iRacing's held value and doesn't count. With no reading before his first lap (most races),
   the first set is taken as new and the hint says so. A stop before his first crossing (a sit in the stall) is read at lap 0.
+- **Lap time, fuel and tread** (12-28, his: "a chart for lap times vs fuel vs tread percent ... as pop out window"): a button
+  at the top of the Laps panel opens it over the page (a `<dialog>`, drawn when opened; Esc, Close or a click outside shuts it).
+  Three charts on one lap axis, each its own scale: lap time (pace laps only: not pit, caution or a run's first lap; a lap far off
+  sits at the top as an arrow, the same range as the rival chart's, `paceRange`), the tank at the line, and the Laps table's
+  Tread %. Pit laps are dashed lines through all three, cautions shaded; one line follows the pointer and reads all three for
+  the lap. All in `debrief.js`, from the data the Laps table already has.
 - **What only a race has in the Debrief** (12-25, his: "do each of those"): `DebriefRace.cs`, all from races.db.
   - **Place by lap** (`PlaceByLap.cs`) is counted from the line crossings of his class: one more than the cars that did that lap before him.
     iRacing's own place (`laps.position`) isn't used: at the line it's still the lap before's, and it's over every class. A lap under half the car's
