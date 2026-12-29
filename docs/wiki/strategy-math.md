@@ -314,8 +314,14 @@ His endurance sheet's strategies (his, 12-13; signed off the same night), picked
   Never "best" on the bars (his: the saving isn't tested): its time says "if you can save that much (untested)".
 - **Stops in whole laps, fills that fit** (12-27, his screenshots): a plan's stops are counted as its stints run (a tank
   runs the whole laps that still reach the box with the margin, so 88 laps on 53 L tanks is 7 stops, not the 6 its litres
-  say), and a fill that doesn't fit on what he arrives with goes in at the next stop (106 L on 1.4 L lost 1.4 L a stop,
-  "flag 3.2 L short"). The best strategy's "best" is boxed; each stop's line under the bars has its own row.
+  say). The best strategy's "best" is boxed; each stop's line under the bars has its own row.
+- **Each stop fills as the box call sets it** (his, 12-29: "the briefing's fill should match what is actually performed in
+  race if all goes to plan"): the laps of fuel still to run with the box call's reserve (the spare, 3 % over on the laps
+  after the stop, an oval's lap), less what he arrives with, split by the strategy, up to the space in the tank, in whole
+  litres (`BoxAheadWatch.StopLitres`; the briefing's lines, its Stints row and the grid plan all use it). Was: the plan's
+  litres split in advance, the leftover carried to the next stop; Motegi's splash read 2.4 L where the box call sets 3.
+  The strategy's split counts the stops on what the tank must hold, his arrival fuel too (12-29: 84.3 L needed on 1.9 L fit
+  a tank but not its space, so Full, then even brimmed it and left a lap's splash).
 - **Stints run as the box call does** (his, 12-19: the briefing stopped Ricard on lap 22, the box call would say 23):
   the formation burns its laps (his Formation box, else Soma's), each stint runs the whole laps its fuel covers while
   still reaching the box with the margin (road 1 L, ovals their laps), the last runs to the flag; a stop fills to the

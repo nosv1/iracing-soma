@@ -235,7 +235,13 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         // Stints run as the live box call would (12-19): the formation burnt first, each stint to the box with the margin.
         double marginL = MarginL(f, settings);
         return Briefing.Compare(plan, f.TankL, typical, perLap, stop,
-            new FuelRun(f.BeforeGreen.Laps, marginL) { SpareL = f.SpareL(settings.StrategySpareMinutes) });
+            new FuelRun(f.BeforeGreen.Laps, marginL)
+            {
+                SpareL = f.SpareL(settings.StrategySpareMinutes),
+                // The box call's reserve at each stop (12-29): its spare laps (an oval's overtime lap; a timed race's extra lap is
+                // in the plan's laps) and the burn over the measured on the laps after.
+                Reserve = new StopReserve(FuelWatch.Reserve(settings.FuelSpareLaps, extraLap: f.Kind != "road"), settings.FuelBurnOverPercent),
+            });
     }
 
     /// <summary>A length that says something (laps or minutes); else null.</summary>

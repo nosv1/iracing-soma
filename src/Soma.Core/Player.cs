@@ -295,7 +295,8 @@ internal sealed class Player
         double spareL = Fuel.LitresFor(BoxAhead.SpareMinutes);
         RacePlanFact? plan = GridPlan.FromFuel(session.FuelLevelL, info.FuelMaxL, perLap, lapsLeft, marginL,
             new TyreRule(oval, info.FullTankL, BoxAhead.TyreLifePercent, BoxAhead.TyresFor(info.Weekend.PitRule), info.Weekend.PitRule,
-                BoxAhead.Prior?.LitresPerS ?? 0), BoxAhead.Strategy, spareL);
+                BoxAhead.Prior?.LitresPerS ?? 0), BoxAhead.Strategy, spareL,
+            new StopReserve(Fuel.ReserveLaps(session, 1), Fuel.BurnOverPercent)); // the box call's reserve: its spare (and extra lap), and the over-burn
         return plan is null ? null : plan with { SavedFor = SavedPlanFor };
     }
 

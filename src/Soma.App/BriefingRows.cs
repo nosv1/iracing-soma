@@ -160,6 +160,8 @@ internal static class BriefingRows
         }
         string Stop(double add, int i) => $"stop {i + 1}: add {Num.F(TenthUp(add), 1)} L" + (line is null || i >= line.Stops.Count ? ""
             : line.Stops[i].Tyres ? ", 4 tyres" : ", fuel only");
+        // The litres the strategy's line puts in, as the box call sets them (12-29); without a line, the plan's split.
+        IEnumerable<double> adds = line is null ? stints.AddsL : line.Stops.Select(s => s.Litres);
         int at = rows.FindIndex(r => r.What == "Fuel to take");
         if (at >= 0)
         {
@@ -173,7 +175,7 @@ internal static class BriefingRows
             Strategy.FullThenEvenSpare => $"Full, then even with spare: start full, the other stints equal, {Num.F(spareMinutes, 0)} min spare till the last stop",
             _ => "Full tanks: a splash to finish",
         };
-        rows.Insert(Math.Max(0, at + 1), new("Stints", "Thin", string.Join(" · ", stints.AddsL.Select(Stop)), name,
+        rows.Insert(Math.Max(0, at + 1), new("Stints", "Thin", string.Join(" · ", adds.Select(Stop)), name,
             "Each stop arrives on the reserve; live, Soma works the fill out again from your real burn"));
     }
 
