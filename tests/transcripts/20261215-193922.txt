@@ -23,7 +23,7 @@ S1   1334.93  engineer  Qualified P27, 1.8 off P1, 0.1 off P24 for iRating
 S2      1.18  engineer  session changed
 S2      1.18  engineer  Gridding has started
 S2     59.08  engineer  1 minute until gridding closes
-S2     65.27  engineer  Plan: Full, then even with spare, 2 stops, laps 24 and 44, tyres at 24. You can box up to 18 laps early
+S2     65.27  engineer  Plan: Full, then even with spare, 2 stops, laps 24 and 45, tyres at 24. You can box up to 18 laps early
 S2     65.27  engineer  Strength of field 2465. You're 30th of 38 by iRating
 S2     65.27  engineer  P24 or better gains iRating
 S2     89.10  engineer  30 seconds

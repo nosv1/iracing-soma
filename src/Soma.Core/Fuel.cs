@@ -58,9 +58,8 @@ internal sealed class FuelWatch
     public double ReserveLaps(Session session, int lapsLeft, double stopS = 0)
     {
         ArgumentNullException.ThrowIfNull(session);
-        double overBurn = Math.Max(0, lapsLeft - 1) * Math.Max(0, BurnOverPercent) / 100;
         bool extraLap = session.DurationType == DurationType.Timed && session.ExtraLapPossible(BorderS, Math.Max(0, stopS));
-        return Reserve(SpareLaps + overBurn, session.Info?.Weekend.IsOval == true || extraLap);
+        return new StopReserve(Reserve(SpareLaps, session.Info?.Weekend.IsOval == true || extraLap), BurnOverPercent).Laps(lapsLeft - 1);
     }
 
     /// <summary>The spare, and the lap that may come on top. The briefing counts a timed race's extra lap in its laps.</summary>
@@ -310,3 +309,15 @@ internal sealed class FuelWatch
 
 /// <summary>The fuel in the car, the tank, the burn and the margin a stint keeps to reach the box, litres.</summary>
 internal sealed record FuelNow(double FuelL, double TankL, double LitresPerLap, double MarginL = 0);
+
+/// <summary>The box call's reserve at a stop, in laps (his, 12-18 and 12-25): the spare (with the lap that may come on top), and
+/// the burn over the measured, percent, on the laps after the stop. The live call, the briefing's strategies and the grid plan
+/// all reserve so (12-29, his: "the briefing's fill should match what is actually performed in race if all goes to plan").</summary>
+internal sealed record StopReserve(double SpareLaps, double OverPercent)
+{
+    /// <summary>None: the stops fill to the flag and no more.</summary>
+    public static readonly StopReserve None = new(0, 0);
+
+    /// <summary>The reserve for a stop with <paramref name="lapsAfter"/> laps after it.</summary>
+    public double Laps(int lapsAfter) => Math.Max(0, SpareLaps) + (Math.Max(0, lapsAfter) * Math.Max(0, OverPercent) / 100);
+}

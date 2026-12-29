@@ -289,7 +289,7 @@ public class StintPlanTests
     [InlineData(Strategy.Aggressive, 40.0, 40.0)]
     [InlineData(Strategy.AggressiveTwo, 103.0, 51.5)]
     internal void LiveFill(Strategy strategy, double needed, double fill) =>
-        Assert.Equal(fill, BoxAheadWatch.Fill(needed, 84.8, strategy), 6);
+        Assert.Equal(fill, BoxAheadWatch.Fill(needed, 0, 84.8, strategy), 6);
 }
 
 public class TenthUpTests
@@ -341,6 +341,26 @@ public class StrategyCompareTests
         Assert.Equal([true], fewer.Stops.Select(s => s.Tyres));
         Assert.Equal(1, full.Stops.Count(s => s.Tyres));
         Assert.InRange(Math.Abs(fewer.TotalS - full.TotalS), 0, 3);
+    }
+
+    /// <summary>Motegi, his 90 min plan (12-29, his: "the briefing's fill should match what is actually performed in race if all goes
+    /// to plan"): each stop puts in what the box call would set, its reserve too (0.3 laps spare, 3 % over on the laps after the stop).
+    /// Full tanks: stop 1 arrives with 1.0 L and needs (26 + 0.3 + 0.78) × 3.316 − 1.0 = 88.8 L, a tank's space (83.8 L) goes in;
+    /// stop 2 arrives with 1.9 L, (1 + 0.33) × 3.316 − 1.9 = 2.5 L, set as 3 L (the plan's split said 2.4). Full, then even with
+    /// 20 L spare: stop 1 the even half and the spare, 44.4 + 20 = 64.4 L, set as 65; stop 2, 7 laps on 3.0 L: 21.9, set as 22.</summary>
+    [Fact]
+    public void TheStopsFillAsTheBoxCallDoes()
+    {
+        var plan = new RacePlan(51, null, false, 51, 171.0, 2, 0, 51);
+        var stop = new StopModel(23.2, 2.6, 21, TyresHere: true, FullTankL: 106, TyreLifePercent: 160);
+        var run = new FuelRun(0.27, 1.0) { SpareL = 20, Reserve = new StopReserve(0.3, 3) };
+        List<StrategyLine> lines = Briefing.Compare(plan, 84.8, 108.65, 3.316, stop, run);
+        StrategyLine full = lines.Single(l => l.Strategy == Strategy.FullTanks), even = lines.Single(l => l.Strategy == Strategy.FullThenEvenSpare);
+        Assert.Equal([83.8, 3.0], full.Stops.Select(s => Math.Round(s.Litres, 1)));
+        Assert.Equal([25, 25, 1], full.StintLaps);
+        Assert.Equal([65.0, 22.0], even.Stops.Select(s => Math.Round(s.Litres, 1)));
+        Assert.Equal([25, 19, 7], even.StintLaps);
+        Assert.InRange(full.FinishL, 1.5, 1.7); // the flag on the reserve, as the box call leaves it
     }
 
     /// <summary>Motegi, his 90 min plan (12-28, his: "the full tank strategy goes full tank, full tank, splash and dash, the four

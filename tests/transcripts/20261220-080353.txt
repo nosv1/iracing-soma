@@ -65,7 +65,7 @@ S2    699.25  engineer  Rain easing, now drizzle
 S2    714.95  engineer  Yellow. P10 caused it
 S2    723.55  engineer  Yellow cleared
 S2    728.15  spotter   Car exiting pits, ahead of you
-S2    729.45  engineer  Plan: Full, then even with spare, 2 stops, laps 31 and 61, tyres at each. You can box up to 11 laps early
+S2    729.45  engineer  Plan: Full, then even with spare, 2 stops, laps 31 and 63, tyres at each. You can box up to 11 laps early
 S2    740.85  spotter   Car left
 S2    742.35  spotter   Clear
 S2    781.85  engineer  P30 behind is faster than you by 3.5 seconds a lap / They'll catch you in 3 laps

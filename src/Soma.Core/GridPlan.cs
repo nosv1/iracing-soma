@@ -12,9 +12,11 @@ namespace Soma;
 internal static class GridPlan
 {
     /// <summary>The stops in the car's fuel, the tank and the burn, over his laps left; null when any is unknown.
-    /// <paramref name="spareL"/> is Full, then even's spare; any other strategy plans Full tanks.</summary>
+    /// <paramref name="spareL"/> is Full, then even's spare; any other strategy plans Full tanks. Each stop puts in what the box
+    /// call would set there (<see cref="BoxAheadWatch.StopLitres"/> with <paramref name="reserve"/>, its reserve; 12-29, his: the plan
+    /// should match what's done in the race).</summary>
     public static RacePlanFact? FromFuel(double fuelL, double tankL, double litresPerLap, int lapsLeft, double marginL, TyreRule tyres,
-        Strategy strategy = Strategy.FullTanks, double spareL = 0)
+        Strategy strategy = Strategy.FullTanks, double spareL = 0, StopReserve? reserve = null)
     {
         ArgumentNullException.ThrowIfNull(tyres);
         if (fuelL < 0 || tankL <= 0 || litresPerLap <= 0 || lapsLeft < 1 || marginL < 0 || !(spareL >= 0))
@@ -24,16 +26,22 @@ internal static class GridPlan
         Strategy plan = strategy is Strategy.AggressiveTwo or Strategy.FullThenEvenSpare ? strategy : Strategy.FullTanks;
         var stops = new List<int>(Briefing.MaxStints);
         var withTyres = new List<bool>(Briefing.MaxStints);
-        int stint = StintLaps(fuelL, litresPerLap, marginL);
+        StopReserve held = reserve ?? StopReserve.None;
+        double tank = fuelL;
+        int stint = StintLaps(tank, litresPerLap, marginL);
         int lap = 0, lapsOnSet = 0;
         while (lap + stint < lapsLeft && stops.Count < Briefing.MaxStints) // rule 2: at most a stop a stint
         {
             lap += stint;
             lapsOnSet += stint;
+            tank -= stint * litresPerLap; // arriving in the box
             int rest = lapsLeft - lap;
-            double needed = (rest * litresPerLap) + marginL; // the rest, and the margin to reach the box with
-            double fill = Math.Min(tankL, BoxAheadWatch.Fill(needed, tankL, plan, spareL));
-            stint = Math.Max(1, Math.Min(rest, StintLaps(fill, litresPerLap, marginL)));
+            double needed = ((rest + held.Laps(rest)) * litresPerLap) - tank;
+            double add = Math.Min(BoxAheadWatch.StopLitres(needed, tank, tankL, plan, spareL), Math.Max(0, tankL - tank));
+            tank += add;
+            // To the flag when the stop put in all the box call wanted, its reserve too (12-29: on a tank that held the laps but not
+            // the reserve, Pocono's plan lost a stop the box call makes); else the laps to the box with the margin.
+            stint = add >= needed - 1e-6 ? rest : Math.Max(1, Math.Min(rest, StintLaps(tank, litresPerLap, marginL)));
             int after = rest - stint; // laps left after the next stop: one stop covers them when they fit in a tank
             bool beforeLast = after > 0 && (after * litresPerLap) + marginL <= tankL;
             bool take = tyres.Take(lapsOnSet * litresPerLap, stint * litresPerLap)

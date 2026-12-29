@@ -13,7 +13,13 @@ public class BoxAheadTests
     [InlineData(120, (int)Strategy.AggressiveTwo, 19.88, 60)] // Full, then even: no spare
     [InlineData(120, (int)Strategy.FullTanks, 19.88, 120)]
     public void FillWithTheSpare(double neededL, int strategy, double spareL, double fill) =>
-        Assert.Equal(fill, BoxAheadWatch.Fill(neededL, 84.8, (Strategy)strategy, spareL), 6);
+        Assert.Equal(fill, BoxAheadWatch.Fill(neededL, 0, 84.8, (Strategy)strategy, spareL), 6);
+
+    /// <summary>Motegi, Full, then even with spare (12-29): arriving with 1.9 L and 84.3 L to go, the tank must hold 86.2 L, more than
+    /// its 84.8: two stops, so the even half and the spare (62.15 L), not a brimmed tank and a lap's splash after it.</summary>
+    [Fact]
+    public void TheStopsCountWhatHeArrivesWith() =>
+        Assert.Equal(42.15 + 20, BoxAheadWatch.Fill(84.3, 1.9, 84.8, Strategy.FullThenEvenSpare, 20), 6);
 
     [Theory]
     [InlineData(BoxAheadCall.Within, 3, "Box within 3 laps to stay ahead of the leader, no extra stop")]

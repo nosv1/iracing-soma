@@ -345,12 +345,11 @@ internal sealed class BoxAheadWatch
         }
         double toEntry = session.PitEntryPct is { } entry ? (((entry - me.LapDist) % 1) + 1) % 1 : 1 - Math.Max(0, me.LapDist);
         double atEntryL = Math.Max(0, session.FuelLevelL - (toEntry * perLap));
-        double tankSpace = Math.Max(0, (session.Info?.FuelMaxL ?? 0) - atEntryL);
         // The laps after the stop: only the part every stop costs comes off (not the fill or the tyres), the safe side (12-20).
         int lapsLeft = Prior is { FixedS: > 0 } prior ? session.HisLapsLeftAfterStop(prior.FixedS) ?? plan.LapsLeft : plan.LapsLeft;
         double needed = FuelWatch.FillLitres(plan with { LapsLeft = lapsLeft }, perLap, fuel.ReserveLaps(session, lapsLeft, Prior?.FixedS ?? 0));
         double spareL = Strategy == Strategy.FullThenEvenSpare ? fuel.LitresFor(SpareMinutes) : 0;
-        double litres = Math.Ceiling(Math.Min(Fill(needed, session.Info?.FuelMaxL ?? 0, Strategy, spareL), tankSpace));
+        double litres = StopLitres(needed, atEntryL, session.Info?.FuelMaxL ?? 0, Strategy, spareL);
         double ageAtEntryL = SetAgeL + (session.FuelLevelL - atEntryL);
         PitRule rule = session.Info?.Weekend.PitRule ?? PitRule.FuelThenTyres;
         double fillS = Prior is { LitresPerS: > 0 } rate ? litres / rate.LitresPerS : 0;
@@ -383,16 +382,32 @@ internal sealed class BoxAheadWatch
         return beforeLast && TyresBeforeShortLast(ageL, fuel.LapsToFlag * fuel.PerLap, last <= next, tankL, TyreLifePercent, tyresS);
     }
 
+    /// <summary>What the box call sets at a stop: <paramref name="neededL"/> (the litres to the flag with the reserve, less what he
+    /// arrives with) split by the strategy (<see cref="Fill"/>), up to the space in the tank, in whole litres. The briefing's
+    /// strategies and the grid plan fill so too (12-29, his: "the briefing's fill should match what is actually performed in race
+    /// if all goes to plan"). Unknown tank: what's needed.</summary>
+    public static double StopLitres(double neededL, double arriveL, double tankL, Strategy strategy, double spareL)
+    {
+        if (!(neededL > 0))
+        {
+            return 0;
+        }
+        double fill = Fill(neededL, arriveL, tankL, strategy, spareL);
+        return Math.Ceiling(tankL > 0 ? Math.Min(fill, Math.Max(0, tankL - arriveL)) : fill);
+    }
+
     /// <summary>This stop's fill: what's needed to the end, or under the aggressive strategies an equal share of it over
     /// the stops still needed (each at most a tank). Aggressive two only starts full, so its stops are aggressive's, plus
-    /// <paramref name="spareL"/> (up to a tank) when another stop is still to come (his, 12-27).</summary>
-    public static double Fill(double neededL, double tankL, Strategy strategy, double spareL = 0)
+    /// <paramref name="spareL"/> (up to a tank) when another stop is still to come (his, 12-27). The stops are counted on what the
+    /// tank must hold, the <paramref name="arriveL"/> he arrives with too (12-29, Motegi: 84.3 L needed on 1.9 L fits a tank but not
+    /// the 82.9 L of space, so it counted one stop, filled to the brim and left a splash of a lap).</summary>
+    public static double Fill(double neededL, double arriveL, double tankL, Strategy strategy, double spareL = 0)
     {
         if (strategy is not (Strategy.Aggressive or Strategy.AggressiveTwo or Strategy.FullThenEvenSpare) || tankL <= 0 || neededL <= 0)
         {
             return neededL;
         }
-        double stops = Math.Ceiling(neededL / tankL), even = neededL / stops;
+        double stops = Math.Ceiling((neededL + Math.Max(0, arriveL)) / tankL), even = neededL / stops;
         return strategy == Strategy.FullThenEvenSpare && stops > 1 && spareL > 0 ? Math.Min(tankL, even + spareL) : even;
     }
 
