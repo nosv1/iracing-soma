@@ -46,6 +46,8 @@ internal sealed class WebUi : IDisposable
         new("spotIntro", "Where the spots are", Ex("as you pass spot 2, first lap of practice and qualifying", new SpotFact(2)), true, [Moment.OnChange]),
         new("turnIntro", "Turn numbers", Ex("first out lap of practice: each turn on the Track tab (yours, else Soma's picks), just before you reach it",
             new TurnFact([3]), new TurnFact([8, 9])), true, [Moment.OnChange]),
+        new("minSpeed", "Minimum speeds", Ex("practice, on the way out of each turn: your slowest speed there against your best lap's, when it's far enough off. Not on the out lap or after going off",
+            new MinSpeedFact(5, -4), new MinSpeedFact(8, 3)), true, [Moment.OnChange]),
         new("qualifyingResult", "Qualifying result", Ex("after each of your laps; places lost, on track at spot 1 or spot 2, in the pits as results come in; and where you qualified when it ends",
             new QualifyingFact(6, 0.5, 4, 0.3, QualifyingCall.FirstLap), new QualifyingFact(6, 0.2, null, null, QualifyingCall.Improved) { Before = 6 },
             new QualifyingFact(6, null, null, null, QualifyingCall.Invalid) { Before = 6 },

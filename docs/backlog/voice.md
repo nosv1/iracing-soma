@@ -8,6 +8,8 @@
 - **Chat out of the seat**: talk strategy before a race
 - **Render ahead**: the lines still made at the last moment
 - **Voices**: speed per voice, Australian, personalities
+- **Voice notes**: what you said, as text, live and in the debrief
+- **A pip while a call plays**: no pip after the key while Soma talks
 
 Parked:
 
@@ -81,6 +83,20 @@ Parked:
 - **Kokoro dials** (12-08): per-voice speed (the 1.2x "Soma ready." showed it matters), blends.
 - **Australian voice** (12-08): Kokoro has only American and British English; look at other engines.
 - **Voice personalities**: traits → voice, speed, and a wording set; wording is the bigger part.
+
+### Voice notes
+
+- **Voice notes** (12-28, his, before Motegi practice: "I can use the push to talk for Soma as a note-taking application
+  too"). 30 clips that drive, nearly all notes: setup changes, how the car felt, bugs, ideas. Wanted: a live transcript (he
+  expected What Soma said to show his words), a "what I said" filter there, and his notes in the debrief by lap and turn.
+  Whisper small, primed, got nearly all of them afterwards; misheard: "exit of 8" as "exit of A", "9 TC" as "90C". The
+  `claude/ask-pieces` branch keeps each clip in the call log as said by "you": build on that.
+
+### A pip while a call plays
+
+- **A pip while a call plays** (12-28, his voice notes 17:48 "sometimes there's no beeps after my push to talk", 18:05 "I'm
+  gonna guess it breaks when I'm trying to talk over Soma"). By design the pip is skipped while a call plays (human test
+  Question clips); he didn't know, so the app should say so or pip anyway. With minimum speeds on, it happened often.
 
 ### Hold and repeat
 

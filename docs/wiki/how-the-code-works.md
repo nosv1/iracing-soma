@@ -197,6 +197,19 @@ keeps the last 200 calls for the page's "What Soma said" tab.
   before, Typical, Best; Fuel, Incidents allowed, weather), what happened on the Debrief (Finished, iRating, Laps, Qualifying, Typical, Best; Fuel,
   Incidents, weather). The briefing's field, allowance and weather come with the loaded session: the weather is the latest frame's (`Frame.Weather`),
   the Debrief's the whole session's.
+- **His tyres lap by lap in the Debrief** (12-28, his: "just because I pit doesn't mean I took new tires ... just assume it's linear"):
+  `TyreAge.cs` in Core, from races.db's readings (each stop's tread, the tyres that came in, and the session's last). The Laps table's
+  **Set** is laps on the set (its oldest tyre), "new" on the first lap of a new one; **Tread %** is the most worn tyre's, a straight
+  line between readings, none after the last. A new tyre is told by the readings, not by a stop: iRacing saw it changed, or a reading
+  is above the one before (tread never grows; Motegi 12-28, a garage reset at lap 31 gave a new set with no tyres changed). A reading
+  the same as the one before over laps is iRacing's held value and doesn't count. With no reading before his first lap (most races),
+  the first set is taken as new and the hint says so. A stop before his first crossing (a sit in the stall) is read at lap 0.
+- **Lap time, fuel and tread** (12-28, his: "a chart for lap times vs fuel vs tread percent ... as pop out window"): a button
+  at the top of the Laps panel opens it over the page (a `<dialog>`, drawn when opened; Esc, Close or a click outside shuts it).
+  Three charts on one lap axis, each its own scale: lap time (pace laps only: not pit, caution or a run's first lap; a lap far off
+  sits at the top as an arrow, the same range as the rival chart's, `paceRange`), the tank at the line, and the Laps table's
+  Tread %. Pit laps are dashed lines through all three, cautions shaded; one line follows the pointer and reads all three for
+  the lap. All in `debrief.js`, from the data the Laps table already has.
 - **What only a race has in the Debrief** (12-25, his: "do each of those"): `DebriefRace.cs`, all from races.db.
   - **Place by lap** (`PlaceByLap.cs`) is counted from the line crossings of his class: one more than the cars that did that lap before him.
     iRacing's own place (`laps.position`) isn't used: at the line it's still the lap before's, and it's over every class. A lap under half the car's
@@ -310,6 +323,7 @@ the unit tests and fixtures).
 | `StartingGrid.cs` | The grid in the briefing: his class in order, and what each finish is worth |
 | `StartWindow.cs` | The post-green window where iRacing's spotter data is wrong |
 | `Tyres.cs` | Tyres against track wetness |
+| `TyreAge.cs` | His tyres lap by lap for the Debrief: laps on the set, tread straight between readings |
 | `Yellows.cs` | Which car caused the yellow |
 | **Soma.App** | |
 | `AudioOut.cs` | One output device; spotter cuts off the engineer |

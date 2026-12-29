@@ -339,6 +339,16 @@ by default: "P5 gained 0.4, 1.8 behind". Nobody gaining: nothing. Gap measured w
 First lap of each practice and qualifying session: "Radio call 1", "Radio call 2" as he passes the
 spots, on track only, once per session.
 
+## Minimum speeds in practice (12-28)
+
+His, before Motegi practice: "that's actually useful" (the ACC Soma had live minimum speeds, jumpy there; iRacing's speed comes
+60 times a second). On the way out of each turn (the Track tab's, his else Soma's picks): his slowest speed there against his
+best green lap's, "Turn 5, 4 slower" / "Turn 8, 3 faster", in km/h. A turn's stretch runs halfway back to the turn before (at
+most 300 m) and halfway on to the next (at most 150 m: said on the way out, not down the straight). Said from 3 km/h off up to
+25 (a spin isn't a corner speed), both settings in the call's panel. Not on the out lap, not after going off or onto pit road in
+the stretch, nothing until he has a green lap after lap 1. Code: `Soma.Core/MinSpeed.cs`. Wording and numbers are Claude's
+placeholders.
+
 Incidents are said by kind and total (12-09): "Off track, you're at 2x" (1x off track, 2x loss of
 control, 4x contact). Strength of field and the iRating line: on joining and at Race start (the grid),
 races only.
