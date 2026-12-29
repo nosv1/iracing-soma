@@ -93,8 +93,8 @@ internal static class RecordingArchiver
     private const int MoveTries = 5;
     private static readonly TimeSpan MoveWait = TimeSpan.FromMilliseconds(300);
 
-    /// <summary>Windows refuses the move for a moment after the files were written (a scan of them, seen in the tests 12-13
-    /// and 12-16), so a few tries; the last one throws.</summary>
+    /// <summary>Windows refuses the move for a moment after the files were written (a scan of them, seen in the tests 12-13,
+    /// 12-16 and 12-28), so a few tries; the last one throws. Every folder move here goes through it.</summary>
     private static void MoveWhenFree(string from, string to)
     {
         for (int i = 1; i < MoveTries; i++)
@@ -191,7 +191,7 @@ internal static class RecordingArchiver
             }
         }
         CopyQuestionClips(rawDir, partial);
-        Directory.Move(partial, final);
+        MoveWhenFree(partial, final); // just written, so scanned too (12-28: two tests refused once in about 12 runs)
     }
 
     /// <summary>Most question clips one recording keeps; past it the recording stays raw rather than lose any.</summary>
