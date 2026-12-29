@@ -37,9 +37,11 @@ internal static class GridPlan
             tank -= stint * litresPerLap; // arriving in the box
             int rest = lapsLeft - lap;
             double needed = ((rest + held.Laps(rest)) * litresPerLap) - tank;
-            tank += Math.Min(BoxAheadWatch.StopLitres(needed, tank, tankL, plan, spareL), Math.Max(0, tankL - tank));
-            // To the flag if the tank covers it (the last stint needs no margin for a box), else the laps to the box with the margin.
-            stint = tank >= (rest * litresPerLap) - 1e-6 ? rest : Math.Max(1, Math.Min(rest, StintLaps(tank, litresPerLap, marginL)));
+            double add = Math.Min(BoxAheadWatch.StopLitres(needed, tank, tankL, plan, spareL), Math.Max(0, tankL - tank));
+            tank += add;
+            // To the flag when the stop put in all the box call wanted, its reserve too (12-29: on a tank that held the laps but not
+            // the reserve, Pocono's plan lost a stop the box call makes); else the laps to the box with the margin.
+            stint = add >= needed - 1e-6 ? rest : Math.Max(1, Math.Min(rest, StintLaps(tank, litresPerLap, marginL)));
             int after = rest - stint; // laps left after the next stop: one stop covers them when they fit in a tank
             bool beforeLast = after > 0 && (after * litresPerLap) + marginL <= tankL;
             bool take = tyres.Take(lapsOnSet * litresPerLap, stint * litresPerLap)

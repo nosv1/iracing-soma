@@ -62,6 +62,18 @@ public class GridPlanTests
         Assert.Equal([true, false], plan.StopTyres);
     }
 
+    /// <summary>Pocono's ARCA tank and burn (35.4 L, 2.04 L a lap, an oval's 1.1-lap margin; 12-29, the `20261209-195604` golden lost
+    /// a stop): 33 laps from full, lap 16 the first stop, 17 laps left. A tank holds 17.3 laps, but not with the box call's reserve on
+    /// an oval (0.3 spare, the overtime lap, 3 % over the 17: 18.8 laps), so the box call brims it and a splash follows. Counted on the
+    /// tank alone the plan made it one stop; with the reserve, as the box call does, two.</summary>
+    [Fact]
+    public void TheLastStintHoldsTheBoxCallsReserve()
+    {
+        var oval = new TyreRule(Oval: true, FullTankL: 35.4, LifePercent: 150, TyresS: 21);
+        Assert.Equal([16, 32], GridPlan.FromFuel(35.38, 35.38, 2.04, 33, 1.1 * 2.04, oval, Strategy.FullTanks, 0, new StopReserve(1.3, 3))!.StopLaps);
+        Assert.Equal([16], GridPlan.FromFuel(35.38, 35.38, 2.04, 33, 1.1 * 2.04, oval)!.StopLaps); // no reserve: the tank holds the 17
+    }
+
     /// <summary>Unknown burn, laps or tank: no plan.</summary>
     [Theory]
     [InlineData(15, 106, 0, 10)]

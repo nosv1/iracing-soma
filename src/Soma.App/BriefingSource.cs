@@ -167,7 +167,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         RaceLength quali = ask.Quali ?? Given(now?.Quali) ?? (BriefingData.LastQualifying(db, ask.TrackId, ask.CarId) is var (ql, qs) && (ql is not null || qs is not null)
             ? new RaceLength(ql, ql is null ? qs / 60 : null) : new RaceLength(null, null));
         double reserve = FuelWatch.Reserve(settings.FuelSpareLaps, extraLap: facts.Kind != "road"); // a timed race's is in the plan's laps
-        RacePlan? plan = Briefing.Plan(facts.RaceInputs() with { MarginL = MarginL(facts, settings) }, length, reserve, StopCosts.Measured with
+        RacePlan? plan = Briefing.Plan(facts.RaceInputs() with { MarginL = MarginL(facts, settings), OverPercent = settings.FuelBurnOverPercent }, length, reserve, StopCosts.Measured with
         {
             BoxInS = facts.BoxInS ?? 0,
             LaunchS = facts.LaunchS ?? 0,
