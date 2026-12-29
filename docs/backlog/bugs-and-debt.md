@@ -13,6 +13,7 @@
 - **Tags that link twins across sessions**: Claude's map of where else a thing lives, kept in the code
 - **Mutation testing's holes**: changes no test catches, the fuel math next
 - **Tests that fail under load**: the archiver's clip copy, two of four full runs; a briefing test once
+- **Test drives aren't practice**: no best-lap call, the box call unchecked
 
 Parked:
 
@@ -24,7 +25,8 @@ Parked:
 
 - **Replays don't have the track's call windows** (12-25, Claude, from the sweep after the races.db numbers). Live, a call waits for a calm stretch
   worked out from his laps there (`RecordedBins`); the golden transcripts have none, so they can't test when a call is said. The same fix as
-  `tests/priors.json` would move the time of many lines at once: do it alone, and read that diff by itself.
+  `tests/priors.json` would move the time of many lines at once: do it alone, and read that diff by itself. The same gap (12-28, Claude): replays get
+  no turns either, so the turn numbers and minimum speeds never show in a golden; their own tests feed `tests/turns.json`.
 
 ### Lone qualifying counts cars that aren't on his track
 
@@ -102,6 +104,13 @@ Parked:
   and passed every time alone or in the fast run. Not from that branch's change (no archiver code touched). Find what it shares
   with the tests running beside it (a folder, a clock-named file) before trusting the archive's clip copy. A second, 12-28:
   `BriefingDbTests.TsukubaBeforeGreenHasItsSource` failed once the same way (full run, passes alone); maybe one cause.
+
+### Test drives aren't practice
+
+- **Test drives aren't practice** (12-28, his voice notes 17:46 "No new PB call?" and 17:52 "No box this lap call?", Motegi
+  test drive `20261228-170539`). iRacing's test drive isn't a Practice session (Soma reads it as Unknown); the best-lap call
+  takes practice and races only, so no personal best was said. The turn numbers and minimum speeds take Unknown as practice.
+  The box call: not checked (it works from a race's length). Sweep every `SessionType.Practice` gate for the same.
 
 ### Stop cost leftovers
 

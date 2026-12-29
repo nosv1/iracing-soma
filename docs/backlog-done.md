@@ -13,6 +13,18 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
   lap-31 garage reset: 0 changed, 70 % in, 94 % at the end). `TyreAge.cs`, `TyreAgeTests` (by hand, and the Motegi drive from races.db).
   No builder bump: stops and the session's end reading already had the tread. Asked for in chat, no backlog entry before.
 
+- **Minimum speeds in practice** (12-28, his: "in my old ACC Soma, I had it in practice telling my min speeds through
+  corners"; "that's actually useful"; commit `d53b847`, branch `claude/min-speed`). Never an entry: asked for and built the
+  same evening. "Turn 5, 4 slower" on the way out of each turn against his best green lap's, from 3 km/h off up to 25 (the
+  Practice tab's Minimum speeds panel). Driven the same night at Motegi (`20261228-170539`): "useful". He merged it
+  expecting it to go by section later: that, and which lap it's against, are the entry Minimum speeds, next.
+
+- **Save a stop's tyres** (12-28, his: "Let's fix the strategy bugs"; commit `b3b0449`, branch `claude/min-speed`). Never an
+  entry: found in his question that evening ("22 seconds quicker if you can save that much"). 21 s of it was the tyre change
+  the two-stop plans took and Save a stop didn't, because a set's life counts in litres and a saving burn uses fewer. Its laps
+  now count at the push burn; the strategy lines age a set by the litres burnt on it, as the live box call does; the Stints
+  row reads the strategy's own tyre stops. Left open: Tyres at the stop before a short last stint (the tyres page).
+
 - **Mutation testing's holes: the fuel calls** (12-28, same run; his: "lets keep grinding through this"; branch `claude/fuel-tests`).
   `FuelTests`, `FuelWindowTests`, by hand: the first line after the plan quiet when the fuel keeps to it (his, 12-20: a stop already
   passed, one lap off, to the end with and without a stop left), only the first line; the leader's one more lap only when the fuel
