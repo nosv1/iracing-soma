@@ -16,6 +16,9 @@ internal sealed record DebriefStop(int Lap, double? LaneS, double? StoppedS, dou
 
     /// <summary>Came in under a black flag that came out since the stop before (12-24: a drive-through read as a stop).</summary>
     public bool BlackFlag { get; init; }
+
+    /// <summary>When he reached pit road, the session's clock (s); null when races.db has none.</summary>
+    public double? InAtS { get; init; }
 }
 
 internal sealed record DebriefIncident(int Lap, double LapPct, int Added, int Total);
@@ -55,6 +58,10 @@ internal sealed record DebriefReport(DebriefSession Session, double? TrackLength
     /// <summary>His tread at the session's last reading, % (LF, RF, LR, RR; builder 11, 12-23): after the flag in a race, the
     /// set as it finished. Null before builder 11.</summary>
     public double?[]? TreadEnd { get; init; }
+
+    /// <summary>His tyres lap by lap (12-28, his): laps on the set and the tread left, from the readings; one per lap in
+    /// <see cref="DebriefReport.Laps"/>.</summary>
+    public List<TyreAgeLap> Tyres { get; init; } = [];
 
     public double SlowPercent { get; init; } = Debrief.DefaultSlowPercent;
 
@@ -169,12 +176,15 @@ internal sealed class DebriefSource(string dbPath)
         List<DebriefSection> trackSections = DebriefSections.Of(cuts, turnPcts);
         List<DebriefSectionLap> sectionLaps = DebriefSections.Laps(Crossings(db, key, me),
             LineGrid.For(BriefingData.Dbl(ev[1]) ?? 0), trackSections);
+        List<DebriefStop> stops = Stops(db, key, me);
+        double?[]? treadEnd = TreadEnd(db, key);
         return new DebriefReport(SessionOf(row), BriefingData.Dbl(ev[1]), BriefingData.Dbl(ev[2]), laps, runs,
-            Stops(db, key, me), Incidents(db, key), Pace(db, key, me, laps, Both(laps) ? false : null), fuelCostSPerKg)
+            stops, Incidents(db, key), Pace(db, key, me, laps, Both(laps) ? false : null), fuelCostSPerKg)
         {
             PaceWet = Both(laps) ? Pace(db, key, me, laps, wet: true) : null,
             FuelCostMeasured = fuelCostMeasured,
-            TreadEnd = TreadEnd(db, key),
+            TreadEnd = treadEnd,
+            Tyres = TyreAge.Of([.. laps.Select(l => l.Lap)], TreadReadings(stops, treadEnd, laps, FirstLineS(db, key, me))),
             SlowPercent = slowPercent,
             Sections = trackSections,
             SectionsMine = mine,
@@ -292,7 +302,7 @@ internal sealed class DebriefSource(string dbPath)
     private static List<DebriefStop> Stops(RaceDb db, object[] key, int me) =>
         [.. db.Rows("""
             SELECT lap, lane_s, stopped_s, fuel_added_l, tyres_changed, wear_lf, wear_rf, wear_lr, wear_rr, repair_s, opt_repair_s,
-              opt_repair_done_s,
+              opt_repair_done_s, in_at_s,
               EXISTS (SELECT 1 FROM flags f WHERE f.recording = $p0 AND f.subsession_id = $p1 AND f.session_num = $p2 AND f.car_idx = $p3
                 AND f.flag = 'black' AND f.at_s < stops.in_at_s AND f.at_s > COALESCE((SELECT MAX(b.in_at_s) FROM stops b
                 WHERE b.recording = $p0 AND b.subsession_id = $p1 AND b.session_num = $p2 AND b.car_idx = $p3 AND b.in_at_s < stops.in_at_s), -1))
@@ -303,8 +313,27 @@ internal sealed class DebriefSource(string dbPath)
             [BriefingData.Dbl(r[5]), BriefingData.Dbl(r[6]), BriefingData.Dbl(r[7]), BriefingData.Dbl(r[8])], BriefingData.Dbl(r[9]), BriefingData.Dbl(r[10]))
             {
                 OptRepairDoneS = BriefingData.Dbl(r[11]),
-                BlackFlag = BriefingData.Int(r[12]) == 1,
+                InAtS = BriefingData.Dbl(r[12]),
+                BlackFlag = BriefingData.Int(r[13]) == 1,
             })];
+
+    /// <summary>When he first crossed the line in the session; null before he has.</summary>
+    private static double? FirstLineS(RaceDb db, object[] key, int me) =>
+        db.Rows("""
+            SELECT MIN(crossed_at_s) FROM laps WHERE recording = $p0 AND subsession_id = $p1 AND session_num = $p2 AND car_idx = $p3
+            """, [.. key, me]).FirstOrDefault() is { } r ? BriefingData.Dbl(r[0]) : null;
+
+    /// <summary>His tread readings in time order: each stop's (the tyres that came in), then the session's last, after his last lap.</summary>
+    private static List<TreadReading> TreadReadings(List<DebriefStop> stops, double?[]? end, List<DebriefLap> laps, double? firstLineS)
+    {
+        List<TreadReading> readings = [.. stops.Take(TyreAge.MaxReadings - 1).Select(s =>
+            new TreadReading(TyreAge.ReadAfter(Math.Max(0, s.Lap), s.InAtS, firstLineS), s.TreadLeft, s.TyresChanged))];
+        if (end is { Length: TyreAge.Tyres } && laps.Count > 0)
+        {
+            readings.Add(new TreadReading(laps.Max(l => l.Lap), end, 0));
+        }
+        return readings;
+    }
 
     private static double?[]? TreadEnd(RaceDb db, object[] key) =>
         db.Rows("""

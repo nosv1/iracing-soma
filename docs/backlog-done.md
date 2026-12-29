@@ -6,6 +6,18 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-28
 
+- **Lap time, fuel and tread chart** (12-28, his: "were gonna need a chart for lap times vs fuel vs tread percent", "in the debrief
+  somehow either as pop out window or expandable window"; branch `claude/debrief-tyre-age`). Never an entry: asked for and built
+  the same evening, on the tyre age it reads. A button in the Laps panel opens three charts on one lap axis; how it works in the
+  wiki, How the code works.
+
+- **His tyres lap by lap in the Debrief** (12-28, his: "the laps panel should show when I'm on new tires, or show the tire age per lap.
+  Because just because I pit doesn't mean I took new tires ... just assume it's linear"; branch `claude/debrief-tyre-age`). The Laps
+  table's **Set** (laps on the set, "new" on a new set's first lap) and **Tread %** (the most worn tyre, straight between readings; each
+  tyre in the hint). A new set is told by the readings, not a stop: tyres changed, or a reading above the one before (Motegi 12-28, the
+  lap-31 garage reset: 0 changed, 70 % in, 94 % at the end). `TyreAge.cs`, `TyreAgeTests` (by hand, and the Motegi drive from races.db).
+  No builder bump: stops and the session's end reading already had the tread. Asked for in chat, no backlog entry before.
+
 - **Minimum speeds in practice** (12-28, his: "in my old ACC Soma, I had it in practice telling my min speeds through
   corners"; "that's actually useful"; commit `d53b847`, branch `claude/min-speed`). Never an entry: asked for and built the
   same evening. "Turn 5, 4 slower" on the way out of each turn against his best green lap's, from 3 km/h off up to 25 (the

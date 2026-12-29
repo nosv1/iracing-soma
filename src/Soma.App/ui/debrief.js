@@ -123,10 +123,12 @@
     const w = v.w && !v.w.error ? v.w : null, shown = vs && vs.key === v.key ? vs : null, box = $("db-laps");
     if (!box) return;
     const scrolled = box.querySelector(".db-scroll")?.scrollLeft ?? 0;
-    box.innerHTML = (shown ? shown.error ? `<p class="note">${esc(shown.error)}</p>` : versusChart(shown) : "") + placeChart(v.d, shown && !shown.error ? shown : null) + lapsTable(v.d, w, shown && !shown.error ? shown : null);
+    const trio = trioScale(v.d) ? `<button type="button" class="db-trio-open">Lap time, fuel and tread chart</button><dialog class="db-trio" aria-label="Lap time, fuel and tread"></dialog>` : "";
+    box.innerHTML = trio + (shown ? shown.error ? `<p class="note">${esc(shown.error)}</p>` : versusChart(shown) : "") + placeChart(v.d, shown && !shown.error ? shown : null) + lapsTable(v.d, w, shown && !shown.error ? shown : null);
     box.querySelector(".db-scroll").scrollLeft = scrolled;
     if (shown && !shown.error) hoverVersus(box, shown);
     hoverPlaces(box, v.d, shown && !shown.error ? shown : null);
+    trioButton(box, v.d);
   }
 
   function draw(v) {
@@ -194,7 +196,8 @@
   // Wet and dry apart (12-20, his): a heading where the track changes, and each lap against the best of its own kind.
   // Against a driver, two more columns: the lap he was on at the time, and the two lap times apart. His lap is a tick on the bar.
   function lapsTable(d, w, against) {
-    const beside = new Map((against?.rows ?? []).map(r => [r.lap, r])), kinds = new Map((against?.mine ?? []).map(l => [l.lap, l])), wide = against ? 10 : 8;
+    const beside = new Map((against?.rows ?? []).map(r => [r.lap, r])), kinds = new Map((against?.mine ?? []).map(l => [l.lap, l])), wide = against ? 12 : 10;
+    const tyresOf = new Map((d.tyres ?? []).map(t => [t.lap, t]));
     const weatherOf = new Map((w?.laps ?? []).map(l => [l.lap, l]));
     const bestOf = wet => { const t = d.laps.filter(l => l.wet === wet && l.timeS > 0 && !l.pitRoad).map(l => l.timeS); return t.length ? Math.min(...t) : 0; };
     const bests = { wet: bestOf(true), dry: bestOf(false) }, mixed = d.laps.some(l => l.wet) && d.laps.some(l => !l.wet);
@@ -209,10 +212,20 @@
       const w = l.timeS > 0 && !l.pitRoad ? Math.max(2, Math.min(100, (l.timeS - zero) / span * 100)) : 0;
       prev = l;
       return head + `<tr class="${l.pitRoad ? "pit" : ""}${l.timeS === best ? " best" : ""}"><td>${l.lap}</td><td>${l.pitRoad ? "pit" : lapTime(l.timeS)}</td>`
-        + `${against ? versusCells(beside.get(l.lap), kinds.get(l.lap)) : ""}<td class="db-bar"><div><i style="width:${w}%"></i>${against ? versusTick(beside.get(l.lap), zero, span) : ""}</div></td><td>${n(l.fuelL)}</td><td>${n(burn, 2)}</td><td class="db-inc">${up}</td>${lapWeather(weatherOf.get(l.lap))}</tr>`;
+        + `${against ? versusCells(beside.get(l.lap), kinds.get(l.lap)) : ""}<td class="db-bar"><div><i style="width:${w}%"></i>${against ? versusTick(beside.get(l.lap), zero, span) : ""}</div></td><td>${n(l.fuelL)}</td><td>${n(burn, 2)}</td>${lapTyres(tyresOf.get(l.lap))}<td class="db-inc">${up}</td>${lapWeather(weatherOf.get(l.lap))}</tr>`;
     }).join("");
     const versusHead = against ? `<th title="${esc(against.rival.name)}'s lap at the same moment; the small number is its lap when it isn't yours">${esc(shortName(against.rival.name))}</th><th title="Your lap time less theirs: + you were slower, − you were quicker">You ±</th>` : "";
-    return `<div class="db-scroll"><table class="db-t db-laps-t"><thead><tr><th>Lap</th><th>Time</th>${versusHead}<th class="db-bar" title="how far the lap was off ${mixed ? "your best on that track, wet or dry" : against ? "the best lap of you both" : "your best"}: a full bar is 4 % or more${against ? "; the tick is theirs" : ""}">Off best</th><th title="litres in the tank at the end of the lap">Fuel</th><th title="litres the lap used">Used</th><th title="incident points on the lap">Inc</th><th title="the track's temperature, on average over the lap">°C</th><th title="km/h, and where the wind came from, on average over the lap; ~ from all over">Wind</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="db-scroll"><table class="db-t db-laps-t"><thead><tr><th>Lap</th><th>Time</th>${versusHead}<th class="db-bar" title="how far the lap was off ${mixed ? "your best on that track, wet or dry" : against ? "the best lap of you both" : "your best"}: a full bar is 4 % or more${against ? "; the tick is theirs" : ""}">Off best</th><th title="litres in the tank at the end of the lap">Fuel</th><th title="litres the lap used">Used</th><th title="laps on this set of tyres, this one included; new: a new set went on before it. Told by the tread readings, not by a stop: a stop can be fuel only">Set</th><th title="tread left on the most worn tyre at the end of the lap, %: a straight line between iRacing's readings (in the box, and when you leave the track); – after the last reading">Tread %</th><th title="incident points on the lap">Inc</th><th title="the track's temperature, on average over the lap">°C</th><th title="km/h, and where the wind came from, on average over the lap; ~ from all over">Wind</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  // His tyres on a lap (12-28, his: "just because I pit doesn't mean I took new tires"): laps on the set, "new" where one went on, and
+  // the tread left on the most worn tyre, with each tyre's in the hint.
+  const TYRES = ["LF", "RF", "LR", "RR"];
+  function lapTyres(t) {
+    if (!t) return "<td>–</td><td>–</td>";
+    const set = t.newTyres === 4 ? "new" : t.newTyres ? `${t.newTyres} new` : t.lapsOnSet;
+    const each = t.tyres.map((v, i) => `${TYRES[i]} ${v == null ? "–" : Math.round(v)}`).join(" \u00b7 ");
+    const hint = t.treadPct == null ? "no reading after this lap yet" : each + (t.assumed ? "; the set taken as new: no reading before your first lap" : "");
+    return `<td title="${t.lapsOnSet} ${t.lapsOnSet === 1 ? "lap" : "laps"} on the set">${set}</td><td title="${esc(hint)}">${t.treadPct == null ? "–" : Math.round(t.treadPct)}</td>`;
   }
   const shortName = name => { const w = name.replace(/\d+$/, "").trim().split(/\s+/).filter((x, i) => i === 0 || !/^(jr|sr|i{1,3}|iv|v)\.?$/i.test(x)); return w[w.length - 1] || name; };
   // Why a lap isn't pace, in a word; "" when it is.
@@ -229,15 +242,20 @@
   // Both lap times over the session's clock (one time axis, lower is quicker), so a lap down doesn't shift one against the other. Only
   // pace laps are joined; pit and caution laps are marked at the foot. A lap far off both typicals sits at the top edge as an arrow.
   const VS = { w: 480, h: 230, l: 44, r: 10, t: 16, b: 40 };
+  // How far up a lap-time chart goes, from its pace laps sorted quickest first: past the slowest normal lap, so one far off
+  // doesn't squash the rest (it sits at the top edge as an arrow).
+  function paceRange(pace) {
+    const low = pace[0], mid = pace[Math.floor(pace.length / 2)], wide = pace[Math.floor(pace.length * 0.95)];
+    const high = Math.min(pace[pace.length - 1], Math.max(wide, mid + (mid - low)) + (mid - low) * 0.25), pad = Math.max((high - low) * 0.06, 0.01);
+    return { low: low - pad, high: high + pad };
+  }
   function versusScale(v) {
     const pace = [...v.mine, ...v.theirs].filter(l => l.pace).map(l => l.timeS).sort((a, b) => a - b);
     if (pace.length < 4 || !v.mine.length) return null;
-    const low = pace[0], mid = pace[Math.floor(pace.length / 2)], wide = pace[Math.floor(pace.length * 0.95)];
-    const high = Math.min(pace[pace.length - 1], Math.max(wide, mid + (mid - low)) + (mid - low) * 0.25), pad = Math.max((high - low) * 0.06, 0.01);
-    const from = v.mine[0].atS - (v.mine[0].timeS ?? 0), to = v.mine[v.mine.length - 1].atS;
-    return { low: low - pad, high: high + pad, from, to,
+    const { low, high } = paceRange(pace), from = v.mine[0].atS - (v.mine[0].timeS ?? 0), to = v.mine[v.mine.length - 1].atS;
+    return { low, high, from, to,
       x: at => VS.l + (at - from) / Math.max(1, to - from) * (VS.w - VS.l - VS.r),
-      y: s => VS.t + (1 - (Math.min(s, high + pad) - (low - pad)) / (high - low + 2 * pad)) * (VS.h - VS.t - VS.b) };
+      y: s => VS.t + (1 - (Math.min(s, high) - low) / (high - low)) * (VS.h - VS.t - VS.b) };
   }
   function versusChart(v) {
     const s = versusScale(v), who = shortName(v.rival.name);
@@ -321,6 +339,89 @@
       read.textContent = `Lap ${p.lap}: you ${p.place ? `P${p.place}` : "were towed, no place"}${then ? `, ${shortName(v.rival.name)} P${then.place}${then.lap !== p.lap ? ` on lap ${then.lap}` : ""}` : ""}.`;
     });
     svg.addEventListener("pointerleave", () => { at.setAttribute("hidden", ""); read.textContent = rest; });
+  }
+
+  // Lap time, fuel and tread through the session (12-28, his: "a chart for lap times vs fuel vs tread percent", in a pop-out):
+  // three charts on one lap axis, each its own scale (never two scales on one chart). Lap times are the pace laps; fuel the tank
+  // at the line; tread the most worn tyre, straight between iRacing's readings, as in the Laps table.
+  const TR = { w: 960, l: 56, r: 14, t: 34, h: 140, gap: 50, foot: 30 };
+  const TR_MAX_TICKS = 6;
+  function trioScale(d) {
+    const tyresOf = new Map((d.tyres ?? []).map(t => [t.lap, t]));
+    const laps = d.laps.map(l => ({ l, timeS: notPace(l) ? null : l.timeS, fuelL: l.fuelL, tread: tyresOf.get(l.lap)?.treadPct ?? null, set: tyresOf.get(l.lap) }));
+    const pace = laps.map(p => p.timeS).filter(t => t != null).sort((a, b) => a - b);
+    if (laps.length < 2 || pace.length < 3) return null;
+    const first = laps[0].l.lap, last = laps[laps.length - 1].l.lap, fuels = laps.map(p => p.fuelL).filter(f => f != null);
+    const treads = laps.map(p => p.tread).filter(t => t != null), lowest = treads.length ? Math.min(...treads) : 90;
+    const panels = [
+      { key: "timeS", title: "Lap time, lower is quicker (pace laps only)", ...paceRange(pace), label: t => t >= 60 ? `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}` : t.toFixed(1) },
+      { key: "fuelL", title: "Fuel in the tank at the line, L", low: 0, high: Math.max(d.tankL ?? 0, ...fuels, 1), label: f => f.toFixed(0), none: !fuels.length && "no fuel readings" },
+      { key: "tread", title: "Tread left on the most worn tyre, %", low: Math.max(0, Math.floor((lowest - 2) / 5) * 5), high: 100, label: t => t.toFixed(0), none: !treads.length && "no tread readings" },
+    ].map((p, i) => ({ ...p, top: TR.t + i * (TR.h + TR.gap) }));
+    return { laps, panels, first, last, bottom: panels[2].top + TR.h,
+      x: lap => TR.l + (lap - first) / Math.max(1, last - first) * (TR.w - TR.l - TR.r),
+      y: (p, v) => p.top + (1 - (Math.min(Math.max(v, p.low), p.high) - p.low) / Math.max(1e-9, p.high - p.low)) * TR.h };
+  }
+  // Up to TR_MAX_TICKS round values from low to high.
+  function trioTicks(low, high) {
+    const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 25, 50].find(k => (high - low) / k <= TR_MAX_TICKS - 1) ?? 100, ticks = [];
+    for (let k = Math.ceil(low / step); k * step <= high + 1e-9 && ticks.length < TR_MAX_TICKS; k++) ticks.push(k * step);
+    return ticks;
+  }
+  function trioPanel(s, p) {
+    const grid = trioTicks(p.low, p.high).map(v => { const y = s.y(p, v).toFixed(1); return `<line class="db-vs-grid" x1="${TR.l}" x2="${TR.w - TR.r}" y1="${y}" y2="${y}"/><text x="${TR.l - 6}" y="${(+y + 4).toFixed(1)}" text-anchor="end">${p.label(v)}</text>`; }).join("");
+    let path = "", up = false;
+    for (const q of s.laps) {
+      const v = q[p.key];
+      if (v == null) { up = false; continue; }
+      path += `${up ? "L" : "M"}${s.x(q.l.lap).toFixed(1)} ${s.y(p, v).toFixed(1)}`; up = true;
+    }
+    const pace = p.key === "timeS" ? s.laps.filter(q => q.timeS != null) : [];
+    const dots = pace.map(q => q.timeS > p.high ? `<path class="me" d="M${s.x(q.l.lap).toFixed(1)} ${p.top - 5}l4.5 8h-9z"/>`
+      : pace.length <= 80 ? `<circle class="me" cx="${s.x(q.l.lap).toFixed(1)}" cy="${s.y(p, q.timeS).toFixed(1)}" r="2.6"/>` : "").join("");
+    const none = p.none ? `<text x="${(TR.l + TR.w) / 2}" y="${p.top + TR.h / 2}" text-anchor="middle">${p.none}</text>` : "";
+    return `<text class="db-trio-h" x="${TR.l}" y="${p.top - 16}">${p.title}</text>${grid}<path class="db-vs-line me" d="${path}"/>${dots}${none}`;
+  }
+  function trioChart(d) {
+    const s = trioScale(d);
+    if (!s) return `<p class="note">Not enough laps at pace for the chart.</p>`;
+    const band = (q, cls) => `<rect class="${cls}" x="${(s.x(q.l.lap - 0.5)).toFixed(1)}" y="${TR.t}" width="${(s.x(q.l.lap + 0.5) - s.x(q.l.lap - 0.5)).toFixed(1)}" height="${s.bottom - TR.t}"/>`;
+    const slow = s.laps.filter(q => q.l.caution).map(q => band(q, "db-vs-caution")).join("");
+    const pits = s.laps.filter(q => q.l.pitRoad).map(q => `<line class="db-trio-pit" x1="${s.x(q.l.lap).toFixed(1)}" x2="${s.x(q.l.lap).toFixed(1)}" y1="${TR.t}" y2="${s.bottom}"/>`).join("");
+    const fresh = s.laps.filter((q, i) => i > 0 && q.set?.newTyres).map(q => `<text x="${s.x(q.l.lap).toFixed(1)}" y="${s.panels[2].top + TR.h - 6}" text-anchor="middle">${q.set.newTyres === 4 ? "new set" : `${q.set.newTyres} new`}</text>`).join("");
+    const every = Math.max(1, Math.ceil(s.laps.length / 16)), foot = s.bottom + 20;
+    const ticks = s.laps.filter((q, i) => i % every === 0).map(q => `<text x="${s.x(q.l.lap).toFixed(1)}" y="${foot}" text-anchor="middle">${q.l.lap}</text>`).join("");
+    const marks = [pits && ['<line x1="7" x2="7" y1="0" y2="14" class="db-trio-pit"/>', "pit lap"], slow && ['<rect class="db-vs-caution" width="14" height="14"/>', "caution"]].filter(Boolean);
+    return `<div class="db-vs-key">${marks.map(([shape, name]) => `<span class="mark"><svg viewBox="0 0 14 14" aria-hidden="true">${shape}</svg>${name}</span>`).join("")}</div>`
+      + `<svg class="db-vs db-trio-svg" viewBox="0 0 ${TR.w} ${foot + 8}" role="img" aria-label="Lap time, fuel and tread by lap; the numbers are in the Laps table">${slow}${pits}`
+      + s.panels.map(p => trioPanel(s, p)).join("") + fresh + ticks + `<text x="${TR.l - 6}" y="${foot}" text-anchor="end">Lap</text>`
+      + `<line class="db-vs-at" y1="${TR.t}" y2="${s.bottom}" hidden/></svg><p class="db-vs-read db-trio-read" aria-live="off">Point at a lap for its time, fuel and tread.</p>`;
+  }
+  // Pointing finds the nearest lap: one line through all three charts, its numbers under them.
+  function hoverTrio(box, d) {
+    const svg = box.querySelector(".db-trio-svg"), read = box.querySelector(".db-trio-read"), s = trioScale(d);
+    if (!svg || !s) return;
+    const at = svg.querySelector(".db-vs-at"), rest = read.textContent;
+    svg.addEventListener("pointermove", e => {
+      const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * TR.w;
+      const q = s.laps.reduce((a, b) => Math.abs(s.x(b.l.lap) - x) < Math.abs(s.x(a.l.lap) - x) ? b : a), why = notPace(q.l);
+      at.setAttribute("x1", s.x(q.l.lap)); at.setAttribute("x2", s.x(q.l.lap)); at.removeAttribute("hidden");
+      const time = why === "pit" ? "pit" : `${lapTime(q.l.timeS)}${why ? ` (${why})` : ""}`;
+      const tread = q.tread == null ? "tread –" : `tread ${Math.round(q.tread)} %, ${q.set.lapsOnSet} ${q.set.lapsOnSet === 1 ? "lap" : "laps"} on the set`;
+      read.textContent = `Lap ${q.l.lap}: ${time} · ${q.fuelL == null ? "fuel –" : `${n(q.fuelL)} L`} · ${tread}.`;
+    });
+    svg.addEventListener("pointerleave", () => { at.setAttribute("hidden", ""); read.textContent = rest; });
+  }
+  // The chart opens over the page, wide (his: "as pop out window or expandable window"); drawn when it opens.
+  function trioButton(box, d) {
+    const open = box.querySelector(".db-trio-open"), dlg = box.querySelector(".db-trio");
+    if (!open || !dlg) return;
+    open.addEventListener("click", () => {
+      dlg.innerHTML = `<div class="db-trio-top"><h3>Lap time, fuel and tread</h3><form method="dialog"><button class="db-trio-close">Close</button></form></div>${trioChart(d)}`;
+      dlg.showModal();
+      hoverTrio(dlg, d);
+    });
+    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); }); // a click outside the chart
   }
 
   // The medians by his stints, or by thirds without a stop (12-25, his): the answer in words as well as a sign.
