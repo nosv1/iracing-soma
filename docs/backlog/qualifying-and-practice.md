@@ -74,7 +74,8 @@ Parked:
 - **Minimum speeds, next** (12-28, his, after the first drive with them: Motegi test drive `20261228-170539`, 225 lines in
   75 min). "Useful"; "encouraging to hear turn whatever faster"; with the ghost car and iRacing's sector delta, "all of it
   combined helped me get a picture in my head". Not too late at most exits (lines took 1.2 s to render, median; up to 2.5).
-  **Open, his:** by section instead of by turn (his voice note 17:19: how would it sound?). Which lap it's against: his best
+  **Open, his:** by section instead of by turn (his voice note 17:19: how would it sound?; at the merge, 12-28: by turn
+  merges "with expectation to change it to per section later"). Which lap it's against: his best
   green lap this session, but he couldn't tell, nor why a turn was silent (within 3 km/h, an off, or the out lap); and the
   ghost car (iRacing's best) was ahead on a "faster" exit: another reference lap, or time lost before the turn. How it works:
   [wiki](../wiki/engineer-calls.md#minimum-speeds-in-practice-12-28).

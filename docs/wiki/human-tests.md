@@ -194,7 +194,12 @@ call the turns before relying on the numbers.
 | A turn within 3 km/h of your best | nothing | too quiet or too chatty: the panel's "from" |
 | A spin or off in a turn | nothing for that turn | |
 
-**Runs:** none yet.
+**Runs:**
+
+- 12-28, Motegi, Merc GT3, test drive (`20261228-170539`, 75 min; iRacing's test drive reads as Unknown, taken as
+  practice): 225 lines, rendered in 1.2 s median, 2.5 s at most. His: "useful", not too late at most exits, "encouraging to
+  hear turn whatever faster". Open: he couldn't tell which lap it was against, nor why a turn was silent; the ghost car was
+  ahead on a "faster" exit; by section instead of by turn (all in the backlog, Minimum speeds, next).
 
 ## Question clips
 
