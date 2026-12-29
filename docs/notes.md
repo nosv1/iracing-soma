@@ -139,7 +139,22 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
-**Handoff, 12-28 night, Motegi practice, minimum speeds, tyre age (read this one first):**
+**Handoff, 12-28 late night, the worktrees merged (read this one first; his: "need this folder to be on main and merged
+with the other worktrees, if all the tests pass the other worktrees can be deleted"):**
+- **His folder is on `main`** at `ddae42c`, pushed. Merged after a full run each, the last at 1529 passed, 10 skipped,
+  transcripts unchanged: `claude/fuel-math-tests` (FuelMathTests, a backlog note on a render test that flaked under load),
+  `claude/ask-pieces` (the Ask tab; the chat and /api/ask gone; the stop memory follows ovals) and `claude/splash-tyres`
+  (tyres at the stop before a short last stint; the Glen 12-15 golden updated and read line by line by its session).
+  `docs/backlog-done.md` conflicted: both 12-28 entries kept.
+- **Worktrees removed:** `iracing-soma-fuel`, `-ask` and `-splash`, their local branches deleted (remote branches kept).
+- **Release build published** 23:55 from `ddae42c`, Soma and the sim closed.
+- **Before relying on them:** the Ask tab row in Question clips, and Pit stop, end to end (the box call's tyre choice moved). Both
+  are under Next.
+- **Left alone (his call, 12-28):** `claude/ask-list` (2 commits, "You can ask" in What Soma said) and `claude/setup-brief` (13 days).
+- **My miss:** I removed the fuel worktree as clean while its session had just pushed one more commit; nothing lost, it's merged.
+  Check the branch against origin right before a removal.
+
+**Handoff, 12-28 night, Motegi practice, minimum speeds, tyre age:**
 - **Merged and published 23:37 (his OK each):** `c64895e` minimum speeds in practice ("Turn 5, 4 slower" against his best green
   lap; he merged it "with expectation to change it to per section later") and Save a stop's tyres (a saving burn no longer
   stretches the set; the lines age a set as the live box call does). `da30743` the Debrief's tyre age (Set, Tread %), a "Lap time,
