@@ -303,8 +303,9 @@ public class TenthUpTests
 }
 
 /// <summary>The strategy charts' numbers (12-13), the Glen. A set lasts 1.5 tanks as built, 159 L (his, 12-14): full
-/// tanks changes at stop 1 (84.8 + 84.8 L), not at the splash; even stints (62.5 L each) and full-then-even (84.8, then
-/// 51.4 L) only at stop 2 (125 and 136 L run, then a stint more passes 159). Even stints is 8.6 s behind full tanks, its
+/// tanks changes at stop 1 (84.8 + 84.8 L), not at the splash; even stints (62.5 L each) and full-then-even (84.8, then 51.4 L;
+/// 24, 16, 14 laps) at stop 1 since 12-28, the stop before a last stint no longer than the one before (full-then-even: sets of 24
+/// and 30 laps, not 40 and 14). Even stints is 8.6 s behind full tanks, its
 /// bigger fills: (125 − 102.7) ÷ 2.6. One stop fewer ties full tanks at its break-even lap.</summary>
 public class StrategyCompareTests
 {
@@ -318,27 +319,50 @@ public class StrategyCompareTests
             fewer = lines.Single(l => l.Strategy == Strategy.OneStopFewer);
         Assert.Equal(54, full.StintLaps.Sum());
         Assert.Equal([true, false], full.Stops.Select(s => s.Tyres));
-        Assert.Equal([false, true], agg.Stops.Select(s => s.Tyres));
-        Assert.Equal([false, true], lines.Single(l => l.Strategy == Strategy.AggressiveTwo).Stops.Select(s => s.Tyres));
+        Assert.Equal([true, false], agg.Stops.Select(s => s.Tyres)); // 18, 18, 18: an even last stint (12-28)
+        Assert.Equal([true, false], lines.Single(l => l.Strategy == Strategy.AggressiveTwo).Stops.Select(s => s.Tyres));
         Assert.Single(fewer.Stops);
         Assert.InRange(agg.TotalS - full.TotalS, 8, 9.5);
         Assert.InRange(Math.Abs(fewer.TotalS - full.TotalS), 0, 2);
     }
 
-    /// <summary>Motegi, his 90 min plan (12-28): 51 laps at 3.316 L, 84.8 L tank, the Merc's 106 L as built at 160 % life
-    /// (169.6 L), tyres after fuel at 21 s. The plans with two stops change at stop 2 (171 L of race past 169.6). Save a stop burns
-    /// 3.22 L a lap, 166 L in all: counted in litres it skipped the tyres and showed 22 s quicker at its break-even lap, 21 s of it
-    /// tyres. Its laps now count at the push burn: it takes tyres too, and ties at its break-even lap.</summary>
+    /// <summary>Motegi, his 90 min plan (12-28): 51 laps at 3.316 L, 84.8 L tank, the Merc's 106 L as built, tyres after fuel at
+    /// 21 s. Found at his 160 % (171 L of race then counted past 169.6); since green running only (12-28) the race's 169.1 L fits his
+    /// set, so a 155 % life (164.3 L) keeps the case: the plans with two stops change once. Save a stop burns 3.22 L a lap, 166 L in
+    /// all: counted in litres it skipped the tyres and showed 22 s quicker at its break-even lap, 21 s of it tyres. Its laps now count
+    /// at the push burn: it takes tyres too, and ties at its break-even lap.</summary>
     [Fact]
     public void ASavingBurnDoesntStretchTheSet()
     {
         var plan = new RacePlan(51, null, false, 51, 171.0, 2, 0, 51);
-        var stop = new StopModel(23.2, 2.6, 21, TyresHere: true, FullTankL: 106, TyreLifePercent: 160);
+        var stop = new StopModel(23.2, 2.6, 21, TyresHere: true, FullTankL: 106, TyreLifePercent: 155);
         List<StrategyLine> lines = Briefing.Compare(plan, 84.8, 108.65, 3.316, stop, new FuelRun(0.27, 1.0) { SpareL = 20 });
         StrategyLine fewer = lines.Single(l => l.Strategy == Strategy.OneStopFewer), full = lines.Single(l => l.Strategy == Strategy.FullTanks);
         Assert.Equal([true], fewer.Stops.Select(s => s.Tyres));
         Assert.Equal(1, full.Stops.Count(s => s.Tyres));
         Assert.InRange(Math.Abs(fewer.TotalS - full.TotalS), 0, 3);
+    }
+
+    /// <summary>Motegi, his 90 min plan (12-28, his: "the full tank strategy goes full tank, full tank, splash and dash, the four
+    /// tyre stop"; his old sheet: "for this leftover 'flex' stint the final pit will only be a refuel stop and no tire change").
+    /// Full tanks runs 25, 25, 1 and Full, then even with spare 25, 19, 7 (20 L spare): with a set that lasts 155 % (164.3 L; his
+    /// 160 % fits the race's 169.1 L of green running) it ran out at the last stop, so four tyres went on for the last 1 or 7 laps.
+    /// A new set at the stop before reaches the flag (86.2 L), so the tyres go on there and the last stop is fuel only. Full, then
+    /// even (25, 12, 14 here) and Even stints (16, 17, 18) have a longer last stint: unchanged. An even one moves (the Glen's).</summary>
+    [Fact]
+    public void TyresAtTheStopBeforeAShortLastStint()
+    {
+        var plan = new RacePlan(51, null, false, 51, 171.0, 2, 0, 51);
+        var stop = new StopModel(23.2, 2.6, 21, TyresHere: true, FullTankL: 106, TyreLifePercent: 155);
+        List<StrategyLine> lines = Briefing.Compare(plan, 84.8, 108.65, 3.316, stop, new FuelRun(0.27, 1.0) { SpareL = 20 });
+        bool[] Tyres(Strategy s) => [.. lines.Single(l => l.Strategy == s).Stops.Select(c => c.Tyres)];
+        Assert.Equal([25, 25, 1], lines.Single(l => l.Strategy == Strategy.FullTanks).StintLaps);
+        Assert.Equal([true, false], Tyres(Strategy.FullTanks));
+        Assert.Equal([25, 19, 7], lines.Single(l => l.Strategy == Strategy.FullThenEvenSpare).StintLaps);
+        Assert.Equal([true, false], Tyres(Strategy.FullThenEvenSpare));
+        Assert.Equal([25, 12, 14], lines.Single(l => l.Strategy == Strategy.AggressiveTwo).StintLaps);
+        Assert.Equal([false, true], Tyres(Strategy.AggressiveTwo));
+        Assert.Equal([false, true], Tyres(Strategy.Aggressive));
     }
 
     /// <summary>Ricard 12-19 (his: the briefing stopped on lap 22 where the box call would say 23): 45 laps at 3.58 L a lap,

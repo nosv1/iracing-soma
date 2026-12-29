@@ -17,6 +17,20 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
   Stryker after: `Fuel.cs` 145 to 189 of 200. Left: six argument checks, and five that can't change an answer (0 minutes is 0 L
   either way; the burn is never 0; below zero the plan is null either way; a median is the same sorted either way). No code changed.
 
+- **Tyres at the stop before a short last stint** (12-28, his: "fix the strategies splash and dash including a tire change";
+  commit `5ebda4a`, branch `claude/splash-tyres`). At the stop before the last, when the last stint is no longer in whole laps
+  (an even one too, his 12-28: "yes"), the set won't reach the flag and a new one from there will, the tyres go on there and
+  the last stop is fuel only (his old sheet's flex stint). Briefing, grid plan and box call share it. With it (his, 12-28: "should
+  match briefing and calls"): a set's life counts green running only in all three (his rule from the Motegi plan; the formation,
+  cautions, reserve and fuel left at the flag no longer count, so Motegi's 169.1 L fits his 160 % and takes no tyres), and the
+  briefing's Box ahead row prices the picked strategy's first stop. The Glen's Full, then even (24, 16, 14) and Even stints
+  (18, 18, 18) change at stop 1. The entry:
+  **Tyres at the stop before a short last stint** (12-28, his voice notes 18:07): "The amount of not optimal it is to take
+  four tyres on a one or two lap stint, we got to fix that. The full tank strategy goes full tank, full tank, splash and
+  dash, the four tyre stop, the last stop." "If the final stop is going to be a splash and dash or a shorter stint, that tyre
+  switch should go to the stop before it." Today a set lasts 1.5 of the car's tank (his, 12-14) and goes on at the stop where
+  it runs out.
+
 - **Lap time, fuel and tread chart** (12-28, his: "were gonna need a chart for lap times vs fuel vs tread percent", "in the debrief
   somehow either as pop out window or expandable window"; branch `claude/debrief-tyre-age`). Never an entry: asked for and built
   the same evening, on the tyre age it reads. A button in the Laps panel opens three charts on one lap axis; how it works in the

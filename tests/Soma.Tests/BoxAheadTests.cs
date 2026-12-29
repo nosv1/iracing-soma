@@ -108,6 +108,42 @@ public class BoxAheadTests
         Assert.Equal(tyres, box?.Service?.Tyres);
     }
 
+    /// <summary>Motegi in the Merc, Full, then even with its 10 minutes spare (12-28, his: "if the final stop is going to be a splash
+    /// and dash or a shorter stint, that tyre switch should go to the stop before it"): the first stop, lap 25 with 2.5 L and about
+    /// 82 L burnt on the set, 27 laps left. The fill is the even half and the spare (63 L, 19 laps; 7 after), so a shorter last stint follows. This set
+    /// with the next stint (145 L of green running) is short of its life and the tyres waited for the last stop; it won't reach the
+    /// flag (169 L), a new one here will (86 L): four tyres here, as the briefing has it. At 155 % (164.3 L): his 160 % fits this race
+    /// on green running only (12-28).</summary>
+    [Fact]
+    public void TyresAtTheStopBeforeAShortLastStint()
+    {
+        Session Frame(double fuelL)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+            (session.SessionTimeRemain, session.FuelLevelL, session.TrackLengthM, session.PriorPitEntryPct) = (2792, fuelL, 4746.6, 0.953);
+            session.State = SessionState.Racing; // green: the set's age counts
+            session.Info = new SessionInfo(new WeekendInfo(0, 0, TrackLengthM: 4746.6), [], [], 0, PitStallPct: 0.99) { FuelMaxL = 84.8, FuelTankL = 106 };
+            Car leader = PaceWindowTests.WithLaps(1, 107.79, 107.79, 107.79, 107.79, 107.79);
+            (leader.Position, leader.LapDist, leader.EventLapsCompleted) = (1, 0.96, 24);
+            Car me = PaceWindowTests.WithLaps(0, 108.65, 108.65, 108.65, 108.65, 108.65);
+            (me.Position, me.LapDist, me.EventLapsCompleted, me.SessionNum) = (6, 0.95, 24, 2);
+            (session.Cars[1], session.Cars[0], session.Positions[1]) = (leader, me, 1);
+            return session;
+        }
+        var watch = new BoxAheadWatch { Strategy = Strategy.FullThenEvenSpare, TyreLifePercent = 155 };
+        var fuel = new FuelWatch { PriorLitresPerLap = 3.316, PriorLapS = 108.65 }; // 10 min spare: 18.3 L
+        for (double f = 84.8; f > 2.5; f -= 0.9) // the set's first stint, burnt in steps the watch counts
+        {
+            watch.Update(Frame(f), fuel, new PaceWindow());
+        }
+        Session entry = Frame(2.5);
+        PitPlan service = watch.ServiceFor(entry, entry.Cars[0], fuel)!;
+        Assert.InRange(watch.SetAgeL, 81, 83);
+        Assert.Equal(27, fuel.Now(entry)!.LapsLeft);
+        Assert.Equal(63, service.Litres);
+        Assert.True(service.Tyres);
+    }
+
     /// <summary>Ricard 12-22 (league, GTP and GT3; Ricard debrief A1), his last lap. The GTP leader took the checkered at 5826.4
     /// s: iRacing's state went to Checkered and its clock jumped from 0 to 174.6 s, counting down its own end of the session.
     /// At 5891 s, just past pit entry (0.9305, the median of 55 cars entering that race) with 3.10 L at 3.55 L a lap, Soma
@@ -464,6 +500,7 @@ public class SetAgeTests
         Session session = SessionFlagTests.SessionWith(SessionFlags.None);
         session.FuelLevelL = fuelL;
         session.TireSetsUsed = sets;
+        session.State = SessionState.Racing; // under green: the set's age counts (12-28)
         return session;
     }
 

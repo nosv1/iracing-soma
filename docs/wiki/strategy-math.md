@@ -270,7 +270,13 @@ ahead of the leader on the road, so the stop doesn't drop him into the leader's 
   this lap" if they get by sooner than the pace said). Each "box this lap" arms "Box, box" in the call window before pit
   entry (a setting, 1 or 2 back). Decided 30 m past pit entry, on track, his pit-road flag off; pit entry learned from
   the cars that use it. Tyres when they're free (they go on with the fuel and the fill takes as long, 12-20) or the set would pass
-  1.5 of the car's tank as built in the next stint (his, 12-14; the Merc's 106 L: 159 L), else fuel only. **Ovals:** tyres by the
+  1.5 of the car's tank as built in the next stint (his, 12-14; the Merc's 106 L: 159 L), else fuel only. The set's life counts
+  **green running only** (his, 12-28: "160% should be based on green flag running only"): its green laps × burn and the next
+  stint's, never the formation, a caution, the reserve or fuel left at the flag; live, the burn on the set under green. **A short last stint**
+  (his, 12-28: "if the final stop is going to be a splash and dash or a shorter stint, that tyre switch should go to the stop
+  before it"; his old sheet's flex stint): at the stop before the last, when the last stint is no longer in whole laps (an even one too, his 12-28), the set
+  won't reach the flag and a new set from there will, the tyres go on there and the last stop is fuel only. The box call, the
+  briefing's strategies and the grid plan share it (`BoxAheadWatch.TyresBeforeShortLast`). **Ovals:** tyres by the
   caution call's even share of the green laps (his, 12-28: "we can have that call for a green flag pit stop too ... it'll be
   on me for now to manage the risk"); fuel only without a set limit. Silent when fuel brings him in first (the fuel call's), under caution, or
   without a drive-through and fill rate at this track and car.
