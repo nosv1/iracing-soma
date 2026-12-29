@@ -7,6 +7,7 @@
 - **Race updates a part at a time**: a cut repeats only the part you missed
 - **Line report**: gap ahead, gap behind, time left
 - **Spot 2 on road courses, automatic**: the longest straight near half a lap
+- **Track temperature changes**: said when it moves
 
 Parked:
 
@@ -42,6 +43,11 @@ Parked:
 
 - **Spot 2 on road courses, automatic** (12-13, his, "probably"): the longest straight nearest the 50 % mark of the
   lap. Glen Classic Boot (the league layout) has no Inner Loop chicane, so the back straight is one long run.
+
+### Track temperature changes
+
+- **Track temperature changes** (12-28, his voice notes 18:13 "announcing when the track changes temperature"; 17:08
+  "Apparently, the track is cold"). Open, his: how big a change, and what it means for him (grip, pressures).
 
 ### What he knows
 

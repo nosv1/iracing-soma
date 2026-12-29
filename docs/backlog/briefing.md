@@ -8,6 +8,7 @@
 - **Pre-race readiness**: the engineer says what's missing for this track
 - **App grows past settings**: Prep, Live, Calls; the briefing's rules are in here
 - **"Soma learned it" confirmations**: "pit loss is now 41 s"
+- **Fuel weight from the car, not the track**: the Merc's measured cost reads as a guess
 
 ## Full text
 
@@ -95,3 +96,11 @@
 - **"Soma learned it" confirmations** (12-13, his): when a briefing number that was missing or thin gets new data, say
   so. "That stop was 20.3 s in the box. Pit loss is now 41 s." Fill rate, tyre change, box in and launch, pit loss,
   burn. Only on new information.
+
+### Fuel weight from the car, not the track
+
+- **Fuel weight from the car, not the track** (12-28, Claude, from his question after Motegi practice: is the briefing up to
+  date?). The fuel cost, 0.01 s a lap per kg, was measured in the Merc on 12-27 (Ricard's fuel-only stop and the 12-19
+  test's heavy-light-heavy runs agree) and is the default; but the briefing counts only heavy-light-heavy runs at this
+  track, so at Motegi it says "a guess", and Tyre falloff can't be Known without one. **Open, his:** does the car's measured
+  cost count at a new track (perhaps scaled by lap length), so a heavy-light-heavy run isn't needed at each one.

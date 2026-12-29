@@ -9,6 +9,7 @@
 - **Sectors and theoretical best**: races.db needs sectors first
 - **Practice programme**: a race to work toward, set up ahead
 - **Run plan display**: one line that opens to its steps
+- **Minimum speeds, next**: by section, and which lap they're against
 
 Parked:
 
@@ -67,6 +68,16 @@ Parked:
 - **Run plan display** (12-19, his: "a chunk of text"; not built): Claude's pick, one line that opens to its steps
   (as the evidence rows do), then later a live checklist
   that ticks runs off as Soma sees them ("Run 1 ✓ 85 L, 3 laps · Run 2: waiting for about 22 L").
+
+### Minimum speeds, next
+
+- **Minimum speeds, next** (12-28, his, after the first drive with them: Motegi test drive `20261228-170539`, 225 lines in
+  75 min). "Useful"; "encouraging to hear turn whatever faster"; with the ghost car and iRacing's sector delta, "all of it
+  combined helped me get a picture in my head". Not too late at most exits (lines took 1.2 s to render, median; up to 2.5).
+  **Open, his:** by section instead of by turn (his voice note 17:19: how would it sound?). Which lap it's against: his best
+  green lap this session, but he couldn't tell, nor why a turn was silent (within 3 km/h, an off, or the out lap); and the
+  ghost car (iRacing's best) was ahead on a "faster" exit: another reference lap, or time lost before the turn. How it works:
+  [wiki](../wiki/engineer-calls.md#minimum-speeds-in-practice-12-28).
 
 ### A new plan when the out lap goes wrong
 
