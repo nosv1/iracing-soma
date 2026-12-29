@@ -340,19 +340,22 @@ public class FuelTests
         Assert.Equal(border, new FuelWatch { PriorLitresPerLap = 2 }.Update(TimedAtTheLine(fuelL, remainS))?.ExtraLapGainS is not null);
 
     /// <summary>Leaving the box with a plan: the stint keeps the box's margin, 1 L on a road course, 1.1 laps (2.2 L) on an oval.
-    /// 47 L out at 0.3 into a lap: 47.6 from its start, 23 laps on a road course, 22 on an oval.</summary>
+    /// 47 L out at 0.3 into a lap: 47.6 from its start, 23 laps on a road course, 22 on an oval. 46.5 L: 47.1 from its start, 23 laps,
+    /// 22.7 from here. 52 L at the line is 26 laps for 26: to the end.</summary>
     [Theory]
-    [InlineData(false, "This stint will be 23 laps")]
-    [InlineData(true, "This stint will be 22 laps")]
-    public void TheStintKeepsTheBoxsMargin(bool oval, string said)
+    [InlineData(false, 47, 0.3, "This stint will be 23 laps")]
+    [InlineData(true, 47, 0.3, "This stint will be 22 laps")]
+    [InlineData(false, 46.5, 0.3, "This stint will be 23 laps")]
+    [InlineData(false, 52, 0, "Fueled to the end")]
+    public void TheStintKeepsTheBoxsMargin(bool oval, double fuelL, double lapDist, string said)
     {
         Session At(bool inStall)
         {
             Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
-            (session.DurationType, session.SessionLapsRemain, session.FuelLevelL, session.InPitStall) = (DurationType.Laps, 26, 47, inStall);
+            (session.DurationType, session.SessionLapsRemain, session.FuelLevelL, session.InPitStall) = (DurationType.Laps, 26, fuelL, inStall);
             session.Info = new SessionInfo(new WeekendInfo(0, 0, IsOval: oval), [], []);
             Car me = PaceWindowTests.WithLaps(0, 100, 100, 100, 100, 100);
-            (me.LapDist, me.Position) = (0.3, 1);
+            (me.LapDist, me.Position) = (lapDist, 1);
             (session.Cars[0], session.Positions[1]) = (me, 0);
             return session;
         }

@@ -6,6 +6,17 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-28
 
+- **Mutation testing's holes: the fuel math** (12-28, same run; his: "handle the test for the fuel math real quick"; branch
+  `claude/fuel-math-tests`). `FuelMathTests`, by hand: which laps count for his burn (the lap just done; under 20 L and over
+  nothing, each edge; not with fuel that went up, a lap of no time, a caution or pit road on the way round), litres a lap at his
+  median lap (odd and even counts, any order), only the last five laps, the error bars (least and most, none before five), the
+  earlier races' burn only when it's one; the plan's guards one by one (no fuel and the last lap are plans), a full tank making it
+  exactly, the tank unknown, one stop counting the fuel from the lap's start, the live plan's tank keeping the box's margin (road
+  against oval); the plan other calls read is the green one; an empty tank at the line is said; said again every set laps; the
+  caution call a minute apart (30 s quiet, 60 s said). `TheStintKeepsTheBoxsMargin` gained mid-lap fuel and exactly to the end.
+  Stryker after: `Fuel.cs` 145 to 189 of 200. Left: six argument checks, and five that can't change an answer (0 minutes is 0 L
+  either way; the burn is never 0; below zero the plan is null either way; a median is the same sorted either way). No code changed.
+
 - **Lap time, fuel and tread chart** (12-28, his: "were gonna need a chart for lap times vs fuel vs tread percent", "in the debrief
   somehow either as pop out window or expandable window"; branch `claude/debrief-tyre-age`). Never an entry: asked for and built
   the same evening, on the tyre age it reads. A button in the Laps panel opens three charts on one lap axis; how it works in the

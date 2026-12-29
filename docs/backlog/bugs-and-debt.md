@@ -11,7 +11,7 @@
 - **Methods over 60 lines, and nothing checks**: five, the longest 179
 - **The Debrief's Incidents from the session's count**: the last total in `incidents` misses a count he started with
 - **Tags that link twins across sessions**: Claude's map of where else a thing lives, kept in the code
-- **Mutation testing's holes**: changes no test catches, the fuel math next
+- **Mutation testing's holes**: changes no test catches, off track next
 - **Tests that fail under load**: the archiver's clip copy, two of four full runs; a briefing test once
 - **Test drives aren't practice**: no best-lap call, the box call unchecked
 
@@ -86,14 +86,12 @@ Parked:
 
 - **Mutation testing's holes** (12-28, his idea "find all the holes", the run 12-27 to 12-28). Stryker.NET changed Soma.Core one small
   thing at a time (13,787 changes) and ran every test but the golden transcripts against each: 79% caught, about 1,700 real holes left
-  (null checks and log text aside; the spotter's level car, the caution's moments, tyres or not, the pace car's pack, leaving the pits and the fuel calls done 12-28, in the [archive](../backlog-done.md)). Report: `logs/mutation/2026-12-28/` (gitignored; `mutation-report.html` line by line, `holes.txt`
+  (null checks and log text aside; the spotter's level car, the caution's moments, tyres or not, the pace car's pack, leaving the pits, the fuel calls and the fuel math done 12-28, in the [archive](../backlog-done.md)). Report: `logs/mutation/2026-12-28/` (gitignored; `mutation-report.html` line by line, `holes.txt`
   per file). The goldens weren't in it (recordings are local), so a hole may be one they catch; check before writing its test. On track
   first, each a test from a recording:
   - Leaving the pits, what's left: who's due to pit (`PitLeave.DueToPit`, untested by his call until it's scored: Strategy, Pit window traffic), and too late for the pace car under caution, which says "Let the leader by" for the pace car and the field (never said in a recording; his, 12-28: "ignoring this for now, if i don't exit before pace car it's on purpose").
   - **The report's scores are high where it timed out** (found 12-28): 14 workers on a loaded PC timed 1,350 changes out, and Stryker
     counts a timeout as caught. `Fuel.cs` read 86% with 84 timeouts; run alone it's 145 of 200. Rerun a file alone before trusting its score.
-  - The fuel math, hidden that way: which laps count for his burn (`KeepBurn`: clean, 0 to 20 L, a lap time), the burn's median and
-    spread, and the plan's laps of fuel (`PlanFor`: from the lap's start, the tank's stint, to the end or not).
   - Off track: the races.db builders, the Briefing, the call queue hold the most by count.
   How it runs (flags, the slowness, his cores): Claude's memory, `mutation-testing-setup`.
 
