@@ -12,7 +12,7 @@
 - **The Debrief's Incidents from the session's count**: the last total in `incidents` misses a count he started with
 - **Tags that link twins across sessions**: Claude's map of where else a thing lives, kept in the code
 - **Mutation testing's holes**: changes no test catches, off track next
-- **Tests that fail under load**: the archiver's clip copy, two of four full runs; a briefing test once
+- **Tests that fail under load**: the archiver's clip copy, two of four full runs; a briefing and a render test once
 - **Test drives aren't practice**: no best-lap call, the box call unchecked
 
 Parked:
@@ -102,6 +102,9 @@ Parked:
   and passed every time alone or in the fast run. Not from that branch's change (no archiver code touched). Find what it shares
   with the tests running beside it (a folder, a clock-named file) before trusting the archive's clip copy. A second, 12-28:
   `BriefingDbTests.TsukubaBeforeGreenHasItsSource` failed once the same way (full run, passes alone); maybe one cause.
+  A third, 12-28 night: `RenderAheadTests.TheRepairCountIsQuietWhileTheLeaveCountRuns` failed once in a full run (18 s there,
+  0.8 s and passing three times alone) on a tests-only branch; its sibling `TheLeaveCountIsPreparedInTheStall` flaked under
+  load 12-27. Both wait on a render, so likely a timeout under load rather than the archiver's cause.
 
 ### Test drives aren't practice
 
