@@ -11,7 +11,6 @@
 - **Other cars' tyre times and tanks**: what their stops really take
 - **Wets or drys, proved by lap times**: say it once, when one is proved quicker
 - **Tyres on ovals in the grid plan**: the race plan still says fuel only
-- **Tyres at the stop before a short last stint**: not four tyres for one or two laps
 
 Parked:
 
@@ -146,14 +145,6 @@ Parked:
 - **Tyres on ovals in the grid plan** (12-28, what's left of "Tyres on ovals", 12-13; the green stop built 12-28, in the
   [archive](../backlog-done.md)): the race plan said on the grid still never has tyres on an oval. The live box call goes by
   the caution call's even share of green laps; the plan could share the race's laps over the sets the same way.
-
-### Tyres at the stop before a short last stint
-
-- **Tyres at the stop before a short last stint** (12-28, his voice notes 18:07): "The amount of not optimal it is to take
-  four tyres on a one or two lap stint, we got to fix that. The full tank strategy goes full tank, full tank, splash and
-  dash, the four tyre stop, the last stop." "If the final stop is going to be a splash and dash or a shorter stint, that tyre
-  switch should go to the stop before it." Today a set lasts 1.5 of the car's tank (his, 12-14) and goes on at the stop where
-  it runs out.
 
 ### Tyres or not, decided in the box
 

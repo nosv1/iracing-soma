@@ -6,6 +6,17 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 12-28
 
+- **Tyres at the stop before a short last stint** (12-28, his: "fix the strategies splash and dash including a tire change";
+  commit `5ebda4a`, branch `claude/splash-tyres`). At the stop before the last, when the last stint is shorter in whole laps,
+  the set won't reach the flag and a new one from there will, the tyres go on there and the last stop is fuel only (his old
+  sheet's flex stint). Briefing, grid plan and box call share it. Motegi 90 min: Full tanks 25, 25, 1 and Full, then even with
+  spare 25, 19, 7 change at lap 25; the Glen's Full, then even (24, 16, 14) at stop 1. Even splits unchanged. The entry:
+  **Tyres at the stop before a short last stint** (12-28, his voice notes 18:07): "The amount of not optimal it is to take
+  four tyres on a one or two lap stint, we got to fix that. The full tank strategy goes full tank, full tank, splash and
+  dash, the four tyre stop, the last stop." "If the final stop is going to be a splash and dash or a shorter stint, that tyre
+  switch should go to the stop before it." Today a set lasts 1.5 of the car's tank (his, 12-14) and goes on at the stop where
+  it runs out.
+
 - **Minimum speeds in practice** (12-28, his: "in my old ACC Soma, I had it in practice telling my min speeds through
   corners"; "that's actually useful"; commit `d53b847`, branch `claude/min-speed`). Never an entry: asked for and built the
   same evening. "Turn 5, 4 slower" on the way out of each turn against his best green lap's, from 3 km/h off up to 25 (the
