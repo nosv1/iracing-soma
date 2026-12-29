@@ -9,6 +9,7 @@
 - **App grows past settings**: Prep, Live, Calls; the briefing's rules are in here
 - **"Soma learned it" confirmations**: "pit loss is now 41 s"
 - **Fuel weight from the car, not the track**: the Merc's measured cost reads as a guess
+- **Use the fuel and tyre costs in the strategies**: a tick box, both answers side by side
 
 ## Full text
 
@@ -104,3 +105,11 @@
   test's heavy-light-heavy runs agree) and is the default; but the briefing counts only heavy-light-heavy runs at this
   track, so at Motegi it says "a guess", and Tyre falloff can't be Known without one. **Open, his:** does the car's measured
   cost count at a new track (perhaps scaled by lap length), so a heavy-light-heavy run isn't needed at each one.
+
+### Use the fuel and tyre costs in the strategies
+
+- **Use the fuel and tyre costs in the strategies** (12-28, his, after Motegi practice; "comes after the strategy bugs",
+  which are built: the tyre mismatch in Save a stop, the splash-and-dash tyres). A tick box on the strategies: off, they
+  compare as today; on, each stint's laps also carry the fuel cost (kg aboard × s a lap per
+  kg) and the tyre cost (laps on the set × s a lap), so a heavy stint or an old set shows in the total. Both answers can
+  be compared without committing to either. The costs are the ones the briefing already shows (Fuel cost, Tyre falloff).
