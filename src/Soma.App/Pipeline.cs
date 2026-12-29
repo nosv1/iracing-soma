@@ -246,41 +246,31 @@ internal sealed class Pipeline(
         _told.Enqueue(fact);
     }
 
-    /// <summary>Rule 3: questions from the chat waiting for a frame.</summary>
-    public const int MaxAsked = 8;
-
-    private readonly System.Collections.Concurrent.ConcurrentQueue<(Request Request, Action<string> Reply)> _asked = new();
     private long _frameAtMs = long.MinValue / 2;
 
-    /// <summary>Frames are coming (live, or a replay playing): a question gets its answer within one.</summary>
+    /// <summary>Frames are coming (live, or a replay playing): the Ask tab's answers are the race's now.</summary>
     public bool InSession => Environment.TickCount64 - Interlocked.Read(ref _frameAtMs) < 2000;
 
-    /// <summary>A question from the chat (his, 12-27): answered with the next frame, from the race as it stands then, by
-    /// <paramref name="reply"/> on the frame thread. Any thread; "busy" when <see cref="MaxAsked"/> are already waiting.</summary>
-    public void Ask(Request request, Action<string> reply)
-    {
-        ArgumentNullException.ThrowIfNull(reply);
-        if (_asked.Count >= MaxAsked)
-        {
-            reply("Still answering the last ones");
-            return;
-        }
-        _asked.Enqueue((request, reply));
-    }
+    /// <summary>How often the Ask tab's answers are worked out (12-28): a second, like the page's poll.</summary>
+    public const int AnswersNowEveryMs = 1000;
 
-    /// <summary>The calls a question asks for, named as they'd be said, as one written line.</summary>
-    private void AnswerAsked(Session session, SomaSettings rules)
+    private string[]? _answersNow;
+    private long _answersAtMs = long.MinValue / 2;
+
+    /// <summary>What each of his requests (<see cref="SomaSettings.Asks"/>) would answer now, in their order, for the Ask tab
+    /// (his, 12-28); null before the first frame.</summary>
+    public IReadOnlyList<string>? AnswersNow => Volatile.Read(ref _answersNow);
+
+    private void UpdateAnswersNow(Session session, SomaSettings rules)
     {
-        if (_asked.IsEmpty)
+        long now = Environment.TickCount64;
+        if (now - _answersAtMs < AnswersNowEveryMs)
         {
             return;
         }
-        string clock = RaceClock.Of(session).Label();
-        for (int i = 0; i < MaxAsked && _asked.TryDequeue(out (Request Request, Action<string> Reply) q); i++)
-        {
-            List<EventFact> facts = Requests.Answer(q.Request, session, _player, (rules.AroundRangeS, clock));
-            q.Reply(string.Join(". ", facts.Select(f => Named(f, said: false).ToSpeech().Replace("\n", ". ", StringComparison.Ordinal).TrimEnd('.'))) + ".");
-        }
+        _answersAtMs = now;
+        (string, double) asOf = (RaceClock.Of(session).Label(), rules.AroundRangeS);
+        Volatile.Write(ref _answersNow, [.. rules.Asks.Select(r => AskRequests.Answer(r, session, _player, asOf))]);
     }
 
     /// <summary>The type of the session under way (the practice call is practice only, 12-11).</summary>
@@ -816,7 +806,7 @@ internal sealed class Pipeline(
             SetWindowService();
             SetPenaltyTicks();
             Volatile.Write(ref _clock, RaceClock.Of(_session));
-            AnswerAsked(_session, current ?? Defaults); // the chat's questions, from this frame (12-27)
+            UpdateAnswersNow(_session, current ?? Defaults); // the Ask tab's answers now (12-28)
             Volatile.Write(ref _sessionType, (int)_session.SessionType);
             Volatile.Write(ref _sessionState, (int)_session.State);
             Volatile.Write(ref _sessionNum, _session.SessionNum);

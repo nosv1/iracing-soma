@@ -1,0 +1,138 @@
+namespace Soma;
+
+/// <summary>A request he builds on the Ask tab (his, 12-28): the phrases that ask for it, what it's about, the car when it's
+/// one by name, number or model, and the pieces said, in his order.</summary>
+internal sealed record AskRequest(IReadOnlyList<string> Phrases, AskSubject About, IReadOnlyList<Piece> Pieces, string Who = "");
+
+/// <summary>Matching his words to a request, and its answer from the race now.</summary>
+internal static class AskRequests
+{
+    /// <summary>Longest question read.</summary>
+    public const int MaxChars = 500;
+
+    /// <summary>Rule 3: requests and phrases kept.</summary>
+    public const int MaxRequests = 40, MaxPhrases = 8, MaxPhraseChars = 60;
+
+    /// <summary>Claude's, editable (12-28): his "car ahead", and the four he had, with gap behind as gap ahead's twin.</summary>
+    public static IReadOnlyList<AskRequest> Starting { get; } =
+    [
+        new(["car ahead"], AskSubject.CarAhead, [Piece.CarName, Piece.CarGap, Piece.CarLastLap, Piece.CarTypicalLap, Piece.CarLastStop]),
+        new(["gap ahead"], AskSubject.CarAhead, [Piece.CarName, Piece.CarGap]),
+        new(["gap behind"], AskSubject.CarBehind, [Piece.CarName, Piece.CarGap]),
+        new(["race update"], AskSubject.Race, [Piece.RaceAround, Piece.RaceClock]),
+        new(["fuel update"], AskSubject.You, [Piece.YourFuel]),
+        new(["strategy update"], AskSubject.You, [Piece.YourStint]),
+    ];
+
+    /// <summary>Lower case, letters, digits and single spaces: how phrases and questions are compared.</summary>
+    public static string Normal(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return "";
+        }
+        char[] kept = [.. text.Take(MaxChars).Select(c => char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : ' ')];
+        return string.Join(' ', new string(kept).Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    /// <summary>The request whose phrase he said whole, its words in order (his, 12-28); the phrase of most words wins. Null when
+    /// none is heard, or two requests' phrases of as many words are.</summary>
+    public static AskRequest? Match(string? text, IReadOnlyList<AskRequest> requests)
+    {
+        ArgumentNullException.ThrowIfNull(requests);
+        string heard = $" {Normal(text)} ";
+        var found = requests.Take(MaxRequests)
+            .SelectMany(r => r.Phrases.Take(MaxPhrases).Select(p => (Request: r, Phrase: Normal(p))))
+            .Where(x => x.Phrase.Length > 0 && heard.Contains($" {x.Phrase} ", StringComparison.Ordinal))
+            .Select(x => (x.Request, Words: x.Phrase.Count(c => c == ' ') + 1))
+            .OrderByDescending(x => x.Words)
+            .ToList();
+        if (found.Count == 0)
+        {
+            return null;
+        }
+        bool tie = found.Skip(1).Any(x => x.Words == found[0].Words && !ReferenceEquals(x.Request, found[0].Request));
+        return tie ? null : found[0].Request;
+    }
+
+    /// <summary>The answer now, as one line: each piece in his order, the ones with nothing to say yet left out.</summary>
+    public static string Answer(AskRequest request, Session session, Player player, (string Clock, double AroundRangeS) now)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(player);
+        if (session.PlayerCar is null)
+        {
+            return "You're not in the car.";
+        }
+        Car? car = CarFor(request, session);
+        if (car is null && AskPieces.GroupOf(request.About) == PieceGroup.Car)
+        {
+            return NoCar(request, session);
+        }
+        var ask = new AskNow(session, player, car, now.Clock, now.AroundRangeS);
+        string[] said = [.. request.Pieces.Distinct().Select(AskPieces.Of).Where(e => e.Group == AskPieces.GroupOf(request.About))
+            .Select(e => e.Say(ask)).OfType<string>().Select(s => s.Replace("\n", ". ", StringComparison.Ordinal).TrimEnd('.'))];
+        return said.Length == 0 ? "Nothing to say yet." : string.Join(". ", said) + ".";
+    }
+
+    /// <summary>The car a request is about: a place either side of him in his class, or the one his words name.</summary>
+    public static Car? CarFor(AskRequest request, Session session)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(session);
+        if (session.PlayerCar is not { Position: > 0 } me)
+        {
+            return request.About == AskSubject.NamedCar ? Named(request.Who, session) : null;
+        }
+        int? place = request.About switch
+        {
+            AskSubject.CarAhead => me.Position - 1,
+            AskSubject.CarBehind => me.Position + 1,
+            _ => null,
+        };
+        return request.About == AskSubject.NamedCar ? Named(request.Who, session)
+            : place is { } p && session.Positions.TryGetValue(p, out int idx) ? session.Cars.GetValueOrDefault(idx) : null;
+    }
+
+    /// <summary>The one car his words name: a number as painted, a driver's name, or a car model; null for none or several.</summary>
+    public static Car? Named(string? who, Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        string asked = Normal(who);
+        if (asked.Length == 0)
+        {
+            return null;
+        }
+        DriverEntry[] racers = [.. (session.Info?.Drivers ?? []).Where(d => d.IsRacer && d.CarIdx != session.PlayerCar?.Idx).Take(IrsdkVars.CarSlots)];
+        DriverEntry[] hits = [.. racers.Where(d => Normal(d.CarNumber) == asked)];
+        hits = hits.Length > 0 ? hits : [.. racers.Where(d => $" {Normal(d.UserName)} ".Contains($" {asked} ", StringComparison.Ordinal))];
+        hits = hits.Length > 0 ? hits : [.. racers.Where(d => $" {Normal(d.CarName)} ".Contains($" {asked} ", StringComparison.Ordinal))];
+        return hits.Length == 1 ? session.Cars.GetValueOrDefault(hits[0].CarIdx) : null;
+    }
+
+    /// <summary>Rule 5: requests from the page or a hand-edited file, cleaned: at most <see cref="MaxRequests"/>, each with its
+    /// phrases normal, unique and short, its pieces its subject's own, once each; null or none read are the starting ones.</summary>
+    public static AskRequest[] Checked(IReadOnlyList<AskRequest?>? asks)
+    {
+        if (asks is null)
+        {
+            return [.. Starting];
+        }
+        return [.. asks.Take(MaxRequests).OfType<AskRequest>().Where(r => Enum.IsDefined(r.About)).Select(r => r with
+        {
+            Phrases = [.. (r.Phrases ?? []).Take(MaxPhrases * 2).Select(Normal).Where(p => p.Length is > 0 and <= MaxPhraseChars)
+                .Distinct().Take(MaxPhrases)],
+            Pieces = [.. (r.Pieces ?? []).Take(Enum.GetValues<Piece>().Length * 2).Where(Enum.IsDefined).Distinct()
+                .Where(p => AskPieces.Of(p).Group == AskPieces.GroupOf(r.About))],
+            Who = r.About == AskSubject.NamedCar ? (r.Who ?? "").Trim() is { Length: <= MaxPhraseChars } who ? who : "" : "",
+        })];
+    }
+
+    private static string NoCar(AskRequest request, Session session) => request.About switch
+    {
+        AskSubject.CarAhead => session.PlayerCar?.Position == 1 ? "You're leading." : "No car ahead yet.",
+        AskSubject.CarBehind => "No car behind.",
+        _ => Normal(request.Who).Length == 0 ? "No car named." : $"No one car is {request.Who.Trim()} in this session.",
+    };
+}

@@ -56,7 +56,7 @@ public partial class PageTests
 
     /// <summary>The panel (12-14, his: "if I can't see it, it doesn't exist"): every setting has a value on it,
     /// placed in a topic group. The calls' moments, the strategy, the lap call order and the question key have their own items; the
-    /// spots are on Track spots.</summary>
+    /// spots are on Track spots; the requests on the Ask tab.</summary>
     [Fact]
     public void EverySettingIsOnThePanel()
     {
@@ -64,7 +64,7 @@ public partial class PageTests
         int start = page.IndexOf("const GROUPS = [", StringComparison.Ordinal);
         string groups = page[start..page.IndexOf("];", start, StringComparison.Ordinal)];
         HashSet<string> fields = [.. FieldKey().Matches(page).Select(m => m.Groups[1].Value)];
-        HashSet<string> ownItems = ["facts", "trackSpots", "strategy", "strategyConfirmed", "lapPriority", "racePlans", "trackTurns", "trackSections", "questionButtons", "questionMicName", "unknown"];
+        HashSet<string> ownItems = ["facts", "trackSpots", "strategy", "strategyConfirmed", "lapPriority", "racePlans", "trackTurns", "trackSections", "questionButtons", "questionMicName", "asks", "unknown"];
         List<string> unseen = [.. typeof(SomaSettings).GetProperties().Select(p => Camel(p.Name))
             .Where(k => !ownItems.Contains(k) && !(fields.Contains(k) && groups.Contains($"\"{k}\"", StringComparison.Ordinal)))];
         Assert.True(unseen.Count == 0, $"not on the panel: {string.Join(", ", unseen)}");
@@ -89,6 +89,7 @@ public partial class PageTests
             TrackSections = [new TrackSectionsSaved(1, [0.2, 0.6])],
             QuestionButtons = [new WheelButton("54022650-ca8a-11f0-8003-444553540000", 12)],
             QuestionMicName = "Headset Microphone (Oculus Virt",
+            Asks = [new AskRequest(["car behind"], AskSubject.CarBehind, [Piece.CarGap])],
             Unknown = new() { ["fromANewerSoma"] = System.Text.Json.JsonElement.Parse("[1]") },
         };
         var fromPage = new SomaSettings();

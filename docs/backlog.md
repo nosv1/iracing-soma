@@ -13,6 +13,7 @@ What's open. This page is only what's next and where to look; each topic is its 
   [Pit stop, end to end](wiki/human-tests.md#pit-stop-end-to-end) with autofill on (B1's rows).
 - Any oval race with a caution: [Pace car on an oval](wiki/human-tests.md#pace-car-on-an-oval).
 - Your next road race with a stop: [A car you're racing pits](wiki/human-tests.md#a-car-youre-racing-pits).
+- Any race, page open: the Ask tab row in [Question clips](wiki/human-tests.md#question-clips) (answers, a car's last stop, the phrase checks).
 
 **Design** (yours, from the [Ricard debrief](debriefs/league-ricard-2026-12-22.md))
 

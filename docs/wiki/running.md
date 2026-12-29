@@ -8,18 +8,18 @@
   Closing the window ends the watch and the terminal too.
 - **One Soma at a time.** A second start finds the settings port taken and opens the running
   Soma's window instead.
-- **Settings page**: http://localhost:5317 (the window). Tabs: Panel, Race briefing, What Soma said,
-  Track spots. The panel (12-14, his) has every setting and call on one wide screen, by topic: grey
+- **Settings page**: http://localhost:5317 (the window). Tabs: Panel, Race briefing, Debrief, Setups,
+  What Soma said, Ask, Track. The panel (12-14, his) has every setting and call on one wide screen, by topic: grey
   values are defaults, blue ones his, amber needs him (an unconfirmed strategy). Tap a value for a
   slider pop-up with what it does and its default; tap where a call is said to add or take away
   places (only the places that call has). Changes apply live and save to `settings.json` (repo root,
   gitignored). Install it from Edge as an app for its own icon.
 - **Logs**: `logs/<start>.log`, and a copy in each recording as `soma.log`.
-- **A race again, from a moment** (12-27, his: to try the chat and the mic button at a point of a race):
+- **A race again, from a moment** (12-27, his: to try asking at a point of a race):
   `dotnet run --project src/Soma.App -- --replay <recording folder> --from 2:2655` (session 2 at
   2655 s; `--from 2655` takes the first session that gets there). The race up to there runs through in seconds,
-  silent, its calls in the chat; then it plays in real time, aloud, with the chat, the question key and the mic
-  button working, and its window opens. One Soma at a time: close Soma first. Stop it with Ctrl+C or by closing its
+  silent, its calls in What Soma said; then it plays in real time, aloud, with the Ask tab's answers and the question
+  key working, and its window opens. One Soma at a time: close Soma first. Stop it with Ctrl+C or by closing its
   window. Not `-c Release`: that build has no console (the Stream Deck one), so Ctrl+C never reaches it (12-27).
   Clips from a replay go to `questions/` at the repo root.
 

@@ -132,7 +132,16 @@ they're held for a spot, a window or a caution moment (`Pipeline.RenderAhead`, `
 moment its count moves. A line is rendered sentence by sentence, so a gap measured again when it's said costs that sentence
 only. A line due now goes before anything rendering ahead.
 `Loudness` evens them out, `RadioEffect` adds the team-radio sound, `AudioOut` plays them. `CallLog`
-keeps the last 200 calls for the page's "What Soma said" tab.
+keeps the last 200 calls for the page's "What Soma said" tab, with his questions on the key.
+
+**The Ask tab** (12-28, his): requests he builds, saved in `settings.Asks` (`AskRequest`: phrases, what it's about, the pieces
+said, the car's name, number or model). Every piece is one entry in `AskPieces.All` (its group, its label, how it's said); the
+tab lists them from there, so a new piece is one line. `AskRequests.Match` takes the request whose phrase he said whole, words
+in order, the one of most words winning (a tie is no answer); `AskRequests.Answer` says its pieces from the race now.
+`Pipeline.AnswersNow` works every request out once a second on the frame thread for the tab. A car's last stop comes from
+`CarPitsWatch.LastStopOf`: every car's, kept in races, ovals too, from 3 s stopped. `AskChecks` checks a phrase as
+he types it: refused when another request has it, said when it's inside another, a letter off one, or a driver, number or
+make in the session.
 
 ## Around the edges
 

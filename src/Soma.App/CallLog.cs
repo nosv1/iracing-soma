@@ -1,25 +1,15 @@
 namespace Soma.App;
 
-/// <summary>What Soma said, newest last, for the settings page (Chris, 12-09), and since 12-27 the chat (his: "a way to
-/// directly interact with soma without having to speak to it"): his questions, typed or asked aloud, and Soma's written
-/// answers. The spotter and engineer threads add; the page's poll reads.</summary>
+/// <summary>What Soma said, newest last, for the settings page (Chris, 12-09), with his questions asked on the key (12-27).
+/// The chat that answered typed questions went 12-28 (his: "a half-baked thought"); the Ask tab shows every answer. The
+/// spotter and engineer threads add; the page's poll reads.</summary>
 internal sealed class CallLog
 {
     /// <summary>Rule 3: lines kept (a race says a few hundred; the page shows the latest).</summary>
     public const int MaxCalls = 200;
 
-    /// <summary>His side of the chat.</summary>
+    /// <summary>His lines: a question asked on the key.</summary>
     public const string You = "you";
-
-    /// <summary>A written answer (his, 12-27: "text for text, speech for speech").</summary>
-    public const string Soma = "soma";
-
-    /// <summary>The answer to a typed question no words match (<see cref="Requests.Match"/>): it's noted, so the list grows,
-    /// and the ones it knows are named (he doesn't know the words yet, 12-27).</summary>
-    public const string NotYet = "I can't answer that yet; it's noted. I know: gap ahead, race update, fuel update, strategy update.";
-
-    /// <summary>Longest typed question taken.</summary>
-    public const int MaxQuestion = 500;
 
     private readonly Queue<SaidCall> _calls = new();
     private readonly Lock _lock = new();
