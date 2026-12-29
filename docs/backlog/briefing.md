@@ -115,3 +115,7 @@
   the fuel cost (kg aboard × s a lap per kg) and the tyre cost (laps on the set × s a lap), so a heavy stint or an old set
   shows in the total. Each row is its own pick for Race this. The costs are the ones the briefing already shows (Fuel cost,
   Tyre falloff).
+  - **The baseline** (his, 12-29: "half tank, mid stint as a baseline"): the typical lap is a lap on half the tank as filled
+    this week (the Merc at Motegi, 106 L × 0.8 BoP = 84.8, so 42.4 L) and mid-stint, half the laps a full tank runs on the
+    set (about 13 at Motegi). A set's age counts from its first green lap, green running only. The reference moves every
+    costed total by the same amount, so it never changes their order; it keeps a costed row comparable to its plain twin.
