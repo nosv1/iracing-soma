@@ -139,6 +139,19 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**Handoff, 12-29 night, after the Motegi 90 min (read this one first; his: "save it all for later"):**
+- **The race** (`20261229-190919`, archived to `Soma shares/road/mercedes-amg-gt3-2020-hosted/`): P12 of 23 in class from P23,
+  about +34 iRating, 18x, 43 laps (two cautions). Stint 1 was saving at 3.2 L a lap; contact at 7x on lap 14 brought a fast repair;
+  the black flag on lap 26 was passing under yellow at pit entry (his). The [debrief](debriefs/motegi-2026-12-29.md) has all of it.
+- **His 35 clips transcribed** (faster-whisper medium and small primed, in the debrief, his corrections in); his notes about the
+  calls sorted into A1 to A6 (bugs, three to check first) and C1 to C7 (his design). **Nothing built; all saved for later.**
+- **The field's strategies in the Debrief** (his ask): grouped by stops, each green or caution; pace-adjusted, his formula signed
+  off. **Not built:** under Motegi's lap 26 caution every car of his class stopped, so a caution stop has nothing to price
+  against; open, his (backlog: Debrief, Strategies in the race, with my lean).
+- **Order for next time:** B1 and B2 (the on-pace call and plan B) stay first, then A1 to A3.
+- **My misses:** reported 27 clips (there were 35); I tried the signed-off formula only after his sign-off, and it didn't hold on
+  the race it was signed off for. Try the math on the recording before asking for the sign-off.
+
 **Handoff, 12-29 evening, costed strategies, the burn call, saving laps (read this one first; before his Motegi 90 min):**
 - **On `main`, published 18:53 from `ddd583a` (his: "go ahead and try to merge after running full tests"):** the costed
   strategies (his design today: the same five again below the plain ones, priced against half the tank as filled and
