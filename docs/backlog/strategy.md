@@ -186,6 +186,12 @@ Parked:
   per session; laps has every car's lap times); the recordings have every car's lap distance, so other cars' section
   times need computing, and storing (?) every car's crossings at the section lines only (about 8 a lap, not 190).
   Open (?): the plain sum is optimistic (a tow helps one section); a "best 3 average" per section is steadier.
+  **Decided 12-30 (his):** best-3 average per section, from the same session and probably the same stint; if the
+  current session or stint has none yet, the most recent data; the current best 3 replace the earlier ones as they
+  come. Only compared in the same track condition (dry or wet at least; grip still his to work out).
+  **Defend or let go (his, 12-30):** by his stated goals. Beating his expected position and/or the iRating line: no need
+  to keep the car behind, especially early or late in the race. Claude's reading (?): defend only when losing the place
+  costs a goal (drops him under the line or his expected position).
   **Passing difficulty (his, 12-30):** score it from straight lengths and corner exit speeds, but track width matters
   and isn't in the session info. Claude's idea (?): count green-flag passes per lap at each track from the recordings.
   **Positions in a pit cycle (12-18 Monza):** between his stop and the leaders' (1651-1790 s), the order on the road had
