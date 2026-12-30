@@ -218,9 +218,9 @@ Parked:
   stop under the safety car is worth taking (the field slowed, pit loss smaller, pits maybe closed). The science first.
   **12-30, his, after Motegi 12-29 (a hosted race; the cautions were run by a person, so timings may not be iRacing's
   own):** the pits stayed closed until the field was bunched, so nobody gains by boxing first; box under the caution
-  only if you'd have to fuel again anyway (his: "once the fuel window opens for that stint"; Claude's wider rule, not
-  signed off (?): box if it leaves fewer green stops than staying out). He found no case where staying out wins if you
-  still have to stop. Tyres in the bunch are worth less than in free air; with a penalty already costing the places,
+  only if you'd have to fuel again anyway (his: "once the fuel window opens for that stint"; **signed off 12-30 (his): box under a road-course caution only
+  if it leaves fewer green-flag stops than staying out; same count = stay out** (his: "if the number of green flag stops does not change, we should not pit under caution in a road course situation"); the fuel window is the case where the count drops to zero). Staying out wins when the count is the same:
+  the cars that stay out keep their track position when the field bunches (lap-3 caution, 60 laps, 25-lap tank: 2 green stops either way). Tyres in the bunch are worth less than in free air; with a penalty already costing the places,
   tyres come free. **Tyre call parked (his).**
   **The recording (`20261229-190919`, `PitsOpen` and `CarIdxPaceFlags`):** caution 1 at 2805.5 s (lap 24), pits closed
   0.1 s later, 2 cars flagged waved-around on lap 25, pits open 3127.6 s (lap 26, 322 s closed), one to green 3162 s
