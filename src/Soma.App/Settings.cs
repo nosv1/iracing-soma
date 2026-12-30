@@ -295,6 +295,7 @@ internal sealed record SomaSettings
         [FactKind.SpotIntro] = [Moment.OnChange],
         [FactKind.TurnIntro] = [Moment.OnChange],
         [FactKind.MinSpeed] = [Moment.OnChange], // on the way out of the turn (12-28)
+        [FactKind.FuelRate] = [Moment.OnChange], // after the line (his, 12-29)
         [FactKind.FastestBehind] = [Moment.Spot2],
         [FactKind.BoxReminder] = [Moment.OnChange], // its own place: a call window before pit entry
         [FactKind.BoxAhead] = [Moment.OnChange], // at the line, a lap before pit entry: strategy can cut in (12-13, his)

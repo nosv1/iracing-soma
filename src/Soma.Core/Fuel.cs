@@ -147,7 +147,8 @@ internal sealed class FuelWatch
         _fuelAtLine = fuelL;
     }
 
-    private static double? LastLapS(Session session, Car me) =>
+    /// <summary>His last timed lap this session, seconds; null before one.</summary>
+    internal static double? LastLapS(Session session, Car me) =>
         me.Laps.TryGetValue(session.SessionNum, out Dictionary<int, Lap>? laps) && laps.Count > 0 ? laps[laps.Keys.Max()].LapTimeS : null;
 
     /// <summary>His green burn here from earlier races (races.db, the briefing's Fuel line), litres a lap; used until

@@ -873,6 +873,10 @@ internal sealed class Pipeline(
             {
                 facts.Add(minSpeed);
             }
+            if (_player.FuelRates.Update(_session) is { } rate)
+            {
+                facts.Add(rate);
+            }
             facts.AddRange(PaceCarFacts(_session, frame.Info.Weekend.TrackId));
             while (_cut.TryDequeue(out EventFact? cut))
             {
