@@ -141,7 +141,16 @@ Parked:
   grouped by its stops: how many, each one **green or caution** (his pick over lap bands). Each strategy's time **pace-adjusted
   (his)**: what it gives at his own median green lap; the best two real finishers in it under that. races.db has the other
   cars' stop laps and stop lengths only, no litres or tyres. Motegi 12-29 (`20261229-190919`): 19 of 23 one caution stop (lap
-  26), Holland and him green + caution, Woodmansee two caution stops (25, 30). **Open:** the adjustment's formula, his sign-off.
+  26), Holland and him green + caution, Woodmansee two caution stops (25, 30).
+  **His sign-off (12-29):** strategy time = the race's laps at his median green lap + each stop's loss. A green stop: the car's in
+  and out laps (races.db's pit laps) minus two of its own median green laps. A caution stop: against the caution laps of the cars
+  that didn't stop. **Found trying it on Motegi, so not built:** caution laps of one number are far apart in time (lap 27 ran
+  114 to 288 s across the field), so the comparison has to be by the clock (the 2 laps from its in lap's start against the cars
+  that stayed out over the same 2 laps). And under the lap 26 caution **every car of his class stopped**: 21 of 22 caution stops
+  have no car to price against. What did price: his green stop 49.4 s, Holland's 64.2 s; Woodmansee's second caution stop
+  -9.4 s against 21 cars (bunching behind the pace car, not a gain). **Open, his:** a caution stop that nobody stayed out for.
+  Claude's lean: price it by its time in the pit lane against the class's median at that caution (a stop everyone made costs
+  nothing; a slow stop or one made alone costs its extra).
 
 - **Planned strategy against what you did** (12-27, his: "debrief page should have planned strat and performed strat"; his
   pick, option 1 of 3). The Debrief shows the plan at the green beside the stops he made, with each re-plan marked at the stop
