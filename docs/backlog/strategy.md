@@ -229,8 +229,8 @@ Parked:
   pits closed 296 s, no cars waved around, green 4298.2 s. Pits shut at once both times; they opened before most waved
   cars were flagged in caution 1 (2 before, 10 after). Needs an official-race caution to know iRacing's own timings.
   **His penalty there (passing under yellow, black flag at 3169.8 s, 1.2 s after he reached pit road at 3168.6 s):** in
-  the 6 s before, car idx 27 (pace flag end-of-line, staying out) swapped places with him three times within a few
-  metres (3162.9, 3165.4, 3167.8 s) on the run to pit entry; the cars ahead of him were flagged waved-around (they were
+  the 6 s before, car idx 27 (pace flag end-of-line, staying out) swapped places with him three times by lap distance
+  (3162.9, 3165.4, 3167.8 s) on the run to pit entry; his, 12-30: single file in the pit entry, nobody beside him, the two cars on track out of sight, so 27 was on the track while he was on the pit approach (lap distance can't tell the two roads apart); the cars ahead of him were flagged waved-around (they were
   pitting too). His own lap distance jumped about 80 m in 0.8 s at 3164.6 to 3165.4 s (car 32 jumped about 90 m at the
   same spot): the pit approach seems to remap lap distance, which put him "ahead" of 27 on paper. Unproven whether
   iRacing judges by it. Backlog idea (?): under caution, a car alongside that is staying out at pit entry = "let 27 go
