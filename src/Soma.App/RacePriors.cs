@@ -5,12 +5,13 @@ namespace Soma.App;
 internal sealed record RacePriors(Func<int, int, bool, double?> GreenBurn, Func<int, int, bool, double?> TypicalLap,
     Func<int, int, StopPrior?> StopCost, Func<int, PitPrior> PitPositions)
 {
-    public static RacePriors From(string raceDbPath)
+    public static RacePriors From(string raceDbPath, Func<double>? savingPercent = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(raceDbPath);
+        Func<double> saving = savingPercent ?? (() => BriefingSource.DefaultSavingPercent);
         return new RacePriors(
-            (track, car, wet) => new BriefingSource(raceDbPath).LitresPerLap(track, car, wet),
-            (track, car, wet) => new BriefingSource(raceDbPath).TypicalLapS(track, car, wet),
+            (track, car, wet) => new BriefingSource(raceDbPath).LitresPerLap(track, car, wet, saving()),
+            (track, car, wet) => new BriefingSource(raceDbPath).TypicalLapS(track, car, wet, saving()),
             (track, car) => new BriefingSource(raceDbPath).Stop(track, car),
             track => new BriefingSource(raceDbPath).PitPositions(track));
     }

@@ -56,6 +56,7 @@ internal enum FactKind
     QualiExit,
     QualiSafe,
     RacePlan,
+    FuelRate,
 }
 
 /// <summary>When a fact is said (Chris, 12-08). Spot1/Spot2: points on the lap, set per track
@@ -164,6 +165,7 @@ internal sealed class CallScheduler
         SpotFact => FactKind.SpotIntro,
         TurnFact => FactKind.TurnIntro,
         MinSpeedFact => FactKind.MinSpeed,
+        FuelRateFact => FactKind.FuelRate,
         BehindFact or PullingAwayFact => FactKind.FastestBehind,
         FamiliarDriversFact => FactKind.FamiliarDrivers,
         PracticeProgressFact => FactKind.PracticeProgress,

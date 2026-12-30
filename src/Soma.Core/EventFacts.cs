@@ -438,6 +438,13 @@ internal sealed record MinSpeedFact(int Turn, int DiffKph) : EventFact
     public override string ToSpeech() => $"Turn {Turn}, {Math.Abs(DiffKph)} {(DiffKph < 0 ? "slower" : "faster")}";
 }
 
+/// <summary>His burn on the lap just done (his, 12-29): litres a minute, then a lap. Placeholder wording.</summary>
+internal sealed record FuelRateFact(double LitresPerMinute, double Litres) : EventFact
+{
+    public override string ToSpeech() =>
+        $"{LitresPerMinute.ToString("0.00", CultureInfo.InvariantCulture)} a minute, {Litres.ToString("0.00", CultureInfo.InvariantCulture)} a lap";
+}
+
 /// <summary>What the stop is for, said on entering pit road (Chris, 12-09, from DRE: "if tire change
 /// was ticked and fuel ... and windshield, it would say stopping for that"). Placeholder wording.</summary>
 internal sealed record PitServiceFact(PitService Service, double FuelL) : EventFact

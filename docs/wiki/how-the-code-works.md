@@ -313,6 +313,7 @@ the unit tests and fixtures).
 | `Penalty.cs` | His black flag: the calls, and his pit service under it |
 | `CarPenalty.cs` | The car a place either side of him serving a black flag |
 | `CarPits.cs` | A car he's racing pits: where it comes out; his own stop's fill rate (`OwnStopWatch`) |
+| `CostedTyres.cs` | The costed strategies' tyres: every combination of tyres or not at each stop, the cheapest; the briefing's costed rows and a costed plan's box call share it (Strategy math, section 13) |
 | `PitExit.cs` | Car exiting the pits, in the spotter's voice; his time to a place ahead (`LapClock`) |
 | `PitOut.cs` | Cars coming as he leaves the pits, in the spotter's voice |
 | `PitStop.cs` | Repair countdown in the stall |

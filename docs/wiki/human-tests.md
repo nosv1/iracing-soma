@@ -33,6 +33,9 @@ The box calls are race-only, so this is a short **race against AI**, not a test 
 4. Briefing, the track and car: race **Minutes 20**, a strategy, **Save race plan**. It says "Saved"; reopening the
    briefing brings the inputs back. (Since 12-18 the box call sets the service without a saved plan too; the plan is
    for the gridding call.)
+   **A costed plan** (12-29): once, Race this and Save race plan on a row under "Priced with fuel weight and tyre wear".
+   At the stop the box call prices the tyres again from the race as it stands: "4 tyres" or fuel only as that row's stop
+   shows, unless the race went another way. Note what it said against the row.
 5. iRacing's fuel autofill: run once with it **on** (as at Monza 12-18) to see whether Soma's litres or autofill's win.
 
 **In the race**

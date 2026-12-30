@@ -64,6 +64,8 @@ internal sealed record SomaSettings
     public int BoxReminderWindows { get; init; } = BoxReminder.DefaultWindowsBefore;
     /// <summary>His race strategy (12-13, the briefing's choice); Full, then even by default (his, 12-27).</summary>
     public Strategy Strategy { get; init; } = Strategy.FullThenEvenSpare;
+    /// <summary>His pick is the strategy's costed twin (12-29, his: listed below the plain ones): its tyres chosen by price.</summary>
+    public bool StrategyCosted { get; init; }
     /// <summary>Full, then even: minutes of fuel over the even split at a stop that isn't the last (his, 12-27).</summary>
     public double StrategySpareMinutes { get; init; } = BoxAheadWatch.DefaultSpareMinutes;
     /// <summary>He confirmed the strategy for a track and car (12-13): Soma then sets the stop's fuel and tyres when it
@@ -221,6 +223,9 @@ internal sealed record SomaSettings
     public double FuelCostSPerKg { get; init; } = Debrief.DefaultFuelCostSPerKg;
     /// <summary>The debrief drops a lap this much slower than its run's median as a mistake (12-18).</summary>
     public double DebriefSlowPercent { get; init; } = Debrief.DefaultSlowPercent;
+    /// <summary>A lap burning more than this share under his usual litres a minute was a saving lap: left out of the briefing's
+    /// pace and burn (his, 12-29).</summary>
+    public double SavingLapPercent { get; init; } = BriefingSource.DefaultSavingPercent;
     /// <summary>Fuel plan (12-19): used laps a run needs (the Debrief's used laps).</summary>
     public int RunMinLaps { get; init; } = 2;
     /// <summary>Fuel plan: kg between the light run and each heavy run.</summary>
@@ -293,6 +298,7 @@ internal sealed record SomaSettings
         [FactKind.SpotIntro] = [Moment.OnChange],
         [FactKind.TurnIntro] = [Moment.OnChange],
         [FactKind.MinSpeed] = [Moment.OnChange], // on the way out of the turn (12-28)
+        [FactKind.FuelRate] = [Moment.OnChange], // after the line (his, 12-29)
         [FactKind.FastestBehind] = [Moment.Spot2],
         [FactKind.BoxReminder] = [Moment.OnChange], // its own place: a call window before pit entry
         [FactKind.BoxAhead] = [Moment.OnChange], // at the line, a lap before pit entry: strategy can cut in (12-13, his)
@@ -442,6 +448,7 @@ internal sealed record SomaSettings
         TyrePlanMinLaps = Math.Clamp(TyrePlanMinLaps, 3, 100),
         RunPlanKnown = Math.Clamp(RunPlanKnown, 1, 10),
         DebriefSlowPercent = Math.Clamp(double.IsFinite(DebriefSlowPercent) ? DebriefSlowPercent : Debrief.DefaultSlowPercent, 0.5, 20),
+        SavingLapPercent = Math.Clamp(double.IsFinite(SavingLapPercent) ? SavingLapPercent : BriefingSource.DefaultSavingPercent, 0.5, 20),
         FuelCostSPerKg = Math.Clamp(double.IsFinite(FuelCostSPerKg) ? FuelCostSPerKg : Debrief.DefaultFuelCostSPerKg, 0, 0.2),
         LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),
         LappingGroupS = Math.Clamp(double.IsFinite(LappingGroupS) ? LappingGroupS : BlueFlagWatch.DefaultGroupGapS, 0, 5),
@@ -643,6 +650,12 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
     /// <summary>The strategy saved and its stops (12-14, for the plan on the grid): the laps it stops on and whether each
     /// takes tyres; empty when the briefing had no stop (or not enough to know).</summary>
     public Strategy Strategy { get; init; }
+
+    /// <summary>The costed twin was saved (12-29): live, the box call prices each stop's tyres again at the falloff it was
+    /// priced with (seconds a lap per lap on the set).</summary>
+    public bool Costed { get; init; }
+
+    public double TyreSPerLap { get; init; }
 
     /// <summary>The briefing's leave-by time for qualifying with this plan, session clock seconds left (12-14; on the plan
     /// since 12-19, so the plan picked for the race gives its countdown and it doesn't expire); null: none.</summary>

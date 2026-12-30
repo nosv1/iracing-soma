@@ -91,6 +91,19 @@ internal sealed record StrategyLine(Strategy Strategy, double LapS, IReadOnlyLis
     /// <summary>Each stop's fuel window (his, 12-27: "a hint at where the fuel window begins" on the strategy bars): the first
     /// lap it can be made at the end of without adding a stop, the earlier stops as planned; at most its planned lap.</summary>
     public IReadOnlyList<int> WindowOpenLaps { get; init; } = [];
+
+    /// <summary>The costed twin (12-29, his): the same stints and fuel, the tyres chosen by price, the total with the fuel's
+    /// weight and the tyres' wear against his baseline (<see cref="LapCosts"/>).</summary>
+    public bool Costed { get; init; }
+
+    /// <summary>A costed line's fuel weight and tyre wear, seconds against the baseline (below it, negative); 0 on a plain one.</summary>
+    public double FuelS { get; init; }
+
+    public double WearS { get; init; }
+
+    /// <summary>The falloff a costed line was priced with, seconds a lap per lap on the set: a saved costed pick keeps it, so the
+    /// live box call prices its tyres as the briefing did (12-29). 0 on a plain line.</summary>
+    public double TyreSPerLap { get; init; }
 }
 
 /// <summary>How a strategy's fuel turns into laps (12-19): laps of fuel burnt before the green, the litres to reach the
@@ -412,14 +425,16 @@ internal static class Briefing
     }
 
     /// <summary>The strategies side by side (12-13, his: "graphs for each strategy"). Stints split the race's laps
-    /// by their share of the fuel; one stop fewer runs at its break-even lap. No tyre wear or fuel weight yet.</summary>
+    /// by their share of the fuel; one stop fewer runs at its break-even lap. With <paramref name="costs"/>, each line's costed twin follows
+    /// the plain ones (12-29, his): the fuel's weight and the tyres' wear priced, the tyres the cheapest combination.</summary>
     public static List<StrategyLine> Compare(RacePlan plan, double tankL, double typicalS, double litresPerLap, StopModel stop,
-        FuelRun? run = null)
+        FuelRun? run = null, LapCosts? costs = null)
     {
         FuelRun fuelRun = run ?? new FuelRun(0, 0);
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(stop);
-        var lines = new List<StrategyLine>(4);
+        var lines = new List<StrategyLine>(10);
+        var costed = new List<StrategyLine>(5);
         if (typicalS <= 0 || stop.LitresPerS <= 0 || plan.Laps <= 0)
         {
             return lines;
@@ -435,10 +450,87 @@ internal static class Briefing
                 // A set wears by the lap, not the litre: a saving burn's laps count at his push burn (12-28: counted in litres,
                 // Save a stop at Motegi stretched the set past the race and skipped the tyres the others took, 21 s of its 22).
                 StopModel wear = stop with { FullTankL = stop.FullTankL * burn / litresPerLap };
-                lines.Add(Line(strategy, lapS, plan, stints, wear, fuelRun, burn, tankL));
+                StrategyLine line = Line(strategy, lapS, plan, stints, wear, fuelRun, burn, tankL);
+                lines.Add(line);
+                if (costs is not null)
+                {
+                    costed.Add(Costed(line, wear, new CostedRun(burn, tankL, fuelRun.MarginL), costs));
+                }
             }
         }
+        lines.AddRange(costed); // below the plain ones (his, 12-29: "list them below the existing strategies")
         return lines;
+    }
+
+    /// <summary>A costed line's burn, the tank as filled (the baseline's half) and the margin to the box (mid-stint's laps).</summary>
+    private sealed record CostedRun(double Burn, double TankL, double MarginL);
+
+    /// <summary>The costed twin of a plain line (12-29, his): its stints and fuel as they are; the tyres the cheapest combination
+    /// (<see cref="CostedTyres"/>) on a road course, as the plain line's on an oval (none) or past <see cref="CostedTyres.MaxStops"/>;
+    /// the total with each lap's fuel weight and tyre wear against half the tank as filled and mid-stint, half the laps a full
+    /// tank runs (his, 12-29: "half tank, mid stint as a baseline").</summary>
+    private static StrategyLine Costed(StrategyLine plain, StopModel stop, CostedRun run, LapCosts costs)
+    {
+        double[] added = [.. plain.FuelL.Skip(1)];
+        bool[] tyres = (stop.TyresHere ? CostedTyres.Cheapest(TyreChoiceOf(plain, added, stop, (run.Burn, costs.TyreSPerLap))) : null)
+            ?? [.. plain.Stops.Select(s => s.Tyres)];
+        var prior = new StopPrior(stop.FixedS, stop.LitresPerS);
+        List<StopCost> stops = [.. added.Select((l, i) => new StopCost(l, tyres[i],
+            BoxAheadWatch.StopSeconds(prior, l, tyres[i] ? stop.TyresS : 0, stop.Rule)))];
+        double fuelS = FuelWeightS(plain, added, run, costs.FuelSPerKg);
+        double wearS = TyreWearS(plain.StintLaps, tyres, run, costs.TyreSPerLap);
+        return plain with
+        {
+            Stops = stops,
+            TotalS = (plain.StintLaps.Sum() * plain.LapS) + stops.Sum(s => s.Seconds) + fuelS + wearS,
+            Costed = true,
+            FuelS = fuelS,
+            WearS = wearS,
+            TyreSPerLap = costs.TyreSPerLap,
+        };
+    }
+
+    /// <summary>The tyre choice from the first stop: the set has run the first stint; each stop's tyres cost what they add to it.</summary>
+    private static TyreChoice TyreChoiceOf(StrategyLine plain, double[] added, StopModel stop, (double Burn, double TyreSPerLap) his)
+    {
+        var prior = new StopPrior(stop.FixedS, stop.LitresPerS);
+        List<TyreStop> stops = [.. added.Select((l, i) => new TyreStop(
+            BoxAheadWatch.StopSeconds(prior, l, stop.TyresS, stop.Rule) - BoxAheadWatch.StopSeconds(prior, l, 0, stop.Rule),
+            plain.StintLaps[i + 1]))];
+        int first = plain.StintLaps.Count > 0 ? plain.StintLaps[0] : 0;
+        return new TyreChoice(first, first * his.Burn, stops, his.TyreSPerLap)
+        {
+            PerLap = his.Burn,
+            LifeL = stop.FullTankL * stop.TyreLifePercent / 100,
+        };
+    }
+
+    /// <summary>Each lap's fuel aboard against half the tank as filled: a stint from s litres over n laps averages s − burn × n / 2.</summary>
+    private static double FuelWeightS(StrategyLine plain, double[] added, CostedRun run, double fuelSPerKg)
+    {
+        double s = plain.GreenL, kgL = 0;
+        for (int i = 0; i < plain.StintLaps.Count; i++)
+        {
+            int n = plain.StintLaps[i];
+            kgL += n * (s - (run.Burn * n / 2) - (run.TankL / 2));
+            s = i < plain.ArriveL.Count && i < added.Length ? plain.ArriveL[i] + added[i] : s;
+        }
+        return kgL * LapCosts.KgPerLitre * fuelSPerKg;
+    }
+
+    /// <summary>Each lap's age on the set against mid-stint: a set is new at a stop that takes tyres, the race starts on a new one.</summary>
+    private static double TyreWearS(IReadOnlyList<int> stintLaps, bool[] tyres, CostedRun run, double tyreSPerLap)
+    {
+        double midStint = run.TankL > 0 && run.Burn > 0 ? GridPlan.StintLaps(run.TankL, run.Burn, Math.Max(0, run.MarginL)) / 2.0 : 0;
+        double wear = 0;
+        int age = 0;
+        for (int i = 0; i < stintLaps.Count; i++)
+        {
+            age = i > 0 && i - 1 < tyres.Length && tyres[i - 1] ? 0 : age;
+            wear += CostedTyres.WearS(age, stintLaps[i], tyreSPerLap) - (stintLaps[i] * midStint * tyreSPerLap);
+            age += stintLaps[i];
+        }
+        return wear;
     }
 
     /// <summary>A strategy run lap by lap (12-19, his: the briefing stopped a lap before the box call would): the formation

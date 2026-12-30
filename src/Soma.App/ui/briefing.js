@@ -286,7 +286,7 @@
     const wet = $("bf-wet").checked ? "&wet=1" : "";
     try {
       const r = await fetch(`/api/raceplan?track=${c.trackId}&car=${c.carId}${wet}${lengthQuery()}${qualiQuery()}${raceQuery()}${pitsQuery()}`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ strategy: chosen.strategy, confirmed: true }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ strategy: chosen.strategy, confirmed: true, costed: chosen.costed }),
         signal: AbortSignal.timeout(10000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       await loadPlans();
@@ -374,14 +374,19 @@
   const COLOURS = { fullTanks: "var(--s1)", aggressive: "var(--s2)", aggressiveTwo: "var(--s4)", fullThenEvenSpare: "var(--s5)", oneStopFewer: "var(--s3)" };
   const lapText = (s, places = 2) => `${Math.floor(s / 60)}:${(s % 60).toFixed(places).padStart(places + 3, "0")}`;
   // chosen: the strategy saved for this track and car, and whether it's confirmed; the rows' Race this buttons read it.
-  let trace = null, hover = -1, chosen = { strategy: "fullThenEvenSpare", confirmed: false };
+  let trace = null, hover = -1, chosen = { strategy: "fullThenEvenSpare", confirmed: false, costed: false };
   // Each strategy row picks (12-14, his: the picker beside the charts, doubling as confirmed): Race this = pick and
   // confirm; the confirmed one's button takes the confirmation back; picked but not confirmed asks to confirm.
-  function raceButton(s) {
-    const mine = s === chosen.strategy, on = mine && chosen.confirmed;
+  // A costed row is its own pick (12-29, his: "so that when i click race this it's not confusing to soma which strat we're using").
+  const isChosen = (s, costed) => s === chosen.strategy && !!costed === chosen.costed;
+  function raceButton(s, costed) {
+    const mine = isChosen(s, costed), on = mine && chosen.confirmed;
     const text = on ? "Racing this ✓" : mine ? "Confirm" : "Race this";
-    return `<button type="button" class="sg-race${on ? " on" : mine ? " warn" : ""}" data-race="${s}" aria-pressed="${on}">${text}</button>`;
+    return `<button type="button" class="sg-race${on ? " on" : mine ? " warn" : ""}" data-race="${s}" data-costed="${costed ? 1 : 0}" aria-pressed="${on}">${text}</button>`;
   }
+  // A costed row's fuel weight and tyre wear against the baseline, half the tank and mid-stint (12-29, his).
+  const signed = v => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(0)} s`;
+  const priced = l => l.costed ? ` · fuel weight ${signed(l.fuelS)} · tyre wear ${signed(l.wearS)}` : "";
   // Litres as the strategies show them: one decimal; short (below zero) says so.
   const litres = v => !Number.isFinite(v) ? "?" : v < 0 ? `${(-v).toFixed(1)} L short` : `${v.toFixed(1)} L`;
   // "best" boxed (12-27, his: "highlight it in some way"); Save a stop says its time only if the saving holds.
@@ -390,7 +395,7 @@
     : d < 0.5 ? '<strong class="sg-best">best</strong>' : `+${d.toFixed(0)} s`;
   function strategies(b) {
     const lines = b.strategies ?? [];
-    chosen = { strategy: b.strategy || "fullThenEvenSpare", confirmed: !!b.confirmed };
+    chosen = { strategy: b.strategy || "fullThenEvenSpare", confirmed: !!b.confirmed, costed: !!b.strategyCosted };
     const appearing = $("bf-sg").hidden && lines.length > 0 && !!b.typicalLapS;
     $("bf-sg").hidden = !lines.length || !b.typicalLapS;
     if (appearing) chartsEnter();
@@ -400,10 +405,12 @@
     $("bf-sg-none").textContent = (b.laps || b.minutes) && b.typicalLapS
       ? "No stop needed: the race fits in one tank." : "Needs the race's length and your lap here.";
     if ($("bf-sg").hidden) { trace = null; return; }
-    // Best among the strategies he can drive as planned (12-27, his: Save a stop's saving isn't tested, so never "best").
+    // Best among the strategies he can drive as planned (12-27, his: Save a stop's saving isn't tested, so never "best"); the
+    // costed rows below the plain ones (12-29, his), each group with its own best: the baseline isn't the plain rows' lap.
+    const plain = lines.filter(l => !l.costed), costed = lines.filter(l => l.costed);
     const laps = lines[0].stintLaps.reduce((a, n) => a + n, 0);
-    const best = Math.min(...lines.filter(l => l.strategy !== "oneStopFewer").map(l => l.totalS));
-    $("bf-stints").innerHTML = lines.map(l => {
+    const bestOf = group => Math.min(...group.filter(l => l.strategy !== "oneStopFewer").map(l => l.totalS));
+    const row = best => l => {
       let lap = 0;
       const segs = l.stintLaps.map((n, i) => { const from = lap + 1; lap += n;
         // Each stint's laps and its time at the strategy's lap (12-19, his: "stint durations in time as well as laps").
@@ -420,12 +427,15 @@
         const side = at / laps > 0.75 ? ' class="end"' : at / laps < 0.25 ? ' class="start"' : "";
         return `<span${side} style="left:${(at / laps) * 100}%;--row:${i}">in with ${litres(l.arriveL?.[i])} · ${s.tyres ? "4 tyres" : "fuel"} · ${s.seconds.toFixed(0)} s</span>`; }).join("");
       const d = l.totalS - best;
-      return `<div class="sg-row${l.strategy === chosen.strategy ? " chosen" : ""}"><h3><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])} <em>${standing(l.strategy, d)} · at ${lapText(l.lapS)} · green ${litres(l.greenL)} · flag ${litres(l.finishL)}</em>${raceButton(l.strategy)}</h3>
+      return `<div class="sg-row${isChosen(l.strategy, l.costed) ? " chosen" : ""}"><h3><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])} <em>${standing(l.strategy, d)} · at ${lapText(l.lapS)} · green ${litres(l.greenL)} · flag ${litres(l.finishL)}${priced(l)}</em>${raceButton(l.strategy, l.costed)}</h3>
         <div class="sg-bar">${segs}</div><div class="sg-stops" style="--rows:${Math.max(1, l.stops.length)}">${marks}</div></div>`;
-    }).join("");
-    $("bf-sg-legend").innerHTML = lines.map(l => `<span><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])}</span>`).join("")
+    };
+    const costedHead = `<h4 class="sg-group" title="The same strategies, each lap priced with the fuel aboard and the laps on the set against half a tank and mid-stint (your baseline, 12-29); the tyres go on where they pay, a set never past its life. Live, with the race plan saved on one of these, Soma prices the tyres again at each stop.">Priced with fuel weight and tyre wear <span class="bf-hint">Save the race plan on one and Soma prices the tyres again at each stop</span></h4>`;
+    $("bf-stints").innerHTML = plain.map(row(bestOf(plain))).join("")
+      + (costed.length ? costedHead + costed.map(row(bestOf(costed))).join("") : "");
+    $("bf-sg-legend").innerHTML = plain.map(l => `<span><i class="sg-sw" style="background:${COLOURS[l.strategy]}"></i>${esc(NAMES[l.strategy])}</span>`).join("")
       + (lines.some(l => l.windowOpenLaps?.length) ? '<span><i class="sg-sw sg-sw-win"></i>Fuel window: box any lap in it without adding a stop</span>' : "");
-    trace = { laps, lines: lines.map(l => {
+    trace = { laps, lines: plain.map(l => {
       const lost = [0]; let at = 0, i = 0;
       for (let lap = 1; lap <= laps; lap++) {
         let t = lost[lap - 1] + (l.lapS - b.typicalLapS);
@@ -496,12 +506,12 @@
 
   // His strategy (12-13): confirmed for this track and car, Soma sets the pit fuel and tyres when it calls the stop.
   // Race this on a strategy row picks and confirms at once; the fallback picker (no charts) unconfirms on a new pick.
-  async function saveStrategy(strategy, confirmed) {
+  async function saveStrategy(strategy, confirmed, costed = false) {
     const c = combos[pick];
     if (!c || !NAMES[strategy]) return;
     try {
       const r = await fetch(`/api/strategy?track=${c.trackId}&car=${c.carId}`, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ strategy, confirmed }), signal: AbortSignal.timeout(10000) });
+        body: JSON.stringify({ strategy, confirmed, costed }), signal: AbortSignal.timeout(10000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       await draw(true);
     } catch (e) {
@@ -553,8 +563,8 @@
   for (const el of document.querySelectorAll('input[name="bf-sg"]')) el.addEventListener("change", () => { $("bf-confirm").checked = false; saveStrategy(el.value, false); });
   $("bf-confirm").addEventListener("change", () => saveStrategy(document.querySelector('input[name="bf-sg"]:checked')?.value ?? "fullThenEvenSpare", $("bf-confirm").checked));
   $("bf-stints").addEventListener("click", e => {
-    const s = e.target.closest("[data-race]")?.dataset.race;
-    if (s) saveStrategy(s, !(s === chosen.strategy && chosen.confirmed));
+    const b = e.target.closest("[data-race]"), s = b?.dataset.race, costed = b?.dataset.costed === "1";
+    if (s) saveStrategy(s, !(isChosen(s, costed) && chosen.confirmed), costed);
   });
   $("bf-trace").addEventListener("pointermove", traceHover);
   $("bf-trace").addEventListener("pointerleave", () => { hover = -1; $("bf-tip").hidden = true; drawTrace(); });

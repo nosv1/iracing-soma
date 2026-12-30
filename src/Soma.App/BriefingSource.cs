@@ -63,6 +63,9 @@ internal sealed record MyLaps(List<Point> TimePoints, List<Point> BurnPoints)
     public double SlowLimitS { get; init; }
 
     public int Dropped { get; init; }
+
+    /// <summary>Laps left out as saving laps (12-29).</summary>
+    public int Saving { get; init; }
 }
 
 /// <summary>The race briefing's data (Chris, 12-11): races.db read for one track and car, then
@@ -73,6 +76,10 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
 {
     /// <summary>A lap slower than this times his median green lap here is a start, an out lap or a mistake.</summary>
     public const double SlowLapFactor = 1.07;
+
+    /// <summary>A lap burning more than this share under his median litres a minute here was a saving lap (his, 12-29: his
+    /// lift-and-coast test at Motegi moved his typical lap 1:48.65 to 1:49.14 and his burn 3.32 to 3.30): not his pace or burn.</summary>
+    public const double DefaultSavingPercent = 2;
 
     /// <summary>Green laps a race car needs before its typical lap counts.</summary>
     public const int MinRaceLaps = 5;
@@ -136,7 +143,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         ArgumentNullException.ThrowIfNull(ask);
         ArgumentNullException.ThrowIfNull(settings);
         using var db = new RaceDb(dbPath);
-        MyLaps mine = Mine(BriefingData.MyLaps(db, ask.TrackId, ask.CarId), ask.Wet);
+        MyLaps mine = Mine(BriefingData.MyLaps(db, ask.TrackId, ask.CarId), ask.Wet, settings.SavingLapPercent);
         List<RaceStats> all = [.. BriefingData.Races(db, 0, 0).Take(BriefingData.MaxRaces).Select(r => Stats(db, r, ask.Wet))];
         HashSet<(string, int, int)> hereKeys = [.. BriefingData.Races(db, ask.TrackId, ask.CarId).Select(r => (r.Recording, r.SubsessionId, r.SessionNum))];
         List<RaceStats> here = [.. all.Where(s => hereKeys.Contains((s.Race.Recording, s.Race.SubsessionId, s.Race.SessionNum)))];
@@ -176,7 +183,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         });
         BriefingReport report = BriefingReport.Build(facts, length, plan, reserve);
         List<StrategyLine> strategies = StrategiesFor(facts, plan, settings, (fullTank, tyresS, rule));
-        StrategyLine? picked = strategies.Find(s => s.Strategy == settings.Strategy);
+        StrategyLine? picked = strategies.Find(s => s.Strategy == settings.Strategy && s.Costed == settings.StrategyCosted);
         BriefingRows.UseStrategy(report.Plan, facts, plan, settings.Strategy, picked, settings.StrategySpareMinutes);
         if (BriefingRows.OneStopFewerRow(facts, plan, new FuelRun(facts.BeforeGreen.Laps, MarginL(facts, settings))) is { } fewer)
         {
@@ -208,6 +215,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             QualiExit = BriefingRows.QualiExitRow(facts, qAsk, qExit, settings.QualiExitBufferS),
             QualiLeaveByS = qExit is null || qExit.ByS > qExit.StartS ? null : Math.Ceiling(qExit.ByS),
             Strategy = settings.Strategy,
+            StrategyCosted = settings.StrategyCosted,
             Strategies = strategies,
             PitRule = rule,
             TypicalLapS = facts.Typical,
@@ -241,7 +249,9 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
                 // The box call's reserve at each stop (12-29): its spare laps (an oval's overtime lap; a timed race's extra lap is
                 // in the plan's laps) and the burn over the measured on the laps after.
                 Reserve = new StopReserve(FuelWatch.Reserve(settings.FuelSpareLaps, extraLap: f.Kind != "road"), settings.FuelBurnOverPercent),
-            });
+            },
+            // The costed twins (12-29, his): the fuel cost the briefing uses and his falloff here (none measured: none).
+            LapCosts.Of(f.FuelCostUsed, Briefing.Median(f.TyreFalloffs)));
     }
 
     /// <summary>A length that says something (laps or minutes); else null.</summary>
@@ -278,17 +288,17 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
     /// next lap, green, same condition).</summary>
     /// <summary>His green burn at one track and car, dry or wet: the briefing's Fuel line (the median of his green
     /// burns there); null without one. The live fuel call starts from it (12-12).</summary>
-    public double? LitresPerLap(int trackId, int carId, bool wet)
+    public double? LitresPerLap(int trackId, int carId, bool wet, double savingPercent = DefaultSavingPercent)
     {
         using var db = new RaceDb(dbPath);
-        return Briefing.Median(Mine(BriefingData.MyLaps(db, trackId, carId), wet).Burns);
+        return Briefing.Median(Mine(BriefingData.MyLaps(db, trackId, carId), wet, savingPercent).Burns);
     }
 
     /// <summary>His typical green lap here (the middle 3 of his last 5); null without one.</summary>
-    public double? TypicalLapS(int trackId, int carId, bool wet)
+    public double? TypicalLapS(int trackId, int carId, bool wet, double savingPercent = DefaultSavingPercent)
     {
         using var db = new RaceDb(dbPath);
-        return Briefing.MiddleOfLast(Mine(BriefingData.MyLaps(db, trackId, carId), wet).Times);
+        return Briefing.MiddleOfLast(Mine(BriefingData.MyLaps(db, trackId, carId), wet, savingPercent).Times);
     }
 
     /// <summary>His stop at one track and car (the box-ahead call, 12-13): the briefing's drive-through (his, at the
@@ -318,9 +328,10 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         return new StopPrior(d + boxIn + launch + f.FixedS, f.LitresPerS);
     }
 
-    private static MyLaps Mine(List<DbLap> laps, bool wet)
+    private static MyLaps Mine(List<DbLap> laps, bool wet, double savingPercent)
     {
-        List<Point> green = [.. laps.Where(l => l.Green && l.Wet == wet && l.TimeS is > 0).Select(l => PointOf(l, l.TimeS!.Value))];
+        HashSet<DbLap> saving = SavingLaps(laps, wet, savingPercent);
+        List<Point> green = [.. laps.Where(l => l.Green && l.Wet == wet && l.TimeS is > 0 && !saving.Contains(l)).Select(l => PointOf(l, l.TimeS!.Value))];
         double limit = (Briefing.Median([.. green.Select(p => p.Value)]) ?? 0) * SlowLapFactor;
         List<Point> times = [.. green.Where(p => p.Value <= limit)];
         var burns = new List<Point>();
@@ -329,12 +340,34 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             DbLap prev = laps[i - 1], cur = laps[i];
             if (cur.Green && cur.Wet == wet && cur.Recording == prev.Recording && cur.SubsessionId == prev.SubsessionId
                 && cur.SessionNum == prev.SessionNum && cur.Lap == prev.Lap + 1
-                && prev.FuelL - cur.FuelL is > 0 and < 20 and { } burn)
+                && prev.FuelL - cur.FuelL is > 0 and < 20 and { } burn && !saving.Contains(prev))
             {
                 burns.Add(PointOf(cur, burn));
             }
         }
-        return new MyLaps(times, burns) { SlowLimitS = limit, Dropped = green.Count - times.Count };
+        return new MyLaps(times, burns) { SlowLimitS = limit, Dropped = green.Count - times.Count, Saving = saving.Count };
+    }
+
+    /// <summary>His saving laps (12-29, <see cref="DefaultSavingPercent"/>): each lap's burn (its fuel at the line less the next
+    /// lap's) over its time, litres a minute, against the median of them all here; more than <paramref name="percent"/> under it.</summary>
+    internal static HashSet<DbLap> SavingLaps(List<DbLap> laps, bool wet, double percent)
+    {
+        var rates = new List<(DbLap Lap, double PerMin)>(laps.Count);
+        for (int i = 1; i < laps.Count; i++)
+        {
+            DbLap prev = laps[i - 1], cur = laps[i];
+            if (prev.Green && prev.Wet == wet && prev.TimeS is > 0 and { } s && cur.Recording == prev.Recording
+                && cur.SubsessionId == prev.SubsessionId && cur.SessionNum == prev.SessionNum && cur.Lap == prev.Lap + 1
+                && prev.FuelL - cur.FuelL is > 0 and < 20 and { } burn)
+            {
+                rates.Add((prev, burn / s * 60));
+            }
+        }
+        if (percent <= 0 || Briefing.Median([.. rates.Select(r => r.PerMin)]) is not { } median)
+        {
+            return [];
+        }
+        return [.. rates.Where(r => r.PerMin < median * (1 - (percent / 100))).Select(r => r.Lap)];
     }
 
     private static Point PointOf(DbLap lap, double value) => new(BriefingData.When(lap.Recording, lap.Session), lap.Lap, value);

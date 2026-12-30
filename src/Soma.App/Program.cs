@@ -550,7 +550,7 @@ internal static class Program
         StartRaceHistory(),
         RecordedBins)
         {
-            Priors = RacePriors.From(RaceDbPath),
+            Priors = RacePriors.From(RaceDbPath, () => settings.Current.SavingLapPercent),
             SetPitService = live ? PitCommands.Set : null, // live only: never from a replay
             TickPitService = live ? PitCommands.Tick : null,
             Prepare = voice.Prepare, // an incident line renders during its settle (12-22)

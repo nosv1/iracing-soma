@@ -13,9 +13,11 @@ S1    192.93  engineer  Invalid lap
 S1    244.23  engineer  Off track, you're at 3x
 S1    261.73  engineer  Off track, you're at 4x
 S1    284.65  engineer  Invalid lap
+S1    284.65  engineer  0.82 a minute, 1.26 a lap
 S1    316.13  engineer  Off track, you're at 5x
 S1    353.45  engineer  Off track, you're at 6x
 S1    373.15  engineer  Off track, you're at 7x
+S1    377.15  engineer  0.80 a minute, 1.23 a lap
 S1    447.05  engineer  Loss of control, you're at 9x
 S2      1.12  engineer  session changed
 S2      1.12  engineer  Gridding has started
@@ -45,6 +47,7 @@ S2    186.43  engineer  Off track, you're at 1x, 7x left
 S2    220.43  engineer  P7 ahead, plus 20 iRating available
 S2    281.53  engineer  Off track, you're at 2x, 6x left
 S2    303.13  engineer  Debris
+S2    318.03  engineer  0.81 a minute, 1.23 a lap
 S2    318.03  engineer  Slowest ahead is P7, 0.1 quicker
 S2    372.13  engineer  Off track, you're at 3x, 5x left
 S2    373.93  spotter   Car left
@@ -54,12 +57,14 @@ S2    383.13  spotter   Clear
 S2    398.13  engineer  Fastest lap, P1, 1:28.11
 S2    407.13  spotter   Car right
 S2    408.53  engineer  Fuel to the end, 10 laps spare
+S2    408.53  engineer  0.82 a minute, 1.24 a lap
 S2    408.53  engineer  P6 ahead, 0.4 quicker
 S2    411.13  spotter   Still there
 S2    415.33  spotter   Clear
 S2    427.73  engineer  P6 ahead, plus 31 iRating available
 S2    452.13  engineer  P8 behind is faster than you by 1.7 seconds a lap / They'll catch you next lap
 S2    498.63  engineer  10 laps to go
+S2    498.63  engineer  0.85 a minute, 1.27 a lap
 S2    498.63  engineer  Even with P6, the slowest ahead
 S2    498.63  engineer  Personal best, 1:30.53
 S2    499.73  engineer  Personal best, 1:30.13
@@ -69,16 +74,20 @@ S2    548.93  spotter   Clear
 S2    557.43  spotter   Car right
 S2    561.43  spotter   Still there
 S2    562.43  spotter   Clear
+S2    589.03  engineer  0.81 a minute, 1.22 a lap
 S2    656.13  engineer  Off track, you're at 5x, 3x left
 S2    663.03  engineer  Fastest lap, P1, 1:27.86
+S2    678.23  engineer  0.86 a minute, 1.27 a lap
 S2    678.23  engineer  Personal best, 1:29.22
 S2    768.13  engineer  Halfway home, 9 minutes left
+S2    768.13  engineer  0.84 a minute, 1.26 a lap
 S2    832.73  engineer  Yellow. P6 caused it
 S2    833.53  engineer  Yellow cleared
 S2    834.73  engineer  Yellow, 2 cars. P7 caused it
 S2    839.93  engineer  Yellow cleared
 S2    842.73  engineer  P5 ahead, they're 0.1 a lap quicker, plus 43 iRating available
 S2    850.33  engineer  Debris
+S2    857.63  engineer  0.87 a minute, 1.29 a lap
 S2    868.33  engineer  P4 ahead, you're 0.2 a lap quicker, plus 55 iRating available
 S2    883.73  engineer  Debris
 S2    911.33  engineer  Off track, you're at 6x, 2x left
@@ -92,17 +101,23 @@ S2    947.63  spotter   Clear
 S2    952.43  engineer  Gap to P4 ahead is 10.9 seconds, you're 0.3 a lap quicker, plus 55 iRating available
 S2    954.33  engineer  Off track, you're at 11x, 3 over your allowance, keep it clean
 S2    958.33  engineer  5 laps to go
+S2    958.33  engineer  0.77 a minute, 1.30 a lap
 S2    960.63  engineer  Gap to P4 ahead is 11.1 seconds, you're 0.2 a lap quicker, plus 55 iRating available
 S2    998.33  engineer  Off track, you're at 12x, 4 over your allowance, keep it clean
 S2   1013.53  engineer  Off track, you're at 13x, 5 over your allowance, keep it clean
 S2   1016.43  engineer  Fastest lap, P1, 1:27.76
 S2   1035.33  engineer  Debris
 S2   1049.83  engineer  5 minutes left
+S2   1049.83  engineer  0.83 a minute, 1.27 a lap
 S2   1104.13  engineer  Fastest lap, P1, 1:27.72
 S2   1117.83  engineer  Off track, you're at 14x, 6 over your allowance, keep it clean
 S2   1125.83  engineer  Debris
 S2   1140.43  engineer  3 laps to go
+S2   1140.43  engineer  0.85 a minute, 1.28 a lap
+S2   1230.83  engineer  0.85 a minute, 1.28 a lap
 S2   1317.43  engineer  Off track, you're at 15x, 7 over your allowance, keep it clean
 S2   1321.03  engineer  Last lap
+S2   1321.03  engineer  0.85 a minute, 1.28 a lap
 S2   1402.43  engineer  Checkered flag
+S2   1411.63  engineer  0.83 a minute, 1.26 a lap
 frame errors: 0

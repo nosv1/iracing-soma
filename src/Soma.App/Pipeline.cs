@@ -775,6 +775,8 @@ internal sealed class Pipeline(
         if (current is not null)
         {
             _player.BoxAhead.Strategy = fits?.Strategy ?? (current.Strategy is Strategy.FullTanks or Strategy.AggressiveTwo ? current.Strategy : Strategy.FullThenEvenSpare);
+            // A costed plan's tyres are priced again at each stop (12-29, his: "we should try and rework the optimal strat").
+            _player.BoxAhead.CostedTyreSPerLap = fits is { Costed: true } costed ? costed.TyreSPerLap : null;
         }
         if (current is not null && !ReferenceEquals(current, _rulesSeen))
         {
@@ -870,6 +872,10 @@ internal sealed class Pipeline(
             if (_player.MinSpeeds.Update(_session, turnPcts) is { } minSpeed)
             {
                 facts.Add(minSpeed);
+            }
+            if (_player.FuelRates.Update(_session) is { } rate)
+            {
+                facts.Add(rate);
             }
             facts.AddRange(PaceCarFacts(_session, frame.Info.Weekend.TrackId));
             while (_cut.TryDequeue(out EventFact? cut))

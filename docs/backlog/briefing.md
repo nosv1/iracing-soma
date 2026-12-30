@@ -124,6 +124,9 @@
     stop's tyre seconds under the race's pit rule) and the cheapest wins; a set past its life (his 160 %, green running only)
     is never a choice. Not stop by stop: a set fitted at stop 1 also pays in stint 3. 6 stops is 64 combinations. So a costed
     row can differ from its twin: Race this saves it as its own pick, and the live box call takes the tyres it chose.
+  - **Live, re-priced at each stop** (his, 12-29: "we should try and rework the optimal strat"): with a costed row picked, the
+    box call prices the combinations again at each stop from the race as it stands (laps left, the set's real age, the stops
+    still to come), as the fill already follows his real burn. The set's life stays a hard limit.
   - **Checked against his old sheet** (`scratch.gs`, his Apps Script): the same shape, every combination (`cartesianProduct`,
     there for driver orders), the impossible ones dropped, the best kept. Its tyres were a rule, not a price: Aggressive
     every stop, Conservative every stop but the last short one (the flex stint, built 12-28); a fresh set never gained

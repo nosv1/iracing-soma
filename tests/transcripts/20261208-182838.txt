@@ -16,6 +16,8 @@ S1    180.03  engineer  5 minutes left in qualifying
 S1    197.03  engineer  Loss of control, you're at 3x
 S1    197.03  spotter   Safe to rejoin
 S1    243.93  engineer  Invalid lap
+S1    337.23  engineer  1.37 a minute, 2.14 a lap
 S1    338.63  engineer  P7, 2.5 off P1
 S1    413.43  engineer  Off track, you're at 4x
+S1    431.33  engineer  1.33 a minute, 2.09 a lap
 frame errors: 0

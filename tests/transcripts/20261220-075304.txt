@@ -41,6 +41,7 @@ S0   1656.60  engineer  1 second to approaching prototypes
 S0   1673.30  spotter   Car right
 S0   1675.20  spotter   Clear
 S0   1714.80  engineer  Prototype approaching, 1 second
+S0   1720.90  engineer  1.64 a minute, 3.26 a lap
 S0   1732.40  engineer  Dallara P217 approaching, 1 second
 S0   1749.50  engineer  Fastest lap, P8, 1:53.99
 S0   1770.50  engineer  Off track, you're at 6x

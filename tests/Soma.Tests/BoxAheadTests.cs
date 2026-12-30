@@ -150,6 +150,39 @@ public class BoxAheadTests
         Assert.True(service.Tyres);
     }
 
+    /// <summary>A costed plan's tyres, priced again at the stop (12-29, his: "we should try and rework the optimal strat"): the same
+    /// Motegi stop at his 160 %, where the set reaches the flag and the life rule takes none. About 25 laps on the set, 19 to the next
+    /// stop and 7 after. At 0.05 s a lap per lap: kept, 0.05 × (646 + 329) = 48.75 s of wear; changed here, 21 + 0.05 × (171 + 154)
+    /// = 37.25 s; at the last stop, 54.35 s. Four tyres here. No falloff: none. A plain plan (null): the life rule, none.</summary>
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData(0.0, false)]
+    [InlineData(0.05, true)]
+    public void ACostedPlanPricesItsTyresAtTheStop(double? falloff, bool tyres)
+    {
+        Session Frame(double fuelL)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+            (session.SessionTimeRemain, session.FuelLevelL, session.TrackLengthM, session.PriorPitEntryPct) = (2792, fuelL, 4746.6, 0.953);
+            session.State = SessionState.Racing;
+            session.Info = new SessionInfo(new WeekendInfo(0, 0, TrackLengthM: 4746.6), [], [], 0, PitStallPct: 0.99) { FuelMaxL = 84.8, FuelTankL = 106 };
+            Car leader = PaceWindowTests.WithLaps(1, 107.79, 107.79, 107.79, 107.79, 107.79);
+            (leader.Position, leader.LapDist, leader.EventLapsCompleted) = (1, 0.96, 24);
+            Car me = PaceWindowTests.WithLaps(0, 108.65, 108.65, 108.65, 108.65, 108.65);
+            (me.Position, me.LapDist, me.EventLapsCompleted, me.SessionNum) = (6, 0.95, 24, 2);
+            (session.Cars[1], session.Cars[0], session.Positions[1]) = (leader, me, 1);
+            return session;
+        }
+        var watch = new BoxAheadWatch { Strategy = Strategy.FullThenEvenSpare, TyreLifePercent = 160, CostedTyreSPerLap = falloff };
+        var fuel = new FuelWatch { PriorLitresPerLap = 3.316, PriorLapS = 108.65 };
+        for (double f = 84.8; f > 2.5; f -= 0.9)
+        {
+            watch.Update(Frame(f), fuel, new PaceWindow());
+        }
+        Session entry = Frame(2.5);
+        Assert.Equal(tyres, watch.ServiceFor(entry, entry.Cars[0], fuel)!.Tyres);
+    }
+
     /// <summary>Ricard 12-22 (league, GTP and GT3; Ricard debrief A1), his last lap. The GTP leader took the checkered at 5826.4
     /// s: iRacing's state went to Checkered and its clock jumped from 0 to 174.6 s, counting down its own end of the session.
     /// At 5891 s, just past pit entry (0.9305, the median of 55 cars entering that race) with 3.10 L at 3.55 L a lap, Soma

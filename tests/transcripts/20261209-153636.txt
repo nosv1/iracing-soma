@@ -37,42 +37,52 @@ S2    262.60  engineer  Contact, you're at 4x, allowance used, keep it clean
 S2    273.70  engineer  P11 to P15 group ahead, still minus 38 iRating there
 S2    330.90  engineer  P9 towed
 S2    344.10  engineer  Up to P13, still minus 10 iRating there
+S2    373.50  engineer  2.55 a minute, 2.17 a lap
 S2    373.50  engineer  Faster than P5 by 4.0 seconds / Gap to P5 ahead is 7.1 seconds / You'll catch them in 2 laps
 S2    377.60  engineer  Gap to the P6 to P10 group ahead is 4.9 seconds, plus 9 iRating available
 S2    417.60  engineer  Fastest lap, P6, 48.23
+S2    424.70  engineer  2.52 a minute, 2.15 a lap
 S2    424.70  engineer  Faster than P4 by 1.8 seconds / Gap to P4 ahead is 10.9 seconds / You'll catch them in 6 laps
 S2    441.60  engineer  Blue flag car ahead, 3 seconds
 S2    462.80  spotter   Car left
 S2    465.60  spotter   Clear
+S2    475.70  engineer  2.55 a minute, 2.17 a lap
 S2    475.70  engineer  Even with P1, the slowest ahead
 S2    475.70  engineer  Fastest lap, P9, 47.70
 S2    500.90  engineer  P12 behind is faster than you by 0.3 seconds a lap / They'll catch you in 8 laps
+S2    525.50  engineer  2.57 a minute, 2.14 a lap
 S2    525.50  engineer  Slowest ahead is P5, 0.1 quicker
 S2    525.50  engineer  Fastest lap, P16, 47.34
 S2    549.90  engineer  You're pulling away from P12
+S2    574.40  engineer  2.59 a minute, 2.11 a lap
 S2    574.40  engineer  Slowest ahead is P5, 0.2 quicker
 S2    574.40  engineer  Personal best, 49.79
 S2    603.10  spotter   Car right
 S2    603.80  spotter   Clear
 S2    608.00  engineer  Gap to P9 ahead is 3.6 seconds, they're 0.1 a lap quicker, plus 18 iRating available
+S2    623.50  engineer  2.59 a minute, 2.12 a lap
 S2    623.50  engineer  Faster than P8 by 2.7 seconds / Gap to P8 ahead is 4.3 seconds / You'll catch them in 3 laps
 S2    623.50  engineer  Personal best, 48.90
 S2    647.90  engineer  P11 behind is faster than you by 1.9 seconds a lap / They'll catch you in 2 laps
+S2    672.30  engineer  2.59 a minute, 2.11 a lap
 S2    672.30  engineer  Faster than P8 by 2.2 seconds / Gap to P8 ahead is 1.1 seconds / You'll catch them next lap
 S2    680.00  spotter   Car left
 S2    682.80  spotter   Clear
 S2    693.40  spotter   Car left
 S2    696.40  spotter   Clear
 S2    704.70  engineer  Gap to the P1 to P7 group ahead is 16.9 seconds, P7 is 1.0 a lap quicker, plus 37 iRating available
+S2    720.90  engineer  2.60 a minute, 2.10 a lap
 S2    720.90  engineer  Even with P2, the slowest ahead
 S2    720.90  engineer  Personal best, 48.81
 S2    745.10  engineer  You're pulling away from P11
 S2    769.60  engineer  10 laps to go
+S2    769.60  engineer  2.60 a minute, 2.11 a lap
 S2    769.60  engineer  Slowest ahead is P2, 0.2 quicker
 S2    769.60  engineer  Personal best, 48.58
 S2    792.10  spotter   Car left
 S2    796.10  spotter   Still there
 S2    800.30  spotter   Clear
+S2    819.00  engineer  2.58 a minute, 2.13 a lap
 S2    819.00  engineer  Gap to P5 ahead is 2.5 seconds
 S2    820.40  engineer  P5 ahead, they're 0.8 a lap quicker, plus 56 iRating available
 S2    821.30  spotter   Car left
@@ -84,13 +94,22 @@ S2    834.10  spotter   Still there
 S2    838.10  spotter   Still there
 S2    838.80  spotter   Clear
 S2    843.70  engineer  P14 behind is faster than you by 0.4 seconds a lap
+S2    868.60  engineer  2.58 a minute, 2.13 a lap
 S2    871.40  engineer  Blue flag car ahead, 3 seconds
+S2    917.60  engineer  2.60 a minute, 2.12 a lap
+S2    966.50  engineer  2.59 a minute, 2.11 a lap
 S2   1015.20  engineer  5 laps to go
+S2   1015.20  engineer  2.60 a minute, 2.11 a lap
+S2   1064.20  engineer  2.60 a minute, 2.12 a lap
 S2   1113.00  engineer  3 laps to go
+S2   1113.00  engineer  2.60 a minute, 2.11 a lap
+S2   1161.80  engineer  2.59 a minute, 2.11 a lap
 S2   1183.20  spotter   Car left
 S2   1187.20  spotter   Still there
 S2   1191.20  spotter   Still there
 S2   1195.10  spotter   Clear
 S2   1211.50  engineer  Last lap
+S2   1211.50  engineer  2.58 a minute, 2.14 a lap
 S2   1256.90  engineer  Checkered flag
+S2   1260.50  engineer  2.59 a minute, 2.12 a lap
 frame errors: 0
