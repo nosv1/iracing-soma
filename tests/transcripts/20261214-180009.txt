@@ -13,16 +13,13 @@ S0    315.22  engineer  Off track, you're at 2x
 S0    367.72  engineer  Invalid lap
 S0    421.12  engineer  Off track, you're at 3x
 S0    472.42  engineer  Invalid lap
-S0    472.42  engineer  1.83 a minute, 3.19 a lap
 S0    498.52  spotter   Car left
 S0    502.52  spotter   Still there
 S0    506.52  spotter   Still there
 S0    507.12  spotter   Clear
-S0    576.82  engineer  1.86 a minute, 3.24 a lap
 S0    577.62  engineer  P6, 1.1 off P1
 S0    600.12  engineer  5 minutes left in qualifying
 S0    622.72  engineer  Down to P7
-S0    681.42  engineer  1.87 a minute, 3.26 a lap
 S0    682.32  engineer  Invalid lap, still P7
 S0    814.23  engineer  Down to P8
 S0    846.13  engineer  Qualified P8, 1.7 off P1
@@ -49,7 +46,6 @@ S1    233.52  spotter   Still there
 S1    234.82  spotter   Clear
 S1    244.42  engineer  P2 to P5 group ahead
 S1    323.92  engineer  10 laps to go
-S1    323.92  engineer  1.81 a minute, 3.16 a lap
 S1    323.92  engineer  Slowest ahead is P5, 0.1 quicker
 S1    369.42  engineer  P8 behind is faster than you by 0.3 seconds a lap / They'll catch you in 4 laps
 S1    423.02  engineer  Fastest lap, P1, 1:43.45

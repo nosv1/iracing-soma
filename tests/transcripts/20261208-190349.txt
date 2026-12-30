@@ -11,7 +11,6 @@ S1    364.42  engineer  Off track, you're at 1x
 S1    381.92  engineer  Down to P17
 S1    420.02  engineer  1 minute left in qualifying
 S1    450.92  engineer  Invalid lap, down to P23
-S1    450.92  engineer  1.80 a minute, 4.21 a lap
 S1    481.12  engineer  Qualified P23, 2.4 off P1, 1.1 off P15 for iRating
 S2      1.17  engineer  session changed
 S2      1.17  engineer  Gridding has started
@@ -61,27 +60,23 @@ S2    517.98  engineer  Fastest lap, P5, 2:18.39
 S2    519.08  engineer  Gap to the P10 to P18 group ahead is 3.5 seconds, still minus 17 iRating there
 S2    528.38  engineer  Yellow cleared
 S2    528.78  engineer  7 laps to go
-S2    528.78  engineer  1.71 a minute, 4.10 a lap
 S2    528.78  engineer  Faster than P17 by 2.0 seconds / Gap to P17 ahead is 3.5 seconds / You'll catch them in 2 laps
 S2    532.88  engineer  Gap to the P16 to P17 group ahead is 3.2 seconds, still minus 10 iRating there
 S2    617.38  engineer  Debris
 S2    651.18  engineer  Debris
 S2    658.48  engineer  Fastest lap, P8, 2:18.25
 S2    667.88  engineer  Fuel to the end, 3 laps spare
-S2    667.88  engineer  1.84 a minute, 4.26 a lap
 S2    667.88  engineer  Personal best, 2:19.07
 S2    737.98  engineer  P21 behind is faster than you by 0.8 seconds a lap / They'll catch you in 4 laps
 S2    798.68  engineer  P13 to P16 group ahead, still minus 4 iRating there
 S2    800.48  engineer  Fastest lap, P12, 2:17.56
 S2    806.88  engineer  5 laps to go
-S2    806.88  engineer  1.87 a minute, 4.32 a lap
 S2    806.88  engineer  Faster than P14 by 1.4 seconds / Gap to P14 ahead is 3.8 seconds / You'll catch them in 3 laps
 S2    806.88  engineer  Personal best, 2:19.03
 S2    877.08  engineer  You're pulling away from P20
 S2    914.78  engineer  P14 to P15 group ahead, you're 0.7 a lap quicker than P15, plus 3 iRating available
 S2    930.18  engineer  Debris
 S2    945.48  engineer  Halfway home, 8 minutes left
-S2    945.48  engineer  1.86 a minute, 4.30 a lap
 S2    989.18  spotter   Car left
 S2    990.08  spotter   Clear
 S2   1010.38  engineer  Debris
@@ -94,7 +89,6 @@ S2   1065.88  spotter   Clear
 S2   1071.08  engineer  P8 to P11 group ahead, you're 1.1 a lap quicker than P11, plus 29 iRating available
 S2   1082.58  engineer  Off track, you're at 5x, allowance used, keep it clean
 S2   1084.38  engineer  3 laps to go
-S2   1084.38  engineer  1.84 a minute, 4.25 a lap
 S2   1084.38  engineer  Slowest ahead is P3, 0.2 quicker
 S2   1084.38  engineer  Personal best, 2:18.63
 S2   1128.82  spotter   Car right
@@ -104,7 +98,6 @@ S2   1144.72  spotter   Clear
 S2   1149.92  engineer  Debris
 S2   1215.22  engineer  Fastest lap, P7, 2:17.45
 S2   1223.52  engineer  4 minutes left
-S2   1223.52  engineer  1.81 a minute, 4.20 a lap
 S2   1223.52  engineer  Slowest ahead is P6, 0.1 quicker
 S2   1264.02  engineer  Debris
 S2   1270.12  engineer  Debris
@@ -124,11 +117,9 @@ S2   1323.32  spotter   Clear
 S2   1352.52  spotter   Car left
 S2   1354.92  spotter   Clear
 S2   1363.62  engineer  Last lap
-S2   1363.62  engineer  1.79 a minute, 4.18 a lap
 S2   1363.62  engineer  Slowest ahead is P8, 0.4 quicker
 S2   1404.32  engineer  Debris
 S2   1491.22  engineer  Blue flag ahead of P8 to P10, 3 seconds
 S2   1491.52  engineer  Checkered flag
-S2   1502.52  engineer  1.86 a minute, 4.30 a lap
 S2   1502.52  engineer  Fastest lap, P1, 2:17.16
 frame errors: 0

@@ -14,12 +14,9 @@ S1     69.80  engineer  Remember, cold tyres
 S1     69.80  engineer  Radio call 2
 S1    144.52  engineer  P5, 0.5 off P1
 S1    180.02  engineer  5 minutes left in qualifying
-S1    192.22  engineer  0.79 a minute, 0.66 a lap
 S1    193.32  engineer  No improvement, still P6
 S1    218.32  engineer  Down to P7
 S1    241.12  engineer  Down to P8
-S1    241.12  engineer  0.79 a minute, 0.64 a lap
-S1    290.22  engineer  0.81 a minute, 0.66 a lap
 S1    481.12  engineer  Qualified P8, 0.8 off P1
 S2      1.08  engineer  session changed
 S2      1.08  engineer  Gridding has started
@@ -58,67 +55,43 @@ S2    163.78  spotter   Clear
 S2    167.68  engineer  P6 ahead, plus 35 iRating available
 S2    178.68  engineer  Gap to the P1 to P5 group ahead is 7.3 seconds, plus 49 iRating available
 S2    207.88  engineer  Debris
-S2    231.38  engineer  0.78 a minute, 0.65 a lap
 S2    231.38  engineer  Slowest ahead is P5, 0.3 quicker
 S2    269.78  engineer  Fastest lap, P1, 48.96
 S2    281.08  engineer  Fuel to the end, 17 laps spare
-S2    281.08  engineer  0.77 a minute, 0.64 a lap
 S2    281.08  engineer  Slowest ahead is P5, 0.2 quicker
 S2    281.08  engineer  Personal best, 49.72
 S2    318.68  engineer  Fastest lap, P1, 48.84
-S2    330.48  engineer  0.78 a minute, 0.64 a lap
 S2    330.48  engineer  Slowest ahead is P4, 0.1 quicker
 S2    330.48  engineer  Personal best, 49.44
-S2    379.70  engineer  0.79 a minute, 0.65 a lap
 S2    379.70  engineer  Personal best, 49.15
-S2    429.20  engineer  0.78 a minute, 0.64 a lap
 S2    464.90  engineer  Fastest lap, P1, 48.55
-S2    478.50  engineer  0.78 a minute, 0.64 a lap
-S2    527.50  engineer  0.77 a minute, 0.63 a lap
 S2    527.50  engineer  Personal best, 49.06
-S2    576.70  engineer  0.79 a minute, 0.65 a lap
-S2    626.10  engineer  0.78 a minute, 0.65 a lap
 S2    674.60  engineer  Yellow. P10 caused it, lapped car
-S2    675.60  engineer  0.77 a minute, 0.64 a lap
 S2    678.80  engineer  Blue flag car ahead, 3 seconds
 S2    680.00  engineer  Yellow cleared
 S2    681.00  engineer  Debris
 S2    724.00  engineer  Yellow. P11 caused it, lapped car
 S2    725.00  engineer  Halfway home, 10 minutes left
-S2    725.00  engineer  0.77 a minute, 0.64 a lap
 S2    727.70  engineer  Yellow cleared
 S2    729.10  engineer  Debris
 S2    773.60  spotter   Car right
-S2    774.40  engineer  0.78 a minute, 0.65 a lap
 S2    777.60  spotter   Still there
 S2    778.70  spotter   Clear
 S2    780.40  spotter   Car left
 S2    783.00  spotter   Clear
 S2    786.50  engineer  Blue flag car ahead, 3 seconds
-S2    824.10  engineer  0.79 a minute, 0.65 a lap
 S2    873.50  engineer  10 laps to go
-S2    873.50  engineer  0.79 a minute, 0.65 a lap
 S2    901.50  engineer  Blue flag car ahead, 3 seconds
-S2    922.60  engineer  0.78 a minute, 0.64 a lap
-S2    971.90  engineer  0.79 a minute, 0.64 a lap
 S2   1018.60  spotter   2 cars exiting pits, ahead of you
 S2   1021.30  engineer  5 minutes left
-S2   1021.30  engineer  0.78 a minute, 0.64 a lap
 S2   1050.70  spotter   Car left
 S2   1052.50  spotter   Clear
-S2   1071.10  engineer  0.77 a minute, 0.64 a lap
 S2   1120.50  engineer  5 laps to go
-S2   1120.50  engineer  0.77 a minute, 0.64 a lap
-S2   1169.70  engineer  0.77 a minute, 0.64 a lap
 S2   1219.00  engineer  3 laps to go
-S2   1219.00  engineer  0.78 a minute, 0.64 a lap
 S2   1246.60  engineer  Next 2 cars are blue flags, 3 seconds
-S2   1268.50  engineer  0.77 a minute, 0.63 a lap
 S2   1318.10  engineer  Last lap
-S2   1318.10  engineer  0.76 a minute, 0.63 a lap
 S2   1331.70  engineer  Blue flag car ahead, 3 seconds
 S2   1361.50  engineer  Checkered flag
 S2   1367.50  engineer  Yellow, 2 cars. P9 caused it, lapped car
-S2   1367.80  engineer  0.76 a minute, 0.63 a lap
 S2   1369.20  engineer  Yellow cleared
 frame errors: 0

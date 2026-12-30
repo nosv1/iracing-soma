@@ -139,6 +139,29 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next
 
+**Handoff, 12-29 evening, costed strategies, the burn call, saving laps (read this one first; before his Motegi 90 min):**
+- **On `main`, published 18:53 from `ddd583a` (his: "go ahead and try to merge after running full tests"):** the costed
+  strategies (his design today: the same five again below the plain ones, priced against half the tank as filled and
+  mid-stint, tyres by the cheapest combination with the set's life a hard limit; a saved costed plan re-prices its tyres at
+  each stop live; Strategy math section 13, **? his sign-off**); "Burn each lap" after the line ("1.77 a minute, 3.21 a lap");
+  laps over 2 % under his usual burn a minute leave the briefing's pace and burn (a setting; Motegi back to 1:48.77 and
+  3.32 L). Earlier today, also on main: the picker's duplicate id (`74405b0`), the Motegi session's briefing fills
+  (`9e3b1b0`), the setup brief (`9ea963c`). Full run 1547; the transcripts gained 630 burn lines, read.
+- **The burn call narrowed** (his: "should be reduced to practice or test drive unless a save a stop strat is selected"):
+  practice and test drives, a race only with Save a stop his strategy (live, through a saved plan), never qualifying. On
+  `claude/burn-call-sessions`, full run 1552, merged to main (the transcripts lost 623 burn lines in races, 7 stay in practice).
+- **His lift-and-coast test** (`20261229-181516`, a test drive at Motegi): laps 4 to 8, 3.20 to 3.24 L at 1:48.74 to 1:49.24,
+  1.76 to 1.78 a minute; against 12-28's 3.316 L at 1:48.65, about 0.10 L a lap (3 %) for 0.35 to 0.4 s a lap. Save a stop
+  needs 2.4 L over the race (3.22 L a lap, 1.77 a minute at 1:49.24); a whole lap is 3.3 L; with the box call's reserve about 5 L.
+  Saving in traffic (his) costs little lap time. His laps lap by lap are in the chat; three offs in laps 5, 7 and 8.
+- **Open, his:** the "on pace to save" call in stint 1 (on pace / behind / gone, push for two stops; the gone line, 3 % under his
+  burn suggested from the test); the costed formulas; the spoken grid plan names a costed plan as its plain twin; a costed
+  plan in a timed race doesn't look for an extra lap (his old sheet ranked most laps first).
+- **Human tests:** Pit stop, end to end now has a costed-plan step; the Ask tab row in Question clips.
+- **My misses:** a test run started with `&` from Bash wasn't tracked (waited on its process instead); a hand sum in a test
+  said one tyre change where two were cheaper (the test caught it); I left a placeholder in a costed helper before the
+  first build. Works well: tonight's merge ran in a worktree while he was about to drive, his folder untouched.
+
 **Handoff, 12-28 night, the fuel math tested (his: "handle the test for the fuel math real quick"; he'll do more of the mutation
 report another session):**
 - **Merged (by the worktrees session, his ask), not published (tests only):** `FuelMathTests`. `Fuel.cs` 145 to 189 of 200 run

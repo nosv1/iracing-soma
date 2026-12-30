@@ -96,3 +96,11 @@
   26 laps on 84.8 L, 1 L kept at the flag, is 3.22 L a lap, 2.5 L saved in all. The price changes with it: the 24 s the
   skipped stop is worth spreads over 26 laps, up to about 0.9 s a lap in stint 2 before it stops paying, not 0.46 over all
   51. The briefing should say which stint saves, its burn and its break-even lap, and the live box call the same.
+  - **Where it's cheapest** (his, 12-29: "I reckon we can save a whole lap in stint 1 while in traffic"): in traffic the
+    lap time is lost anyway, so the save goes there; a whole lap (3.3 L) in stint 1 covers the 2.4 L one stop needs.
+  - **On pace or not** (his, 12-29: "I need to know if I'm on pace to save enough or not, so that if I'm not on pace I can
+    start pushing to commit to two stop"): a call in stint 1 with Save a stop picked, at the fuel call's spot every few laps
+    and when its verdict changes: on pace (saved so far, the burn to keep), behind (the burn needed from here), gone (push,
+    two stops; the box call's fill follows). The target: what the box call's fill needs to reach the flag with its reserve.
+    **Open, his:** the gone line; his 12-29 test saved about 3 % (3.21 L a lap, 1.77 a minute), 3 % suggested. Until then the
+    burn call each lap is his gauge (said in a race with Save a stop his strategy).
