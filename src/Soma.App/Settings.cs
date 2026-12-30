@@ -498,7 +498,8 @@ internal sealed class SettingsStore
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 
-    private readonly string _path;
+    /// <summary>Null: a fixed copy (<see cref="Fixed"/>), never saved.</summary>
+    private readonly string? _path;
     private SomaSettings _current;
 
     public SettingsStore(string path)
@@ -508,6 +509,16 @@ internal sealed class SettingsStore
         _current = Load(path);
     }
 
+    private SettingsStore(SomaSettings settings) => _current = settings;
+
+    /// <summary>Settings as they are now, for a replay that must not see a change made meanwhile or save one (the pit wall's
+    /// timeline, 12-30).</summary>
+    public static SettingsStore Fixed(SomaSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return new SettingsStore(settings);
+    }
+
     public SomaSettings Current => Volatile.Read(ref _current);
 
     public event Action<SomaSettings, SomaSettings>? Changed;
@@ -515,6 +526,10 @@ internal sealed class SettingsStore
     public void Update(SomaSettings next)
     {
         ArgumentNullException.ThrowIfNull(next);
+        if (_path is null)
+        {
+            throw new InvalidOperationException("fixed settings can't be changed");
+        }
         SomaSettings checkedNext = next.Checked();
         SomaSettings previous = Interlocked.Exchange(ref _current, checkedNext);
         WholeFile.Write(_path, JsonSerializer.Serialize(checkedNext, Json));

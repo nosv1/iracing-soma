@@ -681,17 +681,20 @@ internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLa
         _ => "Your saved plan isn't for this race.",
     };
 
+    /// <summary>A strategy as the plan says it: "Full, then even with spare" (the pit wall shows it too, 12-30).</summary>
+    public static string NameOf(Strategy strategy) => strategy switch
+    {
+        Strategy.Aggressive => "Even stints",
+        Strategy.AggressiveTwo => "Full, then even",
+        Strategy.FullThenEvenSpare => "Full, then even with spare",
+        Strategy.OneStopFewer => "Save a stop",
+        _ => "Full tanks",
+    };
+
     /// <summary>"Full tanks, one stop, lap 24, 4 tyres".</summary>
     private string Stops()
     {
-        string name = Strategy switch
-        {
-            Strategy.Aggressive => "Even stints",
-            Strategy.AggressiveTwo => "Full, then even",
-            Strategy.FullThenEvenSpare => "Full, then even with spare",
-            Strategy.OneStopFewer => "Save a stop",
-            _ => "Full tanks",
-        };
+        string name = NameOf(Strategy);
         int n = StopLaps.Count;
         if (n == 0)
         {

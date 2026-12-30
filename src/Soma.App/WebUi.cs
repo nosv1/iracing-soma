@@ -16,6 +16,9 @@ internal sealed class WebUi : IDisposable
     /// <summary>This session's drivers, for the Ask tab's checks (12-28); none before a session loads.</summary>
     public Func<IReadOnlyList<DriverEntry>>? Drivers { get; set; }
 
+    /// <summary>The pit wall's sessions and timelines (12-30); null until Program sets it.</summary>
+    public PitWallSource? PitWall { get; set; }
+
     /// <summary>Rule 3: a request body bigger than this is refused.</summary>
     private const int MaxBodyBytes = 64 * 1024;
 
@@ -297,6 +300,20 @@ internal sealed class WebUi : IDisposable
             case "/picker.js":
                 RespondFile(context, "text/javascript; charset=utf-8", "picker.js");
                 break;
+            // The pit wall (12-30): its page, its script, the video's pop-out window.
+            case "/pitwall":
+                RespondFile(context, "text/html; charset=utf-8", "pitwall.html");
+                break;
+            case "/pitwall.js":
+                RespondFile(context, "text/javascript; charset=utf-8", "pitwall.js");
+                break;
+            case "/pitwall-video.html":
+                RespondFile(context, "text/html; charset=utf-8", "pitwall-video.html");
+                break;
+            case "/api/pitwall/sessions":
+            case "/api/pitwall":
+                RespondPitWall(context, path);
+                break;
             case "/api/briefing/options":
             case "/api/briefing":
                 RespondBriefing(context, path);
@@ -474,6 +491,39 @@ internal sealed class WebUi : IDisposable
         {
             Log.Error("debrief: races.db not read", e);
             Respond(context, 503, "text/plain", "races.db can't be read: " + e.Message);
+        }
+    }
+
+    /// <summary>The pit wall (12-30): the sessions to pick from, or one session's timeline, gzipped as it's kept (202 while it builds).</summary>
+    private void RespondPitWall(HttpListenerContext context, string path)
+    {
+        if (PitWall is not { } pitWall)
+        {
+            Respond(context, 503, "application/json", "{\"error\":\"the pit wall isn't ready\"}");
+            return;
+        }
+        try
+        {
+            PitWallAnswer answer = path == "/api/pitwall/sessions" ? pitWall.Sessions()
+                : pitWall.Get(context.Request.QueryString["key"], context.Request.QueryString["session"]);
+            if (!answer.Gzipped)
+            {
+                Respond(context, answer.Code, "application/json", answer.Body);
+            }
+            else if (context.Request.Headers["Accept-Encoding"]?.Contains("gzip", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                context.Response.Headers["Content-Encoding"] = "gzip";
+                Respond(context, answer.Code, "application/json", answer.Body);
+            }
+            else
+            {
+                Respond(context, answer.Code, "application/json", PitWallSource.Unzipped(answer.Body));
+            }
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException e)
+        {
+            Log.Error("pit wall: races.db not read", e);
+            Respond(context, 503, "application/json", JsonSerializer.Serialize(new { error = "races.db can't be read: " + e.Message }));
         }
     }
 

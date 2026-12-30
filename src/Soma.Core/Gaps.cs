@@ -32,6 +32,28 @@ internal static class Gaps
         return Pace(session) is { } pace ? laps * pace : null;
     }
 
+    /// <summary>Seconds <paramref name="car"/> is ahead of <paramref name="me"/> on the road, as iRacing's relative: the nearer way
+    /// round, within half a lap (+ ahead, - behind), on iRacing's estimated clock, else by lap distance at his pace (the pit wall,
+    /// 12-30). Null when unknown.</summary>
+    public static double? RoadS(Session session, Car car, Car me)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(car);
+        ArgumentNullException.ThrowIfNull(me);
+        if (car.LapDist < 0 || me.LapDist < 0)
+        {
+            return null;
+        }
+        double estLap = session.Info?.EstLapTimeS ?? 0;
+        if (car.EstTimeS is { } theirs && me.EstTimeS is { } mine && estLap > 0)
+        {
+            double ahead = (((theirs - mine) % estLap) + estLap) % estLap;
+            return ahead > estLap / 2 ? ahead - estLap : ahead;
+        }
+        double share = (((car.LapDist - me.LapDist) % 1) + 1) % 1;
+        return Pace(session) is { } pace ? (share > 0.5 ? share - 1 : share) * pace : null;
+    }
+
     /// <summary>A car's place on iRacing's estimated clock as a share of its lap, corners and all. The clock runs to the
     /// car's own class's lap (the Glen, 12-15: a prototype's went from 87.9 s to 0 at the line, his car's from over 100), so
     /// seconds of two classes don't compare; shares do. Null without the clock or a lap.</summary>
