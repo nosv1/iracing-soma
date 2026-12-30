@@ -172,6 +172,10 @@ Parked:
   the flag): give him the pace to keep hitting. Next step, his: project everyone's race to the flag from their pace. How
   hard a pass is at each track isn't known; a car much faster than the one it's behind gets by more easily. Open: where
   "defend" turns into "let them go" (laps left at the catch, the pace gap, or both).
+  **12-30, his, after Motegi 12-29:** defending costs time and pressure: he had an off with a car behind that felt
+  faster. How fast is the car behind really: its qualifying time, its theoretical best, faster but less consistent?
+  Passing difficulty is per track: Motegi was easy to defend (straights too short, no high-downforce corners to
+  spread the skill). To measure (?): his lap time and off rate with a car within 1 s behind against free air (races.db).
   **Positions in a pit cycle (12-18 Monza):** between his stop and the leaders' (1651-1790 s), the order on the road had
   him P15 while he was really about P11. No call used it, but the strategist will need the order as it will be once
   everyone has stopped. iRacing's relative lags the other way: it kept him P13 for a lap after he passed three cars
