@@ -7,6 +7,7 @@
 - **The track map's key**: hide it, and switch each kind of mark
 - **Track maps for tracks not yet raced**
 - **Tester warnings**: say once what Soma can't handle
+- **Pit wall for watching a race back**: his video in the page, Soma's numbers beside it
 
 Parked:
 
@@ -62,6 +63,24 @@ Parked:
 - **Tester warnings**: when Soma meets something it doesn't handle (an unknown session type),
   say it once, log it, list it at shutdown; switchable.
 
+
+### Pit wall for watching a race back
+
+- **Pit wall for watching a race back** (12-30, his, by voice; building on `claude/pit-wall`): his stream video plays in the page
+  with Soma's pit wall beside it, so he sees what Soma thought against what happened on track. His: "when I do watch the race
+  back, I can run that while I watch the race. So I can see what Soma thinks the numbers are in terms of strategies and other race
+  outlooks versus what's actually happening on track."
+  - **Video:** YouTube inside the page, with a pop-out for a second monitor, or picture-in-picture, dragged anywhere over the pit
+    wall. Any playback speed ("I also don't want to have to watch it in 1x speed"): the pit wall follows the video's clock.
+  - **Sync:** pick the session the video shows (qualifying too), line up one point (video time and recording time), play. Switch
+    to the race and line it up the same way: each session keeps its own point.
+  - **The race runs green flag to checkered** ("chop it there").
+  - **The look:** his friend's pit wall mock (12-30) is the vibe, not a copy: conditions; incidents, iRating, safety rating;
+    inputs; pit stop and fuel (window, if you pit now, fuel a lap, laps and time of fuel); the relative; standings by class (gap,
+    last lap, against you, best, stops, PIT and OUT marks). The layout is designed later.
+  - **Strategy stays off the stream** (opponents watch it): the pit wall is his page, not the overlay.
+  - **Later (his):** the same pit wall live on a site during a race, so a friend watching the stream or spectating has it without
+    being in the race. The stream overlay on Soma's numbers, live rather than static popups, is in the broadcasts repo's backlog.
 ### A page that explains each setting
 
 - **A page that explains each setting** (12-24, his, for later): "having a proper page for each setting or panel that explains
