@@ -227,6 +227,15 @@ Parked:
   But if staying out and saving fuel under the caution would save a stop, Soma says so. **Needs fuel per caution lap,
   not measured yet: a pre-race procedure step (his), drive a caution-pace lap and measure the burn.** Until it is
   measured, Soma makes no caution stop calls.
+  **Measured 12-30 from recordings (FuelUsePerHour + Gear; density fitted 0.749 kg/L; scratch script, not in the repo):**
+  pace speed is per track in the session info (`TrackPaceSpeed`: Motegi 64 kph, Glen 97, others 72 to 97). Motegi
+  caution lap 30 (pace line, avg 74 kph): 2.65 L against 3.23 green, only 18% saved; he spent most of it in 1st.
+  Fuel per km under caution, by gear (Merc GT3): 50-70 kph 1st 0.53 / 2nd 0.28 (Motegi), 2nd 0.31 (Glen 12-15);
+  70-90 kph 1st 0.67 / 2nd 0.35 (Motegi), 2nd 0.33 (Glen); 90-120 kph 2nd 0.57 / 3rd 0.36 (Motegi), 3rd 0.30 (Glen).
+  The same gear and speed burn about the same per km at both tracks, so per km (his idea) carries across tracks;
+  the gear matters far more than the track (one gear up about halves it). Not controlled for throttle (1st gear
+  samples include pulling away). Glen 12-15 had one whole caution lap, a catch-up at 130 kph (2.25 L, green 3.36);
+  Glen 12-20 (series) had no caution.
   **The recording (`20261229-190919`, `PitsOpen` and `CarIdxPaceFlags`):** caution 1 at 2805.5 s (lap 24), pits closed
   0.1 s later, 2 cars flagged waved-around on lap 25, pits open 3127.6 s (lap 26, 322 s closed), one to green 3162 s
   (10 cars flagged waved-around, cleared one by one), he entered the pits 3168.6 s, green 3681.5 s. Pits closed again
