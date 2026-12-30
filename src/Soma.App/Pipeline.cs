@@ -873,7 +873,7 @@ internal sealed class Pipeline(
             {
                 facts.Add(minSpeed);
             }
-            if (_player.FuelRates.Update(_session) is { } rate)
+            if (_player.FuelRates.Update(_session, _player.BoxAhead.Strategy == Strategy.OneStopFewer) is { } rate)
             {
                 facts.Add(rate);
             }

@@ -7,15 +7,12 @@ S1     50.87  engineer  Remember, cold tyres
 S1     50.87  engineer  Radio call 2
 S1    145.67  engineer  P4, 2.4 off P1
 S1    180.07  engineer  5 minutes left in qualifying
-S1    204.17  engineer  0.48 a minute, 0.48 a lap
 S1    205.67  engineer  Still P4, now 1.4 off P1
 S1    233.47  engineer  Down to P5
 S1    265.07  engineer  Down to P6
-S1    265.07  engineer  0.49 a minute, 0.50 a lap
 S1    278.57  engineer  Off track, you're at 1x
 S1    293.27  engineer  Down to P7
 S1    324.67  engineer  Down to P8
-S1    324.67  engineer  0.50 a minute, 0.49 a lap
 S1    348.67  engineer  Off track, you're at 2x
 S1    481.18  engineer  Qualified P8, 1.7 off P1, on pace with P7 for iRating
 S2      1.13  engineer  session changed
@@ -42,7 +39,6 @@ S2    227.23  spotter   Still there
 S2    231.23  spotter   Still there
 S2    233.83  spotter   Clear
 S2    245.73  engineer  P3 to P6 group ahead, plus 28 iRating available
-S2    255.63  engineer  0.48 a minute, 0.48 a lap
 S2    255.63  engineer  Slowest ahead is P6, 0.1 quicker
 S2    279.23  spotter   Car right
 S2    281.93  spotter   Clear
@@ -52,41 +48,30 @@ S2    314.23  spotter   Clear
 S2    314.33  engineer  Fastest lap, P1, 58.39
 S2    315.93  engineer  10 laps to go
 S2    315.93  engineer  Fuel to the end, 15 laps spare
-S2    315.93  engineer  0.49 a minute, 0.50 a lap
 S2    315.93  engineer  P5 ahead, 0.4 quicker
 S2    319.13  engineer  P5 ahead, plus 45 iRating available
 S2    367.23  engineer  Fastest lap, P1, 58.10
-S2    375.33  engineer  0.49 a minute, 0.48 a lap
 S2    375.33  engineer  Slowest ahead is P3, 0.1 quicker
 S2    375.33  engineer  Personal best, 59.35
-S2    434.33  engineer  0.50 a minute, 0.49 a lap
 S2    440.33  engineer  Personal best, 58.99
 S2    457.53  spotter   Car right
 S2    460.23  spotter   Clear
 S2    462.33  engineer  Contact, you're at 8x, allowance used, keep it clean
 S2    494.13  engineer  Halfway home, 6 minutes left
-S2    494.13  engineer  0.51 a minute, 0.51 a lap
 S2    494.13  engineer  Fastest lap, P1, 58.10
 S2    504.23  spotter   Car left
 S2    505.03  spotter   Clear
 S2    509.93  engineer  Gap to P3 ahead is 3.4 seconds, they're 0.4 a lap quicker, plus 78 iRating available
 S2    541.43  engineer  Fastest lap, P1, 57.99
-S2    553.43  engineer  0.49 a minute, 0.49 a lap
 S2    612.73  engineer  5 laps to go
-S2    612.73  engineer  0.50 a minute, 0.49 a lap
 S2    657.43  engineer  Fastest lap, P1, 57.91
 S2    671.63  engineer  3 minutes left
-S2    671.63  engineer  0.51 a minute, 0.50 a lap
 S2    671.63  engineer  Personal best, 58.98
 S2    730.43  engineer  3 laps to go
-S2    730.43  engineer  0.52 a minute, 0.51 a lap
 S2    730.43  engineer  Personal best, 58.80
 S2    773.73  engineer  Fastest lap, P1, 57.82
-S2    789.53  engineer  0.52 a minute, 0.51 a lap
 S2    831.43  engineer  Fastest lap, P1, 57.69
 S2    848.43  engineer  Last lap
-S2    848.43  engineer  0.52 a minute, 0.51 a lap
 S2    897.23  engineer  Checkered flag
-S2    907.03  engineer  0.52 a minute, 0.51 a lap
 S2    907.03  engineer  Personal best, 58.68
 frame errors: 0

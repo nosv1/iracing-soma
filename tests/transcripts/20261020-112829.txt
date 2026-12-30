@@ -13,7 +13,6 @@ S1     63.20  engineer  Radio call 2
 S1     67.70  engineer  Off track, you're at 1x
 S1    157.80  engineer  P2, 1.9 off P1
 S1    180.10  engineer  5 minutes left in qualifying
-S1    217.40  engineer  0.49 a minute, 0.50 a lap
 S1    218.80  engineer  Still P2, now 0.9 off P1
 S1    255.70  engineer  Loss of control, you're at 3x
 S1    263.30  engineer  Meatball
@@ -45,40 +44,29 @@ S2    182.07  engineer  Contact, you're at 8x, 5 over your allowance, keep it cl
 S2    184.47  engineer  P9 to P10 group ahead, still minus 53 iRating there
 S2    201.77  engineer  Debris
 S2    255.67  engineer  10 laps to go
-S2    255.67  engineer  0.48 a minute, 0.50 a lap
 S2    255.67  engineer  Faster than P6 by 0.9 seconds / Gap to P6 ahead is 7.8 seconds / You'll catch them in 8 laps
 S2    260.47  engineer  Gap to P9 ahead is 3.4 seconds, still minus 37 iRating there
 S2    302.47  engineer  Fastest lap, P2, 1:00.66
 S2    306.07  engineer  Fastest lap, P3, 1:00.57
 S2    317.37  engineer  Fuel to the end, 35 laps spare
-S2    317.37  engineer  0.48 a minute, 0.49 a lap
 S2    317.37  engineer  Slowest ahead is P8, 0.3 quicker
 S2    317.37  engineer  Personal best, 1:01.68
 S2    366.77  engineer  Fastest lap, P3, 1:00.49
-S2    378.67  engineer  0.49 a minute, 0.50 a lap
 S2    378.67  engineer  Slowest ahead is P9, 0.1 quicker
 S2    378.67  engineer  Personal best, 1:01.26
 S2    386.97  engineer  Yellow. P8 caused it
 S2    390.57  engineer  Yellow cleared
 S2    434.57  engineer  Fastest lap, P1, 1:00.36
-S2    439.77  engineer  0.49 a minute, 0.50 a lap
 S2    439.77  engineer  Even with P7, the slowest ahead
 S2    439.77  engineer  Personal best, 1:01.15
 S2    500.37  engineer  Halfway home, 5 minutes left
-S2    500.37  engineer  0.48 a minute, 0.49 a lap
 S2    561.57  engineer  5 laps to go
-S2    561.57  engineer  0.49 a minute, 0.50 a lap
 S2    561.57  engineer  Personal best, 1:00.62
-S2    622.87  engineer  0.49 a minute, 0.50 a lap
 S2    683.87  engineer  3 laps to go
-S2    683.87  engineer  0.49 a minute, 0.50 a lap
 S2    695.67  engineer  Off track, you're at 9x, 6 over your allowance, keep it clean
-S2    749.97  engineer  0.45 a minute, 0.49 a lap
 S2    811.97  engineer  Last lap
-S2    811.97  engineer  0.48 a minute, 0.49 a lap
 S2    848.87  engineer  Off track, you're at 10x, 7 over your allowance, keep it clean
 S2    866.77  engineer  Checkered flag
 S2    873.47  engineer  Yellow, 3 cars. P7 caused it
-S2    873.77  engineer  0.48 a minute, 0.50 a lap
 S2    877.37  engineer  Yellow cleared
 frame errors: 0

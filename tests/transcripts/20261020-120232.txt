@@ -47,7 +47,6 @@ S2    168.18  engineer  Debris
 S2    196.18  engineer  Debris
 S2    216.68  engineer  10 laps to go
 S2    216.68  engineer  Fuel to the end, 35 laps spare
-S2    216.68  engineer  0.48 a minute, 0.49 a lap
 S2    216.68  engineer  Even with P2, the slowest ahead
 S2    253.98  spotter   Wait, After P8, 5 seconds
 S2    255.28  engineer  Off track, you're at 1x, 2x left

@@ -8,13 +8,9 @@ S1     61.65  engineer  Remember, cold tyres
 S1     61.65  engineer  Radio call 2
 S1     61.65  engineer  Safe by 3 minutes
 S1     89.65  engineer  P8, 1.0 off P1, 0.2 off P7 for iRating
-S1    105.45  engineer  0.96 a minute, 0.27 a lap
 S1    106.95  engineer  Invalid lap, still P8
 S1    124.75  engineer  Down to P9
-S1    124.75  engineer  0.87 a minute, 0.28 a lap
 S1    133.25  engineer  Down to P12
-S1    141.95  engineer  1.04 a minute, 0.30 a lap
-S1    159.25  engineer  0.97 a minute, 0.28 a lap
 S1    168.85  engineer  Off track, you're at 1x
 S1    171.65  engineer  Down to P13
 S1    301.17  engineer  Qualified P13, 1.0 off P1, 0.7 off P7 for iRating
@@ -44,7 +40,6 @@ S2    181.75  spotter   Clear
 S2    188.47  spotter   Car right
 S2    192.47  spotter   Still there
 S2    194.67  spotter   Clear
-S2    195.67  engineer  0.96 a minute, 0.27 a lap
 S2    195.67  engineer  Catching P5 next lap
 S2    199.18  engineer  P4 to P6 group ahead, plus 26 iRating available
 S2    201.78  spotter   Car right
@@ -52,37 +47,20 @@ S2    205.78  spotter   Still there
 S2    206.88  spotter   Clear
 S2    207.88  spotter   Car right
 S2    211.88  spotter   Still there
-S2    212.48  engineer  1.01 a minute, 0.28 a lap
 S2    213.78  spotter   Clear
 S2    220.68  spotter   Car right
 S2    224.68  spotter   Still there
 S2    225.18  spotter   Clear
-S2    229.48  engineer  0.98 a minute, 0.28 a lap
 S2    229.48  engineer  Slowest ahead is P3, 0.1 quicker
 S2    229.48  engineer  Personal best, 16.84
-S2    246.28  engineer  0.95 a minute, 0.26 a lap
 S2    246.28  engineer  Slowest ahead is P1, 0.1 quicker
-S2    263.18  engineer  0.91 a minute, 0.26 a lap
 S2    263.18  engineer  Personal best, 16.78
-S2    280.08  engineer  0.92 a minute, 0.26 a lap
-S2    296.98  engineer  0.95 a minute, 0.27 a lap
-S2    313.98  engineer  0.93 a minute, 0.26 a lap
-S2    330.88  engineer  0.95 a minute, 0.27 a lap
-S2    348.18  engineer  0.99 a minute, 0.29 a lap
-S2    365.08  engineer  0.93 a minute, 0.26 a lap
-S2    382.28  engineer  0.92 a minute, 0.26 a lap
 S2    383.18  engineer  Blue flag ahead of P4 and P5, 3 seconds
-S2    399.48  engineer  0.90 a minute, 0.26 a lap
-S2    416.48  engineer  0.91 a minute, 0.26 a lap
 S2    419.08  engineer  2 blue flags ahead of P4 and P5, 3 seconds
 S2    420.08  spotter   Car right
 S2    422.18  spotter   Clear
-S2    433.48  engineer  0.96 a minute, 0.27 a lap
 S2    437.28  spotter   Car right
 S2    437.78  spotter   Clear
-S2    450.48  engineer  0.94 a minute, 0.27 a lap
-S2    467.48  engineer  0.95 a minute, 0.27 a lap
-S2    484.58  engineer  0.94 a minute, 0.27 a lap
 S2    488.88  spotter   Car left
 S2    490.18  spotter   Clear
 S2    494.28  spotter   Car right
@@ -91,39 +69,18 @@ S2    497.18  spotter   Clear
 S2    497.88  spotter   Car right
 S2    501.88  spotter   Still there
 S2    502.68  engineer  Halfway home, 20 laps to go
-S2    502.68  engineer  0.91 a minute, 0.27 a lap
 S2    505.88  spotter   Still there
 S2    507.68  spotter   Clear
-S2    519.88  engineer  0.97 a minute, 0.28 a lap
-S2    537.08  engineer  0.94 a minute, 0.27 a lap
-S2    554.28  engineer  0.94 a minute, 0.27 a lap
 S2    556.28  engineer  3 blue flags ahead of P3 and P4, 3 seconds
-S2    571.48  engineer  0.97 a minute, 0.28 a lap
 S2    588.38  engineer  Gap to P2 ahead is 6.3 seconds, they're 0.1 a lap quicker, plus 83 iRating available
-S2    589.68  engineer  0.90 a minute, 0.27 a lap
 S2    593.48  spotter   Car right
 S2    594.88  spotter   Clear
-S2    606.98  engineer  0.93 a minute, 0.27 a lap
-S2    624.28  engineer  0.93 a minute, 0.27 a lap
-S2    641.38  engineer  0.96 a minute, 0.28 a lap
-S2    658.58  engineer  0.97 a minute, 0.28 a lap
 S2    675.68  engineer  10 laps to go
-S2    675.68  engineer  0.96 a minute, 0.27 a lap
-S2    692.88  engineer  0.94 a minute, 0.27 a lap
 S2    696.08  spotter   Car right
 S2    699.08  spotter   Clear
-S2    710.18  engineer  0.94 a minute, 0.27 a lap
-S2    727.38  engineer  0.94 a minute, 0.27 a lap
-S2    744.68  engineer  1.01 a minute, 0.29 a lap
 S2    746.18  engineer  Next 4 cars are blue flags, 3 seconds
 S2    762.08  engineer  5 laps to go
-S2    762.08  engineer  0.91 a minute, 0.26 a lap
-S2    779.38  engineer  0.95 a minute, 0.28 a lap
 S2    796.68  engineer  3 laps to go
-S2    796.68  engineer  0.97 a minute, 0.28 a lap
-S2    813.88  engineer  0.95 a minute, 0.27 a lap
 S2    831.18  engineer  Last lap
-S2    831.18  engineer  0.97 a minute, 0.28 a lap
 S2    844.58  engineer  Checkered flag
-S2    848.48  engineer  0.93 a minute, 0.27 a lap
 frame errors: 0
