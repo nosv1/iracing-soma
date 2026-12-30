@@ -23,6 +23,8 @@ What's open. This page is only what's next and where to look; each topic is its 
 
 **Build** (Claude)
 
+- **First, after Motegi 12-29** (his: "that's today's lesson, we are not prepared for this race"): Save a stop's on-pace call
+  and its plan B, in [Fuel](backlog/fuel.md#save-only-in-the-stint-that-needs-it).
 - CI: `actions/checkout` and `actions/setup-dotnet` v4 to v5 (Node 20 retired).
 
 ## Topics

@@ -157,6 +157,9 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 - **Open, his:** the "on pace to save" call in stint 1 (on pace / behind / gone, push for two stops; the gone line, 3 % under his
   burn suggested from the test); the costed formulas; the spoken grid plan names a costed plan as its plain twin; a costed
   plan in a timed race doesn't look for an extra lap (his old sheet ranked most laps first).
+- **His lesson, 12-29:** "we are not prepared for this race". Save a stop has no on-pace call and no plan B: if stint 1 burns too
+  much, nothing says so until he leaves the box, and the fallback is Full tanks with a late splash, not his Full, then even with
+  spare. First after Motegi: both (Next, Build).
 - **Human tests:** Pit stop, end to end now has a costed-plan step; the Ask tab row in Question clips.
 - **My misses:** a test run started with `&` from Bash wasn't tracked (waited on its process instead); a hand sum in a test
   said one tyre change where two were cheaper (the test caught it); I left a placeholder in a costed helper before the

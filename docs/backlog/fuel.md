@@ -104,3 +104,8 @@
     two stops; the box call's fill follows). The target: what the box call's fill needs to reach the flag with its reserve.
     **Open, his:** the gone line; his 12-29 test saved about 3 % (3.21 L a lap, 1.77 a minute), 3 % suggested. Until then the
     burn call each lap is his gauge (said in a race with Save a stop his strategy).
+  - **Plan B** (his, 12-29: "I prefer full then even with spare, so maybe I throw in a plan B option"; then "after tonight, we
+    need to focus on that ... that would make us prepared for the race"): a fallback picked in the briefing with Save a stop.
+    When the on-pace call says gone, the live plan switches to it, so stop 1 fills plan B's share (Full, then even with spare:
+    the even half and the spare), not a full tank. Today Soma never switches: Save a stop's stop 1 fills to the flag up to the
+    tank, the fuel call says "short, one stop does it" leaving the box, and a splash comes at the end (Full tanks, in effect).
