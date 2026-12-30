@@ -193,7 +193,8 @@ Parked:
   to keep the car behind, especially early or late in the race. Claude's reading (?): defend only when losing the place
   costs a goal (drops him under the line or his expected position).
   **His, 12-30, on "early":** early in the race reads as early in the stint, and only for a car on the same strategy
-  (same stops). Open (?): a car on a different strategy, where the order on the road is not the real order.
+  (same stops). A car on a different strategy (his, 12-30): judge by where it will be after the stops, so this waits on
+  the race outlook (top of this file).
   **Passing difficulty (his, 12-30):** score it from straight lengths and corner exit speeds, but track width matters
   and isn't in the session info. Claude's idea (?): count green-flag passes per lap at each track from the recordings.
   **Positions in a pit cycle (12-18 Monza):** between his stop and the leaders' (1651-1790 s), the order on the road had
