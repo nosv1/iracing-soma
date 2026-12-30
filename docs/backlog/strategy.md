@@ -176,6 +176,13 @@ Parked:
   faster. How fast is the car behind really: its qualifying time, its theoretical best, faster but less consistent?
   Passing difficulty is per track: Motegi was easy to defend (straights too short, no high-downforce corners to
   spread the skill). To measure (?): his lap time and off rate with a car within 1 s behind against free air (races.db).
+  **The Motegi off, from the recording:** lap 11, class P7, Jesse Olsen 4 to 8 m behind (0.1 to 0.2 s) for the 15 s
+  before; next lap P12, 12 m behind Soto (5 places). Olsen was also 0.3 s behind at his lap-2 off (no places lost).
+  Olsen was not faster: best laps practice 1:49.47 vs his 1:48.72, race 1:49.07 vs 1:48.76; only qualifying was
+  Olsen's (1:48.80 vs 1:48.96). The pressure came from a car slower on pace. Idea (?): Soma says the real pace gap
+  of a car glued behind ("Olsen behind, your best is 0.3 quicker").
+  **Passing difficulty (his, 12-30):** score it from straight lengths and corner exit speeds, but track width matters
+  and isn't in the session info. Claude's idea (?): count green-flag passes per lap at each track from the recordings.
   **Positions in a pit cycle (12-18 Monza):** between his stop and the leaders' (1651-1790 s), the order on the road had
   him P15 while he was really about P11. No call used it, but the strategist will need the order as it will be once
   everyone has stopped. iRacing's relative lags the other way: it kept him P13 for a lap after he passed three cars
