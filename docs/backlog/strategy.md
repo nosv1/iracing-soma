@@ -181,6 +181,11 @@ Parked:
   Olsen was not faster: best laps practice 1:49.47 vs his 1:48.72, race 1:49.07 vs 1:48.76; only qualifying was
   Olsen's (1:48.80 vs 1:48.96). The pressure came from a car slower on pace. Idea (?): Soma says the real pace gap
   of a car glued behind ("Olsen behind, your best is 0.3 quicker").
+  **His, 12-30: not best laps, theoretical bests** ("in traffic, those fluctuate all the time"): each car's best time in each
+  of his sections, summed, against his own. Today races.db keeps line crossings for his car only (lap_lines: 1 car_idx
+  per session; laps has every car's lap times); the recordings have every car's lap distance, so other cars' section
+  times need computing, and storing (?) every car's crossings at the section lines only (about 8 a lap, not 190).
+  Open (?): the plain sum is optimistic (a tow helps one section); a "best 3 average" per section is steadier.
   **Passing difficulty (his, 12-30):** score it from straight lengths and corner exit speeds, but track width matters
   and isn't in the session info. Claude's idea (?): count green-flag passes per lap at each track from the recordings.
   **Positions in a pit cycle (12-18 Monza):** between his stop and the leaders' (1651-1790 s), the order on the road had
