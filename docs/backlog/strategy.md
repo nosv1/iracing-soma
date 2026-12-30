@@ -222,6 +222,11 @@ Parked:
   if it leaves fewer green-flag stops than staying out; same count = stay out** (his: "if the number of green flag stops does not change, we should not pit under caution in a road course situation"); the fuel window is the case where the count drops to zero). Staying out wins when the count is the same:
   the cars that stay out keep their track position when the field bunches (lap-3 caution, 60 laps, 25-lap tank: 2 green stops either way). Tyres in the bunch are worth less than in free air; with a penalty already costing the places,
   tyres come free. **Tyre call parked (his).**
+  **Caution length (his, 12-30):** count the green stops assuming the minimum caution, never longer (his: iRacing
+  mandates at least 2 laps under caution; unchecked whether that is a rule or a host setting; Motegi 12-29 ran 4 and 2).
+  But if staying out and saving fuel under the caution would save a stop, Soma says so. **Needs fuel per caution lap,
+  not measured yet: a pre-race procedure step (his), drive a caution-pace lap and measure the burn.** Until it is
+  measured, Soma makes no caution stop calls.
   **The recording (`20261229-190919`, `PitsOpen` and `CarIdxPaceFlags`):** caution 1 at 2805.5 s (lap 24), pits closed
   0.1 s later, 2 cars flagged waved-around on lap 25, pits open 3127.6 s (lap 26, 322 s closed), one to green 3162 s
   (10 cars flagged waved-around, cleared one by one), he entered the pits 3168.6 s, green 3681.5 s. Pits closed again
