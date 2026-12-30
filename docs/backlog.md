@@ -20,13 +20,13 @@ What's open. This page is only what's next and where to look; each topic is its 
 - D1: who's pitting, who took tyres, who you're racing.
 - D2: the talkative grid.
 - D2: the faster class near spotter level. Decided (the spotter takes it at 1 s); waiting on you.
-- The [Motegi debrief](debriefs/motegi-2026-12-29.md)'s C list (pits closed, the box call's litres, the leader lapping you, ...) and B3.
 
 **Build** (Claude)
 
 - **First, after Motegi 12-29** (his: "that's today's lesson, we are not prepared for this race"): Save a stop's on-pace call
   and its plan B, in [Fuel](backlog/fuel.md#save-only-in-the-stint-that-needs-it).
-- The [Motegi debrief](debriefs/motegi-2026-12-29.md)'s A1 to A3, then A4 to A6 checked in the recording.
+- The [Motegi debrief](debriefs/motegi-2026-12-29.md): A1 to A3, then A4 to A6 checked in the recording; its C list and B3 are
+  your design.
 - CI: `actions/checkout` and `actions/setup-dotnet` v4 to v5 (Node 20 retired).
 
 ## Topics
