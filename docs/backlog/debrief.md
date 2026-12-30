@@ -13,7 +13,7 @@
 - **A rebuild of races.db in about a minute**: 5.6 minutes now
 - **A People tab**: everyone you've raced
 - **Where your iRating settles**: each category's level from your own finishes
-- **Planned strategy against what you did**: the plan at the green, the stops you made, each re-plan
+- **Strategies in the race**: your plan against what you did; what the field ran, pace-adjusted
 
 Parked:
 
@@ -134,7 +134,14 @@ Parked:
   more (his skill changes); finish-based level or head-to-head against drivers near the target; whether Soma keeps it as a
   saved view beside irating_by_category, or says it somewhere.
 
-### Planned strategy against what you did
+### Strategies in the race
+
+- **What the field ran** (12-29, his: "the debrief should show the best times for each strategy ... what were the
+  unique strategies?"; "those strategy breakdowns from a race should be shown in Soma debrief page"). Every car of his class
+  grouped by its stops: how many, each one **green or caution** (his pick over lap bands). Each strategy's time **pace-adjusted
+  (his)**: what it gives at his own median green lap; the best two real finishers in it under that. races.db has the other
+  cars' stop laps and stop lengths only, no litres or tyres. Motegi 12-29 (`20261229-190919`): 19 of 23 one caution stop (lap
+  26), Holland and him green + caution, Woodmansee two caution stops (25, 30). **Open:** the adjustment's formula, his sign-off.
 
 - **Planned strategy against what you did** (12-27, his: "debrief page should have planned strat and performed strat"; his
   pick, option 1 of 3). The Debrief shows the plan at the green beside the stops he made, with each re-plan marked at the stop

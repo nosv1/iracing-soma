@@ -51,7 +51,7 @@ Parked:
 
 ### Sectors and theoretical best
 
-- **Theoretical best** in "Lap pace" (his ask): the sum of his best sectors on valid green laps. Needs sectors in
+- **Theoretical best** in "Lap pace" (his ask; again 12-29 at Motegi: "we need a theoretical best in the debrief"): the sum of his best sectors on valid green laps. Needs sectors in
   races.db: iRacing's split points (`SplitTimeInfo`, my lean) or his per track (his call, open), crossing times
   interpolated between 10 Hz frames; a rebuild of races.db. Same data as the practice calls' best sector (Practice calls).
 - **Sectors** (12-11, from the Nordschleife paper; his: "we're not tracking sectors yet"): lap times per sector,
