@@ -223,6 +223,9 @@ internal sealed record SomaSettings
     public double FuelCostSPerKg { get; init; } = Debrief.DefaultFuelCostSPerKg;
     /// <summary>The debrief drops a lap this much slower than its run's median as a mistake (12-18).</summary>
     public double DebriefSlowPercent { get; init; } = Debrief.DefaultSlowPercent;
+    /// <summary>A lap burning more than this share under his usual litres a minute was a saving lap: left out of the briefing's
+    /// pace and burn (his, 12-29).</summary>
+    public double SavingLapPercent { get; init; } = BriefingSource.DefaultSavingPercent;
     /// <summary>Fuel plan (12-19): used laps a run needs (the Debrief's used laps).</summary>
     public int RunMinLaps { get; init; } = 2;
     /// <summary>Fuel plan: kg between the light run and each heavy run.</summary>
@@ -445,6 +448,7 @@ internal sealed record SomaSettings
         TyrePlanMinLaps = Math.Clamp(TyrePlanMinLaps, 3, 100),
         RunPlanKnown = Math.Clamp(RunPlanKnown, 1, 10),
         DebriefSlowPercent = Math.Clamp(double.IsFinite(DebriefSlowPercent) ? DebriefSlowPercent : Debrief.DefaultSlowPercent, 0.5, 20),
+        SavingLapPercent = Math.Clamp(double.IsFinite(SavingLapPercent) ? SavingLapPercent : BriefingSource.DefaultSavingPercent, 0.5, 20),
         FuelCostSPerKg = Math.Clamp(double.IsFinite(FuelCostSPerKg) ? FuelCostSPerKg : Debrief.DefaultFuelCostSPerKg, 0, 0.2),
         LappingWindowS = Math.Clamp(double.IsFinite(LappingWindowS) ? LappingWindowS : BlueFlagWatch.DefaultWindowS, 6, 30),
         LappingGroupS = Math.Clamp(double.IsFinite(LappingGroupS) ? LappingGroupS : BlueFlagWatch.DefaultGroupGapS, 0, 5),
