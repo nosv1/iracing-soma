@@ -350,7 +350,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
 
     /// <summary>His saving laps (12-29, <see cref="DefaultSavingPercent"/>): each lap's burn (its fuel at the line less the next
     /// lap's) over its time, litres a minute, against the median of them all here; more than <paramref name="percent"/> under it.</summary>
-    private static HashSet<DbLap> SavingLaps(List<DbLap> laps, bool wet, double percent)
+    internal static HashSet<DbLap> SavingLaps(List<DbLap> laps, bool wet, double percent)
     {
         var rates = new List<(DbLap Lap, double PerMin)>(laps.Count);
         for (int i = 1; i < laps.Count; i++)

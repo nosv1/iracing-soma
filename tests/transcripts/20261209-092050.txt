@@ -7,6 +7,7 @@ S1    167.50  engineer  Radio call 2
 S1    167.50  engineer  Safe by 88 seconds
 S1    180.10  engineer  5 minutes left in qualifying
 S1    306.20  engineer  P2, 0.7 off P1
+S1    393.70  engineer  0.88 a minute, 1.31 a lap
 S1    395.70  engineer  Still P2, now 0.1 off P1
 S1    481.20  engineer  Qualified P3, 0.4 off P1
 S2      1.17  engineer  session changed
@@ -37,22 +38,35 @@ S2    263.88  spotter   Car left
 S2    267.18  spotter   Clear
 S2    281.98  engineer  P2 ahead, plus 62 iRating available
 S2    304.38  engineer  Fuel to the end, 9 laps spare
+S2    304.38  engineer  0.85 a minute, 1.28 a lap
 S2    304.38  engineer  Gap to P2 ahead is 2.9 seconds
 S2    387.88  engineer  Fastest lap, P1, 1:27.72
 S2    389.38  engineer  Fastest lap, P2, 1:27.59
+S2    393.18  engineer  0.87 a minute, 1.28 a lap
 S2    393.18  engineer  Gap to P2 ahead is 4.1 seconds
 S2    393.18  engineer  Personal best, 1:28.77
 S2    481.78  engineer  10 laps to go
+S2    481.78  engineer  0.87 a minute, 1.29 a lap
 S2    481.78  engineer  Slowest ahead is P2, 0.4 quicker
 S2    481.78  engineer  Personal best, 1:28.61
+S2    570.38  engineer  0.88 a minute, 1.31 a lap
 S2    652.38  engineer  Fastest lap, P2, 1:27.38
+S2    659.18  engineer  0.88 a minute, 1.30 a lap
 S2    739.78  engineer  Fastest lap, P2, 1:27.37
 S2    748.68  engineer  Halfway home, 10 minutes left
+S2    748.68  engineer  0.87 a minute, 1.30 a lap
+S2    837.78  engineer  0.87 a minute, 1.29 a lap
 S2    926.78  engineer  5 laps to go
+S2    926.78  engineer  0.87 a minute, 1.29 a lap
 S2    958.28  engineer  Off track, you're at 1x, 7x left
+S2   1016.58  engineer  0.86 a minute, 1.29 a lap
 S2   1105.68  engineer  3 laps to go
+S2   1105.68  engineer  0.88 a minute, 1.30 a lap
 S2   1190.78  engineer  Off track, you're at 2x, 6x left
+S2   1194.38  engineer  0.88 a minute, 1.29 a lap
 S2   1280.58  engineer  Off track, you're at 3x, 5x left
 S2   1284.88  engineer  Last lap
+S2   1284.88  engineer  0.87 a minute, 1.31 a lap
 S2   1364.58  engineer  Checkered flag
+S2   1373.78  engineer  0.88 a minute, 1.30 a lap
 frame errors: 0
