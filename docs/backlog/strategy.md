@@ -197,6 +197,9 @@ Parked:
   the race outlook (top of this file).
   **Passing difficulty (his, 12-30):** score it from straight lengths and corner exit speeds, but track width matters
   and isn't in the session info. Claude's idea (?): count green-flag passes per lap at each track from the recordings.
+  **Pace gap to pass (his question, 12-30: "how much tyre delta I need to get past somebody"):** measurable, not
+  theory (?): in the recordings, every time a car sat within 1 s behind another for 2+ laps, did it pass, and what was
+  the pace gap (best-3 section averages) at the time; per track, that gives the gap a pass usually needs.
   **Positions in a pit cycle (12-18 Monza):** between his stop and the leaders' (1651-1790 s), the order on the road had
   him P15 while he was really about P11. No call used it, but the strategist will need the order as it will be once
   everyone has stopped. iRacing's relative lags the other way: it kept him P13 for a lap after he passed three cars
