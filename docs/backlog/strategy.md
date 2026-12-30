@@ -226,8 +226,8 @@ Parked:
   0.1 s later, 2 cars flagged waved-around on lap 25, pits open 3127.6 s (lap 26, 322 s closed), one to green 3162 s
   (10 cars flagged waved-around, cleared one by one), he entered the pits 3168.6 s, green 3681.5 s. Pits closed again
   3341.8 to 3428.5 s (under the same caution, cause unknown). Caution 2 came 34 s after that green (3715.4 s, lap 29):
-  pits closed 296 s, no cars waved around, green 4298.2 s. Pits shut at once both times; they opened before the waved
-  cars were flagged in caution 1, not after. Needs an official-race caution to know iRacing's own timings.
+  pits closed 296 s, no cars waved around, green 4298.2 s. Pits shut at once both times; they opened before most waved
+  cars were flagged in caution 1 (2 before, 10 after). Needs an official-race caution to know iRacing's own timings.
 
 ### Strategy dial
 
