@@ -126,6 +126,7 @@ section[hidden]{display:none}
 .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;font:500 15px Inter,sans-serif;padding:0 10px;color:var(--soft)}
 .tabs button:hover{background:var(--panel)}
 .tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink)}
+.pw-open{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font:500 15px Inter,sans-serif;color:var(--soft);text-decoration:none;white-space:nowrap}.pw-open:hover{background:var(--panel);color:var(--ink)}.pw-open:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .sub{color:var(--soft);margin:0 0 14px;font-size:15px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0}
 .row label{font-weight:600}
@@ -338,6 +339,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       <button type="button" role="tab" data-page="ask">Ask</button>
       <button type="button" role="tab" data-page="spots">Track</button>
     </nav>
+    <a class="pw-open" href="/pitwall" target="_blank" rel="noopener" title="Watch a race back with Soma's numbers beside the video (opens its own tab)">Pit wall ↗</a>
     <div class="search"><label for="find" class="vh">Search settings</label><input type="search" id="find" placeholder="Search settings and calls" autocomplete="off"><ul id="found" hidden></ul></div>
   </div>
   <p class="banner" id="banner" hidden></p>

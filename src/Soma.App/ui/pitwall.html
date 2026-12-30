@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- YouTube refuses an embed that sends no referrer (error 153): keep the browser's default, said here so nothing overrides it. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Soma pit wall</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a pit wall for watching his race back: what Soma thought beside what happened (12-30, his)
+   IDEA his friend's pit wall mock (12-30) is the vibe: dark panels, big bold numbers, class colour chips, his row white
+   LAYOUT standings by class down the right; fuel, conditions, relative and what Soma said beside it; his video docked at the
+          left, floating over the wall (dragged anywhere), or popped out to another monitor; the session strip along the bottom
+   Light on the GPU: drawn 5 times a second, text changed only when it changes, no animations. */
+:root{color-scheme:dark;--bg:#0b0c0f;--panel:#14161b;--panel2:#1b1e24;--line:#2a2f37;--ink:#eceef0;--soft:#9aa7b3;--accent:#8cc4ff;--ok:#5fd08a;--bad:#ff7a7a;--amber:#ffd27a;--purple:#6d28d9;--blue:#5ab8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:600 14px Inter,sans-serif;min-height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--soft)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#06121f}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=url],.pick input[type=text]{font:15px Inter,sans-serif;min-height:34px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+/* The page's one dropdown (picker.js); the rules copied from the settings page's so it looks the same. */
+.pick{position:relative;display:inline-block;min-width:0}.pick input[type=text]{width:100%;padding-right:52px}
+.pick-open{position:absolute;top:0;right:0;bottom:0;width:2.2em;min-height:0;border:0;border-left:1px solid var(--line);border-radius:0 6px 6px 0;background:none;color:var(--ink);font-size:20px;line-height:1;cursor:pointer;padding:0}
+.pick-open span{display:inline-block}.pick.open .pick-open span{transform:rotate(180deg)}
+.pick ul{position:absolute;left:0;right:0;top:100%;z-index:30;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:min(60vh,420px);overflow:auto;box-shadow:0 8px 24px rgb(0 0 0/.5)}
+.pick li{padding:8px 10px;border-radius:6px;cursor:pointer}.pick li b{display:block;font-weight:600}.pick li span{color:var(--soft);font-size:14px}
+.pick li[aria-selected=true],.pick li[data-k]:hover{background:var(--panel2)}.pick li[aria-selected=true]{outline:2px solid var(--accent);outline-offset:-2px}.pick li.none{cursor:default;color:var(--soft)}
+
+/* The bar: what's shown, the video, and the sync */
+header{flex:none;padding:8px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+h1{margin:0;font:700 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;white-space:nowrap}h1 span{color:var(--soft);font-weight:600}
+#pw-session{flex:1 1 26em;max-width:34em}
+#pw-yt{display:flex;gap:6px;flex:1 1 22em;max-width:32em}#pw-url{flex:1}
+.grp{display:inline-flex;gap:2px;align-items:center}.grp>span{color:var(--soft);font-size:13px;margin-right:4px}
+.clock{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;font-size:13px;color:var(--soft)}
+.clock b{font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:4px}
+#ck-state{font-weight:600;color:var(--amber)}#ck-state.on{color:var(--ok)}#ck-edge{color:var(--amber)}
+#pw-hint{margin:0;font-size:13px;color:var(--soft)}
+#pw-status{margin:0;font-size:13px;color:var(--soft);min-height:1.4em}#pw-status.warn{color:var(--amber)}
+#pw-build{width:14em;vertical-align:middle;accent-color:var(--accent)}
+
+/* The wall: a grid whose areas move with the video's place; the video box is never moved in the DOM (that would reload it) */
+main{flex:1;min-height:0;display:grid;gap:8px;padding:8px;overflow:auto;
+  grid-template-columns:minmax(300px,1fr) minmax(300px,1fr) minmax(600px,1.6fr);grid-template-rows:auto 1fr;
+  grid-template-areas:"fuel rel stand" "cond said stand"}
+body[data-mode=docked] main{grid-template-columns:minmax(420px,1.35fr) minmax(300px,.9fr) minmax(600px,1.5fr);grid-template-rows:auto auto 1fr;
+  grid-template-areas:"video fuel stand" "said cond stand" "said rel stand"}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow:auto;min-height:0}
+#p-fuel{grid-area:fuel}#p-cond{grid-area:cond}#p-rel{grid-area:rel}#p-said{grid-area:said}#p-stand{grid-area:stand;padding:0;display:flex;flex-direction:column}
+h2{margin:0 0 8px;font:700 15px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+h2 small{font:500 13px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--soft)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:4px 12px;margin:0 0 8px}
+.tile span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.tile b{display:block;font:700 30px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.tile small{color:var(--soft);font-size:13px}
+.tiles.big .tile b{font-size:46px}.tile.blue b{color:var(--blue)}.ok{color:var(--ok)}.bad{color:var(--bad)}.tile.ok b{color:var(--ok)}.tile.bad b{color:var(--bad)}.inc{color:var(--amber)}
+.plan{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0 0 6px;font-size:14px}.plan dt{color:var(--soft)}.plan dd{margin:0;font-weight:600}
+.stint{margin:0;font-size:14px;color:var(--ink);border-left:3px solid var(--accent);padding-left:8px}
+.wet{margin:0 0 6px;font:700 44px/1 "Barlow Condensed",sans-serif;color:var(--ok)}.wet.is-wet{color:var(--blue)}
+
+/* Tables: class colour chips, his row white like the mock */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.pos{display:inline-block;min-width:2em;padding:0 4px;border-radius:3px;background:var(--c);color:var(--t);font:700 18px/1.4 "Barlow Condensed",sans-serif;text-align:center}
+.no{color:var(--soft);text-align:right}
+.stand{font-size:15px}.stand th,.stand td{padding:2px 6px;white-space:nowrap;text-align:right}
+.stand thead th{position:sticky;top:0;z-index:2;background:var(--panel);color:var(--soft);font-weight:600;font-size:13px;border-bottom:1px solid var(--line)}
+.stand td:nth-child(-n+2),.stand td.nm,.stand td.mk,.stand th:nth-child(-n+2),.stand th:nth-child(4){text-align:left}
+.stand td.nm{font-weight:600;max-width:12em;overflow:hidden;text-overflow:ellipsis}
+.stand tr.cls th{text-align:left;padding-top:8px;color:var(--c);font:700 15px Inter,sans-serif;border-bottom:2px solid var(--c)}.stand tr.cls small{color:var(--soft);font-weight:500;margin-left:8px}
+.stand tbody tr:nth-child(2n+3) td{background:rgb(255 255 255/.025)}
+.stand tr.me td,.rel tr.me td{background:#f1f2f4!important;color:#0b0c0f}.stand tr.me .no,.rel tr.me .no{color:#3b4350}
+.mv .up{color:var(--ok)}.mv .down{color:var(--bad)}.stand tr.me .mv .up{color:#127a37}.stand tr.me .mv .down{color:#b4232a}
+.vs.slower{color:var(--ok)}.vs.faster{color:var(--bad)}.vs.you{font-weight:700}
+.purple{background:var(--purple);color:#fff;padding:0 4px;border-radius:3px}
+.mark{font:700 12px Inter,sans-serif;padding:1px 5px;border-radius:3px}.mark.pit{background:var(--blue);color:#06121f}.mark.off{background:var(--amber);color:#1b1300}.mark.out{background:#59606b;color:#fff}
+.soma{font-size:13px;color:var(--soft)}.soma .hit{color:var(--ok)}.soma .near{color:var(--amber)}.soma .miss{color:var(--bad)}.stand tr.me .soma{color:#3b4350}
+.stand tr.me .soma .hit{color:#127a37}.stand tr.me .soma .near{color:#7a4f00}.stand tr.me .soma .miss{color:#b4232a}
+.sum{margin-top:auto;display:flex;justify-content:space-between;gap:12px;padding:8px 14px;background:var(--panel2);border-top:1px solid var(--line);color:var(--soft);font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.sum b{font:700 32px/1 "Barlow Condensed",sans-serif;color:var(--ink);margin-left:6px;letter-spacing:0}.sum small{font-size:14px;text-transform:none}
+.rel td{padding:3px 6px;font:600 19px/1.25 "Barlow Condensed",sans-serif;border-bottom:1px solid var(--line)}.rel td.gap{text-align:right}
+.rel tr.ahead .nm,.rel tr.ahead .gap,h2 .ahead{color:#ff9a8a}.rel tr.down .nm,.rel tr.down .gap,h2 .down{color:var(--accent)}.rel small{font-size:13px}
+.said{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.said li{display:grid;grid-template-columns:auto auto 1fr;gap:2px 8px;padding:5px 8px;border-radius:6px;background:var(--panel2);font-size:14px;align-items:baseline}
+.said .who{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}.said .spotter .who{color:var(--amber)}
+.said .spotter{border-left:3px solid var(--amber)}.said .engineer{border-left:3px solid var(--accent)}
+.said time{color:var(--soft);font-variant-numeric:tabular-nums;font-size:13px}.said li.now{background:#26303d;outline:1px solid var(--accent)}.said li.none{display:block;color:var(--soft)}
+
+/* The video: docked in the grid, floating over it (PiP), or gone (pop-out, none) */
+#vid{grid-area:video;display:flex;flex-direction:column;background:#000;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#vid-host{aspect-ratio:16/9;width:100%}#vid-host iframe,#vid-host>div{width:100%;height:100%;display:block;border:0}
+#vid-bar{display:none;align-items:center;gap:6px;height:32px;padding:0 4px 0 10px;background:var(--panel2);cursor:move;touch-action:none;font-size:13px;color:var(--soft);user-select:none}
+#vid-bar span{flex:1}#vid-bar button{min-height:24px;padding:0 8px;font-size:12px}
+#vid-size{display:none;position:absolute;right:0;bottom:0;width:24px;height:24px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,var(--soft) 55% 62%,transparent 62% 72%,var(--soft) 72% 79%,transparent 79%)}
+body[data-mode=pip] #vid{grid-area:auto;position:fixed;z-index:20;box-shadow:0 10px 30px rgb(0 0 0/.6)}
+body[data-mode=pip] #vid-bar{display:flex}body[data-mode=pip] #vid-size{display:block}
+body[data-mode=popout] #vid,body[data-mode=none] #vid{display:none}
+body.moving #vid-host{pointer-events:none}body.moving{user-select:none}
+
+/* The session strip: calls, his stops, cautions, the flags, and where the wall is; the slider over it moves the wall */
+footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
+.strip{position:relative;height:40px}
+#tm-marks,#tm-marks i,#tm-cursor{position:absolute;pointer-events:none}
+#tm-marks{inset:4px 0 8px}
+#tm-marks i{top:0;bottom:0;width:2px;transform:translateX(-50%)}
+#tm-marks i.k{top:10px;bottom:10px;width:1px;background:var(--accent);opacity:.6}#tm-marks i.k.spotter{background:var(--amber)}
+#tm-marks i.c{transform:none;width:auto;background:rgb(255 210 122/.25)}
+#tm-marks i.s{width:4px;background:var(--ok)}#tm-marks i.f{background:var(--ink)}
+#tm-cursor{top:0;bottom:4px;width:3px;margin-left:-1px;background:#fff;border-radius:2px}
+#tm-range{position:absolute;inset:0;width:100%;margin:0;opacity:0;cursor:pointer}
+#tm-range:focus-visible+#tm-cursor{outline:3px solid var(--accent);outline-offset:2px}
+.strip-ax{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
+.strip-key{display:flex;gap:14px}.strip-key i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;border-radius:2px}
+
+@media(max-width:1100px){
+  body{overflow:auto;display:block}main,body[data-mode=docked] main{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"video" "stand" "fuel" "rel" "cond" "said";overflow:visible}
+  #p-stand{max-height:none;overflow-x:auto}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body data-page="wall" data-mode="docked">
+<header>
+  <div class="row">
+    <h1>Soma <span>pit wall</span></h1>
+    <div id="pw-session"></div>
+    <button type="button" id="pw-follow" aria-pressed="true" hidden title="Shows the session the video is in, by the points you linked">Follow video</button>
+    <form id="pw-yt"><label for="pw-url" class="vh">YouTube link of the race</label><input type="url" id="pw-url" placeholder="Paste the YouTube link of the race" autocomplete="off"><button type="submit">Load video</button></form>
+    <div class="grp" id="pw-modes" role="group" aria-label="Where the video plays">
+      <span>Video</span><button type="button" data-mode="docked">Docked</button><button type="button" data-mode="pip" title="Over the wall: drag its bar to move it, its corner to size it">PiP</button><button type="button" data-mode="popout" title="Its own window, for another monitor">Pop out</button><button type="button" data-mode="none">No video</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="clock">
+      <span>Session<b id="ck-sess">–</b></span><span>Since green<b id="ck-green">–</b></span><span>Speed<b id="ck-rate">1×</b></span>
+      <span id="ck-state" role="status">Not linked</span><span id="ck-edge" hidden></span>
+    </div>
+    <button type="button" id="pw-play">Play</button>
+    <div class="grp" id="pw-rates" role="group" aria-label="Speed">
+      <button type="button" data-r="0.5">0.5×</button><button type="button" data-r="1">1×</button><button type="button" data-r="2">2×</button><button type="button" data-r="4">4×</button><button type="button" data-r="8">8×</button>
+    </div>
+    <div class="grp" role="group" aria-label="Jump the wall">
+      <button type="button" id="pw-green">Green flag</button><button type="button" id="pw-prev" aria-label="Previous lap crossing">◀ Lap</button><button type="button" id="pw-next" aria-label="Next lap crossing">Lap ▶</button>
+    </div>
+    <div class="grp" id="pw-nudge" role="group" aria-label="Nudge the wall against the video">
+      <span>Nudge</span><button type="button" data-d="-5" aria-label="Wall back 5 seconds">−5</button><button type="button" data-d="-1" aria-label="Wall back 1 second">−1</button><button type="button" data-d="-0.1" aria-label="Wall back a tenth">−0.1</button><button type="button" data-d="0.1" aria-label="Wall on a tenth">+0.1</button><button type="button" data-d="1" aria-label="Wall on 1 second">+1</button><button type="button" data-d="5" aria-label="Wall on 5 seconds">+5</button>
+    </div>
+    <button type="button" id="pw-link" aria-pressed="false" disabled title="Ties the video's time to the wall's time for this session">Link</button>
+  </div>
+  <p id="pw-hint" hidden>To link: pause the video at a moment you know (the green flag), move the wall to the same moment (strip, Green flag, Lap, Nudge), then press Link. Each session keeps its own link.</p>
+  <p id="pw-status" role="status" aria-live="polite"></p>
+  <progress id="pw-build" hidden></progress>
+</header>
+<main>
+  <div id="vid" aria-label="Race video">
+    <div id="vid-bar" tabindex="0" role="toolbar" aria-label="Race video: drag or use the arrow keys to move it, + and − to size it"><span>Race video</span><button type="button" id="vid-dock">Dock</button><button type="button" id="vid-pop">Pop out</button></div>
+    <div id="vid-host"></div>
+    <div id="vid-size" title="Drag to size the video"></div>
+  </div>
+  <section class="panel" id="p-fuel" aria-label="Pit stop and fuel"></section>
+  <section class="panel" id="p-cond" aria-label="Conditions, incidents and iRating"></section>
+  <section class="panel" id="p-rel" aria-label="Relative"></section>
+  <section class="panel" id="p-said" aria-label="What Soma said"></section>
+  <section class="panel" id="p-stand" aria-label="Standings by class"></section>
+</main>
+<footer>
+  <div class="strip">
+    <div id="tm-marks"></div>
+    <label for="tm-range" class="vh">Where the wall is in the session</label>
+    <input type="range" id="tm-range" min="0" max="1" step="1" value="0">
+    <i id="tm-cursor"></i>
+  </div>
+  <div class="strip-ax"><span id="tm-start">0:00</span>
+    <span class="strip-key"><span><i style="background:var(--accent)"></i>Engineer</span><span><i style="background:var(--amber)"></i>Spotter</span><span><i style="background:var(--ok)"></i>Your stops</span><span><i style="background:rgb(255 210 122/.4)"></i>Caution</span><span><i style="background:var(--ink)"></i>Green and flag</span></span>
+    <span id="tm-end">–</span></div>
+</footer>
+<script src="/picker.js"></script>
+<script src="/pitwall.js"></script>
+</body>
+</html>
