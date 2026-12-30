@@ -192,6 +192,8 @@ Parked:
   **Defend or let go (his, 12-30):** by his stated goals. Beating his expected position and/or the iRating line: no need
   to keep the car behind, especially early or late in the race. Claude's reading (?): defend only when losing the place
   costs a goal (drops him under the line or his expected position).
+  **His, 12-30, on "early":** early in the race reads as early in the stint, and only for a car on the same strategy
+  (same stops). Open (?): a car on a different strategy, where the order on the road is not the real order.
   **Passing difficulty (his, 12-30):** score it from straight lengths and corner exit speeds, but track width matters
   and isn't in the session info. Claude's idea (?): count green-flag passes per lap at each track from the recordings.
   **Positions in a pit cycle (12-18 Monza):** between his stop and the leaders' (1651-1790 s), the order on the road had
