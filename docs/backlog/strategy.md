@@ -216,6 +216,18 @@ Parked:
   boxing wins.
 - **Safety car window** (his, 12-20, next to the fuel window: "idk the science yet for safety car windows"): when a
   stop under the safety car is worth taking (the field slowed, pit loss smaller, pits maybe closed). The science first.
+  **12-30, his, after Motegi 12-29 (a hosted race; the cautions were run by a person, so timings may not be iRacing's
+  own):** the pits stayed closed until the field was bunched, so nobody gains by boxing first; box under the caution
+  only if you'd have to fuel again anyway (his: "once the fuel window opens for that stint"; Claude's wider rule, not
+  signed off (?): box if it leaves fewer green stops than staying out). He found no case where staying out wins if you
+  still have to stop. Tyres in the bunch are worth less than in free air; with a penalty already costing the places,
+  tyres come free. **Tyre call parked (his).**
+  **The recording (`20261229-190919`, `PitsOpen` and `CarIdxPaceFlags`):** caution 1 at 2805.5 s (lap 24), pits closed
+  0.1 s later, 2 cars flagged waved-around on lap 25, pits open 3127.6 s (lap 26, 322 s closed), one to green 3162 s
+  (10 cars flagged waved-around, cleared one by one), he entered the pits 3168.6 s, green 3681.5 s. Pits closed again
+  3341.8 to 3428.5 s (under the same caution, cause unknown). Caution 2 came 34 s after that green (3715.4 s, lap 29):
+  pits closed 296 s, no cars waved around, green 4298.2 s. Pits shut at once both times; they opened before the waved
+  cars were flagged in caution 1, not after. Needs an official-race caution to know iRacing's own timings.
 
 ### Strategy dial
 
