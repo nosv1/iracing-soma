@@ -31,6 +31,13 @@ internal sealed record Frame
     public double Brake { get; init; }
     public double Throttle { get; init; }
     public double SpeedMs { get; init; }
+    /// <summary>His wheel for the pit wall's inputs (12-30): the angle in radians, + = turned left (Motegi 12-29: his heading
+    /// turned right whenever it was below 0), and its lock, the most either way; NaN in recordings that lack them.</summary>
+    public double SteeringRad { get; init; } = double.NaN;
+    public double SteeringMaxRad { get; init; } = double.NaN;
+    /// <summary>His gear (-1 reverse, 0 neutral) and whether the ABS is working; null in recordings that lack them.</summary>
+    public int? Gear { get; init; }
+    public bool? AbsActive { get; init; }
     public required int CarLeftRight { get; init; }
     /// <summary>The player is in the car with physics running (false in the garage).</summary>
     public required bool IsOnTrack { get; init; }

@@ -22,7 +22,7 @@ internal static class FrameJson
             throw new CorruptRecordingException($"tick {tick}: CarIdx arrays differ in length");
         }
 
-        return new Frame
+        return WithInputs(root, new Frame
         {
             SessionTick = tick,
             SessionTime = ReadDouble(root, IrsdkVars.SessionTime, tick),
@@ -67,8 +67,18 @@ internal static class FrameJson
             TireSetsUsed = ReadOptionalInt(root, IrsdkVars.TireSetsUsed, 0),
             PitsOpen = !root.TryGetProperty(IrsdkVars.PitsOpen, out JsonElement pitsOpen) || pitsOpen.ValueKind != JsonValueKind.False,
             Info = info,
-        };
+        });
     }
+
+    /// <summary>His wheel, gear and ABS (the pit wall's inputs, 12-30); NaN and null where the recording lacks them.</summary>
+    private static Frame WithInputs(JsonElement root, Frame frame) => frame with
+    {
+        SteeringRad = root.TryGetProperty(IrsdkVars.SteeringWheelAngle, out _) ? ReadOptionalDouble(root, IrsdkVars.SteeringWheelAngle) : double.NaN,
+        SteeringMaxRad = root.TryGetProperty(IrsdkVars.SteeringWheelAngleMax, out _) ? ReadOptionalDouble(root, IrsdkVars.SteeringWheelAngleMax) : double.NaN,
+        Gear = root.TryGetProperty(IrsdkVars.Gear, out JsonElement gear) && gear.ValueKind == JsonValueKind.Number ? gear.GetInt32() : null,
+        AbsActive = root.TryGetProperty(IrsdkVars.BrakeAbsActive, out JsonElement abs) && abs.ValueKind is JsonValueKind.True or JsonValueKind.False
+            ? abs.ValueKind == JsonValueKind.True : null,
+    };
 
     private static JsonElement Required(JsonElement root, string name, int tick)
     {

@@ -57,7 +57,7 @@ public partial class PitWallTests(ITestOutputHelper output)
         PitWallDoc doc = Build(Path.Combine(Recordings.Root, "bugatti_let_by"), 2);
         using JsonDocument json = JsonDocument.Parse(PitWallSource.Unzipped(PitWallTimeline.Gzip(doc)));
         JsonElement root = json.RootElement;
-        foreach (string key in new[] { "key", "session", "type", "track", "startS", "endS", "greenS", "checkeredS", "stepS", "me", "classes", "cars", "frames", "calls", "stops" })
+        foreach (string key in new[] { "key", "session", "type", "track", "startS", "endS", "greenS", "checkeredS", "stepS", "me", "classes", "cars", "frames", "calls", "stops", "trackId", "inputs" })
         {
             Assert.True(root.TryGetProperty(key, out _), $"no {key}");
         }
@@ -66,7 +66,7 @@ public partial class PitWallTests(ITestOutputHelper output)
         {
             Assert.True(frame.TryGetProperty(key, out _), $"no frames[0].{key}");
         }
-        foreach (string key in new[] { "pos", "classPos", "lap", "incidents", "fuelL", "burnL", "lapsOfFuel", "fuelTimeS", "spareLaps", "stint", "plan", "window", "pitNowPos", "irDelta" })
+        foreach (string key in new[] { "pos", "classPos", "lap", "incidents", "fuelL", "burnL", "lapsOfFuel", "fuelTimeS", "spareLaps", "stint", "plan", "window", "pitNowPos", "irDelta", "carFlag" })
         {
             Assert.True(frame.GetProperty("me").TryGetProperty(key, out _), $"no frames[0].me.{key}");
         }

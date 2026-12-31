@@ -56,9 +56,14 @@ internal sealed record PitWallMe(int Pos, int ClassPos, int Lap, int? Incidents)
 
     /// <summary>His iRating change finishing in his place now, an estimate (races only).</summary>
     public double? IrDelta { get; init; }
+
+    /// <summary>His own flag now: "black" (a penalty to serve) or "meatball" (damage to repair), iRacing's SessionFlags bits as
+    /// <see cref="PenaltyWatch"/> reads them; null with neither.</summary>
+    public string? CarFlag { get; init; }
 }
 
-/// <summary>A car at a moment. <paramref name="GapToMeS"/>: + = ahead of him on the road, the nearer way round, as iRacing's relative
+/// <summary>A car at a moment. <paramref name="Pos"/> and <paramref name="ClassPos"/>: 0, no place, for a car missing from the frame
+/// (it left the server). <paramref name="GapToMeS"/>: + = ahead of him on the road, the nearer way round, as iRacing's relative
 /// (<see cref="Gaps.RoadS"/>); <paramref name="RaceGapS"/>: + = ahead of him in the race, laps included (<see cref="Gaps.LiveS"/>, as
 /// the gap calls); both 0 for him. <paramref name="TypicalS"/>: Soma's pace window.</summary>
 internal sealed record PitWallCar(int Idx, int Pos, int ClassPos, int LapsDone, double? LapPct, double? GapToMeS, double? LastLapS,
@@ -131,6 +136,7 @@ internal static class PitWall
             FuelTimeS = fuel && burnPerMinute is > 0 and { } perMinute ? session.FuelLevelL / perMinute * 60 : null,
             Stint = player.Fuel.StintNow(session)?.ToSpeech(),
             IrDelta = session.IsRace && me.Position > 0 ? PassWatch.IRatingAt(session, me.Position) : null,
+            CarFlag = session.Flags.HasFlag(SessionFlags.Black) ? "black" : session.Flags.HasFlag(SessionFlags.Meatball) ? "meatball" : null,
         };
         return session.IsRace && !session.LeaderFinished ? WithStops(session, player, me, now) : now;
     }
@@ -161,7 +167,9 @@ internal static class PitWall
         bool both = me is not null && here && me.InFrame(session);
         double? road = !both ? null : car.Idx == me!.Idx ? 0 : Gaps.RoadS(session, car, me);
         double? race = !both ? null : car.Idx == me!.Idx ? 0 : GapS(session, me, car);
-        return new PitWallCar(car.Idx, PosOf(car), car.Position, Math.Max(0, car.EventLapsCompleted), here && car.LapDist >= 0 ? car.LapDist : null,
+        // A car missing from the frame (it left the server) keeps the place it had in the session; iRacing has none for it now,
+        // so neither does the wall (12-30: Carroll still P5, marked OUT, beside McGrath's P5).
+        return new PitWallCar(car.Idx, here ? PosOf(car) : 0, here ? car.Position : 0, Math.Max(0, car.EventLapsCompleted), here && car.LapDist >= 0 ? car.LapDist : null,
             road, CarSaid.LastLapS(car, num), car.BestLap(num)?.LapTimeS, player.PaceWindow.TypicalS(car, num), stops, StateOf(session, car), race);
     }
 
@@ -264,9 +272,13 @@ internal sealed class PitWallSpan(int sessionNum)
     public IReadOnlyList<PitWallSnapshot> Frames => _frames;
     public PitWallStops Stops { get; } = new();
 
+    /// <summary>His inputs over the span, a tenth of a second apart.</summary>
+    public PitWallInputs Inputs { get; } = new();
+
     /// <summary>After each frame is handled.</summary>
-    public void Update(Session session, Player player, WeatherSample? weather)
+    public void Update(Frame frame, Session session, Player player)
     {
+        ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(player);
         if (Done)
@@ -291,7 +303,8 @@ internal sealed class PitWallSpan(int sessionNum)
         {
             CheckeredS = t;
         }
-        Sample(session, player, weather);
+        Sample(session, player, frame.Weather);
+        Inputs.Add(frame);
         (EndS, ReadS) = (t, t - StartS!.Value);
         if (hisFlag || _frames.Count >= MaxFrames)
         {

@@ -16,7 +16,7 @@ internal sealed record PitWallCarInfo(int Idx, string Number, string Name, strin
 internal sealed record PitWallPlanJson(string Name, int? NextStopLap, double? FillL, string? Tyres);
 
 internal sealed record PitWallMeJson(int Pos, int ClassPos, int Lap, int? Incidents, double? FuelL, double? BurnL, double? LapsOfFuel,
-    double? FuelTimeS, int? SpareLaps, string? Stint, PitWallPlanJson? Plan, PitWallWindow? Window, int? PitNowPos, double? IrDelta);
+    double? FuelTimeS, int? SpareLaps, string? Stint, PitWallPlanJson? Plan, PitWallWindow? Window, int? PitNowPos, double? IrDelta, string? CarFlag);
 
 /// <summary>One second. <paramref name="Cars"/>: per car idx, pos, classPos, lapsDone, lapPct, gapToMeS (on the road, as the
 /// relative), lastLapS, bestLapS, typicalS, stops, state (<see cref="PitWallCarState"/>), raceGapS (in the race, laps included); <paramref name="Predicted"/>: idx, lap, sure (1) or not (0).</summary>
@@ -30,10 +30,20 @@ internal sealed record PitWallCallJson(double T, string Who, string Text);
 /// stood ("4 tyres", "fuel only", "stops again": less than the fuel to the flag), null when it can't tell.</summary>
 internal sealed record PitWallStopJson(int Idx, double T, int Lap, double StationaryS, double? FuelL, string? Tyres);
 
-/// <summary>A session's timeline as the page reads it (/api/pitwall).</summary>
+/// <summary>His inputs, a column each (<see cref="PitWallInputs"/>): sample i is at <paramref name="T0"/> + i × <paramref name="StepS"/>;
+/// <paramref name="LockDeg"/> the wheel's lock, null when the recording doesn't say.</summary>
+internal sealed record PitWallInputsJson(double T0, double StepS, int? LockDeg, IReadOnlyList<int?> Throttle, IReadOnlyList<int?> Brake,
+    IReadOnlyList<int?> SteerDeg, IReadOnlyList<int?> Gear, IReadOnlyList<int?> Kph, IReadOnlyList<int?> Abs);
+
+/// <summary>A session's timeline as the page reads it (/api/pitwall). <paramref name="TrackId"/>: iRacing's, for the track map
+/// (/api/trackmap); <paramref name="Inputs"/>: null when the span has no frame.</summary>
 internal sealed record PitWallDoc(string Key, int Session, string Type, string Track, double StartS, double EndS, double? GreenS,
     double? CheckeredS, int StepS, int? Me, IReadOnlyList<PitWallClass> Classes, IReadOnlyList<PitWallCarInfo> Cars,
-    IReadOnlyList<PitWallFrameJson> Frames, IReadOnlyList<PitWallCallJson> Calls, IReadOnlyList<PitWallStopJson> Stops);
+    IReadOnlyList<PitWallFrameJson> Frames, IReadOnlyList<PitWallCallJson> Calls, IReadOnlyList<PitWallStopJson> Stops)
+{
+    public int TrackId { get; init; }
+    public PitWallInputsJson? Inputs { get; init; }
+}
 
 /// <summary>Which session of which recording: <paramref name="Key"/> its folder's name, <paramref name="Dir"/> the folder.</summary>
 internal sealed record PitWallAsk(string Key, string Dir, int SessionNum);
@@ -59,7 +69,7 @@ internal sealed record PitWallRun(SomaSettings? Settings, bool NameDrivers, Race
 internal static class PitWallTimeline
 {
     /// <summary>Bumped whenever what's built changes: the disk cache is keyed by it.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     /// <summary>Rule 3: calls kept for one session.</summary>
     public const int MaxCalls = 20_000;
@@ -89,7 +99,7 @@ internal static class PitWallTimeline
             (call, t) => Add("spotter", Spotter.Phrase(call), t), (fact, t) => Add(Transcript.Who(fact), fact.ToSpeech(), t), null, run.RecordedBins)
         {
             PitExitTurns = run.PitExitTurns, OvalPlaces = run.OvalPlaces, NameDrivers = run.NameDrivers, Priors = run.Priors, PriorsAtOnce = true,
-            Handled = (frame, session, player) => span.Update(session, player, frame.Weather),
+            Handled = span.Update,
         };
         pipeline.TurnPicks = run.TurnPicks;
         int read = 0;
@@ -131,7 +141,20 @@ internal static class PitWallTimeline
         List<PitWallStopJson> stops = [.. span.Stops.Seen.Select(s => new PitWallStopJson(s.Idx, R(s.InAtS, 1) ?? 0, s.Lap, R(s.StoppedS, 1) ?? 0, null, TyresOf(s.Kind)))];
         string type = info.FindSession(ask.SessionNum)?.SessionType is { Length: > 0 } named ? named : span.Type.ToString();
         return new PitWallDoc(ask.Key, ask.SessionNum, type, info.Weekend.TrackName, R(start, 2) ?? 0, R(end, 2) ?? 0, R(span.GreenS, 2),
-            R(span.CheckeredS, 2), 1, me, classes, cars, [.. span.Frames.Select(FrameOf)], calls, stops);
+            R(span.CheckeredS, 2), 1, me, classes, cars, [.. span.Frames.Select(FrameOf)], calls, stops)
+        {
+            TrackId = info.Weekend.TrackId,
+            Inputs = InputsOf(span.Inputs),
+        };
+    }
+
+    /// <summary>His inputs as the page reads them; null with none.</summary>
+    internal static PitWallInputsJson? InputsOf(PitWallInputs inputs)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        return inputs.T0S is not { } t0 || inputs.Count == 0 ? null
+            : new PitWallInputsJson(t0, PitWallInputs.StepS, inputs.LockDeg, inputs.Throttle, inputs.Brake, inputs.SteerDeg, inputs.Gear,
+                inputs.Kph, inputs.Abs);
     }
 
     /// <summary>One snapshot as the page reads it: numbers rounded to what's shown, anything not finite null (JSON has no NaN).</summary>
@@ -151,7 +174,7 @@ internal static class PitWallTimeline
     private static PitWallMeJson MeOf(PitWallMe me) => new(me.Pos, me.ClassPos, me.Lap, me.Incidents, R(me.FuelL, 2), R(me.BurnL, 3),
         R(me.LapsOfFuel, 2), R(me.FuelTimeS, 0), me.SpareLaps, me.Stint?.Replace('\n', ' '),
         me.Plan is { } plan ? new PitWallPlanJson(plan.Name, plan.NextStopLap, R(plan.FillL, 1), plan.Tyres is { } t ? (t ? "4 tyres" : "fuel only") : null) : null,
-        me.Window, me.PitNowPos, R(me.IrDelta, 1));
+        me.Window, me.PitNowPos, R(me.IrDelta, 1), me.CarFlag);
 
     private static string FlagName(PitWallFlag flag) => flag switch
     {

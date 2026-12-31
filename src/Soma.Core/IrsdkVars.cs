@@ -38,6 +38,11 @@ internal static class IrsdkVars
     public const string Brake = "Brake";
     public const string Throttle = "Throttle";
     public const string Speed = "Speed";
+    /// <summary>The pit wall's inputs (12-30): radians, + = left; the lock; the gear; the ABS working.</summary>
+    public const string SteeringWheelAngle = "SteeringWheelAngle";
+    public const string SteeringWheelAngleMax = "SteeringWheelAngleMax";
+    public const string Gear = "Gear";
+    public const string BrakeAbsActive = "BrakeABSactive";
     public const string PitRepairLeft = "PitRepairLeft";
     public const string PitOptRepairLeft = "PitOptRepairLeft";
     /// <summary>irsdk_PitSvFlags: the services ticked for the next stop.</summary>
