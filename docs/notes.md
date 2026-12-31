@@ -84,7 +84,7 @@ don't use agents ... maybe use one agent at a time) ... i talk to you, you talk 
 - **On `main`, published 18:50 from `0f0b035`:** Motegi A1 to A3 (Race this saves the row's whole plan, so the grid says the
   plan he picked; the same car ahead after a gained place isn't a pass; cars coming go before the engineer and cut him off,
   strings up to 8 rendered ahead). **His action before the next Motegi 90:** Race this again (settings hold the 12-28 plan).
-  He raced ARCA at Michigan after (`20261230-190827`, `20261230-191349`, archived in big-ovals/arca-chevrolet-ss-hosted).
+  He raced ARCA at Chicagoland after ([debrief](debriefs/arca-chicagoland-2026-12-30.md): P13 to P7) (`20261230-190827`, `20261230-191349`, archived in big-ovals/arca-chevrolet-ss-hosted).
 - **The pit wall** (his design today; backlog App, "Pit wall for watching a race back"): `claude/pit-wall` in his folder
   (`3040fb5`), not merged: his stream video in the page (docked, PiP, pop-out) synced at any speed, Soma's numbers a second at a
   time (timeline cached in `history/pitwall/`), videos and sync points saved per recording (`history/videos.json`), Events
