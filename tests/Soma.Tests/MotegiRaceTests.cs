@@ -43,6 +43,21 @@ public class MotegiRaceTests
         return new Race(heard, stops ?? []);
     }
 
+    /// <summary>The caution (from 2805.5 s) stopped his class's start until its leader went again (a slower class, 12-13), and the
+    /// cars' stops were wiped as if the race hadn't begun: Soma kept 6 of the race's stops, races.db has 39 for 34 cars (34 kept
+    /// now). Woodmansee (car 35) stopped twice, the second with 30 laps done: that one is his last.</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void ACautionKeepsTheStopsMadeBeforeIt()
+    {
+        if (Replayed.Value is not { } race)
+        {
+            return;
+        }
+        Assert.True(race.Stops.Count >= 34, $"{race.Stops.Count} cars with a stop: {string.Join(", ", race.Stops.Keys)}");
+        Assert.Equal(30, race.Stops.GetValueOrDefault(Woodmansee)?.Laps);
+    }
+
     /// <summary>A5 (his: "that prototype was on the side of the road after an incident"): prototype 19 sat off track at 0 m/s from
     /// 1959 s; he drove past it at 1966 s, and at 1965.9 s, 0.1 s ahead of it, "Prototype approaching, 1 second" (20:36:18). It
     /// had been seen beyond the window a lap before, so the count took it as coming the moment it was behind him. A car under 15 m/s
