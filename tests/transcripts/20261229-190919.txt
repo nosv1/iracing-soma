@@ -10,9 +10,9 @@ S0   2624.50  engineer  Loss of control, you're at 2x
 S0   2625.80  spotter   Safe to rejoin
 S0   2629.60  engineer  Hot lap behind, 5 seconds
 S0   2645.40  engineer  3 seconds
-S0   2663.50  engineer  Hot lap behind, 1 second
 S0   2678.40  engineer  Remember, cold tyres
 S0   2678.40  engineer  Radio call 2
+S0   2687.90  engineer  Hot lap behind, 1 second
 S0   2707.00  spotter   Car left
 S0   2708.60  spotter   Clear
 S0   2730.40  engineer  Off track, you're at 3x
@@ -22,7 +22,8 @@ S0   2799.40  engineer  Debris
 S0   2844.30  engineer  Faster car approaching, 3 seconds
 S0   2852.30  engineer  1.65 a minute, 3.12 a lap
 S0   2911.90  engineer  Debris
-S0   2914.50  engineer  2 faster cars approaching, 3 seconds
+S0   2941.60  engineer  2 faster cars approaching, 5 seconds
+S0   2943.60  engineer  3 seconds
 S0   2961.80  engineer  1.78 a minute, 3.25 a lap
 S0   2961.80  engineer  Personal best, 1:49.47
 S0   2967.60  engineer  1 second to approaching faster cars
@@ -200,7 +201,9 @@ S2   1360.10  spotter   Clear
 S2   1360.50  spotter   Car left
 S2   1364.20  spotter   Clear
 S2   1365.30  engineer  Debris
-S2   1367.40  engineer  Prototype approaching, 1 second
+S2   1372.50  engineer  Prototype approaching, 4 seconds
+S2   1395.20  engineer  3 seconds
+S2   1429.80  engineer  1 second
 S2   1443.10  spotter   Car right
 S2   1445.40  spotter   Clear
 S2   1447.40  spotter   Car right
@@ -249,8 +252,9 @@ S2   1917.10  engineer  1 second
 S2   1921.50  engineer  Debris
 S2   1929.40  spotter   Car left
 S2   1931.40  spotter   Clear
-S2   1965.90  engineer  Prototype approaching, 1 second
+S2   1970.10  engineer  Prototype approaching, 3 seconds
 S2   2011.80  engineer  Faster than P23 by 2.4 seconds / Gap to P23 ahead is 2.5 seconds / You'll catch them next lap
+S2   2016.30  engineer  1 second to approaching prototype
 S2   2027.40  engineer  Next car is a prototype
 S2   2031.10  engineer  Prototype approaching, 5 seconds
 S2   2033.40  engineer  3 seconds
@@ -282,7 +286,6 @@ S2   2568.72  engineer  Debris
 S2   2616.23  engineer  Incident rate is back on track
 S2   2634.93  engineer  Debris
 S2   2669.83  engineer  Off track, you're at 12x. You're over your incident rate, 1 clean lap to get it back
-S2   2673.73  engineer  Faster than P20 by 0.4 seconds / Gap to P20 ahead is 1.7 seconds / You'll catch them in 4 laps
 S2   2679.13  engineer  Debris
 S2   2686.63  engineer  Gap to P19 ahead is 8.9 seconds, you're 0.2 a lap quicker, still minus 15 iRating there
 S2   2698.13  engineer  Off track, you're at 13x. You're over your incident rate, 3 clean laps to get it back

@@ -90,4 +90,19 @@ public class MotegiChecksTests
         }
         Assert.DoesNotContain(heard, h => h.T is > 2580 and < 2690 && h.Fact is CaughtFact { Gap.CarIdx: Woodmansee });
     }
+
+    /// <summary>The rule above takes the catch, not the lap: at 2673.7 s he was still catching (0.4 s a lap on Woodmansee), so the
+    /// cars ahead go on as before. Counted as a lap of managing instead, the quiet after 3 such laps came a lap early and took
+    /// "Slowest ahead is P13, 0.7 quicker" (Holland, 0.4 s ahead, on the road throughout) at 4562.4 s, lap 33.</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void ACatchLeftOutForAnOffIsStillACatchingLap()
+    {
+        if (Heard is not { } heard)
+        {
+            return;
+        }
+        Assert.Contains(heard, h => h.T is > 4562 and < 4563 && h.Fact is SlowestAheadFact { Position: 13 });
+        Assert.DoesNotContain(heard, h => h.T is > 2673 and < 2674 && h.Fact is SlowestAheadFact or GapFact);
+    }
 }

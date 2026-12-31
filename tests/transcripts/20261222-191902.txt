@@ -7,11 +7,9 @@ S0   3193.42  engineer  3 seconds
 S0   3226.22  engineer  Remember, cold tyres
 S0   3226.22  engineer  Radio call 2
 S0   3230.22  engineer  Hot lap behind, 1 second
-S0   3253.02  engineer  Hot lap behind, 1 second
-S0   3254.42  engineer  Hot lap behind, 1 second
-S0   3256.62  engineer  Hot lap behind, 1 second
 S0   3260.82  engineer  Fastest lap, P4, 2:03.01
 S0   3272.52  spotter   Car right
+S0   3272.92  engineer  Hot lap behind, 3 seconds
 S0   3273.72  spotter   Clear
 S0   3294.92  spotter   Car exiting pits, you're closing fast
 S0   3416.62  engineer  Fastest lap, P5, 2:02.96

@@ -463,6 +463,11 @@ internal static class Handler
             : null;
     }
 
+    /// <summary>He gained on this car this lap, isn't already on it (<see cref="PaceWatch.SeeS"/>), and reaches it before the flag at
+    /// his typical gain.</summary>
+    private static bool Catches(Session session, Car player, CarDeltaGap d, PaceWatch pace, int? lapsLeft) =>
+        d.DeltaGap < 0 && player.GetGapTo(session.Cars[d.CarIdx]) is { } gap && Math.Abs(gap) >= pace.SeeS && CatchesBeforeFlag(gap, -d.RateS, lapsLeft);
+
     private static List<EventFact> AheadFacts(Session session, Car player, PaceWatch pace, OffWatch? offs)
     {
         var facts = new List<EventFact>();
@@ -476,8 +481,14 @@ internal static class Handler
         // Not a car he can see or is battling (Chris, 12-09: within SeeS, nothing to tell him), nor one
         // that went off this lap: that gain is the went-off call's (Chris, 12-10).
         // Gained on this lap (his last against their typical), and catching them before the flag on typical pace (12-10).
-        CarDeltaGap? catching = deltaGaps.FirstOrDefault(d => offs?.Affects(d.CarIdx, session.SessionTime) != true && d.DeltaGap < 0 &&
-            player.GetGapTo(session.Cars[d.CarIdx]) is { } gap && Math.Abs(gap) >= pace.SeeS && CatchesBeforeFlag(gap, -d.RateS, lapsLeft));
+        CarDeltaGap? catching = deltaGaps.FirstOrDefault(d => offs?.Affects(d.CarIdx, session.SessionTime) != true && Catches(session, player, d, pace, lapsLeft));
+        if (catching is null && offs is not null && deltaGaps.Any(d => offs.Affects(d.CarIdx, session.SessionTime) && Catches(session, player, d, pace, lapsLeft)))
+        {
+            // Only a car that went off is caught (12-29 Motegi): its catch isn't said, but the lap is still one he was catching on,
+            // so the cars ahead go on as they would have (catching vs managing, 12-09); nothing else is said at this line.
+            pace.Caught();
+            return facts;
+        }
         if (catching is null)
         {
             pace.NoCatchAhead();
