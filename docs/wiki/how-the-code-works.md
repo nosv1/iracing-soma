@@ -247,7 +247,17 @@ make in the session.
   (where he'd come out pitting now, another car's fuel) it's null. `PitWallSource` builds one at a time on a lowest-priority thread
   (the page polls `/api/pitwall`, 202 with how far it is), keeps the last 3 in memory and every one gzipped in `history/pitwall/`,
   named by recording, session and `PitWallTimeline.Version`: **bump it whenever what's built changes**, or the old files are served.
-  `/api/pitwall/sessions` lists the sessions he drove (the Debrief's list) whose recording is on the PC.
+  `/api/pitwall/sessions` lists the sessions he drove (the Debrief's list) whose recording is on the PC, each recording with how many videos
+  it has. **His videos** (12-30, his: "As soon as I paste that link into a recording, that needs to be saved") are Soma's, not the browser's:
+  `PitWallVideos` keeps `history/videos.json` (its own file, not races.db, whose builder bump re-reads every recording): each video's
+  YouTube id, the recordings it covers (12 at most: a stream can hold practice from one recording and the race from another), a sync point
+  per `recording|session` (48 at most), the least recently used of 2000 dropped first. Written whole and kept only once it's on disk; a
+  file that won't parse is copied to `.bad`, one that can't be opened locks the store so nothing saves over it. `PitWallVideoRoutes`
+  answers `GET /api/pitwall/videos?key=` (a recording's videos, the latest first) and `POST /api/pitwall/video`, `/video/detach` and
+  `/anchor` (a sync point, or both times null to clear it), each with the video or 400/404/500 and `{error}`. The page keeps only how it
+  looks (where the video plays, the PiP box, the Events chips and tab); the sync points it kept before moved into Soma once. Its **Events**
+  tab (flags, cautions, his stops in and out, his incidents and laps, other cars' stops) and its typed **clocks** (Session, Since green,
+  Video) are built in the page from the timeline: a pick moves the wall, and the video through the sync point.
 - **Race history** (`RaceHistoryStore.cs`, `RaceHistory.cs`): every race and who was in it, for
   "drivers you've raced before".
 - **Recorder** (`Recorder.cs`): every live run is written to `recordings/<start time>/`: all
@@ -362,6 +372,7 @@ the unit tests and fixtures).
 | `Pipeline.cs` | Frame → spotter, facts, scheduler, say |
 | `PitWallTimeline.cs` | One session of a recording replayed for the pit wall: a snapshot a second and the calls, as the page reads them |
 | `PitWallSource.cs` | The pit wall's sessions and timelines: built in the background, kept in memory and in `history/pitwall/` |
+| `PitWallVideos.cs` | His pit wall videos, the recordings each covers and their sync points, in `history/videos.json`; their routes |
 | `Program.cs` | Options, wiring, startup and shutdown |
 | `RaceHistoryStore.cs` | `history/races.json` |
 | `RadioEffect.cs` | Team-radio sound |

@@ -73,7 +73,18 @@ Parked:
   - **Video:** YouTube inside the page, with a pop-out for a second monitor, or picture-in-picture, dragged anywhere over the pit
     wall. Any playback speed ("I also don't want to have to watch it in 1x speed"): the pit wall follows the video's clock.
   - **Sync:** pick the session the video shows (qualifying too), line up one point (video time and recording time), play. Switch
-    to the race and line it up the same way: each session keeps its own point.
+    to the race and line it up the same way: each session keeps its own point. The page says Sync / Unsync / Synced (his word, 12-30:
+    "sync" instead of "link").
+  - **Saved in Soma** (12-30, his: "starting to feel like a database now. As soon as I paste that link into a recording, that needs to
+    be saved. That way I don't need to go back and forth... I don't need to go find the link again. And then this link can be for
+    multiple sessions, which means I need to be able to either pick multiple recordings for that YouTube link"). Built on
+    `claude/pit-wall-videos`: a pasted link is saved with the recording picked (`history/videos.json`), picking a recording loads its
+    video (the latest, if it has several), "Add this video to another recording" covers a stream with practice and race recorded apart,
+    and Follow video moves between those recordings' sessions. Recordings with a video are marked in the picker.
+  - **Events** (12-30, his: "we need a list of events somewhere so i can just click green flag and it'll jump to that moment in the
+    playback"): a tab beside What Soma said; flags, cautions, his stops, incidents and laps, other cars' stops, each kind a chip.
+  - **Typed clocks** (12-30, his: "need to be able to type the time i want to link with, so maybe those clocks at the top are
+    inputtable?"): Session, Since green and Video take a typed time; Video moves only the video, so he can line up by numbers.
   - **The race runs green flag to checkered** ("chop it there").
   - **The look:** his friend's pit wall mock (12-30) is the vibe, not a copy: conditions; incidents, iRating, safety rating;
     inputs; pit stop and fuel (window, if you pit now, fuel a lap, laps and time of fuel); the relative; standings by class (gap,
