@@ -385,7 +385,7 @@
   // How the page looks, kept in the browser; the videos and their points are Soma's. OLD: what the browser kept before (12-30),
   // moved into Soma once, then dropped.
   const KEYS = Object.freeze({
-    mode: "soma.pitwall.mode", pip: "soma.pitwall.pip", pick: "soma.pitwall.pick", follow: "soma.pitwall.follow", events: "soma.pitwall.events", tab: "soma.pitwall.tab",
+    mode: "soma.pitwall.mode", pip: "soma.pitwall.pip", pick: "soma.pitwall.pick", follow: "soma.pitwall.follow", events: "soma.pitwall.events", evLead: "soma.pitwall.evLead", tab: "soma.pitwall.tab",
   });
   const OLD = Object.freeze({ anchors: "soma.pitwall.anchors", video: "soma.pitwall.video" });
 
@@ -516,12 +516,12 @@
   // seekAtMs: the last seek sent while dragging the strip; dragging: the strip is held; starting: the latest player start, so an
   // older one finishing late is thrown away; pickers: the session, video and add-to dropdowns; removeAtMs: when Remove was first
   // pressed (a second press within 5 s removes); events / evShown: the session's events and those the chips show; evOn: the chips;
-  // evAt: the highlighted one's index in evShown; evUserAtMs: when he last scrolled or touched the list (it isn't moved for 4 s).
+  // evLead: a click starts this many seconds before its event; evAt: the highlighted one's index in evShown; evUserAtMs: when he last scrolled or touched the list (it isn't moved for 4 s).
   const S = {
     recordings: [], tl: null, cache: new Map(), pickId: "", follow: true, video: null, keyVideos: [], mode: "docked", source: null,
     popup: null, own: { recT: 0, atMs: 0, rate: 1, playing: false }, loading: 0, videoLoads: 0, writes: 0, drawn: new Map(),
     wasLinked: false, lastRecT: 0, seekAtMs: 0, dragging: false, lastKey: "", picker: null, vidPicker: null, addPicker: null,
-    channel: null, starting: 0, removeAtMs: 0, events: [], evShown: [], evOn: {}, evAt: -1, evUserAtMs: 0,
+    channel: null, starting: 0, removeAtMs: 0, events: [], evShown: [], evOn: {}, evLead: 3, evAt: -1, evUserAtMs: 0,
   };
   const OWN_RATES = [0.5, 1, 2, 4, 8];
   const MODES = ["docked", "pip", "popout", "none"];
@@ -1225,10 +1225,16 @@
     setHtml($("ev-list"), S.evShown.map(li).join("") || `<li class="none">No events of these kinds.</li>`);
   }
 
-  /** The event at or just before the wall's time is marked, and kept in view unless he's been scrolling the list. */
+  /** A click starts this many seconds before its event, to get his bearings (his, 12-30: "have it start 3 seconds before the
+   *  event actually happens"); 0 to 30, a view preference. */
+  const EV_LEAD = Object.freeze({ min: 0, max: 30, start: 3 });
+  const evLeadOf = v => (num(v) && v >= EV_LEAD.min && v <= EV_LEAD.max ? Math.round(v) : EV_LEAD.start);
+
+  /** The event coming up within the lead-in (or the last one before it) is marked, so a click marks the event clicked, not the
+   *  one above (12-30: a seek lands a fraction before its second), and kept in view unless he's been scrolling the list. */
   function drawEventNow(recT, now) {
     if ($("ev-panel").hidden || !S.tl) return;
-    const k = indexAtOrBefore(S.evShown, recT);
+    const k = indexAtOrBefore(S.evShown, recT + S.evLead + 0.5);
     if (k === S.evAt) return;
     const list = $("ev-list"), was = list.querySelector('[aria-current="true"]'), btn = k >= 0 ? list.querySelector(`button[data-i="${k}"]`) : null;
     was?.removeAttribute("aria-current");
@@ -1243,11 +1249,15 @@
   function wireEvents() {
     const list = $("ev-list"), saved = obj(loadStored(KEYS.events, null)) ?? {};
     for (const k of EVENT_KINDS) S.evOn[k] = saved[k] !== false;
+    S.evLead = evLeadOf(loadStored(KEYS.evLead, EV_LEAD.start));
+    const lead = $("ev-lead");
+    lead.value = String(S.evLead);
+    lead.addEventListener("change", () => { S.evLead = evLeadOf(Number(lead.value)); lead.value = String(S.evLead); store(KEYS.evLead, S.evLead); S.evAt = -1; });
     list.addEventListener("click", e => {
       const b = e.target.closest("button[data-i]"), ev = b ? S.evShown[Number(b.dataset.i)] : null;
       if (!ev) return;
       S.evUserAtMs = 0;
-      seekRec(ev.t); // as the strip and Green flag do: linked, the video seeks there
+      seekRec(Math.max(S.tl?.startS ?? 0, ev.t - S.evLead)); // as the strip and Green flag do: synced, the video seeks there
     });
     for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) list.addEventListener(type, () => { S.evUserAtMs = performance.now(); }, { passive: true });
     for (const b of document.querySelectorAll("#ev-chips button")) {

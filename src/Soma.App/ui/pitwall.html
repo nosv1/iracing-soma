@@ -104,7 +104,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .tabs [role=tab]{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font:700 15px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);padding:4px 8px}
 .tabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
 #ev-panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
-#ev-chips{display:flex;flex-wrap:wrap;gap:4px}#ev-chips button{min-height:28px;padding:0 8px;font-size:13px}#ev-chips small{opacity:.75;margin-left:2px}
+#ev-chips{display:flex;flex-wrap:wrap;gap:4px}#ev-chips button{min-height:28px;padding:0 8px;font-size:13px}#ev-chips small{opacity:.75;margin-left:2px}#ev-lead-box{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:13px;opacity:.85}#ev-lead{width:3.2em;min-height:26px;font:inherit;text-align:right}
 #ev-list{position:relative;flex:1;min-height:120px;overflow:auto;list-style:none;margin:0;padding:0}
 #ev-list button{display:grid;grid-template-columns:4.2em auto 1fr;align-items:baseline;gap:2px 8px;width:100%;min-height:28px;padding:3px 8px;border:0;border-left:3px solid transparent;border-radius:4px;background:none;text-align:left;font:500 14px Inter,sans-serif}
 #ev-list button:hover{background:var(--panel2)}#ev-list button[aria-current=true]{background:#26303d;border-left-color:var(--accent)}
@@ -207,7 +207,7 @@ footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
     </div>
     <div id="said-body" role="tabpanel" aria-labelledby="tab-said"></div>
     <div id="ev-panel" role="tabpanel" aria-labelledby="tab-ev" hidden>
-      <div id="ev-chips" role="group" aria-label="Events shown"><button type="button" data-kind="mine" aria-pressed="true">Your stops</button><button type="button" data-kind="caution" aria-pressed="true">Cautions</button><button type="button" data-kind="incident" aria-pressed="true">Incidents</button><button type="button" data-kind="lap" aria-pressed="true">Laps</button><button type="button" data-kind="car" aria-pressed="true">Other cars</button></div>
+      <div id="ev-chips" role="group" aria-label="Events shown"><button type="button" data-kind="mine" aria-pressed="true">Your stops</button><button type="button" data-kind="caution" aria-pressed="true">Cautions</button><button type="button" data-kind="incident" aria-pressed="true">Incidents</button><button type="button" data-kind="lap" aria-pressed="true">Laps</button><button type="button" data-kind="car" aria-pressed="true">Other cars</button><label id="ev-lead-box" title="A click starts this many seconds before the event, to get your bearings">Start <input id="ev-lead" type="number" min="0" max="30" step="1" value="3"> s before</label></div>
       <ol id="ev-list" aria-label="Events: pick one to jump there"></ol>
     </div>
   </section>
