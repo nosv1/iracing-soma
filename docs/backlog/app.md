@@ -90,6 +90,15 @@ Parked:
     inputs; pit stop and fuel (window, if you pit now, fuel a lap, laps and time of fuel); the relative; standings by class (gap,
     last lap, against you, best, stops, PIT and OUT marks). The layout is designed later.
   - **Strategy stays off the stream** (opponents watch it): the pit wall is his page, not the overlay.
+  - **Layout pass (12-30, his, after his first look):** "might be able to be smarter about what's sized how, relative might be able
+    to be bigger, a track map could be interesting, conditions panel doesn't need to be that big"; a hollow fuel bar ("maybe a hollow
+    bar to show the whole time": the race left outlined, his fuel filled, the stop ticked); "gas/brake/wheel inputs ... and gear";
+    in Events "lap times next to these" and "what happened on that lap, 1x, pit, caution, black flag, etc". Built on
+    `claude/pit-wall-layout`: conditions one line in the fuel panel, a reason in place of a big dash, the relative full height, the
+    map, the inputs, the lap rows. Passes per lap: places in class only (Soma keeps no list of passes yet).
+  - **His bugs after the first look (12-30):** "nudge buttons don't seem to work" (they work, but a tenth moved nothing visible and a
+    nudge moves the wall, not the video: each nudge now says what it did); "the events suggest fuel only for every driver" (a
+    guess from how long the car stood, now said as one: "probably fuel only").
   - **Later (his):** the same pit wall live on a site during a race, so a friend watching the stream or spectating has it without
     being in the race. The stream overlay on Soma's numbers, live rather than static popups, is in the broadcasts repo's backlog.
 ### A page that explains each setting

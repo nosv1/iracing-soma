@@ -18,6 +18,8 @@
     // Soma's own caps (PitWallVideos): videos a recording lists, recordings a video covers, sync points a video keeps; and the
     // most points the one-time move out of the browser sends (its old caps, 50 videos of 12).
     videos: 50, recordingsPer: 12, anchorsPer: 48, migrate: 600,
+    // His inputs, a tenth apart (Soma's PitWallInputs.MaxSamples); a track map's points; maps kept.
+    samples: 864000, mapPoints: 20000, maps: 4,
   });
   // A car's row in a frame (the contract's order).
   const C = Object.freeze({ IDX: 0, POS: 1, CLASS_POS: 2, LAPS: 3, PCT: 4, GAP: 5, LAST: 6, BEST: 7, TYPICAL: 8, STOPS: 9, STATE: 10, RACE_GAP: 11 });
@@ -219,6 +221,8 @@
       startS, endS, greenS: numOr(raw.greenS, null), checkeredS: numOr(raw.checkeredS, null), stepS: num(raw.stepS) && raw.stepS > 0 ? raw.stepS : 1,
       me: raw.me, classMap: cleanClasses(raw.classes), carMap: cleanCars(raw.cars), frames, calls: cleanCalls(raw.calls), stops: cleanStops(raw.stops), bad,
     };
+    tl.trackId = int(raw.trackId) && raw.trackId > 0 ? raw.trackId : null;
+    tl.inputs = cleanInputs(raw.inputs);
     tl.laps = lapCrossings(frames, tl.me);
     tl.cautions = cautionSpans(frames);
     tl.stopsByCar = attachPredictions(tl);
@@ -245,6 +249,36 @@
     const s = parts.reduce((acc, p) => acc * 60 + p, 0);
     return Number.isFinite(s) && s <= MAX_SECONDS ? (m[1] ? -s : s) : null;
   }
+
+  // ---------- Pure: his inputs (12-30, his: "gas/brake/wheel inputs ... and gear indicator i suppose as well") ----------
+
+  const INPUT_COLS = Object.freeze(["throttle", "brake", "steerDeg", "gear", "kph", "abs"]);
+
+  /** Soma's columns of his inputs, a sample every stepS from t0: all the same length and capped, each value a whole number or
+   *  null; null for none or anything malformed (the panel then says the recording has none). */
+  function cleanInputs(raw) {
+    const o = obj(raw);
+    if (!o || !num(o.t0) || !num(o.stepS) || o.stepS <= 0) return null;
+    const n = Array.isArray(o.throttle) ? o.throttle.length : 0;
+    if (n === 0 || n > LIMITS.samples || !INPUT_COLS.every(k => Array.isArray(o[k]) && o[k].length === n)) return null;
+    const col = k => o[k].map(v => (int(v) ? v : null));
+    return { t0: o.t0, step: o.stepS, n, lock: int(o.lockDeg) && o.lockDeg > 0 ? o.lockDeg : null,
+      throttle: col("throttle"), brake: col("brake"), steer: col("steerDeg"), gear: col("gear"), kph: col("kph"), abs: col("abs") };
+  }
+
+  /** His inputs at time t, smoothed between the tenths (the pedals, wheel and speed; gear and ABS as the tenth before); null
+   *  outside the samples. */
+  function inputAt(inp, t) {
+    if (!inp || !num(t)) return null;
+    const x = (t - inp.t0) / inp.step;
+    if (x < 0 || x > inp.n - 1) return null;
+    const i = Math.floor(x), j = Math.min(inp.n - 1, i + 1), f = x - i;
+    const lerp = c => (num(c[i]) && num(c[j]) ? c[i] + (c[j] - c[i]) * f : c[i]);
+    return { throttle: lerp(inp.throttle), brake: lerp(inp.brake), steer: lerp(inp.steer), kph: lerp(inp.kph), gear: inp.gear[i], abs: inp.abs[i] === 1 };
+  }
+
+  /** "R", "N" or the gear; a dash with none. */
+  const gearText = g => (int(g) ? (g < 0 ? "R" : g === 0 ? "N" : String(g)) : DASH);
 
   // ---------- Pure: the session's events, for the Events list (12-30, his: "click green flag and it'll jump to that moment") ----------
 
@@ -313,10 +347,62 @@
     return out;
   }
 
+  /** The lap time iRacing posted for the lap he finished at `at`: his last lap once it changes, within 5 s of the line (iRacing
+   *  posts it 1 to 2 s after); null if it didn't. */
+  function postedLap(tl, at) {
+    const mine = f => f.cars.find(r => r[C.IDX] === tl.me);
+    const k = indexAtOrBefore(tl.frames, at), before = k > 0 ? mine(tl.frames[k - 1])?.[C.LAST] : null;
+    for (let i = Math.max(0, k); i < tl.frames.length && tl.frames[i].t <= at + 5; i++) {
+      const v = mine(tl.frames[i])?.[C.LAST];
+      if (num(v) && v > 0 && v !== before) return v;
+    }
+    return null;
+  }
+
+  /** What happened in his lap from `from` to `to` (12-30, his: "show what happened on that lap, 1x, pit, caution, black flag,
+   *  etc"): incidents, a pit visit (with the stop's length), a caution, his black flag or meatball, places in class. A lap with a
+   *  pit visit or a caution isn't a fair lap time (clean false). */
+  function lapSummary(tl, from, to) {
+    const mine = f => f.cars.find(r => r[C.IDX] === tl.me);
+    const i0 = Math.max(0, indexAtOrBefore(tl.frames, from)), i1 = Math.max(i0, indexAtOrBefore(tl.frames, to));
+    let pit = false, caution = false, flag = "";
+    for (let i = i0 + 1; i <= i1; i++) {
+      const f = tl.frames[i], r = mine(f);
+      if (r && (r[C.STATE] === STATE.PIT_ROAD || r[C.STATE] === STATE.STALL)) pit = true;
+      if (f.flag === "caution") caution = true;
+      if (f.me?.carFlag === "black" || (f.me?.carFlag === "meatball" && !flag)) flag = f.me.carFlag;
+    }
+    const a = tl.frames[i0], b = tl.frames[i1], ra = mine(a), rb = mine(b);
+    const inc = num(a.me?.incidents) && num(b.me?.incidents) ? b.me.incidents - a.me.incidents : 0;
+    const places = ra && rb && ra[C.CLASS_POS] > 0 && rb[C.CLASS_POS] > 0 ? ra[C.CLASS_POS] - rb[C.CLASS_POS] : 0;
+    const stop = tl.stops.find(s => s.idx === tl.me && s.t > from && s.t <= to);
+    const placeText = n => `${n > 0 ? "+" : "−"}${Math.abs(n)} place${Math.abs(n) > 1 ? "s" : ""}`;
+    const tags = [inc > 0 ? `+${inc}x` : "", stop ? `pit${num(stop.stationaryS) ? ` ${Math.round(stop.stationaryS)} s` : ""}` : pit ? "pit" : "",
+      caution ? "caution" : "", flag === "black" ? "black flag" : flag, places ? placeText(places) : ""].filter(Boolean);
+    return { lapS: postedLap(tl, to), tags, clean: !pit && !caution };
+  }
+
+  /** Each lap he finished (12-30, his: "lap times next to these"): its time, then what happened in it; his best fair lap marked
+   *  "best", a lap with a pit visit or a caution "muted". */
+  function lapEvents(tl) {
+    const out = [];
+    let from = tl.greenS ?? tl.startS;
+    for (const l of tl.laps) {
+      const said = lapSummary(tl, from, l.t);
+      out.push({ t: l.t, kind: "lap", text: `Lap ${l.lap}`, lapS: said.lapS, tags: said.tags, clean: said.clean });
+      from = l.t;
+    }
+    const fair = out.filter(e => e.clean && num(e.lapS)).map(e => e.lapS), best = fair.length ? Math.min(...fair) : null;
+    for (const e of out) {
+      e.cls = e.clean ? (num(e.lapS) && e.lapS === best ? "best" : "") : "muted";
+      e.detail = [num(e.lapS) ? lapTime(e.lapS) : "", ...e.tags].filter(Boolean).join(" · ");
+    }
+    return out;
+  }
+
   /** The session's events in time order (rule 3: capped): flags and cautions, his stops, incidents and laps, other cars' stops. */
   function buildEvents(tl) {
-    const laps = tl.laps.map(l => ({ t: l.t, kind: "lap", text: `Lap ${l.lap} done` }));
-    const all = [...flagEvents(tl), ...stopEvents(tl), ...incidentEvents(tl.frames), ...laps].filter(e => num(e.t));
+    const all = [...flagEvents(tl), ...stopEvents(tl), ...incidentEvents(tl.frames), ...lapEvents(tl)].filter(e => num(e.t));
     const rank = e => KIND_ORDER[e.kind] * 2 + (e.kind === "car" && !e.mine ? 1 : 0);
     return all.sort((a, b) => a.t - b.t || rank(a) - rank(b)).slice(0, LIMITS.events);
   }
@@ -372,9 +458,38 @@
     return asks;
   }
 
+  /** The fuel bar's parts (12-30, his: "maybe a hollow bar to show the whole time"): the outline is the race left, the fill his
+   *  laps of fuel, the tick the plan's next stop, each a percent of the longer of race and fuel; null without both numbers. */
+  function fuelBarParts(lapsLeft, lapsOfFuel, lap, nextStopLap) {
+    if (!num(lapsLeft) || !num(lapsOfFuel) || lapsLeft <= 0 || lapsOfFuel < 0) return null;
+    const max = Math.max(lapsLeft, lapsOfFuel), pct = v => Math.max(0, Math.min(v, max)) / max * 100;
+    const stopIn = int(nextStopLap) && int(lap) ? nextStopLap - lap : null;
+    return { race: pct(lapsLeft), fuel: pct(lapsOfFuel), tick: num(stopIn) && stopIn >= 0 && stopIn <= max ? pct(stopIn) : null, short: lapsLeft - lapsOfFuel };
+  }
+
+  /** A traced map's box ({ x0, y0, w, h, pad }) for the SVG's viewBox; null for a map too small to draw. */
+  function mapFrame(points) {
+    if (!Array.isArray(points) || points.length < 10 || points.length > LIMITS.mapPoints || !points.every(p => Array.isArray(p) && num(p[0]) && num(p[1]))) return null;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of points) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    const w = x1 - x0 || 1, h = y1 - y0 || 1;
+    return { x0, y0, w, h, pad: Math.max(w, h) * 0.06 };
+  }
+
+  /** Where a car is on the map at a fraction u (0 to 1) of the way from one frame's lap fraction to the next's, the short way
+   *  round the line: the map's points are evenly spread over the lap. */
+  function dotAt(points, p0, p1, u) {
+    if (!num(p0)) return null;
+    let d = num(p1) ? p1 - p0 : 0;
+    if (d < -0.5) d += 1; else if (d > 0.5) d -= 1;
+    const p = (((p0 + d * u) % 1) + 1) % 1;
+    return points[Math.min(points.length - 1, Math.round(p * points.length) % points.length)];
+  }
+
   const PURE = {
     LIMITS, C, parseVideoId, toRec, toYt, extrapolate, pickAnchor, indexAtOrBefore, clockText, lapTime, signed,
     validateTimeline, validateSessions, lapCrossings, cautionSpans, buildEvents, shownEvents, EVENT_KINDS, parseClock, splitAnchorId, cleanVideo, validateVideos, withAnchor, migrationAsks,
+    cleanInputs, inputAt, gearText, postedLap, lapSummary, lapEvents, fuelBarParts, mapFrame, dotAt,
   };
   if (typeof module === "object" && module.exports) { module.exports = PURE; return; }
 
@@ -517,11 +632,14 @@
   // older one finishing late is thrown away; pickers: the session, video and add-to dropdowns; removeAtMs: when Remove was first
   // pressed (a second press within 5 s removes); events / evShown: the session's events and those the chips show; evOn: the chips;
   // evLead: a click starts this many seconds before its event; evAt: the highlighted one's index in evShown; evUserAtMs: when he last scrolled or touched the list (it isn't moved for 4 s).
+  // nudgedS: the nudges since the page opened; maps: track maps by track id (capped); mapDots / mapPts: this session's dots and
+  // map points; inRecT / drawnAtMs: the time and moment the inputs and map were last drawn.
   const S = {
     recordings: [], tl: null, cache: new Map(), pickId: "", follow: true, video: null, keyVideos: [], mode: "docked", source: null,
     popup: null, own: { recT: 0, atMs: 0, rate: 1, playing: false }, loading: 0, videoLoads: 0, writes: 0, drawn: new Map(),
     wasLinked: false, lastRecT: 0, seekAtMs: 0, dragging: false, lastKey: "", picker: null, vidPicker: null, addPicker: null,
     channel: null, starting: 0, removeAtMs: 0, events: [], evShown: [], evOn: {}, evLead: 3, evAt: -1, evUserAtMs: 0, nudgedS: 0,
+    maps: new Map(), mapDots: new Map(), mapPts: null, inRecT: null, drawnAtMs: 0,
   };
   const OWN_RATES = [0.5, 1, 2, 4, 8];
   const MODES = ["docked", "pip", "popout", "none"];
@@ -623,6 +741,8 @@
     drawStrip(tl);
     S.events = buildEvents(tl);
     drawEvents();
+    S.inRecT = null;
+    void drawMap(tl); // drawMap says in the panel when there's no map
     if (!linkedAnchor() && !(S.own.recT >= tl.startS && S.own.recT <= tl.endS)) setOwn(tl.greenS ?? tl.startS, performance.now(), { playing: false });
     const dropped = [b.frames ? `${b.frames} frames` : "", b.rows ? `${b.rows} car rows` : ""].filter(Boolean).join(" and ");
     setStatus(dropped ? `${tl.track}: ${dropped} were malformed and left out.` : `${tl.track} · ${tl.type}`, !!dropped);
@@ -630,7 +750,9 @@
   }
 
   function clearWall() {
-    for (const id of ["p-stand", "p-fuel", "p-cond", "p-rel", "said-body", "ev-list", "tm-marks"]) setHtml($(id), "");
+    for (const id of ["p-stand", "p-fuel", "p-rel", "said-body", "ev-list", "tm-marks", "map-box"]) setHtml($(id), "");
+    S.mapDots = new Map();
+    S.inRecT = null;
     S.lastKey = "";
     S.events = [];
     S.evShown = [];
@@ -1155,29 +1277,49 @@
   }
 
   const tile = (label, value, cls = "") => `<div class="tile ${cls}"><span>${label}</span><b>${value}</b></div>`;
-  function fuelHtml(frame) {
-    const m = frame.me ?? {}, plan = obj(m.plan) ?? {}, win = obj(m.window) ?? {};
-    const opens = num(win.openLap) && num(win.closeLap) ? `${win.openLap}–${win.closeLap}` : DASH;
+  /** A number Soma doesn't have yet says why, small (12-30: a big dash read as a shrinking bar). */
+  const why = text => `<small class="why">${esc(text)}</small>`;
+
+  /** Why a fuel number is missing: his burn needs laps of his (2 clean ones, or races.db's); the plan and window are races'. */
+  function fuelWhy(tl) { return tl.type === "Race" ? "after 2 clean laps" : "races only"; }
+
+  function fuelBarHtml(frame) {
+    const m = frame.me ?? {}, b = fuelBarParts(frame.lapsLeft, m.lapsOfFuel, m.lap, obj(m.plan)?.nextStopLap);
+    if (!b) return "";
+    const says = b.short > 0 ? `${b.short.toFixed(1)} laps short` : `${(-b.short).toFixed(1)} laps spare`;
+    return `<div class="fuelbar" title="Outline: laps left in the race. Fill: your laps of fuel. Tick: the plan's next stop.">`
+      + `<i class="race" style="width:${b.race.toFixed(1)}%"></i><i class="fuel ${b.short > 0 ? "short" : "ok"}" style="width:${b.fuel.toFixed(1)}%"></i>`
+      + `${num(b.tick) ? `<i class="tick" style="left:${b.tick.toFixed(1)}%"></i>` : ""}</div>`
+      + `<p class="fuelbar-says">${m.lapsOfFuel.toFixed(1)} laps of fuel · ${Math.round(frame.lapsLeft)} to go · <b class="${b.short > 0 ? "bad" : "ok"}">${says}</b></p>`;
+  }
+
+  function fuelHtml(tl, frame) {
+    const m = frame.me ?? {}, plan = obj(m.plan), win = obj(m.window), w = fuelWhy(tl);
+    const opens = win && num(win.openLap) && num(win.closeLap) ? `${win.openLap}–${win.closeLap}` : why(w);
+    const planRows = plan
+      ? `<dt>Plan</dt><dd>${esc(plan.name ?? DASH)}</dd><dt>Next stop</dt><dd>${num(plan.nextStopLap) ? `Lap ${plan.nextStopLap}` : DASH}</dd>`
+        + `<dt>Fill</dt><dd>${num(plan.fillL) ? `${plan.fillL.toFixed(1)} L` : DASH}</dd><dt>Tyres</dt><dd>${esc(plan.tyres ?? DASH)}</dd>`
+      : `<dt>Plan</dt><dd>${why(tl.type === "Race" ? "none saved for this race" : "races only")}</dd>`;
     return `<h2>Pit stop and fuel <small>what Soma thinks</small></h2>`
-      + `<div class="tiles big">${tile("Pit window", opens, "blue")}${tile("If you pit now", num(m.pitNowPos) ? `P${m.pitNowPos}` : DASH)}</div>`
-      + `<div class="tiles">${tile("Fuel", num(m.fuelL) ? `${m.fuelL.toFixed(1)} L` : DASH)}${tile("Per lap", num(m.burnL) ? `${m.burnL.toFixed(2)} L` : DASH)}`
-      + `${tile("Spare laps", signed(m.spareLaps, 1), num(m.spareLaps) ? (m.spareLaps >= 0 ? "ok" : "bad") : "")}</div>`
-      + `<div class="tiles big">${tile("Fuel laps left", fixed(m.lapsOfFuel, 1))}${tile("Fuel time left", clockText(m.fuelTimeS))}</div>`
-      + `<dl class="plan"><dt>Plan</dt><dd>${esc(plan.name ?? DASH)}</dd><dt>Next stop</dt><dd>${num(plan.nextStopLap) ? `Lap ${plan.nextStopLap}` : DASH}</dd>`
-      + `<dt>Fill</dt><dd>${num(plan.fillL) ? `${plan.fillL.toFixed(1)} L` : DASH}</dd><dt>Tyres</dt><dd>${esc(plan.tyres ?? DASH)}</dd></dl>`
-      + `<p class="stint">${esc(str(m.stint) ?? DASH)}</p>`;
+      + `<div class="tiles big">${tile("Pit window", opens, "blue")}${tile("Fuel laps left", num(m.lapsOfFuel) ? m.lapsOfFuel.toFixed(1) : why(w))}</div>`
+      + fuelBarHtml(frame)
+      + `<div class="tiles">${tile("Fuel", num(m.fuelL) ? `${m.fuelL.toFixed(1)} L` : DASH)}${tile("Per lap", num(m.burnL) ? `${m.burnL.toFixed(2)} L` : why(w))}`
+      + `${tile("Spare laps", num(m.spareLaps) ? signed(m.spareLaps, 1) : why(w), num(m.spareLaps) ? (m.spareLaps >= 0 ? "ok" : "bad") : "")}`
+      + `${tile("Fuel time left", num(m.fuelTimeS) ? clockText(m.fuelTimeS) : why(w))}</div>`
+      + `<dl class="plan">${planRows}</dl>${str(m.stint) ? `<p class="stint">${esc(m.stint)}</p>` : ""}${condLine(tl, frame)}`;
   }
 
   const WET = ["Unknown", "Dry", "Mostly dry", "Very lightly wet", "Lightly wet", "Moderately wet", "Very wet", "Extremely wet"];
-  function condHtml(tl, frame) {
+  /** Conditions in one line, his incidents and iRating beside them (12-30, his: "conditions panel doesn't need to be that big"). */
+  function condLine(tl, frame) {
     const w = frame.weather ?? {}, m = frame.me ?? {}, car = meta(tl, tl.me);
-    const wet = int(w.wetness) && w.wetness >= 0 && w.wetness < WET.length ? WET[w.wetness] : DASH;
-    const rain = num(w.precip) ? (w.precip > 0 ? `Rain ${Math.round(w.precip * 100)}%` : "No rain") : DASH;
-    const ir = num(m.irDelta) ? `<b class="${m.irDelta >= 0 ? "ok" : "bad"}">${signed(m.irDelta, 0)}</b>` : `<b>${DASH}</b>`;
-    return `<h2>Conditions <small>${esc(rain)}</small></h2><p class="wet ${w.wetness > 1 ? "is-wet" : ""}">${esc(wet)}</p>`
-      + `<div class="tiles">${tile("Track", num(w.trackC) ? `${w.trackC.toFixed(1)}°C` : DASH)}${tile("Air", num(w.airC) ? `${w.airC.toFixed(1)}°C` : DASH)}</div>`
-      + `<div class="tiles"><div class="tile"><span>Incidents</span><b class="inc">${num(m.incidents) ? m.incidents : DASH}</b></div>`
-      + `<div class="tile"><span>iRating</span>${ir}<small>${num(car.irating) ? `from ${car.irating.toLocaleString()}` : ""}</small></div></div>`;
+    const wet = int(w.wetness) && w.wetness > 0 && w.wetness < WET.length ? WET[w.wetness] : null;
+    const bits = [wet, num(w.trackC) ? `track ${w.trackC.toFixed(1)}°C` : null, num(w.airC) ? `air ${w.airC.toFixed(1)}°C` : null,
+      num(w.precip) ? (w.precip > 0 ? `rain ${Math.round(w.precip * 100)}%` : "no rain") : null].filter(Boolean);
+    const ir = num(m.irDelta) ? ` · <b class="${m.irDelta >= 0 ? "ok" : "bad"}">iR ${signed(m.irDelta, 0)}</b>${num(car.irating) ? ` <small>from ${car.irating.toLocaleString()}</small>` : ""}` : "";
+    const flag = m.carFlag === "black" ? ` · <b class="bad">Black flag</b>` : m.carFlag === "meatball" ? ` · <b class="warn">Meatball</b>` : "";
+    return `<p class="cond${w.wetness > 1 ? " is-wet" : ""}">${esc(bits.join(" · ")) || DASH}</p>`
+      + `<p class="cond-me"><b class="inc">${num(m.incidents) ? `${m.incidents}x` : DASH}</b>${ir}${flag}</p>`;
   }
 
   function saidHtml(tl, recT) {
@@ -1197,10 +1339,136 @@
     if (key === S.lastKey) return;
     S.lastKey = key;
     setHtml($("p-stand"), standingsHtml(tl, frame, recT));
-    setHtml($("p-fuel"), fuelHtml(frame));
-    setHtml($("p-cond"), condHtml(tl, frame));
+    setHtml($("p-fuel"), fuelHtml(tl, frame));
     setHtml($("p-rel"), relativeHtml(tl, frame));
     setHtml($("said-body"), saidHtml(tl, recT));
+  }
+
+  // ---------- Inputs and the track map: drawn up to 30 times a second while the clock moves (12-30) ----------
+
+  const TRACE_S = 8, DRAW_MS = 33;
+  const INK = Object.freeze({ thr: "#3fd07a", brk: "#ff5a5a", abs: "#ffd23f", grid: "rgba(255,255,255,.08)" });
+
+  /** The canvas at its shown size in device pixels; its 2-D context, or null while it has no size. */
+  function sizedCanvas(cv) {
+    const dpr = window.devicePixelRatio || 1, w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    if (w < 2 || h < 2) return null;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    return cv.getContext("2d");
+  }
+
+  /** The last 8 s of throttle and brake, ABS marked on the brake line. */
+  function drawTrace(inp, recT) {
+    const cv = $("in-trace"), ctx = sizedCanvas(cv);
+    if (!ctx) return;
+    const W = cv.width, H = cv.height, n = Math.round(TRACE_S / inp.step), y = v => H - (v / 100) * (H - 4) - 2;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = INK.grid;
+    for (const q of [0.25, 0.5, 0.75]) ctx.fillRect(0, Math.round(H * q), W, 1);
+    ctx.lineWidth = Math.max(1.5, W / 400);
+    for (const [key, ink] of [["throttle", INK.thr], ["brake", INK.brk]]) {
+      ctx.strokeStyle = ink;
+      ctx.beginPath();
+      let pen = false;
+      for (let k = 0; k <= n; k++) {
+        const v = inputAt(inp, recT - TRACE_S + k * inp.step)?.[key], x = (k / n) * W;
+        if (!num(v)) { pen = false; continue; }
+        if (pen) ctx.lineTo(x, y(v)); else ctx.moveTo(x, y(v));
+        pen = true;
+      }
+      ctx.stroke();
+    }
+    ctx.fillStyle = INK.abs;
+    for (let k = 0; k <= n; k++) {
+      const at = inputAt(inp, recT - TRACE_S + k * inp.step);
+      if (at?.abs && num(at.brake)) ctx.fillRect((k / n) * W - 1, y(at.brake) - 3, 3, 6);
+    }
+  }
+
+  /** The pedals' bars, the wheel turned by his steering (+ = left), his gear and speed now. */
+  function drawNow(inp, recT) {
+    const at = inputAt(inp, recT);
+    $("in-thr").style.height = `${num(at?.throttle) ? at.throttle : 0}%`;
+    $("in-brk").style.height = `${num(at?.brake) ? at.brake : 0}%`;
+    $("in-brk").classList.toggle("abs", !!at?.abs);
+    const steer = num(at?.steer) ? at.steer : 0;
+    $("in-wheel").style.transform = `rotate(${(-steer).toFixed(1)}deg)`;
+    setText($("in-steer"), num(at?.steer) ? `${Math.round(Math.abs(steer))}°${Math.abs(steer) >= 1 ? (steer > 0 ? " L" : " R") : ""}` : DASH);
+    setText($("in-gear"), gearText(at?.gear));
+    setText($("in-kph"), num(at?.kph) ? `${Math.round(at.kph)} km/h` : DASH);
+  }
+
+  function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+  function drawInputs(recT) {
+    const inp = S.tl?.inputs;
+    $("in-why").hidden = !!inp;
+    if (!inp) return;
+    drawTrace(inp, recT);
+    drawNow(inp, recT);
+  }
+
+  /** The track's map from Soma (the Track tab's, traced from a clean lap), kept for the last few tracks; null when there's none. */
+  async function mapOf(trackId) {
+    if (!int(trackId)) return null;
+    if (S.maps.has(trackId)) return S.maps.get(trackId);
+    let map = null;
+    try {
+      const r = await getJson(`/api/trackmap?id=${trackId}`, 10000, 4e6);
+      map = r.ok && obj(r.body) && mapFrame(r.body.points) ? r.body : null;
+    } catch (e) {
+      console.warn("Pit wall: no track map", e); // the panel says there's none
+    }
+    if (S.maps.size >= LIMITS.maps) S.maps.delete(S.maps.keys().next().value);
+    S.maps.set(trackId, map);
+    return map;
+  }
+
+  /** The track drawn once per session, a dot per car (his on top); the dots move in drawMapDots. */
+  async function drawMap(tl) {
+    const map = await mapOf(tl.trackId), box = $("map-box");
+    if (S.tl !== tl) return;
+    S.mapDots = new Map();
+    S.mapPts = null;
+    if (!map) { setHtml(box, `<p class="why">No map of this track yet: Soma traces one from a clean lap.</p>`); return; }
+    const f = mapFrame(map.points), pts = map.points, r = Math.max(f.w, f.h) / 70;
+    const path = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("") + "Z";
+    const cars = [...tl.carMap.values()].sort((a, b) => (a.idx === tl.me) - (b.idx === tl.me));
+    const dots = cars.map(c => `<circle data-i="${c.idx}" r="${(c.idx === tl.me ? r * 1.5 : r).toFixed(1)}" class="dot${c.idx === tl.me ? " me" : ""}" style="--c:${classOf(tl, c.classId).color}" visibility="hidden"><title>#${esc(c.number)} ${esc(c.short)}</title></circle>`).join("");
+    setHtml(box, `<svg id="map-svg" viewBox="${(f.x0 - f.pad).toFixed(1)} ${(f.y0 - f.pad).toFixed(1)} ${(f.w + 2 * f.pad).toFixed(1)} ${(f.h + 2 * f.pad).toFixed(1)}" `
+      + `preserveAspectRatio="xMidYMid meet" role="img" aria-label="Where every car is on the track"><path d="${path}" class="track" style="stroke-width:${(r * 0.9).toFixed(1)}"/>${dots}</svg>`);
+    for (const el of box.querySelectorAll("circle[data-i]")) S.mapDots.set(Number(el.dataset.i), el);
+    S.mapPts = pts;
+    S.inRecT = null;
+  }
+
+  /** Each car's dot, moved smoothly between the second-apart frames; grey in the pits, hidden once it's left the server. */
+  function drawMapDots(recT) {
+    const tl = S.tl, pts = S.mapPts;
+    if (!tl || !pts || S.mapDots.size === 0) return;
+    const i = Math.max(0, indexAtOrBefore(tl.frames, recT)), f0 = tl.frames[i], f1 = tl.frames[Math.min(tl.frames.length - 1, i + 1)];
+    const u = f1.t > f0.t ? Math.min(1, Math.max(0, (recT - f0.t) / (f1.t - f0.t))) : 0, next = new Map(f1.cars.map(r => [r[C.IDX], r]));
+    for (const [idx, dot] of S.mapDots) {
+      const r = f0.cars.find(x => x[C.IDX] === idx), p = r && r[C.STATE] !== STATE.GONE ? dotAt(pts, r[C.PCT], next.get(idx)?.[C.PCT], u) : null;
+      if (!p) { dot.setAttribute("visibility", "hidden"); continue; }
+      dot.setAttribute("cx", p[0].toFixed(1));
+      dot.setAttribute("cy", p[1].toFixed(1));
+      dot.setAttribute("visibility", "visible");
+      dot.classList.toggle("pit", r[C.STATE] === STATE.PIT_ROAD || r[C.STATE] === STATE.STALL);
+      dot.classList.toggle("off", r[C.STATE] === STATE.OFF);
+    }
+  }
+
+  /** The inputs and the map follow the clock up to 30 times a second, and only when it moved (or after a seek). */
+  function drawLoop(now) {
+    requestAnimationFrame(drawLoop);
+    if (!S.tl || document.hidden || now - S.drawnAtMs < DRAW_MS) return;
+    const recT = currentRecT(now, linkedAnchor());
+    if (num(S.inRecT) && Math.abs(recT - S.inRecT) < 0.005) return;
+    S.drawnAtMs = now;
+    S.inRecT = recT;
+    drawInputs(recT);
+    drawMapDots(recT);
   }
 
   // ---------- Events: a click jumps there (his, 12-30) ----------
@@ -1220,7 +1488,7 @@
     }
     if (!tl) { setHtml($("ev-list"), ""); return; }
     const at = t => clockText(t - (tl.greenS ?? tl.startS));
-    const li = (e, i) => `<li class="ev-${e.kind}"><button type="button" data-i="${i}"><time>${at(e.t)}</time>`
+    const li = (e, i) => `<li class="ev-${e.kind}${e.cls ? ` ${e.cls}` : ""}"><button type="button" data-i="${i}"><time>${at(e.t)}</time>`
       + `${e.kind === "car" ? chip(tl, e.classId, "") : ""}<span class="what">${esc(e.text)}</span>${e.detail ? `<small>${esc(e.detail)}</small>` : ""}</button></li>`;
     setHtml($("ev-list"), S.evShown.map(li).join("") || `<li class="none">No events of these kinds.</li>`);
   }
@@ -1513,6 +1781,7 @@
     void migrateAnchors().catch(e => console.warn("Pit wall: the browser's sync points weren't moved; they stay for next time", e))
       .then(loadSessions); // loadSessions shows its own failures
     setInterval(tick, 200);
+    requestAnimationFrame(drawLoop);
     stayOpen();
   }
 

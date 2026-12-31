@@ -57,21 +57,40 @@ h1{margin:0;font:700 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;w
 
 /* The wall: a grid whose areas move with the video's place; the video box is never moved in the DOM (that would reload it) */
 main{flex:1;min-height:0;display:grid;gap:8px;padding:8px;overflow:auto;
-  grid-template-columns:minmax(300px,1fr) minmax(300px,1fr) minmax(600px,1.6fr);grid-template-rows:auto 1fr;
-  grid-template-areas:"fuel rel stand" "cond said stand"}
-body[data-mode=docked] main{grid-template-columns:minmax(420px,1.35fr) minmax(300px,.9fr) minmax(600px,1.5fr);grid-template-rows:auto auto 1fr;
-  grid-template-areas:"video fuel stand" "said cond stand" "said rel stand"}
+  grid-template-columns:minmax(290px,.95fr) minmax(290px,.95fr) minmax(260px,.85fr) minmax(640px,1.8fr);grid-template-rows:minmax(0,1.15fr) minmax(0,1fr) minmax(150px,22vh);
+  grid-template-areas:"fuel rel map stand" "fuel rel said stand" "inputs inputs said stand"}
+body[data-mode=docked] main{grid-template-columns:minmax(380px,1.15fr) minmax(300px,.95fr) minmax(280px,.85fr) minmax(640px,1.65fr);grid-template-rows:auto minmax(170px,20vh) minmax(0,1fr);
+  grid-template-areas:"video fuel rel stand" "inputs fuel rel stand" "said map rel stand"}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow:auto;min-height:0}
-#p-fuel{grid-area:fuel}#p-cond{grid-area:cond}#p-rel{grid-area:rel}#p-said{grid-area:said}#p-stand{grid-area:stand;padding:0;display:flex;flex-direction:column}
+#p-fuel{grid-area:fuel}#p-inputs{grid-area:inputs}#p-map{grid-area:map}#p-rel{grid-area:rel}#p-said{grid-area:said}#p-stand{grid-area:stand;padding:0;display:flex;flex-direction:column}
 h2{margin:0 0 8px;font:700 15px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 h2 small{font:500 13px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--soft)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:4px 12px;margin:0 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px 10px;margin:0 0 8px}
 .tile span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
-.tile b{display:block;font:700 30px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.tile small{color:var(--soft);font-size:13px}
+.tile b{display:block;font:700 30px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.tile small{color:var(--soft);font-size:13px}
 .tiles.big .tile b{font-size:46px}.tile.blue b{color:var(--blue)}.ok{color:var(--ok)}.bad{color:var(--bad)}.tile.ok b{color:var(--ok)}.tile.bad b{color:var(--bad)}.inc{color:var(--amber)}
-.plan{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0 0 6px;font-size:14px}.plan dt{color:var(--soft)}.plan dd{margin:0;font-weight:600}
+.plan{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:2px 10px;margin:0 0 6px;font-size:14px}.plan dt{color:var(--soft)}.plan dd{margin:0;font-weight:600}
 .stint{margin:0;font-size:14px;color:var(--ink);border-left:3px solid var(--accent);padding-left:8px}
-.wet{margin:0 0 6px;font:700 44px/1 "Barlow Condensed",sans-serif;color:var(--ok)}.wet.is-wet{color:var(--blue)}
+.why{font:500 13px/1.3 Inter,sans-serif;color:var(--soft);display:block}.tile b .why{margin-top:6px}
+.cond{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:15px;color:var(--ok)}.cond.is-wet{color:var(--blue)}
+.cond-me{margin:2px 0 0;font-size:15px}.cond-me .inc{font-size:17px}.warn{color:var(--amber)}
+.fuelbar{position:relative;height:16px;margin:2px 0 4px}.fuelbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.fuelbar .race{border:2px solid var(--soft);box-sizing:border-box}.fuelbar .fuel{top:4px;bottom:4px;left:4px;background:var(--blue)}.fuelbar .fuel.short{background:var(--amber)}
+.fuelbar .tick{width:3px;top:-3px;bottom:-3px;background:var(--ink);border-radius:1px}
+.fuelbar-says{margin:0 0 8px;font-size:13px;color:var(--soft)}
+#p-inputs{display:flex;flex-direction:column;padding-bottom:8px}.in-row{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto auto auto;gap:12px;align-items:stretch}
+#in-trace{width:100%;height:100%;min-height:60px;background:var(--panel2);border-radius:4px}
+.in-bars{display:flex;gap:6px}.in-bars .bar{position:relative;width:16px;background:var(--panel2);border-radius:3px;overflow:hidden}
+.in-bars i{position:absolute;left:0;right:0;bottom:0}#in-thr{background:#3fd07a}#in-brk{background:#ff5a5a}#in-brk.abs{background:#ffd23f}
+.in-wheel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--soft)}
+.in-wheel svg{width:76px;height:76px}#in-wheel .rim{fill:none;stroke:var(--ink);stroke-width:7}#in-wheel .spoke{stroke:var(--ink);stroke-width:6}#in-wheel .top{fill:var(--amber)}
+.in-gear{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:4.5em}
+#in-gear{font:700 58px/1 "Barlow Condensed",sans-serif}#in-kph{font:600 18px "Barlow Condensed",sans-serif;color:var(--soft)}
+h2 .k-thr{color:#3fd07a}h2 .k-brk{color:#ff5a5a}h2 .k-abs{color:#ffd23f}
+#p-map{display:flex;flex-direction:column}#map-box{flex:1;min-height:0}#map-box svg{width:100%;height:100%;display:block}
+#map-box .track{fill:none;stroke:#4a525e;stroke-linejoin:round}#map-box .dot{fill:var(--c);stroke:#0b0c0f;stroke-width:1.5;vector-effect:non-scaling-stroke}
+#map-box .dot.pit{fill:#59606b}#map-box .dot.off{stroke:var(--amber);stroke-width:3}#map-box .dot.me{fill:#fff;stroke:#0b0c0f;stroke-width:3}
+#ev-list li.best .what+small,#ev-list li.best small{color:var(--ok)}#ev-list li.muted small{color:#6b7480}
 
 /* Tables: class colour chips, his row white like the mock */
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -92,7 +111,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .stand tr.me .soma .hit{color:#127a37}.stand tr.me .soma .near{color:#7a4f00}.stand tr.me .soma .miss{color:#b4232a}
 .sum{margin-top:auto;display:flex;justify-content:space-between;gap:12px;padding:8px 14px;background:var(--panel2);border-top:1px solid var(--line);color:var(--soft);font-size:14px;text-transform:uppercase;letter-spacing:.06em}
 .sum b{font:700 32px/1 "Barlow Condensed",sans-serif;color:var(--ink);margin-left:6px;letter-spacing:0}.sum small{font-size:14px;text-transform:none}
-.rel td{padding:3px 6px;font:600 19px/1.25 "Barlow Condensed",sans-serif;border-bottom:1px solid var(--line)}.rel td.gap{text-align:right}
+.rel td{padding:4px 8px;font:600 23px/1.2 "Barlow Condensed",sans-serif;border-bottom:1px solid var(--line)}.rel td.gap{text-align:right;font-size:25px;white-space:nowrap}.rel{width:100%}.rel td.nm{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rel tr.ahead .nm,.rel tr.ahead .gap,h2 .ahead{color:#ff9a8a}.rel tr.down .nm,.rel tr.down .gap,h2 .down{color:var(--accent)}.rel small{font-size:13px}
 .said{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .said li{display:grid;grid-template-columns:auto auto 1fr;gap:2px 8px;padding:5px 8px;border-radius:6px;background:var(--panel2);font-size:14px;align-items:baseline}
@@ -141,7 +160,8 @@ footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
 .strip-key{display:flex;gap:14px}.strip-key i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;border-radius:2px}
 
 @media(max-width:1100px){
-  body{overflow:auto;display:block}main,body[data-mode=docked] main{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"video" "stand" "fuel" "rel" "cond" "said";overflow:visible}
+  body{overflow:auto;display:block}main,body[data-mode=docked] main{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"video" "stand" "fuel" "rel" "inputs" "map" "said";overflow:visible}
+  #p-inputs{height:200px}#p-map{height:320px}
   #p-stand{max-height:none;overflow-x:auto}#ev-list{max-height:60vh}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -199,7 +219,16 @@ footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
     <div id="vid-size" title="Drag to size the video"></div>
   </div>
   <section class="panel" id="p-fuel" aria-label="Pit stop and fuel"></section>
-  <section class="panel" id="p-cond" aria-label="Conditions, incidents and iRating"></section>
+  <section class="panel" id="p-inputs" aria-label="Your inputs">
+    <h2>Inputs <small><span class="k-thr">Throttle</span> <span class="k-brk">Brake</span> <span class="k-abs">ABS</span> · last 8 s</small></h2>
+    <div class="in-row"><canvas id="in-trace" aria-hidden="true"></canvas>
+      <div class="in-bars" aria-hidden="true"><div class="bar"><i id="in-brk"></i></div><div class="bar"><i id="in-thr"></i></div></div>
+      <div class="in-wheel"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g id="in-wheel"><circle r="40" class="rim"/><path d="M-40 0H40M0 0V40" class="spoke"/><rect x="-4" y="-47" width="8" height="12" class="top"/></g></svg><span id="in-steer">–</span></div>
+      <div class="in-gear"><b id="in-gear">–</b><span id="in-kph">–</span></div>
+    </div>
+    <p class="why" id="in-why" hidden>No inputs in this recording.</p>
+  </section>
+  <section class="panel" id="p-map" aria-label="Track map"><h2>Track <small>you white · grey in the pits</small></h2><div id="map-box"></div></section>
   <section class="panel" id="p-rel" aria-label="Relative"></section>
   <section class="panel" id="p-said" aria-label="What Soma said, and the session's events">
     <div class="tabs" role="tablist" aria-label="What Soma said or the session's events">

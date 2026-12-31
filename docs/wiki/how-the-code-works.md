@@ -248,6 +248,10 @@ make in the session.
   (where he'd come out pitting now, another car's fuel) it's null. `PitWallSource` builds one at a time on a lowest-priority thread
   (the page polls `/api/pitwall`, 202 with how far it is), keeps the last 3 in memory and every one gzipped in `history/pitwall/`,
   named by recording, session and `PitWallTimeline.Version`: **bump it whenever what's built changes**, or the old files are served.
+  His **inputs** (12-30, his: "gas/brake/wheel inputs ... and gear") ride along as columns a tenth of a second apart (`PitWallInputs`:
+  throttle, brake, wheel angle and lock, gear, speed, ABS, from every frame's own vars), with his black or meatball flag each second and
+  the track's id for the map (the Track tab's traced map, `/api/trackmap`). The page draws the inputs and every car's dot on the map up
+  to 30 times a second while the clock moves, smoothed between samples; the rest redraws when the second changes.
   `/api/pitwall/sessions` lists the sessions he drove (the Debrief's list) whose recording is on the PC, each recording with how many videos
   it has. **His videos** (12-30, his: "As soon as I paste that link into a recording, that needs to be saved") are Soma's, not the browser's:
   `PitWallVideos` keeps `history/videos.json` (its own file, not races.db, whose builder bump re-reads every recording): each video's
