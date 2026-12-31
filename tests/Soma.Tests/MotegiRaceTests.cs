@@ -90,4 +90,32 @@ public sealed class MotegiRaceTests : IDisposable
         }
         Assert.StartsWith("Plan: Save a stop, one stop, lap 25, fuel only", said?.ToSpeech(), StringComparison.Ordinal);
     }
+
+    /// <summary>A2 (his clip 20:47: "I don't need an update on the car ahead if the car ahead didn't switch during the overtake ...
+    /// like somebody ahead disconnected, I gain a position"): P23 to P22 at 2582 s and P22 to P21 at 2640 s with Woodmansee (car 35)
+    /// ahead all along, and "P21 Woodmansee ahead" (2587 s), "P20 Woodmansee ahead" (2650 s) were said. His pass on car 20 at 2451 s
+    /// still is: "Gap to P22 ahead is 6.0 seconds" (2456 s), and so is his pass on Woodmansee at 2682 s ("Gap to P19 ahead", 2687 s).</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void AGainWithTheSameCarAheadIsntAPass()
+    {
+        if (!Recordings.Full().TryGetValue(Name, out string? dir))
+        {
+            return; // full recordings are local only
+        }
+        var player = new Player(new PlayerConstants([]));
+        Session? session = null;
+        var passes = new List<(double T, int Ahead)>();
+        foreach (Frame frame in new RecordingLoader(dir).Frames().Where(f => f.SessionNum == 2).TakeWhile(f => f.SessionTime < 2700))
+        {
+            session = Handler.OnFrame(session, frame, player).Session;
+            if (player.NewPass is { } pass && session.PlayerCar is { } me)
+            {
+                passes.Add((frame.SessionTime, session.Positions.GetValueOrDefault(me.Position - 1, -1)));
+            }
+        }
+        Assert.Contains(passes, p => p.T is > 2450 and < 2460 && p.Ahead == 35);
+        Assert.DoesNotContain(passes, p => p.T is > 2575 and < 2680);
+        Assert.Contains(passes, p => p.T is > 2680 and < 2700 && p.Ahead == 32);
+    }
 }

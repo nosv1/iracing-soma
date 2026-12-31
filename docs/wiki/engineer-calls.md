@@ -140,8 +140,11 @@ ahead: "Gap to P4 is 2.0 seconds, their last lap was a 1:30.2"; cars ahead withi
 said; lost positions aren't said. Live gap: distance apart at his last lap's pace. Every pass
 restarts a timer (5 s, a setting) and nothing is said until it runs out, so a run of passes is one
 call about the last car passed (his rule after Daytona, 12-09: seven calls for seven cars through a
-lap-1 wreck; replayed, three calls instead of twelve in the first lap and a half). Fixture
-`daytona_lap1_passes`. All three numbers are on the page: tap **After a pass**.
+lap-1 wreck; replayed, three calls instead of twelve in the first lap and a half). A place gained with the
+same car still ahead is no pass (his, Motegi 12-29: "I don't need an update on the car ahead if the car ahead didn't switch
+... somebody ahead disconnected, I gain a position"): a car ahead of them both dropping out, pitting or falling back says
+nothing, his place included. Fixture `daytona_lap1_passes`; Motegi `20261229-190919`. All three numbers are on the page: tap
+**After a pass**.
 
 ## Tyres vs track (12-09)
 

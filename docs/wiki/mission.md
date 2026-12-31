@@ -126,7 +126,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Slowest car ahead | Proof | Slowest ahead is P3, 0.2 quicker | Laps he caught nobody; only when that car was quicker by at most 1 % of his lap |
 | Gap to the car ahead | Proof | Gap to P4 ahead is 0.9 seconds | The fallback when Slowest car ahead is off |
 | Fastest car behind | Proof | P5 behind is faster than you by 0.4 seconds a lap / They'll catch you in 6 laps. You're pulling away from P5 | A car that reaches him before the flag at that rate; once, until one of them pulls away |
-| After a pass | Proof | P4 ahead, you're 0.3 a lap quicker, plus 14 iRating available | 5 s after his last pass, once clear of the car passed |
+| After a pass | Proof | P4 ahead, you're 0.3 a lap quicker, plus 14 iRating available | 5 s after his last pass, once clear of the car passed; a place gained with the same car still ahead is no pass (12-30) |
 | Race milestones | Proof | Halfway home, 12 minutes left. 5 laps to go. Last lap | Always at the line |
 | Flags | Proof | Green. Yellow, 2 cars. P4 caused it. Yellow cleared. Debris. Meatball. Black flag. Checkered flag | When the flag changes |
 | Incidents | Action | Off track, you're at 2x. 1 a minute from here | Each incident: what it was and his count; the rate he can afford when close to a limit |

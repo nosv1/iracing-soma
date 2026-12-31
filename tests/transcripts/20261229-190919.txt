@@ -279,10 +279,8 @@ S2   2506.22  engineer  P26 behind is faster than you by 0.5 seconds a lap
 S2   2525.02  engineer  Debris
 S2   2563.52  engineer  Slowest ahead is P6, 0.1 quicker
 S2   2568.72  engineer  Debris
-S2   2587.22  engineer  P21 ahead, you're 0.2 a lap quicker, still minus 29 iRating there
 S2   2616.23  engineer  Incident rate is back on track
 S2   2634.93  engineer  Debris
-S2   2650.03  engineer  P20 ahead, you're 0.2 a lap quicker, still minus 22 iRating there
 S2   2669.83  engineer  Off track, you're at 12x. You're over your incident rate, 1 clean lap to get it back
 S2   2673.73  engineer  Faster than P20 by 0.4 seconds / Gap to P20 ahead is 1.7 seconds / You'll catch them in 4 laps
 S2   2679.13  engineer  Debris
@@ -396,7 +394,6 @@ S2   5352.82  engineer  P12 ahead, you're 0.1 a lap quicker, plus 34 iRating ava
 S2   5361.72  engineer  Debris
 S2   5362.92  engineer  Yellow. P11 caused it
 S2   5366.52  engineer  Yellow cleared
-S2   5373.92  engineer  P11 ahead, you're 0.1 a lap quicker, plus 41 iRating available
 S2   5557.92  engineer  Last lap
 S2   5660.42  engineer  Checkered flag
 S2   5693.32  engineer  Off track, you're at 18x
