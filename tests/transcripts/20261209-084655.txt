@@ -122,7 +122,6 @@ S2    887.88  spotter   Wait, After P3, 13 seconds
 S2    889.28  spotter   Wait, After P2, 6 seconds
 S2    890.68  engineer  Loss of control, you're at 6x, 1x left
 S2    891.38  spotter   Wait, 5 seconds
-S2    892.68  engineer  Gap to P15 ahead is 232.8 seconds, still minus 29 iRating there
 S2    893.48  spotter   Wait, 3 seconds
 S2    895.58  spotter   Wait, 1 second
 S2    896.38  spotter   Safe to rejoin

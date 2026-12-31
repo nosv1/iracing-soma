@@ -558,11 +558,11 @@ internal static class Program
             }
             string line = fact.ToSpeech();
             said.Add("engineer", line.Replace('\n', ' '), t, pipeline?.Clock);
-            // Cut off by the spotter: a lap call moves to the next spot (12-09); any other is said again once, measured
-            // again (12-13); a repeat cut off again isn't said a third time.
+            // Cut off by the spotter, or a car coming: a lap call moves to the next spot (12-09); any other is said again once,
+            // measured again (12-13); a repeat cut off again isn't said a third time. A car coming goes before the engineer (A3, 12-30).
             engineer.Say(line, onCut: CallScheduler.IsLapFact(fact) ? () => pipeline?.CutOff(fact)
                 : pipeline?.IsRepeat(fact) == true ? () => Log.Info($"engineer repeat cut off again, not said a third time: {line}")
-                : () => pipeline?.SayAgain(fact));
+                : () => pipeline?.SayAgain(fact), carComing: CallScheduler.IsCarComing(fact));
         },
         StartRaceHistory(),
         RecordedBins)

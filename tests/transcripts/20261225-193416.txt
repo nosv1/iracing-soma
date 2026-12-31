@@ -59,6 +59,7 @@ S2    383.18  engineer  Blue flag ahead of P4 and P5, 3 seconds
 S2    419.08  engineer  2 blue flags ahead of P4 and P5, 3 seconds
 S2    420.08  spotter   Car right
 S2    422.18  spotter   Clear
+S2    428.08  engineer  P4 ahead, they're 0.2 a lap quicker, plus 54 iRating available
 S2    437.28  spotter   Car right
 S2    437.78  spotter   Clear
 S2    488.88  spotter   Car left

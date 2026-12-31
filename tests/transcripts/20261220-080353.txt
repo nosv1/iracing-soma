@@ -509,7 +509,6 @@ S2   5440.65  spotter   Clear
 S2   5471.45  engineer  Prototype approaching, 5 seconds
 S2   5507.15  engineer  3 seconds
 S2   5528.05  engineer  1 second
-S2   5557.45  engineer  Gap to P11 ahead is 83.2 seconds, they're 0.4 a lap quicker, plus 33 iRating available
 S2   5567.05  engineer  Fastest lap, P10, 1:42.01
 S2   5577.75  engineer  Prototype approaching, 5 seconds
 S2   5611.85  engineer  3 seconds

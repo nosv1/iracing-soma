@@ -114,7 +114,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Fuel window | Action | Fuel window open, box by lap 30. Box up to 9 laps early now, was 11 | Races, at the line: once a stint when boxing that lap adds no stop at his highest burn; how many laps early he can box with the plan, leaving the box, and when it changes by more than his burn's spread (12-20) |
 | Box ahead of the leader | Both | The leader will catch you this lap. Box this lap / Fuel only, add 37 litres | Races with a stop due: once a stop would put him behind his class leader |
 | Pit call under caution | Both | Box. Fill it, another stop to come, 4 tyres. Stay out. Fuel to the end, 1 lap spare | Ovals, under caution: fuel to the flag and tyre sets over the green laps left |
-| Race plan on the grid | Proof | 2 stops, laps 24 and 48. You can box up to 11 laps early | As he gets in the car on the grid: the saved plan of this race's length; none of its length, his default strategy (Full, then even with spare since 12-27, or Full tanks) from the fuel in the car, saying the saved plan's length (his, 12-20); no burn known on the grid, at the line once his burn is measured, only if a stop is needed |
+| Race plan on the grid | Proof | 2 stops, laps 24 and 48. You can box up to 11 laps early | As he gets in the car on the grid: the saved plan of this race's length (Race this on a briefing row since: the plan races that row, its stops and all, 12-30, after the Motegi grid said the plan saved the day before); none of its length, his default strategy (Full, then even with spare since 12-27, or Full tanks) from the fuel in the car, saying the saved plan's length (his, 12-20); no burn known on the grid, at the line once his burn is measured, only if a stop is needed |
 | Turn numbers | Proof, then teaching | Turns 8 and 9 | First out lap of practice, just before each turn: his, else Soma's picks |
 | Page: Race briefing | Proof | (the plan, strategies, what's known for this track and car) | Before the race |
 
@@ -126,7 +126,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Slowest car ahead | Proof | Slowest ahead is P3, 0.2 quicker | Laps he caught nobody; only when that car was quicker by at most 1 % of his lap |
 | Gap to the car ahead | Proof | Gap to P4 ahead is 0.9 seconds | The fallback when Slowest car ahead is off |
 | Fastest car behind | Proof | P5 behind is faster than you by 0.4 seconds a lap / They'll catch you in 6 laps. You're pulling away from P5 | A car that reaches him before the flag at that rate; once, until one of them pulls away |
-| After a pass | Proof | P4 ahead, you're 0.3 a lap quicker, plus 14 iRating available | 5 s after his last pass, once clear of the car passed |
+| After a pass | Proof | P4 ahead, you're 0.3 a lap quicker, plus 14 iRating available | 5 s after his last pass, once clear of the car passed; a place gained with the same car still ahead is no pass (12-30) |
 | Race milestones | Proof | Halfway home, 12 minutes left. 5 laps to go. Last lap | Always at the line |
 | Flags | Proof | Green. Yellow, 2 cars. P4 caused it. Yellow cleared. Debris. Meatball. Black flag. Checkered flag | When the flag changes |
 | Incidents | Action | Off track, you're at 2x. 1 a minute from here | Each incident: what it was and his count; the rate he can afford when close to a limit |

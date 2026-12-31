@@ -56,7 +56,7 @@ knows what to keep.
 **2. The spotter goes first.** `Pipeline.Handle` hands `CarLeftRight` to `Spotter.Update` before
 anything else (lowest latency). `StartWindow` and `Proximity` patch the ~12 s after a road-course green
 where iRacing says "clear" with cars alongside. Spotter calls go straight to audio and cut off the
-engineer.
+engineer; so does a count of a car coming up behind him, on the engineer's voice (12-30, `CallScheduler.IsCarComing`).
 
 **3. The session updates.** `Handler.OnFrame` builds a throwaway `Session` from the frame
 (`Session.FromFrame`) and merges it into the one that lives for the whole event (`Session.HandleFrame`):
@@ -125,7 +125,8 @@ ticked moments decide when it's said:
 times (`Gaps.LiveS`, the same thing the relative uses).
 
 **9. The voice.** `Engineer` (`Engineer.cs`) queues lines and speaks them on its own thread, never
-over the spotter. `VoiceBank` renders text with Kokoro. A line takes 1 to 5 s to make, so
+over the spotter; the count of a car coming up behind him (faster class, lapping, hot lap) has a thread of its own, waits for
+no engineer line and cuts off one playing (12-30, `CallScheduler.IsCarComing`, `AudioOut.Cuts`). `VoiceBank` renders text with Kokoro. A line takes 1 to 5 s to make, so
 whatever is known before it's due is rendered ahead (12-23): **fixed lines** (`CountdownPhrases`: countdowns, repairs, flags,
 "Down to P8", "Turn 5", "12 laps to go") once per voice and speed, kept on disk with the spotter clips; **held lines** from the moment
 they're held for a spot, a window or a caution moment (`Pipeline.RenderAhead`, `LinesAhead`), and an incident line from the
@@ -360,11 +361,11 @@ the unit tests and fixtures).
 | `TyreAge.cs` | His tyres lap by lap for the Debrief: laps on the set, tread straight between readings |
 | `Yellows.cs` | Which car caused the yellow |
 | **Soma.App** | |
-| `AudioOut.cs` | One output device; spotter cuts off the engineer |
+| `AudioOut.cs` | One output device; the spotter cuts off anything, a car coming cuts off an engineer line (`Speaker`, `Cuts`) |
 | `CallLog.cs` | Last 200 calls for the page, each with his lap and time left (`RaceClock.cs`) |
 | `RaceClock.cs` | Lap and time / laps left when a call was made |
 | `DevWatch.cs` | Ends `dotnet watch` with the dev window |
-| `Engineer.cs` | Speaks engineer lines on its own thread |
+| `Engineer.cs` | Speaks engineer lines on its own thread; the counts of a car coming on a second one, first |
 | `GridNow.cs` | The loaded event's grid for the page, worked out again only on a change |
 | `LiveSource.cs` | iRacing shared memory → frames |
 | `Log.cs` | Console and file log |

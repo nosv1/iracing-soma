@@ -140,8 +140,11 @@ ahead: "Gap to P4 is 2.0 seconds, their last lap was a 1:30.2"; cars ahead withi
 said; lost positions aren't said. Live gap: distance apart at his last lap's pace. Every pass
 restarts a timer (5 s, a setting) and nothing is said until it runs out, so a run of passes is one
 call about the last car passed (his rule after Daytona, 12-09: seven calls for seven cars through a
-lap-1 wreck; replayed, three calls instead of twelve in the first lap and a half). Fixture
-`daytona_lap1_passes`. All three numbers are on the page: tap **After a pass**.
+lap-1 wreck; replayed, three calls instead of twelve in the first lap and a half). A place gained with the
+same car still ahead is no pass (his, Motegi 12-29: "I don't need an update on the car ahead if the car ahead didn't switch
+... somebody ahead disconnected, I gain a position"): a car ahead of them both dropping out, pitting or falling back says
+nothing, his place included. Fixture `daytona_lap1_passes`; Motegi `20261229-190919`. All three numbers are on the page: tap
+**After a pass**.
 
 ## Tyres vs track (12-09)
 
@@ -258,6 +261,13 @@ paces against mine". `Approach.cs`.
   rejoin call, counted at once; first counted inside the marks, said at its gap.
 - On his out lap in practice "Hot lap behind" speaks instead.
 - A car on its first laps counts too (12-25): another class at once, his own class once Soma has timed a lap of it.
+- **Before the engineer** (12-30, his, Motegi 12-29: "Lapping cars got delayed until after the radio call"): this count, the
+  lapping car's and the hot lap's go on a line of their own (`CallScheduler.IsCarComing`, `Engineer`): they wait for no engineer line
+  queued or rendering, and cut off one playing, which then moves to its next spot (a lap call) or is said again after, as when the
+  spotter cuts it. The spotter still cuts off anything; a count waits for the spotter and for the count before it. At Motegi
+  "2 prototypes approaching, 4 seconds" and "3 seconds" waited behind four strategy lines, 6.5 and 7.8 s late.
+- **Rendered ahead:** a string of up to 8, of prototypes or of faster cars, and "Hot lap behind" at each second, are clips made at
+  start-up (12-30: at Motegi "6 prototypes approaching" took 1.9 s to render, and the spotter cut it as the first of them came by).
 
 ## Best laps (12-12)
 

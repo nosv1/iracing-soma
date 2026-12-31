@@ -190,6 +190,11 @@ internal sealed class CallScheduler
 
     public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact or BehindFact or PullingAwayFact;
 
+    /// <summary>A count of a car coming up behind him: a faster class, his class lapping him, a hot lap on his out lap. Time-critical
+    /// like the spotter's: said before any engineer line waiting, and over one playing (A3, 12-30, his, Motegi 12-29: "Lapping cars
+    /// got delayed until after the radio call").</summary>
+    public static bool IsCarComing(EventFact fact) => fact is ApproachFact or BlueFact or HotLapFact;
+
     /// <summary>One frame: this frame's new facts in, the facts to say now out.
     /// <paramref name="playerLapDist"/> null = no player car (garage, replay gap): spots wait.</summary>
     public List<EventFact> Due(
