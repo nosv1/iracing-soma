@@ -15,7 +15,7 @@
     recordings: 500, sessionsPer: 16, laps: 2000, cautions: 300, marks: 1500, videos: 50, anchorsPer: 12,
   });
   // A car's row in a frame (the contract's order).
-  const C = Object.freeze({ IDX: 0, POS: 1, CLASS_POS: 2, LAPS: 3, PCT: 4, GAP: 5, LAST: 6, BEST: 7, TYPICAL: 8, STOPS: 9, STATE: 10 });
+  const C = Object.freeze({ IDX: 0, POS: 1, CLASS_POS: 2, LAPS: 3, PCT: 4, GAP: 5, LAST: 6, BEST: 7, TYPICAL: 8, STOPS: 9, STATE: 10, RACE_GAP: 11 });
   const STATE = Object.freeze({ TRACK: 0, PIT_ROAD: 1, STALL: 2, OFF: 3, GONE: 4 });
   const DASH = "–";
   const READ_STALE_MS = 1500; // a video read older than this isn't run forward: the source has gone quiet
@@ -722,12 +722,13 @@
   const dist = r => num(r[C.LAPS]) && num(r[C.PCT]) ? r[C.LAPS] + r[C.PCT] : null;
   const STATE_MARK = { [STATE.PIT_ROAD]: ["PIT", "pit"], [STATE.STALL]: ["PIT", "pit"], [STATE.OFF]: ["OFF", "off"], [STATE.GONE]: ["OUT", "out"] };
 
-  /** Gap to him in the standings: whole laps when a lap or more apart in race distance, else seconds. */
+  /** Gap to him in the standings: whole laps when a lap or more apart in race distance, else the race gap in seconds (Soma's
+   *  raceGapS, the gap calls' own); the road gap only when Soma has no race gap. */
   function gapText(row, mine) {
     if (!mine || row === mine) return DASH;
     const a = dist(row), b = dist(mine);
     if (num(a) && num(b) && Math.abs(a - b) >= 1) return `${a > b ? "+" : "−"}${Math.floor(Math.abs(a - b))}L`;
-    return signed(row[C.GAP], 1);
+    return signed(num(row[C.RACE_GAP]) ? row[C.RACE_GAP] : row[C.GAP], 1);
   }
 
   /** Their pace against his: typical lap against typical, else last against last; + = they're slower. */
@@ -1040,6 +1041,21 @@
     if (S.videoId && S.mode !== "none") void startLocal(0, false); // startLocal shows its own failures
     void loadSessions(); // loadSessions shows its own failures
     setInterval(tick, 200);
+    stayOpen();
+  }
+
+  /** Soma stops when its last page closes (12-25), and after 10 min with no page and no iRacing: the pit wall is a page too,
+   *  so watching a race back keeps Soma up with its main window closed. A minute between checks (a page is gone after 2). */
+  function stayOpen() {
+    const page = `pw${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+    const seen = () => {
+      fetch(`/api/state?page=${page}`, { cache: "no-store", signal: AbortSignal.timeout(5000) })
+        .then(r => { if (!r.ok) throw new Error(String(r.status)); })
+        .catch(e => console.warn("pit wall: Soma didn't answer; trying again in a minute, the wall plays on from what it has", e));
+    };
+    seen();
+    setInterval(seen, 60 * 1000);
+    addEventListener("pagehide", () => navigator.sendBeacon(`/api/closing?page=${page}`, new Blob(["{}"], { type: "application/json" })));
   }
 
   if (document.body.dataset.page === "video") void videoPage(); // videoPage shows its own failures in the window
