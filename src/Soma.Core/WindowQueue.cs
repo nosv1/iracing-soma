@@ -10,7 +10,7 @@ namespace Soma;
 /// or no longer relevant (<see cref="Relevant"/>). A call longer than every window at the track (short
 /// ovals: Lanier's two are 1.3 and 1.5 s) goes at the start of the longest one. A track with no windows
 /// known yet says them at once, racing rule aside. One call at a time: the next waits until the last is done. Best
-/// laps aren't dropped for age: they're said at his next line crossing instead (12-12, his).
+/// laps and his answers aren't dropped for age: they're said at his next line crossing instead (12-12, his; answers 12-30).
 /// </summary>
 internal sealed class WindowQueue
 {
@@ -48,7 +48,8 @@ internal sealed class WindowQueue
     /// said at his next line crossing instead, racing or not. The newest only.</summary>
     private EventFact? _atLine;
 
-    private static bool SaidAnyway(EventFact fact) => fact is BestLapFact;
+    /// <summary>Too good to drop: best laps (12-12, his), and an answer he asked for (12-30), unlike its "Say again".</summary>
+    private static bool SaidAnyway(EventFact fact) => fact is BestLapFact or AnswerFact { Request: not null };
 
     public int Count => _held.Count + (_atLine is null ? 0 : 1);
 

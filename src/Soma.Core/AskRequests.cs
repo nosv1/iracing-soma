@@ -24,14 +24,15 @@ internal static class AskRequests
         new(["strategy update"], AskSubject.You, [Piece.YourStint]),
     ];
 
-    /// <summary>Lower case, letters, digits and single spaces: how phrases and questions are compared.</summary>
+    /// <summary>Lower case, letters, digits and single spaces: how phrases and questions are compared. An apostrophe joins its
+    /// word ("Lap's left" is "laps left", 12-30: Whisper wrote it so for his "laps left").</summary>
     public static string Normal(string? text)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
             return "";
         }
-        char[] kept = [.. text.Take(MaxChars).Select(c => char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : ' ')];
+        char[] kept = [.. text.Take(MaxChars).Where(c => c is not ('\'' or '\u2019')).Select(c => char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : ' ')];
         return string.Join(' ', new string(kept).Split(' ', StringSplitOptions.RemoveEmptyEntries));
     }
 

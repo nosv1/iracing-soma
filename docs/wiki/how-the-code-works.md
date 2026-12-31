@@ -132,7 +132,7 @@ they're held for a spot, a window or a caution moment (`Pipeline.RenderAhead`, `
 moment its count moves. A line is rendered sentence by sentence, so a gap measured again when it's said costs that sentence
 only. A line due now goes before anything rendering ahead.
 `Loudness` evens them out, `RadioEffect` adds the team-radio sound, `AudioOut` plays them. `CallLog`
-keeps the last 200 calls for the page's "What Soma said" tab, with his questions on the key.
+keeps the last 200 calls for the page's "What Soma said" tab, with what Whisper heard on the question key.
 
 **The Ask tab** (12-28, his): requests he builds, saved in `settings.Asks` (`AskRequest`: phrases, what it's about, the pieces
 said, the car's name, number or model). Every piece is one entry in `AskPieces.All` (its group, its label, how it's said); the
@@ -142,6 +142,22 @@ in order, the one of most words winning (a tie is no answer); `AskRequests.Answe
 `CarPitsWatch.LastStopOf`: every car's, kept in races, ovals too, from 3 s stopped. `AskChecks` checks a phrase as
 he types it: refused when another request has it, said when it's inside another, a letter off one, or a driver, number or
 make in the session.
+
+**Asking aloud** (12-30, his design): the question key's clip (`QuestionMic`, saved with the recording) gets a blip and goes to
+`Transcriber`, Whisper's own thread at below-normal priority: `WhisperEar` runs whisper.cpp (Whisper.net) with small.en,
+loaded once, on the voice threads setting's count, the caller and whisper.cpp's workers kept on the same last cores as
+Kokoro's (`LastCores`; the workers are moved after the first clip, as whisper.cpp can't be told where to run them). The
+encoder reads Whisper's whole 30 s: cut to the clip's length, his clips looped and took longer (12-30). It's primed with `WhisperPrompt`: his phrases first, the note
+word, the words his known mishearings stand for, then the session's makes, drivers as Soma says them and numbers, cut at 600
+letters (Whisper keeps a prompt's end and drops its start). `Hearing.Read` makes the words a note (they start with his note
+word, a setting), a request (after `Hearing.Mishearings`, "dual" for "fuel" and the rest, are put right, `AskRequests.Match`),
+no match, or nothing. `AskedAloud` puts the line in What Soma said as his and in the log, writes the words to a .txt beside the
+clip, and hands a question to `Pipeline.Ask`. On the next frame it's an `AnswerFact` (its own row on the panel, Answers to
+your requests; no match is the Say again row), scheduled like any call: "When asked" says it at once, "Call window" holds it
+in the window queue, rendered while it waits and said at his next line if no window opens (`WindowQueue`, like best laps).
+Either way its text is worked out again as it's said (`Pipeline.Measured`), as gaps are. No session: "No session yet."
+The model is `voices/ggml-small.en-q8_0.bin` (small.en at 8 bits: the same words on his clips, faster), fetched once by `WhisperModel` if it's missing (size and SHA-256 checked); none,
+and voice requests are off, said in the log and under the question key on the panel.
 
 ## Around the edges
 
@@ -327,6 +343,12 @@ the unit tests and fixtures).
 | `Session.cs` | The session for the run: merge, detect changes, rank on track, laps left |
 | `SessionInfoYaml.cs` | Parses the YAML parts Soma reads |
 | `CarSetup.cs` | A garage setup from the YAML; two of them compared, for the Setups tab |
+| `AskRequests.cs` | His requests: matching what he said to one, and its answer from the race now |
+| `AskPieces.cs` | Every piece a request can say, one entry each |
+| `AskChecks.cs` | A phrase checked against the others, the drivers and the note word as he types it; the note word against the phrases |
+| `Hearing.cs` | A clip's words read: a note, a request (known mishearings put right first), no match or nothing; the line for What Soma said |
+| `WhisperPrompt.cs` | Whisper's prompt: his phrases first, then the note word and the session's cars, capped |
+| `QuestionClips.cs` | The question key: wheel buttons, held together |
 | `SetupReader.cs` | The setup, in-car settings and weather he drove a session with |
 | `SpotIntro.cs` | "Radio call 1 / 2" on the first lap |
 | `Spotter.cs` | Car left / right / clear / still there |
@@ -337,6 +359,13 @@ the unit tests and fixtures).
 | `Yellows.cs` | Which car caused the yellow |
 | **Soma.App** | |
 | `AudioOut.cs` | One output device; spotter cuts off the engineer |
+| `AskedAloud.cs` | A question clip from saved to answered: the blip, the words in What Soma said and beside the clip, the question to the pipeline |
+| `QuestionMic.cs` | The mic, always on; a clip while the question key is held |
+| `WheelInput.cs` | The wheel's buttons, in the background |
+| `Transcriber.cs` | Whisper's thread: the model fetched and loaded once, clips heard in turn, on or off for the page |
+| `WhisperEar.cs` | whisper.cpp with small.en: one clip's words, kept on the last cores |
+| `WhisperModel.cs` | The model's download, once: timeout, size and SHA-256 |
+| `LastCores.cs` | The CPU's last cores, shared by Kokoro and Whisper |
 | `CallLog.cs` | Last 200 calls for the page, each with his lap and time left (`RaceClock.cs`) |
 | `RaceClock.cs` | Lap and time / laps left when a call was made |
 | `DevWatch.cs` | Ends `dotnet watch` with the dev window |

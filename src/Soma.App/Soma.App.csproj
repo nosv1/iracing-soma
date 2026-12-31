@@ -21,6 +21,8 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <!-- The wheel's buttons in the background, all 128 (QuestionMic, 12-27). -->
     <PackageReference Include="Vortice.DirectInput" Version="3.9.0" />
+    <PackageReference Include="Whisper.net" Version="1.9.6" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.6" />
   </ItemGroup>
   <ItemGroup>
     <None Include="ui\**" CopyToOutputDirectory="PreserveNewest" />

@@ -43,6 +43,22 @@ Parked:
     (`FuelWindowWatch`, strategy-math §11). The same ask as the Glen debrief's D5 ("how many laps left, or are we taking
     tires next stop") and its note on reminders 10, 5, 3, 1 laps before the stop. Open, his: the words he'll use, and
     whether the answer adds the tyres the next stop takes (D5's second question).
+  - **Live, his design (12-30):** "I can prefix a note with a prefix word, note (or some other more unique sounding word)";
+    "If there's no call waiting, maybe at once, I'm leaning towards at the call window. But I also know that some requests might
+    be more urgent than that, so I'm not sure yet. We can start with immediate responses as soon as it gets it. Or we might
+    switch over to at call windows if I start getting mad or not listening enough during corners."
+  - **Built (12-30, `claude/whisper-live`, not merged):** Whisper in Soma (Whisper.net, small.en at 8 bits, `voices/`, downloaded once on
+    the first start), on its own below-normal thread on the same last cores as Kokoro, primed per session (his phrases first,
+    the note word, the words of his mishearings, makes, drivers as Soma says them, numbers). A clip starting with the note word
+    (a setting, "note") is a note: in What Soma said, the log and a .txt beside the clip, never answered. Otherwise the known
+    mishearings ("dual" for fuel, "paste", "Carbine", "Labs", "Get behind", "Race up there") are put right and his request
+    matched. Its answer is a call with its own row on the panel, **Answers to your requests**: When asked (at once, his
+    default) or Call window (rendered while it waits; at his next line if no window opens); worked out from the race as it's
+    said. No match: **Say again**, its own row, on by default. His Michigan seven, through Soma's path: all heard and matched,
+    about 3 s a clip on 2 threads with iRacing closed (voice-trials.md, run 2). Human test: Asking aloud.
+  - **Open:** the time from key to answer with the sim live (the test); at once or the call window, after a race of it (his);
+    what's said with no session ("No session yet.", Claude's); the mishearings as a list he edits on the page (one list in
+    `Hearing.cs` for now); car behind, pace difference behind and laps left as starting requests (his words; the pieces exist).
 
 ### Requests you build
 
@@ -135,6 +151,9 @@ Parked:
   expected What Soma said to show his words), a "what I said" filter there, and his notes in the debrief by lap and turn.
   Whisper small, primed, got nearly all of them afterwards; misheard: "exit of 8" as "exit of A", "9 TC" as "90C". The
   `claude/ask-pieces` branch keeps each clip in the call log as said by "you": build on that.
+  - **Built (12-30, with Requests):** the live transcript: each clip's words in What Soma said as his, and a .txt beside the
+    clip; a clip starting with the note word is a note. Open: the "what I said" filter, and his notes in the debrief by lap and
+    turn (the .txt files are there to read).
 
 ### A pip while a call plays
 

@@ -17,7 +17,7 @@ internal sealed record SomaSettings
     public double SpotterSpeed { get; init; } = 1.0;
     public double EngineerSpeed { get; init; } = 1.0;
 
-    /// <summary>Kokoro's threads (A3, 12-23); read when Soma starts.</summary>
+    /// <summary>Kokoro's threads (A3, 12-23), and Whisper's (12-30), on the same last cores; read when Soma starts.</summary>
     public int VoiceThreads { get; init; } = VoiceBank.DefaultThreads;
     public double ClearHoldS { get; init; } = Spotter.DefaultClearHoldS;
     public double StillThereS { get; init; } = Spotter.DefaultStillThereIntervalS;
@@ -36,6 +36,9 @@ internal sealed record SomaSettings
     /// <summary>His requests, built on the Ask tab (his, 12-28): phrases, what each is about, the pieces said. The starting
     /// ones until he changes them.</summary>
     public AskRequest[] Asks { get; init; } = [.. AskRequests.Starting];
+    /// <summary>A clip that starts with this word is a note (his, 12-30: "I can prefix a note with a prefix word, note (or some
+    /// other more unique sounding word)"): kept and shown, never answered.</summary>
+    public string NoteWord { get; init; } = Hearing.DefaultNoteWord;
     public Dictionary<FactKind, Moment[]> Facts { get; init; } = DefaultFacts();
     /// <summary>Race milestones (Chris, 12-09: his to set): laps left, and percent of the race left.</summary>
     public int[] MilestoneLaps { get; init; } = [10, 5, 3, 1];
@@ -309,6 +312,8 @@ internal sealed record SomaSettings
         [FactKind.SomaReady] = [Moment.OnChange],
         [FactKind.Connected] = [Moment.OnChange],
         [FactKind.WentOff] = [Moment.Straight],
+        [FactKind.Answer] = [Moment.WhenAsked], // his, 12-30: "immediate responses as soon as it gets it"; a call window later maybe
+        [FactKind.SayAgain] = [Moment.WhenAsked],
     };
 
     /// <summary>A fact added after the settings file was saved starts at its default, not off.</summary>
@@ -375,6 +380,7 @@ internal sealed record SomaSettings
         QuestionButtons = Chord.Checked(QuestionButtons),
         QuestionMicName = (QuestionMicName ?? "").Trim() is { Length: <= 64 } mic ? mic : "",
         Asks = AskRequests.Checked(Asks),
+        NoteWord = Hearing.NoteWordOf(NoteWord),
         Facts = MilestonesAtTheLine(Facts.Count > 64 ? DefaultFacts() : WithNewKinds(Facts)),
         LapPriority = CheckedPriority(LapPriority),
         MilestoneLaps = CheckedMarks(MilestoneLaps, 1, 999),

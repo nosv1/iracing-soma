@@ -17,6 +17,8 @@ Facts are worked out when their data is ready; a scheduler says them at the mome
 | Session changed | On change | |
 | Drivers raced before, SoF, iRating line | Joining | [people and iRating](people-and-irating.md) |
 | Soma ready, Connected | On change | switchable |
+| Answers to your requests | When asked / Call window | his request asked on the question key, worked out from the race as it's said: when asked, as soon as Whisper has heard it (his, 12-30: "immediate responses as soon as it gets it"); at the call window, held and rendered in the next one, at his next line if none opens. [How the code works](how-the-code-works.md), Asking aloud |
+| Say again | When asked / Call window | a question on the key whose words ask for none of his requests; switch it off on its row. A note (his note word first) never gets it |
 
 ## Drivers by name (12-24, his)
 

@@ -22,6 +22,11 @@
   key working, and its window opens. One Soma at a time: close Soma first. Stop it with Ctrl+C or by closing its
   window. Not `-c Release`: that build has no console (the Stream Deck one), so Ctrl+C never reaches it (12-27).
   Clips from a replay go to `questions/` at the repo root.
+- **Whisper's model** (12-30): `voices/ggml-small.en-q8_0.bin` (264 MB, gitignored, beside Kokoro's). Soma downloads it itself on
+  its first start without it, on the hearing thread (a few minutes; the log says so, the panel shows the percent under the
+  question key), checks its size and SHA-256, and loads it once. Until it's there, or if the download fails, voice requests
+  are off: clips are still saved, What Soma said says why, and the next start tries again. To skip the download, copy it in
+  from another checkout (`iracing-soma-whisper/voices/`).
 
 ## Decisions
 

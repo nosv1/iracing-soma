@@ -67,14 +67,57 @@ internal sealed class Pipeline(
     private const double GapHoldsS = 0.2;
 
     /// <summary>A lap call as it's said now: measured again unless what was rendered still holds, short in traffic.</summary>
-    private EventFact AsSaidNow(EventFact fact, Session session)
+    private EventFact AsSaidNow(EventFact fact, Session session, SomaSettings rules)
     {
-        EventFact now = Handler.AtSayTime(fact, session);
+        EventFact now = Measured(fact, session, rules);
         if (_ahead.Find(a => ReferenceEquals(a.Fact, fact)).Measured is { } rendered && StillHolds(rendered, now))
         {
             now = rendered;
         }
         return _traffic && CallScheduler.IsLapFact(now) ? now with { Brief = true } : now;
+    }
+
+    /// <summary>A call's numbers as they are now: gaps measured again (<see cref="Handler.AtSayTime"/>), and an answer worked out
+    /// again from the race as it's said, not as it was when he let go of the key (his, 12-30).</summary>
+    private EventFact Measured(EventFact fact, Session session, SomaSettings rules) => fact is AnswerFact { Request: { } request } answer
+        ? answer with { Text = AskRequests.Answer(request, session, _player, (RaceClock.Of(session).Label(), rules.AroundRangeS)) }
+        : Handler.AtSayTime(fact, session);
+
+    /// <summary>A call rendered ahead whose numbers can move while it waits: rendered again, at most every <see cref="RenderAgainS"/>.</summary>
+    private static bool Rerenders(EventFact fact) => CallScheduler.IsLapFact(fact) || fact is AnswerFact { Request: not null };
+
+    /// <summary>Rule 3: his questions waiting for the next frame (one clip is heard at a time, a second or so each).</summary>
+    public const int MaxAsked = 4;
+
+    private readonly System.Collections.Concurrent.ConcurrentQueue<Heard> _asked = new();
+
+    /// <summary>A question heard on the key (12-30), answered on the next frame: its request's answer, or "Say again" for words
+    /// that ask for none. A note or no words: nothing to say (false). Any thread.</summary>
+    public bool Ask(Heard heard)
+    {
+        ArgumentNullException.ThrowIfNull(heard);
+        if (heard.Kind is not (HeardKind.Request or HeardKind.NoMatch))
+        {
+            return false;
+        }
+        if (_asked.Count >= MaxAsked)
+        {
+            Log.Info($"question dropped, {MaxAsked} waiting: {heard.Text}");
+            return false;
+        }
+        _asked.Enqueue(heard);
+        return true;
+    }
+
+    /// <summary>The questions heard since the last frame, as answers to say (<see cref="Measured"/> works them out again as said).</summary>
+    private List<EventFact> Answers(Session session, SomaSettings rules)
+    {
+        List<EventFact> answers = [];
+        for (int i = 0; i < MaxAsked && _asked.TryDequeue(out Heard? heard); i++)
+        {
+            answers.Add(Measured(new AnswerFact(heard.Request, AnswerFact.SayAgain), session, rules));
+        }
+        return answers;
     }
 
     /// <summary>Only the gap moved, and by less than <see cref="GapHoldsS"/>.</summary>
@@ -102,10 +145,11 @@ internal sealed class Pipeline(
     /// spot instead of being said again straight away. Any thread.</summary>
     private void SayRepeat(EventFact cut, double now)
     {
-        if (Handler.Again(cut, _session!) is not { } again)
+        if (Handler.Again(cut, _session!) is not { } measured)
         {
             return; // the car is past him: nothing left to warn of
         }
+        EventFact again = Measured(measured, _session!, settings?.Current ?? Defaults); // an answer, from the race now
         again = Named(Handler.NamedIfInterrupted(again, _lastSaid), said: true);
         _lastSaid = again;
         lock (_saidLock)
@@ -415,9 +459,9 @@ internal sealed class Pipeline(
         _ahead.RemoveAll(a => !waiting.Contains(a.Fact));
         foreach (EventFact fact in waiting.Where(f => !Handler.OnOtherSide(f, session)))
         {
-            EventFact now = Handler.AtSayTime(fact, session);
+            EventFact now = Measured(fact, session, rules);
             int at = _ahead.FindIndex(a => ReferenceEquals(a.Fact, fact));
-            if (at >= 0 && (!CallScheduler.IsLapFact(fact) || session.SessionTime - _ahead[at].At < RenderAgainS
+            if (at >= 0 && (!Rerenders(fact) || session.SessionTime - _ahead[at].At < RenderAgainS
                 || _ahead[at].Measured == now || StillHolds(_ahead[at].Measured, now)))
             {
                 continue; // rendered already, and still right
@@ -832,6 +876,7 @@ internal sealed class Pipeline(
                 facts.Add(told);
             }
             SomaSettings rules = current ?? Defaults;
+            facts.AddRange(Answers(_session, rules)); // his questions on the key (12-30)
             if (_player.PitLeave.Counting && rules.MomentsOf(FactKind.PitLeave).Count > 0)
             {
                 facts.RemoveAll(f => f is PitFact { Moment: PitMoment.Countdown }); // one count at a time; "repairs done" is still said
@@ -911,7 +956,7 @@ internal sealed class Pipeline(
             due.RemoveAll(f => Handler.OnOtherSide(f, _session)); // waited for its spot, and he has passed the car since
             foreach (EventFact fact in due)
             {
-                EventFact said = Named(Handler.NamedIfInterrupted(AsSaidNow(fact, _session), _lastSaid), said: true);
+                EventFact said = Named(Handler.NamedIfInterrupted(AsSaidNow(fact, _session, rules), _lastSaid), said: true);
                 _lastSaid = said;
                 lock (_saidLock)
                 {
