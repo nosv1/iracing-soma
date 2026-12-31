@@ -1,0 +1,93 @@
+using Soma.App;
+
+namespace Soma.Tests;
+
+/// <summary>His Motegi 90 min race of 12-29 (`20261229-190919`, this PC only; docs/debriefs/motegi-2026-12-29.md) and the bugs
+/// he flagged in it (A1 to A3).</summary>
+public sealed class MotegiRaceTests : IDisposable
+{
+    private const string Name = "20261229-190919";
+    private const int Track = 195, Car = 156;
+
+    private static readonly DateTime Saved = new(2026, 12, 28, 22, 50, 36, DateTimeKind.Utc);
+    private static readonly DateTime Picked = new(2026, 12, 30, 1, 6, 45, DateTimeKind.Utc);
+
+    /// <summary>His settings.json that night: the 90 min plan saved 12-28 (Full, then even with spare, one stop at 25, fuel only;
+    /// the briefing of that day) and nothing picked since.</summary>
+    private static SomaSettings Before() => new()
+    {
+        RacePlans =
+        [
+            new SavedRacePlan(Track, Car, Saved)
+            {
+                Minutes = 90, QualiMinutes = 20, TankL = 84.8, Strategy = Strategy.FullThenEvenSpare, StopLaps = [25], StopTyres = [false],
+            },
+        ],
+    };
+
+    /// <summary>The 12-29 briefing's rows he could race (debrief, "The briefing"): Save a stop, 25 and 26 laps, a fuel-only stop of 81.4 L,
+    /// its costed twin the same; Full, then even with spare, 25, 19, 7.</summary>
+    private static readonly StrategyLine[] Lines =
+    [
+        new(Strategy.OneStopFewer, 109.24, [25, 26], [84.8, 81.4], [new StopCost(81.4, false, 54)], 5625.2) { Costed = true },
+        new(Strategy.FullThenEvenSpare, 108.77, [25, 19, 7], [84.8, 63, 25], [new StopCost(63, false, 47), new StopCost(25, false, 33)], 5627.1),
+    ];
+
+    private static readonly BriefingAsk Ask = new(Track, Car, null, 90);
+
+    /// <summary>Race this on Save a stop (costed), confirmed, as at 19:06 (log: "OneStopFewer (costed), confirmed").</summary>
+    private static SomaSettings RaceThisSaveAStop() =>
+        WebUi.Picked(Before(), Ask, new WebUi.StrategyChoice(Strategy.OneStopFewer, Confirmed: true, Costed: true), Lines, Picked);
+
+    /// <summary>A1 (his clip 20:05: "It said Full, then even with spare, one stop. That is a two-stop strategy"): Race this changed
+    /// the strategy but not the plan saved for 90 minutes, and the grid races the saved plan. Now the pick is the plan's, stops and all.</summary>
+    [Fact]
+    public void RaceThisIsThePlanTheGridSays()
+    {
+        SomaSettings after = RaceThisSaveAStop();
+        SavedRacePlan? plan = SavedRacePlan.For(after.RacePlans, Track, Car, new RaceLength(null, 90));
+        Assert.Equal("Plan: Save a stop, one stop, lap 25, fuel only", plan?.GridCall()?.ToSpeech());
+        Assert.True(plan?.Costed);
+        Assert.Equal(Picked, plan?.PickedUtc);
+    }
+
+    /// <summary>A pick not confirmed, or a strategy the briefing doesn't show, leaves the saved plan as it was; so does a pick for
+    /// another race length.</summary>
+    [Fact]
+    public void OnlyAConfirmedPickOfThisLengthChangesThePlan()
+    {
+        SomaSettings before = Before();
+        Assert.Equal(before.RacePlans, WebUi.Picked(before, Ask, new WebUi.StrategyChoice(Strategy.OneStopFewer, Confirmed: false, Costed: true), Lines, Picked).RacePlans);
+        Assert.Equal(before.RacePlans, WebUi.Picked(before, Ask, new WebUi.StrategyChoice(Strategy.AggressiveTwo, Confirmed: true), Lines, Picked).RacePlans);
+        Assert.Equal(before.RacePlans, WebUi.Picked(before, Ask with { Minutes = 60 }, new WebUi.StrategyChoice(Strategy.OneStopFewer, Confirmed: true, Costed: true), Lines, Picked).RacePlans);
+    }
+
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "soma-motegi-" + Guid.NewGuid().ToString("N"));
+
+    public MotegiRaceTests() => Directory.CreateDirectory(_dir);
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    /// <summary>The race replayed through the pipeline with his settings after Race this: on the grid it says Save a stop's plan.</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void TheGridSaysTheStrategyHePicked()
+    {
+        if (!Recordings.Full().TryGetValue(Name, out string? dir))
+        {
+            return; // full recordings are local only
+        }
+        var store = new SettingsStore(Path.Combine(_dir, "settings.json"));
+        store.Update(RaceThisSaveAStop());
+        RacePlanFact? said = null;
+        var pipeline = new Pipeline(new Player(Program.Constants), store, (_, _) => { }, (fact, _) => said ??= fact as RacePlanFact)
+        {
+            NameDrivers = false,
+        };
+        foreach (Frame frame in new RecordingLoader(dir).Frames().TakeWhile(_ => said is null))
+        {
+            pipeline.Handle(frame);
+        }
+        Assert.StartsWith("Plan: Save a stop, one stop, lap 25, fuel only", said?.ToSpeech(), StringComparison.Ordinal);
+    }
+}

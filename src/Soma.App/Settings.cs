@@ -726,13 +726,31 @@ internal sealed record SavedRacePlan(int TrackId, int CarId, DateTime SavedUtc)
     {
         ArgumentNullException.ThrowIfNull(plans);
         ArgumentNullException.ThrowIfNull(plan);
-        List<SavedRacePlan> kept = [.. plans.Where(p => !(p.Is(plan.TrackId, plan.CarId) && p.Laps == plan.Laps && p.Minutes == plan.Minutes))];
+        List<SavedRacePlan> kept = [.. plans.Where(p => !p.SavedAs(plan.TrackId, plan.CarId, plan.Laps, plan.Minutes))];
         List<SavedRacePlan> same = [.. kept.Where(p => p.Is(plan.TrackId, plan.CarId)).OrderBy(p => p.SavedUtc)];
         foreach (SavedRacePlan old in same.Take(Math.Max(0, same.Count - (PerCombo - 1))))
         {
             kept.Remove(old);
         }
         return [.. kept.TakeLast(Max - 1), plan];
+    }
+
+    /// <summary>Saved for this track, car and race length, as <see cref="Saving"/> replaces it.</summary>
+    internal bool SavedAs(int trackId, int carId, int? laps, double? minutes) => Is(trackId, carId) && Laps == laps && Minutes == minutes;
+
+    /// <summary>Race this, confirmed, on a strategy row (A1, 12-30): the plan saved for the briefing's track, car and race length
+    /// races the strategy picked, with that strategy's own stops and tyres, and is his pick. The Motegi 90 min grid (12-29) said
+    /// the 12-28 plan, "Full, then even with spare, one stop, lap 25, fuel only", with Save a stop (costed) picked after it was
+    /// saved. No plan saved for that length: the plans as they were.</summary>
+    public static SavedRacePlan[] Racing(IReadOnlyList<SavedRacePlan> plans, BriefingAsk ask, StrategyLine line, DateTime nowUtc)
+    {
+        ArgumentNullException.ThrowIfNull(plans);
+        ArgumentNullException.ThrowIfNull(ask);
+        ArgumentNullException.ThrowIfNull(line);
+        (int[] laps, bool[] tyres) = StopsOf(line);
+        return [.. plans.Take(Max).Select(p => p.SavedAs(ask.TrackId, ask.CarId, ask.Laps, ask.Minutes)
+            ? p with { Strategy = line.Strategy, Costed = line.Costed, StopLaps = laps, StopTyres = tyres, TyreSPerLap = line.TyreSPerLap, PickedUtc = nowUtc }
+            : p)];
     }
 
     /// <summary>The plan on the grid: null with no stops known.</summary>

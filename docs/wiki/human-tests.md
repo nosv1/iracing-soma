@@ -33,6 +33,8 @@ The box calls are race-only, so this is a short **race against AI**, not a test 
 4. Briefing, the track and car: race **Minutes 20**, a strategy, **Save race plan**. It says "Saved"; reopening the
    briefing brings the inputs back. (Since 12-18 the box call sets the service without a saved plan too; the plan is
    for the gridding call.)
+   **Race this after saving** (12-30, the Motegi grid said the plan saved the day before): with the plan saved, Race this on
+   another row: the plan picker's line shows that strategy, and the grid says it with that row's stops.
    **A costed plan** (12-29): once, Race this and Save race plan on a row under "Priced with fuel weight and tyre wear".
    At the stop the box call prices the tyres again from the race as it stands: "4 tyres" or fuel only as that row's stop
    shows, unless the race went another way. Note what it said against the row.
@@ -42,7 +44,7 @@ The box calls are race-only, so this is a short **race against AI**, not a test 
 
 | When | Soma says | Check |
 | --- | --- | --- |
-| In the car on the grid | "Plan: Full tanks, one stop, lap N, …. You can box up to N laps early" (since 12-20; the saved plan of this race's length, else your pick; none saved, your default strategy from the fuel in the car, since 12-19: Full, then even with spare since 12-27, Full tanks if that's your pick) | said; laps as the briefing showed |
+| In the car on the grid | "Plan: Full tanks, one stop, lap N, …. You can box up to N laps early" (since 12-20; the saved plan of this race's length, with the strategy you last raced on the briefing (12-30), else your pick; none saved, your default strategy from the fuel in the car, since 12-19: Full, then even with spare since 12-27, Full tanks if that's your pick) | said; laps as the briefing showed |
 | At the line, short of fuel | the fuel call (short by N laps; within half a lap, "cutting it close", in litres) | said; short means short of the laps left, not of the reserve (12-18) |
 | Just past pit entry, short, and the fuel won't reach your pit box the time after next (road: with 1 L left, a setting since 12-19; ovals 1.1 laps more) | "Box this lap, 4 tyres, add N litres" (fuel), or the leader's box calls when he's about to lap you | **iRacing's pit menu (F4): fuel to add N, all four tyres ticked** |
 | The call window before pit entry | "Box, box" | said |
