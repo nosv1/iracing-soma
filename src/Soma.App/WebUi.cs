@@ -201,6 +201,9 @@ internal sealed class WebUi : IDisposable
         _listener.Prefixes.Add(Url);
         _listener.Start();
         _loop = Task.Run(() => Serve(_stop.Token));
+        // An error the serve loop doesn't expect ends it; Soma runs on with no page server (12-30), so say so in the log.
+        _ = _loop.ContinueWith(t => Log.Error("settings page: stopped serving, restart Soma", t.Exception!), CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
     }
 
     public void Dispose()
@@ -244,8 +247,23 @@ internal sealed class WebUi : IDisposable
                 or KeyNotFoundException or InvalidOperationException)
             {
                 Log.Error($"settings page: {context.Request.HttpMethod} {context.Request.Url?.AbsolutePath}", e);
-                Respond(context, 400, "text/plain", e.Message);
+                TryRespond(context, 400, e.Message);
             }
+        }
+    }
+
+    /// <summary>The 400 after a failed request. The failure may be the page itself gone mid-answer (12-30: a reader that hung up
+    /// 60 bytes into a 2 MB pit wall timeline); answering it again then throws too, and that throw ended the serve loop, leaving
+    /// Soma running with no page server. A page that's gone has nothing to be told.</summary>
+    private static void TryRespond(HttpListenerContext context, int code, string message)
+    {
+        try
+        {
+            Respond(context, code, "text/plain", message);
+        }
+        catch (Exception e) when (e is HttpListenerException or IOException or ObjectDisposedException or InvalidOperationException)
+        {
+            Log.Info($"settings page: {context.Request.Url?.AbsolutePath}: the page went away before its answer ({e.Message})");
         }
     }
 
