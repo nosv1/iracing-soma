@@ -27,7 +27,7 @@ internal sealed record PitWallCallJson(double T, string Who, string Text);
 
 /// <summary>A stop: <paramref name="T"/> when it drove onto pit road; <paramref name="Lap"/> its laps done as it left;
 /// <paramref name="FuelL"/> null (Soma doesn't see another car's fuel); <paramref name="Tyres"/> Soma's guess from the time it
-/// stood ("4 tyres", "fuel only", "stops again": less than the fuel to the flag), null when it can't tell.</summary>
+/// stood ("probably 4 tyres", "probably fuel only", "short fill, stops again": less than the fuel to the flag), null when it can't tell.</summary>
 internal sealed record PitWallStopJson(int Idx, double T, int Lap, double StationaryS, double? FuelL, string? Tyres);
 
 /// <summary>A session's timeline as the page reads it (/api/pitwall).</summary>
@@ -59,7 +59,7 @@ internal sealed record PitWallRun(SomaSettings? Settings, bool NameDrivers, Race
 internal static class PitWallTimeline
 {
     /// <summary>Bumped whenever what's built changes: the disk cache is keyed by it.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     /// <summary>Rule 3: calls kept for one session.</summary>
     public const int MaxCalls = 20_000;
@@ -162,11 +162,13 @@ internal static class PitWallTimeline
         _ => "other",
     };
 
+    /// <summary>A guess from how long the car stood, so said as one, as the Ask tab says it (12-30, his: "the events suggest fuel only
+    /// for every driver": at Motegi every stop stood about the time of its fill, and tyres changed during a fill don't show).</summary>
     private static string? TyresOf(StopKind kind) => kind switch
     {
-        StopKind.FourTyres => "4 tyres",
-        StopKind.FuelOnly => "fuel only",
-        StopKind.StopsAgain => "stops again",
+        StopKind.FourTyres => "probably 4 tyres",
+        StopKind.FuelOnly => "probably fuel only",
+        StopKind.StopsAgain => "short fill, stops again",
         _ => null,
     };
 
