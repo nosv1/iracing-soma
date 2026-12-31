@@ -19,6 +19,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 button{font:600 14px Inter,sans-serif;min-height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
 button:hover:not(:disabled){border-color:var(--soft)}button:disabled{opacity:.45;cursor:default}
@@ -38,10 +39,17 @@ header{flex:none;padding:8px 14px;border-bottom:1px solid var(--line);display:fl
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 h1{margin:0;font:700 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;white-space:nowrap}h1 span{color:var(--soft);font-weight:600}
 #pw-session{flex:1 1 26em;max-width:34em}
-#pw-yt{display:flex;gap:6px;flex:1 1 22em;max-width:32em}#pw-url{flex:1}
+#pw-yt{display:flex;gap:6px;flex:1 1 22em;max-width:34em}#pw-url{flex:1}
+#pw-vids{flex-wrap:wrap;gap:6px}#pw-vid-pick{width:16em}#pw-vid-add{width:21em}#pw-vids>span{color:var(--soft);font-size:13px;margin:0 0 0 4px}
+#pw-vid-remove.warn{border-color:var(--amber);color:var(--amber)}
 .grp{display:inline-flex;gap:2px;align-items:center}.grp>span{color:var(--soft);font-size:13px;margin-right:4px}
 .clock{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;font-size:13px;color:var(--soft)}
-.clock b{font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:4px}
+.clock b,.clock .ck{font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:4px}
+/* A clock is a box he can type a time into (12-30); it looks like the number until it's hovered or focused. */
+.clock .ck{width:5.2em;padding:2px 4px;border:1px solid transparent;border-radius:4px;background:none}
+.clock .ck:hover:not(:disabled){border-color:var(--line)}.clock .ck:focus{border-color:var(--accent);background:var(--panel2);outline:none}
+.clock .ck:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.clock .ck:disabled{color:var(--soft)}
+#ck-msg{color:var(--amber)}
 #ck-state{font-weight:600;color:var(--amber)}#ck-state.on{color:var(--ok)}#ck-edge{color:var(--amber)}
 #pw-hint{margin:0;font-size:13px;color:var(--soft)}
 #pw-status{margin:0;font-size:13px;color:var(--soft);min-height:1.4em}#pw-status.warn{color:var(--amber)}
@@ -90,6 +98,20 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .said li{display:grid;grid-template-columns:auto auto 1fr;gap:2px 8px;padding:5px 8px;border-radius:6px;background:var(--panel2);font-size:14px;align-items:baseline}
 .said .who{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}.said .spotter .who{color:var(--amber)}
 .said .spotter{border-left:3px solid var(--amber)}.said .engineer{border-left:3px solid var(--accent)}
+/* What Soma said and Events share a panel, as tabs; the events list scrolls on its own, the one at the wall's time marked */
+#p-said{display:flex;flex-direction:column}
+.tabs{display:flex;gap:4px;margin:0 0 8px;border-bottom:1px solid var(--line)}
+.tabs [role=tab]{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font:700 15px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);padding:4px 8px}
+.tabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+#ev-panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+#ev-chips{display:flex;flex-wrap:wrap;gap:4px}#ev-chips button{min-height:28px;padding:0 8px;font-size:13px}#ev-chips small{opacity:.75;margin-left:2px}
+#ev-list{position:relative;flex:1;min-height:120px;overflow:auto;list-style:none;margin:0;padding:0}
+#ev-list button{display:grid;grid-template-columns:4.2em auto 1fr;align-items:baseline;gap:2px 8px;width:100%;min-height:28px;padding:3px 8px;border:0;border-left:3px solid transparent;border-radius:4px;background:none;text-align:left;font:500 14px Inter,sans-serif}
+#ev-list button:hover{background:var(--panel2)}#ev-list button[aria-current=true]{background:#26303d;border-left-color:var(--accent)}
+#ev-list time{color:var(--soft);font-variant-numeric:tabular-nums;font-size:13px}#ev-list small{color:var(--soft);font-size:13px}
+#ev-list .pos{min-width:1.2em;font-size:12px;line-height:1.3}#ev-list li.ev-car button{grid-template-columns:4.2em auto auto 1fr}
+#ev-list .ev-flag .what{font-weight:700}#ev-list .ev-caution .what{color:var(--amber)}#ev-list .ev-incident .what{color:var(--bad)}#ev-list .ev-mine .what{color:var(--ok)}
+#ev-list li.none{color:var(--soft);padding:6px 8px}
 .said time{color:var(--soft);font-variant-numeric:tabular-nums;font-size:13px}.said li.now{background:#26303d;outline:1px solid var(--accent)}.said li.none{display:block;color:var(--soft)}
 
 /* The video: docked in the grid, floating over it (PiP), or gone (pop-out, none) */
@@ -120,7 +142,7 @@ footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
 
 @media(max-width:1100px){
   body{overflow:auto;display:block}main,body[data-mode=docked] main{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"video" "stand" "fuel" "rel" "cond" "said";overflow:visible}
-  #p-stand{max-height:none;overflow-x:auto}
+  #p-stand{max-height:none;overflow-x:auto}#ev-list{max-height:60vh}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -130,16 +152,29 @@ footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
   <div class="row">
     <h1>Soma <span>pit wall</span></h1>
     <div id="pw-session"></div>
-    <button type="button" id="pw-follow" aria-pressed="true" hidden title="Shows the session the video is in, by the points you linked">Follow video</button>
-    <form id="pw-yt"><label for="pw-url" class="vh">YouTube link of the race</label><input type="url" id="pw-url" placeholder="Paste the YouTube link of the race" autocomplete="off"><button type="submit">Load video</button></form>
+    <button type="button" id="pw-follow" aria-pressed="true" hidden title="Shows the session the video is in, by the points you synced, across every recording it's on">Follow video</button>
     <div class="grp" id="pw-modes" role="group" aria-label="Where the video plays">
       <span>Video</span><button type="button" data-mode="docked">Docked</button><button type="button" data-mode="pip" title="Over the wall: drag its bar to move it, its corner to size it">PiP</button><button type="button" data-mode="popout" title="Its own window, for another monitor">Pop out</button><button type="button" data-mode="none">No video</button>
     </div>
   </div>
+  <!-- The recording's video, saved in Soma (12-30, his): pasted once, loaded whenever the recording is picked; one video can be on
+       several recordings (practice recorded apart from the race). -->
+  <div class="row" id="pw-video-row">
+    <form id="pw-yt"><label for="pw-url" class="vh">YouTube link of this recording's video</label><input type="url" id="pw-url" placeholder="Paste the YouTube link: it's saved with this recording" autocomplete="off"><button type="submit">Save video</button></form>
+    <div class="grp" id="pw-vids" hidden>
+      <div id="pw-vid-pick" hidden></div>
+      <div id="pw-vid-add"></div>
+      <button type="button" id="pw-vid-remove" title="Takes this video and its sync points off this recording; other recordings keep it">Remove from this recording</button>
+      <span id="pw-vid-also" hidden></span>
+    </div>
+  </div>
   <div class="row">
     <div class="clock">
-      <span>Session<b id="ck-sess">–</b></span><span>Since green<b id="ck-green">–</b></span><span>Speed<b id="ck-rate">1×</b></span>
-      <span id="ck-state" role="status">Not linked</span><span id="ck-edge" hidden></span>
+      <label>Session<input type="text" class="ck" id="ck-sess" value="–" inputmode="decimal" autocomplete="off" title="Type a time and press Enter: the wall jumps there (synced, the video too). Esc cancels"></label>
+      <label>Since green<input type="text" class="ck" id="ck-green" value="–" inputmode="decimal" autocomplete="off" title="Type a time from the green (− for before) and press Enter: the wall jumps there (synced, the video too). Esc cancels"></label>
+      <label>Video<input type="text" class="ck" id="ck-video" value="–" inputmode="decimal" autocomplete="off" title="Type the video's time and press Enter: only the video moves. Esc cancels"></label>
+      <span>Speed<b id="ck-rate">1×</b></span>
+      <span id="ck-msg" role="status" hidden></span><span id="ck-state" role="status">Not synced</span><span id="ck-edge" hidden></span>
     </div>
     <button type="button" id="pw-play">Play</button>
     <div class="grp" id="pw-rates" role="group" aria-label="Speed">
@@ -151,9 +186,9 @@ footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
     <div class="grp" id="pw-nudge" role="group" aria-label="Nudge the wall against the video">
       <span>Nudge</span><button type="button" data-d="-5" aria-label="Wall back 5 seconds">−5</button><button type="button" data-d="-1" aria-label="Wall back 1 second">−1</button><button type="button" data-d="-0.1" aria-label="Wall back a tenth">−0.1</button><button type="button" data-d="0.1" aria-label="Wall on a tenth">+0.1</button><button type="button" data-d="1" aria-label="Wall on 1 second">+1</button><button type="button" data-d="5" aria-label="Wall on 5 seconds">+5</button>
     </div>
-    <button type="button" id="pw-link" aria-pressed="false" disabled title="Ties the video's time to the wall's time for this session">Link</button>
+    <button type="button" id="pw-link" aria-pressed="false" disabled title="Ties the video's time to the wall's time for this session">Sync</button>
   </div>
-  <p id="pw-hint" hidden>To link: pause the video at a moment you know (the green flag), move the wall to the same moment (strip, Green flag, Lap, Nudge), then press Link. Each session keeps its own link.</p>
+  <p id="pw-hint" hidden>To sync: pause the video at a moment you know (the green flag), move the wall to the same moment (strip, Events, Green flag, Lap, Nudge, or type a clock), then press Sync. Each session keeps its own sync point, saved in Soma with the video.</p>
   <p id="pw-status" role="status" aria-live="polite"></p>
   <progress id="pw-build" hidden></progress>
 </header>
@@ -166,7 +201,16 @@ footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
   <section class="panel" id="p-fuel" aria-label="Pit stop and fuel"></section>
   <section class="panel" id="p-cond" aria-label="Conditions, incidents and iRating"></section>
   <section class="panel" id="p-rel" aria-label="Relative"></section>
-  <section class="panel" id="p-said" aria-label="What Soma said"></section>
+  <section class="panel" id="p-said" aria-label="What Soma said, and the session's events">
+    <div class="tabs" role="tablist" aria-label="What Soma said or the session's events">
+      <button type="button" role="tab" id="tab-said" aria-selected="true" aria-controls="said-body">What Soma said</button><button type="button" role="tab" id="tab-ev" aria-selected="false" aria-controls="ev-panel" tabindex="-1">Events</button>
+    </div>
+    <div id="said-body" role="tabpanel" aria-labelledby="tab-said"></div>
+    <div id="ev-panel" role="tabpanel" aria-labelledby="tab-ev" hidden>
+      <div id="ev-chips" role="group" aria-label="Events shown"><button type="button" data-kind="mine" aria-pressed="true">Your stops</button><button type="button" data-kind="caution" aria-pressed="true">Cautions</button><button type="button" data-kind="incident" aria-pressed="true">Incidents</button><button type="button" data-kind="lap" aria-pressed="true">Laps</button><button type="button" data-kind="car" aria-pressed="true">Other cars</button></div>
+      <ol id="ev-list" aria-label="Events: pick one to jump there"></ol>
+    </div>
+  </section>
   <section class="panel" id="p-stand" aria-label="Standings by class"></section>
 </main>
 <footer>

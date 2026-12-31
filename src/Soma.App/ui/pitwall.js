@@ -3,7 +3,9 @@
 // One file for both pages: /pitwall (the wall, his video docked, floating over it, or popped out) and /pitwall-video.html (the
 // pop-out window, for a second monitor). The wall follows the video's clock, so any playback speed works. Sync: one point per
 // session, { yt: video seconds, rec: session seconds }, and recT = rec + (ytNow - yt). The sums are Soma's (/api/pitwall);
-// this only asks, lines up and draws. The pure part at the top is exported for node tests.
+// this only asks, lines up and draws. His videos and their points are saved in Soma too (12-30, his: "As soon as I paste that
+// link into a recording, that needs to be saved"): a video covers one or more recordings, and picking one loads its video. The
+// browser keeps only how the page looks (where the video plays, the PiP box). The pure part at the top is exported for node tests.
 (() => {
   "use strict";
 
@@ -12,7 +14,10 @@
   // Rule 3: caps on everything read from outside.
   const LIMITS = Object.freeze({
     bodyChars: 96e6, frames: 100000, carsPerFrame: 128, calls: 5000, stops: 2000, classes: 32, carMeta: 128,
-    recordings: 500, sessionsPer: 16, laps: 2000, cautions: 300, marks: 1500, videos: 50, anchorsPer: 12,
+    recordings: 500, sessionsPer: 16, laps: 2000, cautions: 300, marks: 1500, events: 6000, incidents: 500,
+    // Soma's own caps (PitWallVideos): videos a recording lists, recordings a video covers, sync points a video keeps; and the
+    // most points the one-time move out of the browser sends (its old caps, 50 videos of 12).
+    videos: 50, recordingsPer: 12, anchorsPer: 48, migrate: 600,
   });
   // A car's row in a frame (the contract's order).
   const C = Object.freeze({ IDX: 0, POS: 1, CLASS_POS: 2, LAPS: 3, PCT: 4, GAP: 5, LAST: 6, BEST: 7, TYPICAL: 8, STOPS: 9, STATE: 10, RACE_GAP: 11 });
@@ -20,6 +25,8 @@
   const DASH = "–";
   const READ_STALE_MS = 1500; // a video read older than this isn't run forward: the source has gone quiet
   const ID_RE = /^[A-Za-z0-9_-]{11}$/;
+  const KEY_RE = /^\d{8}-\d{6}$/; // a recording's name, 20261229-190919 (PitWallSource.IsKey)
+  const MAX_SECONDS = 7 * 86400; // a sync point's times (PitWallVideos.MaxSeconds)
   const COLOUR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 
   const num = v => typeof v === "number" && Number.isFinite(v);
@@ -221,15 +228,153 @@
   function validateSessions(raw) {
     if (!obj(raw) || !Array.isArray(raw.recordings)) throw new Error("Soma's list of recordings isn't the shape this page reads.");
     return raw.recordings.slice(0, LIMITS.recordings).filter(r => obj(r) && typeof r.key === "string" && r.key).map(r => ({
-      key: r.key, label: str(r.label) ?? r.key,
+      key: r.key, label: str(r.label) ?? r.key, videos: int(r.videos) && r.videos > 0 ? r.videos : 0,
       sessions: (Array.isArray(r.sessions) ? r.sessions.slice(0, LIMITS.sessionsPer) : []).filter(s => obj(s) && int(s.num))
         .map(s => ({ num: s.num, type: str(s.type) ?? "", label: str(s.label) ?? str(s.type) ?? `Session ${s.num}` })),
     })).filter(r => r.sessions.length > 0);
   }
 
+  /** A typed time in seconds: s, m:ss or h:mm:ss (decimals allowed in the last part), a leading − or - for before; null if it
+   *  isn't one. Minutes and seconds after the first part are under 60. */
+  function parseClock(text) {
+    if (typeof text !== "string") return null;
+    const m = text.trim().replace(/^[−–]/, "-").match(/^(-?)(\d{1,6}(?:\.\d+)?|\d{1,4}:\d{1,2}(?:\.\d+)?|\d{1,3}:\d{1,2}:\d{1,2}(?:\.\d+)?)$/);
+    if (!m) return null;
+    const parts = m[2].split(":").map(Number);
+    if (parts.slice(1).some(p => p >= 60)) return null;
+    const s = parts.reduce((acc, p) => acc * 60 + p, 0);
+    return Number.isFinite(s) && s <= MAX_SECONDS ? (m[1] ? -s : s) : null;
+  }
+
+  // ---------- Pure: the session's events, for the Events list (12-30, his: "click green flag and it'll jump to that moment") ----------
+
+  // The kinds an Events chip shows or hides (the flags always show), in the list's order at one moment.
+  const EVENT_KINDS = Object.freeze(["mine", "caution", "incident", "lap", "car"]);
+  const KIND_ORDER = Object.freeze({ flag: 0, caution: 1, mine: 2, incident: 3, lap: 4, car: 5 });
+
+  /** The first frame time at or after `from` whose flag is `flag`; null if none. */
+  function firstFlag(frames, flag, from) {
+    for (let i = Math.max(0, indexAtOrBefore(frames, from)); i < frames.length; i++) if (frames[i].flag === flag && frames[i].t >= from) return frames[i].t;
+    return null;
+  }
+
+  /** Green, white and checkered, and each caution's start and end (an end the data never reaches isn't listed). */
+  function flagEvents(tl) {
+    const out = [], last = tl.frames[tl.frames.length - 1].t;
+    if (num(tl.greenS)) out.push({ t: tl.greenS, kind: "flag", text: "Green flag" });
+    for (const c of tl.cautions) {
+      out.push({ t: c.from, kind: "caution", text: "Caution" });
+      if (c.to < last) out.push({ t: c.to, kind: "caution", text: "Green again", detail: `after ${clockText(c.to - c.from)}` });
+    }
+    const white = firstFlag(tl.frames, "white", tl.startS), checkered = num(tl.checkeredS) ? tl.checkeredS : firstFlag(tl.frames, "checkered", tl.startS);
+    if (num(white)) out.push({ t: white, kind: "flag", text: "White flag" });
+    if (num(checkered)) out.push({ t: checkered, kind: "flag", text: "Checkered flag" });
+    return out;
+  }
+
+  /** When his car is back on track after a stop: the first frame after it's been off the track; null if the data ends first. */
+  function stopOut(tl, stop) {
+    let wasIn = false;
+    for (let i = Math.max(0, indexAtOrBefore(tl.frames, stop.t)); i < tl.frames.length; i++) {
+      const row = tl.frames[i].cars.find(r => r[C.IDX] === tl.me);
+      if (row && row[C.STATE] !== STATE.TRACK) wasIn = true;
+      else if (row && wasIn) return tl.frames[i].t;
+    }
+    return null;
+  }
+
+  /** His stops, in and out; every other car's, named, his class before the others at the same moment. */
+  function stopEvents(tl) {
+    const out = [], myClass = tl.carMap.get(tl.me)?.classId ?? -1;
+    for (const s of tl.stops) {
+      const lap = int(s.lap) ? `lap ${s.lap}` : "", still = num(s.stationaryS) ? `${s.stationaryS.toFixed(1)} s stopped` : "";
+      if (s.idx === tl.me) {
+        out.push({ t: s.t, kind: "mine", text: "Your stop: in", detail: lap });
+        const back = stopOut(tl, s);
+        if (num(back)) out.push({ t: back, kind: "mine", text: "Your stop: out", detail: [still, s.tyres].filter(Boolean).join(", ") });
+        continue;
+      }
+      const m = tl.carMap.get(s.idx), classId = m?.classId ?? -1;
+      out.push({ t: s.t, kind: "car", text: `${m ? `#${m.number} ${m.short}` : `Car ${s.idx}`} pits`, detail: [lap, still].filter(Boolean).join(", "), classId, mine: classId === myClass });
+    }
+    return out;
+  }
+
+  /** Each of his incidents: what it added and his total. */
+  function incidentEvents(frames) {
+    const out = [];
+    let was = null;
+    for (const f of frames) {
+      const n = f.me?.incidents;
+      if (!num(n)) continue;
+      if (num(was) && n > was && out.length < LIMITS.incidents) out.push({ t: f.t, kind: "incident", text: `+${n - was}x`, detail: `${n}x total` });
+      was = n;
+    }
+    return out;
+  }
+
+  /** The session's events in time order (rule 3: capped): flags and cautions, his stops, incidents and laps, other cars' stops. */
+  function buildEvents(tl) {
+    const laps = tl.laps.map(l => ({ t: l.t, kind: "lap", text: `Lap ${l.lap} done` }));
+    const all = [...flagEvents(tl), ...stopEvents(tl), ...incidentEvents(tl.frames), ...laps].filter(e => num(e.t));
+    const rank = e => KIND_ORDER[e.kind] * 2 + (e.kind === "car" && !e.mine ? 1 : 0);
+    return all.sort((a, b) => a.t - b.t || rank(a) - rank(b)).slice(0, LIMITS.events);
+  }
+
+  /** The events a set of chips shows ({ mine: true, ... }); the flags always. */
+  const shownEvents = (events, on) => events.filter(e => e.kind === "flag" || on?.[e.kind] !== false);
+
+  // ---------- Pure: his saved videos (Soma's /api/pitwall/videos) ----------
+
+  /** "20261229-190919|2" into its recording and session; null when it isn't one. */
+  function splitAnchorId(id) {
+    const m = typeof id === "string" ? id.match(/^(\d{8}-\d{6})\|(\d{1,2})$/) : null;
+    return m ? { key: m[1], session: Number(m[2]) } : null;
+  }
+  const goodTimes = a => obj(a) && num(a.yt) && num(a.rec) && a.yt >= 0 && a.yt <= MAX_SECONDS && Math.abs(a.rec) <= MAX_SECONDS;
+
+  /** A video as Soma answers it, as the page uses it: { id, recordings, anchors: [{ id: "key|session", yt, rec }] }; null if it
+   *  isn't one. Points for a recording it doesn't cover are dropped, as Soma drops them. */
+  function cleanVideo(raw) {
+    if (!obj(raw) || !ID_RE.test(raw.id ?? "")) return null;
+    const recordings = (Array.isArray(raw.recordings) ? raw.recordings.slice(0, LIMITS.recordingsPer) : []).filter(k => KEY_RE.test(k ?? ""));
+    const anchors = Object.entries(obj(raw.anchors) ?? {}).slice(0, LIMITS.anchorsPer)
+      .filter(([id, a]) => recordings.includes(splitAnchorId(id)?.key) && goodTimes(a)).map(([id, a]) => ({ id, yt: a.yt, rec: a.rec }));
+    return { id: raw.id, recordings: [...new Set(recordings)], anchors };
+  }
+
+  /** A recording's videos, the most recently used first (Soma's order). */
+  function validateVideos(raw) {
+    if (!obj(raw) || !Array.isArray(raw.videos)) throw new Error("Soma's list of videos isn't the shape this page reads.");
+    return raw.videos.slice(0, LIMITS.videos).map(cleanVideo).filter(Boolean);
+  }
+
+  /** The video with one session's point set (point) or cleared (null): what the page shows while Soma saves it. */
+  function withAnchor(video, id, point) {
+    if (!video || !splitAnchorId(id)) return video;
+    const anchors = video.anchors.filter(a => a.id !== id);
+    if (point && goodTimes(point)) anchors.push({ id, yt: point.yt, rec: point.rec });
+    const key = splitAnchorId(id).key, recordings = point && !video.recordings.includes(key) ? [...video.recordings, key] : video.recordings;
+    return { ...video, recordings, anchors };
+  }
+
+  /** The points this browser kept before Soma did ({ [videoId]: { ["key|session"]: { yt, rec } } }), as Soma's anchor asks;
+   *  anything malformed is left out. */
+  function migrationAsks(raw) {
+    const asks = [];
+    for (const [id, forVideo] of Object.entries(obj(raw) ?? {}).slice(0, LIMITS.videos)) {
+      if (!ID_RE.test(id)) continue;
+      for (const [at, a] of Object.entries(obj(forVideo) ?? {}).slice(0, LIMITS.anchorsPer)) {
+        const where = splitAnchorId(at);
+        if (where && goodTimes(a) && asks.length < LIMITS.migrate) asks.push({ id, key: where.key, session: where.session, yt: a.yt, rec: a.rec });
+      }
+    }
+    return asks;
+  }
+
   const PURE = {
     LIMITS, C, parseVideoId, toRec, toYt, extrapolate, pickAnchor, indexAtOrBefore, clockText, lapTime, signed,
-    validateTimeline, validateSessions, lapCrossings, cautionSpans,
+    validateTimeline, validateSessions, lapCrossings, cautionSpans, buildEvents, shownEvents, EVENT_KINDS, parseClock, splitAnchorId, cleanVideo, validateVideos, withAnchor, migrationAsks,
   };
   if (typeof module === "object" && module.exports) { module.exports = PURE; return; }
 
@@ -237,7 +382,12 @@
 
   const $ = id => document.getElementById(id);
   const CHANNEL = "soma-pitwall";
-  const KEYS = Object.freeze({ anchors: "soma.pitwall.anchors", video: "soma.pitwall.video", mode: "soma.pitwall.mode", pip: "soma.pitwall.pip", pick: "soma.pitwall.pick", follow: "soma.pitwall.follow" });
+  // How the page looks, kept in the browser; the videos and their points are Soma's. OLD: what the browser kept before (12-30),
+  // moved into Soma once, then dropped.
+  const KEYS = Object.freeze({
+    mode: "soma.pitwall.mode", pip: "soma.pitwall.pip", pick: "soma.pitwall.pick", follow: "soma.pitwall.follow", events: "soma.pitwall.events", tab: "soma.pitwall.tab",
+  });
+  const OLD = Object.freeze({ anchors: "soma.pitwall.anchors", video: "soma.pitwall.video" });
 
   /** A stored value, or the fallback when it's missing or unreadable (said in the console, never thrown: the page still works). */
   function loadStored(key, fallback) {
@@ -247,30 +397,28 @@
   }
   const store = (key, v) => localStorage.setItem(key, JSON.stringify(v));
 
-  // The linked points: { [videoId]: { ["key|session"]: { yt, rec, at } } }, capped per video and in videos.
-  function allAnchors() { return obj(loadStored(KEYS.anchors, {})) ?? {}; }
-  function anchorsOf(videoId) {
-    const forVideo = obj(allAnchors()[videoId]) ?? {};
-    return Object.entries(forVideo).filter(([, a]) => obj(a) && num(a.yt) && num(a.rec)).map(([id, a]) => ({ id, yt: a.yt, rec: a.rec, at: numOr(a.at, 0) }));
+  /** Soma's answer to a request: its status and JSON body; refused past maxChars. A body that isn't JSON is an Error. */
+  async function readAnswer(r, maxChars) {
+    const len = Number(r.headers.get("content-length"));
+    if (num(len) && len > maxChars) throw new Error(`Soma's answer is ${Math.round(len / 1e6)} MB, more than the page reads.`);
+    const text = await r.text();
+    if (text.length > maxChars) throw new Error("Soma's answer is more than the page reads.");
+    return { status: r.status, ok: r.ok, body: text ? JSON.parse(text) : null };
   }
-  const newest = m => Math.max(0, ...Object.values(m).map(a => numOr(a?.at, 0)));
-  function keepNewest(map, cap, age) {
-    const keys = Object.keys(map).sort((a, b) => age(map[b]) - age(map[a]));
-    for (const k of keys.slice(cap)) delete map[k];
+
+  async function getJson(url, ms, maxChars) {
+    return readAnswer(await fetch(url, { signal: AbortSignal.timeout(ms) }), maxChars);
   }
-  function saveAnchor(videoId, id, a) {
-    const all = allAnchors(), forVideo = obj(all[videoId]) ?? {};
-    forVideo[id] = { yt: a.yt, rec: a.rec, at: Date.now() };
-    keepNewest(forVideo, LIMITS.anchorsPer, x => numOr(x?.at, 0));
-    all[videoId] = forVideo;
-    keepNewest(all, LIMITS.videos, m => newest(obj(m) ?? {}));
-    store(KEYS.anchors, all);
-  }
-  function dropAnchor(videoId, id) {
-    const all = allAnchors();
-    if (!obj(all[videoId])) return;
-    delete all[videoId][id];
-    store(KEYS.anchors, all);
+
+  /** A change sent to Soma as JSON; Soma's answer, or an Error with its reason and status (400: the ask is wrong, it never will be). */
+  async function sendJson(url, body) {
+    const r = await readAnswer(await fetch(url, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000),
+    }), 1e6);
+    if (r.ok) return r.body;
+    const e = new Error(str(r.body?.error) ?? `Soma answered ${r.status}.`);
+    e.status = r.status;
+    throw e;
   }
 
   // The one load of YouTube's player API, shared by every player on the page; cleared on failure so it can be tried again.
@@ -359,16 +507,21 @@
 
   // The wall's state, shared by its parts:
   // recordings: Soma's list; tl: the session drawn (null while it loads); cache: the last two timelines by "key|session";
-  // pickId: the session shown; follow: the session follows the video's linked points; videoId: his video; mode: docked, pip,
-  // popout or none; source: where the video's time comes from (a player here, or the pop-out over the channel); popup: the
-  // pop-out window; own: the wall's own clock (no video, or not linked yet); loading: the latest load, so a late answer is dropped;
-  // drawn: each panel's last HTML, so the DOM changes only when the text does; wasLinked / lastRecT: last tick's, for a smooth
-  // hand-over to the own clock; seekAtMs: the last seek sent while dragging the strip; dragging: the strip is held;
-  // starting: the latest player start, so an older one finishing late is thrown away.
+  // pickId: the session shown; follow: the session follows the video's linked points; video: his video shown, as Soma saved it
+  // (cleanVideo; null with none), changed here first while Soma saves a point; keyVideos: the videos of the recording shown, the
+  // latest first; mode: docked, pip, popout or none; source: where the video's time comes from (a player here, or the pop-out over
+  // the channel); popup: the pop-out window; own: the wall's own clock (no video, or not linked yet); loading: the latest load, so a
+  // late answer is dropped; videoLoads, writes: the same for a recording's videos and for points sent; drawn: each panel's last
+  // HTML, so the DOM changes only when the text does; wasLinked / lastRecT: last tick's, for a smooth hand-over to the own clock;
+  // seekAtMs: the last seek sent while dragging the strip; dragging: the strip is held; starting: the latest player start, so an
+  // older one finishing late is thrown away; pickers: the session, video and add-to dropdowns; removeAtMs: when Remove was first
+  // pressed (a second press within 5 s removes); events / evShown: the session's events and those the chips show; evOn: the chips;
+  // evAt: the highlighted one's index in evShown; evUserAtMs: when he last scrolled or touched the list (it isn't moved for 4 s).
   const S = {
-    recordings: [], tl: null, cache: new Map(), pickId: "", follow: true, videoId: null, mode: "docked", source: null, popup: null,
-    own: { recT: 0, atMs: 0, rate: 1, playing: false }, loading: 0, drawn: new Map(), wasLinked: false, lastRecT: 0, seekAtMs: 0,
-    dragging: false, lastKey: "", picker: null, channel: null, starting: 0,
+    recordings: [], tl: null, cache: new Map(), pickId: "", follow: true, video: null, keyVideos: [], mode: "docked", source: null,
+    popup: null, own: { recT: 0, atMs: 0, rate: 1, playing: false }, loading: 0, videoLoads: 0, writes: 0, drawn: new Map(),
+    wasLinked: false, lastRecT: 0, seekAtMs: 0, dragging: false, lastKey: "", picker: null, vidPicker: null, addPicker: null,
+    channel: null, starting: 0, removeAtMs: 0, events: [], evShown: [], evOn: {}, evAt: -1, evUserAtMs: 0,
   };
   const OWN_RATES = [0.5, 1, 2, 4, 8];
   const MODES = ["docked", "pip", "popout", "none"];
@@ -385,24 +538,18 @@
   }
   function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
 
-  async function getJson(url, ms, maxChars) {
-    const r = await fetch(url, { signal: AbortSignal.timeout(ms) });
-    const len = Number(r.headers.get("content-length"));
-    if (num(len) && len > maxChars) throw new Error(`Soma's answer is ${Math.round(len / 1e6)} MB, more than the page reads.`);
-    const text = await r.text();
-    if (text.length > maxChars) throw new Error("Soma's answer is more than the page reads.");
-    const body = text ? JSON.parse(text) : null;
-    return { status: r.status, ok: r.ok, body };
-  }
-
   // The own clock: no video, or the video isn't linked to this session yet.
   const ownNow = now => S.own.playing ? S.own.recT + (now - S.own.atMs) / 1000 * S.own.rate : S.own.recT;
   function setOwn(recT, now, patch = {}) { S.own = { ...S.own, ...patch, recT, atMs: now }; }
 
+  const videoId = () => S.video?.id ?? null;
+  const anchorsOf = () => S.video?.anchors ?? [];
+  const keyOf = id => String(id ?? "").split("|")[0];
+
   /** The linked point for the session shown, when his video is the clock. */
   function linkedAnchor() {
-    if (!S.videoId || !S.source?.read || !S.pickId) return null;
-    return anchorsOf(S.videoId).find(a => a.id === S.pickId) ?? null;
+    if (!S.video || !S.source?.read || !S.pickId) return null;
+    return anchorsOf().find(a => a.id === S.pickId) ?? null;
   }
   const videoNow = now => S.source ? extrapolate(S.source.read, now) : null;
   function currentRecT(now, anchor) {
@@ -474,6 +621,8 @@
     S.drawn.clear();
     S.lastKey = "";
     drawStrip(tl);
+    S.events = buildEvents(tl);
+    drawEvents();
     if (!linkedAnchor() && !(S.own.recT >= tl.startS && S.own.recT <= tl.endS)) setOwn(tl.greenS ?? tl.startS, performance.now(), { playing: false });
     const dropped = [b.frames ? `${b.frames} frames` : "", b.rows ? `${b.rows} car rows` : ""].filter(Boolean).join(" and ");
     setStatus(dropped ? `${tl.track}: ${dropped} were malformed and left out.` : `${tl.track} · ${tl.type}`, !!dropped);
@@ -481,20 +630,25 @@
   }
 
   function clearWall() {
-    for (const id of ["p-stand", "p-fuel", "p-cond", "p-rel", "p-said", "tm-marks"]) setHtml($(id), "");
+    for (const id of ["p-stand", "p-fuel", "p-cond", "p-rel", "said-body", "ev-list", "tm-marks"]) setHtml($(id), "");
     S.lastKey = "";
+    S.events = [];
+    S.evShown = [];
+    S.evAt = -1;
   }
 
   // ---------- Choosing the session; following the video ----------
 
   const sessionId = (rec, s) => `${rec.key}|${s.num}`;
+  /** Each session to pick; a recording with a video saved is marked ▶, a session linked to the video shown says so. */
   function pickerItems() {
-    const linked = new Set(S.videoId ? anchorsOf(S.videoId).map(a => a.id) : []);
+    const linked = new Set(anchorsOf().map(a => a.id));
     const items = [];
     for (const rec of S.recordings) {
+      const mark = rec.videos > 0 ? ` · ▶ ${rec.videos === 1 ? "video" : `${rec.videos} videos`}` : "";
       for (const s of rec.sessions) {
         const id = sessionId(rec, s);
-        items.push({ value: id, title: `${rec.label} · ${s.label}`, detail: `${s.type}${linked.has(id) ? " · linked to this video" : ""}` });
+        items.push({ value: id, title: `${rec.label} · ${s.label}`, detail: `${s.type}${mark}${linked.has(id) ? " · synced to this video" : ""}` });
       }
     }
     return items;
@@ -504,6 +658,7 @@
     if (!id) return;
     if (manual) { S.follow = false; store(KEYS.follow, false); }
     if (id === S.pickId) { drawFollow(); return; }
+    if (keyOf(id) !== keyOf(S.pickId)) void videosFor(keyOf(id)); // videosFor shows its own failures
     // Leaving a session: the own clock starts where the new one's point says, else at its green flag (onTimeline).
     S.pickId = id;
     store(KEYS.pick, id);
@@ -513,13 +668,13 @@
   }
 
   function followVideo(now) {
-    if (!S.follow || !S.videoId) return;
-    const a = pickAnchor(anchorsOf(S.videoId), videoNow(now));
+    if (!S.follow || !S.video) return;
+    const a = pickAnchor(anchorsOf(), videoNow(now));
     if (a && a.id !== S.pickId && S.recordings.some(r => r.sessions.some(s => sessionId(r, s) === a.id))) selectSession(a.id, false);
   }
 
   function drawFollow() {
-    const btn = $("pw-follow"), has = !!S.videoId && anchorsOf(S.videoId).length > 0;
+    const btn = $("pw-follow"), has = anchorsOf().length > 0;
     btn.hidden = !has;
     btn.setAttribute("aria-pressed", String(S.follow));
   }
@@ -544,13 +699,13 @@
   // ---------- The video: load, modes, the pop-out channel ----------
 
   async function startLocal(at, playing) {
-    const id = S.videoId, token = ++S.starting;
+    const id = videoId(), token = ++S.starting;
     stopSource();
     if (!id) return;
     try {
       const src = await makeLocalSource($("vid-host"), id, at);
       // A newer start, another video or another place since: this player isn't wanted (left alive, it would play on unseen).
-      if (token !== S.starting || S.videoId !== id || (S.mode !== "docked" && S.mode !== "pip")) { src.destroy(); return; }
+      if (token !== S.starting || videoId() !== id || (S.mode !== "docked" && S.mode !== "pip")) { src.destroy(); return; }
       S.source = src;
       if (playing) waitThen(src, () => src.play());
     } catch (e) {
@@ -587,15 +742,15 @@
     if (!obj(m) || parseVideoId(m.v ?? "") !== m.v) return;
     if (m.type === "closed") { if (S.mode === "popout") setMode("docked"); return; }
     if (m.type !== "time" || !num(m.yt) || !num(m.rate)) return;
-    if (S.mode !== "popout") adoptPopout(m.v); // a pop-out left open from before a reload
+    if (m.v !== videoId()) return; // a pop-out left open on another recording's video: it isn't this wall's clock
+    if (S.mode !== "popout") adoptPopout(); // a pop-out left open from before a reload
     if (S.source?.kind !== "remote" || S.source.id !== m.v) S.source = remoteSource(m.v);
     S.source.read = { yt: m.yt, rate: m.rate, playing: m.playing === true, atMs: performance.now() };
     if (Array.isArray(m.rates)) S.source.rates = m.rates.filter(num).slice(0, 16);
   }
 
-  function adoptPopout(v) {
+  function adoptPopout() {
     stopSource();
-    S.videoId = v;
     S.mode = "popout";
     drawMode();
   }
@@ -610,39 +765,215 @@
     if (mode !== "popout") store(KEYS.mode, mode);
     drawMode();
     if (mode === "popout" || mode === "none") stopSource(); // the player here goes, or its sound plays on hidden
-    if (mode === "popout") S.source = remoteSource(S.videoId);
+    if (mode === "popout") S.source = remoteSource(videoId());
     else if (mode !== "none" && S.source?.kind !== "local") void startLocal(yt, playing); // startLocal shows its own failures
   }
 
   /** Opens the pop-out where the video is (playing on if it was, when the browser lets it). */
   function openPopout(yt, playing) {
-    if (!S.videoId) { setStatus("Load a video first, then pop it out.", true); return false; }
+    if (!videoId()) { setStatus("Add this recording's video first, then pop it out.", true); return false; }
     const at = `${num(yt) ? `&t=${Math.floor(yt)}` : ""}${playing ? "&play=1" : ""}`;
-    const w = window.open(`/pitwall-video.html?v=${S.videoId}${at}`, "soma-pitwall-video", "popup,width=1280,height=760");
+    const w = window.open(`/pitwall-video.html?v=${videoId()}${at}`, "soma-pitwall-video", "popup,width=1280,height=760");
     if (!w) { setStatus("The browser blocked the pop-out: allow pop-ups for this page, then press Pop out again.", true); return false; }
     S.popup = w;
     return true;
   }
 
   function drawMode() {
-    const shown = S.videoId ? S.mode : "none"; // no video loaded is "No video", whatever mode is saved
+    const shown = S.video ? S.mode : "none"; // no video loaded is "No video", whatever mode is saved
     document.body.dataset.mode = shown;
     for (const b of document.querySelectorAll("#pw-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === shown));
     $("vid-pop").hidden = S.mode !== "pip";
     placePip();
   }
 
-  function loadVideo(text) {
-    const id = parseVideoId(text);
+  /** Plays a video here or in the pop-out, from at (video seconds). A new player only when the video changes. */
+  function playVideo(id, at) {
+    if (S.mode === "popout" && S.source) { S.source.load(id, at); S.source = remoteSource(id); return; }
+    if (S.mode !== "none") void startLocal(at, false); // startLocal shows its own failures
+  }
+
+  /** The video shown, or none: the player follows. show: he asked for it (pasted), so "No video" gives way to docked. */
+  function showVideo(video, show = false) {
+    const was = videoId();
+    S.video = video;
+    S.removeAtMs = 0;
+    drawVideoBar();
+    drawFollow();
+    S.picker.set(pickerItems());
+    if (!video) {
+      if (S.mode === "popout") { S.popup?.close(); S.popup = null; S.mode = "docked"; }
+      stopSource();
+      drawMode();
+      return;
+    }
+    if (show && S.mode === "none") { S.mode = "docked"; store(KEYS.mode, "docked"); }
+    drawMode();
+    if (video.id === was && S.source) return;
+    const point = video.anchors.find(a => a.id === S.pickId);
+    playVideo(video.id, point ? point.yt : 0); // where he linked this session, else the start
+  }
+
+  // ---------- His videos, saved in Soma: a recording's, pasted, added to another, removed ----------
+
+  /** A recording's videos from Soma; the one shown stays if it covers this recording too (Follow video moving between
+   *  recordings), else the recording's latest. */
+  async function videosFor(key) {
+    const token = ++S.videoLoads;
+    try {
+      const r = await getJson(`/api/pitwall/videos?key=${encodeURIComponent(key)}`, 10000, 2e6);
+      if (!r.ok) throw new Error(str(r.body?.error) ?? `Soma answered ${r.status}.`);
+      if (token !== S.videoLoads) return;
+      S.keyVideos = validateVideos(r.body);
+      setCount(key, S.keyVideos.length);
+      const keep = S.video && S.keyVideos.some(v => v.id === S.video.id) ? S.video : null;
+      showVideo(keep ?? S.keyVideos[0] ?? null);
+    } catch (e) {
+      if (token === S.videoLoads) setStatus(`This recording's videos didn't load: ${e.message}`, true);
+    }
+  }
+
+  /** How many videos a recording has, for the picker's mark. */
+  function setCount(key, n) {
+    const rec = S.recordings.find(r => r.key === key);
+    if (rec) rec.videos = Math.max(0, n);
+  }
+  const recLabel = key => S.recordings.find(r => r.key === key)?.label ?? key;
+
+  /** Soma's answer for a video: it replaces the one shown and its place in the recording's list. */
+  function tookVideo(raw) {
+    const v = cleanVideo(raw);
+    if (!v) throw new Error("Soma's answer isn't a video.");
+    S.keyVideos = [v, ...S.keyVideos.filter(x => x.id !== v.id)].slice(0, LIMITS.videos);
+    return v;
+  }
+
+  /** A pasted link is saved with the recording shown, and shown. */
+  async function attachPasted(text) {
+    const id = parseVideoId(text), key = keyOf(S.pickId);
     if (!id) { setStatus("That isn't a YouTube link: paste the address of the video (youtube.com/watch?v=… or youtu.be/…).", true); return; }
-    S.videoId = id;
-    store(KEYS.video, id);
+    if (!key) { setStatus("Pick a recording first: the video is saved with it.", true); return; }
+    try {
+      const raw = await sendJson("/api/pitwall/video", { key, id });
+      if (keyOf(S.pickId) !== key) return; // he moved on: it's saved, the other recording shows its own
+      const v = tookVideo(raw);
+      setCount(key, S.keyVideos.length);
+      showVideo(v, true);
+      setStatus(`Video saved with ${recLabel(key)}: picking this recording loads it.`);
+    } catch (e) {
+      setStatus(`Video not saved: ${e.message}`, true);
+    }
+  }
+
+  /** The video shown, added to another recording (a stream with practice from one and the race from another). */
+  async function addToRecording(key) {
+    const v = S.video;
+    S.addPicker.set(addItems(), null);
+    S.addPicker.box.value = ""; // the picker keeps a focused box's text; this one is an action, not a choice
+    if (!v || !key) return;
+    try {
+      const was = v.recordings.includes(key), saved = cleanVideo(await sendJson("/api/pitwall/video", { key, id: v.id }));
+      if (!saved) throw new Error("Soma's answer isn't a video.");
+      const rec = S.recordings.find(r => r.key === key);
+      if (rec && !was) rec.videos++;
+      if (videoId() === saved.id) { S.video = { ...S.video, recordings: saved.recordings }; drawVideoBar(); S.picker.set(pickerItems()); }
+      setStatus(`This video is on ${recLabel(key)} too: pick its session, line it up and Sync.`);
+    } catch (e) {
+      setStatus(`Not added: ${e.message}`, true);
+    }
+  }
+
+  /** Another of this recording's videos (it becomes the latest). */
+  async function chooseVideo(id) {
+    const key = keyOf(S.pickId), v = S.keyVideos.find(x => x.id === id);
+    if (!v || !key) return;
+    try {
+      const raw = await sendJson("/api/pitwall/video", { key, id });
+      if (keyOf(S.pickId) === key) showVideo(tookVideo(raw));
+    } catch (e) {
+      setStatus(`Not switched: ${e.message}`, true);
+    }
+  }
+
+  /** Remove was pressed once, within the last 5 s. */
+  const asking = now => S.removeAtMs > 0 && now - S.removeAtMs < 5000;
+
+  /** Takes the video off this recording, with its points here; the first press asks, a second within 5 s removes. */
+  async function removeFromRecording() {
+    const v = S.video, key = keyOf(S.pickId), now = performance.now();
+    if (!v || !key) return;
+    if (!asking(now)) { S.removeAtMs = now; drawVideoBar(); setTimeout(drawVideoBar, 5100); return; }
+    S.removeAtMs = 0;
+    try {
+      await sendJson("/api/pitwall/video/detach", { key, id: v.id });
+      S.keyVideos = S.keyVideos.filter(x => x.id !== v.id);
+      setCount(key, S.keyVideos.length);
+      if (keyOf(S.pickId) === key) showVideo(S.keyVideos[0] ?? null);
+      setStatus(`Video removed from ${recLabel(key)}, with its sync points there. Paste it again to put it back.`);
+    } catch (e) {
+      setStatus(`Not removed: ${e.message}`, true);
+      drawVideoBar();
+    }
+  }
+
+  /** The recordings the video shown could be added to: the ones it doesn't cover. */
+  function addItems() {
+    const on = new Set(S.video?.recordings ?? []);
+    return S.recordings.filter(r => !on.has(r.key)).map(r => ({ value: r.key, title: r.label, detail: r.sessions.map(x => x.label).join(", ") }));
+  }
+
+  function drawVideoBar() {
+    const v = S.video, key = keyOf(S.pickId), others = v ? v.recordings.filter(k => k !== key) : [];
+    $("pw-url").value = v ? `https://www.youtube.com/watch?v=${v.id}` : "";
+    $("pw-vids").hidden = !v;
+    $("pw-vid-pick").hidden = S.keyVideos.length < 2;
+    S.vidPicker.set(S.keyVideos.map((x, i) => ({ value: x.id, title: `youtu.be/${x.id}`, detail: i === 0 ? "the latest" : "" })), v?.id ?? null);
+    S.addPicker.set(addItems(), null);
+    setText($("pw-vid-also"), others.length ? `Also on ${others.map(recLabel).join(", ")}` : "");
+    $("pw-vid-also").hidden = others.length === 0;
+    const ask = asking(performance.now());
+    setText($("pw-vid-remove"), ask ? "Press again to remove" : "Remove from this recording");
+    $("pw-vid-remove").classList.toggle("warn", ask);
+  }
+
+  /** One session's point, shown at once and saved in Soma (null clears it). A failed save says so and reloads Soma's copy. */
+  async function writeAnchor(id, point) {
+    const where = splitAnchorId(id), v = S.video;
+    if (!where || !v) return;
+    S.video = withAnchor(v, id, point);
     S.picker.set(pickerItems());
     drawFollow();
-    if (S.mode === "none") { S.mode = "docked"; store(KEYS.mode, "docked"); }
-    drawMode();
-    if (S.mode === "popout" && S.source) { S.source.load(id, 0); S.source = remoteSource(id); return; }
-    void startLocal(0, false); // startLocal shows its own failures
+    const token = ++S.writes;
+    try {
+      const raw = await sendJson("/api/pitwall/anchor", { id: v.id, key: where.key, session: where.session, yt: point?.yt ?? null, rec: point?.rec ?? null });
+      const saved = cleanVideo(raw);
+      if (token === S.writes && saved && videoId() === saved.id) S.video = saved;
+    } catch (e) {
+      setStatus(`Sync not saved: ${e.message}`, true);
+      if (token === S.writes) void videosFor(keyOf(S.pickId)); // Soma's copy back; videosFor shows its own failures
+    }
+  }
+
+  /** Once: the points this browser kept before Soma did are sent to Soma, then dropped here. Kept if Soma didn't answer, to try
+   *  again next time; one Soma refuses (400) never will be saved, so it doesn't hold the rest back. */
+  async function migrateAnchors() {
+    const raw = loadStored(OLD.anchors, null);
+    if (raw === null) { localStorage.removeItem(OLD.video); return; }
+    const asks = migrationAsks(raw);
+    let failed = 0;
+    for (const a of asks) {
+      try {
+        // eslint-disable-next-line no-await-in-loop -- one at a time: each point is a write of Soma's file
+        await sendJson("/api/pitwall/anchor", a);
+      } catch (e) {
+        if (e.status !== 400) failed++;
+        console.warn(`Pit wall: the browser's sync point ${a.key}|${a.session} not moved into Soma`, e);
+      }
+    }
+    if (failed > 0) { setStatus(`${failed} of the sync points this browser kept didn't reach Soma: they stay here and are sent next time.`, true); return; }
+    localStorage.removeItem(OLD.anchors);
+    localStorage.removeItem(OLD.video);
+    if (asks.length) setStatus(`Moved ${asks.length} sync point${asks.length === 1 ? "" : "s"} from this browser into Soma: each recording now loads its own video.`);
   }
 
   // ---------- Picture-in-picture: drag and resize, remembered ----------
@@ -855,7 +1186,7 @@
     const at = t => clockText(t - (tl.greenS ?? tl.startS));
     const li = (c, i) => `<li class="${c.who}${i === 0 && recT - c.t < 5 ? " now" : ""}"><span class="who">${c.who === "spotter" ? "Spotter" : "Engineer"}</span>`
       + `<time>${at(c.t)}</time><span class="txt">${esc(c.text)}</span></li>`;
-    return `<h2>What Soma said</h2><ol class="said">${last.map(li).join("") || `<li class="none">Nothing said yet.</li>`}</ol>`;
+    return `<ol class="said">${last.map(li).join("") || `<li class="none">Nothing said yet.</li>`}</ol>`;
   }
 
   function renderWall(recT) {
@@ -869,7 +1200,113 @@
     setHtml($("p-fuel"), fuelHtml(frame));
     setHtml($("p-cond"), condHtml(tl, frame));
     setHtml($("p-rel"), relativeHtml(tl, frame));
-    setHtml($("p-said"), saidHtml(tl, recT));
+    setHtml($("said-body"), saidHtml(tl, recT));
+  }
+
+  // ---------- Events: a click jumps there (his, 12-30) ----------
+
+  const EV_LABEL = Object.freeze({ mine: "Your stops", caution: "Cautions", incident: "Incidents", lap: "Laps", car: "Other cars" });
+
+  /** The chips with their counts, and the list the chips show; the highlight is drawn again by the next tick. */
+  function drawEvents() {
+    const tl = S.tl;
+    S.evShown = shownEvents(S.events, S.evOn);
+    S.evAt = -1;
+    for (const b of document.querySelectorAll("#ev-chips button")) {
+      const k = b.dataset.kind, n = S.events.filter(e => e.kind === k).length;
+      b.setAttribute("aria-pressed", String(S.evOn[k] !== false));
+      const html = `${EV_LABEL[k]} <small>${n}</small>`;
+      if (b.innerHTML !== html) b.innerHTML = html;
+    }
+    if (!tl) { setHtml($("ev-list"), ""); return; }
+    const at = t => clockText(t - (tl.greenS ?? tl.startS));
+    const li = (e, i) => `<li class="ev-${e.kind}"><button type="button" data-i="${i}"><time>${at(e.t)}</time>`
+      + `${e.kind === "car" ? chip(tl, e.classId, "") : ""}<span class="what">${esc(e.text)}</span>${e.detail ? `<small>${esc(e.detail)}</small>` : ""}</button></li>`;
+    setHtml($("ev-list"), S.evShown.map(li).join("") || `<li class="none">No events of these kinds.</li>`);
+  }
+
+  /** The event at or just before the wall's time is marked, and kept in view unless he's been scrolling the list. */
+  function drawEventNow(recT, now) {
+    if ($("ev-panel").hidden || !S.tl) return;
+    const k = indexAtOrBefore(S.evShown, recT);
+    if (k === S.evAt) return;
+    const list = $("ev-list"), was = list.querySelector('[aria-current="true"]'), btn = k >= 0 ? list.querySelector(`button[data-i="${k}"]`) : null;
+    was?.removeAttribute("aria-current");
+    S.evAt = k;
+    if (!btn) return;
+    btn.setAttribute("aria-current", "true");
+    if (S.evUserAtMs > 0 && now - S.evUserAtMs < 4000) return; // he's reading another part of the list (0: he hasn't)
+    const top = btn.offsetTop, h = btn.offsetHeight;
+    if (top < list.scrollTop || top + h > list.scrollTop + list.clientHeight) list.scrollTop = Math.max(0, top - list.clientHeight / 3);
+  }
+
+  function wireEvents() {
+    const list = $("ev-list"), saved = obj(loadStored(KEYS.events, null)) ?? {};
+    for (const k of EVENT_KINDS) S.evOn[k] = saved[k] !== false;
+    list.addEventListener("click", e => {
+      const b = e.target.closest("button[data-i]"), ev = b ? S.evShown[Number(b.dataset.i)] : null;
+      if (!ev) return;
+      S.evUserAtMs = 0;
+      seekRec(ev.t); // as the strip and Green flag do: linked, the video seeks there
+    });
+    for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) list.addEventListener(type, () => { S.evUserAtMs = performance.now(); }, { passive: true });
+    for (const b of document.querySelectorAll("#ev-chips button")) {
+      b.addEventListener("click", () => {
+        S.evOn[b.dataset.kind] = S.evOn[b.dataset.kind] === false;
+        store(KEYS.events, S.evOn);
+        drawEvents();
+      });
+    }
+    const tabs = [$("tab-said"), $("tab-ev")];
+    const show = (tab, focus) => {
+      for (const t of tabs) { t.setAttribute("aria-selected", String(t === tab)); t.tabIndex = t === tab ? 0 : -1; $(t.getAttribute("aria-controls")).hidden = t !== tab; }
+      store(KEYS.tab, tab.id);
+      S.evAt = -1;
+      if (focus) tab.focus();
+    };
+    for (const t of tabs) {
+      t.addEventListener("click", () => show(t, false));
+      t.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); show(tabs[1 - tabs.indexOf(t)], true); } });
+    }
+    show(tabs.find(t => t.id === str(loadStored(KEYS.tab, null))) ?? tabs[0], false);
+  }
+
+  // ---------- The clocks: typed into, Enter jumps there (his, 12-30: "type the time i want to link with"; Sync, his word since) ----------
+
+  /** A clock shows the time, unless he's typing in it. */
+  function setClock(el, text, enabled = true) {
+    el.disabled = !enabled;
+    if (document.activeElement !== el && el.value !== text) el.value = text;
+  }
+
+  /** A typed time, applied: Session and Since green move the wall (linked, the video seeks with it); Video seeks the video only. */
+  function applyClock(el) {
+    const s = parseClock(el.value), tl = S.tl, msg = $("ck-msg");
+    if (s === null) { msg.textContent = "Type a time like 95, 1:35 or 1:02:05 (− for before the green)."; msg.hidden = false; return false; }
+    if (el.id === "ck-video") {
+      if (!S.source?.ready) { msg.textContent = "No video to move."; msg.hidden = false; return false; }
+      S.source.seek(Math.max(0, s));
+      if (S.source.read) S.source.read = { ...S.source.read, yt: Math.max(0, s), atMs: performance.now() };
+    } else if (!tl) {
+      msg.textContent = "No session loaded yet."; msg.hidden = false; return false;
+    } else if (el.id === "ck-green" && !num(tl.greenS)) {
+      msg.textContent = "This session has no green flag: type the Session time."; msg.hidden = false; return false;
+    } else {
+      seekRec((el.id === "ck-green" ? tl.greenS : tl.startS) + s);
+    }
+    msg.hidden = true;
+    return true;
+  }
+
+  function wireClocks() {
+    for (const el of [$("ck-sess"), $("ck-green"), $("ck-video")]) {
+      el.addEventListener("focus", () => el.select());
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); if (applyClock(el)) el.blur(); }
+        else if (e.key === "Escape") { e.preventDefault(); $("ck-msg").hidden = true; el.blur(); }
+      });
+      el.addEventListener("blur", () => { el.value = ""; }); // the next tick puts the time back
+    }
   }
 
   // ---------- The strip along the bottom ----------
@@ -906,11 +1343,13 @@
 
   function renderBar(recT, anchor) {
     const tl = S.tl, rate = anchor ? S.source.read.rate : S.own.rate, playing = anchor ? S.source.read.playing : S.own.playing;
-    setText($("ck-sess"), tl ? clockText(recT - tl.startS) : DASH);
-    setText($("ck-green"), tl && num(tl.greenS) ? clockText(recT - tl.greenS) : DASH);
+    const yt = S.source?.read ? videoNow(performance.now()) : null;
+    setClock($("ck-sess"), tl ? clockText(recT - tl.startS) : DASH, !!tl);
+    setClock($("ck-green"), tl && num(tl.greenS) ? clockText(recT - tl.greenS) : DASH, !!tl && num(tl.greenS));
+    setClock($("ck-video"), S.video && num(yt) ? clockText(yt) : DASH, !!S.video && num(yt));
     setText($("ck-rate"), rateText(rate));
     setText($("pw-play"), playing ? "Pause" : "Play");
-    const state = !S.videoId ? "No video: the wall runs on its own clock" : anchor ? `Linked · video ${clockText(videoNow(performance.now()))}` : "Not linked";
+    const state = !S.video ? "No video: the wall runs on its own clock" : anchor ? "Synced" : "Not synced";
     setText($("ck-state"), state);
     $("ck-state").classList.toggle("on", !!anchor);
     const out = tl && (recT < tl.frames[0].t || recT > tl.endS);
@@ -922,7 +1361,7 @@
   function drawControls(anchor) {
     const canLink = !!S.tl && !!S.source?.ready && !!S.source?.read;
     const link = $("pw-link");
-    setText(link, anchor ? "Unlink" : "Link");
+    setText(link, anchor ? "Unsync" : "Sync");
     link.disabled = !anchor && !canLink;
     link.setAttribute("aria-pressed", String(!!anchor));
     const rates = anchor ? S.source.rates : OWN_RATES, now = anchor ? S.source.read.rate : S.own.rate;
@@ -931,7 +1370,7 @@
       b.disabled = !rates.includes(r);
       b.setAttribute("aria-pressed", String(r === now));
     }
-    $("pw-hint").hidden = !S.videoId || !!anchor;
+    $("pw-hint").hidden = !S.video || !!anchor;
   }
 
   function togglePlay() {
@@ -951,7 +1390,7 @@
   function nudge(d) {
     const a = linkedAnchor(), now = performance.now();
     if (!S.tl || !num(d)) return;
-    if (a) { saveAnchor(S.videoId, a.id, { yt: a.yt, rec: a.rec + d }); return; }
+    if (a) { void writeAnchor(a.id, { yt: a.yt, rec: a.rec + d }); return; } // writeAnchor shows its own failures
     seekRec(ownNow(now) + d);
   }
 
@@ -967,15 +1406,15 @@
     const a = linkedAnchor(), now = performance.now();
     if (a) {
       setOwn(currentRecT(now, a), now, { playing: false });
-      dropAnchor(S.videoId, a.id);
-      setStatus("Unlinked: the wall stays where it was. Line it up again and press Link.");
+      void writeAnchor(a.id, null); // writeAnchor shows its own failures
+      setStatus("Unsynced: the wall stays where it was. Line it up again and press Sync.");
     } else {
       const yt = videoNow(now);
       if (!S.tl || !num(yt)) return;
-      saveAnchor(S.videoId, S.pickId, { yt, rec: ownNow(now) });
+      void writeAnchor(S.pickId, { yt, rec: ownNow(now) }); // writeAnchor shows its own failures
       S.follow = true;
       store(KEYS.follow, true);
-      setStatus(`Linked: video ${clockText(yt)} is session ${clockText(ownNow(now) - S.tl.startS)}. Any speed now follows the video.`);
+      setStatus(`Synced: video ${clockText(yt)} is session ${clockText(ownNow(now) - S.tl.startS)}. Any speed now follows the video.`);
     }
     S.picker.set(pickerItems());
     drawFollow();
@@ -995,11 +1434,12 @@
     S.wasLinked = !!a;
     S.lastRecT = recT;
     renderBar(recT, a);
-    if (S.tl && !document.hidden) renderWall(recT);
+    if (S.tl && !document.hidden) { renderWall(recT); drawEventNow(recT, now); }
   }
 
   function wireBar() {
-    $("pw-yt").addEventListener("submit", e => { e.preventDefault(); loadVideo($("pw-url").value); });
+    $("pw-yt").addEventListener("submit", e => { e.preventDefault(); void attachPasted($("pw-url").value); }); // shows its own failures
+    $("pw-vid-remove").addEventListener("click", () => void removeFromRecording()); // shows its own failures
     for (const b of document.querySelectorAll("#pw-modes button")) b.addEventListener("click", () => setMode(b.dataset.mode));
     $("vid-dock").addEventListener("click", () => setMode("docked"));
     $("vid-pop").addEventListener("click", () => setMode("popout"));
@@ -1027,19 +1467,27 @@
     S.picker = window.somaPicker($("pw-session"), {
       label: "Session", placeholder: "Type a track, day or session…", none: "No session matches", choose: id => selectSession(id, true),
     });
+    S.vidPicker = window.somaPicker($("pw-vid-pick"), {
+      label: "This recording's videos", placeholder: "Pick a video…", none: "No video matches", choose: id => void chooseVideo(id), // shows its own failures
+    });
+    S.addPicker = window.somaPicker($("pw-vid-add"), {
+      label: "Add this video to another recording", placeholder: "Add this video to another recording…", none: "No other recording matches",
+      choose: key => void addToRecording(key), // shows its own failures
+    });
     S.channel = new BroadcastChannel(CHANNEL);
     S.channel.onmessage = onChannel;
     const savedMode = str(loadStored(KEYS.mode, "docked"));
     S.mode = MODES.includes(savedMode) && savedMode !== "popout" ? savedMode : "docked";
     S.follow = loadStored(KEYS.follow, true) !== false;
-    S.videoId = parseVideoId(str(loadStored(KEYS.video, null)) ?? "");
-    if (S.videoId) $("pw-url").value = `https://www.youtube.com/watch?v=${S.videoId}`;
     wireBar();
+    wireEvents();
+    wireClocks();
     wirePip();
     drawMode();
     drawFollow();
-    if (S.videoId && S.mode !== "none") void startLocal(0, false); // startLocal shows its own failures
-    void loadSessions(); // loadSessions shows its own failures
+    // The browser's old links go to Soma first, so the list's marks count them; each recording then loads its own video.
+    void migrateAnchors().catch(e => console.warn("Pit wall: the browser's sync points weren't moved; they stay for next time", e))
+      .then(loadSessions); // loadSessions shows its own failures
     setInterval(tick, 200);
     stayOpen();
   }

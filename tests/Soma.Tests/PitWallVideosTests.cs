@@ -273,6 +273,16 @@ public sealed class PitWallVideosTests : IDisposable
         Assert.Equal(0, none.RootElement.GetProperty("recordings")[0].GetProperty("videos").GetInt32());
     }
 
+    /// <summary>The page cleans Soma's answers with Soma's own caps: a cap changed on one side and not the other drops points or
+    /// recordings the page then can't show (the settings panel's ranges have the same check, ThePanelsRangesAreTheServers).</summary>
+    [Fact]
+    public void ThePagesCapsAreSomas()
+    {
+        string page = File.ReadAllText(Path.Combine(Recordings.RepoRoot, "src", "Soma.App", "ui", "pitwall.js"));
+        Assert.Contains($"recordingsPer: {PitWallVideos.MaxRecordingsPer}, anchorsPer: {PitWallVideos.MaxAnchorsPer},", page, StringComparison.Ordinal);
+        Assert.Contains($"const MAX_SECONDS = {PitWallVideos.MaxSeconds / 86_400} * 86400;", page, StringComparison.Ordinal);
+    }
+
     private static string ErrorOf(PitWallAnswer answer)
     {
         using JsonDocument json = JsonDocument.Parse(Encoding.UTF8.GetString(answer.Body));
