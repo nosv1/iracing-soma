@@ -91,16 +91,25 @@ don't use agents ... maybe use one agent at a time) ... i talk to you, you talk 
   (click starts 3 s before), typed clocks, "Sync". His: "for the most part pit wall worked well". **His bugs:** the nudge
   buttons don't work; Events say "fuel only" for every driver's stop. **Open, his:** each car's predicted stop (built: its
   last stop + a tank at his burn; or its longest stint so far); mine: show it only once the car has laps of its own.
-- **Stopped at the usage limit (~19:30, resets 22:20); his: "don't resume the agents, just do it all in here":**
-  - `claude/pit-wall-layout` (`../iracing-soma-layout`, uncommitted, mid-page): inputs (throttle, brake, steering, gear, speed
-    from the frames' 10 Hz vars, a timeline version bump), track map, conditions as one line, a bigger relative, the hollow
-    fuel bar (race left outlined, fuel filled, a tick at the stop), reasons instead of big dashes, a car gone from the server
-    out of the places, lap times and what happened each lap in Events.
-  - `claude/motegi-checks` (`../iracing-soma-checks`): A5, A6, A7 fixed, A4 his call (the fill counted the cautions as
-    green; proposed: this caution's laps at its own lap time); main merged in (`0c5c87b`, its tests now `MotegiChecksTests`).
-    **Not ready:** A6 also drops "Slowest ahead is P13" at Motegi S2 4562.42 (bisected to `98422c0`; Hamm went off 1 s ahead a
-    lap earlier); the agent was fixing it. Goldens regenerated, uncommitted, every line to be read.
-  - `claude/whisper-live` (`../iracing-soma-whisper`): nothing committed at the last look; it was switching the model to q8_0.
+- **Finished in the main thread after he went to bed (22:20 to 23:00), none merged, each his to OK:**
+  - **`claude/pit-wall`** (his folder, `81b8551`): his two bugs (a nudge now says what it did, to the tenth: in a headless run the
+    nudges worked, but a tenth showed nothing and a nudge moves the wall, not the video; stops said as guesses, "probably fuel
+    only", as the Ask tab says them) and the whole layout pass: inputs (throttle, brake, wheel, gear, km/h, ABS, the last 8 s,
+    up to 30 draws a second), the track map with every car, conditions as one line, a reason instead of a big dash, the relative
+    full height, the hollow fuel bar, a car gone from the server last with no place, lap times and what happened each lap in
+    Events. Timeline v3 (old caches rebuild). Checked on the real Motegi race in a muted headless Edge, docked and not.
+  - **`claude/motegi-checks`** (`c88e772`): A5 to A7 plus the A6 fix (a catch left out for a car that spun still counts as a
+    catching lap, so "Slowest ahead is P13" at Motegi 4562 stays; test red without it). Every changed transcript line read;
+    full run 1572 passed. A4 is his call (the fill counted the cautions as green).
+  - **`claude/whisper-live`** (`../iracing-soma-whisper`): the agent's work reviewed and checked: Whisper small.en q8_0 (264 MB,
+    SHA-256 checked, fetched once from whisper.cpp's Hugging Face copy; copied into his folder's voices/ so it won't download),
+    primed with his phrases, the note word, drivers; notes, "Say again", answers at once or at the call window. His clips: 7 of
+    7 Michigan questions matched; 35 Motegi clips heard. **Time per clip on this PC, sim closed: 3.1 s on 2 threads (the
+    default), 1.7 s on 4, 0.9 s on 8: his call (the voice threads setting).**
+- **Tonight's race, read from its log** (`20261230-191349`): after the caution stop, leaving the box, two lines 5 s apart that
+  disagree: 19:44:59 "This stint will be 17 laps, no room to box early", 19:45:04 "This stint will be 26 laps, box up to 8 laps
+  early"; then only "Fuel window open, box by lap 34" (19:55:48); "Box this lap" 19:59:26, "Box, box" 19:59:50 (he missed pit
+  entry), again 20:00, stopped 20:00:34. Both are bugs for a test from this recording.
 - **His notes from tonight's race, to file on the backlog's topic pages first thing:**
   - "exiting box said i could pit early by 14 laps then never got the call that the pit window changed" (check the recording).
   - "i missed the bloody pit entry, box call came too late compared to when i needed to brake for pit entry".
