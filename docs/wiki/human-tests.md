@@ -11,6 +11,7 @@ transcript and the log; every miss becomes a test cut from that recording before
 | [Pit stop, end to end](#pit-stop-end-to-end) | the box calls, the fuel call, the tyre rule, the pit service iRacing is given, the race plan |
 | [Leave the pits in qualifying](#leave-the-pits-in-qualifying) | the qualifying exit time or its countdown |
 | [Car exiting the pits](#car-exiting-the-pits) | the pit exit call: when it speaks, its words, its voice |
+| [Faster cars over the engineer](#faster-cars-over-the-engineer) | when a car coming is said against the engineer and spotter (`AudioOut.Cuts`, `Engineer`) |
 | [A car you're racing pits](#a-car-youre-racing-pits) | the pitting-car call: fill rate, pit lane times, its words; the call for a car serving a black flag |
 | [Black flag](#black-flag) | the black flag calls, his pit service off and back on |
 | [Pace car on an oval](#pace-car-on-an-oval) | where the pace car is, "Get ready" |
@@ -137,6 +138,20 @@ Whether it's early enough to look, and true when he does: the recordings can't s
 - **12-25, `20261225-091150`** (Motegi, Merc, AI): leaving the pits, said: "Car coming, just behind you at turn 1" (practice), "Pit exit
   clear" (qualifying, race), "You're P21, Van Veen 5 seconds ahead, P22 Brown 1 second behind". Not yet checked against the cars.
   "Car exiting pits" never came: still to run.
+
+## Faster cars over the engineer
+
+Since 12-30 (Motegi 12-29, his: "Lapping cars got delayed until after the radio call"): the counts of a car coming up behind you go
+before the engineer and cut off his line. Only audio can show it; the recordings say when a call was made, not when it played. A
+multiclass race (GT3 with prototypes), or practice with faster cars, 20 minutes.
+
+| When | Soma says | Check |
+| --- | --- | --- |
+| A prototype closing while the engineer talks (a lap call, a strategy line) | his line stops; "Prototype approaching, 5 seconds", then his line again (a lap call at its next spot) | the count came at once, his line came back |
+| A string of prototypes | "4 prototypes approaching, 3 seconds" with no wait to render (the log: "rendered in 0 ms") | on time, before the first is beside you |
+| The spotter calls a car alongside during a count | the spotter cuts the count; it's said again once, measured again | not said a third time |
+
+**Runs**
 
 ## A car you're racing pits
 

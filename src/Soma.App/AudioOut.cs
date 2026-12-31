@@ -2,17 +2,30 @@ using NAudio.Wave;
 
 namespace Soma.App;
 
-/// <summary>One output device. The spotter cuts off whatever is playing (Chris, 12-08);
-/// the engineer only starts when nothing is playing.</summary>
+/// <summary>Who a line playing is from: the spotter, the engineer, or the engineer's count of a car coming up behind (A3, 12-30).</summary>
+internal enum Speaker { Spotter, Engineer, CarComing }
+
+/// <summary>One output device. The spotter cuts off whatever is playing (Chris, 12-08); a car coming cuts off an engineer
+/// line (A3, 12-30); the engineer only starts when nothing is playing.</summary>
 internal sealed class AudioOut : IDisposable
 {
+    /// <summary>Whether a line from <paramref name="next"/> stops one from <paramref name="playing"/>: the spotter stops anything,
+    /// a car coming stops an engineer line but not the spotter or another count (his, Motegi 12-29: "Lapping cars got delayed until
+    /// after the radio call"), an engineer line stops nothing.</summary>
+    public static bool Cuts(Speaker playing, Speaker next) =>
+        next == Speaker.Spotter || (next == Speaker.CarComing && playing == Speaker.Engineer);
+
+    /// <summary>Who cut a line off, as the log says it.</summary>
+    public static string Who(Speaker cutBy) => cutBy == Speaker.Spotter ? "the spotter" : "a car coming";
+
     /// <summary>Kept low: a spotter call late by the default 300 ms is late.</summary>
     private const int LatencyMs = 80;
 
     private readonly Lock _lock = new();
     private WaveOutEvent? _output;
     private WaveFileReader? _reader;
-    private Action? _onEngineerCut; // set while an engineer line plays
+    private Action<Speaker>? _onEngineerCut; // set while an engineer line plays: told who cut it
+    private Speaker _speaking; // who the line playing is from
     private double _radioAmount;
     private double _squelch;
     private double _volume = 1;
@@ -112,29 +125,35 @@ internal sealed class AudioOut : IDisposable
     public void PlaySpotter(byte[] wav)
     {
         ArgumentNullException.ThrowIfNull(wav);
-        lock (_lock)
-        {
-            Action? cut = _output is { PlaybackState: PlaybackState.Playing } ? _onEngineerCut : null;
-            StopLocked();
-            StartLocked(wav);
-            cut?.Invoke(); // only queues the retry: safe under the lock
-        }
+        _ = TryPlay(wav, Speaker.Spotter, null);
     }
 
-    /// <summary>False if something is playing; the caller waits and tries again.
-    /// <paramref name="onCut"/> runs if the spotter cuts this line off.</summary>
-    public bool TryPlayEngineer(byte[] wav, Action? onCut = null)
+    /// <summary>False if something is playing that <paramref name="from"/> doesn't cut (<see cref="Cuts"/>); the caller waits and
+    /// tries again. <paramref name="onCut"/> runs, told who, if this line is cut off.</summary>
+    public bool TryPlayEngineer(byte[] wav, Action<Speaker>? onCut = null, Speaker from = Speaker.Engineer)
     {
         ArgumentNullException.ThrowIfNull(wav);
+        if (from == Speaker.Spotter)
+        {
+            throw new ArgumentOutOfRangeException(nameof(from), from, "the spotter plays with PlaySpotter");
+        }
+        return TryPlay(wav, from, onCut);
+    }
+
+    private bool TryPlay(byte[] wav, Speaker from, Action<Speaker>? onCut)
+    {
         lock (_lock)
         {
-            if (_output is { PlaybackState: PlaybackState.Playing })
+            bool playing = _output is { PlaybackState: PlaybackState.Playing };
+            if (playing && !Cuts(_speaking, from))
             {
                 return false;
             }
+            Action<Speaker>? cut = playing ? _onEngineerCut : null;
             StopLocked();
             StartLocked(wav);
-            _onEngineerCut = onCut;
+            (_speaking, _onEngineerCut) = (from, onCut);
+            cut?.Invoke(from); // only queues the retry: safe under the lock
             return true;
         }
     }

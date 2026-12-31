@@ -118,4 +118,61 @@ public sealed class MotegiRaceTests : IDisposable
         Assert.DoesNotContain(passes, p => p.T is > 2575 and < 2680);
         Assert.Contains(passes, p => p.T is > 2680 and < 2700 && p.Ahead == 32);
     }
+
+    /// <summary>A3, 20:22 (his clip 20:23: "Missed that last call"): "6 prototypes approaching, 3 seconds" had no clip, took 1.9 s to render,
+    /// and the spotter cut it as the first car came by; said again, "2 seconds" took 1.8 s and was cut again. Every count of a car coming
+    /// in the race (a faster class; a hot lap in practice) is a clip made at start-up now, as said and after another call.</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void EveryCarComingLineIsRenderedAhead()
+    {
+        if (!Recordings.Full().TryGetValue(Name, out string? dir))
+        {
+            return; // full recordings are local only
+        }
+        var player = new Player(new PlayerConstants([]));
+        Session? session = null;
+        var said = new HashSet<string>(StringComparer.Ordinal);
+        foreach (Frame frame in new RecordingLoader(dir).Frames())
+        {
+            FrameResult packet = Handler.OnFrame(session, frame, player);
+            session = packet.Session;
+            foreach (EventFact fact in packet.EventFacts.Where(CallScheduler.IsCarComing))
+            {
+                said.Add(fact.ToSpeech());
+                said.Add((fact is ApproachFact { First: false } count ? count with { Interrupted = true } : fact).ToSpeech());
+            }
+        }
+        HashSet<string> clips = [.. CountdownPhrases.All()];
+        Assert.Contains("6 prototypes approaching, 3 seconds", said);
+        List<string> rendered = [.. said.Where(line => !clips.Contains(line)).Order(StringComparer.Ordinal)];
+        Assert.True(rendered.Count == 0, string.Join(" | ", rendered));
+    }
+
+    /// <summary>A3, 20:49:49 to 20:50:11: "2 prototypes approaching, 4 seconds" and "3 seconds" waited behind four engineer lines (too late to
+    /// box ahead of the leader, the leader laps you, the fuel window, slowest ahead), 6.5 and 7.8 s late. A car coming cuts off an engineer
+    /// line now and goes before any waiting; the spotter still cuts off anything, and nothing cuts the spotter or another count.</summary>
+    [Theory]
+    [InlineData(Speaker.Engineer, Speaker.CarComing, true)]
+    [InlineData(Speaker.Engineer, Speaker.Spotter, true)]
+    [InlineData(Speaker.CarComing, Speaker.Spotter, true)]
+    [InlineData(Speaker.Spotter, Speaker.Spotter, true)]
+    [InlineData(Speaker.Spotter, Speaker.CarComing, false)]
+    [InlineData(Speaker.CarComing, Speaker.CarComing, false)]
+    [InlineData(Speaker.CarComing, Speaker.Engineer, false)]
+    [InlineData(Speaker.Spotter, Speaker.Engineer, false)]
+    [InlineData(Speaker.Engineer, Speaker.Engineer, false)]
+    internal void ACarComingCutsOnlyTheEngineer(Speaker playing, Speaker next, bool cuts) => Assert.Equal(cuts, AudioOut.Cuts(playing, next));
+
+    /// <summary>The calls that go first: a car coming up behind him, counted; not the engineer lines it waited behind at 20:50.</summary>
+    [Fact]
+    public void OnlyACarComingGoesFirst()
+    {
+        Assert.True(CallScheduler.IsCarComing(new ApproachFact(4, First: true, 7, 2, Session.Prototype)));
+        Assert.True(CallScheduler.IsCarComing(new BlueFact(1, 3, First: true)));
+        Assert.True(CallScheduler.IsCarComing(new HotLapFact(5, First: true)));
+        Assert.False(CallScheduler.IsCarComing(new LappedAheadFact(1, 3, [])));
+        Assert.False(CallScheduler.IsCarComing(new SlowestAheadFact(13, 0)));
+        Assert.False(CallScheduler.IsCarComing(new FlagsChangedFact(SessionFlags.Debris)));
+    }
 }
