@@ -58,4 +58,21 @@ public class MotegiRaceTests
         }
         Assert.DoesNotContain(heard, h => h.T is > 1955 and < 1970 && h.Fact is ApproachFact { CarIdx: StoppedPrototype });
     }
+
+    /// <summary>A6 (his: "the guy really spun out, so we need to be aware about the facts being called"): Woodmansee, P20, went off
+    /// 184 to 235 m ahead of him at 2580 s (7 m/s), inside the yellow's 600 m, and lost 4.5 s: 6.45 s ahead at the line, 1.7 s at
+    /// the next. That next line, 2673.7 s, said "Faster than Woodmansee by 0.4 seconds, gap 1.7, you'll catch them next lap"
+    /// (20:48:12): his last lap 110.21 s against Woodmansee's typical 110.63 (the off lap, 114.99, trimmed), the catch from the gap
+    /// the off took. A car within 10 s that went off and crawled (under 15 m/s) in the last lap isn't a catch, in sight or not. (It
+    /// was heard as Woodmansee spun again, 15 to 37 m ahead at 2680 s; he passed Woodmansee at 2682 s.)</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void ACarThatWentOffInSightIsNotACatchForALap()
+    {
+        if (Heard is not { } heard)
+        {
+            return;
+        }
+        Assert.DoesNotContain(heard, h => h.T is > 2580 and < 2690 && h.Fact is CaughtFact { Gap.CarIdx: Woodmansee });
+    }
 }
