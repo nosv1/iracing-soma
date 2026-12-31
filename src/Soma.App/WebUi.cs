@@ -110,7 +110,7 @@ internal sealed class WebUi : IDisposable
         new("tyres", "Tyres vs track", Ex("once, when the right tyre changes", new TyreFact(3, OnWets: true) { Rain = RainBand.None }, new TyreFact(5, OnWets: false, InCar: false) { Rain = RainBand.Light }), true, [Moment.OnChange]),
         new("wentOff", "Car ahead went off", Ex("a car ahead within 10 s, past the yellow call's range: once it's back up to speed, when it's towed, or your place once you've passed it",
             new WentOffFact(6, 0, 5.8, 0.9, false) { Name = "Smith" }, new WentOffFact(6, 0, 6.1, 2.4, true) { Name = "Smith" }, new TowedFact(9, 0) { Name = "Smith" }, new OffGainFact(13)), true, [Moment.Straight, Moment.OnChange]),
-        new("positionGained", "After a pass", Ex("5 s after your last pass, once 0.5 s clear of the car passed; the gap only past 3 s", new PassFact(4, 4, null, 0.3, IRatingAvailable: 14) { Name = "Smith", OwnPlace = 5 }, new PassFact(4, 2, 4.6, -0.2, IRatingAvailable: 33)), true, [Moment.OnChange]),
+        new("positionGained", "After a pass", Ex("5 s after your last pass, once 0.5 s clear of the car passed; the gap only past 3 s; a place gained with the same car still ahead isn't a pass", new PassFact(4, 4, null, 0.3, IRatingAvailable: 14) { Name = "Smith", OwnPlace = 5 }, new PassFact(4, 2, 4.6, -0.2, IRatingAvailable: 33)), true, [Moment.OnChange]),
         new("incidents", "Incidents", Ex("each one, with your count. Official races: on the grid, the race's allowance (the laps you expect × the turns ÷ the corners per incident your desired safety rating needs), and each incident what's left of it. Hosted races: when your rate is over the first penalty spread over the race, the clean laps to get it back, and at the next spot after the lap that brings you back, that it is. Within 4 of a penalty or the DQ, how close",
             new IncidentAllowanceFact(6), new IncidentFact(1, 1, null, null, 5), new IncidentFact(4, 10, null, null, -4),
             new IncidentFact(1, 6, (25, false), 3), new IncidentFact(4, 22, (25, false), null), new IncidentRateBackFact()), true, [Moment.OnChange]),
@@ -344,7 +344,8 @@ internal sealed class WebUi : IDisposable
     }
 
     /// <summary>The briefing's strategy (12-13): his choice, and whether he's confirmed it for this track and car. A new
-    /// choice is unconfirmed until he ticks it again.</summary>
+    /// choice is unconfirmed until he ticks it again. Asked as the briefing is (its length and inputs), so a confirmed pick
+    /// takes the strategy's stops as the briefing shows them (A1, 12-30).</summary>
     private void SetStrategy(HttpListenerContext context)
     {
         BriefingAsk ask = BriefingAskOf(context.Request);
@@ -355,18 +356,35 @@ internal sealed class WebUi : IDisposable
             throw new ArgumentException("unknown strategy");
         }
         SomaSettings current = _settings.Current;
-        _settings.Update(current with
-        {
-            Strategy = choice.Strategy,
-            StrategyCosted = choice.Costed,
-            StrategyConfirmed = choice.Confirmed ? new StrategyConfirmation(ask.TrackId, ask.CarId, DateTime.UtcNow) : null,
-        });
+        // The briefing is worked out only when there's a saved plan for it to change (it reads races.db).
+        bool planned = choice.Confirmed && current.RacePlans.Any(p => p.SavedAs(ask.TrackId, ask.CarId, ask.Laps, ask.Minutes));
+        _settings.Update(Picked(current, ask, choice, planned ? _briefing.Report(ask, current).Strategies : [], DateTime.UtcNow));
         Log.Info($"strategy: {choice.Strategy}{(choice.Costed ? " (costed)" : "")}{(choice.Confirmed ? $", confirmed for track {ask.TrackId}, car {ask.CarId}" : ", not confirmed")}");
         Respond(context, 200, "application/json", "{}");
     }
 
     /// <summary>A strategy picked on the briefing: which, confirmed or not, and its costed twin or the plain one (12-29).</summary>
-    private sealed record StrategyChoice(Strategy Strategy, bool Confirmed, bool Costed = false);
+    internal sealed record StrategyChoice(Strategy Strategy, bool Confirmed, bool Costed = false);
+
+    /// <summary>The settings after a pick: the strategy, its costed twin or not, confirmed for this track and car or not. Confirmed,
+    /// the plan saved for the briefing's race length races it with its own stops (<see cref="SavedRacePlan.Racing"/>; A1, 12-30:
+    /// on the Motegi grid the plan saved the day before named another strategy). <paramref name="lines"/>: the briefing's
+    /// strategies as he saw them.</summary>
+    internal static SomaSettings Picked(SomaSettings current, BriefingAsk ask, StrategyChoice choice, IReadOnlyList<StrategyLine> lines, DateTime nowUtc)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        ArgumentNullException.ThrowIfNull(ask);
+        ArgumentNullException.ThrowIfNull(choice);
+        ArgumentNullException.ThrowIfNull(lines);
+        StrategyLine? line = choice.Confirmed ? lines.FirstOrDefault(l => l.Strategy == choice.Strategy && l.Costed == choice.Costed) : null;
+        return current with
+        {
+            Strategy = choice.Strategy,
+            StrategyCosted = choice.Costed,
+            StrategyConfirmed = choice.Confirmed ? new StrategyConfirmation(ask.TrackId, ask.CarId, nowUtc) : null,
+            RacePlans = line is null ? current.RacePlans : SavedRacePlan.Racing(current.RacePlans, ask, line, nowUtc),
+        };
+    }
 
     /// <summary>Save race plan (12-14, his): the briefing's inputs for this track and car (asked as the briefing is), its
     /// strategy confirmed, and its qualifying leave-by time for the live countdown, all at once.</summary>
@@ -501,10 +519,13 @@ internal sealed class WebUi : IDisposable
         SomaSettings current = _settings.Current;
         SavedRacePlan plan = current.RacePlans.FirstOrDefault(p => p.Is(which.TrackId, which.CarId) && p.SavedUtc == which.SavedUtc.ToUniversalTime())
             ?? throw new ArgumentException("no such plan");
-        _settings.Update(current with
+        // A plan picked is his strategy too, so the briefing's Race this shows the strategy the plan races (A1's twin, 12-30).
+        _settings.Update(delete ? current with { RacePlans = [.. current.RacePlans.Where(p => p != plan)] } : current with
         {
-            RacePlans = delete ? [.. current.RacePlans.Where(p => p != plan)]
-                : [.. current.RacePlans.Select(p => p == plan ? p with { PickedUtc = DateTime.UtcNow } : p)],
+            RacePlans = [.. current.RacePlans.Select(p => p == plan ? p with { PickedUtc = DateTime.UtcNow } : p)],
+            Strategy = plan.Strategy,
+            StrategyCosted = plan.Costed,
+            StrategyConfirmed = new StrategyConfirmation(plan.TrackId, plan.CarId, DateTime.UtcNow),
         });
         Log.Info($"race plan {(delete ? "deleted" : "picked")}: track {plan.TrackId}, car {plan.CarId}, saved {plan.SavedUtc:u}");
         Respond(context, 200, "application/json", "{}");

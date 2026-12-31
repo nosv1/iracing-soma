@@ -1,93 +1,178 @@
+using Soma.App;
+
 namespace Soma.Tests;
 
-/// <summary>His Motegi race of 12-29 (`20261229-190919`, this PC only: 90 minutes, his Merc GT3 among prototypes, two cautions back
-/// to back) and what the debrief asked to check in it (docs/debriefs/motegi-2026-12-29.md, A5 to A7). Session times.</summary>
-public class MotegiRaceTests
+/// <summary>His Motegi 90 min race of 12-29 (`20261229-190919`, this PC only; docs/debriefs/motegi-2026-12-29.md) and the bugs
+/// he flagged in it (A1 to A3).</summary>
+public sealed class MotegiRaceTests : IDisposable
 {
     private const string Name = "20261229-190919";
+    private const int Track = 195, Car = 156;
 
-    /// <summary>The prototype that sat stopped off track (A5) and Woodmansee, who went off twice ahead of him (A6).</summary>
-    private const int StoppedPrototype = 19, Woodmansee = 35;
+    private static readonly DateTime Saved = new(2026, 12, 28, 22, 50, 36, DateTimeKind.Utc);
+    private static readonly DateTime Picked = new(2026, 12, 30, 1, 6, 45, DateTimeKind.Utc);
 
-    /// <summary>What was said in the race, and each car's last stop Soma knew of at <see cref="StopsAtS"/> (lap 42 of 43).</summary>
-    private sealed record Race(List<(double T, EventFact Fact)> Heard, Dictionary<int, CarLastStop> Stops);
+    /// <summary>His settings.json that night: the 90 min plan saved 12-28 (Full, then even with spare, one stop at 25, fuel only;
+    /// the briefing of that day) and nothing picked since.</summary>
+    private static SomaSettings Before() => new()
+    {
+        RacePlans =
+        [
+            new SavedRacePlan(Track, Car, Saved)
+            {
+                Minutes = 90, QualiMinutes = 20, TankL = 84.8, Strategy = Strategy.FullThenEvenSpare, StopLaps = [25], StopTyres = [false],
+            },
+        ],
+    };
 
-    private const double StopsAtS = 5500;
+    /// <summary>The 12-29 briefing's rows he could race (debrief, "The briefing"): Save a stop, 25 and 26 laps, a fuel-only stop of 81.4 L,
+    /// its costed twin the same; Full, then even with spare, 25, 19, 7.</summary>
+    private static readonly StrategyLine[] Lines =
+    [
+        new(Strategy.OneStopFewer, 109.24, [25, 26], [84.8, 81.4], [new StopCost(81.4, false, 54)], 5625.2) { Costed = true },
+        new(Strategy.FullThenEvenSpare, 108.77, [25, 19, 7], [84.8, 63, 25], [new StopCost(63, false, 47), new StopCost(25, false, 33)], 5627.1),
+    ];
 
-    private static readonly Lazy<Race?> Replayed = new(Replay);
+    private static readonly BriefingAsk Ask = new(Track, Car, null, 90);
 
-    private static List<(double T, EventFact Fact)>? Heard => Replayed.Value?.Heard;
+    /// <summary>Race this on Save a stop (costed), confirmed, as at 19:06 (log: "OneStopFewer (costed), confirmed").</summary>
+    private static SomaSettings RaceThisSaveAStop() =>
+        WebUi.Picked(Before(), Ask, new WebUi.StrategyChoice(Strategy.OneStopFewer, Confirmed: true, Costed: true), Lines, Picked);
 
-    private static Race? Replay()
+    /// <summary>A1 (his clip 20:05: "It said Full, then even with spare, one stop. That is a two-stop strategy"): Race this changed
+    /// the strategy but not the plan saved for 90 minutes, and the grid races the saved plan. Now the pick is the plan's, stops and all.</summary>
+    [Fact]
+    public void RaceThisIsThePlanTheGridSays()
+    {
+        SomaSettings after = RaceThisSaveAStop();
+        SavedRacePlan? plan = SavedRacePlan.For(after.RacePlans, Track, Car, new RaceLength(null, 90));
+        Assert.Equal("Plan: Save a stop, one stop, lap 25, fuel only", plan?.GridCall()?.ToSpeech());
+        Assert.True(plan?.Costed);
+        Assert.Equal(Picked, plan?.PickedUtc);
+    }
+
+    /// <summary>A pick not confirmed, or a strategy the briefing doesn't show, leaves the saved plan as it was; so does a pick for
+    /// another race length.</summary>
+    [Fact]
+    public void OnlyAConfirmedPickOfThisLengthChangesThePlan()
+    {
+        SomaSettings before = Before();
+        Assert.Equal(before.RacePlans, WebUi.Picked(before, Ask, new WebUi.StrategyChoice(Strategy.OneStopFewer, Confirmed: false, Costed: true), Lines, Picked).RacePlans);
+        Assert.Equal(before.RacePlans, WebUi.Picked(before, Ask, new WebUi.StrategyChoice(Strategy.AggressiveTwo, Confirmed: true), Lines, Picked).RacePlans);
+        Assert.Equal(before.RacePlans, WebUi.Picked(before, Ask with { Minutes = 60 }, new WebUi.StrategyChoice(Strategy.OneStopFewer, Confirmed: true, Costed: true), Lines, Picked).RacePlans);
+    }
+
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "soma-motegi-" + Guid.NewGuid().ToString("N"));
+
+    public MotegiRaceTests() => Directory.CreateDirectory(_dir);
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    /// <summary>The race replayed through the pipeline with his settings after Race this: on the grid it says Save a stop's plan.</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void TheGridSaysTheStrategyHePicked()
     {
         if (!Recordings.Full().TryGetValue(Name, out string? dir))
         {
-            return null; // full recordings are local only
+            return; // full recordings are local only
+        }
+        var store = new SettingsStore(Path.Combine(_dir, "settings.json"));
+        store.Update(RaceThisSaveAStop());
+        RacePlanFact? said = null;
+        var pipeline = new Pipeline(new Player(Program.Constants), store, (_, _) => { }, (fact, _) => said ??= fact as RacePlanFact)
+        {
+            NameDrivers = false,
+        };
+        foreach (Frame frame in new RecordingLoader(dir).Frames().TakeWhile(_ => said is null))
+        {
+            pipeline.Handle(frame);
+        }
+        Assert.StartsWith("Plan: Save a stop, one stop, lap 25, fuel only", said?.ToSpeech(), StringComparison.Ordinal);
+    }
+
+    /// <summary>A2 (his clip 20:47: "I don't need an update on the car ahead if the car ahead didn't switch during the overtake ...
+    /// like somebody ahead disconnected, I gain a position"): P23 to P22 at 2582 s and P22 to P21 at 2640 s with Woodmansee (car 35)
+    /// ahead all along, and "P21 Woodmansee ahead" (2587 s), "P20 Woodmansee ahead" (2650 s) were said. His pass on car 20 at 2451 s
+    /// still is: "Gap to P22 ahead is 6.0 seconds" (2456 s), and so is his pass on Woodmansee at 2682 s ("Gap to P19 ahead", 2687 s).</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void AGainWithTheSameCarAheadIsntAPass()
+    {
+        if (!Recordings.Full().TryGetValue(Name, out string? dir))
+        {
+            return; // full recordings are local only
         }
         var player = new Player(new PlayerConstants([]));
         Session? session = null;
-        var heard = new List<(double, EventFact)>();
-        Dictionary<int, CarLastStop>? stops = null;
+        var passes = new List<(double T, int Ahead)>();
+        foreach (Frame frame in new RecordingLoader(dir).Frames().Where(f => f.SessionNum == 2).TakeWhile(f => f.SessionTime < 2700))
+        {
+            session = Handler.OnFrame(session, frame, player).Session;
+            if (player.NewPass is { } pass && session.PlayerCar is { } me)
+            {
+                passes.Add((frame.SessionTime, session.Positions.GetValueOrDefault(me.Position - 1, -1)));
+            }
+        }
+        Assert.Contains(passes, p => p.T is > 2450 and < 2460 && p.Ahead == 35);
+        Assert.DoesNotContain(passes, p => p.T is > 2575 and < 2680);
+        Assert.Contains(passes, p => p.T is > 2680 and < 2700 && p.Ahead == 32);
+    }
+
+    /// <summary>A3, 20:22 (his clip 20:23: "Missed that last call"): "6 prototypes approaching, 3 seconds" had no clip, took 1.9 s to render,
+    /// and the spotter cut it as the first car came by; said again, "2 seconds" took 1.8 s and was cut again. Every count of a car coming
+    /// in the race (a faster class; a hot lap in practice) is a clip made at start-up now, as said and after another call.</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void EveryCarComingLineIsRenderedAhead()
+    {
+        if (!Recordings.Full().TryGetValue(Name, out string? dir))
+        {
+            return; // full recordings are local only
+        }
+        var player = new Player(new PlayerConstants([]));
+        Session? session = null;
+        var said = new HashSet<string>(StringComparer.Ordinal);
         foreach (Frame frame in new RecordingLoader(dir).Frames())
         {
             FrameResult packet = Handler.OnFrame(session, frame, player);
             session = packet.Session;
-            if (session.IsRace)
+            foreach (EventFact fact in packet.EventFacts.Where(CallScheduler.IsCarComing))
             {
-                heard.AddRange(packet.EventFacts.Select(f => (session.SessionTime, f)));
-                stops ??= session.SessionTime >= StopsAtS
-                    ? Enumerable.Range(0, IrsdkVars.CarSlots).Where(i => player.CarPits.LastStopOf(i) is not null).ToDictionary(i => i, i => player.CarPits.LastStopOf(i)!)
-                    : null;
+                said.Add(fact.ToSpeech());
+                said.Add((fact is ApproachFact { First: false } count ? count with { Interrupted = true } : fact).ToSpeech());
             }
         }
-        return new Race(heard, stops ?? []);
+        HashSet<string> clips = [.. CountdownPhrases.All()];
+        Assert.Contains("6 prototypes approaching, 3 seconds", said);
+        List<string> rendered = [.. said.Where(line => !clips.Contains(line)).Order(StringComparer.Ordinal)];
+        Assert.True(rendered.Count == 0, string.Join(" | ", rendered));
     }
 
-    /// <summary>The caution (from 2805.5 s) stopped his class's start until its leader went again (a slower class, 12-13), and the
-    /// cars' stops were wiped as if the race hadn't begun: Soma kept 6 of the race's stops, races.db has 39 for 34 cars (34 kept
-    /// now). Woodmansee (car 35) stopped twice, the second with 30 laps done: that one is his last.</summary>
-    [Fact]
-    [Trait("Category", "Golden")]
-    public void ACautionKeepsTheStopsMadeBeforeIt()
-    {
-        if (Replayed.Value is not { } race)
-        {
-            return;
-        }
-        Assert.True(race.Stops.Count >= 34, $"{race.Stops.Count} cars with a stop: {string.Join(", ", race.Stops.Keys)}");
-        Assert.Equal(30, race.Stops.GetValueOrDefault(Woodmansee)?.Laps);
-    }
+    /// <summary>A3, 20:49:49 to 20:50:11: "2 prototypes approaching, 4 seconds" and "3 seconds" waited behind four engineer lines (too late to
+    /// box ahead of the leader, the leader laps you, the fuel window, slowest ahead), 6.5 and 7.8 s late. A car coming cuts off an engineer
+    /// line now and goes before any waiting; the spotter still cuts off anything, and nothing cuts the spotter or another count.</summary>
+    [Theory]
+    [InlineData(Speaker.Engineer, Speaker.CarComing, true)]
+    [InlineData(Speaker.Engineer, Speaker.Spotter, true)]
+    [InlineData(Speaker.CarComing, Speaker.Spotter, true)]
+    [InlineData(Speaker.Spotter, Speaker.Spotter, true)]
+    [InlineData(Speaker.Spotter, Speaker.CarComing, false)]
+    [InlineData(Speaker.CarComing, Speaker.CarComing, false)]
+    [InlineData(Speaker.CarComing, Speaker.Engineer, false)]
+    [InlineData(Speaker.Spotter, Speaker.Engineer, false)]
+    [InlineData(Speaker.Engineer, Speaker.Engineer, false)]
+    internal void ACarComingCutsOnlyTheEngineer(Speaker playing, Speaker next, bool cuts) => Assert.Equal(cuts, AudioOut.Cuts(playing, next));
 
-    /// <summary>A5 (his: "that prototype was on the side of the road after an incident"): prototype 19 sat off track at 0 m/s from
-    /// 1959 s; he drove past it at 1966 s, and at 1965.9 s, 0.1 s ahead of it, "Prototype approaching, 1 second" (20:36:18). It
-    /// had been seen beyond the window a lap before, so the count took it as coming the moment it was behind him. A car under 15 m/s
-    /// (the yellow's stopped or crawling) isn't coming: back on the road at 1968 s (3 m/s), it's counted from 1970.1 s, at 15 m/s
-    /// and 3.2 s behind ("Prototype approaching, 3 seconds"), and closed from 4.7 s once up to speed.</summary>
+    /// <summary>The calls that go first: a car coming up behind him, counted; not the engineer lines it waited behind at 20:50.</summary>
     [Fact]
-    [Trait("Category", "Golden")]
-    public void AStoppedCarHeDrivesPastIsNotApproaching()
+    public void OnlyACarComingGoesFirst()
     {
-        if (Heard is not { } heard)
-        {
-            return;
-        }
-        Assert.DoesNotContain(heard, h => h.T is > 1955 and < 1970 && h.Fact is ApproachFact { CarIdx: StoppedPrototype });
-    }
-
-    /// <summary>A6 (his: "the guy really spun out, so we need to be aware about the facts being called"): Woodmansee, P20, went off
-    /// 184 to 235 m ahead of him at 2580 s (7 m/s), inside the yellow's 600 m, and lost 4.5 s: 6.45 s ahead at the line, 1.7 s at
-    /// the next. That next line, 2673.7 s, said "Faster than Woodmansee by 0.4 seconds, gap 1.7, you'll catch them next lap"
-    /// (20:48:12): his last lap 110.21 s against Woodmansee's typical 110.63 (the off lap, 114.99, trimmed), the catch from the gap
-    /// the off took. A car within 10 s that went off and crawled (under 15 m/s) in the last lap isn't a catch, in sight or not. (It
-    /// was heard as Woodmansee spun again, 15 to 37 m ahead at 2680 s; he passed Woodmansee at 2682 s.)</summary>
-    [Fact]
-    [Trait("Category", "Golden")]
-    public void ACarThatWentOffInSightIsNotACatchForALap()
-    {
-        if (Heard is not { } heard)
-        {
-            return;
-        }
-        Assert.DoesNotContain(heard, h => h.T is > 2580 and < 2690 && h.Fact is CaughtFact { Gap.CarIdx: Woodmansee });
+        Assert.True(CallScheduler.IsCarComing(new ApproachFact(4, First: true, 7, 2, Session.Prototype)));
+        Assert.True(CallScheduler.IsCarComing(new BlueFact(1, 3, First: true)));
+        Assert.True(CallScheduler.IsCarComing(new HotLapFact(5, First: true)));
+        Assert.False(CallScheduler.IsCarComing(new LappedAheadFact(1, 3, [])));
+        Assert.False(CallScheduler.IsCarComing(new SlowestAheadFact(13, 0)));
+        Assert.False(CallScheduler.IsCarComing(new FlagsChangedFact(SessionFlags.Debris)));
     }
 }

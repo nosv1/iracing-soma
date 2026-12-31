@@ -4,7 +4,9 @@ namespace Soma;
 /// <see cref="ClearOfPassedS"/>, the new car (or group) ahead: gap, and its last lap. A pass undone
 /// before then is never said. Every pass restarts a timer and nothing is said until it runs out
 /// (Chris, 12-09 Daytona: seven calls for seven cars through a wreck on lap 1); then it's about the
-/// last car passed. Lost positions are not said here (that's "fast car coming through").</summary>
+/// last car passed. Lost positions are not said here (that's "fast car coming through"). A place gained with the same car
+/// still ahead is no pass (his, 12-29 Motegi: "I don't need an update on the car ahead if the car ahead didn't switch during
+/// the overtake ... like somebody ahead disconnected").</summary>
 internal sealed class PassWatch
 {
     /// <summary>Defaults (his numbers, 12-09); both set on the page.</summary>
@@ -26,6 +28,9 @@ internal sealed class PassWatch
     public const int MaxGroup = 8;
 
     private int _position;
+
+    /// <summary>The car a place ahead of him on the last frame; -1 none (he led, or no frame yet).</summary>
+    private int _aheadIdx = -1;
     private int? _passedIdx;
     private int _passedAtPosition;
     /// <summary>Session time of the latest pass.</summary>
@@ -43,9 +48,11 @@ internal sealed class PassWatch
         {
             _passedIdx = null;
             _position = me?.Position ?? 0;
+            _aheadIdx = me is null ? -1 : session.Positions.GetValueOrDefault(me.Position - 1, -1);
             return null;
         }
-        if (_position > 0 && me.Position < _position && session.Positions.TryGetValue(me.Position + 1, out int behind)
+        int nowAhead = session.Positions.GetValueOrDefault(me.Position - 1, -1);
+        if (_position > 0 && me.Position < _position && nowAhead != _aheadIdx && session.Positions.TryGetValue(me.Position + 1, out int behind)
             && offs?.Recovering(behind, session.SessionTime) != true)
         {
             _passedIdx = behind; // the latest pass is the one that counts
@@ -53,6 +60,7 @@ internal sealed class PassWatch
             _passedAt = session.SessionTime; // restarts the timer
         }
         _position = me.Position;
+        _aheadIdx = nowAhead;
         if (_passedIdx is not { } passed || !session.Cars.TryGetValue(passed, out Car? passedCar))
         {
             return null;

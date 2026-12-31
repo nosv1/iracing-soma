@@ -33,7 +33,6 @@ S2    120.13  engineer  Remember, cold tyres
 S2    129.03  engineer  Green
 S2    160.63  spotter   Car right
 S2    162.73  spotter   Clear
-S2    175.43  engineer  P1 to P7 group ahead, plus 12 iRating available
 S2    223.23  spotter   Car left
 S2    227.23  spotter   Still there
 S2    231.23  spotter   Still there
