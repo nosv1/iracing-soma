@@ -43,8 +43,9 @@ internal sealed class PitWallSource(Func<List<string>> recordings, Func<List<Deb
     /// <summary>Held for a whole build: one at a time.</summary>
     private readonly Lock _oneAtATime = new();
 
-    /// <summary>The recordings with a session he drove, newest first, each with its sessions in order.</summary>
-    public PitWallAnswer Sessions()
+    /// <summary>The recordings with a session he drove, newest first, each with its sessions in order and how many videos it has
+    /// (<see cref="PitWallVideos.Counts"/>; none given, none).</summary>
+    public PitWallAnswer Sessions(IReadOnlyDictionary<string, int>? videos = null)
     {
         Dictionary<string, string> found = ByName(recordings());
         var list = sessions().Where(s => found.ContainsKey(s.Recording)).GroupBy(s => s.Recording).Take(MaxRecordings)
@@ -52,6 +53,7 @@ internal sealed class PitWallSource(Func<List<string>> recordings, Func<List<Deb
             {
                 key = g.Key,
                 label = $"{TrackOf(g.First().Track)}, {WhenOf(g.Key)}",
+                videos = videos?.GetValueOrDefault(g.Key) ?? 0,
                 sessions = g.GroupBy(s => s.SessionNum).Select(n => n.First()).OrderBy(s => s.SessionNum)
                     .Select(s => new { num = s.SessionNum, type = s.Type, label = s.Type }).ToArray(),
             }).ToArray();

@@ -19,6 +19,9 @@ internal sealed class WebUi : IDisposable
     /// <summary>The pit wall's sessions and timelines (12-30); null until Program sets it.</summary>
     public PitWallSource? PitWall { get; set; }
 
+    /// <summary>The pit wall's videos and their sync points, saved in Soma (12-30); null until Program sets it.</summary>
+    public PitWallVideos? PitWallVideos { get; set; }
+
     /// <summary>Rule 3: a request body bigger than this is refused.</summary>
     private const int MaxBodyBytes = 64 * 1024;
 
@@ -314,6 +317,9 @@ internal sealed class WebUi : IDisposable
             case "/api/pitwall":
                 RespondPitWall(context, path);
                 break;
+            case PitWallVideoRoutes.List:
+                RespondPitWallVideos(context, path);
+                break;
             case "/api/briefing/options":
             case "/api/briefing":
                 RespondBriefing(context, path);
@@ -504,7 +510,7 @@ internal sealed class WebUi : IDisposable
         }
         try
         {
-            PitWallAnswer answer = path == "/api/pitwall/sessions" ? pitWall.Sessions()
+            PitWallAnswer answer = path == "/api/pitwall/sessions" ? pitWall.Sessions(PitWallVideos?.Counts())
                 : pitWall.Get(context.Request.QueryString["key"], context.Request.QueryString["session"]);
             if (!answer.Gzipped)
             {
@@ -526,6 +532,31 @@ internal sealed class WebUi : IDisposable
             Respond(context, 503, "application/json", JsonSerializer.Serialize(new { error = "races.db can't be read: " + e.Message }));
         }
     }
+
+    /// <summary>The pit wall's videos (12-30): a recording's list (GET), or attach, detach and a sync point (POST, JSON), each
+    /// answered with <c>{error}</c> when refused (<see cref="PitWallVideoRoutes"/>).</summary>
+    private void RespondPitWallVideos(HttpListenerContext context, string path)
+    {
+        if (PitWallVideos is not { } videos)
+        {
+            Respond(context, 503, "application/json", "{\"error\":\"the pit wall isn't ready\"}");
+            return;
+        }
+        if (context.Request.HttpMethod != "POST")
+        {
+            Respond(context, PitWallVideoRoutes.Get(videos, context.Request.QueryString["key"]), "application/json");
+            return;
+        }
+        if (context.Request.ContentLength64 > MaxBodyBytes)
+        {
+            Respond(context, 400, "application/json", $"{{\"error\":\"request over {MaxBodyBytes} bytes\"}}");
+            return;
+        }
+        Respond(context, PitWallVideoRoutes.Post(videos, path, ReadBody(context)), "application/json");
+    }
+
+    private static void Respond(HttpListenerContext context, PitWallAnswer answer, string type) =>
+        Respond(context, answer.Code, type, answer.Body);
 
     /// <summary>The Setups tab (12-24, his): two sessions' setups side by side.</summary>
     private void RespondSetups(HttpListenerContext context)
@@ -688,6 +719,11 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/api/sections":
                 SaveSections(context);
+                break;
+            case PitWallVideoRoutes.Attach:
+            case PitWallVideoRoutes.Detach:
+            case PitWallVideoRoutes.Anchor:
+                RespondPitWallVideos(context, path);
                 break;
             case "/api/stop":
                 Respond(context, 200, "application/json", "{}");

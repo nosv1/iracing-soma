@@ -128,6 +128,7 @@ internal static class Program
         ui.Wheel = wheel;
         ui.Drivers = () => pipeline.Info?.Drivers ?? [];
         ui.PitWall = StartPitWall(settings, maps);
+        ui.PitWallVideos = new PitWallVideos(ResolveFromRepo(Path.Combine("history", "videos.json")));
         Log.Info($"settings page: {WebUi.Url}");
         if (options.Interactive)
         {
