@@ -521,7 +521,7 @@
     recordings: [], tl: null, cache: new Map(), pickId: "", follow: true, video: null, keyVideos: [], mode: "docked", source: null,
     popup: null, own: { recT: 0, atMs: 0, rate: 1, playing: false }, loading: 0, videoLoads: 0, writes: 0, drawn: new Map(),
     wasLinked: false, lastRecT: 0, seekAtMs: 0, dragging: false, lastKey: "", picker: null, vidPicker: null, addPicker: null,
-    channel: null, starting: 0, removeAtMs: 0, events: [], evShown: [], evOn: {}, evLead: 3, evAt: -1, evUserAtMs: 0,
+    channel: null, starting: 0, removeAtMs: 0, events: [], evShown: [], evOn: {}, evLead: 3, evAt: -1, evUserAtMs: 0, nudgedS: 0,
   };
   const OWN_RATES = [0.5, 1, 2, 4, 8];
   const MODES = ["docked", "pip", "popout", "none"];
@@ -1400,8 +1400,22 @@
   function nudge(d) {
     const a = linkedAnchor(), now = performance.now();
     if (!S.tl || !num(d)) return;
-    if (a) { void writeAnchor(a.id, { yt: a.yt, rec: a.rec + d }); return; } // writeAnchor shows its own failures
+    if (a) {
+      void writeAnchor(a.id, { yt: a.yt, rec: a.rec + d }); // writeAnchor shows its own failures
+      S.nudgedS = (S.nudgedS ?? 0) + d;
+      setStatus(nudgeText(d, currentRecT(now, { ...a, rec: a.rec + d }), `the video stays; ${signedTenths(S.nudgedS)} s against it since this page opened`));
+      return;
+    }
     seekRec(ownNow(now) + d);
+    setStatus(nudgeText(d, ownNow(now), "not synced: the wall's own clock"));
+  }
+
+  /** What a nudge did, to the tenth (12-30, his: "nudge buttons don't seem to work": the clocks show whole seconds, so a tenth
+   *  moved nothing he could see, and a nudge moves the wall, not the video). */
+  const signedTenths = v => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`;
+  function nudgeText(d, recT, how) {
+    const since = recT - (S.tl.greenS ?? S.tl.startS), whole = Math.trunc(Math.abs(since)), tenth = Math.floor((Math.abs(since) - whole) * 10);
+    return `Wall ${signedTenths(d)} s: now ${since < 0 ? "−" : ""}${clockText(whole)}.${tenth} (${how}).`;
   }
 
   /** Jump to his next (dir 1) or previous (dir -1) lap crossing from where the wall is. */
