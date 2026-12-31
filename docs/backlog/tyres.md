@@ -54,6 +54,8 @@ Parked:
   it's from) so he can check it against his feel; then the live call at a green stop, saying "no tyre data here" for a car
   and track not measured yet. The caution call's even share of green laps stays as it is (his, same day: "sounds good-ish").
   Answers the debrief's B6 tyre question at Road America too.
+  **Chicagoland 12-30** (`20261230-191349`, his: "i needed to take tires on first green flag stop given it was close enough to green flag
+  pit and tire age (design decision for later)"): the same question at his first stop, with the tyres' age. His to design.
 
 ### Tyre life by green laps
 
@@ -89,6 +91,8 @@ Parked:
 - **Tyre change time in the briefing** (12-13, his yes): a row like the fill rate, measured from his tyre stops in this
   car. First data: Glen test drive, 4 tyres + tearoff, stall 20.3 s and 20.2 s (service 19.6 s and 19.4 s); iRacing's
   estimate was about 20 s. Needs the `PitSvFlags` tyre fix (Bugs) for test-drive stops.
+- **Left side faster than right** (12-30, his, in the practice before the Chicagoland race: "discovered left side tires change one second
+  faster than right side tires"): measure each side (left, right, all four) from his stops, not one number.
 
 ### Did they take tyres
 
