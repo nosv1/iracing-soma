@@ -82,14 +82,14 @@ internal sealed class ApproachWatch
             && (practice || session.IsRace);
     }
 
-    /// <summary>The faster cars behind him on track (within half a lap), nearest first.</summary>
+    /// <summary>The faster cars behind him on track (within half a lap), nearest first; not one stopped or crawling (<see cref="Car.Crawling"/>).</summary>
     private static List<Closing> Faster(Session session, Car me)
     {
         var coming = new List<Closing>();
         foreach (Car car in session.OnRoad.Take(MaxCars))
         {
             if (car.Idx == me.Idx || !car.InFrame(session) || (session.IsRace && car.SameClass(me)) || car.ClassId == Car.NoClass
-                || car.OnPitRoad || car.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack)
+                || car.OnPitRoad || car.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack) || car.Crawling(session.TrackLengthM)
                 || GainS(session, me, car) is not > 0 || ClosingCount.BackS(session, me, car) is not { } back)
             {
                 continue;
