@@ -47,6 +47,12 @@ internal sealed class TrackMaps
 
     public bool Scanning => Volatile.Read(ref _scanning) == 1;
 
+    /// <summary>1 while a redraw runs: its own, so a redraw needn't wait for the scan Soma starts with (01-01, his: "it says the
+    /// track scanner is running, try it later").</summary>
+    private int _redrawing;
+
+    public bool Redrawing => Volatile.Read(ref _redrawing) == 1;
+
     /// <summary>Traces missing tracks from every recording, the live one included (a half-written
     /// last line ends the read), off the caller's thread. False when a scan is already running.</summary>
     public bool ScanInBackground()
@@ -201,7 +207,10 @@ internal sealed class TrackMaps
             if (Get(trackId) is null && Best(track, trackLaps) is { } best)
             {
                 TrackMap map = best with { Source = $"a clean lap of {Path.GetFileName(dir)}" };
-                Save(map);
+                if (!SaveIfMissing(map))
+                {
+                    continue; // a redraw got there first (01-01)
+                }
                 Log.Info($"track map: {map.Name} traced from {Path.GetFileName(dir)} (closes within {map.ClosureM:F0} m)");
             }
         }
@@ -223,11 +232,12 @@ internal sealed class TrackMaps
 
     /// <summary>Redraws a track from his fastest clean lap (01-01, his: "let's add a redraw button and use my best lap"):
     /// <paramref name="laps"/> fastest first (<see cref="DebriefSource.MapLaps"/>), the first that traces within
-    /// <see cref="MaxClosureShare"/> replaces the map. Off the caller's thread; false when a scan or redraw is running.</summary>
+    /// <see cref="MaxClosureShare"/> replaces the map. Off the caller's thread, during a scan too (the scan only adds maps for
+    /// tracks with none, and checks again as it saves); false when a redraw is already running.</summary>
     public bool RedrawInBackground(int trackId, IReadOnlyList<MapLap> laps)
     {
         ArgumentNullException.ThrowIfNull(laps);
-        if (Interlocked.CompareExchange(ref _scanning, 1, 0) != 0)
+        if (Interlocked.CompareExchange(ref _redrawing, 1, 0) != 0)
         {
             return false;
         }
@@ -244,7 +254,7 @@ internal sealed class TrackMaps
             }
             finally
             {
-                Volatile.Write(ref _scanning, 0);
+                Volatile.Write(ref _redrawing, 0);
             }
         }); // a recording that can't be read is logged in Redraw and the next lap tried
         return true;
@@ -527,6 +537,20 @@ internal sealed class TrackMaps
             ];
         }
         return new TrackMap(track.TrackId, track.TrackName, track.TrackLengthM, Math.Round(closure, 1), points);
+    }
+
+    /// <summary>Saves a scan's map only if the track still has none: a redraw may have saved one since the scan looked.</summary>
+    private bool SaveIfMissing(TrackMap map)
+    {
+        lock (_lock)
+        {
+            if (_maps.ContainsKey(map.TrackId))
+            {
+                return false;
+            }
+            Save(map); // the lock is re-entrant
+            return true;
+        }
     }
 
     private void Save(TrackMap map)

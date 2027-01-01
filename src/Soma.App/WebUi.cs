@@ -878,6 +878,7 @@ internal sealed class WebUi : IDisposable
         status = _status(),
         scanningTracks = _maps.Scanning,
         trackRedraw = _maps.LastRedraw, // what the last "Redraw from my best lap" did (01-01)
+        redrawingTrack = _maps.Redrawing,
         questionKeyWaiting = Wheel?.Capturing ?? false,
         mics = QuestionMic.Names(),
         ask = AskCatalog, // the Ask tab's subjects and pieces, from the one list (12-28)

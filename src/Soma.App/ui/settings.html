@@ -122,7 +122,7 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .banner[hidden]{display:none}
 section{padding:22px 0}
 section[hidden]{display:none}
-.tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+.tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto;align-self:stretch} /* the open tab's line on the rule */
 .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;font:500 15px Inter,sans-serif;padding:0 10px;color:var(--soft)}
 .tabs button:hover{background:var(--panel)}
 .tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink)}
@@ -142,7 +142,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .scroll{overflow-x:clip} /* clip, not auto: a scroll box would stop the grid header sticking */
 .pagehead{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:20px;margin-top:-20px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.search{position:relative;flex:0 1 260px}
+.search{position:relative;flex:0 1 260px;padding:8px 0} /* off the rule under the header (01-01, his) */
 .search input{width:100%;box-sizing:border-box;font:16px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 #found{position:absolute;left:0;right:0;top:100%;z-index:9;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:60vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #found button{display:block;width:100%;text-align:left;border:0;border-radius:6px;min-height:44px;padding:6px 10px;font-weight:600}
@@ -644,8 +644,8 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   let scanning = false, redrawing = false;
   function drawScan() {
     $("scan").disabled = scanning;
-    $("scan").textContent = scanning && !redrawing ? "Looking..." : "Look for new tracks";
-    $("redraw").disabled = scanning || !picked;
+    $("scan").textContent = scanning ? "Looking..." : "Look for new tracks";
+    $("redraw").disabled = redrawing || !picked; // a redraw runs during a scan too (01-01)
     $("redraw").textContent = redrawing ? "Redrawing..." : "Redraw from my best lap";
   }
   // "Redraw from my best lap" (01-01, his: the first lap it was traced from may be his first at the track).
@@ -655,8 +655,8 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     try {
       const r = await fetch(`/api/trackmap/redraw?id=${encodeURIComponent(picked)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
       if (!r.ok) throw new Error(String(r.status));
-      if (!(await r.json()).started) { toast("A track scan is running: try again when it's done"); return; }
-      scanning = true; redrawing = true; drawScan();
+      if (!(await r.json()).started) { toast("A redraw is already running"); return; }
+      redrawing = true; drawScan();
     } catch (e) { banner("Couldn't start the redraw: is Soma running?"); }
   }
   async function scanTracks() {
@@ -1554,7 +1554,8 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       const changed = before.raceDbChanges !== next.status.raceDbChanges;
       if (changed || (before.track || {}).id !== (next.status.track || {}).id) loadTracks(changed);
       document.dispatchEvent(new CustomEvent("soma:status", { detail: next.status }));
-      if (scanning && !next.scanningTracks) { const said = redrawing ? next.trackRedraw || "Track map redrawn" : "Track maps updated"; scanning = redrawing = false; drawScan(); pickTrack(picked); toast(said); }
+      if (scanning && !next.scanningTracks) { scanning = false; drawScan(); pickTrack(picked); toast("Track maps updated"); }
+      if (redrawing && !next.redrawingTrack) { redrawing = false; drawScan(); pickTrack(picked); toast(next.trackRedraw || "Track map redrawn"); }
     } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); drawAnswers(); }
   }
 
