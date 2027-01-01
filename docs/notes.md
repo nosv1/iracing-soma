@@ -23,12 +23,13 @@ searched when needed, not read at session start.
   then the window change never said; Pit stops: the box call before the braking for pit entry), tank size beside the car's usual
   (Briefing), consistency over a stint (Driving), and two added to Tyres entries (tyres at the first green stop; left side a
   second faster than right).
-- **`claude/pit-wall`** (his folder, `e0621a5`, pushed, not merged; his to OK), all from his use of it today: a synced nudge moves
+- **`claude/pit-wall`** (his folder, `1255049`, pushed, not merged; his to OK), all from his use of it today: a synced nudge moves
   the video too; the inputs trace drawn at its own samples and the video clock steadied ("jittery"; I never saw it play, his eyes
   only); a race starts with its session, the formation lap in it (timeline v4; Motegi 5667 frames, 38 s); Follow video keeps a
   session that has no sync point, and counts the grid as the race; the bar redone, his pick of two (one transport row, syncing
   under the video with Wall vs video ±0.1 and ±0.5, the video link in a menu); fuel tiles don't overlap; draggable panels (saved
-  per layout, a double-click resets); turn numbers on the map like the Debrief's, a quarter bigger. Fast tier green at every
+  per layout, a double-click resets); turn numbers on the map like the Debrief's, a quarter bigger; a purple best lap lines up
+  (`1255049`; swept: no other padded highlight in a column). Fast tier green at every
   commit, the two pit wall goldens green after the formation change; **the full run is still to do before the merge.**
 - **Not checked:** pop-out mode with the new bar (headless Edge can't open it); Lap ▶ stuck after one jump, seen in headless only.
 - **Release build not published:** all of it is on the unmerged branch; publish after his merge.
