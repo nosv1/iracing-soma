@@ -12,6 +12,7 @@
 - **Strategy math sign-off**: the ? items, together
 - **Say the fuel rate**: litres a lap as you drive
 - **Save only in the stint that needs it**: Save a stop's saving burn in one stint, not spread
+- **Stint length said twice, the window change never**: 17 laps then 26, 5 s apart; no call when it moved
 
 ## Full text
 
@@ -109,3 +110,11 @@
     When the on-pace call says gone, the live plan switches to it, so stop 1 fills plan B's share (Full, then even with spare:
     the even half and the spare), not a full tank. Today Soma never switches: Save a stop's stop 1 fills to the flag up to the
     tank, the fuel call says "short, one stop does it" leaving the box, and a splash comes at the end (Full tanks, in effect).
+
+### Stint length said twice, the window change never
+
+- **Stint length said twice, the window change never** (12-30, his, ARCA Chicagoland `20261230-191349`: "exiting box said i could pit
+  early by 14 laps then never got the call that the pit window changed"). A bug. The log, after the caution stop: 19:44:59 "This stint
+  will be 17 laps, no room to box early", 19:45:04 "This stint will be 26 laps, box up to 8 laps early", then nothing about the window
+  until "Fuel window open, box by lap 34" at 19:55:48. His 14 laps isn't in those lines: check the recording. To fix: one stint line
+  leaving the box, said once the numbers settle, and a call when the window moves (by how much is his call). Test from this recording first.

@@ -11,6 +11,7 @@ transcript and the log; every miss becomes a test cut from that recording before
 | [Pit stop, end to end](#pit-stop-end-to-end) | the box calls, the fuel call, the tyre rule, the pit service iRacing is given, the race plan |
 | [Leave the pits in qualifying](#leave-the-pits-in-qualifying) | the qualifying exit time or its countdown |
 | [Car exiting the pits](#car-exiting-the-pits) | the pit exit call: when it speaks, its words, its voice |
+| [Faster cars over the engineer](#faster-cars-over-the-engineer) | when a car coming is said against the engineer and spotter (`AudioOut.Cuts`, `Engineer`) |
 | [A car you're racing pits](#a-car-youre-racing-pits) | the pitting-car call: fill rate, pit lane times, its words; the call for a car serving a black flag |
 | [Black flag](#black-flag) | the black flag calls, his pit service off and back on |
 | [Pace car on an oval](#pace-car-on-an-oval) | where the pace car is, "Get ready" |
@@ -34,6 +35,8 @@ The box calls are race-only, so this is a short **race against AI**, not a test 
 4. Briefing, the track and car: race **Minutes 20**, a strategy, **Save race plan**. It says "Saved"; reopening the
    briefing brings the inputs back. (Since 12-18 the box call sets the service without a saved plan too; the plan is
    for the gridding call.)
+   **Race this after saving** (12-30, the Motegi grid said the plan saved the day before): with the plan saved, Race this on
+   another row: the plan picker's line shows that strategy, and the grid says it with that row's stops.
    **A costed plan** (12-29): once, Race this and Save race plan on a row under "Priced with fuel weight and tyre wear".
    At the stop the box call prices the tyres again from the race as it stands: "4 tyres" or fuel only as that row's stop
    shows, unless the race went another way. Note what it said against the row.
@@ -43,7 +46,7 @@ The box calls are race-only, so this is a short **race against AI**, not a test 
 
 | When | Soma says | Check |
 | --- | --- | --- |
-| In the car on the grid | "Plan: Full tanks, one stop, lap N, …. You can box up to N laps early" (since 12-20; the saved plan of this race's length, else your pick; none saved, your default strategy from the fuel in the car, since 12-19: Full, then even with spare since 12-27, Full tanks if that's your pick) | said; laps as the briefing showed |
+| In the car on the grid | "Plan: Full tanks, one stop, lap N, …. You can box up to N laps early" (since 12-20; the saved plan of this race's length, with the strategy you last raced on the briefing (12-30), else your pick; none saved, your default strategy from the fuel in the car, since 12-19: Full, then even with spare since 12-27, Full tanks if that's your pick) | said; laps as the briefing showed |
 | At the line, short of fuel | the fuel call (short by N laps; within half a lap, "cutting it close", in litres) | said; short means short of the laps left, not of the reserve (12-18) |
 | Just past pit entry, short, and the fuel won't reach your pit box the time after next (road: with 1 L left, a setting since 12-19; ovals 1.1 laps more) | "Box this lap, 4 tyres, add N litres" (fuel), or the leader's box calls when he's about to lap you | **iRacing's pit menu (F4): fuel to add N, all four tyres ticked** |
 | The call window before pit entry | "Box, box" | said |
@@ -136,6 +139,20 @@ Whether it's early enough to look, and true when he does: the recordings can't s
 - **12-25, `20261225-091150`** (Motegi, Merc, AI): leaving the pits, said: "Car coming, just behind you at turn 1" (practice), "Pit exit
   clear" (qualifying, race), "You're P21, Van Veen 5 seconds ahead, P22 Brown 1 second behind". Not yet checked against the cars.
   "Car exiting pits" never came: still to run.
+
+## Faster cars over the engineer
+
+Since 12-30 (Motegi 12-29, his: "Lapping cars got delayed until after the radio call"): the counts of a car coming up behind you go
+before the engineer and cut off his line. Only audio can show it; the recordings say when a call was made, not when it played. A
+multiclass race (GT3 with prototypes), or practice with faster cars, 20 minutes.
+
+| When | Soma says | Check |
+| --- | --- | --- |
+| A prototype closing while the engineer talks (a lap call, a strategy line) | his line stops; "Prototype approaching, 5 seconds", then his line again (a lap call at its next spot) | the count came at once, his line came back |
+| A string of prototypes | "4 prototypes approaching, 3 seconds" with no wait to render (the log: "rendered in 0 ms") | on time, before the first is beside you |
+| The spotter calls a car alongside during a count | the spotter cuts the count; it's said again once, measured again | not said a third time |
+
+**Runs**
 
 ## A car you're racing pits
 

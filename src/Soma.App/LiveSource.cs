@@ -107,6 +107,10 @@ internal sealed class LiveSource : IDisposable
             Brake = data.GetFloat(IrsdkVars.Brake),
             Throttle = data.GetFloat(IrsdkVars.Throttle),
             SpeedMs = data.GetFloat(IrsdkVars.Speed),
+            SteeringRad = Has(data, IrsdkVars.SteeringWheelAngle) ? data.GetFloat(IrsdkVars.SteeringWheelAngle) : double.NaN,
+            SteeringMaxRad = Has(data, IrsdkVars.SteeringWheelAngleMax) ? data.GetFloat(IrsdkVars.SteeringWheelAngleMax) : double.NaN,
+            Gear = Has(data, IrsdkVars.Gear) ? data.GetInt(IrsdkVars.Gear) : null,
+            AbsActive = Has(data, IrsdkVars.BrakeAbsActive) ? data.GetBool(IrsdkVars.BrakeAbsActive) : null,
             IsOnTrack = data.GetBool(IrsdkVars.IsOnTrack),
             SessionState = (SessionState)data.GetInt(IrsdkVars.SessionState),
             PlayerIncidents = data.GetInt(IrsdkVars.PlayerCarMyIncidentCount),
@@ -133,6 +137,9 @@ internal sealed class LiveSource : IDisposable
             Info = info,
         };
     }
+
+    /// <summary>iRacing sends this var (the inputs read by name; every car has them today, said in case one doesn't).</summary>
+    private static bool Has(IRacingSdkData data, string name) => data.TelemetryDataProperties.ContainsKey(name);
 
     private static int SlotCount(IRacingSdkData data, string name) =>
         Math.Min(data.TelemetryDataProperties[name].Count, IrsdkVars.CarSlots);

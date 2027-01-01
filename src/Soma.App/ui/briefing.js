@@ -283,9 +283,8 @@
   async function savePlan() {
     const c = combos[pick];
     if (!c) return;
-    const wet = $("bf-wet").checked ? "&wet=1" : "";
     try {
-      const r = await fetch(`/api/raceplan?track=${c.trackId}&car=${c.carId}${wet}${lengthQuery()}${qualiQuery()}${raceQuery()}${pitsQuery()}`, {
+      const r = await fetch(`/api/raceplan${askQuery(c, true)}`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ strategy: chosen.strategy, confirmed: true, costed: chosen.costed }),
         signal: AbortSignal.timeout(10000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -315,14 +314,16 @@
   const pitsQuery = () => pitsPicked ? `&pits=${pitsPicked}` : "";
   const showPits = rule => { $("bf-together").checked = rule === "together"; $("bf-seq").checked = rule !== "together"; };
 
+  // The briefing asked with what's in the boxes; saving a plan and Race this ask the same, so they keep what's shown (A1, 12-30).
+  const askQuery = (c, useTyped) => `?track=${c.trackId}&car=${c.carId}${$("bf-wet").checked ? "&wet=1" : ""}${useTyped ? lengthQuery() : ""}${qualiQuery()}${raceQuery()}${pitsQuery()}`;
+
   // A newer request wins: an answer for an older pick is dropped.
   async function draw(useTyped) {
     const c = combos[pick];
     if (!c) { note("No tracks in races.db yet: record a session first."); return; }
     const ask = ++asked;
     try {
-      const wet = $("bf-wet").checked ? "&wet=1" : "";
-      const b = await getJson(`/api/briefing?track=${c.trackId}&car=${c.carId}${wet}${useTyped ? lengthQuery() : ""}${qualiQuery()}${raceQuery()}${pitsQuery()}`);
+      const b = await getJson(`/api/briefing${askQuery(c, useTyped)}`);
       if (ask !== asked) return;
       note("");
       showPits(b.pitRule);
@@ -506,13 +507,15 @@
 
   // His strategy (12-13): confirmed for this track and car, Soma sets the pit fuel and tyres when it calls the stop.
   // Race this on a strategy row picks and confirms at once; the fallback picker (no charts) unconfirms on a new pick.
+  // Confirmed, the plan saved for this race length races it, with its stops as shown here (A1, 12-30).
   async function saveStrategy(strategy, confirmed, costed = false) {
     const c = combos[pick];
     if (!c || !NAMES[strategy]) return;
     try {
-      const r = await fetch(`/api/strategy?track=${c.trackId}&car=${c.carId}`, { method: "POST", headers: { "Content-Type": "application/json" },
+      const r = await fetch(`/api/strategy${askQuery(c, true)}`, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ strategy, confirmed, costed }), signal: AbortSignal.timeout(10000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      await loadPlans(); // the plan picker shows the plan's strategy
       await draw(true);
     } catch (e) {
       note(`Strategy not saved: ${e.message}`);

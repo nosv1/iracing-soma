@@ -105,7 +105,6 @@ S2    482.47  engineer  P10 ahead, plus 47 iRating available
 S2    516.27  engineer  Fastest lap, P3, 1:33.31
 S2    522.17  engineer  Slowest ahead is P8, 0.3 quicker
 S2    522.17  engineer  Fastest lap, P9, 1:34.09
-S2    522.27  engineer  P10 ahead, you're 1.6 a lap quicker, plus 47 iRating available
 S2    523.67  engineer  Personal best, 1:34.41
 S2    566.17  engineer  Yellow, 2 cars. P9 caused it
 S2    573.77  engineer  P9 ahead, you're 1.6 a lap quicker, plus 55 iRating available

@@ -276,9 +276,10 @@ internal sealed class Player
 
     /// <summary>The fuel window's two ends (his, 12-20, error bars on the burn): at his highest burn of his last five laps
     /// (until he has five, the burn), a timed race's leader's extra lap counted when it's within the fuel call's border;
-    /// and at his lowest burn, null until he has five.</summary>
-    private (StintCounts? Worst, StintCounts? Best) WindowCounts(Session session)
+    /// and at his lowest burn, null until he has five. The pit wall reads them too (12-30).</summary>
+    internal (StintCounts? Worst, StintCounts? Best) WindowCounts(Session session)
     {
+        ArgumentNullException.ThrowIfNull(session);
         bool extraLap = session.DurationType == DurationType.Timed && session.ExtraLapGainS() is { } gain && gain <= Fuel.BorderS;
         (double Lowest, double Highest)? range = Fuel.BurnRange;
         return (BoxAhead.Counts(session, range?.Highest ?? Fuel.LitresPerLap, extraLap ? 1 : 0),

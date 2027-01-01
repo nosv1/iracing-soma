@@ -130,6 +130,8 @@ internal static class Program
         using QuestionMic? mic = wheel is null ? null : StartQuestions(wheel, settings, () => recorder?.Folder, asked);
         ui.Wheel = wheel;
         ui.Drivers = () => pipeline.Info?.Drivers ?? [];
+        ui.PitWall = StartPitWall(settings, maps);
+        ui.PitWallVideos = new PitWallVideos(ResolveFromRepo(Path.Combine("history", "videos.json")));
         Log.Info($"settings page: {WebUi.Url}");
         if (options.Interactive)
         {
@@ -214,6 +216,21 @@ internal static class Program
             }
             : null,
     };
+
+    /// <summary>The pit wall (12-30): each timeline replays a recording as he heard it: his settings as they are when it's built,
+    /// drivers by name, his turns, an oval's places, the call windows and races.db's priors, as the live pipeline has them.</summary>
+    private static PitWallSource StartPitWall(SettingsStore settings, TrackMaps maps) => new(
+        AllRecordings,
+        () => new DebriefSource(RaceDbPath).Sessions(),
+        () =>
+        {
+            SomaSettings now = settings.Current;
+            return new PitWallRun(now, NameDrivers: true, RacePriors.From(RaceDbPath, () => now.SavingLapPercent))
+            {
+                TurnPicks = maps.TurnPicks, OvalPlaces = maps.OvalPlacesOf, RecordedBins = RecordedBins,
+            };
+        },
+        ResolveFromRepo(Path.Combine("history", "pitwall")));
 
     /// <summary>Cached maps now; missing ones traced in the background (seconds per recording).</summary>
     private static TrackMaps StartTrackMaps()
@@ -544,11 +561,11 @@ internal static class Program
             }
             string line = fact.ToSpeech();
             said.Add("engineer", line.Replace('\n', ' '), t, pipeline?.Clock);
-            // Cut off by the spotter: a lap call moves to the next spot (12-09); any other is said again once, measured
-            // again (12-13); a repeat cut off again isn't said a third time.
+            // Cut off by the spotter, or a car coming: a lap call moves to the next spot (12-09); any other is said again once,
+            // measured again (12-13); a repeat cut off again isn't said a third time. A car coming goes before the engineer (A3, 12-30).
             engineer.Say(line, onCut: CallScheduler.IsLapFact(fact) ? () => pipeline?.CutOff(fact)
                 : pipeline?.IsRepeat(fact) == true ? () => Log.Info($"engineer repeat cut off again, not said a third time: {line}")
-                : () => pipeline?.SayAgain(fact));
+                : () => pipeline?.SayAgain(fact), carComing: CallScheduler.IsCarComing(fact));
         },
         StartRaceHistory(),
         RecordedBins)

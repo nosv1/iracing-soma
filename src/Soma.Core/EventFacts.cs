@@ -585,6 +585,11 @@ internal static class CountdownPhrases
     /// <summary>Seconds back a lapping car is counted in from, rendered ahead.</summary>
     private const int LappingSeconds = 5;
 
+    /// <summary>The longest string of faster cars whose lines are rendered ahead (A3, 12-30: at Motegi 12-29 "6 prototypes approaching,
+    /// 3 seconds" took 1.9 s to render and the spotter cut it as the first of them came by); a longer one is rendered when it's said.
+    /// His recordings to 12-29 had strings of up to 6.</summary>
+    private const int MaxStringRendered = 8;
+
     /// <summary>A string of faster cars named, at any whole second up to the top mark (named inside the marks, it's said at its
     /// gap, 12-28), and for one or two the count after another call (12-20).</summary>
     private static IEnumerable<string> Approaching(string? className, int cars) =>
@@ -647,7 +652,9 @@ internal static class CountdownPhrases
         .. Enum.GetValues<OvalSpot>().Select(s => new PaceCarAtFact(s).ToSpeech()),
         new LappedAheadFact(1, LappedAheadWatch.DefaultMarkS, []).ToSpeech(),
         .. Enumerable.Range(1, LappingSeconds).Select(s => new BlueFact(0, s, First: false).ToSpeech()),
-        .. Approaching(Session.Prototype, 1), .. Approaching(Session.Prototype, 2), .. Approaching(Session.Prototype, 3), .. Approaching(null, 1),
+        .. Enumerable.Range(1, MaxStringRendered).SelectMany(n => Approaching(Session.Prototype, n)),
+        .. Enumerable.Range(1, MaxStringRendered).SelectMany(n => Approaching(null, n)),
+        .. Enumerable.Range(1, HotLapWatch.DefaultMarksS.Max()).Select(s => new HotLapFact(s, First: true).ToSpeech()), // named at its gap
     ];
 }
 
@@ -681,17 +688,20 @@ internal sealed record RacePlanFact(Strategy Strategy, IReadOnlyList<int> StopLa
         _ => "Your saved plan isn't for this race.",
     };
 
+    /// <summary>A strategy as the plan says it: "Full, then even with spare" (the pit wall shows it too, 12-30).</summary>
+    public static string NameOf(Strategy strategy) => strategy switch
+    {
+        Strategy.Aggressive => "Even stints",
+        Strategy.AggressiveTwo => "Full, then even",
+        Strategy.FullThenEvenSpare => "Full, then even with spare",
+        Strategy.OneStopFewer => "Save a stop",
+        _ => "Full tanks",
+    };
+
     /// <summary>"Full tanks, one stop, lap 24, 4 tyres".</summary>
     private string Stops()
     {
-        string name = Strategy switch
-        {
-            Strategy.Aggressive => "Even stints",
-            Strategy.AggressiveTwo => "Full, then even",
-            Strategy.FullThenEvenSpare => "Full, then even with spare",
-            Strategy.OneStopFewer => "Save a stop",
-            _ => "Full tanks",
-        };
+        string name = NameOf(Strategy);
         int n = StopLaps.Count;
         if (n == 0)
         {

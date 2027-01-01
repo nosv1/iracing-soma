@@ -56,7 +56,7 @@ knows what to keep.
 **2. The spotter goes first.** `Pipeline.Handle` hands `CarLeftRight` to `Spotter.Update` before
 anything else (lowest latency). `StartWindow` and `Proximity` patch the ~12 s after a road-course green
 where iRacing says "clear" with cars alongside. Spotter calls go straight to audio and cut off the
-engineer.
+engineer; so does a count of a car coming up behind him, on the engineer's voice (12-30, `CallScheduler.IsCarComing`).
 
 **3. The session updates.** `Handler.OnFrame` builds a throwaway `Session` from the frame
 (`Session.FromFrame`) and merges it into the one that lives for the whole event (`Session.HandleFrame`):
@@ -125,7 +125,8 @@ ticked moments decide when it's said:
 times (`Gaps.LiveS`, the same thing the relative uses).
 
 **9. The voice.** `Engineer` (`Engineer.cs`) queues lines and speaks them on its own thread, never
-over the spotter. `VoiceBank` renders text with Kokoro. A line takes 1 to 5 s to make, so
+over the spotter; the count of a car coming up behind him (faster class, lapping, hot lap) has a thread of its own, waits for
+no engineer line and cuts off one playing (12-30, `CallScheduler.IsCarComing`, `AudioOut.Cuts`). `VoiceBank` renders text with Kokoro. A line takes 1 to 5 s to make, so
 whatever is known before it's due is rendered ahead (12-23): **fixed lines** (`CountdownPhrases`: countdowns, repairs, flags,
 "Down to P8", "Turn 5", "12 laps to go") once per voice and speed, kept on disk with the spotter clips; **held lines** from the moment
 they're held for a spot, a window or a caution moment (`Pipeline.RenderAhead`, `LinesAhead`), and an incident line from the
@@ -144,9 +145,9 @@ he types it: refused when another request has it, said when it's inside another,
 make in the session.
 
 **Asking aloud** (12-30, his design): the question key's clip (`QuestionMic`, saved with the recording) gets a blip and goes to
-`Transcriber`, Whisper's own thread at below-normal priority: `WhisperEar` runs whisper.cpp (Whisper.net) with small.en,
-loaded once, on the voice threads setting's count, the caller and whisper.cpp's workers kept on the same last cores as
-Kokoro's (`LastCores`; the workers are moved after the first clip, as whisper.cpp can't be told where to run them). The
+`Transcriber`, Whisper's own thread at the lowest priority, under Kokoro's below-normal: `WhisperEar` runs whisper.cpp (Whisper.net)
+with small.en, loaded once, on the question threads setting's count (4, his, 01-01), the caller and whisper.cpp's workers kept on the
+same last cores as Kokoro's (`LastCores`; the workers are moved after the first clip, as whisper.cpp can't be told where to run them). The
 encoder reads Whisper's whole 30 s: cut to the clip's length, his clips looped and took longer (12-30). It's primed with `WhisperPrompt`: his phrases first, the note
 word, the words his known mishearings stand for, then the session's makes, drivers as Soma says them and numbers, cut at 600
 letters (Whisper keeps a prompt's end and drops its start). `Hearing.Read` makes the words a note (they start with his note
@@ -251,6 +252,33 @@ and voice requests are off, said in the log and under the question key on the pa
   `YawNorth` and the track map. The variable list doesn't say; checked on two Road America qualifyings (12-24, 16 and 3 km/h of wind): at full
   throttle on the same stretches, the car gained less speed heading toward `WindDir`. Directions are averaged as arrows (350° and 10° make
   north); one that blew from all over gets a `~` and no arrow. A section shows head or tail and then side (either side), averaged at speed and off pit road.
+- **The pit wall** (12-30, his: "see what Soma thinks the numbers are ... versus what's actually happening on track"): his stream
+  video beside Soma's numbers, at `/pitwall`. Its data is a **timeline** of one session of one recording: `PitWallTimeline` runs a fresh
+  `Pipeline` over the recording, no audio, as he heard it (his settings as they are when it's built, fixed for the run; drivers by name;
+  his turns, an oval's places, the call windows and races.db's priors, looked up at once), and `Pipeline.Handled` hands each frame's
+  session and player to `PitWallSpan` (Core), which keeps a `PitWallSnapshot` each whole second: frame i is at the start rounded up, + i,
+  a gap in the recording repeating the frame after it. A race runs from its start, the formation lap in it (12-31, his), to his checkered ("chop it there"), the
+  green kept as its own time; practice and qualifying whole; the calls are the ones said in that span. `PitWall.Snapshot` only reads what Soma already works out (the fuel
+  call's laps of fuel, the fuel window and spare, the box call's fill and tyres, the Ask tab's stint line, each car's gap on the road (as the relative) and in the race, its laps and
+  pace window, `CarPitsWatch`'s stops; a car's next stop counted as the leader's stops are, `CarPitsWatch.NextStopOf`); where it has nothing
+  (where he'd come out pitting now, another car's fuel) it's null. `PitWallSource` builds one at a time on a lowest-priority thread
+  (the page polls `/api/pitwall`, 202 with how far it is), keeps the last 3 in memory and every one gzipped in `history/pitwall/`,
+  named by recording, session and `PitWallTimeline.Version`: **bump it whenever what's built changes**, or the old files are served.
+  His **inputs** (12-30, his: "gas/brake/wheel inputs ... and gear") ride along as columns a tenth of a second apart (`PitWallInputs`:
+  throttle, brake, wheel angle and lock, gear, speed, ABS, from every frame's own vars), with his black or meatball flag each second and
+  the track's id for the map (the Track tab's traced map, `/api/trackmap`). The page draws the inputs and every car's dot on the map up
+  to 30 times a second while the clock moves, smoothed between samples; the rest redraws when the second changes.
+  `/api/pitwall/sessions` lists the sessions he drove (the Debrief's list) whose recording is on the PC, each recording with how many videos
+  it has. **His videos** (12-30, his: "As soon as I paste that link into a recording, that needs to be saved") are Soma's, not the browser's:
+  `PitWallVideos` keeps `history/videos.json` (its own file, not races.db, whose builder bump re-reads every recording): each video's
+  YouTube id, the recordings it covers (12 at most: a stream can hold practice from one recording and the race from another), a sync point
+  per `recording|session` (48 at most), the least recently used of 2000 dropped first. Written whole and kept only once it's on disk; a
+  file that won't parse is copied to `.bad`, one that can't be opened locks the store so nothing saves over it. `PitWallVideoRoutes`
+  answers `GET /api/pitwall/videos?key=` (a recording's videos, the latest first) and `POST /api/pitwall/video`, `/video/detach` and
+  `/anchor` (a sync point, or both times null to clear it), each with the video or 400/404/500 and `{error}`. The page keeps only how it
+  looks (where the video plays, the PiP box, the Events chips and tab); the sync points it kept before moved into Soma once. Its **Events**
+  tab (flags, cautions, his stops in and out, his incidents and laps, other cars' stops) and its typed **clocks** (Session, Since green,
+  Video) are built in the page from the timeline: a pick moves the wall, and the video through the sync point.
 - **Race history** (`RaceHistoryStore.cs`, `RaceHistory.cs`): every race and who was in it, for
   "drivers you've raced before".
 - **Recorder** (`Recorder.cs`): every live run is written to `recordings/<start time>/`: all
@@ -334,6 +362,7 @@ the unit tests and fixtures).
 | `PitOut.cs` | Cars coming as he leaves the pits, in the spotter's voice |
 | `PitStop.cs` | Repair countdown in the stall |
 | `PitWindow.cs` | Who is around him at pit exit if he boxes this lap; scored against finished races, not said yet |
+| `PitWall.cs` | The pit wall's snapshot of a moment (only Soma's own numbers), its stops, and one session's span a second at a time |
 | `Player.cs` | Your milestones and all the watches |
 | `Proximity.cs` | A car level with you from lap distance (start window) |
 | `Qualifying.cs` | Qualifying result and drops |
@@ -358,7 +387,7 @@ the unit tests and fixtures).
 | `TyreAge.cs` | His tyres lap by lap for the Debrief: laps on the set, tread straight between readings |
 | `Yellows.cs` | Which car caused the yellow |
 | **Soma.App** | |
-| `AudioOut.cs` | One output device; spotter cuts off the engineer |
+| `AudioOut.cs` | One output device; the spotter cuts off anything, a car coming cuts off an engineer line (`Speaker`, `Cuts`) |
 | `AskedAloud.cs` | A question clip from saved to answered: the blip, the words in What Soma said and beside the clip, the question to the pipeline |
 | `QuestionMic.cs` | The mic, always on; a clip while the question key is held |
 | `WheelInput.cs` | The wheel's buttons, in the background |
@@ -369,12 +398,15 @@ the unit tests and fixtures).
 | `CallLog.cs` | Last 200 calls for the page, each with his lap and time left (`RaceClock.cs`) |
 | `RaceClock.cs` | Lap and time / laps left when a call was made |
 | `DevWatch.cs` | Ends `dotnet watch` with the dev window |
-| `Engineer.cs` | Speaks engineer lines on its own thread |
+| `Engineer.cs` | Speaks engineer lines on its own thread; the counts of a car coming on a second one, first |
 | `GridNow.cs` | The loaded event's grid for the page, worked out again only on a change |
 | `LiveSource.cs` | iRacing shared memory → frames |
 | `Log.cs` | Console and file log |
 | `Loudness.cs` | Evens out clip loudness |
 | `Pipeline.cs` | Frame → spotter, facts, scheduler, say |
+| `PitWallTimeline.cs` | One session of a recording replayed for the pit wall: a snapshot a second and the calls, as the page reads them |
+| `PitWallSource.cs` | The pit wall's sessions and timelines: built in the background, kept in memory and in `history/pitwall/` |
+| `PitWallVideos.cs` | His pit wall videos, the recordings each covers and their sync points, in `history/videos.json`; their routes |
 | `Program.cs` | Options, wiring, startup and shutdown |
 | `RaceHistoryStore.cs` | `history/races.json` |
 | `RadioEffect.cs` | Team-radio sound |

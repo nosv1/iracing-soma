@@ -437,6 +437,10 @@ internal sealed class Pipeline(
     /// null without a voice.</summary>
     public Action<string>? Prepare { get; init; }
 
+    /// <summary>After each frame is handled whole, with the session and player as they stand then (the pit wall's timeline,
+    /// 12-30); null live. Not called for a frame that threw.</summary>
+    public Action<Frame, Session, Player>? Handled { get; init; }
+
     /// <summary>The calls waiting whose lines are rendering or rendered: each once, as it's held.</summary>
     private readonly List<(EventFact Fact, EventFact Measured, double At)> _ahead = [];
 
@@ -975,6 +979,7 @@ internal sealed class Pipeline(
                 onFact(fact, frame.SessionTime);
             }
             RenderAhead(_session, rules);
+            Handled?.Invoke(frame, _session, _player);
         }
         catch (Exception e) when (e is CorruptRecordingException or KeyNotFoundException
             or InvalidOperationException or ArgumentException)

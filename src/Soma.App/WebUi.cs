@@ -16,6 +16,12 @@ internal sealed class WebUi : IDisposable
     /// <summary>This session's drivers, for the Ask tab's checks (12-28); none before a session loads.</summary>
     public Func<IReadOnlyList<DriverEntry>>? Drivers { get; set; }
 
+    /// <summary>The pit wall's sessions and timelines (12-30); null until Program sets it.</summary>
+    public PitWallSource? PitWall { get; set; }
+
+    /// <summary>The pit wall's videos and their sync points, saved in Soma (12-30); null until Program sets it.</summary>
+    public PitWallVideos? PitWallVideos { get; set; }
+
     /// <summary>Rule 3: a request body bigger than this is refused.</summary>
     private const int MaxBodyBytes = 64 * 1024;
 
@@ -110,7 +116,7 @@ internal sealed class WebUi : IDisposable
         new("tyres", "Tyres vs track", Ex("once, when the right tyre changes", new TyreFact(3, OnWets: true) { Rain = RainBand.None }, new TyreFact(5, OnWets: false, InCar: false) { Rain = RainBand.Light }), true, [Moment.OnChange]),
         new("wentOff", "Car ahead went off", Ex("a car ahead within 10 s, past the yellow call's range: once it's back up to speed, when it's towed, or your place once you've passed it",
             new WentOffFact(6, 0, 5.8, 0.9, false) { Name = "Smith" }, new WentOffFact(6, 0, 6.1, 2.4, true) { Name = "Smith" }, new TowedFact(9, 0) { Name = "Smith" }, new OffGainFact(13)), true, [Moment.Straight, Moment.OnChange]),
-        new("positionGained", "After a pass", Ex("5 s after your last pass, once 0.5 s clear of the car passed; the gap only past 3 s", new PassFact(4, 4, null, 0.3, IRatingAvailable: 14) { Name = "Smith", OwnPlace = 5 }, new PassFact(4, 2, 4.6, -0.2, IRatingAvailable: 33)), true, [Moment.OnChange]),
+        new("positionGained", "After a pass", Ex("5 s after your last pass, once 0.5 s clear of the car passed; the gap only past 3 s; a place gained with the same car still ahead isn't a pass", new PassFact(4, 4, null, 0.3, IRatingAvailable: 14) { Name = "Smith", OwnPlace = 5 }, new PassFact(4, 2, 4.6, -0.2, IRatingAvailable: 33)), true, [Moment.OnChange]),
         new("incidents", "Incidents", Ex("each one, with your count. Official races: on the grid, the race's allowance (the laps you expect × the turns ÷ the corners per incident your desired safety rating needs), and each incident what's left of it. Hosted races: when your rate is over the first penalty spread over the race, the clean laps to get it back, and at the next spot after the lap that brings you back, that it is. Within 4 of a penalty or the DQ, how close",
             new IncidentAllowanceFact(6), new IncidentFact(1, 1, null, null, 5), new IncidentFact(4, 10, null, null, -4),
             new IncidentFact(1, 6, (25, false), 3), new IncidentFact(4, 22, (25, false), null), new IncidentRateBackFact()), true, [Moment.OnChange]),
@@ -201,6 +207,9 @@ internal sealed class WebUi : IDisposable
         _listener.Prefixes.Add(Url);
         _listener.Start();
         _loop = Task.Run(() => Serve(_stop.Token));
+        // An error the serve loop doesn't expect ends it; Soma runs on with no page server (12-30), so say so in the log.
+        _ = _loop.ContinueWith(t => Log.Error("settings page: stopped serving, restart Soma", t.Exception!), CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
     }
 
     public void Dispose()
@@ -244,8 +253,23 @@ internal sealed class WebUi : IDisposable
                 or KeyNotFoundException or InvalidOperationException)
             {
                 Log.Error($"settings page: {context.Request.HttpMethod} {context.Request.Url?.AbsolutePath}", e);
-                Respond(context, 400, "text/plain", e.Message);
+                TryRespond(context, 400, e.Message);
             }
+        }
+    }
+
+    /// <summary>The 400 after a failed request. The failure may be the page itself gone mid-answer (12-30: a reader that hung up
+    /// 60 bytes into a 2 MB pit wall timeline); answering it again then throws too, and that throw ended the serve loop, leaving
+    /// Soma running with no page server. A page that's gone has nothing to be told.</summary>
+    private static void TryRespond(HttpListenerContext context, int code, string message)
+    {
+        try
+        {
+            Respond(context, code, "text/plain", message);
+        }
+        catch (Exception e) when (e is HttpListenerException or IOException or ObjectDisposedException or InvalidOperationException)
+        {
+            Log.Info($"settings page: {context.Request.Url?.AbsolutePath}: the page went away before its answer ({e.Message})");
         }
     }
 
@@ -300,6 +324,26 @@ internal sealed class WebUi : IDisposable
             case "/picker.js":
                 RespondFile(context, "text/javascript; charset=utf-8", "picker.js");
                 break;
+            // The pit wall (12-30): its page, its script, the video's pop-out window.
+            case "/pitwall":
+                RespondFile(context, "text/html; charset=utf-8", "pitwall.html");
+                break;
+            case "/pitwall.js":
+                RespondFile(context, "text/javascript; charset=utf-8", "pitwall.js");
+                break;
+            case "/makes.js": // the car makers' marks on the pit wall (12-31)
+                RespondFile(context, "text/javascript; charset=utf-8", "makes.js");
+                break;
+            case "/pitwall-video.html":
+                RespondFile(context, "text/html; charset=utf-8", "pitwall-video.html");
+                break;
+            case "/api/pitwall/sessions":
+            case "/api/pitwall":
+                RespondPitWall(context, path);
+                break;
+            case PitWallVideoRoutes.List:
+                RespondPitWallVideos(context, path);
+                break;
             case "/api/briefing/options":
             case "/api/briefing":
                 RespondBriefing(context, path);
@@ -347,7 +391,8 @@ internal sealed class WebUi : IDisposable
     }
 
     /// <summary>The briefing's strategy (12-13): his choice, and whether he's confirmed it for this track and car. A new
-    /// choice is unconfirmed until he ticks it again.</summary>
+    /// choice is unconfirmed until he ticks it again. Asked as the briefing is (its length and inputs), so a confirmed pick
+    /// takes the strategy's stops as the briefing shows them (A1, 12-30).</summary>
     private void SetStrategy(HttpListenerContext context)
     {
         BriefingAsk ask = BriefingAskOf(context.Request);
@@ -358,18 +403,35 @@ internal sealed class WebUi : IDisposable
             throw new ArgumentException("unknown strategy");
         }
         SomaSettings current = _settings.Current;
-        _settings.Update(current with
-        {
-            Strategy = choice.Strategy,
-            StrategyCosted = choice.Costed,
-            StrategyConfirmed = choice.Confirmed ? new StrategyConfirmation(ask.TrackId, ask.CarId, DateTime.UtcNow) : null,
-        });
+        // The briefing is worked out only when there's a saved plan for it to change (it reads races.db).
+        bool planned = choice.Confirmed && current.RacePlans.Any(p => p.SavedAs(ask.TrackId, ask.CarId, ask.Laps, ask.Minutes));
+        _settings.Update(Picked(current, ask, choice, planned ? _briefing.Report(ask, current).Strategies : [], DateTime.UtcNow));
         Log.Info($"strategy: {choice.Strategy}{(choice.Costed ? " (costed)" : "")}{(choice.Confirmed ? $", confirmed for track {ask.TrackId}, car {ask.CarId}" : ", not confirmed")}");
         Respond(context, 200, "application/json", "{}");
     }
 
     /// <summary>A strategy picked on the briefing: which, confirmed or not, and its costed twin or the plain one (12-29).</summary>
-    private sealed record StrategyChoice(Strategy Strategy, bool Confirmed, bool Costed = false);
+    internal sealed record StrategyChoice(Strategy Strategy, bool Confirmed, bool Costed = false);
+
+    /// <summary>The settings after a pick: the strategy, its costed twin or not, confirmed for this track and car or not. Confirmed,
+    /// the plan saved for the briefing's race length races it with its own stops (<see cref="SavedRacePlan.Racing"/>; A1, 12-30:
+    /// on the Motegi grid the plan saved the day before named another strategy). <paramref name="lines"/>: the briefing's
+    /// strategies as he saw them.</summary>
+    internal static SomaSettings Picked(SomaSettings current, BriefingAsk ask, StrategyChoice choice, IReadOnlyList<StrategyLine> lines, DateTime nowUtc)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        ArgumentNullException.ThrowIfNull(ask);
+        ArgumentNullException.ThrowIfNull(choice);
+        ArgumentNullException.ThrowIfNull(lines);
+        StrategyLine? line = choice.Confirmed ? lines.FirstOrDefault(l => l.Strategy == choice.Strategy && l.Costed == choice.Costed) : null;
+        return current with
+        {
+            Strategy = choice.Strategy,
+            StrategyCosted = choice.Costed,
+            StrategyConfirmed = choice.Confirmed ? new StrategyConfirmation(ask.TrackId, ask.CarId, nowUtc) : null,
+            RacePlans = line is null ? current.RacePlans : SavedRacePlan.Racing(current.RacePlans, ask, line, nowUtc),
+        };
+    }
 
     /// <summary>Save race plan (12-14, his): the briefing's inputs for this track and car (asked as the briefing is), its
     /// strategy confirmed, and its qualifying leave-by time for the live countdown, all at once.</summary>
@@ -480,6 +542,64 @@ internal sealed class WebUi : IDisposable
         }
     }
 
+    /// <summary>The pit wall (12-30): the sessions to pick from, or one session's timeline, gzipped as it's kept (202 while it builds).</summary>
+    private void RespondPitWall(HttpListenerContext context, string path)
+    {
+        if (PitWall is not { } pitWall)
+        {
+            Respond(context, 503, "application/json", "{\"error\":\"the pit wall isn't ready\"}");
+            return;
+        }
+        try
+        {
+            PitWallAnswer answer = path == "/api/pitwall/sessions" ? pitWall.Sessions(PitWallVideos?.Counts())
+                : pitWall.Get(context.Request.QueryString["key"], context.Request.QueryString["session"]);
+            if (!answer.Gzipped)
+            {
+                Respond(context, answer.Code, "application/json", answer.Body);
+            }
+            else if (context.Request.Headers["Accept-Encoding"]?.Contains("gzip", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                context.Response.Headers["Content-Encoding"] = "gzip";
+                Respond(context, answer.Code, "application/json", answer.Body);
+            }
+            else
+            {
+                Respond(context, answer.Code, "application/json", PitWallSource.Unzipped(answer.Body));
+            }
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException e)
+        {
+            Log.Error("pit wall: races.db not read", e);
+            Respond(context, 503, "application/json", JsonSerializer.Serialize(new { error = "races.db can't be read: " + e.Message }));
+        }
+    }
+
+    /// <summary>The pit wall's videos (12-30): a recording's list (GET), or attach, detach and a sync point (POST, JSON), each
+    /// answered with <c>{error}</c> when refused (<see cref="PitWallVideoRoutes"/>).</summary>
+    private void RespondPitWallVideos(HttpListenerContext context, string path)
+    {
+        if (PitWallVideos is not { } videos)
+        {
+            Respond(context, 503, "application/json", "{\"error\":\"the pit wall isn't ready\"}");
+            return;
+        }
+        if (context.Request.HttpMethod != "POST")
+        {
+            Respond(context, PitWallVideoRoutes.Get(videos, context.Request.QueryString["key"]), "application/json");
+            return;
+        }
+        if (context.Request.ContentLength64 > MaxBodyBytes)
+        {
+            Respond(context, 400, "application/json", $"{{\"error\":\"request over {MaxBodyBytes} bytes\"}}");
+            return;
+        }
+        Respond(context, PitWallVideoRoutes.Post(videos, path, ReadBody(context)), "application/json");
+    }
+
+    private static void Respond(HttpListenerContext context, PitWallAnswer answer, string type) =>
+        Respond(context, answer.Code, type, answer.Body);
+
     /// <summary>The Setups tab (12-24, his): two sessions' setups side by side.</summary>
     private void RespondSetups(HttpListenerContext context)
     {
@@ -504,10 +624,13 @@ internal sealed class WebUi : IDisposable
         SomaSettings current = _settings.Current;
         SavedRacePlan plan = current.RacePlans.FirstOrDefault(p => p.Is(which.TrackId, which.CarId) && p.SavedUtc == which.SavedUtc.ToUniversalTime())
             ?? throw new ArgumentException("no such plan");
-        _settings.Update(current with
+        // A plan picked is his strategy too, so the briefing's Race this shows the strategy the plan races (A1's twin, 12-30).
+        _settings.Update(delete ? current with { RacePlans = [.. current.RacePlans.Where(p => p != plan)] } : current with
         {
-            RacePlans = delete ? [.. current.RacePlans.Where(p => p != plan)]
-                : [.. current.RacePlans.Select(p => p == plan ? p with { PickedUtc = DateTime.UtcNow } : p)],
+            RacePlans = [.. current.RacePlans.Select(p => p == plan ? p with { PickedUtc = DateTime.UtcNow } : p)],
+            Strategy = plan.Strategy,
+            StrategyCosted = plan.Costed,
+            StrategyConfirmed = new StrategyConfirmation(plan.TrackId, plan.CarId, DateTime.UtcNow),
         });
         Log.Info($"race plan {(delete ? "deleted" : "picked")}: track {plan.TrackId}, car {plan.CarId}, saved {plan.SavedUtc:u}");
         Respond(context, 200, "application/json", "{}");
@@ -641,6 +764,11 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/api/sections":
                 SaveSections(context);
+                break;
+            case PitWallVideoRoutes.Attach:
+            case PitWallVideoRoutes.Detach:
+            case PitWallVideoRoutes.Anchor:
+                RespondPitWallVideos(context, path);
                 break;
             case "/api/stop":
                 Respond(context, 200, "application/json", "{}");

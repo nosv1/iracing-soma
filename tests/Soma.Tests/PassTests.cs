@@ -24,7 +24,9 @@ public class PassTests
     }
 
     /// <summary>Two of the nine were cars that had gone off past the yellow range (12-10): those gains are
-    /// one "Up to" call, not overtakes.</summary>
+    /// one "Up to" call, not overtakes. Five more were places gained with the same car (car 20, or 5) still ahead, cars dropping
+    /// back past them both through the wreck: no pass since 12-30 (his, Motegi 12-29: no new car-ahead call when the car ahead
+    /// didn't switch).</summary>
     [Fact]
     public void WithoutTheTimerEveryPassIsSaid()
     {
@@ -39,7 +41,7 @@ public class PassTests
             passes += packet.EventFacts.OfType<PassFact>().Count();
             offGains += packet.EventFacts.OfType<OffGainFact>().Count();
         }
-        Assert.Equal((7, 1), (passes, offGains)); // the two off cars, passed 3.4 s apart: one call
+        Assert.Equal((2, 1), (passes, offGains)); // the two off cars, passed 3.4 s apart: one call
     }
 
     /// <summary>lanier_rolling_start: 12-10 Lanier race, 95-200 s. Parade laps (state 3) until the green at
