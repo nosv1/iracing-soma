@@ -237,8 +237,9 @@ internal sealed class PitWallStops
 }
 
 /// <summary>One session of a recording on the pit wall: a snapshot each whole second of session time (a frame missing for a
-/// while repeats the one after it, so frame i is at <see cref="StartS"/> rounded up, + i). A race runs from the green to his
-/// checkered (his, 12-30: "chop it there"), or the session's end; practice and qualifying run whole.</summary>
+/// while repeats the one after it, so frame i is at <see cref="StartS"/> rounded up, + i). A race runs from its start, the formation
+/// lap in it (12-31, his, Motegi: "it's saying theres no data during pre-race formation lap"), to his checkered (his, 12-30: "chop it
+/// there"), or the session's end; practice and qualifying run whole.</summary>
 internal sealed class PitWallSpan(int sessionNum)
 {
     /// <summary>Rule 3: a day of seconds.</summary>
@@ -293,9 +294,13 @@ internal sealed class PitWallSpan(int sessionNum)
         (Info, Type, Last) = (session.Info, session.SessionType, session);
         LengthS = session.DurationType == DurationType.Timed && session.SessionTimeTotal is > 0 and < MaxFrames ? session.SessionTimeTotal : null;
         double t = session.SessionTime;
-        if (StartS is null && !Begin(session))
+        if (StartS is null)
         {
-            return;
+            Begin(t);
+        }
+        if (session.IsRace && GreenS is null && session.State >= SessionState.Racing)
+        {
+            GreenS = t;
         }
         Stops.Update(session, player);
         bool hisFlag = session.IsRace && session.LeaderFinished && session.PlayerCar is { NewLapDetected: true };
@@ -313,18 +318,15 @@ internal sealed class PitWallSpan(int sessionNum)
         }
     }
 
-    /// <summary>The span starts here: a race at its green, any other session at once.</summary>
-    private bool Begin(Session session)
+    /// <summary>The span starts at the session's first frame, whatever the session.</summary>
+    private void Begin(double t)
     {
-        if (session.IsRace && session.State < SessionState.Racing)
+        if (!double.IsFinite(t) || t < 0)
         {
-            return false;
+            throw new ArgumentOutOfRangeException(nameof(t), t, "a session time is a finite count of seconds");
         }
-        double t = session.SessionTime;
-        GreenS = session.IsRace ? t : null;
         StartS = t;
         _nextT = Math.Ceiling(t);
-        return true;
     }
 
     private void Sample(Session session, Player player, WeatherSample? weather)

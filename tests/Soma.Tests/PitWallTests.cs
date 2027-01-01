@@ -6,8 +6,8 @@ using Xunit.Abstractions;
 
 namespace Soma.Tests;
 
-/// <summary>The pit wall's timeline (his design, 12-30: the stream beside what Soma thought). A race runs from the green to his
-/// checkered, a snapshot a second; the calls are the ones Soma said, at the times it said them; the numbers are the ones its calls
+/// <summary>The pit wall's timeline (his design, 12-30: the stream beside what Soma thought). A race runs from its start (the
+/// formation lap in it, 12-31) to his checkered, a snapshot a second; the calls are the ones Soma said, at the times it said them; the numbers are the ones its calls
 /// are made from.</summary>
 public partial class PitWallTests(ITestOutputHelper output)
 {
@@ -19,17 +19,20 @@ public partial class PitWallTests(ITestOutputHelper output)
         PitWallTimeline.Build(new PitWallAsk(Path.GetFileName(dir), dir, session), AsTheGoldens(priors));
 
     [Fact]
-    public void AFixtureRaceRunsFromTheGreenASnapshotASecond()
+    public void AFixtureRaceRunsFromItsStartASnapshotASecond()
     {
         // bugatti_let_by: the 12-09 race at Bugatti, session 2, the green at 129.8 s, the fixture ending at 749.7 s (no flag).
+        // The wall starts with the session, the formation lap in it (12-31, his, Motegi: "it's saying theres no data during
+        // pre-race formation lap").
         PitWallDoc doc = Build(Path.Combine(Recordings.Root, "bugatti_let_by"), 2);
         Assert.Equal("Race", doc.Type);
-        Assert.Equal(doc.GreenS, doc.StartS);
-        Assert.InRange(doc.StartS, 129.7, 129.9);
+        Assert.InRange(doc.GreenS ?? 0, 129.7, 129.9);
+        Assert.True(doc.StartS < doc.GreenS - 1, $"the wall starts at {doc.StartS}, the green is at {doc.GreenS}");
         Assert.Null(doc.CheckeredS);
         Assert.InRange(doc.EndS, 749.6, 749.7);
         AssertASecondApart(doc);
-        Assert.Equal("green", doc.Frames[0].Flag);
+        Assert.NotEqual("green", doc.Frames[0].Flag);
+        Assert.Equal("green", doc.Frames.First(f => f.T >= doc.GreenS).Flag);
         Assert.All(doc.Frames, f => Assert.All(f.Cars, c => Assert.Equal(12, c.Length)));
         PitWallFrameJson last = doc.Frames[^1];
         Assert.NotNull(last.Me);
@@ -42,7 +45,7 @@ public partial class PitWallTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void AFixtureRacesCallsAreTheTranscriptsFromTheGreen()
+    public void AFixtureRacesCallsAreTheTranscriptsFromItsStart()
     {
         string dir = Path.Combine(Recordings.Root, "bugatti_let_by");
         PitWallDoc doc = Build(dir, 2);
@@ -66,9 +69,11 @@ public partial class PitWallTests(ITestOutputHelper output)
         {
             Assert.True(frame.TryGetProperty(key, out _), $"no frames[0].{key}");
         }
+        // Before his car is in the session (the wall starts with it, 12-31) there's no "me": the first frame with his row.
+        JsonElement me = root.GetProperty("frames").EnumerateArray().Select(f => f.GetProperty("me")).First(m => m.ValueKind == JsonValueKind.Object);
         foreach (string key in new[] { "pos", "classPos", "lap", "incidents", "fuelL", "burnL", "lapsOfFuel", "fuelTimeS", "spareLaps", "stint", "plan", "window", "pitNowPos", "irDelta", "carFlag" })
         {
-            Assert.True(frame.GetProperty("me").TryGetProperty(key, out _), $"no frames[0].me.{key}");
+            Assert.True(me.TryGetProperty(key, out _), $"no me.{key}");
         }
         Assert.Equal(1, root.GetProperty("stepS").GetInt32());
     }
@@ -102,7 +107,7 @@ public partial class PitWallTests(ITestOutputHelper output)
     /// the golden's, at its time; the fuel and the window are the numbers its fuel calls said.</summary>
     [Fact]
     [Trait("Category", "Golden")]
-    public void ARaceIsItsGoldenTranscriptFromTheGreenToHisFlag()
+    public void ARaceIsItsGoldenTranscriptFromItsStartToHisFlag()
     {
         const string Name = "20261218-201254";
         if (!Recordings.Full().TryGetValue(Name, out string? dir))
@@ -113,7 +118,7 @@ public partial class PitWallTests(ITestOutputHelper output)
         var timer = System.Diagnostics.Stopwatch.StartNew();
         PitWallDoc doc = Build(dir, 2, PriorsFile.For(Name));
         output.WriteLine($"built in {timer.Elapsed.TotalSeconds:F1} s: {doc.Frames.Count} frames, {doc.Calls.Count} calls, {doc.Stops.Count} stops");
-        Assert.Equal(doc.GreenS, doc.StartS);
+        Assert.True(doc.StartS < doc.GreenS, "the formation lap is on the wall");
         Assert.NotNull(doc.CheckeredS);
         Assert.Equal(doc.CheckeredS, doc.EndS);
         AssertASecondApart(doc);
@@ -122,10 +127,10 @@ public partial class PitWallTests(ITestOutputHelper output)
         Assert.NotEmpty(doc.Stops);
     }
 
-    /// <summary>The Motegi 90 min race (12-29), the pit wall's first: from the green to his checkered, how long it takes and how big.</summary>
+    /// <summary>The Motegi 90 min race (12-29), the pit wall's first: from its start to his checkered, how long it takes and how big.</summary>
     [Fact]
     [Trait("Category", "Golden")]
-    public void TheMotegiRaceRunsFromTheGreenToHisFlag()
+    public void TheMotegiRaceRunsFromItsStartToHisFlag()
     {
         const string Name = "20261229-190919";
         if (!Recordings.Full().TryGetValue(Name, out string? dir))
@@ -140,7 +145,7 @@ public partial class PitWallTests(ITestOutputHelper output)
         output.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"built in {builtS:F1} s: {doc.Frames.Count} frames, {doc.Calls.Count} calls, {doc.Stops.Count} stops; JSON {PitWallSource.Unzipped(gzip).Length} bytes, gzip {gzip.Length}"));
         Assert.Equal("Race", doc.Type);
-        Assert.Equal(doc.GreenS, doc.StartS);
+        Assert.True(doc.StartS < doc.GreenS, "the formation lap is on the wall");
         Assert.NotNull(doc.CheckeredS);
         Assert.Equal(doc.CheckeredS, doc.EndS);
         AssertASecondApart(doc);

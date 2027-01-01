@@ -118,6 +118,7 @@ public class PitWallInputsTests
         {
             Assert.True(root.GetProperty("inputs").TryGetProperty(key, out _), $"no inputs.{key}");
         }
-        Assert.True(root.GetProperty("frames")[0].GetProperty("me").TryGetProperty("carFlag", out _));
+        Assert.True(root.GetProperty("frames").EnumerateArray().Select(f => f.GetProperty("me")).First(m => m.ValueKind == JsonValueKind.Object)
+            .TryGetProperty("carFlag", out _));
     }
 }
