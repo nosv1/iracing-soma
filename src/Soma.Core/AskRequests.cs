@@ -25,35 +25,47 @@ internal static class AskRequests
     ];
 
     /// <summary>Lower case, letters, digits and single spaces: how phrases and questions are compared. An apostrophe joins its
-    /// word ("Lap's left" is "laps left", 12-30: Whisper wrote it so for his "laps left").</summary>
+    /// word ("Lap's left" is "laps left", 12-30: Whisper wrote it so for his "laps left"). A # is a word of its own: where a
+    /// place's number goes in a phrase (01-01).</summary>
     public static string Normal(string? text)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
             return "";
         }
-        char[] kept = [.. text.Take(MaxChars).Where(c => c is not ('\'' or '\u2019')).Select(c => char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : ' ')];
-        return string.Join(' ', new string(kept).Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        var kept = new System.Text.StringBuilder(MaxChars * 3);
+        foreach (char c in text.Take(MaxChars).Where(c => c is not ('\'' or '\u2019')))
+        {
+            kept.Append(c == Slot ? " # " : char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : ' ');
+        }
+        return string.Join(' ', kept.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries));
     }
 
+    /// <summary>Where a place's number goes in a phrase: "p# update" hears "P3 update" (01-01, his).</summary>
+    public const char Slot = '#';
+
+    /// <summary>The highest place a slot hears (iRacing's grids stay under 64).</summary>
+    public const int MaxPlace = 63;
+
     /// <summary>The request whose phrase he said whole, its words in order (his, 12-28); the phrase of most words wins. Null when
-    /// none is heard, or two requests' phrases of as many words are.</summary>
+    /// none is heard, or two requests' phrases of as many words are. A phrase with a slot hears a number there; the request comes back with it as its place (<see cref="AskRequest.Who"/>).</summary>
     public static AskRequest? Match(string? text, IReadOnlyList<AskRequest> requests)
     {
         ArgumentNullException.ThrowIfNull(requests);
-        string heard = $" {Normal(text)} ";
+        string[] heard = SpokenWords.Of(Normal(text));
         var found = requests.Take(MaxRequests)
-            .SelectMany(r => r.Phrases.Take(MaxPhrases).Select(p => (Request: r, Phrase: Normal(p))))
-            .Where(x => x.Phrase.Length > 0 && heard.Contains($" {x.Phrase} ", StringComparison.Ordinal))
-            .Select(x => (x.Request, Words: x.Phrase.Count(c => c == ' ') + 1))
-            .OrderByDescending(x => x.Words)
+            .SelectMany(r => r.Phrases.Take(MaxPhrases).Select(p => (Request: r, Phrase: SpokenWords.Of(Normal(p)))))
+            .Where(x => x.Phrase.Length > 0)
+            .Select(x => (x.Request, x.Phrase.Length, Place: SpokenWords.Find(heard, x.Phrase)))
+            .Where(x => x.Place is not null)
+            .OrderByDescending(x => x.Length)
             .ToList();
         if (found.Count == 0)
         {
             return null;
         }
-        bool tie = found.Skip(1).Any(x => x.Words == found[0].Words && !ReferenceEquals(x.Request, found[0].Request));
-        return tie ? null : found[0].Request;
+        bool tie = found.Skip(1).Any(x => x.Length == found[0].Length && !ReferenceEquals(x.Request, found[0].Request));
+        return tie ? null : found[0].Place is > 0 and { } place ? found[0].Request with { Who = $"{place}" } : found[0].Request;
     }
 
     /// <summary>The answer now, as one line: each piece in his order, the ones with nothing to say yet left out.</summary>
@@ -90,6 +102,7 @@ internal static class AskRequests
         {
             AskSubject.CarAhead => me.Position - 1,
             AskSubject.CarBehind => me.Position + 1,
+            AskSubject.Place => int.TryParse(request.Who, out int said) && said is > 0 and <= MaxPlace ? said : null,
             _ => null,
         };
         return request.About == AskSubject.NamedCar ? Named(request.Who, session)
@@ -126,7 +139,12 @@ internal static class AskRequests
                 .Distinct().Take(MaxPhrases)],
             Pieces = [.. (r.Pieces ?? []).Take(Enum.GetValues<Piece>().Length * 2).Where(Enum.IsDefined).Distinct()
                 .Where(p => AskPieces.Of(p).Group == AskPieces.GroupOf(r.About))],
-            Who = r.About == AskSubject.NamedCar ? (r.Who ?? "").Trim() is { Length: <= MaxPhraseChars } who ? who : "" : "",
+            Who = r.About switch
+            {
+                AskSubject.NamedCar => (r.Who ?? "").Trim() is { Length: <= MaxPhraseChars } who ? who : "",
+                AskSubject.Place => int.TryParse(r.Who, out int place) && place is > 0 and <= MaxPlace ? $"{place}" : "",
+                _ => "",
+            },
         })];
     }
 
@@ -134,6 +152,83 @@ internal static class AskRequests
     {
         AskSubject.CarAhead => session.PlayerCar?.Position == 1 ? "You're leading." : "No car ahead yet.",
         AskSubject.CarBehind => "No car behind.",
+        AskSubject.Place => Normal(request.Who).Length == 0 ? "Say the place, like P3 update." : $"No car in P{request.Who}.",
         _ => Normal(request.Who).Length == 0 ? "No car named." : $"No one car is {request.Who.Trim()} in this session.",
     };
+}
+
+/// <summary>Words as heard and as written compared alike (01-01): a letter run into a number split ("p3" is "p 3"), numbers said
+/// as words made digits ("three" is "3", "twenty one" is "21"), so "P3 update" and "P three update" both hear "p # update".</summary>
+internal static class SpokenWords
+{
+    private static readonly string[] Units = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+
+    private static readonly string[] Tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+
+    /// <summary><paramref name="normal"/>'s words (<see cref="AskRequests.Normal"/>), split and made digits.</summary>
+    public static string[] Of(string normal)
+    {
+        ArgumentNullException.ThrowIfNull(normal);
+        string[] split = [.. normal.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(AskRequests.MaxChars).SelectMany(Split)];
+        var words = new List<string>(split.Length);
+        for (int i = 0; i < split.Length; i++)
+        {
+            int tens = Array.IndexOf(Tens, split[i]), unit = i + 1 < split.Length ? Array.IndexOf(Units, split[i + 1]) : -1;
+            if (tens >= 2 && unit is >= 1 and <= 9)
+            {
+                words.Add($"{(tens * 10) + unit}");
+                i++;
+                continue;
+            }
+            int one = Array.IndexOf(Units, split[i]);
+            words.Add(tens >= 2 ? $"{tens * 10}" : one >= 0 ? $"{one}" : split[i]);
+        }
+        return [.. words];
+    }
+
+    /// <summary>Where <paramref name="phrase"/> is heard whole, in order: its slot's number, 0 with no slot; null when it isn't.</summary>
+    public static int? Find(string[] heard, string[] phrase)
+    {
+        ArgumentNullException.ThrowIfNull(heard);
+        ArgumentNullException.ThrowIfNull(phrase);
+        for (int start = 0; start + phrase.Length <= heard.Length; start++)
+        {
+            int? place = At(heard, phrase, start);
+            if (place is not null)
+            {
+                return place;
+            }
+        }
+        return null;
+    }
+
+    private static int? At(string[] heard, string[] phrase, int start)
+    {
+        int place = 0;
+        for (int j = 0; j < phrase.Length; j++)
+        {
+            string word = heard[start + j];
+            if (phrase[j] == "#" && int.TryParse(word, out int n) && n is > 0 and <= AskRequests.MaxPlace && word.All(char.IsAsciiDigit))
+            {
+                place = n;
+            }
+            else if (phrase[j] != word)
+            {
+                return null;
+            }
+        }
+        return place;
+    }
+
+    /// <summary>"p3" as "p", "3"; "3rd" stays whole.</summary>
+    private static IEnumerable<string> Split(string word)
+    {
+        int digits = word.Length;
+        while (digits > 0 && char.IsAsciiDigit(word[digits - 1]))
+        {
+            digits--;
+        }
+        return digits > 0 && digits < word.Length && word[..digits].All(char.IsLetter) ? [word[..digits], word[digits..]] : [word];
+    }
 }

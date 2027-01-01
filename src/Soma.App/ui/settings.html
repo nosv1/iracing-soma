@@ -242,6 +242,16 @@ tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 /* The Ask tab (12-28, his): a box per request, what he says and what it's about on the left, the pieces Soma tells him
    and the answer now on the right; one column on a narrow window. */
 .rq{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px 24px}
+.rq-head{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-width:0}
+.rq.shut{padding:6px 12px;margin-bottom:8px}
+.rq-grip{font:700 18px Barlow,sans-serif;min-width:32px;min-height:40px;background:none;border:0;color:var(--soft);cursor:grab;touch-action:none}
+.rq-grip:active{cursor:grabbing}
+.rq-open{flex:0 1 auto;font:600 17px Barlow,sans-serif;min-height:40px;background:none;border:0;color:var(--ink);cursor:pointer;text-align:left;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rq-open::before{content:"\25B8  ";color:var(--soft)}.rq-open[aria-expanded=true]::before{content:"\25BE  "}
+.rq-of{flex:none;font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+.rq-sum{flex:1 1 0;min-width:0;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rq-copy{flex:none;font:600 14px Barlow,sans-serif;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--soft);cursor:pointer}
+.rq.dragging{opacity:.45}.rq.drop-before{box-shadow:0 -3px 0 var(--accent)}.rq.drop-after{box-shadow:0 3px 0 var(--accent)}
 .rq h3{margin:0 0 6px;font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
 .rq-ph{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .rq-ph li{display:flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 4px 0 12px;font-weight:600}
@@ -258,8 +268,10 @@ tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .rq-about button{font:600 15px Barlow,sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .rq-about button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .rq-pc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin-bottom:12px}
-.rq-pc label{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
-.rq-pc .n{min-width:1.2em;text-align:center;font-weight:700;color:var(--accent)}
+.rq-pc label{display:flex;align-items:flex-start;gap:8px;min-height:36px;padding:4px 0;cursor:pointer}.rq-pc input{flex:none;margin:2px 0 0}.rq-pc label>span:last-child{min-width:0}
+.rq-pc .n{flex:none;width:1.2em;text-align:center;font-weight:700;color:var(--accent);line-height:22px}
+.rq-hint{margin:0 0 12px;font-size:14px;color:var(--soft)}.rq-hint b{color:var(--ink)}
+.rq-pc .ex{display:block;font-size:13px;color:var(--soft);line-height:1.25}
 .rq-now{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;margin-bottom:10px}
 .rq-now div{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--soft)}
 .rq-now .long{color:var(--amber)}
@@ -1215,17 +1227,30 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   // poll doesn't move what he's typing; the answers are written in place.
   const WORDS_PER_S = 2.6, LONG_S = 6; // Claude's: about how fast the engineer talks, and what fits a straight
   const drafts = {}, checks = {};
-  let askDrawn = "";
+  // One card open at a time (01-01, his: "collapsing would be nice"); -1 none. Its index moves with a drag or a copy.
+  let askDrawn = "", askOpen = -1;
   const asks = () => state.settings.asks || [];
   const groupOf = about => ((state.ask || {}).subjects || []).find(x => x.key === about)?.group;
+  // Out of a session, an example made from the ticked pieces' examples, in their order, as Soma would join them (01-01, his:
+  // "I can't see examples unless I'm in a race").
+  function exampleOf(i) {
+    const r = asks()[i], pieces = (state.ask || {}).pieces || [];
+    const said = (r ? r.pieces : []).map(k => pieces.find(p => p.key === k)?.example).filter(Boolean);
+    return said.length ? `Example: ${said.join(". ")}.` : "";
+  }
   function answerOf(i) {
     const a = ((state.status || {}).askAnswers || [])[i];
-    return !live ? ["Soma isn't running", true] : a ? [a, false] : ["Not in a session", true];
+    if (a) return [a, false];
+    const ex = exampleOf(i);
+    return ex ? [ex, false] : [!live ? "Soma isn't running" : "Not in a session", true];
   }
   function drawAnswers() {
     for (const box of document.querySelectorAll("#rq-list .rq")) {
       const [text, none] = answerOf(+box.dataset.i), secs = Math.max(1, Math.round(text.split(" ").length / WORDS_PER_S));
+      const sum = box.querySelector(".rq-sum");
+      if (sum.textContent !== text) sum.textContent = text;
       const p = box.querySelector(".rq-now p"), len = box.querySelector(".rq-now .len");
+      if (!p || !len) continue; // a shut card has the answer on its head line only
       if (p.textContent !== text) { p.textContent = text; p.classList.toggle("none", none); }
       len.textContent = none ? "" : `about ${secs} s to say${secs > LONG_S ? ": long for a straight" : ""}`;
       len.classList.toggle("long", !none && secs > LONG_S);
@@ -1236,8 +1261,15 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   }
   function requestHtml(r, i) {
     const cat = state.ask || { subjects: [], pieces: [] }, group = groupOf(r.about), name = r.phrases[0] || `request ${i + 1}`;
-    const pieces = cat.pieces.filter(p => p.group === group);
-    return `<section class="rq" data-i="${i}" aria-label="${esc(name)}"><div>`
+    const pieces = cat.pieces.filter(p => p.group === group), open = i === askOpen;
+    const about = cat.subjects.find(x => x.key === r.about)?.label || "";
+    // The head line, open or shut: the grip to drag (or Up/Down on it), the first phrase, its subject, the answer now.
+    const head = `<div class="rq-head"><button type="button" class="rq-grip" data-act="grip" aria-label="Move ${esc(name)}: drag, or the Up and Down keys" title="Drag to move">\u2807</button>`
+      + `<button type="button" class="rq-open" data-act="open" aria-expanded="${open}">${esc(r.phrases[0] || "New request")}</button>`
+      + `<span class="rq-of">${esc(about)}</span><span class="rq-sum"></span>`
+      + `<button type="button" class="rq-copy" data-act="copy" aria-label="Copy ${esc(name)}">Copy</button></div>`;
+    if (!open) return `<section class="rq shut" data-i="${i}" aria-label="${esc(name)}">${head}</section>`;
+    return `<section class="rq" data-i="${i}" aria-label="${esc(name)}">${head}<div>`
       + `<h3>You say</h3><ul class="rq-ph">${r.phrases.map((p, j) => `<li><span>${esc(p)}</span><button type="button" data-act="rm" data-j="${j}" aria-label="Remove &quot;${esc(p)}&quot;">×</button></li>`).join("")}</ul>`
       + `<div class="rq-add"><input type="text" data-act="draft" maxlength="60" autocomplete="off" placeholder="Add a phrase" aria-label="Add a phrase to ${esc(name)}" value="${esc(drafts[i] || "")}">`
       + `<button type="button" class="go" data-act="add"${(drafts[i] || "").trim() && !(checks[i] || []).some(c => c.kind === "refused") ? "" : " disabled"}>Add</button></div>`
@@ -1245,13 +1277,14 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       + `<h3 style="margin-top:12px">About</h3><div class="rq-about" role="group" aria-label="What ${esc(name)} is about">`
       + cat.subjects.map(x => `<button type="button" data-act="about" data-k="${esc(x.key)}" aria-pressed="${x.key === r.about}">${esc(x.label)}</button>`).join("") + `</div>`
       + (r.about === "namedCar" ? `<input type="text" data-act="who" maxlength="60" placeholder="Name, number or car" aria-label="Which car: a name, number or car model" value="${esc(r.who || "")}">` : "")
+      + (r.about === "place" ? `<p class="rq-hint">Put # where you say the place: <b>p# update</b> hears "P3 update" and "P three update".</p>` : "")
       + `</div><div><h3>Soma tells you</h3><div class="rq-pc">`
-      + pieces.map(p => { const n = r.pieces.indexOf(p.key) + 1; return `<label><input type="checkbox" data-act="piece" data-k="${esc(p.key)}"${n ? " checked" : ""}><span class="n">${n || ""}</span><span>${esc(p.label)}</span></label>`; }).join("")
+      + pieces.map(p => { const n = r.pieces.indexOf(p.key) + 1; return `<label><input type="checkbox" data-act="piece" data-k="${esc(p.key)}"${n ? " checked" : ""}><span class="n">${n || ""}</span><span>${esc(p.label)}${p.example ? `<span class="ex">${esc(p.example)}</span>` : ""}</span></label>`; }).join("")
       + `</div><div class="rq-now"><div><span>Answer now</span><span class="len"></span></div><p></p></div>`
       + `<button type="button" class="rq-del" data-act="del">Delete request</button></div></section>`;
   }
   function drawAskTab() {
-    const key = JSON.stringify(asks());
+    const key = JSON.stringify([asks(), askOpen]);
     if (key !== askDrawn) {
       askDrawn = key;
       const at = document.activeElement?.closest?.(".rq") ? [document.activeElement.closest(".rq").dataset.i, document.activeElement.dataset.act, document.activeElement.dataset.k] : null;
@@ -1275,6 +1308,61 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     } catch (err) { banner(`Requests not saved: ${err.message}.`); }
   }
   const edit = (i, change) => { const next = structuredClone(asks()); change(next[i], next); return next; };
+  // A request moved from one place to another, the open card following it; drafts and checks are by place, so they go.
+  function moveAsk(from, to) {
+    const all = asks();
+    if (from === to || from < 0 || to < 0 || from >= all.length || to >= all.length) return;
+    const next = structuredClone(all), [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    askOpen = askOpen === from ? to : askOpen > from && askOpen <= to ? askOpen - 1 : askOpen < from && askOpen >= to ? askOpen + 1 : askOpen;
+    for (const k of Object.keys(drafts)) delete drafts[k];
+    for (const k of Object.keys(checks)) delete checks[k];
+    void saveAsks(next);
+  }
+  // A copy right under it (01-01, his), open: its subject, car and pieces; no phrases, since a phrase answers for one request only.
+  function copyAsk(i) {
+    const r = asks()[i]; if (!r) return;
+    const next = structuredClone(asks());
+    next.splice(i + 1, 0, { phrases: [], about: r.about, pieces: [...r.pieces], who: r.who || "" });
+    askOpen = i + 1;
+    for (const k of Object.keys(drafts)) delete drafts[k];
+    for (const k of Object.keys(checks)) delete checks[k];
+    void saveAsks(next).then(() => document.querySelector(`#rq-list .rq[data-i="${i + 1}"] [data-act="draft"]`)?.focus());
+  }
+  // Dragging by the grip (01-01, his: "draggability is also convenient"): the line shows where it lands. Pointer events, not
+  // the browser's drag and drop, which only a mouse starts (his, 01-01: it didn't drag in VR, where windows do).
+  let dragFrom = -1, dragPointer = -1;
+  const dropMarks = () => document.querySelectorAll("#rq-list .drop-before, #rq-list .drop-after").forEach(b => b.classList.remove("drop-before", "drop-after"));
+  function dragEnd() {
+    dragFrom = -1; dragPointer = -1; dropMarks();
+    document.querySelectorAll("#rq-list .dragging").forEach(b => b.classList.remove("dragging"));
+  }
+  $("rq-list").addEventListener("pointerdown", e => {
+    const box = e.target.closest?.(".rq"); if (!box || e.target.dataset.act !== "grip" || e.button > 0) return;
+    e.preventDefault();
+    dragFrom = +box.dataset.i; dragPointer = e.pointerId; box.classList.add("dragging");
+    e.target.setPointerCapture(e.pointerId);
+  });
+  $("rq-list").addEventListener("pointermove", e => {
+    if (dragFrom < 0 || e.pointerId !== dragPointer) return;
+    const box = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("#rq-list .rq");
+    dropMarks();
+    if (!box) return;
+    const after = e.clientY > box.getBoundingClientRect().top + box.offsetHeight / 2;
+    box.classList.add(after ? "drop-after" : "drop-before");
+  });
+  $("rq-list").addEventListener("pointerup", e => {
+    if (dragFrom < 0 || e.pointerId !== dragPointer) return;
+    const box = document.querySelector("#rq-list .drop-before, #rq-list .drop-after"), from = dragFrom;
+    if (box) {
+      const at = +box.dataset.i, before = box.classList.contains("drop-after") ? at + 1 : at;
+      const to = Math.min(asks().length - 1, Math.max(0, before - (from < before ? 1 : 0))); // its place once lifted out
+      dragEnd(); moveAsk(from, to);
+      return;
+    }
+    dragEnd();
+  });
+  $("rq-list").addEventListener("pointercancel", dragEnd);
   let checkTimer = 0;
   function checkDraft(i, text) {
     clearTimeout(checkTimer);
@@ -1301,16 +1389,23 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   });
   $("rq-list").addEventListener("keydown", e => {
     if (e.key === "Enter" && e.target.dataset.act === "draft") { e.preventDefault(); e.target.closest(".rq").querySelector('[data-act="add"]').click(); }
+    if ((e.key === "ArrowUp" || e.key === "ArrowDown") && e.target.dataset.act === "grip") {
+      e.preventDefault();
+      const i = +e.target.closest(".rq").dataset.i, to = i + (e.key === "ArrowUp" ? -1 : 1);
+      if (to >= 0 && to < asks().length) { moveAsk(i, to); setTimeout(() => document.querySelector(`#rq-list .rq[data-i="${to}"] [data-act="grip"]`)?.focus(), 300); }
+    }
   });
   $("rq-list").addEventListener("click", e => {
     const b = e.target.closest("button[data-act]"), box = e.target.closest(".rq"); if (!b || !box) return;
     const i = +box.dataset.i, act = b.dataset.act;
+    if (act === "open") { askOpen = askOpen === i ? -1 : i; drawAskTab(); return; }
+    if (act === "copy") { copyAsk(i); return; }
     if (act === "add" && !b.disabled) { const text = drafts[i] || ""; drafts[i] = ""; checks[i] = []; void saveAsks(edit(i, r => { r.phrases = [...r.phrases, text]; })); }
     if (act === "rm") void saveAsks(edit(i, r => { r.phrases = r.phrases.filter((_, j) => j !== +b.dataset.j); }));
     if (act === "about" && b.dataset.k !== asks()[i].about) void saveAsks(edit(i, r => { r.about = b.dataset.k; r.pieces = []; r.who = ""; }));
-    if (act === "del" && confirm(`Delete ${asks()[i].phrases[0] ? `"${asks()[i].phrases[0]}"` : "this request"}?`)) void saveAsks(edit(i, (_, all) => all.splice(i, 1)));
+    if (act === "del" && confirm(`Delete ${asks()[i].phrases[0] ? `"${asks()[i].phrases[0]}"` : "this request"}?`)) { askOpen = -1; void saveAsks(edit(i, (_, all) => all.splice(i, 1))); }
   });
-  $("rq-new").addEventListener("click", () => void saveAsks([...asks(), { phrases: [], about: "carAhead", pieces: [], who: "" }])); // saveAsks shows its own failures
+  $("rq-new").addEventListener("click", () => { askOpen = asks().length; void saveAsks([...asks(), { phrases: [], about: "carAhead", pieces: [], who: "" }]); }); // saveAsks shows its own failures
   $("rq-reset").addEventListener("click", () => { if (confirm("Put every request back to the starting ones? Yours go.")) void saveAsks(structuredClone((state.ask || {}).starting || [])); });
 
   function drawStatus() {

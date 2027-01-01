@@ -17,7 +17,7 @@ internal static class WhisperPrompt
         DriverEntry[] racers = [.. drivers.Where(d => d.IsRacer).Take(IrsdkVars.CarSlots)];
         IEnumerable<string> items =
         [
-            .. asks.Take(AskRequests.MaxRequests).SelectMany(a => a.Phrases.Take(AskRequests.MaxPhrases)),
+            .. asks.Take(AskRequests.MaxRequests).SelectMany(a => a.Phrases.Take(AskRequests.MaxPhrases)).Select(p => p.Replace("#", "3", StringComparison.Ordinal)), // a place's slot primed as one (01-01)
             Hearing.NoteWordOf(noteWord),
             .. Hearing.Mishearings.Select(m => m.Meant),
             .. racers.Select(d => d.CarName),

@@ -860,7 +860,7 @@ internal sealed class WebUi : IDisposable
     private static readonly object AskCatalog = new
     {
         subjects = AskPieces.Subjects.Select(s => new { key = s.Subject, label = s.Label, group = AskPieces.GroupOf(s.Subject) }).ToArray(),
-        pieces = AskPieces.All.Select(e => new { key = e.Piece, group = e.Group, label = e.Label }).ToArray(),
+        pieces = AskPieces.All.Select(e => new { key = e.Piece, group = e.Group, label = e.Label, example = e.Example }).ToArray(),
         starting = AskRequests.Starting,
     };
 

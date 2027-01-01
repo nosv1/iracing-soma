@@ -43,6 +43,7 @@ public class AskRequestsTests
     {
         Assert.Equal(Enum.GetValues<Piece>().Order(), AskPieces.All.Select(e => e.Piece).Order());
         Assert.All(AskPieces.All.GroupBy(e => e.Group), g => Assert.Equal(g.Count(), g.Select(e => e.Label).Distinct().Count()));
+        Assert.All(AskPieces.All, e => Assert.False(string.IsNullOrWhiteSpace(e.Example), $"{e.Piece} has no example")); // 01-01, his: hints out of a race
         Assert.All(AskRequests.Starting, r => Assert.All(r.Pieces, p => Assert.Equal(AskPieces.GroupOf(r.About), AskPieces.Of(p).Group)));
     }
 
@@ -63,6 +64,77 @@ public class AskRequestsTests
         Assert.Matches(@"^(\w[\w' .-]*, )?P1\. [0-9.]+ ahead", said["gap ahead"]);
         Assert.StartsWith(said["gap ahead"].TrimEnd('.'), said["car ahead"], StringComparison.Ordinal);
         Assert.Contains("Lap 5 · 12:34 left", said["race update"], StringComparison.Ordinal);
+    }
+
+    /// <summary>The iRating and Incidents subjects (01-01, his: "I need iRating facts, as well as incident allowance facts"),
+    /// from a recorded race: in the words of the calls that say them on the grid and at an incident.</summary>
+    [Fact]
+    public void IRatingAndIncidentsAnswerFromARace()
+    {
+        var player = new Player(new PlayerConstants([]));
+        Session? session = null;
+        foreach (Frame frame in Recordings.Loader("michigan_incidents_unposted").Frames())
+        {
+            session = Handler.OnFrame(session, frame, player).Session;
+        }
+        Session race = session ?? throw new InvalidOperationException("no frames");
+        int place = race.PlayerCar!.Position;
+        var rating = new AskRequest(["irating update"], AskSubject.IRating, [Piece.IRatingPlace, Piece.IRatingPlaceUp, Piece.IRatingLine, Piece.IRatingField]);
+        var incidents = new AskRequest(["incidents"], AskSubject.Incidents, [Piece.IncidentsCount, Piece.IncidentsAllowance, Piece.IncidentsPenalty]);
+        var ahead = new AskRequest(["irating ahead"], AskSubject.CarAhead, [Piece.CarIRating]);
+
+        string ir = AskRequests.Answer(rating, race, player, ("", 2.0));
+        string inc = AskRequests.Answer(incidents, race, player, ("", 2.0));
+        string car = AskRequests.Answer(ahead, race, player, ("", 2.0));
+
+        Assert.Matches($@"^P{place}, (plus|minus) \d+ iRating\. P{place - 1}, (plus|minus) \d+ iRating\. (P\d+ or better gains iRating|Any finish gains iRating|Even a win loses iRating here)\. Strength of field \d+\. You're \d+(st|nd|rd|th) of \d+ by iRating\.$", ir);
+        Assert.Matches(@"^You're at \d+x", inc);
+        Assert.Matches(@"^\d+ iRating\.$", car);
+    }
+
+    /// <summary>A place he says (01-01, his: "P1 update or P3 update ... one request that hears a number"): "p# update" hears
+    /// the number however Whisper writes it, and the request comes back with it as its place.</summary>
+    [Theory]
+    [InlineData("P3 update.", "3")]
+    [InlineData("p 3 update", "3")]
+    [InlineData("P three update", "3")]
+    [InlineData("P12 update?", "12")]
+    [InlineData("P twenty one update", "21")]
+    [InlineData("okay, P1 update please", "1")]
+    public void APlaceHeardInThePhrase(string said, string place)
+    {
+        AskRequest[] asks = [new(["p# update"], AskSubject.Place, [Piece.CarName, Piece.CarGap]), Starting("race update")];
+
+        AskRequest? heard = AskRequests.Match(said, asks);
+
+        Assert.Equal((AskSubject.Place, place), (heard?.About, heard?.Who));
+    }
+
+    [Theory]
+    [InlineData("P update")]
+    [InlineData("P 99 update")]
+    [InlineData("race update")]
+    public void NoPlaceNoPlaceRequest(string said) =>
+        Assert.NotEqual(AskSubject.Place, AskRequests.Match(said, [new(["p# update"], AskSubject.Place, [Piece.CarName]), Starting("race update")])?.About);
+
+    /// <summary>The Michigan race: "P1 update" names P1 and its gap; a place no car holds says so.</summary>
+    [Fact]
+    public void APlaceAnswersForItsCar()
+    {
+        var player = new Player(new PlayerConstants([]));
+        Session? session = null;
+        foreach (Frame frame in Recordings.Loader("michigan_incidents_unposted").Frames())
+        {
+            session = Handler.OnFrame(session, frame, player).Session;
+        }
+        Session race = session ?? throw new InvalidOperationException("no frames");
+        AskRequest[] asks = [new(["p# update"], AskSubject.Place, [Piece.CarName, Piece.CarGap])];
+
+        string first = AskRequests.Answer(AskRequests.Match("P1 update", asks)!, race, player, ("", 2.0));
+        string none = AskRequests.Answer(AskRequests.Match("P63 update", asks)!, race, player, ("", 2.0));
+
+        Assert.Matches(@"(^|, )P1\. [0-9.]+ (ahead|behind)\.$", first);
+        Assert.Equal("No car in P63.", none);
     }
 
     /// <summary>A car by its painted number, a driver's name or its model; a model several cars share names none.</summary>
