@@ -51,8 +51,12 @@ h1{margin:0;font:700 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;w
 .clock .ck:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.clock .ck:disabled{color:var(--soft)}
 #ck-msg{color:var(--amber)}
 #ck-state{font-weight:600;color:var(--amber)}#ck-state.on{color:var(--ok)}#ck-edge{color:var(--amber)}
+/* Nothing in the bar moves when a text changes (12-31, his: "the nudge buttons change locations based on top bar's text"): the
+   changing texts sit in boxes of their own width, cut with … when longer (the whole text in the status line below). */
+.ck-flags{display:inline-flex;gap:10px;width:19em;overflow:hidden;white-space:nowrap}.ck-flags>span{overflow:hidden;text-overflow:ellipsis}
+#ck-rate{display:inline-block;width:2.4em}#pw-play{width:5em}#pw-link{width:5.5em}
 #pw-hint{margin:0;font-size:13px;color:var(--soft)}
-#pw-status{margin:0;font-size:13px;color:var(--soft);min-height:1.4em}#pw-status.warn{color:var(--amber)}
+#pw-status{margin:0;font-size:13px;color:var(--soft);min-height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pw-status.warn{color:var(--amber)}
 #pw-build{width:14em;vertical-align:middle;accent-color:var(--accent)}
 
 /* The wall: a grid whose areas move with the video's place; the video box is never moved in the DOM (that would reload it) */
@@ -194,7 +198,7 @@ footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
       <label>Since green<input type="text" class="ck" id="ck-green" value="–" inputmode="decimal" autocomplete="off" title="Type a time from the green (− for before) and press Enter: the wall jumps there (synced, the video too). Esc cancels"></label>
       <label>Video<input type="text" class="ck" id="ck-video" value="–" inputmode="decimal" autocomplete="off" title="Type the video's time and press Enter: only the video moves. Esc cancels"></label>
       <span>Speed<b id="ck-rate">1×</b></span>
-      <span id="ck-msg" role="status" hidden></span><span id="ck-state" role="status">Not synced</span><span id="ck-edge" hidden></span>
+      <span class="ck-flags"><span id="ck-state" role="status">Not synced</span><span id="ck-msg" role="status" hidden></span><span id="ck-edge" hidden></span></span>
     </div>
     <button type="button" id="pw-play">Play</button>
     <div class="grp" id="pw-rates" role="group" aria-label="Speed">
@@ -207,6 +211,9 @@ footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
       <span>Nudge</span><button type="button" data-d="-5" aria-label="Back 5 seconds">−5</button><button type="button" data-d="-1" aria-label="Back 1 second">−1</button><button type="button" data-d="-0.1" aria-label="Back a tenth">−0.1</button><button type="button" data-d="0.1" aria-label="On a tenth">+0.1</button><button type="button" data-d="1" aria-label="On 1 second">+1</button><button type="button" data-d="5" aria-label="On 5 seconds">+5</button>
     </div>
     <button type="button" id="pw-link" aria-pressed="false" disabled title="Ties the video's time to the wall's time for this session">Sync</button>
+    <div class="grp" id="pw-shift" role="group" aria-label="Wall against the video, synced: the video plays on">
+      <span title="Synced: moves the wall against the video and saves the sync point. Inputs after the video: press +. Inputs before it: press −.">Wall vs video</span><button type="button" data-d="-0.5" disabled aria-label="Wall half a second earlier against the video">−0.5</button><button type="button" data-d="-0.1" disabled aria-label="Wall a tenth earlier against the video">−0.1</button><button type="button" data-d="0.1" disabled aria-label="Wall a tenth later against the video">+0.1</button><button type="button" data-d="0.5" disabled aria-label="Wall half a second later against the video">+0.5</button>
+    </div>
   </div>
   <p id="pw-hint" hidden>To sync: pause the video at a moment you know (the green flag), move the wall to the same moment (strip, Events, Green flag, Lap, Nudge, or type a clock), then press Sync. Each session keeps its own sync point, saved in Soma with the video.</p>
   <p id="pw-status" role="status" aria-live="polite"></p>

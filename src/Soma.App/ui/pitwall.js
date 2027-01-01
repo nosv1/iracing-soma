@@ -77,14 +77,17 @@
     return Math.abs(off) > READ_SNAP_S ? next : { ...next, yt: ran + off * READ_PULL };
   }
 
-  /** The point whose video time is the latest at or before ytNow; before them all, the earliest; null with none. */
+  /** The session the video is in at ytNow: of the points whose session had begun by then (its session time there is 0 or more),
+   *  the one latest in the video; before them all, the earliest; null with none. A point is often at the green, so "latest at or
+   *  before ytNow" put a race's grid and formation lap in the session before it (12-31, his: "for some reason it switches
+   *  sessions"). */
   function pickAnchor(list, ytNow) {
     if (!Array.isArray(list) || list.length === 0 || !num(ytNow)) return null;
     let best = null, first = null;
     for (const a of list.slice(0, LIMITS.anchorsPer * 4)) {
-      if (!num(a?.yt)) continue;
+      if (!num(a?.yt) || !num(a?.rec)) continue;
       if (!first || a.yt < first.yt) first = a;
-      if (a.yt <= ytNow && (!best || a.yt > best.yt)) best = a;
+      if (toRec(a, ytNow) >= 0 && (!best || a.yt > best.yt)) best = a;
     }
     return best ?? first;
   }
@@ -717,7 +720,7 @@
 
   function showBuilding(b) {
     const done = numOr(b.doneS, 0), of = numOr(b.ofS, 0), bar = $("pw-build");
-    setStatus(`Soma is reading this session from its recording: ${Math.round(done / 60)} of ${Math.round(of / 60)} minutes.`);
+    setStatus(`Soma is reading this session from its recording: ${Math.round(done / 60)}${of > 0 ? ` of ${Math.round(of / 60)}` : ""} minutes.`); // a lap race has no length to say
     bar.hidden = !(of > 0);
     bar.max = Math.max(1, of);
     bar.value = Math.min(done, bar.max);
@@ -801,7 +804,12 @@
 
   function followVideo(now) {
     if (!S.follow || !S.video) return;
-    const a = pickAnchor(anchorsOf(), videoNow(now));
+    const yt = videoNow(now), cur = linkedAnchor(), tl = S.tl;
+    // A session shown without a sync point is being lined up: it stays (12-31, his: "for some reason it switches sessions": an
+    // Unsync took the race's point away and the qualifying point, the only one left, took the wall there).
+    if (S.pickId && !cur) return;
+    if (cur && tl && num(yt) && toRec(cur, yt) >= tl.startS && toRec(cur, yt) <= tl.endS) return; // still inside the session shown
+    const a = pickAnchor(anchorsOf(), yt);
     if (a && a.id !== S.pickId && S.recordings.some(r => r.sessions.some(s => sessionId(r, s) === a.id))) selectSession(a.id, false);
   }
 
@@ -1656,6 +1664,7 @@
     setText(link, anchor ? "Unsync" : "Sync");
     link.disabled = !anchor && !canLink;
     link.setAttribute("aria-pressed", String(!!anchor));
+    for (const b of document.querySelectorAll("#pw-shift button")) b.disabled = !anchor;
     const rates = anchor ? S.source.rates : OWN_RATES, now = anchor ? S.source.read.rate : S.own.rate;
     for (const b of document.querySelectorAll("#pw-rates button")) {
       const r = Number(b.dataset.r);
@@ -1687,6 +1696,17 @@
     const from = currentRecT(now, a);
     seekRec(from + d);
     setStatus(nudgeText(d, from + d, a ? "the video with it" : "not synced: the wall's own clock; Sync keeps it"));
+  }
+
+  /** Synced, the wall d seconds later (+) or earlier (−) against the video, the video playing on: the sync point moves and is saved
+   *  (12-31, his: "i'm just tryna sync the bloody throttle with the video"). */
+  function shiftSync(d) {
+    const a = linkedAnchor();
+    if (!S.tl || !num(d)) return;
+    if (!a) { setStatus("Sync first: this moves the wall against the video once they're synced."); return; }
+    void writeAnchor(a.id, { yt: a.yt, rec: a.rec + d }); // writeAnchor shows its own failures
+    const off = a.rec + d - S.tl.greenS;
+    setStatus(`Wall ${signedTenths(d)} s against the video${num(off) ? `: video ${clockText(a.yt)} is ${off < 0 ? "−" : ""}${clockText(Math.abs(off))} from the green` : ""}. Saved.`);
   }
 
   /** What a nudge did, to the tenth (12-30, his: "nudge buttons don't seem to work": the clocks show whole seconds, so a tenth
@@ -1749,6 +1769,7 @@
     $("pw-play").addEventListener("click", togglePlay);
     for (const b of document.querySelectorAll("#pw-rates button")) b.addEventListener("click", () => setRate(Number(b.dataset.r)));
     for (const b of document.querySelectorAll("#pw-nudge button")) b.addEventListener("click", () => nudge(Number(b.dataset.d)));
+    for (const b of document.querySelectorAll("#pw-shift button")) b.addEventListener("click", () => shiftSync(Number(b.dataset.d)));
     $("pw-green").addEventListener("click", () => { if (S.tl) seekRec(S.tl.greenS ?? S.tl.startS); });
     $("pw-prev").addEventListener("click", () => jumpLap(-1));
     $("pw-next").addEventListener("click", () => jumpLap(1));

@@ -101,7 +101,10 @@ Parked:
   - **His second look (12-31):** "the inputs graph is jittery" (it was drawn from points read between the tenths at the clock's
     phase, so its shape changed every draw; now the samples themselves, slid with the clock, and the video's clock steadied
     between the player's uneven reads); "i was expecting the nudge buttons when synced to back and forward the video too" (now
-    they do; to fine-tune a sync: Unsync, nudge the wall, Sync). Open: "i keep wanting to resize the panels manually".
+    they do; to fine-tune a sync: Wall vs video, ±0.1 and ±0.5, saved as pressed). "the nudge buttons change locations based on top bar's
+    text" (the changing texts now sit in boxes of their own width). "for some reason it switches sessions" (an Unsync took the race's
+    point away and Follow video went to the qualifying one; a session without a point now stays, and the grid and formation lap,
+    before the race's point, count as the race). Open: "i keep wanting to resize the panels manually".
   - **Later (his):** the same pit wall live on a site during a race, so a friend watching the stream or spectating has it without
     being in the race. The stream overlay on Soma's numbers, live rather than static popups, is in the broadcasts repo's backlog.
 
