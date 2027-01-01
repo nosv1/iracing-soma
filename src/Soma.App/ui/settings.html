@@ -250,7 +250,7 @@ tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .rq-open::before{content:"\25B8  ";color:var(--soft)}.rq-open[aria-expanded=true]::before{content:"\25BE  "}
 .rq-of{flex:none;font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
 .rq-sum{flex:1 1 0;min-width:0;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rq-dup{flex:none;font:600 14px Barlow,sans-serif;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--soft);cursor:pointer}
+.rq-copy{flex:none;font:600 14px Barlow,sans-serif;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--soft);cursor:pointer}
 .rq.dragging{opacity:.45}.rq.drop-before{box-shadow:0 -3px 0 var(--accent)}.rq.drop-after{box-shadow:0 3px 0 var(--accent)}
 .rq h3{margin:0 0 6px;font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
 .rq-ph{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
@@ -1227,7 +1227,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   // poll doesn't move what he's typing; the answers are written in place.
   const WORDS_PER_S = 2.6, LONG_S = 6; // Claude's: about how fast the engineer talks, and what fits a straight
   const drafts = {}, checks = {};
-  // One card open at a time (01-01, his: "collapsing would be nice"); -1 none. Its index moves with a drag or a duplicate.
+  // One card open at a time (01-01, his: "collapsing would be nice"); -1 none. Its index moves with a drag or a copy.
   let askDrawn = "", askOpen = -1;
   const asks = () => state.settings.asks || [];
   const groupOf = about => ((state.ask || {}).subjects || []).find(x => x.key === about)?.group;
@@ -1267,7 +1267,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const head = `<div class="rq-head"><button type="button" class="rq-grip" data-act="grip" aria-label="Move ${esc(name)}: drag, or the Up and Down keys" title="Drag to move">\u2807</button>`
       + `<button type="button" class="rq-open" data-act="open" aria-expanded="${open}">${esc(r.phrases[0] || "New request")}</button>`
       + `<span class="rq-of">${esc(about)}</span><span class="rq-sum"></span>`
-      + `<button type="button" class="rq-dup" data-act="dup" aria-label="Duplicate ${esc(name)}">Duplicate</button></div>`;
+      + `<button type="button" class="rq-copy" data-act="copy" aria-label="Copy ${esc(name)}">Copy</button></div>`;
     if (!open) return `<section class="rq shut" data-i="${i}" aria-label="${esc(name)}">${head}</section>`;
     return `<section class="rq" data-i="${i}" aria-label="${esc(name)}">${head}<div>`
       + `<h3>You say</h3><ul class="rq-ph">${r.phrases.map((p, j) => `<li><span>${esc(p)}</span><button type="button" data-act="rm" data-j="${j}" aria-label="Remove &quot;${esc(p)}&quot;">×</button></li>`).join("")}</ul>`
@@ -1320,7 +1320,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     void saveAsks(next);
   }
   // A copy right under it (01-01, his), open: its subject, car and pieces; no phrases, since a phrase answers for one request only.
-  function duplicateAsk(i) {
+  function copyAsk(i) {
     const r = asks()[i]; if (!r) return;
     const next = structuredClone(asks());
     next.splice(i + 1, 0, { phrases: [], about: r.about, pieces: [...r.pieces], who: r.who || "" });
@@ -1399,7 +1399,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const b = e.target.closest("button[data-act]"), box = e.target.closest(".rq"); if (!b || !box) return;
     const i = +box.dataset.i, act = b.dataset.act;
     if (act === "open") { askOpen = askOpen === i ? -1 : i; drawAskTab(); return; }
-    if (act === "dup") { duplicateAsk(i); return; }
+    if (act === "copy") { copyAsk(i); return; }
     if (act === "add" && !b.disabled) { const text = drafts[i] || ""; drafts[i] = ""; checks[i] = []; void saveAsks(edit(i, r => { r.phrases = [...r.phrases, text]; })); }
     if (act === "rm") void saveAsks(edit(i, r => { r.phrases = r.phrases.filter((_, j) => j !== +b.dataset.j); }));
     if (act === "about" && b.dataset.k !== asks()[i].about) void saveAsks(edit(i, r => { r.about = b.dataset.k; r.pieces = []; r.who = ""; }));

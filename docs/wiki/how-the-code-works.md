@@ -146,7 +146,7 @@ make in the session. The subjects (01-01, his) are the car ahead, the car behind
 incidents; the last two say what the grid and incident calls say, from `RatingSaid` (his place's iRating and one place up,
 the line, the field; his count against this race's allowance, the next penalty), and a car's iRating is a car piece. On the
 tab (01-01, his) each request is one line (its first phrase, subject, the answer now) that opens to edit, one at a time; it
-moves by dragging its grip (or Up and Down on it), and Duplicate puts a copy right under it with the subject and pieces but
+moves by dragging its grip (or Up and Down on it), and Copy puts a copy right under it with the subject and pieces but
 no phrases, since a phrase answers for one request only. Order doesn't change what answers, only the first 40 count. A place (01-01, his: "P1 update or P3 update") is one request
 whose phrase has # where the number goes: `SpokenWords` splits "p3" and makes "three" a digit on both sides, and `Match`
 hands back the request with the place heard as its `Who`; Whisper is primed with the # as a 3.
