@@ -308,7 +308,8 @@ internal static class SessionInfoYaml
                     && double.TryParse(classLap, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double cls)
                     && cls > 0 ? cls : 0,
                 LicString: OptionalText(entry, IrsdkVars.LicString) ?? "",
-                CarNumber: OptionalText(entry, "CarNumber") ?? "")); // as painted, "007" too (his, 12-28: asked by number)
+                CarNumber: OptionalText(entry, "CarNumber") ?? "", // as painted, "007" too (his, 12-28: asked by number)
+                CarClassColor: OptionalText(entry, "CarClassColor") ?? "")); // "0xffda59", the pit wall's class colours (12-30)
         }
         return drivers;
     }

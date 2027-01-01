@@ -31,7 +31,14 @@ internal enum StopKind
 /// <summary>A car's last stop this race (his, 12-28: "every car keeps that information"): its laps done as it left, his own as
 /// it went in (Pocono, 12-09: a car in with him that stood two minutes left a lap after him), and what the stop was, guessed as
 /// the leaving call guesses it.</summary>
-internal sealed record CarLastStop(int Laps, int HisLaps, StopKind Kind);
+internal sealed record CarLastStop(int Laps, int HisLaps, StopKind Kind)
+{
+    /// <summary>When it drove onto pit road, session seconds (the pit wall's list of stops, 12-30).</summary>
+    public double InAtS { get; init; }
+
+    /// <summary>Seconds it stood still on pit road.</summary>
+    public double StoppedS { get; init; }
+}
 
 /// <summary>When a car on pit road will be at pit exit: the session time, and that place in race distance on the lap's
 /// clock. Kept with the call so its gap is worked out again as it's said.</summary>
@@ -352,7 +359,29 @@ internal sealed class CarPitsWatch
             _lanes.Enqueue(visit.OffAtS.Value - visit.InAtS - visit.StoppedS);
         }
         StopKind kind = visit.Held || KnownNow(session, litresPerLap) is not { } known ? StopKind.Unknown : KindOf(car, visit, known);
-        _stops[car.Idx] = new CarLastStop(car.EventLapsCompleted, visit.HisLaps, kind);
+        _stops[car.Idx] = new CarLastStop(car.EventLapsCompleted, visit.HisLaps, kind) { InAtS = visit.InAtS, StoppedS = visit.StoppedS };
+    }
+
+    /// <summary>When a car of his class next stops for fuel (the pit wall, 12-30): from its last stop (the start before one),
+    /// the laps his own tank and burn run, as <see cref="LeaderStopS"/> counts the class leader's stops, over the race laps the
+    /// pit window gives every rival (his laps done and left). Not sure when that stop is for one lap of fuel
+    /// (<see cref="MaySkipStop"/>: saved, it goes). Null when it reaches the flag without one, or nothing is known.</summary>
+    public (int Lap, bool Sure)? NextStopOf(Session session, Car car, double? litresPerLap)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(car);
+        if (!session.IsRace || session.BeforeStart || litresPerLap is not (> 0 and { } perLap)
+            || session.Info is not { FuelMaxL: > 0, Weekend.IsOval: false } info || session.PlayerCar is not { } me
+            || car.Idx == me.Idx || !car.SameClass(me) || session.HisLapsLeft is not { } left)
+        {
+            return null;
+        }
+        int from = LastStopOf(car.Idx)?.Laps ?? 0;
+        int done = Math.Max(0, car.EventLapsCompleted);
+        int used = Math.Max(0, done - from);
+        int tankLaps = (int)(info.FuelMaxL / perLap);
+        int laps = Math.Max(0, me.EventLapsCompleted) + left - done;
+        return tankLaps <= 0 || laps - Math.Max(0, tankLaps - used) <= 0 ? null : (from + tankLaps, !MaySkipStop(laps, tankLaps, used));
     }
 
     /// <summary>Seconds the overall leader still has to spend in the pits in a timed road race (12-25, Motegi): the stops its

@@ -46,7 +46,7 @@ internal static class Transcript
             new Player(constants),
             null,
             (call, t) => Add("spotter", Spotter.Phrase(call), t),
-            (fact, t) => Add(fact is RejoinFact or PitExitFact or PitOutFact ? "spotter" : "engineer", fact.ToSpeech(), t))
+            (fact, t) => Add(Who(fact), fact.ToSpeech(), t))
         {
             PitExitTurns = pitExitTurns,
             OvalPlaces = ovalPlaces,
@@ -69,6 +69,14 @@ internal static class Transcript
         }
         lines.Add($"frame errors: {pipeline.Errors}");
         return lines;
+    }
+
+    /// <summary>Who says a fact: the spotter's voice for the safety calls (rejoin, pit exit, leaving the pits), else the engineer.
+    /// The pit wall's calls say it the same way (12-30).</summary>
+    public static string Who(EventFact fact)
+    {
+        ArgumentNullException.ThrowIfNull(fact);
+        return fact is RejoinFact or PitExitFact or PitOutFact ? "spotter" : "engineer";
     }
 
     public static string Line(int sessionNum, double t, string who, string text) =>

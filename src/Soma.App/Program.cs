@@ -127,6 +127,8 @@ internal static class Program
         using QuestionMic? mic = wheel is null ? null : StartQuestions(wheel, settings, () => recorder?.Folder, (audio, said, pipeline));
         ui.Wheel = wheel;
         ui.Drivers = () => pipeline.Info?.Drivers ?? [];
+        ui.PitWall = StartPitWall(settings, maps);
+        ui.PitWallVideos = new PitWallVideos(ResolveFromRepo(Path.Combine("history", "videos.json")));
         Log.Info($"settings page: {WebUi.Url}");
         if (options.Interactive)
         {
@@ -210,6 +212,21 @@ internal static class Program
             }
             : null,
     };
+
+    /// <summary>The pit wall (12-30): each timeline replays a recording as he heard it: his settings as they are when it's built,
+    /// drivers by name, his turns, an oval's places, the call windows and races.db's priors, as the live pipeline has them.</summary>
+    private static PitWallSource StartPitWall(SettingsStore settings, TrackMaps maps) => new(
+        AllRecordings,
+        () => new DebriefSource(RaceDbPath).Sessions(),
+        () =>
+        {
+            SomaSettings now = settings.Current;
+            return new PitWallRun(now, NameDrivers: true, RacePriors.From(RaceDbPath, () => now.SavingLapPercent))
+            {
+                TurnPicks = maps.TurnPicks, OvalPlaces = maps.OvalPlacesOf, RecordedBins = RecordedBins,
+            };
+        },
+        ResolveFromRepo(Path.Combine("history", "pitwall")));
 
     /// <summary>Cached maps now; missing ones traced in the background (seconds per recording).</summary>
     private static TrackMaps StartTrackMaps()

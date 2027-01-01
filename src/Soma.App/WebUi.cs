@@ -16,6 +16,12 @@ internal sealed class WebUi : IDisposable
     /// <summary>This session's drivers, for the Ask tab's checks (12-28); none before a session loads.</summary>
     public Func<IReadOnlyList<DriverEntry>>? Drivers { get; set; }
 
+    /// <summary>The pit wall's sessions and timelines (12-30); null until Program sets it.</summary>
+    public PitWallSource? PitWall { get; set; }
+
+    /// <summary>The pit wall's videos and their sync points, saved in Soma (12-30); null until Program sets it.</summary>
+    public PitWallVideos? PitWallVideos { get; set; }
+
     /// <summary>Rule 3: a request body bigger than this is refused.</summary>
     private const int MaxBodyBytes = 64 * 1024;
 
@@ -198,6 +204,9 @@ internal sealed class WebUi : IDisposable
         _listener.Prefixes.Add(Url);
         _listener.Start();
         _loop = Task.Run(() => Serve(_stop.Token));
+        // An error the serve loop doesn't expect ends it; Soma runs on with no page server (12-30), so say so in the log.
+        _ = _loop.ContinueWith(t => Log.Error("settings page: stopped serving, restart Soma", t.Exception!), CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
     }
 
     public void Dispose()
@@ -241,8 +250,23 @@ internal sealed class WebUi : IDisposable
                 or KeyNotFoundException or InvalidOperationException)
             {
                 Log.Error($"settings page: {context.Request.HttpMethod} {context.Request.Url?.AbsolutePath}", e);
-                Respond(context, 400, "text/plain", e.Message);
+                TryRespond(context, 400, e.Message);
             }
+        }
+    }
+
+    /// <summary>The 400 after a failed request. The failure may be the page itself gone mid-answer (12-30: a reader that hung up
+    /// 60 bytes into a 2 MB pit wall timeline); answering it again then throws too, and that throw ended the serve loop, leaving
+    /// Soma running with no page server. A page that's gone has nothing to be told.</summary>
+    private static void TryRespond(HttpListenerContext context, int code, string message)
+    {
+        try
+        {
+            Respond(context, code, "text/plain", message);
+        }
+        catch (Exception e) when (e is HttpListenerException or IOException or ObjectDisposedException or InvalidOperationException)
+        {
+            Log.Info($"settings page: {context.Request.Url?.AbsolutePath}: the page went away before its answer ({e.Message})");
         }
     }
 
@@ -296,6 +320,26 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/picker.js":
                 RespondFile(context, "text/javascript; charset=utf-8", "picker.js");
+                break;
+            // The pit wall (12-30): its page, its script, the video's pop-out window.
+            case "/pitwall":
+                RespondFile(context, "text/html; charset=utf-8", "pitwall.html");
+                break;
+            case "/pitwall.js":
+                RespondFile(context, "text/javascript; charset=utf-8", "pitwall.js");
+                break;
+            case "/makes.js": // the car makers' marks on the pit wall (12-31)
+                RespondFile(context, "text/javascript; charset=utf-8", "makes.js");
+                break;
+            case "/pitwall-video.html":
+                RespondFile(context, "text/html; charset=utf-8", "pitwall-video.html");
+                break;
+            case "/api/pitwall/sessions":
+            case "/api/pitwall":
+                RespondPitWall(context, path);
+                break;
+            case PitWallVideoRoutes.List:
+                RespondPitWallVideos(context, path);
                 break;
             case "/api/briefing/options":
             case "/api/briefing":
@@ -495,6 +539,64 @@ internal sealed class WebUi : IDisposable
         }
     }
 
+    /// <summary>The pit wall (12-30): the sessions to pick from, or one session's timeline, gzipped as it's kept (202 while it builds).</summary>
+    private void RespondPitWall(HttpListenerContext context, string path)
+    {
+        if (PitWall is not { } pitWall)
+        {
+            Respond(context, 503, "application/json", "{\"error\":\"the pit wall isn't ready\"}");
+            return;
+        }
+        try
+        {
+            PitWallAnswer answer = path == "/api/pitwall/sessions" ? pitWall.Sessions(PitWallVideos?.Counts())
+                : pitWall.Get(context.Request.QueryString["key"], context.Request.QueryString["session"]);
+            if (!answer.Gzipped)
+            {
+                Respond(context, answer.Code, "application/json", answer.Body);
+            }
+            else if (context.Request.Headers["Accept-Encoding"]?.Contains("gzip", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                context.Response.Headers["Content-Encoding"] = "gzip";
+                Respond(context, answer.Code, "application/json", answer.Body);
+            }
+            else
+            {
+                Respond(context, answer.Code, "application/json", PitWallSource.Unzipped(answer.Body));
+            }
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException e)
+        {
+            Log.Error("pit wall: races.db not read", e);
+            Respond(context, 503, "application/json", JsonSerializer.Serialize(new { error = "races.db can't be read: " + e.Message }));
+        }
+    }
+
+    /// <summary>The pit wall's videos (12-30): a recording's list (GET), or attach, detach and a sync point (POST, JSON), each
+    /// answered with <c>{error}</c> when refused (<see cref="PitWallVideoRoutes"/>).</summary>
+    private void RespondPitWallVideos(HttpListenerContext context, string path)
+    {
+        if (PitWallVideos is not { } videos)
+        {
+            Respond(context, 503, "application/json", "{\"error\":\"the pit wall isn't ready\"}");
+            return;
+        }
+        if (context.Request.HttpMethod != "POST")
+        {
+            Respond(context, PitWallVideoRoutes.Get(videos, context.Request.QueryString["key"]), "application/json");
+            return;
+        }
+        if (context.Request.ContentLength64 > MaxBodyBytes)
+        {
+            Respond(context, 400, "application/json", $"{{\"error\":\"request over {MaxBodyBytes} bytes\"}}");
+            return;
+        }
+        Respond(context, PitWallVideoRoutes.Post(videos, path, ReadBody(context)), "application/json");
+    }
+
+    private static void Respond(HttpListenerContext context, PitWallAnswer answer, string type) =>
+        Respond(context, answer.Code, type, answer.Body);
+
     /// <summary>The Setups tab (12-24, his): two sessions' setups side by side.</summary>
     private void RespondSetups(HttpListenerContext context)
     {
@@ -659,6 +761,11 @@ internal sealed class WebUi : IDisposable
                 break;
             case "/api/sections":
                 SaveSections(context);
+                break;
+            case PitWallVideoRoutes.Attach:
+            case PitWallVideoRoutes.Detach:
+            case PitWallVideoRoutes.Anchor:
+                RespondPitWallVideos(context, path);
                 break;
             case "/api/stop":
                 Respond(context, 200, "application/json", "{}");
