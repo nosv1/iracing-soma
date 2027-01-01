@@ -13,6 +13,16 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
   - **Tank size beside the car's usual** (12-30, his: "show the car's usual tank size in the briefing tab next to tank size as a
     percentage and as a full tank"). Beside the briefing's tank size: the car's full tank in litres, and the race's tank as a % of it.
 
+- **Box call before the braking for pit entry** (built 01-01 on `claude/oval-box-spot` for ovals; his design: "make the box call on
+  ovals at spot 2"). The Chicagoland recording showed it: "Box, box" at 56 % of the lap, the start of the call window before pit entry
+  (89 %), and he brakes for the pits from 59 %. On an oval it's at spot 2 now (his to place per track, halfway by default); road
+  courses keep the window, their remainder an entry in Pit stops. The entry as it stood:
+
+  - **Box call before the braking for pit entry** (12-30, his, ARCA Chicagoland `20261230-191349`: "i missed the bloody pit entry, box call
+    came too late compared to when i needed to brake for pit entry"). A bug. "Box this lap" 19:59:26, "Box, box" 19:59:50; he missed the
+    entry, called again at 20:00, stopped 20:00:34. The last box call's place is before where he brakes for pit entry, measured from his
+    stops on record at the track, not at the entry line. Check its twin, Box call buried. Test from this recording first.
+
 ## Built 12-31
 
 - **Pit wall for watching a race back** (built 12-30 and 12-31 on `claude/pit-wall`, merged 12-31 in `1814fc5`, his go: "release it";

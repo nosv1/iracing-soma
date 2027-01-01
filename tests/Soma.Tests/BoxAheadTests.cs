@@ -412,6 +412,34 @@ public class BoxReminderTests
     [InlineData(-1, 0.81, 0.80, false)] // no last frame
     internal void Crossing(double last, double now, double point, bool crossed) =>
         Assert.Equal(crossed, BoxReminder.Crossed(last, now, point));
+
+    /// <summary>Chicagoland 12-30 (`20261230-191349`, his: "i missed the bloody pit entry, box call came too late compared to
+    /// when i needed to brake for pit entry"): "Box, box" came at 56 % of the lap, the window before pit entry (89 %); he
+    /// brakes for it from 59 %. On an oval it's at spot 2 now (his, 01-01), halfway by default: each one at 50 %.</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void OnAnOvalAtSpotTwo()
+    {
+        if (!Recordings.Full().TryGetValue("20261230-191349", out string? dir))
+        {
+            return; // full recordings are local only
+        }
+        var player = new Player(new PlayerConstants([]));
+        Session? session = null;
+        List<double> at = [];
+        foreach (Frame frame in new RecordingLoader(dir).Frames())
+        {
+            FrameResult result = Handler.OnFrame(session, frame, player);
+            session = result.Session;
+            if (result.EventFacts.OfType<BoxReminderFact>().Any() && session.PlayerCar is { } me)
+            {
+                at.Add(me.LapDist);
+            }
+        }
+
+        Assert.NotEmpty(at);
+        Assert.All(at, d => Assert.InRange(d, 0.5, 0.52)); // his braking starts at 0.586
+    }
 }
 
 /// <summary>The whole watch, frame by frame (his, 12-13: "better check I'm actually not in pit road" before "too late").
