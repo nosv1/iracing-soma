@@ -463,6 +463,7 @@ S2   4436.48  engineer  Fastest lap, P13, 1:42.69
 S2   4506.38  engineer  Blue flag ahead of P1, 3 seconds
 S2   4529.68  spotter   Car exiting pits, ahead of you
 S2   4531.28  engineer  Personal best, 1:43.74
+S2   4533.58  engineer  Blue flag ahead of P1, 3 seconds
 S2   4567.18  spotter   Car right
 S2   4571.18  spotter   Clear
 S2   4572.08  spotter   Car right

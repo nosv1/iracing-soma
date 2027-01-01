@@ -108,6 +108,7 @@ S2    205.78  spotter   Still there
 S2    206.88  spotter   Clear
 S2    207.88  spotter   Car right
 S2    211.88  spotter   Still there
+S2    213.08  engineer  Blue flag ahead of P4 and P5, 3 seconds
 S2    213.78  spotter   Clear
 S2    220.68  spotter   Car right
 S2    224.68  spotter   Still there

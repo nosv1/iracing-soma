@@ -52,6 +52,13 @@ internal sealed class Car
     public int OfficialPosition { get; set; }
     public int SessionNum { get; set; }
     public double SessionTime { get; set; }
+
+    /// <summary>When it last left pit road (session time); null since it hasn't. A car that turns up close to him out of the
+    /// pits is said at once by the calls that otherwise wait for one to close from further off (01-01).</summary>
+    public double? LeftPitRoadAtS { get; private set; }
+
+    /// <summary>It left pit road within <paramref name="withinS"/> of <paramref name="nowS"/> (a new session's clock is earlier: no).</summary>
+    public bool JustOutOfPits(double nowS, double withinS) => LeftPitRoadAtS is { } at && nowS - at is >= 0 && nowS - at <= withinS;
     public TrackSurface TrackSurface { get; set; }
     public double LapDist { get; set; }
     /// <summary>Signed speed in laps a second since the last frame (negative: going backwards);
@@ -196,6 +203,7 @@ internal sealed class Car
             Flags = Flags,
             OnPitRoad = OnPitRoad,
             _wasOnPitRoad = _wasOnPitRoad,
+            LeftPitRoadAtS = LeftPitRoadAtS,
             _lapNotGreen = _lapNotGreen,
             _lapOnPitRoad = _lapOnPitRoad,
         };
@@ -220,6 +228,7 @@ internal sealed class Car
         if (_wasOnPitRoad && !newCar.OnPitRoad && newCar.LapDist >= 0)
         {
             Events.Add(CarEvent.LeftPitRoad);
+            LeftPitRoadAtS = newCar.SessionTime;
         }
         // Driven in: a short step along the track (a tow jumps to the stall).
         if (!_wasOnPitRoad && newCar.OnPitRoad && LapDist >= 0 && newCar.LapDist >= 0 && (((newCar.LapDist - LapDist) % 1) + 1) % 1 < 0.01)

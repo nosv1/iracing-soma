@@ -4,7 +4,8 @@ namespace Soma;
 /// up" at 3 s; a clump is one call, like the P4 to P6 group: "next 3 cars are blue flags"). The nearest car ahead of him
 /// on track (within half a lap) that is at least half a lap behind him in the race; said once as its gap, at his pace,
 /// closes past the mark. A car first seen inside the mark after a restart isn't said; off pit road it is, at once (12-28, his:
-/// "if I come out of pits and there's a lapped car within 3 seconds, I need that call").</summary>
+/// "if I come out of pits and there's a lapped car within 3 seconds, I need that call"), and so is a car that comes out of
+/// the pits inside it ahead of him (01-01, the sweep after Motegi's prototypes out of the pits behind him, never said).</summary>
 internal sealed class LappedAheadWatch
 {
     /// <summary>His number (12-12); set on the page.</summary>
@@ -39,7 +40,8 @@ internal sealed class LappedAheadWatch
         }
         double gapS = lapped.Laps * paceS;
         // First seen this frame: no crossing, unless he's just come off pit road.
-        double before = _carIdx == lapped.Car.Idx ? _gapS : _fromPits ? double.MaxValue : 0;
+        bool justOut = _fromPits || lapped.Car.JustOutOfPits(session.SessionTime, ClosingCount.OutOfPitsS);
+        double before = _carIdx == lapped.Car.Idx ? _gapS : justOut ? double.MaxValue : 0;
         _fromPits = false;
         _carIdx = lapped.Car.Idx;
         _gapS = gapS;

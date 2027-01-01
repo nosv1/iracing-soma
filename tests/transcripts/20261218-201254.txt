@@ -111,6 +111,7 @@ S2   1533.65  engineer  Box this lap / Fuel only, add 34 litres
 S2   1534.65  spotter   Car exiting pits, you're closing fast
 S2   1534.75  engineer  Halfway home, 18 minutes left
 S2   1534.75  engineer  Personal best, 1:47.01
+S2   1539.95  engineer  Blue flag car ahead, 3 seconds
 S2   1629.55  engineer  Box, box
 S2   1642.45  engineer  Stopping for 34 litres of fuel and tearoff
 S2   1646.85  engineer  10 laps to go

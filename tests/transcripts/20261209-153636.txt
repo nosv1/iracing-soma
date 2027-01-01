@@ -136,6 +136,7 @@ S2    838.10  spotter   Still there
 S2    838.80  spotter   Clear
 S2    843.70  engineer  P14 behind is faster than you by 0.4 seconds a lap
 S2    871.40  engineer  Blue flag car ahead, 3 seconds
+S2    881.30  engineer  Blue flag car ahead, 3 seconds
 S2   1015.20  engineer  5 laps to go
 S2   1113.00  engineer  3 laps to go
 S2   1183.20  spotter   Car left
