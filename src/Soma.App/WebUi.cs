@@ -122,7 +122,7 @@ internal sealed class WebUi : IDisposable
             new IncidentFact(1, 6, (25, false), 3), new IncidentFact(4, 22, (25, false), null), new IncidentRateBackFact()), true, [Moment.OnChange]),
         new("sessionTiming", "Session timing", Ex(null, new GridUpFact(), new TimeLeftFact(60, SessionType.Race, Gridding: true),
             new TimeLeftFact(30, SessionType.Race, Gridding: true), new GriddingClosedFact(), new TimeLeftFact(300, SessionType.Practice, Gridding: false)), true, [Moment.OnChange]),
-        new("gridAlarm", "Grid alarm", Ex("an alarm, not this line: three beeps every second while you're out of the car in gridding, from its first second; the spoken countdown steps aside", new GridAlarmFact(10)), true, [Moment.OnChange]),
+        new("gridAlarm", "Grid alarm", Ex("an alarm, not this line: three beeps every second while you're out of the car in gridding, from its first second, never over the engineer; the spoken countdown steps aside", new GridAlarmFact(10)), true, [Moment.OnChange]),
         new("sessionBest", "Fastest lap of the session", Ex("races and practice, green laps from lap 2; once the chunk of cars crossing the line is across; the first only sets the mark",
             new BestLapFact(29.98, 3, Mine: false, SessionBest: true), new BestLapFact(29.91, null, Mine: true, SessionBest: true)), true, [Moment.Straight, Moment.OnChange]),
         new("personalBest", "Your best lap", Ex("races and practice, when you beat your best this session", new BestLapFact(30.12, null, Mine: true, SessionBest: false)), true, [Moment.Straight, Moment.OnChange]),
@@ -878,6 +878,7 @@ internal sealed class WebUi : IDisposable
         status = _status(),
         scanningTracks = _maps.Scanning,
         trackRedraw = _maps.LastRedraw, // what the last "Redraw from my best lap" did (01-01)
+        redrawingTrack = _maps.Redrawing,
         questionKeyWaiting = Wheel?.Capturing ?? false,
         mics = QuestionMic.Names(),
         ask = AskCatalog, // the Ask tab's subjects and pieces, from the one list (12-28)

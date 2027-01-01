@@ -131,7 +131,12 @@ whatever is known before it's due is rendered ahead (12-23): **fixed lines** (`C
 "Down to P8", "Turn 5", "12 laps to go") once per voice and speed, kept on disk with the spotter clips; **held lines** from the moment
 they're held for a spot, a window or a caution moment (`Pipeline.RenderAhead`, `LinesAhead`), and an incident line from the
 moment its count moves. A line is rendered sentence by sentence, so a gap measured again when it's said costs that sentence
-only. A line due now goes before anything rendering ahead.
+only. A line due now goes before anything rendering ahead. **Nothing waits for ever** (01-01, his: "mission critical", a race
+silent from 14:11 to the flag, the engineer's thread held by one render while the queue dropped every line after it): a render
+has 15 s (`Deadline.Within`, `VoiceBank.RenderLimitMs`), then the line is given up and logged, and a fresh Kokoro is loaded in the
+background for the next (up to 3 a run); a line due now waits 3 s for its sentence rendering ahead (`LinesAhead.TakeLimitMs`), then
+renders it itself; a line holding the engineer 20 s is logged with its step (`Engineer.StuckMs`), and the page's header shows the
+trouble in red (`voiceTrouble`).
 `Loudness` evens them out, `RadioEffect` adds the team-radio sound, `AudioOut` plays them. `CallLog`
 keeps the last 200 calls for the page's "What Soma said" tab, with what Whisper heard on the question key.
 

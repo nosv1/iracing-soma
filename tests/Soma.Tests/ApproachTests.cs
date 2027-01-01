@@ -107,3 +107,36 @@ public class ApproachTests
     [Fact]
     public void TheBlueFlagIsNotSaid() => Assert.False(Handler.IsSpokenIn(SessionType.Race, SessionFlags.Blue));
 }
+
+/// <summary>Motegi 01-01 (`20270101-145834`, his: "no faster cars approaching came through. Very disappointed"): two prototypes
+/// came out of the pits just behind him, car 4 at 2.2 s (447 s) and car 3 at 0.5 s (556 s), sat there and passed at 568 s and
+/// 604 s with no call: the count took only cars first seen outside its window, a rule meant for restarts. Each is called now
+/// before it gets by.</summary>
+public class ApproachOutOfThePitsTests(Xunit.Abstractions.ITestOutputHelper output)
+{
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void PrototypesOutOfThePitsBehindHimAreCalled()
+    {
+        if (!Recordings.Full().TryGetValue("20270101-145834", out string? dir))
+        {
+            output.WriteLine("full recording not on this machine, not checked");
+            return;
+        }
+        var player = new Player(new PlayerConstants([]));
+        Session? session = null;
+        var firstCall = new Dictionary<int, double>();
+        foreach (Frame frame in new RecordingLoader(dir).Frames())
+        {
+            session = Handler.OnFrame(session, frame, player).Session;
+            if (player.NewApproach is { First: true } call)
+            {
+                firstCall.TryAdd(call.CarIdx, session.SessionTime);
+                output.WriteLine($"{session.SessionTime:0.0} {call.ToSpeech()} (car {call.CarIdx})");
+            }
+        }
+
+        Assert.InRange(firstCall.GetValueOrDefault(4, double.MaxValue), 447, 568);
+        Assert.InRange(firstCall.GetValueOrDefault(3, double.MaxValue), 556, 604);
+    }
+}

@@ -16,8 +16,23 @@ internal sealed class VoiceBank : IDisposable
 
     private static readonly WaveFormat KokoroFormat = new(24000, 16, 1);
 
-    private readonly KokoroWavSynthesizer _synth;
-    private readonly SessionOptions _options;
+    /// <summary>The model renders go to; swapped for a fresh one after a render that didn't finish (<see cref="Reload"/>).</summary>
+    private volatile KokoroWavSynthesizer _synth;
+    private volatile SessionOptions _options;
+    private readonly string _modelPath;
+    private readonly int _threads;
+
+    /// <summary>A render that takes longer than this is given up (01-01, his: "mission critical stuff": the engineer's thread
+    /// sat on one render from 14:11 to the flag, and every line after it was dropped as the queue filled). A long line renders
+    /// in about 3 s on this PC with iRacing open.</summary>
+    public const int RenderLimitMs = 15_000;
+
+    /// <summary>Rule 3: fresh models loaded in one run; a stuck one is left running, not disposed under its render.</summary>
+    public const int MaxReloads = 3;
+
+    private int _reloads;
+    private int _reloading;
+    private long _stuckAtMs = -1;
 
     /// <summary>Kokoro's threads (Ricard debrief A3, 12-23): ONNX's default is every core, and the frame drops sat on the
     /// renders (iRacing's main thread over budget, the GPU not full). Measured on this PC with iRacing open, one long line:
@@ -86,6 +101,8 @@ internal sealed class VoiceBank : IDisposable
         {
             throw new FileNotFoundException("Kokoro model not found", modelPath);
         }
+        _modelPath = modelPath;
+        _threads = threads;
         _options = OptionsFor(threads);
         _synth = KokoroWavSynthesizer.LoadModel(modelPath, _options);
         _cacheDir = Path.Combine(
@@ -357,12 +374,80 @@ internal sealed class VoiceBank : IDisposable
         {
             throw new ArgumentOutOfRangeException(nameof(speed), speed, "0.5 to 2");
         }
+        string said = Pronunciation.For(text, british: voice.Name.StartsWith('b'));
+        var config = new KokoroSharp.Processing.KokoroTTSPipelineConfig { Speed = (float)speed };
         byte[] pcm;
         lock (_synthLock)
         {
-            pcm = _synth.Synthesize(Pronunciation.For(text, british: voice.Name.StartsWith('b')), voice, new KokoroSharp.Processing.KokoroTTSPipelineConfig { Speed = (float)speed });
+            WaitForReload();
+            KokoroWavSynthesizer synth = _synth;
+            if (!Deadline.Within(() => synth.Synthesize(said, voice, config), RenderLimitMs, ThreadPriority.BelowNormal, out byte[]? done))
+            {
+                Stuck(text);
+                throw new RenderStuckException($"Kokoro didn't finish rendering: {text}");
+            }
+            pcm = done!;
         }
         return ToWav(pcm);
+    }
+
+    /// <summary>What the voice's trouble is, for the page; null when it renders.</summary>
+    public string? Trouble => Volatile.Read(ref _stuckAtMs) is >= 0 and var at && Environment.TickCount64 - at < TroubleShownMs
+        ? Volatile.Read(ref _reloading) == 1 ? "Engineer's voice stuck: loading it again" : "Engineer's voice was stuck: loaded again"
+        : null;
+
+    /// <summary>How long the page says it after the last stuck render.</summary>
+    private const int TroubleShownMs = 120_000;
+
+    /// <summary>Rule 2: a render waits at most this long for a fresh model loading (about 2 s).</summary>
+    private const int MaxReloadPolls = 100, ReloadPollMs = 50;
+
+    /// <summary>While a fresh model loads, the stuck one isn't used again.</summary>
+    private void WaitForReload()
+    {
+        for (int poll = 0; poll < MaxReloadPolls && Volatile.Read(ref _reloading) == 1; poll++)
+        {
+            Thread.Sleep(ReloadPollMs);
+        }
+    }
+
+    /// <summary>A render that didn't finish: logged, and a fresh model loaded off this thread to take the next ones.</summary>
+    private void Stuck(string text)
+    {
+        Volatile.Write(ref _stuckAtMs, Environment.TickCount64);
+        Log.Info($"voice: Kokoro didn't finish in {RenderLimitMs / 1000} s, line given up: {text.ReplaceLineEndings(" / ")}");
+        if (Interlocked.Increment(ref _reloads) > MaxReloads)
+        {
+            Log.Info($"voice: {MaxReloads} reloads already this run; restart Soma if the engineer stays silent");
+            return;
+        }
+        if (Interlocked.CompareExchange(ref _reloading, 1, 0) == 0)
+        {
+            _ = Task.Run(Reload); // failures are logged in Reload
+        }
+    }
+
+    /// <summary>A fresh model for the renders from now on; the stuck one isn't disposed, its render may still be running.</summary>
+    private void Reload()
+    {
+        SessionOptions options = OptionsFor(_threads);
+        try
+        {
+            KokoroWavSynthesizer fresh = KokoroWavSynthesizer.LoadModel(_modelPath, options);
+            // The stuck model and its options stay undisposed: its render may still be running (at most MaxReloads of them).
+            _synth = fresh;
+            _options = options;
+            Log.Info("voice: Kokoro loaded again");
+        }
+        catch (Exception e) when (e is IOException or InvalidOperationException or OnnxRuntimeException or OutOfMemoryException)
+        {
+            options.Dispose();
+            Log.Error("voice: Kokoro not loaded again", e);
+        }
+        finally
+        {
+            Volatile.Write(ref _reloading, 0);
+        }
     }
 
     /// <summary>Kokoro returns raw PCM: 24 kHz, 16-bit, mono (checked against its own
@@ -390,5 +475,49 @@ internal sealed class VoiceBank : IDisposable
             }
         }
         return output.ToArray();
+    }
+}
+
+/// <summary>A render Kokoro didn't finish within <see cref="VoiceBank.RenderLimitMs"/>: an InvalidOperationException, so every
+/// place that renders already catches it and goes on (the engineer's next line, the next clip).</summary>
+internal sealed class RenderStuckException : InvalidOperationException
+{
+    public RenderStuckException()
+    {
+    }
+
+    public RenderStuckException(string message)
+        : base(message)
+    {
+    }
+
+    public RenderStuckException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
+}
+
+/// <summary>Work given a deadline (01-01): it runs on its own thread, and the caller stops waiting at the limit. Work that never
+/// finishes is left running: a native call can't be stopped from outside.</summary>
+internal static class Deadline
+{
+    /// <summary>True with the result when <paramref name="work"/> finished within <paramref name="limitMs"/>; its exception, if
+    /// it threw, is thrown here as it was.</summary>
+    public static bool Within<T>(Func<T> work, int limitMs, ThreadPriority priority, out T? result)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limitMs);
+        Task<T> run = Task.Factory.StartNew(() =>
+        {
+            Thread.CurrentThread.Priority = priority; // a render below normal, as on the threads that called it before (A3)
+            return work();
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        if (!((IAsyncResult)run).AsyncWaitHandle.WaitOne(limitMs))
+        {
+            result = default;
+            return false;
+        }
+        result = run.GetAwaiter().GetResult(); // its own exception, not an AggregateException
+        return true;
     }
 }

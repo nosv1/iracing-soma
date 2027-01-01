@@ -201,7 +201,7 @@ of the car, when the race session opens; click to the grid after 10 s or so.
 
 | When | Soma says | Check |
 | --- | --- | --- |
-| The race session opens, you in the garage | "Gridding has started", then three beeps every second | the beeps start within a second or two, not near the end |
+| The race session opens, you in the garage | "Gridding has started", then three beeps every second | the beeps start within a second or two, not near the end; a line the engineer says is heard whole, the beeps wait for it |
 | You click to the grid | the beeps stop | none once you're in the car |
 
 **Runs:** none yet.

@@ -58,6 +58,53 @@ public class RenderAheadTests
         Assert.Equal([2], ahead.Take("first"));
     }
 
+    /// <summary>01-01, his: "mission critical": a race went silent from 14:11 to the flag, the engineer's thread held by one
+    /// render. A sentence rendering ahead that doesn't finish is waited for <see cref="LinesAhead.TakeLimitMs"/>, not for ever:
+    /// then the caller renders it.</summary>
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void ARenderThatDoesntFinishIsNotWaitedForForEver()
+    {
+        using var go = new ManualResetEventSlim();
+        using var begun = new ManualResetEventSlim();
+        using var ahead = new LinesAhead(_ => { begun.Set(); go.Wait(Soon); return [4]; }, () => { });
+        ahead.Prepare("Box this lap");
+        Assert.True(begun.Wait(Soon));
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+
+        byte[]? took = ahead.Take("Box this lap");
+
+        Assert.Null(took);
+        Assert.InRange(timer.ElapsedMilliseconds, LinesAhead.TakeLimitMs - 100, LinesAhead.TakeLimitMs + 2000);
+        go.Set();
+    }
+
+    /// <summary>A render with a deadline (01-01): one that never finishes is given up at the limit and left running; one that
+    /// finishes gives its result; one that throws throws its own exception, as before the deadline.</summary>
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void ARenderHasADeadline()
+    {
+        using var never = new ManualResetEventSlim();
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+
+        bool stuck = !Deadline.Within(() => { never.Wait(Soon); return new byte[] { 1 }; }, 500, ThreadPriority.BelowNormal, out byte[]? none);
+
+        Assert.True(stuck);
+        Assert.Null(none);
+        Assert.InRange(timer.ElapsedMilliseconds, 400, 3000);
+        Assert.True(Deadline.Within(() => new byte[] { 7 }, 5000, ThreadPriority.BelowNormal, out byte[]? done));
+        Assert.Equal([7], done);
+        Assert.Throws<ArgumentException>(() =>
+            Deadline.Within<byte[]>(() => throw new ArgumentException("bad text"), 5000, ThreadPriority.BelowNormal, out _));
+        never.Set();
+    }
+
+    /// <summary>A stuck render is an InvalidOperationException, so every place that renders already catches it and goes on.</summary>
+    [Fact]
+    public void AStuckRenderIsCaughtWhereRendersAre() =>
+        Assert.IsAssignableFrom<InvalidOperationException>(new RenderStuckException("Kokoro didn't finish rendering: Box this lap"));
+
     [Fact]
     public void AFailedRenderIsLeftToTheCaller()
     {

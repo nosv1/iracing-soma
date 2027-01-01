@@ -23,6 +23,20 @@ internal sealed class Engineer : IDisposable
     private readonly Thread _thread;
     private readonly Thread _comingThread;
 
+    /// <summary>One line holding the engineer this long is logged and shown on the page (01-01, his: "mission critical": a race
+    /// went silent from 14:11 and nothing said so). Above a render's limit, so a stuck render is told first, by the voice.</summary>
+    public const int StuckMs = 20_000;
+
+    private const int WatchEveryMs = 5_000;
+    private readonly Timer _watch;
+
+    /// <summary>The line the engineer's thread is on, the step, and since when (TickCount64); -1 when idle. Under the lock.</summary>
+    private readonly Lock _busyLock = new();
+    private string _busyLine = "";
+    private string _busyStep = "";
+    private long _busySinceMs = -1;
+    private bool _busyTold;
+
     public Engineer(VoiceBank voice, AudioOut audio)
     {
         _voice = voice ?? throw new ArgumentNullException(nameof(voice));
@@ -32,6 +46,61 @@ internal sealed class Engineer : IDisposable
         _comingThread = new Thread(() => Run(_coming, Speaker.CarComing)) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "car coming" };
         _thread.Start();
         _comingThread.Start();
+        _watch = new Timer(_ => Watch(), null, WatchEveryMs, WatchEveryMs);
+    }
+
+    /// <summary>What's wrong with the engineer's voice, for the page; null when it's speaking as it should.</summary>
+    public string? Trouble
+    {
+        get
+        {
+            lock (_busyLock)
+            {
+                if (_busySinceMs >= 0 && Environment.TickCount64 - _busySinceMs >= StuckMs)
+                {
+                    return $"Engineer stuck {(Environment.TickCount64 - _busySinceMs) / 1000} s ({_busyStep}): restart Soma if it doesn't clear";
+                }
+            }
+            return _voice.Trouble;
+        }
+    }
+
+    /// <summary>Logs a line that has held the engineer past <see cref="StuckMs"/>, once a line.</summary>
+    private void Watch()
+    {
+        string? told = null;
+        lock (_busyLock)
+        {
+            if (_busySinceMs >= 0 && !_busyTold && Environment.TickCount64 - _busySinceMs >= StuckMs)
+            {
+                _busyTold = true;
+                told = $"engineer stuck {(Environment.TickCount64 - _busySinceMs) / 1000} s at {_busyStep}: {_busyLine.ReplaceLineEndings(" / ")}";
+            }
+        }
+        if (told is not null)
+        {
+            Log.Info(told);
+        }
+    }
+
+    private void Busy(string line, string step)
+    {
+        lock (_busyLock)
+        {
+            if (_busySinceMs < 0 || line != _busyLine)
+            {
+                (_busySinceMs, _busyTold) = (Environment.TickCount64, false);
+            }
+            (_busyLine, _busyStep) = (line, step);
+        }
+    }
+
+    private void Idle()
+    {
+        lock (_busyLock)
+        {
+            (_busySinceMs, _busyLine, _busyStep) = (-1, "", "");
+        }
     }
 
     /// <summary>Queues a line; <paramref name="speed"/> 1 is Kokoro's normal pace. <paramref name="onCut"/>:
@@ -58,6 +127,7 @@ internal sealed class Engineer : IDisposable
 
     public void Dispose()
     {
+        _watch.Dispose();
         _lines.CompleteAdding();
         _coming.CompleteAdding();
         foreach (Thread thread in (Thread[])[_thread, _comingThread])
@@ -107,8 +177,31 @@ internal sealed class Engineer : IDisposable
 
     private void SayNow(string line, double speed, bool retry, Action? cutOff, Speaker from)
     {
+        try
+        {
+            SayWatched(line, speed, retry, cutOff, from);
+        }
+        finally
+        {
+            if (from == Speaker.Engineer)
+            {
+                Idle();
+            }
+        }
+    }
+
+    private void SayWatched(string line, double speed, bool retry, Action? cutOff, Speaker from)
+    {
         long startMs = Environment.TickCount64;
+        if (from == Speaker.Engineer)
+        {
+            Busy(line, "rendering");
+        }
         byte[] wav = _voice.Synthesize(line, speed);
+        if (from == Speaker.Engineer)
+        {
+            Busy(line, "waiting to play");
+        }
         long renderMs = Environment.TickCount64 - startMs; // 12-09: lap calls played 3.5 s after the line
         // Cut off by the spotter (Chris, 12-08), or a car coming (12-30): said once more, after it; never a third time.
         Action<Speaker>? onCut = retry ? null : cutOff is not null

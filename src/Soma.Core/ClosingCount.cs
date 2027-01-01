@@ -20,9 +20,11 @@ internal sealed record Counted(int Mark, bool First, IReadOnlyList<Car> Cars);
 /// (12-28, his: "once per car, until that number changes"). A car named isn't named again for <see cref="QuietS"/>.</item>
 /// <item>A car first counted already inside the marks is said at its gap now, whole seconds, then the marks below it (12-28,
 /// his: not "5 seconds" at 3 s and "3 seconds" 0.2 s later; as a cut-off count is said again).</item>
-/// <item>A car first seen inside the window after a start or a caution isn't counted until it has dropped out (12-09 Pocono,
-/// a restart beside the leaders). Off pit road, and back up to speed after a spin or an off, the cars already close are
-/// counted at once (12-28, his: "once I get rejoined, then we can resume the racing state").</item>
+/// <item>A car first seen inside the window isn't counted until it has dropped out (12-09 Pocono, a restart beside the
+/// leaders), except one just out of the pits (<see cref="OutOfPitsS"/>): it's counted at once, at its gap (01-01 Motegi: two
+/// prototypes left the pits 2 s behind him, sat there a lap and passed, never said; his: "no faster cars approaching came
+/// through"). Off pit road, and back up to speed after a spin or an off, the cars already close are counted at once (12-28,
+/// his: "once I get rejoined, then we can resume the racing state").</item>
 /// </list>
 /// </summary>
 internal sealed class ClosingCount
@@ -52,6 +54,13 @@ internal sealed class ClosingCount
 
     /// <summary>Cars seen beyond the window since a start or caution, or behind him as he came off pit road: only these are counted.</summary>
     private readonly HashSet<int> _armed = [];
+
+    /// <summary>A car that left pit road this recently is counted though first seen inside the window (01-01: car 4 at Motegi
+    /// left the pits 2.2 s behind him at 447 s; car 3 was the nearest 12 s after it left).</summary>
+    public const double OutOfPitsS = 30;
+
+    /// <summary>When each car last left pit road (session time); at most <see cref="MaxCars"/>.</summary>
+    private readonly Dictionary<int, double> _outOfPitsAt = [];
     private readonly QuietCars _counted = new(QuietS);
     private int? _leadIdx;
     private double _gapS;
@@ -71,6 +80,7 @@ internal sealed class ClosingCount
         if (!countCloseAfter)
         {
             _armed.Clear();
+            _outOfPitsAt.Clear(); // a new session's clock starts over; a car that pitted under the caution waits like the rest
         }
     }
 
@@ -85,7 +95,8 @@ internal sealed class ClosingCount
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(behind);
-        foreach (Closing c in behind.Where(c => (_countClose || c.GapS > ArmBeyondS) && _armed.Count < MaxCars))
+        NoteOutOfPits(session);
+        foreach (Closing c in behind.Where(c => (_countClose || c.GapS > ArmBeyondS || JustOutOfPits(session, c.Car)) && _armed.Count < MaxCars))
         {
             _armed.Add(c.Car.Idx);
         }
@@ -97,6 +108,21 @@ internal sealed class ClosingCount
         }
         return Count(session, behind);
     }
+
+    /// <summary>The cars that left pit road this frame.</summary>
+    private void NoteOutOfPits(Session session)
+    {
+        foreach (Car car in session.Cars.Values.Take(MaxCars).Where(c => c.Events.Contains(CarEvent.LeftPitRoad)))
+        {
+            if (_outOfPitsAt.Count < MaxCars || _outOfPitsAt.ContainsKey(car.Idx))
+            {
+                _outOfPitsAt[car.Idx] = session.SessionTime;
+            }
+        }
+    }
+
+    private bool JustOutOfPits(Session session, Car car) =>
+        _outOfPitsAt.TryGetValue(car.Idx, out double at) && session.SessionTime - at is >= 0 and <= OutOfPitsS;
 
     private Counted? Count(Session session, IReadOnlyList<Closing> behind)
     {
