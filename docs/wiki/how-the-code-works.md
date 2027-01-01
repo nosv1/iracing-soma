@@ -142,12 +142,14 @@ in order, the one of most words winning (a tie is no answer); `AskRequests.Answe
 `Pipeline.AnswersNow` works every request out once a second on the frame thread for the tab. A car's last stop comes from
 `CarPitsWatch.LastStopOf`: every car's, kept in races, ovals too, from 3 s stopped. `AskChecks` checks a phrase as
 he types it: refused when another request has it, said when it's inside another, a letter off one, or a driver, number or
-make in the session. The subjects (01-01, his) are the car ahead, the car behind, a car, you, the race, iRating and
+make in the session. The subjects (01-01, his) are the car ahead, the car behind, a car, a place, you, the race, iRating and
 incidents; the last two say what the grid and incident calls say, from `RatingSaid` (his place's iRating and one place up,
 the line, the field; his count against this race's allowance, the next penalty), and a car's iRating is a car piece. On the
 tab (01-01, his) each request is one line (its first phrase, subject, the answer now) that opens to edit, one at a time; it
 moves by dragging its grip (or Up and Down on it), and Duplicate puts a copy right under it with the subject and pieces but
-no phrases, since a phrase answers for one request only. Order doesn't change what answers, only the first 40 count.
+no phrases, since a phrase answers for one request only. Order doesn't change what answers, only the first 40 count. A place (01-01, his: "P1 update or P3 update") is one request
+whose phrase has # where the number goes: `SpokenWords` splits "p3" and makes "three" a digit on both sides, and `Match`
+hands back the request with the place heard as its `Who`; Whisper is primed with the # as a 3.
 Dragging runs on pointer events, not the browser's drag and drop (a VR pointer never starts that). Every piece carries an
 example made by the same words from made-up numbers (`AskPieceEntry.Example`), shown under its tick box; out of a session
 the answer box shows the ticked pieces' examples joined as Soma would say them (01-01, his: "what the hell does leader mean?").

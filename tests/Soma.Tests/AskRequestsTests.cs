@@ -92,6 +92,51 @@ public class AskRequestsTests
         Assert.Matches(@"^\d+ iRating\.$", car);
     }
 
+    /// <summary>A place he says (01-01, his: "P1 update or P3 update ... one request that hears a number"): "p# update" hears
+    /// the number however Whisper writes it, and the request comes back with it as its place.</summary>
+    [Theory]
+    [InlineData("P3 update.", "3")]
+    [InlineData("p 3 update", "3")]
+    [InlineData("P three update", "3")]
+    [InlineData("P12 update?", "12")]
+    [InlineData("P twenty one update", "21")]
+    [InlineData("okay, P1 update please", "1")]
+    public void APlaceHeardInThePhrase(string said, string place)
+    {
+        AskRequest[] asks = [new(["p# update"], AskSubject.Place, [Piece.CarName, Piece.CarGap]), Starting("race update")];
+
+        AskRequest? heard = AskRequests.Match(said, asks);
+
+        Assert.Equal((AskSubject.Place, place), (heard?.About, heard?.Who));
+    }
+
+    [Theory]
+    [InlineData("P update")]
+    [InlineData("P 99 update")]
+    [InlineData("race update")]
+    public void NoPlaceNoPlaceRequest(string said) =>
+        Assert.NotEqual(AskSubject.Place, AskRequests.Match(said, [new(["p# update"], AskSubject.Place, [Piece.CarName]), Starting("race update")])?.About);
+
+    /// <summary>The Michigan race: "P1 update" names P1 and its gap; a place no car holds says so.</summary>
+    [Fact]
+    public void APlaceAnswersForItsCar()
+    {
+        var player = new Player(new PlayerConstants([]));
+        Session? session = null;
+        foreach (Frame frame in Recordings.Loader("michigan_incidents_unposted").Frames())
+        {
+            session = Handler.OnFrame(session, frame, player).Session;
+        }
+        Session race = session ?? throw new InvalidOperationException("no frames");
+        AskRequest[] asks = [new(["p# update"], AskSubject.Place, [Piece.CarName, Piece.CarGap])];
+
+        string first = AskRequests.Answer(AskRequests.Match("P1 update", asks)!, race, player, ("", 2.0));
+        string none = AskRequests.Answer(AskRequests.Match("P63 update", asks)!, race, player, ("", 2.0));
+
+        Assert.Matches(@"(^|, )P1\. [0-9.]+ (ahead|behind)\.$", first);
+        Assert.Equal("No car in P63.", none);
+    }
+
     /// <summary>A car by its painted number, a driver's name or its model; a model several cars share names none.</summary>
     [Fact]
     public void ACarByNumberNameOrModel()

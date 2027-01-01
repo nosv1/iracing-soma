@@ -270,6 +270,7 @@ tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .rq-pc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin-bottom:12px}
 .rq-pc label{display:flex;align-items:flex-start;gap:8px;min-height:36px;padding:4px 0;cursor:pointer}.rq-pc input{flex:none;margin:2px 0 0}.rq-pc label>span:last-child{min-width:0}
 .rq-pc .n{flex:none;width:1.2em;text-align:center;font-weight:700;color:var(--accent);line-height:22px}
+.rq-hint{margin:0 0 12px;font-size:14px;color:var(--soft)}.rq-hint b{color:var(--ink)}
 .rq-pc .ex{display:block;font-size:13px;color:var(--soft);line-height:1.25}
 .rq-now{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;margin-bottom:10px}
 .rq-now div{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--soft)}
@@ -1276,6 +1277,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       + `<h3 style="margin-top:12px">About</h3><div class="rq-about" role="group" aria-label="What ${esc(name)} is about">`
       + cat.subjects.map(x => `<button type="button" data-act="about" data-k="${esc(x.key)}" aria-pressed="${x.key === r.about}">${esc(x.label)}</button>`).join("") + `</div>`
       + (r.about === "namedCar" ? `<input type="text" data-act="who" maxlength="60" placeholder="Name, number or car" aria-label="Which car: a name, number or car model" value="${esc(r.who || "")}">` : "")
+      + (r.about === "place" ? `<p class="rq-hint">Put # where you say the place: <b>p# update</b> hears "P3 update" and "P three update".</p>` : "")
       + `</div><div><h3>Soma tells you</h3><div class="rq-pc">`
       + pieces.map(p => { const n = r.pieces.indexOf(p.key) + 1; return `<label><input type="checkbox" data-act="piece" data-k="${esc(p.key)}"${n ? " checked" : ""}><span class="n">${n || ""}</span><span>${esc(p.label)}${p.example ? `<span class="ex">${esc(p.example)}</span>` : ""}</span></label>`; }).join("")
       + `</div><div class="rq-now"><div><span>Answer now</span><span class="len"></span></div><p></p></div>`

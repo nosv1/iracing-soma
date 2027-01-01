@@ -10,6 +10,8 @@ internal enum AskSubject
     CarBehind,
     /// <summary>A car by name, number or model (his, 12-28: with the black box off, "the number or even just the car model").</summary>
     NamedCar,
+    /// <summary>The car in a place he says (01-01, his: "P1 update or P3 update"): a phrase with # where the number goes.</summary>
+    Place,
     You,
     Race,
     /// <summary>His iRating in this race (01-01, his: "I need iRating facts").</summary>
@@ -112,6 +114,7 @@ internal static class AskPieces
         (AskSubject.CarAhead, "Car ahead"),
         (AskSubject.CarBehind, "Car behind"),
         (AskSubject.NamedCar, "A car"),
+        (AskSubject.Place, "A place"),
         (AskSubject.You, "You"),
         (AskSubject.Race, "The race"),
         (AskSubject.IRating, "iRating"),
