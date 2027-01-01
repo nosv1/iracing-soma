@@ -18,6 +18,24 @@ searched when needed, not read at session start.
 
 ## Next
 
+**Handoff, 01-01 afternoon, the engineer went silent (read this one first; his: "mission critical stuff ... the equivalent of
+a rocket blowing up"):**
+- **On `main`, pushed, published 15:37 from `8b89778`** (his OK; full run 1694): his Nordschleife race 14:08 on the release build
+  went silent after "Remember, cold tyres" at 14:11:21: the engineer's thread sat in one call, the queue dropped every line to the
+  flag (his Ask answers too); the spotter and the question pips still played. Every way it can is a Kokoro render that never
+  returned; Soma was closed before a stack could be taken (`dotnet-stack` is in the scratchpad now). Now a render has 15 s, then
+  the line is given up and Kokoro loaded again; a sentence rendering ahead is waited for 3 s; a line holding the engineer 20 s is
+  logged with its step and shown red in the header. Raced 14:57 to 15:14 on it (Motegi): spoke throughout.
+- **Also merged:** faster cars out of the pits behind him are called (Motegi: two prototypes left the pits 2 s behind him and
+  passed unsaid; the count took only cars first seen beyond its window, a restart rule; now a car out of the pits in the last
+  30 s is counted; a broader first try added 25 wrong lapper lines to the goldens and was narrowed); the grid alarm plays
+  behind the voice (his: "Engineer should have priority"); Redraw runs during the startup scan (his: "it says the track
+  scanner is running"); the search box off the header's rule.
+- **Open, his:** fastest-lap calls (9 in 12 min at Motegi: his class only, after a few laps, a margin, or none in races);
+  "Debris" said five times in two minutes (mine: once a flag); the Stream Deck lost always-on-top (not Soma's).
+- **My misses:** I didn't take the stack before he restarted Soma (ask first next time: "leave it running"); the first
+  approach fix was too broad and only the goldens caught it.
+
 **Handoff, 01-01 (New Year), bugs, the Ask tab, a caution on the key (read this one first; his: "test done, done for now"):**
 - **On `main`, pushed, published 12:41 from `0a9f4c2`** (his OK each; last full run 1680 passed): the Motegi checks (A5 to A7) and
   voice requests live (Whisper on 4 threads at the lowest priority), this morning; the car's full tank beside the race's in the Race
