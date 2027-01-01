@@ -123,7 +123,7 @@ public sealed class HearingTests : IDisposable
             new(3, "Sam Soto", UserId: 13, CarName: "BMW M4 GT3", CarNumber: "8"),
         ];
         string prompt = WhisperPrompt.Build(Asks, "memo", drivers);
-        Assert.StartsWith("Car ahead. Gap ahead. Gap behind. Race update. Fuel update. Strategy update. Memo. Fuel. Pace. Car behind. Laps.", prompt, StringComparison.Ordinal);
+        Assert.StartsWith("Car ahead. Gap ahead. Gap behind. Race update. Fuel update. Strategy update. Throw caution. Throw a caution. Full course yellow. Memo. Fuel. Pace. Car behind. Laps.", prompt, StringComparison.Ordinal);
         Assert.Contains("BMW M4 GT3. Mercedes-AMG GT3 2020. Soto. Woodmansee. Numbers 7, 42, 8.", prompt, StringComparison.Ordinal);
         Assert.DoesNotContain("Pace Car", prompt, StringComparison.Ordinal);
     }

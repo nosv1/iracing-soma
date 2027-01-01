@@ -115,6 +115,13 @@ internal sealed class Pipeline(
         List<EventFact> answers = [];
         for (int i = 0; i < MaxAsked && _asked.TryDequeue(out Heard? heard); i++)
         {
+            if (heard.Request is { About: AskSubject.Admin } admin)
+            {
+                string done = AdminCommands.Run(admin, session, SendChatMacro); // once, as heard: never at a re-render
+                Log.Info($"admin command \"{heard.Text}\": {done}");
+                answers.Add(new AnswerFact(null, done));
+                continue;
+            }
             answers.Add(Measured(new AnswerFact(heard.Request, AnswerFact.SayAgain), session, rules));
         }
         return answers;
@@ -429,6 +436,9 @@ internal sealed class Pipeline(
 
     /// <summary>Sets the stop's fuel and tyres in iRacing (live only, 12-13); null in a replay.</summary>
     public Func<PitPlan, bool>? SetPitService { get; init; }
+
+    /// <summary>Fires one of iRacing's chat macros (an admin command, 01-01); null in a replay.</summary>
+    public Func<int, bool>? SendChatMacro { get; init; }
 
     /// <summary>Ticks exactly these pit services in iRacing (a black flag, 12-24); null in a replay.</summary>
     public Func<PitTicks, bool>? TickPitService { get; init; }

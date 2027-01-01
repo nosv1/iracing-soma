@@ -77,8 +77,10 @@ lap; ticking both spots means either. **Car ahead** is one slot: caught call, el
 else gap ahead (his (b): the gap is the fallback when slowest ahead is off).
 
 **Track maps**: iRacing sends no position live; a lap is traced from his heading (`YawNorth`,
-compass) stepped by lap distance, the clean lap that closes best kept. Spa closes within 4 m of
-6.9 km, drawn clockwise, La Source a right hairpin. Cached in `%LOCALAPPDATA%\soma\trackmaps`.
+compass) stepped by lap distance, the clean lap that closes best kept, from the first recording at the track with one. Spa
+closes within 4 m of 6.9 km, drawn clockwise, La Source a right hairpin. Cached in `%LOCALAPPDATA%\soma\trackmaps`.
+"Redraw from my best lap" (01-01, his) traces it again from his fastest clean lap in races.db (the next fastest, up to 5,
+if it misses its start by over 2 % of the lap); the Nordschleife went from 131 m to 9.9 m. Each map says the lap it came from.
 
 ## Flags
 

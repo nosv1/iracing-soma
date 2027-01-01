@@ -5,7 +5,15 @@ namespace Soma.App;
 
 /// <summary>A track outline: <see cref="Points"/> x,y in metres (north up, y down for screens),
 /// one per 1/<see cref="TrackMaps.PointsPerLap"/> of the lap, from the line.</summary>
-internal sealed record TrackMap(int TrackId, string Name, double LengthM, double ClosureM, double[][] Points);
+internal sealed record TrackMap(int TrackId, string Name, double LengthM, double ClosureM, double[][] Points)
+{
+    /// <summary>The lap it was drawn from, as the Track tab says it (01-01, his: "which lap is the track originally drawn from?");
+    /// empty for a map traced before then.</summary>
+    public string Source { get; init; } = "";
+}
+
+/// <summary>One of his laps to draw a map from: its recording, session, and the session clock from the line to the line.</summary>
+internal sealed record MapLap(string Recording, int SessionNum, double FromS, double ToS, double LapS);
 
 /// <summary>
 /// Track outlines traced from recordings (Chris, 12-08: show the two spots on the track).
@@ -190,13 +198,177 @@ internal sealed class TrackMaps
         foreach ((int trackId, List<List<(double, double)>> trackLaps) in laps)
         {
             WeekendInfo track = tracks.Values.First(t => t.TrackId == trackId);
-            if (Get(trackId) is null && Best(track, trackLaps) is { } map)
+            if (Get(trackId) is null && Best(track, trackLaps) is { } best)
             {
+                TrackMap map = best with { Source = $"a clean lap of {Path.GetFileName(dir)}" };
                 Save(map);
                 Log.Info($"track map: {map.Name} traced from {Path.GetFileName(dir)} (closes within {map.ClosureM:F0} m)");
             }
         }
     }
+
+    /// <summary>What the last redraw did, for the Track tab (01-01); empty before one.</summary>
+    public string LastRedraw
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _lastRedraw;
+            }
+        }
+    }
+
+    private string _lastRedraw = "";
+
+    /// <summary>Redraws a track from his fastest clean lap (01-01, his: "let's add a redraw button and use my best lap"):
+    /// <paramref name="laps"/> fastest first (<see cref="DebriefSource.MapLaps"/>), the first that traces within
+    /// <see cref="MaxClosureShare"/> replaces the map. Off the caller's thread; false when a scan or redraw is running.</summary>
+    public bool RedrawInBackground(int trackId, IReadOnlyList<MapLap> laps)
+    {
+        ArgumentNullException.ThrowIfNull(laps);
+        if (Interlocked.CompareExchange(ref _scanning, 1, 0) != 0)
+        {
+            return false;
+        }
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                string said = Redraw(trackId, laps);
+                lock (_lock)
+                {
+                    _lastRedraw = said;
+                }
+                Log.Info($"track map: {said}");
+            }
+            finally
+            {
+                Volatile.Write(ref _scanning, 0);
+            }
+        }); // a recording that can't be read is logged in Redraw and the next lap tried
+        return true;
+    }
+
+    private string Redraw(int trackId, IReadOnlyList<MapLap> laps)
+    {
+        if (laps.Count == 0)
+        {
+            return "no clean lap of yours here in races.db to redraw from";
+        }
+        Dictionary<string, string> dirs = RecordingFiles.Find(_recordingsDir, _archiveDir).Take(MaxRecordings * 4)
+            .ToDictionary(d => Path.GetFileName(d), StringComparer.Ordinal);
+        foreach (MapLap lap in laps.Take(MaxRedrawLaps))
+        {
+            try
+            {
+                if (dirs.TryGetValue(lap.Recording, out string? dir) && TraceLap(dir, trackId, lap) is { } map)
+                {
+                    Save(map);
+                    return $"{map.Name} redrawn from {map.Source} (closes within {map.ClosureM:F0} m)";
+                }
+            }
+            catch (Exception e) when (e is IOException or JsonException or CorruptRecordingException or InvalidOperationException
+                or InvalidDataException)
+            {
+                Log.Error($"track map: redraw skipped {lap.Recording}", e);
+            }
+        }
+        return $"not redrawn: none of your {Math.Min(laps.Count, MaxRedrawLaps)} fastest laps here traced within {MaxClosureShare:P0} of the lap";
+    }
+
+    /// <summary>Laps tried, fastest first, before a redraw gives up.</summary>
+    public const int MaxRedrawLaps = 5;
+
+    /// <summary>One lap of a recording traced; null when the recording holds more than one track, the lap isn't whole and
+    /// clean (on track, off pit road, no jump), or it doesn't close.</summary>
+    internal static TrackMap? TraceLap(string dir, int trackId, MapLap lap)
+    {
+        SortedList<int, WeekendInfo> tracks = TracksByTick(dir);
+        if (!OneTrack(tracks.Values) || tracks.Values.FirstOrDefault(t => t.TrackId == trackId) is not { TrackLengthM: > 0 } track)
+        {
+            return null;
+        }
+        var points = new List<MapPoint>();
+        int lines = 0;
+        using StreamReader reader = RecordingFiles.OpenFrames(dir);
+        for (string? line = reader.ReadLine(); line is not null && lines < MaxLinesPerRecording; line = reader.ReadLine(), lines++)
+        {
+            if (!TryReadTimed(line, out MapPoint point))
+            {
+                break; // a half-written last line
+            }
+            if (point.SessionNum == lap.SessionNum && point.TimeS >= lap.FromS - 1 && point.TimeS <= lap.ToS + 1)
+            {
+                points.Add(point);
+            }
+        }
+        if (LineToLine(points) is not { } one)
+        {
+            return null;
+        }
+        TrackMap map = Trace(track, one);
+        return map.ClosureM <= track.TrackLengthM * MaxClosureShare
+            ? map with { Source = $"your {FormatLap(lap.LapS)} lap in {lap.Recording}" }
+            : null;
+    }
+
+    /// <summary>A frame's place for a redraw: its session and clock, where on the lap, the heading, and whether it counts.</summary>
+    internal readonly record struct MapPoint(int SessionNum, double TimeS, double Pct, double Yaw, bool Usable);
+
+    /// <summary>The points from one crossing of the line to the next, all usable; null otherwise (01-01).</summary>
+    internal static List<(double Pct, double Yaw)>? LineToLine(IReadOnlyList<MapPoint> points)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+        List<(double Pct, double Yaw)>? lap = null;
+        for (int i = 1; i < points.Count; i++)
+        {
+            bool crossed = points[i - 1].Pct > 0.9 && points[i].Pct < 0.1;
+            if (crossed && lap is not null)
+            {
+                return lap.Count >= 50 && lap[0].Pct <= 0.02 && lap[^1].Pct >= 0.98 ? lap : null;
+            }
+            if (crossed)
+            {
+                lap = [];
+            }
+            if (lap is not null)
+            {
+                if (!points[i].Usable || (lap.Count > 0 && !(points[i].Pct - lap[^1].Pct >= 0 && points[i].Pct - lap[^1].Pct < 0.05)))
+                {
+                    return null; // off, in the pits, or a jump: not this lap
+                }
+                lap.Add((points[i].Pct, points[i].Yaw));
+            }
+        }
+        return null;
+    }
+
+    private static bool TryReadTimed(string line, out MapPoint point)
+    {
+        point = default;
+        JsonDocument doc;
+        try
+        {
+            doc = JsonDocument.Parse(line);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+        using (doc)
+        {
+            JsonElement root = doc.RootElement;
+            double pct = root.GetProperty("LapDistPct").GetDouble();
+            point = new MapPoint(root.GetProperty(IrsdkVars.SessionNum).GetInt32(), root.GetProperty(IrsdkVars.SessionTime).GetDouble(), pct,
+                root.GetProperty("YawNorth").GetDouble(),
+                root.GetProperty(IrsdkVars.IsOnTrack).GetBoolean() && !root.GetProperty("OnPitRoad").GetBoolean() && pct >= 0);
+        }
+        return true;
+    }
+
+    private static string FormatLap(double seconds) =>
+        seconds >= 60 ? $"{(int)(seconds / 60)}:{(seconds % 60).ToString("00.000", CultureInfo.InvariantCulture)}" : seconds.ToString("0.000", CultureInfo.InvariantCulture);
 
     /// <summary>True when every session YAML in a recording names the same track (0 = unknown, ignored).</summary>
     public static bool OneTrack(IEnumerable<WeekendInfo> tracks)

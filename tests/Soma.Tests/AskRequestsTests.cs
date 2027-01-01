@@ -137,6 +137,37 @@ public class AskRequestsTests
         Assert.Equal("No car in P63.", none);
     }
 
+    /// <summary>The admin command (01-01, his: "throw caution"): heard, it fires the request's chat macro and says so; live
+    /// only, never in an official race (he isn't the admin there, and the chat is everyone's).</summary>
+    [Fact]
+    public void ThrowCautionFiresItsChatMacro()
+    {
+        AskRequest caution = Starting("throw caution");
+        List<int> fired = [];
+        bool Send(int slot)
+        {
+            fired.Add(slot);
+            return true;
+        }
+        Session official = SessionFlagTests.SessionWith(SessionFlags.None);
+        official.Info = new SessionInfo(new WeekendInfo(1, 2, IsOfficial: true), [], [], DriverCarIdx: 0);
+
+        Assert.Equal(caution, AskRequests.Match("okay, throw a caution", AskRequests.Starting)! with { Phrases = caution.Phrases });
+        Assert.Equal("Caution thrown.", AdminCommands.Run(caution, null, Send));
+        Assert.Equal("Not in an official race.", AdminCommands.Run(caution, official, Send));
+        Assert.Equal("Not live, nothing sent.", AdminCommands.Run(caution, null, null));
+        Assert.Equal("Caution not sent.", AdminCommands.Run(caution with { Who = "3" }, null, _ => false));
+        Assert.Equal([15], fired);
+    }
+
+    /// <summary>A macro outside iRacing's 1 to 15 is put back to 15 when the requests are read.</summary>
+    [Theory]
+    [InlineData("0", "15")]
+    [InlineData("16", "15")]
+    [InlineData("7", "7")]
+    public void TheMacroIsOneOfIRacings(string given, string kept) =>
+        Assert.Equal(kept, AskRequests.Checked([Starting("throw caution") with { Who = given }])[0].Who);
+
     /// <summary>A car by its painted number, a driver's name or its model; a model several cars share names none.</summary>
     [Fact]
     public void ACarByNumberNameOrModel()

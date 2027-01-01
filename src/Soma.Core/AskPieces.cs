@@ -18,6 +18,8 @@ internal enum AskSubject
     IRating,
     /// <summary>His incidents and what this race allows (01-01, his: "incident allowance facts").</summary>
     Incidents,
+    /// <summary>Things Soma does in a session he runs (01-01, his: "set that up as an admin command inside of the Ask tab").</summary>
+    Admin,
 }
 
 /// <summary>Which pieces a subject offers: every car subject offers the same ones.</summary>
@@ -28,6 +30,7 @@ internal enum PieceGroup
     Race,
     IRating,
     Incidents,
+    Admin,
 }
 
 /// <summary>One thing Soma can tell him, as its own entry (his, 12-28: "generate it from the code ... new calls without having
@@ -62,6 +65,7 @@ internal enum Piece
     IncidentsCount,
     IncidentsAllowance,
     IncidentsPenalty,
+    AdminCaution,
 }
 
 /// <summary>The race as it stands, for a piece: <paramref name="Car"/> is the request's car (null for him and the race, or
@@ -106,6 +110,7 @@ internal static class AskPieces
         new(Piece.IncidentsCount, PieceGroup.Incidents, "Your incidents", n => RatingSaid.Incidents(n), RatingSaid.IncidentsText(3, 9)),
         new(Piece.IncidentsAllowance, PieceGroup.Incidents, "This race's allowance", n => n.Player.Incidents.Allowance is { } a ? new IncidentAllowanceFact(a).ToSpeech() : null, new IncidentAllowanceFact(9).ToSpeech()),
         new(Piece.IncidentsPenalty, PieceGroup.Incidents, "Next penalty", n => RatingSaid.Penalty(n.Session), RatingSaid.PenaltyText(12, (17, false))),
+        new(Piece.AdminCaution, PieceGroup.Admin, "Throw a caution (!yellow)", n => null, AdminCommands.Thrown),
     ];
 
     /// <summary>Each subject as the Ask tab names it, in its order.</summary>
@@ -119,6 +124,7 @@ internal static class AskPieces
         (AskSubject.Race, "The race"),
         (AskSubject.IRating, "iRating"),
         (AskSubject.Incidents, "Incidents"),
+        (AskSubject.Admin, "Admin"),
     ];
 
     /// <summary>The group a subject's pieces come from.</summary>
@@ -128,6 +134,7 @@ internal static class AskPieces
         AskSubject.Race => PieceGroup.Race,
         AskSubject.IRating => PieceGroup.IRating,
         AskSubject.Incidents => PieceGroup.Incidents,
+        AskSubject.Admin => PieceGroup.Admin,
         _ => PieceGroup.Car,
     };
 

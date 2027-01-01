@@ -368,8 +368,8 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
 
   <section data-page="spots" role="tabpanel">
     <p class="sub">Each track's turns, the two places where lap facts can be said (ticked per fact on When it's said), and its call windows.</p>
-    <div class="trackpick"><b>Track</b><span class="track-find" id="track"></span><span class="note" id="spots-track" style="margin:0"></span><button type="button" id="scan">Look for new tracks</button></div>
-    <p class="note" id="scan-note" style="margin-top:6px">New track? Drive one clean lap (line to line, off pit road), then press Look for new tracks.</p>
+    <div class="trackpick"><b>Track</b><span class="track-find" id="track"></span><span class="note" id="spots-track" style="margin:0"></span><button type="button" id="scan">Look for new tracks</button><button type="button" id="redraw" title="Draws this track again from your fastest clean lap here (the next fastest if it doesn't close). Your turns, sections and spots stay where they are.">Redraw from my best lap</button></div>
+    <p class="note" id="scan-note" style="margin-top:6px">New track? Drive one clean lap (line to line, off pit road), then press Look for new tracks. <span id="map-source"></span></p>
     <!-- Inputs, then the map on the right with its key on it (12-20, his: a tall track left the wide box two thirds empty, the
          sliders far below; "put the track back on the right then, flow of inputs"; "make the map bigger and snuggle the legend in
          there"). -->
@@ -641,10 +641,23 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     })), picked);
   }
   // "Look for new tracks" (12-09): traces any recorded track without a map, the live run included.
-  let scanning = false;
+  let scanning = false, redrawing = false;
   function drawScan() {
     $("scan").disabled = scanning;
-    $("scan").textContent = scanning ? "Looking..." : "Look for new tracks";
+    $("scan").textContent = scanning && !redrawing ? "Looking..." : "Look for new tracks";
+    $("redraw").disabled = scanning || !picked;
+    $("redraw").textContent = redrawing ? "Redrawing..." : "Redraw from my best lap";
+  }
+  // "Redraw from my best lap" (01-01, his: the first lap it was traced from may be his first at the track).
+  async function redrawMap() {
+    if (!live) { toast("Needs Soma running"); return; }
+    if (!picked) return;
+    try {
+      const r = await fetch(`/api/trackmap/redraw?id=${encodeURIComponent(picked)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      if (!r.ok) throw new Error(String(r.status));
+      if (!(await r.json()).started) { toast("A track scan is running: try again when it's done"); return; }
+      scanning = true; redrawing = true; drawScan();
+    } catch (e) { banner("Couldn't start the redraw: is Soma running?"); }
   }
   async function scanTracks() {
     if (!live) { toast("Needs Soma running"); return; }
@@ -656,11 +669,12 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   }
 
   async function pickTrack(id) {
-    picked = id; map = null; view = null; straights = [];
+    picked = id; map = null; view = null; straights = []; drawScan();
     for (const m of Object.values(marks)) { m.list = []; m.mine = false; }
     if (id) remember("track", id);
     if (id) {
       try { const r = await fetch(`/api/trackmap?id=${encodeURIComponent(id)}`, { cache: "no-store" }); if (r.ok) map = await r.json(); } catch (e) { /* no map */ }
+      $("map-source").textContent = map && map.source ? `Drawn from ${map.source}.` : "";
       await loadStraights();
       await Promise.all(Object.keys(marks).map(loadMarks));
     }
@@ -800,6 +814,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     // The box changes size with the window, and from nothing when the tab opens: marks sized in pixels follow it.
     new ResizeObserver(() => { if (map) drawMap(); }).observe(svg);
     $("scan").addEventListener("click", scanTracks);
+    $("redraw").addEventListener("click", redrawMap);
     for (const kind of Object.keys(marks)) {
       $(`${kind}-edit`).addEventListener("click", () => { editing = editing === kind ? null : kind; drawMarkBars(); });
       $(`${kind}-reset`).addEventListener("click", () => saveMarks(kind, null));
@@ -1278,6 +1293,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       + `<h3 style="margin-top:12px">About</h3><div class="rq-about" role="group" aria-label="What ${esc(name)} is about">`
       + cat.subjects.map(x => `<button type="button" data-act="about" data-k="${esc(x.key)}" aria-pressed="${x.key === r.about}">${esc(x.label)}</button>`).join("") + `</div>`
       + (r.about === "namedCar" ? `<input type="text" data-act="who" maxlength="60" placeholder="Name, number or car" aria-label="Which car: a name, number or car model" value="${esc(r.who || "")}">` : "")
+      + (r.about === "admin" ? `<label class="rq-hint">iRacing chat macro <input type="number" data-act="who" min="1" max="15" step="1" style="width:5em" aria-label="Which iRacing chat macro" value="${esc(r.who || "15")}"></label><p class="rq-hint">Put <b>!yellow$</b> in that macro in iRacing's options (the $ sends it). Only where you're the admin: your AI races and hosted sessions, never an official race.</p>` : "")
       + (r.about === "place" ? `<p class="rq-hint">Put # where you say the place: <b>p# update</b> hears "P3 update" and "P three update".</p>` : "")
       + `</div><div><h3>Soma tells you</h3><div class="rq-pc">`
       + pieces.map(p => { const n = r.pieces.indexOf(p.key) + 1; return `<label><input type="checkbox" data-act="piece" data-k="${esc(p.key)}"${n ? " checked" : ""}><span class="n">${n || ""}</span><span>${esc(p.label)}${p.example ? `<span class="ex">${esc(p.example)}</span>` : ""}</span></label>`; }).join("")
@@ -1538,7 +1554,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       const changed = before.raceDbChanges !== next.status.raceDbChanges;
       if (changed || (before.track || {}).id !== (next.status.track || {}).id) loadTracks(changed);
       document.dispatchEvent(new CustomEvent("soma:status", { detail: next.status }));
-      if (scanning && !next.scanningTracks) { scanning = false; drawScan(); pickTrack(picked); toast("Track maps updated"); }
+      if (scanning && !next.scanningTracks) { const said = redrawing ? next.trackRedraw || "Track map redrawn" : "Track maps updated"; scanning = redrawing = false; drawScan(); pickTrack(picked); toast(said); }
     } catch (e) { live = false; banner("Soma is restarting or closed. Reconnecting..."); drawAnswers(); }
   }
 

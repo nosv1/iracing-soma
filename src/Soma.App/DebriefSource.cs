@@ -122,6 +122,24 @@ internal sealed class DebriefSource(string dbPath)
         return [.. db.Rows(SessionsSql + " ORDER BY e.started_utc DESC, s.session_num DESC").Select(SessionOf).Where(s => s.Laps > 0).Take(MaxSessions)];
     }
 
+    /// <summary>His fastest clean laps at a track, fastest first, to redraw its map from (01-01, his): green, off pit road, past
+    /// lap 1, in his car; at most <paramref name="max"/>.</summary>
+    public List<MapLap> MapLaps(int trackId, int max)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(trackId);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(max);
+        using var db = new RaceDb(dbPath);
+        return [.. db.Rows("""
+            SELECT l.recording, l.session_num, l.crossed_at_s, l.lap_time_s FROM laps l
+            JOIN events e ON e.recording = l.recording AND e.subsession_id = l.subsession_id
+            WHERE e.track_id = $p0 AND l.car_idx = e.my_car_idx AND l.lap > 1 AND l.lap_time_s > 0 AND l.crossed_at_s > 0
+              AND l.pit_road = 0 AND l.caution = 0
+            ORDER BY l.lap_time_s LIMIT $p1
+            """, trackId, Math.Min(max, TrackMaps.MaxRedrawLaps))
+            .Select(r => (Recording: r[0] as string ?? "", Num: BriefingData.Int(r[1]) ?? 0, At: BriefingData.Dbl(r[2]) ?? 0, Lap: BriefingData.Dbl(r[3]) ?? 0))
+            .Select(r => new MapLap(r.Recording, r.Num, r.At - r.Lap, r.At, r.Lap))];
+    }
+
     /// <summary>Every track in races.db as "track · config" (the Track tab lists them before their map is traced, 12-19).</summary>
     public List<(int Id, string Name)> Tracks()
     {
