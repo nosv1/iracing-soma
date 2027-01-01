@@ -541,7 +541,12 @@ internal static class Program
         {
             if (fact is GridAlarmFact)
             {
-                audio.PlaySpotter(alarm); // a sound, not a line: cuts off whatever is playing (12-12)
+                // Behind the voice (01-01, his: "The alarm needs to come behind the engineer calls. Engineer should have
+                // priority"): a beep isn't played over a line; the next one, a second later, tries again.
+                if (!audio.TryPlaySpotter(alarm))
+                {
+                    return;
+                }
                 said.Add("engineer", fact.ToSpeech(), t, pipeline?.Clock);
                 Log.Info($"grid alarm: {fact.ToSpeech()}");
                 return;

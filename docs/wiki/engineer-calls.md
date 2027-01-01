@@ -302,7 +302,8 @@ it closes: "Hot lap behind, 5 seconds", "3 seconds", "1 second" (my wording, the
 His ask after missing the grid at Charlotte (12-11): "if we get to sub 10 seconds and I've still not gridded, we need
 some kind of alarm to play, I've likely spaced out and am ignoring the calls." Out of the car while gridding is open,
 from its first second (his, 01-01; it was from 10 s left until then): three 1 kHz beeps every second, through the
-spotter's channel (it cuts off whatever is playing), until he's in the car or gridding ends. The spoken countdown steps
+spotter's channel but behind the voice (01-01, his: "Engineer should have priority": a beep isn't played over a line, the
+next one tries again), until he's in the car or gridding ends. The spoken countdown steps
 aside while it sounds. Why from the first second: the Nordschleife grid on 01-01 (`20270101-080148`, a lap race) closed
 at 60 s, 2 s after "1 minute until gridding closes", with him out of the car, so the alarm at 10 s left of the assumed
 120 never came. His: "if we don't know the time, then we need to get in as soon as possible. But even on the timed ones,
