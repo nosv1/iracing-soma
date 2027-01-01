@@ -29,11 +29,12 @@ searched when needed, not read at session start.
   ("P3 update", one request that hears the number); "Box, box" at spot 2 on ovals, a choice in its panel (Chicagoland: it came at
   56 % of the lap, he brakes for the pits from 59 %); the in-the-box flag held through a blip (Chicagoland's two stint lines 5 s
   apart, "17 laps" on arriving, came from a one-frame drop at 60 Hz the recording didn't keep).
-- **Not merged, his folder on it, Soma Dev running it:** `claude/ask-admin` (on `claude/map-redraw`): "Redraw from my best lap" on
+- **Merged after sign-off (his: "both those branches are good to release"; full run 1689, published 12:42 from `28fa165`, his folder on `main`):**
+  `claude/ask-admin` (on `claude/map-redraw`): "Redraw from my best lap" on
   the Track tab (the Nordschleife from his 6:45.082 closes within 9.9 m, against 131 m; not pressed live yet) and each map's lap;
   the Admin subject, "throw caution" firing iRacing chat macro 15 (`!yellow$`, set by him; iRacing counts macros from 0, found
-  live by firing 0, 14 and 15 from a script; worked in his AI race 12:20:42). Needs a full run and his OK.
-- **Not merged:** `claude/load-tools`: `tools/load-watch.ps1` + `load-report.py` (system load in a race), `tools/caution-burn.py
+  live by firing 0, 14 and 15 from a script; worked in his AI race 12:20:42).
+- **Merged with it:** `claude/load-tools`: `tools/load-watch.ps1` + `load-report.py` (system load in a race), `tools/caution-burn.py
   <stamp>` (caution against green burn, by gear; the 12-30 scratch script made a tool, his: minimize the inconvenience next time).
 - **Caution burn measured** (Canadian Tire, Merc, pace speed 96.55 km/h, 4 laps behind the pace car after his formation-lap
   caution): 0.87 to 1.03 L a caution lap against 2.34 L green (about 0.4); litres per km at 80 to 100 km/h: 2nd 0.34, 3rd 0.22,
