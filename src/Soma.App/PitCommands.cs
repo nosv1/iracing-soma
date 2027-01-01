@@ -76,7 +76,8 @@ internal static partial class PitCommands
         return sent;
     }
 
-    /// <summary>The SDK's chat command (8): mode 0 launches a chat macro, numbered 1 to 15 as iRacing's options list them.</summary>
+    /// <summary>The SDK's chat command (8): mode 0 launches a chat macro, counted from 0 (01-01, tried live: 0 ran his macro 1,
+    /// "Pitting in"; 14 his macro 15, the fuel one; 15 nothing), so one less than iRacing's options number it.</summary>
     private const int ChatCommand = 8;
 
     /// <summary>Fires iRacing's chat macro <paramref name="slot"/> (01-01, his admin command: "throw caution" with !yellow$ in it).
@@ -86,7 +87,7 @@ internal static partial class PitCommands
         ArgumentOutOfRangeException.ThrowIfLessThan(slot, AdminCommands.FirstMacro);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(slot, AdminCommands.LastMacro);
         uint message = RegisterWindowMessageW(BroadcastName);
-        return message != 0 && SendNotifyMessageW(Broadcast, message, ChatCommand, slot);
+        return message != 0 && SendNotifyMessageW(Broadcast, message, ChatCommand, slot - 1);
     }
 
     private static bool Send(uint message, int mode, int value) =>

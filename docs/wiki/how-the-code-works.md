@@ -151,7 +151,8 @@ no phrases, since a phrase answers for one request only. Order doesn't change wh
 whose phrase has # where the number goes: `SpokenWords` splits "p3" and makes "three" a digit on both sides, and `Match`
 hands back the request with the place heard as its `Who`; Whisper is primed with the # as a 3. **Admin** (01-01, his: "throw
 caution") is a subject of things Soma does: heard on the key, `AdminCommands.Run` fires the iRacing chat macro in the
-request's `Who` (1 to 15; !yellow$ in it, the $ sends it) through the SDK's chat command (`PitCommands.ChatMacro`), once, and
+request's `Who` (1 to 15 as iRacing's options number them; the SDK counts from 0, so one less is sent, tried live 01-01; !yellow$
+in it, the $ sends it) through the SDK's chat command (`PitCommands.ChatMacro`), once, and
 says "Caution thrown"; live only, never in an official race. The tab's answer box says what it will do; nothing is sent there.
 Dragging runs on pointer events, not the browser's drag and drop (a VR pointer never starts that). Every piece carries an
 example made by the same words from made-up numbers (`AskPieceEntry.Example`), shown under its tick box; out of a session
