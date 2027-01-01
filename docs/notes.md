@@ -18,6 +18,15 @@ searched when needed, not read at session start.
 
 ## Next
 
+**Handoff, 01-01 evening, debris and the sweep (read this one first; his: "release it, sweep the errors"):**
+- **On `main`, pushed, published 17:05 from `a82fe65`** (full run 1701): "Debris" once per section (his: "there can be debris in
+  multiple corners"; the flag has no place but shows near the debris, so the section he's in; again there after 1.5 laps with no
+  flag; his Track tab sections, else Soma's from races.db, `SectionCuts`); Fastest lap as an Ask piece under The race (he turns the
+  call off on the Panel); the sweep: a lapped car out of the pits ahead of him is said too (the approach bug's twin in
+  `LappedAheadWatch`), one pit-exit time per car (`Car.LeftPitRoadAtS`); no other wait without a limit; the other sounds that cut
+  the engineer are the spotter's own calls.
+- **Open, his:** the fastest-lap call off (his to tap); the Stream Deck's always-on-top (Elgato's setting).
+
 **Handoff, 01-01 afternoon, the engineer went silent (read this one first; his: "mission critical stuff ... the equivalent of
 a rocket blowing up"):**
 - **On `main`, pushed, published 15:37 from `8b89778`** (his OK; full run 1694): his Nordschleife race 14:08 on the release build
@@ -31,8 +40,7 @@ a rocket blowing up"):**
   30 s is counted; a broader first try added 25 wrong lapper lines to the goldens and was narrowed); the grid alarm plays
   behind the voice (his: "Engineer should have priority"); Redraw runs during the startup scan (his: "it says the track
   scanner is running"); the search box off the header's rule.
-- **Open, his:** fastest-lap calls (9 in 12 min at Motegi: his class only, after a few laps, a margin, or none in races);
-  "Debris" said five times in two minutes (mine: once a flag); the Stream Deck lost always-on-top (not Soma's).
+- **Open, his:** then fastest-lap calls and "Debris" (both done in the evening handoff above).
 - **My misses:** I didn't take the stack before he restarted Soma (ask first next time: "leave it running"); the first
   approach fix was too broad and only the goldens caught it.
 
