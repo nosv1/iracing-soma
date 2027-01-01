@@ -63,6 +63,15 @@ internal sealed record BriefingFacts(
 
     public double? FastestLeader => Here.Select(s => s.WinnerLapS).OfType<double>().Order().Cast<double?>().FirstOrDefault();
 
+    /// <summary>Why the leaders' pace is estimated (01-01, his: a 3-lap Nordschleife race said "no races here yet"): no
+    /// races here, or none where the leaders ran enough green laps in this condition to judge them.</summary>
+    public string NoLeaders => Here.Count == 0
+        ? "No races here"
+        : $"{Count(Here.Count, "race")} here, none with {BriefingSource.MinRaceLaps} {Condition} green laps from lap 2 to judge the leaders";
+
+    /// <summary><see cref="NoLeaders"/> short, for a row's detail.</summary>
+    public string NoLeadersShort => Here.Count == 0 ? "no races here yet" : $"{Count(Here.Count, "race")} here, too few {Condition} laps";
+
     public double Gap => Briefing.Median([.. GapRaces.Select(s => (s.MyLapS!.Value / s.WinnerLapS!.Value) - 1)]) ?? DefaultGap;
 
     /// <summary>The races his usual gap to the winner comes from: ovals for an oval, road courses for a road course (his,

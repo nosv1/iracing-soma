@@ -149,16 +149,28 @@ internal static class BriefingData
         return cars;
     }
 
-    /// <summary>Race sessions, at a track and car, or everywhere when <paramref name="trackId"/> is 0.</summary>
+    /// <summary>Race sessions, at a track and car, or everywhere when <paramref name="trackId"/> is 0. A server's race read
+    /// from two recordings is one race: the recording with the most of his laps (01-01, his: the Nordschleife race counted
+    /// twice after iRacing rejoined the finished server for 19 s), as <see cref="RaceDbSchema.RatingViews"/> keeps one.
+    /// Offline sessions have no server number, so each recording is its own.</summary>
     public static List<DbRace> Races(RaceDb db, int trackId, int carId)
     {
         ArgumentNullException.ThrowIfNull(db);
         return [.. db.Rows($"""
-            SELECT s.recording, s.session_num, e.my_car_idx, s.fuel_start_l, s.laps_total, s.time_total_s,
-                   s.finish_position, s.field_size, s.irating_change_est, e.category, e.track_length_m, e.track, s.subsession_id
-            FROM sessions s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
-            WHERE s.type = 'Race' AND ($p0 = 0 OR (e.track_id = $p0 AND e.car_id = $p1)) AND {NotAi}
-            ORDER BY e.started_utc LIMIT 500
+            SELECT recording, session_num, my_car_idx, fuel_start_l, laps_total, time_total_s,
+                   finish_position, field_size, irating_change_est, category, track_length_m, track, subsession_id
+            FROM (
+                SELECT s.recording, s.session_num, e.my_car_idx, s.fuel_start_l, s.laps_total, s.time_total_s,
+                       s.finish_position, s.field_size, s.irating_change_est, e.category, e.track_length_m, e.track, s.subsession_id,
+                       e.started_utc,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY CASE WHEN s.subsession_id > 0 THEN s.subsession_id ELSE s.recording END, s.session_num
+                           ORDER BY (SELECT COUNT(*) FROM laps l WHERE l.recording = s.recording AND l.subsession_id = s.subsession_id
+                                     AND l.session_num = s.session_num AND l.car_idx = e.my_car_idx) DESC, s.recording) AS pick
+                FROM sessions s JOIN events e ON e.recording = s.recording AND e.subsession_id = s.subsession_id
+                WHERE s.type = 'Race' AND ($p0 = 0 OR (e.track_id = $p0 AND e.car_id = $p1)) AND {NotAi})
+            WHERE pick = 1
+            ORDER BY started_utc LIMIT 500
             """, trackId, carId).Select(r => ToRace(r) with { Track = r[11] as string ?? "", SubsessionId = Int(r[12]) ?? 0 })];
     }
 

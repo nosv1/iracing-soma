@@ -84,6 +84,50 @@ public class BriefingEvidenceTests
         }
     }
 
+    /// <summary>The Nordschleife 01-01 (his: "it says no races here yet ... yes there was"): a 3-lap race, so no car ran the
+    /// 5 green laps from lap 2 that judge a leader. The estimate stays (his: "the rule's fine"); the words say why.</summary>
+    [Fact]
+    public void AShortRaceHereIsNotNoRaces()
+    {
+        RaceStats shortRace = new(new DbRace("20270101-010727", 1, 0, null, 3, null, 16, 40, null, "Road", 20832), null, null, null, null);
+
+        BriefingRow none = Assert.Single(BriefingRows.Checklist(Facts([])), r => r.What == "Leaders' pace");
+        BriefingRow one = Assert.Single(BriefingRows.Checklist(Facts([shortRace])), r => r.What == "Leaders' pace");
+
+        Assert.Equal("no races here yet", none.Source);
+        Assert.Equal("1 race here, too few dry laps", one.Source);
+        Assert.StartsWith("1 race here, none with 5 dry green laps from lap 2 to judge the leaders, so an estimate", one.Why, StringComparison.Ordinal);
+        Assert.StartsWith("1 race here, none with 5", BriefingEvidence.Leaders(Facts([shortRace]))[0], StringComparison.Ordinal);
+    }
+
+    /// <summary>The Nordschleife 01-01: the race (20270101-010727, his 3 laps) and, 5 min after the flag, 19 s back on the
+    /// finished server (20270101-013741, other cars' laps, none of his). One race, the one with his laps; the rating
+    /// history already kept one per server.</summary>
+    [Fact]
+    public void OneServerInTwoRecordingsIsOneRace()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"soma-one-server-{Guid.NewGuid():N}.db");
+        try
+        {
+            using (var db = new RaceDb(path))
+            {
+                AddServer(db, 91170051, cars: 3, laps: 3, "20270101-010727");
+                AddServer(db, 91170051, cars: 0, laps: 0, "20270101-013741");
+                db.Run("INSERT INTO laps (recording, subsession_id, session_num, car_idx, lap, lap_time_s) VALUES ('20270101-013741', 91170051, 2, 5, 3, 400.0)");
+
+                List<DbRace> races = BriefingData.Races(db, 191, 198);
+
+                Assert.Equal("20270101-010727", Assert.Single(races).Recording);
+                Assert.Single(BriefingData.Races(db, 0, 0));
+            }
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            File.Delete(path);
+        }
+    }
+
     private static RaceStats Race(GreenFuel green) =>
         new(new DbRace("20261208-174230", 2, 0, green.StartL, null, 1200, 3, 12, 10.0, "Road", 2045), null, null, null, green.Laps)
         {
@@ -173,20 +217,20 @@ public class BriefingEvidenceTests
         }
     }
 
-    /// <summary>A server in recording 20261208-213203: its event, its race (session 2), and each car's laps; his car is 0.</summary>
-    private static void AddServer(RaceDb db, int subsession, int cars, int laps)
+    /// <summary>A server in a recording (20261208-213203 unless named): its event, its race (session 2), and each car's laps;
+    /// his car is 0.</summary>
+    private static void AddServer(RaceDb db, int subsession, int cars, int laps, string rec = "20261208-213203")
     {
-        const string Rec = "20261208-213203";
         db.Run("INSERT INTO events (recording, subsession_id, track_id, car_id, my_car_idx, started_utc) VALUES ($p0, $p1, 191, 198, 0, $p2)",
-            Rec, subsession, $"2026-12-09T03:{subsession % 60:00}:00Z");
-        db.Run("INSERT INTO sessions (recording, subsession_id, session_num, type) VALUES ($p0, $p1, 2, 'Race')", Rec, subsession);
+            rec, subsession, $"2026-12-09T03:{subsession % 60:00}:00Z");
+        db.Run("INSERT INTO sessions (recording, subsession_id, session_num, type) VALUES ($p0, $p1, 2, 'Race')", rec, subsession);
         for (int car = 0; car < cars; car++)
         {
-            db.Run("INSERT INTO drivers (recording, subsession_id, session_num, car_idx, car) VALUES ($p0, $p1, 2, $p2, 'Merc')", Rec, subsession, car);
+            db.Run("INSERT INTO drivers (recording, subsession_id, session_num, car_idx, car) VALUES ($p0, $p1, 2, $p2, 'Merc')", rec, subsession, car);
             for (int lap = 1; lap <= laps; lap++)
             {
                 db.Run("INSERT INTO laps (recording, subsession_id, session_num, car_idx, lap, lap_time_s) VALUES ($p0, $p1, 2, $p2, $p3, 100.0)",
-                    Rec, subsession, car, lap);
+                    rec, subsession, car, lap);
             }
         }
     }

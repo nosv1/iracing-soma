@@ -37,8 +37,8 @@ internal static class BriefingRows
         (f.LeadersLap is { } lead
                 ? new BriefingRow("Leaders' pace", "Known", $"P1–P3 typical {Num.Lap(lead)} · fastest winner held {Num.Lap(f.FastestLeader)}", $"{f.Condition} laps, " + BriefingFacts.Count(f.Here.Count(s => s.LeadersLapS is not null), "race") + " here",
                     "The field's own laps in your races here")
-                : new("Leaders' pace", f.Typical is null ? "Missing" : "Thin", f.Typical is { } my ? $"About {Num.Lap(my / (1 + f.Gap))}: your typical less your usual {Num.F(f.Gap * 100, 1)} %" : "Needs your lap pace", "no races here yet",
-                    "No races here, so an estimate: your pace less how far off the winner you usually are"))
+                : new("Leaders' pace", f.Typical is null ? "Missing" : "Thin", f.Typical is { } my ? $"About {Num.Lap(my / (1 + f.Gap))}: your typical less your usual {Num.F(f.Gap * 100, 1)} %" : "Needs your lap pace", f.NoLeadersShort,
+                    $"{f.NoLeaders}, so an estimate: your pace less how far off the winner you usually are"))
         with { Evidence = BriefingEvidence.Leaders(f) };
 
     /// <summary>Pit lane: the track's drive-through, and a stop's total with this car's box in and launch (his rule,
@@ -77,8 +77,8 @@ internal static class BriefingRows
                 ? $"the leader runs {Briefing.TimedLaps(min * 60, overall, null).Laps + 1} if it averages {Num.Lap(at)} or faster: " + (plan.ExtraLapPossible ? $"possible, fuel for {plan.FuelLaps}" : "not likely")
                 : $"{plan.Laps + 1} if the leader averages {Num.Lap(at)} or faster: " + (plan.ExtraLapPossible ? $"possible, fuel for {plan.Laps + 1}" : "not likely");
             rows.Add(new("One more lap", held ? "Known" : "Thin", more,
-                typed ? $"The fastest class's lap you gave, {fastest}" : held ? $"The fastest winner here held {fastest}" : $"No races here: a winner's pace estimated at {fastest}",
-                typed ? "The overall leader ends the race: the fastest class's lap" : held ? "Decided by the fastest pace a winner has held here" : "No races here: the winner's pace is your best less your usual gap"));
+                typed ? $"The fastest class's lap you gave, {fastest}" : held ? $"The fastest winner here held {fastest}" : $"{f.NoLeadersShort}: a winner's pace estimated at {fastest}",
+                typed ? "The overall leader ends the race: the fastest class's lap" : held ? "Decided by the fastest pace a winner has held here" : $"{f.NoLeaders}: the winner's pace is your best less your usual gap"));
         }
         string burn = f.Mine.Burns.Count >= BriefingFacts.KnownLaps ? "Known" : "Thin";
         rows.Add(new("Fuel to take", burn, plan.Stops == 0 ? $"{Num.F(Math.Ceiling(plan.FuelL * 10) / 10, 1)} L" : $"Fill it ({Num.F(f.TankL, 1)} L)",
@@ -327,7 +327,7 @@ internal static class BriefingRows
         }
         string pace = f.LeadersLap is { } lead ? $"leaders' {Num.Lap(lead)} (P1–P3 here)" : $"leaders' about {Num.Lap(Briefing.LeadersLap(f.Inputs()))} (your pace less {Num.F(f.Gap * 100, 1)} %)";
         return new BriefingRow("Race", f.LeadersLap is null ? "Thin" : "Known", $"{Num.F(length.Minutes ?? 0, 0)} min: {plan.Laps} laps", $"At the {pace}, the leader's lap after the clock included",
-            f.LeadersLap is null ? "No races here: the leaders' pace is estimated from yours" : "The leaders' pace in your races here")
+            f.LeadersLap is null ? $"{f.NoLeaders}: the leaders' pace is estimated from yours" : "The leaders' pace in your races here")
         {
             Evidence = BriefingEvidence.TimedRace(f, length, plan),
         };
