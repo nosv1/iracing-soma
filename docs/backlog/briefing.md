@@ -10,7 +10,6 @@
 - **"Soma learned it" confirmations**: "pit loss is now 41 s"
 - **Fuel weight from the car, not the track**: the Merc's measured cost reads as a guess
 - **Use the fuel and tyre costs in the strategies**: the same strategies again, priced with both, listed below
-- **Tank size beside the car's usual**: the race's tank as a % and as a full tank
 
 ## Full text
 
@@ -133,8 +132,3 @@
     every stop, Conservative every stop but the last short one (the flex stint, built 12-28); a fresh set never gained
     anything there. It ranks a timed race by most laps first, then the shortest time; the costed rows keep the briefing's
     laps and rank by time.
-
-### Tank size beside the car's usual
-
-- **Tank size beside the car's usual** (12-30, his: "show the car's usual tank size in the briefing tab next to tank size as a
-  percentage and as a full tank"). Beside the briefing's tank size: the car's full tank in litres, and the race's tank as a % of it.

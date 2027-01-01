@@ -4,6 +4,15 @@ Bugs from the [backlog](backlog.md) once fixed (his, 12-23: "if bugs get fixed, 
 archive of some sort so backlog stays lean and relevant"). Newest first; each says when and how it was fixed, then the
 entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
+## Built 01-01
+
+- **Tank size beside the car's usual** (built 01-01 on `claude/briefing-tank-size`, `4b045bf`, his go: "that one's good to merge",
+  after a screenshot of the Race card). The Tank box reads "(2.2 laps) · 25 % of 106 L full": the tank the plan uses as a share of
+  the car's tank as built (the session's, else the biggest races.db has had for the car). The entry as it stood:
+
+  - **Tank size beside the car's usual** (12-30, his: "show the car's usual tank size in the briefing tab next to tank size as a
+    percentage and as a full tank"). Beside the briefing's tank size: the car's full tank in litres, and the race's tank as a % of it.
+
 ## Built 12-31
 
 - **Pit wall for watching a race back** (built 12-30 and 12-31 on `claude/pit-wall`, merged 12-31 in `1814fc5`, his go: "release it";
