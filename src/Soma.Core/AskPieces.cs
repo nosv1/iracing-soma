@@ -66,42 +66,44 @@ internal enum Piece
 /// when there's none); <paramref name="Clock"/> the clock as the page shows it.</summary>
 internal sealed record AskNow(Session Session, Player Player, Car? Car, string Clock, double AroundRangeS);
 
-/// <summary>An entry: the group it's offered in, its label on the Ask tab, and how it's said now (null: nothing to say yet).</summary>
-internal sealed record AskPieceEntry(Piece Piece, PieceGroup Group, string Label, Func<AskNow, string?> Say);
+/// <summary>An entry: the group it's offered in, its label on the Ask tab, how it's said now (null: nothing to say yet), and
+/// an example of it (01-01, his: "I can't see examples unless I'm in a race ... What the hell does leader mean?"), made by
+/// the same words from made-up numbers, so the two can't drift apart.</summary>
+internal sealed record AskPieceEntry(Piece Piece, PieceGroup Group, string Label, Func<AskNow, string?> Say, string Example);
 
 /// <summary>Every piece, one entry each. A new one is a line here (CODING.md rule 8: listed, not found by reflection).</summary>
 internal static class AskPieces
 {
     public static IReadOnlyList<AskPieceEntry> All { get; } =
     [
-        new(Piece.CarName, PieceGroup.Car, "Name and place", n => CarSaid.Name(n)),
-        new(Piece.CarGap, PieceGroup.Car, "Gap", n => CarSaid.Gap(n)),
-        new(Piece.CarLastLap, PieceGroup.Car, "Last lap", n => n.Car is { } c ? Said("last lap", CarSaid.LastLapS(c, n.Session.SessionNum)) : null),
-        new(Piece.CarTypicalLap, PieceGroup.Car, "Typical lap", n => n.Car is { } c ? Said("typical", n.Player.Pace.Window.TypicalS(c, n.Session.SessionNum)) : null),
-        new(Piece.CarPace, PieceGroup.Car, "Pace against yours", n => CarSaid.Pace(n)),
-        new(Piece.CarBestLap, PieceGroup.Car, "Best lap", n => n.Car is { } c ? Said("best", c.BestLap(n.Session.SessionNum)?.LapTimeS) : null),
-        new(Piece.CarModel, PieceGroup.Car, "Car model", n => CarSaid.Entry(n)?.CarName is { Length: > 0 } model ? model : null),
-        new(Piece.CarNumber, PieceGroup.Car, "Car number", n => CarSaid.Entry(n)?.CarNumber is { Length: > 0 } number ? $"number {number}" : null),
-        new(Piece.CarLastStop, PieceGroup.Car, "Last stop", n => CarSaid.LastStop(n)),
-        new(Piece.CarLapsSinceStop, PieceGroup.Car, "Laps since its stop", n => n.Car is { } c && n.Player.CarPits.LastStopOf(c.Idx) is { } stop ? CarSaid.LapsSince(stop, c.EventLapsCompleted) : null),
-        new(Piece.CarIRating, PieceGroup.Car, "iRating", n => CarSaid.Entry(n)?.IRating is > 0 and { } ir ? $"{ir} iRating" : null),
-        new(Piece.YourPlace, PieceGroup.You, "Place", n => n.Session.PlayerCar is { Position: > 0 } me ? EventFact.YoureAt(me.Position) : null),
-        new(Piece.YourFuel, PieceGroup.You, "Fuel", n => n.Player.Fuel.Now(n.Session)?.ToSpeech()),
-        new(Piece.YourLapsLeft, PieceGroup.You, "Laps left", n => n.Session.HisLapsLeft is { } left ? (left == 1 ? "1 lap left" : $"{left} laps left") : null),
-        new(Piece.YourStint, PieceGroup.You, "Stint and stop", n => n.Player.Fuel.StintNow(n.Session)?.ToSpeech()),
-        new(Piece.YourLastLap, PieceGroup.You, "Last lap", n => n.Session.PlayerCar is { } me ? Said("last lap", CarSaid.LastLapS(me, n.Session.SessionNum)) : null),
-        new(Piece.YourBestLap, PieceGroup.You, "Best lap", n => n.Session.PlayerCar is { } me ? Said("best", me.BestLap(n.Session.SessionNum)?.LapTimeS) : null),
-        new(Piece.RaceAround, PieceGroup.Race, "Who's around you", n => AroundFact.Now(n.Session, n.AroundRangeS)?.ToSpeech()),
-        new(Piece.RaceClock, PieceGroup.Race, "Laps or time left", n => n.Clock.Length > 0 ? n.Clock : null),
-        new(Piece.RaceLeader, PieceGroup.Race, "Leader", n => CarSaid.Leader(n.Session)),
-        new(Piece.RaceInPits, PieceGroup.Race, "Cars in the pits", n => CarSaid.InPits(n.Session)),
-        new(Piece.IRatingPlace, PieceGroup.IRating, "Your place now", n => n.Session.PlayerCar is { Position: > 0 } me ? RatingSaid.At(n.Session, me.Position) : null),
-        new(Piece.IRatingPlaceUp, PieceGroup.IRating, "One place up", n => n.Session.PlayerCar is { Position: > 1 } me ? RatingSaid.At(n.Session, me.Position - 1) : null),
-        new(Piece.IRatingLine, PieceGroup.IRating, "The line", n => RatingSaid.Field(n.Session) is { } f ? new IRatingLineFact(IRating.BreakEvenPosition(f.Ratings, f.Me), f.Ratings.Count).ToSpeech() : null),
-        new(Piece.IRatingField, PieceGroup.IRating, "Strength of field", n => RatingSaid.Field(n.Session) is { } f ? new StrengthOfFieldFact(f.StrengthOfField, f.MyRank, f.Ratings.Count).ToSpeech() : null),
-        new(Piece.IncidentsCount, PieceGroup.Incidents, "Your incidents", n => RatingSaid.Incidents(n)),
-        new(Piece.IncidentsAllowance, PieceGroup.Incidents, "This race's allowance", n => n.Player.Incidents.Allowance is { } a ? new IncidentAllowanceFact(a).ToSpeech() : null),
-        new(Piece.IncidentsPenalty, PieceGroup.Incidents, "Next penalty", n => RatingSaid.Penalty(n.Session)),
+        new(Piece.CarName, PieceGroup.Car, "Name and place", n => CarSaid.Name(n), CarSaid.NameText("Dyer", 13)),
+        new(Piece.CarGap, PieceGroup.Car, "Gap", n => CarSaid.Gap(n), CarSaid.GapText(1.2, behind: false)),
+        new(Piece.CarLastLap, PieceGroup.Car, "Last lap", n => n.Car is { } c ? Said("last lap", CarSaid.LastLapS(c, n.Session.SessionNum)) : null, Said("last lap", 108.4)!),
+        new(Piece.CarTypicalLap, PieceGroup.Car, "Typical lap", n => n.Car is { } c ? Said("typical", n.Player.Pace.Window.TypicalS(c, n.Session.SessionNum)) : null, Said("typical", 108.9)!),
+        new(Piece.CarPace, PieceGroup.Car, "Pace against yours", n => CarSaid.Pace(n), CarSaid.PaceText(0.3)),
+        new(Piece.CarBestLap, PieceGroup.Car, "Best lap", n => n.Car is { } c ? Said("best", c.BestLap(n.Session.SessionNum)?.LapTimeS) : null, Said("best", 107.9)!),
+        new(Piece.CarModel, PieceGroup.Car, "Car model", n => CarSaid.Entry(n)?.CarName is { Length: > 0 } model ? model : null, "Mercedes-AMG GT3 2020"),
+        new(Piece.CarNumber, PieceGroup.Car, "Car number", n => CarSaid.Entry(n)?.CarNumber is { Length: > 0 } number ? CarSaid.NumberText(number) : null, CarSaid.NumberText("14")),
+        new(Piece.CarLastStop, PieceGroup.Car, "Last stop", n => CarSaid.LastStop(n), CarSaid.Stop(new CarLastStop(20, 18, StopKind.FourTyres), new CarLastStop(22, 20, StopKind.FuelOnly), 25)),
+        new(Piece.CarLapsSinceStop, PieceGroup.Car, "Laps since its stop", n => n.Car is { } c && n.Player.CarPits.LastStopOf(c.Idx) is { } stop ? CarSaid.LapsSince(stop, c.EventLapsCompleted) : null, CarSaid.LapsSince(new CarLastStop(20, 18, StopKind.FourTyres), 25)!),
+        new(Piece.CarIRating, PieceGroup.Car, "iRating", n => CarSaid.Entry(n)?.IRating is > 0 and { } ir ? CarSaid.IRatingText(ir) : null, CarSaid.IRatingText(2150)),
+        new(Piece.YourPlace, PieceGroup.You, "Place", n => n.Session.PlayerCar is { Position: > 0 } me ? EventFact.YoureAt(me.Position) : null, EventFact.YoureAt(8)),
+        new(Piece.YourFuel, PieceGroup.You, "Fuel", n => n.Player.Fuel.Now(n.Session)?.ToSpeech(), new FuelFact(12.4, 10, FullTankMakesIt: true, Caution: false).ToSpeech()),
+        new(Piece.YourLapsLeft, PieceGroup.You, "Laps left", n => n.Session.HisLapsLeft is { } left ? LapsLeftText(left) : null, LapsLeftText(12)),
+        new(Piece.YourStint, PieceGroup.You, "Stint and stop", n => n.Player.Fuel.StintNow(n.Session)?.ToSpeech(), new Stint(false, Minutes: 38).Say()),
+        new(Piece.YourLastLap, PieceGroup.You, "Last lap", n => n.Session.PlayerCar is { } me ? Said("last lap", CarSaid.LastLapS(me, n.Session.SessionNum)) : null, Said("last lap", 108.6)!),
+        new(Piece.YourBestLap, PieceGroup.You, "Best lap", n => n.Session.PlayerCar is { } me ? Said("best", me.BestLap(n.Session.SessionNum)?.LapTimeS) : null, Said("best", 108.1)!),
+        new(Piece.RaceAround, PieceGroup.Race, "Who's around you", n => AroundFact.Now(n.Session, n.AroundRangeS)?.ToSpeech(), new AroundFact(8, new Neighbour("P7", 1.4), new Neighbour("P9", 2.6), AroundFact.DefaultRangeS).ToSpeech()),
+        new(Piece.RaceClock, PieceGroup.Race, "Laps or time left", n => n.Clock.Length > 0 ? n.Clock : null, "Lap 5 · 12:34 left"),
+        new(Piece.RaceLeader, PieceGroup.Race, "Leader", n => CarSaid.Leader(n.Session), CarSaid.LeaderText("Dyer", 13)),
+        new(Piece.RaceInPits, PieceGroup.Race, "Cars in the pits", n => CarSaid.InPits(n.Session), CarSaid.InPitsText(2)),
+        new(Piece.IRatingPlace, PieceGroup.IRating, "Your place now", n => n.Session.PlayerCar is { Position: > 0 } me ? RatingSaid.At(n.Session, me.Position) : null, RatingSaid.AtText(26, -67)),
+        new(Piece.IRatingPlaceUp, PieceGroup.IRating, "One place up", n => n.Session.PlayerCar is { Position: > 1 } me ? RatingSaid.At(n.Session, me.Position - 1) : null, RatingSaid.AtText(25, -60)),
+        new(Piece.IRatingLine, PieceGroup.IRating, "The line", n => RatingSaid.Field(n.Session) is { } f ? new IRatingLineFact(IRating.BreakEvenPosition(f.Ratings, f.Me), f.Ratings.Count).ToSpeech() : null, new IRatingLineFact(15, 29).ToSpeech()),
+        new(Piece.IRatingField, PieceGroup.IRating, "Strength of field", n => RatingSaid.Field(n.Session) is { } f ? new StrengthOfFieldFact(f.StrengthOfField, f.MyRank, f.Ratings.Count).ToSpeech() : null, new StrengthOfFieldFact(1948, 25, 29).ToSpeech()),
+        new(Piece.IncidentsCount, PieceGroup.Incidents, "Your incidents", n => RatingSaid.Incidents(n), RatingSaid.IncidentsText(3, 9)),
+        new(Piece.IncidentsAllowance, PieceGroup.Incidents, "This race's allowance", n => n.Player.Incidents.Allowance is { } a ? new IncidentAllowanceFact(a).ToSpeech() : null, new IncidentAllowanceFact(9).ToSpeech()),
+        new(Piece.IncidentsPenalty, PieceGroup.Incidents, "Next penalty", n => RatingSaid.Penalty(n.Session), RatingSaid.PenaltyText(12, (17, false))),
     ];
 
     /// <summary>Each subject as the Ask tab names it, in its order.</summary>
@@ -132,6 +134,8 @@ internal static class AskPieces
 
     private static string? Said(string what, double? seconds) =>
         seconds is > 0 and { } s ? $"{what} {EventFact.LapTime(s)}" : null;
+
+    private static string LapsLeftText(int left) => left == 1 ? "1 lap left" : $"{left} laps left";
 }
 
 /// <summary>How the car pieces are worked out, apart so each stays a line in <see cref="AskPieces.All"/>.</summary>
@@ -145,8 +149,14 @@ internal static class CarSaid
         {
             return null;
         }
-        string place = car.Position > 0 ? $"P{car.Position}" : "";
-        return DriverNames.Spoken(now.Session, car.Idx) is { } name ? (place.Length > 0 ? $"{name}, {place}" : name) : place.NullIfEmpty();
+        return NameText(DriverNames.Spoken(now.Session, car.Idx), car.Position).NullIfEmpty();
+    }
+
+    /// <summary>"Wood, P13", the name alone, or the place alone; empty with neither.</summary>
+    public static string NameText(string? name, int position)
+    {
+        string place = position > 0 ? $"P{position}" : "";
+        return name is { Length: > 0 } ? (place.Length > 0 ? $"{name}, {place}" : name) : place;
     }
 
     /// <summary>"1.2 ahead" or "0.8 behind", by where the car is placed against him.</summary>
@@ -157,9 +167,11 @@ internal static class CarSaid
         {
             return null;
         }
-        string side = car.Position > 0 && me.Position > 0 && car.Position > me.Position ? "behind" : "ahead";
-        return $"{Math.Abs(gap).ToString("0.0", CultureInfo.InvariantCulture)} {side}";
+        return GapText(gap, behind: car.Position > 0 && me.Position > 0 && car.Position > me.Position);
     }
+
+    public static string GapText(double gapS, bool behind) =>
+        $"{Math.Abs(gapS).ToString("0.0", CultureInfo.InvariantCulture)} {(behind ? "behind" : "ahead")}";
 
     /// <summary>"0.3 a lap quicker than you" or "you're 0.3 a lap quicker": typical against typical, in the pass call's words.</summary>
     public static string? Pace(AskNow now)
@@ -170,9 +182,19 @@ internal static class CarSaid
         {
             return null;
         }
+        return PaceText(hisMinusTheirs);
+    }
+
+    /// <summary><paramref name="hisMinusTheirs"/> over 0: the car is quicker.</summary>
+    public static string PaceText(double hisMinusTheirs)
+    {
         string by = Math.Abs(hisMinusTheirs).ToString("0.0", CultureInfo.InvariantCulture);
         return hisMinusTheirs > 0 ? $"{by} a lap quicker than you" : $"you're {by} a lap quicker";
     }
+
+    public static string NumberText(string number) => $"number {number}";
+
+    public static string IRatingText(int iRating) => $"{iRating} iRating";
 
     /// <summary>The newest lap time of this session; null without one.</summary>
     public static double? LastLapS(Car car, int sessionNum)
@@ -199,16 +221,19 @@ internal static class CarSaid
             return null;
         }
         string who = DriverNames.Spoken(session, idx) ?? "P1";
-        return leader.Idx == session.PlayerCar?.Idx ? "You're leading" : $"Leader {who}, on lap {leader.EventLapsCompleted + 1}";
+        return leader.Idx == session.PlayerCar?.Idx ? "You're leading" : LeaderText(who, leader.EventLapsCompleted + 1);
     }
+
+    public static string LeaderText(string who, int lap) => $"Leader {who}, on lap {lap}";
 
     /// <summary>"2 cars in the pits", every class.</summary>
     public static string InPits(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        int count = session.Cars.Values.Count(c => c.OnPitRoad && c.InFrame(session) && c.Idx != session.PlayerCar?.Idx);
-        return count switch { 0 => "No cars in the pits", 1 => "1 car in the pits", _ => $"{count} cars in the pits" };
+        return InPitsText(session.Cars.Values.Count(c => c.OnPitRoad && c.InFrame(session) && c.Idx != session.PlayerCar?.Idx));
     }
+
+    public static string InPitsText(int count) => count switch { 0 => "No cars in the pits", 1 => "1 car in the pits", _ => $"{count} cars in the pits" };
 
     /// <summary>The request's car's last stop against his own, or "no stop yet"; races only, as the pit watch keeps them.</summary>
     public static string? LastStop(AskNow now)
@@ -276,6 +301,11 @@ internal static class RatingSaid
         {
             return null;
         }
+        return AtText(position, total);
+    }
+
+    public static string AtText(int position, double total)
+    {
         long points = (long)Math.Round(total, MidpointRounding.AwayFromZero);
         return $"P{position}, {(points >= 0 ? "plus" : "minus")} {Math.Abs(points)} iRating";
     }
@@ -289,8 +319,11 @@ internal static class RatingSaid
         {
             return null;
         }
-        return $"You're at {count}x" + (now.Player.Incidents.Allowance is { } allowance ? IncidentFact.Allowance(allowance - count) : "");
+        return IncidentsText(count, now.Player.Incidents.Allowance);
     }
+
+    public static string IncidentsText(int count, int? allowance) =>
+        $"You're at {count}x" + (allowance is { } a ? IncidentFact.Allowance(a - count) : "");
 
     /// <summary>"5 to the penalty, at 17x": the next line this race draws; null when it has none.</summary>
     public static string? Penalty(Session session)
@@ -300,6 +333,9 @@ internal static class RatingSaid
         {
             return null;
         }
-        return $"{next.At - session.PlayerIncidents} to the {(next.IsDq ? "DQ" : "penalty")}, at {next.At}x";
+        return PenaltyText(session.PlayerIncidents, next);
     }
+
+    public static string PenaltyText(int count, (int At, bool IsDq) next) =>
+        $"{next.At - count} to the {(next.IsDq ? "DQ" : "penalty")}, at {next.At}x";
 }

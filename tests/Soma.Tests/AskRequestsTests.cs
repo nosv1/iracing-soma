@@ -43,6 +43,7 @@ public class AskRequestsTests
     {
         Assert.Equal(Enum.GetValues<Piece>().Order(), AskPieces.All.Select(e => e.Piece).Order());
         Assert.All(AskPieces.All.GroupBy(e => e.Group), g => Assert.Equal(g.Count(), g.Select(e => e.Label).Distinct().Count()));
+        Assert.All(AskPieces.All, e => Assert.False(string.IsNullOrWhiteSpace(e.Example), $"{e.Piece} has no example")); // 01-01, his: hints out of a race
         Assert.All(AskRequests.Starting, r => Assert.All(r.Pieces, p => Assert.Equal(AskPieces.GroupOf(r.About), AskPieces.Of(p).Group)));
     }
 

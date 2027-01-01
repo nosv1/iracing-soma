@@ -148,6 +148,9 @@ the line, the field; his count against this race's allowance, the next penalty),
 tab (01-01, his) each request is one line (its first phrase, subject, the answer now) that opens to edit, one at a time; it
 moves by dragging its grip (or Up and Down on it), and Duplicate puts a copy right under it with the subject and pieces but
 no phrases, since a phrase answers for one request only. Order doesn't change what answers, only the first 40 count.
+Dragging runs on pointer events, not the browser's drag and drop (a VR pointer never starts that). Every piece carries an
+example made by the same words from made-up numbers (`AskPieceEntry.Example`), shown under its tick box; out of a session
+the answer box shows the ticked pieces' examples joined as Soma would say them (01-01, his: "what the hell does leader mean?").
 
 **Asking aloud** (12-30, his design): the question key's clip (`QuestionMic`, saved with the recording) gets a blip and goes to
 `Transcriber`, Whisper's own thread at the lowest priority, under Kokoro's below-normal: `WhisperEar` runs whisper.cpp (Whisper.net)

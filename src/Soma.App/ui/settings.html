@@ -270,6 +270,7 @@ tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .rq-pc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin-bottom:12px}
 .rq-pc label{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
 .rq-pc .n{min-width:1.2em;text-align:center;font-weight:700;color:var(--accent)}
+.rq-pc .ex{display:block;font-size:13px;color:var(--soft);line-height:1.25}
 .rq-now{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;margin-bottom:10px}
 .rq-now div{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--soft)}
 .rq-now .long{color:var(--amber)}
@@ -1229,9 +1230,18 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   let askDrawn = "", askOpen = -1;
   const asks = () => state.settings.asks || [];
   const groupOf = about => ((state.ask || {}).subjects || []).find(x => x.key === about)?.group;
+  // Out of a session, an example made from the ticked pieces' examples, in their order, as Soma would join them (01-01, his:
+  // "I can't see examples unless I'm in a race").
+  function exampleOf(i) {
+    const r = asks()[i], pieces = (state.ask || {}).pieces || [];
+    const said = (r ? r.pieces : []).map(k => pieces.find(p => p.key === k)?.example).filter(Boolean);
+    return said.length ? `Example: ${said.join(". ")}.` : "";
+  }
   function answerOf(i) {
     const a = ((state.status || {}).askAnswers || [])[i];
-    return !live ? ["Soma isn't running", true] : a ? [a, false] : ["Not in a session", true];
+    if (a) return [a, false];
+    const ex = exampleOf(i);
+    return ex ? [ex, false] : [!live ? "Soma isn't running" : "Not in a session", true];
   }
   function drawAnswers() {
     for (const box of document.querySelectorAll("#rq-list .rq")) {
@@ -1253,7 +1263,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const pieces = cat.pieces.filter(p => p.group === group), open = i === askOpen;
     const about = cat.subjects.find(x => x.key === r.about)?.label || "";
     // The head line, open or shut: the grip to drag (or Up/Down on it), the first phrase, its subject, the answer now.
-    const head = `<div class="rq-head"><button type="button" class="rq-grip" data-act="grip" draggable="true" aria-label="Move ${esc(name)}: drag, or the Up and Down keys" title="Drag to move">\u2807</button>`
+    const head = `<div class="rq-head"><button type="button" class="rq-grip" data-act="grip" aria-label="Move ${esc(name)}: drag, or the Up and Down keys" title="Drag to move">\u2807</button>`
       + `<button type="button" class="rq-open" data-act="open" aria-expanded="${open}">${esc(r.phrases[0] || "New request")}</button>`
       + `<span class="rq-of">${esc(about)}</span><span class="rq-sum"></span>`
       + `<button type="button" class="rq-dup" data-act="dup" aria-label="Duplicate ${esc(name)}">Duplicate</button></div>`;
@@ -1267,7 +1277,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       + cat.subjects.map(x => `<button type="button" data-act="about" data-k="${esc(x.key)}" aria-pressed="${x.key === r.about}">${esc(x.label)}</button>`).join("") + `</div>`
       + (r.about === "namedCar" ? `<input type="text" data-act="who" maxlength="60" placeholder="Name, number or car" aria-label="Which car: a name, number or car model" value="${esc(r.who || "")}">` : "")
       + `</div><div><h3>Soma tells you</h3><div class="rq-pc">`
-      + pieces.map(p => { const n = r.pieces.indexOf(p.key) + 1; return `<label><input type="checkbox" data-act="piece" data-k="${esc(p.key)}"${n ? " checked" : ""}><span class="n">${n || ""}</span><span>${esc(p.label)}</span></label>`; }).join("")
+      + pieces.map(p => { const n = r.pieces.indexOf(p.key) + 1; return `<label><input type="checkbox" data-act="piece" data-k="${esc(p.key)}"${n ? " checked" : ""}><span class="n">${n || ""}</span><span>${esc(p.label)}${p.example ? `<span class="ex">${esc(p.example)}</span>` : ""}</span></label>`; }).join("")
       + `</div><div class="rq-now"><div><span>Answer now</span><span class="len"></span></div><p></p></div>`
       + `<button type="button" class="rq-del" data-act="del">Delete request</button></div></section>`;
   }
@@ -1317,29 +1327,40 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     for (const k of Object.keys(checks)) delete checks[k];
     void saveAsks(next).then(() => document.querySelector(`#rq-list .rq[data-i="${i + 1}"] [data-act="draft"]`)?.focus());
   }
-  // Dragging by the grip (01-01, his: "draggability is also convenient"): the line shows where it lands.
-  let dragFrom = -1;
+  // Dragging by the grip (01-01, his: "draggability is also convenient"): the line shows where it lands. Pointer events, not
+  // the browser's drag and drop, which only a mouse starts (his, 01-01: it didn't drag in VR, where windows do).
+  let dragFrom = -1, dragPointer = -1;
   const dropMarks = () => document.querySelectorAll("#rq-list .drop-before, #rq-list .drop-after").forEach(b => b.classList.remove("drop-before", "drop-after"));
-  $("rq-list").addEventListener("dragstart", e => {
-    const box = e.target.closest?.(".rq"); if (!box || e.target.dataset.act !== "grip") return;
-    dragFrom = +box.dataset.i; box.classList.add("dragging");
-    e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(dragFrom));
-    e.dataTransfer.setDragImage(box, 20, 20);
-  });
-  $("rq-list").addEventListener("dragover", e => {
-    const box = e.target.closest?.(".rq"); if (dragFrom < 0 || !box) return;
-    e.preventDefault(); e.dataTransfer.dropEffect = "move";
-    const after = e.clientY > box.getBoundingClientRect().top + box.offsetHeight / 2;
-    dropMarks(); box.classList.add(after ? "drop-after" : "drop-before");
-  });
-  $("rq-list").addEventListener("drop", e => {
-    const box = e.target.closest?.(".rq"); if (dragFrom < 0 || !box) return;
+  function dragEnd() {
+    dragFrom = -1; dragPointer = -1; dropMarks();
+    document.querySelectorAll("#rq-list .dragging").forEach(b => b.classList.remove("dragging"));
+  }
+  $("rq-list").addEventListener("pointerdown", e => {
+    const box = e.target.closest?.(".rq"); if (!box || e.target.dataset.act !== "grip" || e.button > 0) return;
     e.preventDefault();
-    const at = +box.dataset.i, after = box.classList.contains("drop-after"), from = dragFrom;
-    const before = after ? at + 1 : at, to = Math.min(asks().length - 1, Math.max(0, before - (from < before ? 1 : 0))); // its place once lifted out
-    dragFrom = -1; dropMarks(); moveAsk(from, to);
+    dragFrom = +box.dataset.i; dragPointer = e.pointerId; box.classList.add("dragging");
+    e.target.setPointerCapture(e.pointerId);
   });
-  $("rq-list").addEventListener("dragend", () => { dragFrom = -1; dropMarks(); document.querySelectorAll("#rq-list .dragging").forEach(b => b.classList.remove("dragging")); });
+  $("rq-list").addEventListener("pointermove", e => {
+    if (dragFrom < 0 || e.pointerId !== dragPointer) return;
+    const box = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("#rq-list .rq");
+    dropMarks();
+    if (!box) return;
+    const after = e.clientY > box.getBoundingClientRect().top + box.offsetHeight / 2;
+    box.classList.add(after ? "drop-after" : "drop-before");
+  });
+  $("rq-list").addEventListener("pointerup", e => {
+    if (dragFrom < 0 || e.pointerId !== dragPointer) return;
+    const box = document.querySelector("#rq-list .drop-before, #rq-list .drop-after"), from = dragFrom;
+    if (box) {
+      const at = +box.dataset.i, before = box.classList.contains("drop-after") ? at + 1 : at;
+      const to = Math.min(asks().length - 1, Math.max(0, before - (from < before ? 1 : 0))); // its place once lifted out
+      dragEnd(); moveAsk(from, to);
+      return;
+    }
+    dragEnd();
+  });
+  $("rq-list").addEventListener("pointercancel", dragEnd);
   let checkTimer = 0;
   function checkDraft(i, text) {
     clearTimeout(checkTimer);
