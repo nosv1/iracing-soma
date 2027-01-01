@@ -1254,7 +1254,87 @@ confirmed live (his). All merged to `main` (his OK each) and published; last pub
   dialogs from `cmd //c "start \"\" ..."` in Git Bash; told him the Glen qualifying save stayed on track (it went off
   at 32 kph); claimed "every real case under 50 kph" before checking the race goldens.
 
+### 2026-12-24 (07:31 to 09:08): race outlook designed by voice, no code (Claude builds, he designs)
+
+From a hub session, on his phone in the car. **Docs only**; the design, his words and every number are in the backlog: Race outlook
+for every car, Pit window traffic, Pit to get out from behind a slower car, Drivers by name.
+
+- **The answer to "how do we check the math":** races.db holds every car's laps and stops, so predict from a lap of a
+  finished race and score it against what happened.
+- **His calls:** pit window first, then the reason to pit, then the outlook. Gaps, not a clear / traffic verdict. Gaps in
+  seconds, time lost or gained per lap in percent. Only the out lap matters. Fuel only against tyres side by side. Names, not
+  positions. Options, and he picks; close or unsure, he stays out.
+- **What the scores say:** a car that will stop in the next 3 laps is the hard part (19 % right, about 72 % for the others);
+  assuming full tanks doesn't fix it. The out lap is about 5 % slow. Net position beats road position a little during stops.
+- **My misses:** three numbers given before I'd checked what they measured (the "late pit exit" was the out lap; 35 s from tyres
+  was nearer 25; trouble in packs when he meant predictability). The other cars' stops first left out the correction his had.
+- **Scratch scripts only**, in the session scratchpad, will be lost: the scoring is to be rebuilt in the repo's tests.
+
+### 2026-12-24 (from 09:12): the pit window scoring, built (his go-ahead; merged 12-24, his OK)
+
+- **What:** `PitWindow.cs` (pure, nothing says it) and its score on his 4 road races, kept like a golden. Numbers in the backlog,
+  how it's marked in the wiki.
+- **Found by reading the misses against races.db:** cars that had stopped were marked "on track, 60 s away" (the score's error);
+  before anyone has finished an out lap the math took it as free (its error, 8 s at Ricard; now 5 % until measured).
+- **First fair test, 12-24 evening, Road America (`20261224-200218`):** 29 of 30 sure names right, 37 of 43 found; all five races 77 %.
+- **For the live call later:** the 5 % came from the same races it's scored on, so the next road race is the first fair test.
+  `SOMA_GOLDEN=update` adds it.
+
+### 2026-12-24 (afternoon): cars in the pits, and a car exiting the pits (his design, by voice)
+
+- **Merged (his OK):** the pit window places cars that are in the pits by the fuel they need, no tyres.
+- **Merged, his OK (both pit exit pieces, afternoon):** "Car exiting pits, ahead of you", the spotter's, timed to the first turn (his
+  idea). road courses only (his); 13 calls over every recording, 11 right in full; the rest listed in backlog-done.
+- **Pit exit, his question:** iRacing has a second fixed line after the limiter line; it's the blend line (his: "that confirmed it",
+  Pocono's 300 m). Calls are timed to the first turn or the blend line, whichever is later.
+- **Merged with it:** leaving the pits himself, the spotter says
+  who'll be at turn 1 with him, then the engineer who's around him. Results in backlog-done.
+- **My misses:** 22 calls at first; the frames showed cars driving into their boxes, him leaving the pits himself, and his slow out
+  lap used as his pace. All fixed before he saw it.
+- **Built on `claude/names`, his to merge:** drivers by name in every call about a car; "Pit exit clear", the engineer's. Fixed on the
+  way: iRacing's estimated clock runs to each class's own lap, so other classes were mistimed near the line; "Remember, cold tyres"
+  three times in a row. Found: in practice, cars with no timed lap are invisible to most calls (Bugs).
+
+### 2026-12-24 (evening): a car he's racing pits, built (his design; merged, his OK)
+
+- **What:** `CarPits.cs`, call "A car you're racing pits". How it works and how close it was: the wiki and backlog-done. A few lines a race.
+- **Lesson:** scoring with a 60 s window, not his 3 s, gave 50 cars to check instead of 6; the bad four-tyre line only showed there.
+- **The scoring was a scratch script** (said against where the car really came out); the goldens pin what's said.
+- **He raced it at Road America that night** (`20261224-200218`): "P19 Ahsan in the Ferrari is taking tires. He will exit right with you" at 20:48; not yet
+  checked against where the car came out.
+- **Black flag calls**, branch `claude/black-flag` (his design and go-ahead): the wiki. Not known: whether a penalty can be served under a caution (12-11: a stop
+  under one didn't clear it, once).
+- **Voice playback of Claude's replies** on this PC, local only: `read-aloud.cmd`, in his folder.
+
+### 2026-12-24 (from 21:40): the Setups tab (his ask; merged with the black flag calls, his OK)
+
+- **What:** two sessions' setups side by side, read from the recordings. How it works: the wiki, How the code works.
+- **Where it came from:** Road America's fixed setup felt "VERY loose in the back end" after the 40 min race. The sheets are the same but for
+  0.3 mm of front ride height and one click each of ABS and TC. Rear slides were a little bigger on full throttle out of the corner at 41 % of the lap
+  (5.7 and 6.7 degrees in two qualifying laps, 4.6 to 6.1 in the other race), much the same elsewhere. Wind was 12 to 23 km/h against 0 to 9:
+  a guess, two timed laps. To settle it: both setups back to back in a test session, same weather.
+- **Lesson:** iRacing's session YAML only hears of an in-car change once he's out of the car; the frames have it live. Its CarSetup section is UTF-8.
+
 ## Next (archived handoffs)
+
+**Handoff, 12-24 22:00:**
+- **On `main`, pushed:** drivers by name, cars exiting the pits, "A car you're racing pits", the black flag calls (his pit service off
+  until it's served), the Setups tab.
+- **Human tests, his:** "Black flag", "A car you're racing pits", "Car exiting the pits".
+- **Mine, not done:** check the Ahsan call (20:48, `20261224-200218`) against where the car came out, add it to the test's Runs.
+- **Black flag, open:** iRacing's data has no penalty type or length, so his HUD element stays on. No screen reading (his).
+- **Read-aloud (local):** the voice is Alan now, one speaker, no randomness. His last word was that the speed hadn't changed:
+  Alan is slower, so 1.3 undid it; set to 1.8 after he signed off, unheard by him.
+
+**Handoff, 12-24 morning, race outlook designed, pit window scored:**
+- **On `main` (his OK, 12-24):** the pit window math and its score; nothing spoken, nothing to test in the car.
+- **Said in the car from 8 in 10** of the sure names right (his; 77 % now), with careful wording that firms up as it improves.
+- **Merged (12-24):** cars in the pits when asked are placed by the fuel they need, no tyres (his); found 60 to 66 %.
+- **Next on it (?):** ask again just before pit entry; most of the cars in the pits, or about to stop, have shown their hand by then.
+- **He owes, no hurry:** the **?** items in Pit window traffic (window from 2 s ahead of his exit, who catches him on the out
+  lap, "if he stays out" for cars due to stop).
+- **The number everything waits on:** a tyre model. The fuel and tyre test (backlog) gives it; Ricard's 12 fuel-only cars against
+  2 with tyres suggests about 1 s a lap, thin.
 
 **Handoff, 12-23 16:15:** all of today is on `main`, published (16:13) and pushed (his OK); CI green
 (run 51454030329). `gh` is installed now (`C:\Program Files\GitHub CLI\gh.exe`). CI warns Node 20 is retired for
