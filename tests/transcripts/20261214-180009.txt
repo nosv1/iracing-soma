@@ -25,6 +25,48 @@ S0    814.23  engineer  Down to P8
 S0    846.13  engineer  Qualified P8, 1.7 off P1
 S1      1.10  engineer  session changed
 S1      1.10  engineer  Gridding has started
+S1      2.10  engineer  Grid alarm, 298 seconds
+S1      3.10  engineer  Grid alarm, 297 seconds
+S1      4.10  engineer  Grid alarm, 296 seconds
+S1      5.10  engineer  Grid alarm, 295 seconds
+S1      6.10  engineer  Grid alarm, 294 seconds
+S1      7.10  engineer  Grid alarm, 293 seconds
+S1      8.10  engineer  Grid alarm, 292 seconds
+S1      9.10  engineer  Grid alarm, 291 seconds
+S1     10.10  engineer  Grid alarm, 290 seconds
+S1     11.10  engineer  Grid alarm, 289 seconds
+S1     12.10  engineer  Grid alarm, 288 seconds
+S1     13.10  engineer  Grid alarm, 287 seconds
+S1     14.10  engineer  Grid alarm, 286 seconds
+S1     15.10  engineer  Grid alarm, 285 seconds
+S1     16.10  engineer  Grid alarm, 284 seconds
+S1     17.10  engineer  Grid alarm, 283 seconds
+S1     18.10  engineer  Grid alarm, 282 seconds
+S1     19.10  engineer  Grid alarm, 281 seconds
+S1     20.10  engineer  Grid alarm, 280 seconds
+S1     21.10  engineer  Grid alarm, 279 seconds
+S1     22.10  engineer  Grid alarm, 278 seconds
+S1     23.10  engineer  Grid alarm, 277 seconds
+S1     24.10  engineer  Grid alarm, 276 seconds
+S1     25.10  engineer  Grid alarm, 275 seconds
+S1     26.10  engineer  Grid alarm, 274 seconds
+S1     27.10  engineer  Grid alarm, 273 seconds
+S1     28.10  engineer  Grid alarm, 272 seconds
+S1     29.10  engineer  Grid alarm, 271 seconds
+S1     30.10  engineer  Grid alarm, 270 seconds
+S1     31.10  engineer  Grid alarm, 269 seconds
+S1     32.10  engineer  Grid alarm, 268 seconds
+S1     33.10  engineer  Grid alarm, 267 seconds
+S1     34.10  engineer  Grid alarm, 266 seconds
+S1     35.10  engineer  Grid alarm, 265 seconds
+S1     36.10  engineer  Grid alarm, 264 seconds
+S1     37.10  engineer  Grid alarm, 263 seconds
+S1     38.10  engineer  Grid alarm, 262 seconds
+S1     39.10  engineer  Grid alarm, 261 seconds
+S1     40.10  engineer  Grid alarm, 260 seconds
+S1     41.10  engineer  Grid alarm, 259 seconds
+S1     42.10  engineer  Grid alarm, 258 seconds
+S1     43.10  engineer  Grid alarm, 257 seconds
 S1     44.08  engineer  Plan: Full tanks, one stop, lap 3, fuel only. You can box up to 20 laps early
 S1     45.20  engineer  2
 S1     46.12  engineer  1

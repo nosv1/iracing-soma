@@ -1,6 +1,36 @@
 S2     55.93  engineer  Strength of field 1903. You're 20th of 30 by iRating
 S2     55.93  engineer  P15 or better gains iRating
-S2     59.08  engineer  1 minute until gridding closes
+S2     56.03  engineer  Grid alarm, 63 seconds
+S2     57.07  engineer  Grid alarm, 62 seconds
+S2     58.07  engineer  Grid alarm, 61 seconds
+S2     59.08  engineer  Grid alarm, 60 seconds
+S2     60.08  engineer  Grid alarm, 59 seconds
+S2     61.08  engineer  Grid alarm, 58 seconds
+S2     62.08  engineer  Grid alarm, 57 seconds
+S2     63.08  engineer  Grid alarm, 56 seconds
+S2     64.08  engineer  Grid alarm, 55 seconds
+S2     65.08  engineer  Grid alarm, 54 seconds
+S2     66.08  engineer  Grid alarm, 53 seconds
+S2     67.08  engineer  Grid alarm, 52 seconds
+S2     68.08  engineer  Grid alarm, 51 seconds
+S2     69.08  engineer  Grid alarm, 50 seconds
+S2     70.08  engineer  Grid alarm, 49 seconds
+S2     71.08  engineer  Grid alarm, 48 seconds
+S2     72.08  engineer  Grid alarm, 47 seconds
+S2     73.08  engineer  Grid alarm, 46 seconds
+S2     74.08  engineer  Grid alarm, 45 seconds
+S2     75.08  engineer  Grid alarm, 44 seconds
+S2     76.08  engineer  Grid alarm, 43 seconds
+S2     77.08  engineer  Grid alarm, 42 seconds
+S2     78.08  engineer  Grid alarm, 41 seconds
+S2     79.08  engineer  Grid alarm, 40 seconds
+S2     80.08  engineer  Grid alarm, 39 seconds
+S2     81.08  engineer  Grid alarm, 38 seconds
+S2     82.08  engineer  Grid alarm, 37 seconds
+S2     83.08  engineer  Grid alarm, 36 seconds
+S2     84.08  engineer  Grid alarm, 35 seconds
+S2     85.08  engineer  Grid alarm, 34 seconds
+S2     86.08  engineer  Grid alarm, 33 seconds
 S2     89.07  engineer  30 seconds
 S2    104.10  engineer  15 seconds
 S2    109.10  engineer  10 seconds

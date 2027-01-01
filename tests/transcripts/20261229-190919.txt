@@ -111,7 +111,80 @@ S1   1140.07  engineer  1 minute left in qualifying
 S1   1348.87  engineer  Qualified P12, 1.2 off P1
 S2      1.13  engineer  session changed
 S2      1.13  engineer  Gridding has started
-S2     59.07  engineer  1 minute until gridding closes
+S2      2.03  engineer  Grid alarm, 117 seconds
+S2      3.03  engineer  Grid alarm, 116 seconds
+S2      4.03  engineer  Grid alarm, 115 seconds
+S2      5.03  engineer  Grid alarm, 114 seconds
+S2      6.05  engineer  Grid alarm, 113 seconds
+S2      7.05  engineer  Grid alarm, 112 seconds
+S2      8.05  engineer  Grid alarm, 111 seconds
+S2      9.05  engineer  Grid alarm, 110 seconds
+S2     10.05  engineer  Grid alarm, 109 seconds
+S2     11.07  engineer  Grid alarm, 108 seconds
+S2     12.07  engineer  Grid alarm, 107 seconds
+S2     13.07  engineer  Grid alarm, 106 seconds
+S2     14.07  engineer  Grid alarm, 105 seconds
+S2     15.07  engineer  Grid alarm, 104 seconds
+S2     16.07  engineer  Grid alarm, 103 seconds
+S2     17.07  engineer  Grid alarm, 102 seconds
+S2     18.07  engineer  Grid alarm, 101 seconds
+S2     19.07  engineer  Grid alarm, 100 seconds
+S2     20.07  engineer  Grid alarm, 99 seconds
+S2     21.07  engineer  Grid alarm, 98 seconds
+S2     22.07  engineer  Grid alarm, 97 seconds
+S2     23.07  engineer  Grid alarm, 96 seconds
+S2     24.07  engineer  Grid alarm, 95 seconds
+S2     25.07  engineer  Grid alarm, 94 seconds
+S2     26.07  engineer  Grid alarm, 93 seconds
+S2     27.07  engineer  Grid alarm, 92 seconds
+S2     28.07  engineer  Grid alarm, 91 seconds
+S2     29.07  engineer  Grid alarm, 90 seconds
+S2     30.07  engineer  Grid alarm, 89 seconds
+S2     31.07  engineer  Grid alarm, 88 seconds
+S2     32.07  engineer  Grid alarm, 87 seconds
+S2     33.07  engineer  Grid alarm, 86 seconds
+S2     34.07  engineer  Grid alarm, 85 seconds
+S2     35.07  engineer  Grid alarm, 84 seconds
+S2     36.07  engineer  Grid alarm, 83 seconds
+S2     37.07  engineer  Grid alarm, 82 seconds
+S2     38.07  engineer  Grid alarm, 81 seconds
+S2     39.07  engineer  Grid alarm, 80 seconds
+S2     40.07  engineer  Grid alarm, 79 seconds
+S2     41.07  engineer  Grid alarm, 78 seconds
+S2     42.07  engineer  Grid alarm, 77 seconds
+S2     43.07  engineer  Grid alarm, 76 seconds
+S2     44.07  engineer  Grid alarm, 75 seconds
+S2     45.07  engineer  Grid alarm, 74 seconds
+S2     46.07  engineer  Grid alarm, 73 seconds
+S2     47.07  engineer  Grid alarm, 72 seconds
+S2     48.07  engineer  Grid alarm, 71 seconds
+S2     49.07  engineer  Grid alarm, 70 seconds
+S2     50.07  engineer  Grid alarm, 69 seconds
+S2     51.07  engineer  Grid alarm, 68 seconds
+S2     52.07  engineer  Grid alarm, 67 seconds
+S2     53.07  engineer  Grid alarm, 66 seconds
+S2     54.07  engineer  Grid alarm, 65 seconds
+S2     55.07  engineer  Grid alarm, 64 seconds
+S2     56.07  engineer  Grid alarm, 63 seconds
+S2     57.07  engineer  Grid alarm, 62 seconds
+S2     58.07  engineer  Grid alarm, 61 seconds
+S2     59.07  engineer  Grid alarm, 60 seconds
+S2     60.07  engineer  Grid alarm, 59 seconds
+S2     61.07  engineer  Grid alarm, 58 seconds
+S2     62.07  engineer  Grid alarm, 57 seconds
+S2     63.07  engineer  Grid alarm, 56 seconds
+S2     64.07  engineer  Grid alarm, 55 seconds
+S2     65.07  engineer  Grid alarm, 54 seconds
+S2     66.07  engineer  Grid alarm, 53 seconds
+S2     67.07  engineer  Grid alarm, 52 seconds
+S2     68.07  engineer  Grid alarm, 51 seconds
+S2     69.07  engineer  Grid alarm, 50 seconds
+S2     70.07  engineer  Grid alarm, 49 seconds
+S2     71.07  engineer  Grid alarm, 48 seconds
+S2     72.07  engineer  Grid alarm, 47 seconds
+S2     73.07  engineer  Grid alarm, 46 seconds
+S2     74.07  engineer  Grid alarm, 45 seconds
+S2     75.07  engineer  Grid alarm, 44 seconds
 S2     75.45  engineer  Plan: Full, then even with spare, 2 stops, laps 25 and 44, tyres at 25. You can box up to 23 laps early
 S2     75.45  engineer  Strength of field 2350. You're 22nd of 28 by iRating
 S2     75.45  engineer  P16 or better gains iRating

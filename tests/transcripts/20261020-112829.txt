@@ -22,6 +22,11 @@ S1    336.10  engineer  Down to P5
 S1    481.20  engineer  Qualified P5, 0.9 off P1
 S2      1.17  engineer  session changed
 S2      1.17  engineer  Gridding has started
+S2      2.07  engineer  Grid alarm, 117 seconds
+S2      3.07  engineer  Grid alarm, 116 seconds
+S2      4.07  engineer  Grid alarm, 115 seconds
+S2      5.07  engineer  Grid alarm, 114 seconds
+S2      6.07  engineer  Grid alarm, 113 seconds
 S2      6.95  engineer  Incident allowance, 3x
 S2      6.95  engineer  Strength of field 1921. You're 12th of 12 by iRating
 S2      6.95  engineer  P6 or better gains iRating

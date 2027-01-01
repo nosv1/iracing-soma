@@ -17,6 +17,15 @@ S1    383.85  engineer  Meatball
 S1    481.17  engineer  Qualified P7, 1.0 off P1
 S2      1.12  engineer  session changed
 S2      1.12  engineer  Gridding has started
+S2      2.02  engineer  Grid alarm, 117 seconds
+S2      3.02  engineer  Grid alarm, 116 seconds
+S2      4.02  engineer  Grid alarm, 115 seconds
+S2      5.02  engineer  Grid alarm, 114 seconds
+S2      6.03  engineer  Grid alarm, 113 seconds
+S2      7.03  engineer  Grid alarm, 112 seconds
+S2      8.03  engineer  Grid alarm, 111 seconds
+S2      9.03  engineer  Grid alarm, 110 seconds
+S2     10.03  engineer  Grid alarm, 109 seconds
 S2     10.22  engineer  Incident allowance, 9x
 S2     10.22  engineer  Strength of field 2039. You're 13th of 24 by iRating
 S2     10.22  engineer  P13 or better gains iRating

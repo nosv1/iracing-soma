@@ -24,6 +24,37 @@ S1    246.80  engineer  Down to P20
 S1    301.10  engineer  Qualified P20, 0.9 off P1, 0.2 off P15 for iRating
 S2      1.07  engineer  session changed
 S2      1.07  engineer  Gridding has started
+S2      2.07  engineer  Grid alarm, 117 seconds
+S2      3.07  engineer  Grid alarm, 116 seconds
+S2      4.07  engineer  Grid alarm, 115 seconds
+S2      5.07  engineer  Grid alarm, 114 seconds
+S2      6.07  engineer  Grid alarm, 113 seconds
+S2      7.07  engineer  Grid alarm, 112 seconds
+S2      8.07  engineer  Grid alarm, 111 seconds
+S2      9.07  engineer  Grid alarm, 110 seconds
+S2     10.07  engineer  Grid alarm, 109 seconds
+S2     11.07  engineer  Grid alarm, 108 seconds
+S2     12.07  engineer  Grid alarm, 107 seconds
+S2     13.07  engineer  Grid alarm, 106 seconds
+S2     14.07  engineer  Grid alarm, 105 seconds
+S2     15.07  engineer  Grid alarm, 104 seconds
+S2     16.07  engineer  Grid alarm, 103 seconds
+S2     17.07  engineer  Grid alarm, 102 seconds
+S2     18.07  engineer  Grid alarm, 101 seconds
+S2     19.07  engineer  Grid alarm, 100 seconds
+S2     20.07  engineer  Grid alarm, 99 seconds
+S2     21.07  engineer  Grid alarm, 98 seconds
+S2     22.07  engineer  Grid alarm, 97 seconds
+S2     23.07  engineer  Grid alarm, 96 seconds
+S2     24.07  engineer  Grid alarm, 95 seconds
+S2     25.07  engineer  Grid alarm, 94 seconds
+S2     26.07  engineer  Grid alarm, 93 seconds
+S2     27.07  engineer  Grid alarm, 92 seconds
+S2     28.07  engineer  Grid alarm, 91 seconds
+S2     29.07  engineer  Grid alarm, 90 seconds
+S2     30.07  engineer  Grid alarm, 89 seconds
+S2     31.07  engineer  Grid alarm, 88 seconds
+S2     32.07  engineer  Grid alarm, 87 seconds
 S2     32.65  engineer  Strength of field 1708. You're 19th of 28 by iRating
 S2     32.65  engineer  P15 or better gains iRating
 S2     59.07  engineer  1 minute until gridding closes

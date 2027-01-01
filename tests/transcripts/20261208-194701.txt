@@ -19,6 +19,27 @@ S1    373.15  engineer  Off track, you're at 7x
 S1    447.05  engineer  Loss of control, you're at 9x
 S2      1.12  engineer  session changed
 S2      1.12  engineer  Gridding has started
+S2      2.02  engineer  Grid alarm, 117 seconds
+S2      3.02  engineer  Grid alarm, 116 seconds
+S2      4.02  engineer  Grid alarm, 115 seconds
+S2      5.02  engineer  Grid alarm, 114 seconds
+S2      6.02  engineer  Grid alarm, 113 seconds
+S2      7.02  engineer  Grid alarm, 112 seconds
+S2      8.02  engineer  Grid alarm, 111 seconds
+S2      9.02  engineer  Grid alarm, 110 seconds
+S2     10.02  engineer  Grid alarm, 109 seconds
+S2     11.02  engineer  Grid alarm, 108 seconds
+S2     12.02  engineer  Grid alarm, 107 seconds
+S2     13.02  engineer  Grid alarm, 106 seconds
+S2     14.02  engineer  Grid alarm, 105 seconds
+S2     15.02  engineer  Grid alarm, 104 seconds
+S2     16.02  engineer  Grid alarm, 103 seconds
+S2     17.02  engineer  Grid alarm, 102 seconds
+S2     18.02  engineer  Grid alarm, 101 seconds
+S2     19.02  engineer  Grid alarm, 100 seconds
+S2     20.02  engineer  Grid alarm, 99 seconds
+S2     21.02  engineer  Grid alarm, 98 seconds
+S2     22.02  engineer  Grid alarm, 97 seconds
 S2     22.10  engineer  Incident allowance, 8x
 S2     22.10  engineer  Strength of field 1719. You're 6th of 17 by iRating
 S2     22.10  engineer  P8 or better gains iRating

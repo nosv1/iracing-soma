@@ -11,7 +11,67 @@ S1    252.88  engineer  Down to P15
 S1    301.08  engineer  Qualified P15, 0.2 off P1, 0.1 off P11 for iRating
 S2      1.15  engineer  session changed
 S2      1.15  engineer  Gridding has started
-S2     60.05  engineer  1 minute until gridding closes
+S2      2.05  engineer  Grid alarm, 118 seconds
+S2      3.05  engineer  Grid alarm, 117 seconds
+S2      4.05  engineer  Grid alarm, 116 seconds
+S2      5.05  engineer  Grid alarm, 115 seconds
+S2      6.05  engineer  Grid alarm, 114 seconds
+S2      7.05  engineer  Grid alarm, 113 seconds
+S2      8.05  engineer  Grid alarm, 112 seconds
+S2      9.05  engineer  Grid alarm, 111 seconds
+S2     10.05  engineer  Grid alarm, 110 seconds
+S2     11.05  engineer  Grid alarm, 109 seconds
+S2     12.05  engineer  Grid alarm, 108 seconds
+S2     13.05  engineer  Grid alarm, 107 seconds
+S2     14.05  engineer  Grid alarm, 106 seconds
+S2     15.05  engineer  Grid alarm, 105 seconds
+S2     16.05  engineer  Grid alarm, 104 seconds
+S2     17.05  engineer  Grid alarm, 103 seconds
+S2     18.05  engineer  Grid alarm, 102 seconds
+S2     19.05  engineer  Grid alarm, 101 seconds
+S2     20.05  engineer  Grid alarm, 100 seconds
+S2     21.05  engineer  Grid alarm, 99 seconds
+S2     22.05  engineer  Grid alarm, 98 seconds
+S2     23.05  engineer  Grid alarm, 97 seconds
+S2     24.05  engineer  Grid alarm, 96 seconds
+S2     25.05  engineer  Grid alarm, 95 seconds
+S2     26.05  engineer  Grid alarm, 94 seconds
+S2     27.05  engineer  Grid alarm, 93 seconds
+S2     28.05  engineer  Grid alarm, 92 seconds
+S2     29.05  engineer  Grid alarm, 91 seconds
+S2     30.05  engineer  Grid alarm, 90 seconds
+S2     31.05  engineer  Grid alarm, 89 seconds
+S2     32.05  engineer  Grid alarm, 88 seconds
+S2     33.05  engineer  Grid alarm, 87 seconds
+S2     34.05  engineer  Grid alarm, 86 seconds
+S2     35.05  engineer  Grid alarm, 85 seconds
+S2     36.05  engineer  Grid alarm, 84 seconds
+S2     37.05  engineer  Grid alarm, 83 seconds
+S2     38.05  engineer  Grid alarm, 82 seconds
+S2     39.05  engineer  Grid alarm, 81 seconds
+S2     40.05  engineer  Grid alarm, 80 seconds
+S2     41.05  engineer  Grid alarm, 79 seconds
+S2     42.05  engineer  Grid alarm, 78 seconds
+S2     43.05  engineer  Grid alarm, 77 seconds
+S2     44.05  engineer  Grid alarm, 76 seconds
+S2     45.05  engineer  Grid alarm, 75 seconds
+S2     46.05  engineer  Grid alarm, 74 seconds
+S2     47.05  engineer  Grid alarm, 73 seconds
+S2     48.05  engineer  Grid alarm, 72 seconds
+S2     49.05  engineer  Grid alarm, 71 seconds
+S2     50.05  engineer  Grid alarm, 70 seconds
+S2     51.05  engineer  Grid alarm, 69 seconds
+S2     52.05  engineer  Grid alarm, 68 seconds
+S2     53.05  engineer  Grid alarm, 67 seconds
+S2     54.05  engineer  Grid alarm, 66 seconds
+S2     55.05  engineer  Grid alarm, 65 seconds
+S2     56.05  engineer  Grid alarm, 64 seconds
+S2     57.05  engineer  Grid alarm, 63 seconds
+S2     58.05  engineer  Grid alarm, 62 seconds
+S2     59.05  engineer  Grid alarm, 61 seconds
+S2     60.05  engineer  Grid alarm, 60 seconds
+S2     61.05  engineer  Grid alarm, 59 seconds
+S2     62.05  engineer  Grid alarm, 58 seconds
 S2     62.25  engineer  Incident allowance, 2x
 S2     62.25  engineer  Plan: Full tanks, no stop, fuel to the end
 S2     62.25  engineer  Strength of field 1731. You're 18th of 21 by iRating
