@@ -22,6 +22,7 @@ internal static class AskRequests
         new(["race update"], AskSubject.Race, [Piece.RaceAround, Piece.RaceClock]),
         new(["fuel update"], AskSubject.You, [Piece.YourFuel]),
         new(["strategy update"], AskSubject.You, [Piece.YourStint]),
+        new(["throw caution", "throw a caution", "full course yellow"], AskSubject.Admin, [Piece.AdminCaution], $"{AdminCommands.DefaultMacro}"),
     ];
 
     /// <summary>Lower case, letters, digits and single spaces: how phrases and questions are compared. An apostrophe joins its
@@ -74,6 +75,10 @@ internal static class AskRequests
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(player);
+        if (request.About == AskSubject.Admin)
+        {
+            return AdminCommands.Plan(request, session);
+        }
         if (session.PlayerCar is null)
         {
             return "You're not in the car.";
@@ -143,6 +148,8 @@ internal static class AskRequests
             {
                 AskSubject.NamedCar => (r.Who ?? "").Trim() is { Length: <= MaxPhraseChars } who ? who : "",
                 AskSubject.Place => int.TryParse(r.Who, out int place) && place is > 0 and <= MaxPlace ? $"{place}" : "",
+                AskSubject.Admin => int.TryParse(r.Who, out int macro) && macro is >= AdminCommands.FirstMacro and <= AdminCommands.LastMacro
+                    ? $"{macro}" : $"{AdminCommands.DefaultMacro}",
                 _ => "",
             },
         })];
@@ -231,4 +238,54 @@ internal static class SpokenWords
         }
         return digits > 0 && digits < word.Length && word[..digits].All(char.IsLetter) ? [word[..digits], word[digits..]] : [word];
     }
+}
+
+/// <summary>The Ask tab's admin commands (01-01, his: "can we make it a voice command? Like, throw caution?"): iRacing's chat
+/// macro in <see cref="AskRequest.Who"/> holds the admin command (!yellow$: the $ sends it), Soma fires it when he says the
+/// phrase. Live only, and never in an official race, where he isn't the admin and the chat is everyone's.</summary>
+internal static class AdminCommands
+{
+    /// <summary>iRacing's chat macros, as its options number them.</summary>
+    public const int FirstMacro = 1, LastMacro = 15;
+
+    /// <summary>The last slot, least likely to hold his own macros (Claude's).</summary>
+    public const int DefaultMacro = 15;
+
+    /// <summary>What Soma says when it has sent it.</summary>
+    public const string Thrown = "Caution thrown";
+
+    /// <summary>What the request will do, for the Ask tab (nothing is sent).</summary>
+    public static string Plan(AskRequest request, Session session)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(session);
+        string macro = Macro(request) is { } slot ? $"Fires iRacing chat macro {slot}; put !yellow$ in it." : "No chat macro set.";
+        return session.Info?.Weekend.IsOfficial == true ? $"Not in an official race. {macro}" : macro;
+    }
+
+    /// <summary>Heard on the key: sends the macro through <paramref name="send"/> (null: a replay, nothing sent) and says so.</summary>
+    public static string Run(AskRequest request, Session? session, Func<int, bool>? send)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (!request.Pieces.Contains(Piece.AdminCaution))
+        {
+            return "Nothing to do.";
+        }
+        if (send is null)
+        {
+            return "Not live, nothing sent.";
+        }
+        if (session?.Info?.Weekend.IsOfficial == true)
+        {
+            return "Not in an official race.";
+        }
+        if (Macro(request) is not { } slot)
+        {
+            return "No chat macro set.";
+        }
+        return send(slot) ? $"{Thrown}." : "Caution not sent.";
+    }
+
+    private static int? Macro(AskRequest request) =>
+        int.TryParse(request.Who, out int slot) && slot is >= FirstMacro and <= LastMacro ? slot : null;
 }

@@ -573,6 +573,7 @@ internal static class Program
             Priors = RacePriors.From(RaceDbPath, () => settings.Current.SavingLapPercent),
             SetPitService = live ? PitCommands.Set : null, // live only: never from a replay
             TickPitService = live ? PitCommands.Tick : null,
+            SendChatMacro = live ? PitCommands.ChatMacro : null, // the Ask tab's admin commands (01-01)
             Prepare = voice.Prepare, // an incident line renders during its settle (12-22)
         };
         return pipeline;
