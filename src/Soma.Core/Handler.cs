@@ -20,6 +20,15 @@ internal static class Handler
         Session session = HandleFrame(oldSession, player, frame);
         var facts = new List<EventFact>();
         facts.AddRange(HandleSessionEvents(session));
+        if (player is not null)
+        {
+            // "Debris" once per section (01-01, his): the flag blinks while he passes the debris, each lap it's there.
+            int debris = facts.FindIndex(f => f is FlagsChangedFact { NewFlag: SessionFlags.Debris });
+            if (!player.Debris.Update(session, cameOn: debris >= 0) && debris >= 0)
+            {
+                facts.RemoveAt(debris);
+            }
+        }
         if (player?.ClassStart.NewGreen == true)
         {
             facts.Add(new FlagsChangedFact(SessionFlags.Green)); // his class went (split start, 12-13)
@@ -205,8 +214,7 @@ internal static class Handler
         List<EventFact> facts = [.. flags.NewFlags
             .Where(flag => IsSpokenIn(session.SessionType, flag)
                 && !(flag == SessionFlags.Green && !session.ClassStarted) // his class's green comes later (12-13)
-                && !(flag == SessionFlags.Black && session.IsRace) // PenaltyWatch says it, with what's known (12-24)
-                && !(flag == SessionFlags.Debris && session.DebrisJustCleared)) // the same debris, blinking (01-01)
+                && !(flag == SessionFlags.Black && session.IsRace)) // PenaltyWatch says it, with what's known (12-24)
             .Select(flag => new FlagsChangedFact(flag, (flag & Yellows.Mask) != 0 ? cause : null))
             .DistinctBy(fact => fact.ToSpeech())]; // both yellows on one frame: one "Yellow"
         if ((flags.OldFlags & Yellows.Mask) != 0 && (flags.CurFlags & Yellows.Mask) == 0)

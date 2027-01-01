@@ -96,6 +96,7 @@ internal static class Program
         TrackMaps maps = StartTrackMaps();
         pipeline.TurnPicks = maps.TurnPicks; // turn numbers without his own (12-20)
         pipeline.OvalPlaces = maps.OvalPlacesOf; // where the pace car is (12-25)
+        pipeline.SectionCuts = new SectionCuts(RaceDbPath, () => settings.Current.TrackSections).For; // "Debris" once per section (01-01)
         var watch = new PracticeWatch(RaceDbPath, new BriefingSource(RaceDbPath, () => LiveCombo.From(pipeline.Info)), new PracticeWatchInputs(
             () => recorder?.Folder, () => LiveCombo.From(pipeline.Info), () => (pipeline.SessionType, pipeline.SessionState, pipeline.Weekend?.SubSessionId ?? 0),
             () => settings.Current, pipeline.Tell))

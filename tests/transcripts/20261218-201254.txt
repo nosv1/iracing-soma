@@ -92,7 +92,6 @@ S2    949.35  spotter   Car right
 S2    952.15  spotter   Clear
 S2    955.75  engineer  P9 to P10 group ahead, P10 is 0.2 a lap quicker, plus 38 iRating available
 S2    983.05  engineer  Fastest lap, P3, 1:46.40
-S2    986.45  engineer  Debris
 S2    996.95  engineer  Slowest ahead is P6, 0.4 quicker
 S2   1032.95  spotter   Car right
 S2   1034.65  spotter   Clear

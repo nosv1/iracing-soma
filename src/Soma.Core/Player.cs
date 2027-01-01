@@ -126,6 +126,9 @@ internal sealed class Player
     /// <summary>Cars further than this from him aren't in the call after he leaves the pits.</summary>
     public double AroundRangeS { get; set; } = AroundFact.DefaultRangeS;
     public BestLapWatch BestLaps { get; } = new();
+
+    /// <summary>"Debris" once per section (01-01, his).</summary>
+    public DebrisWatch Debris { get; } = new();
     public QualifyingWatch Qualifying { get; } = new();
 
     /// <summary>Whether iRacing kept his last lap.</summary>

@@ -125,8 +125,7 @@ S2    406.33  spotter   Clear
 S2    456.03  engineer  Rain getting heavier, now light. Track is moderately wet, it'll get wetter
 S2    461.43  engineer  Prototype approaching, 5 seconds
 S2    504.53  engineer  3 seconds
-S2    508.13  engineer  Debris
-S2    535.65  engineer  1 second to approaching prototype
+S2    535.65  engineer  1 second
 S2    553.55  spotter   Car left
 S2    555.45  spotter   Clear
 S2    612.15  engineer  Short 52 laps on fuel, more than one stop

@@ -344,6 +344,9 @@ internal sealed class Pipeline(
     /// <summary>Soma's turn picks for a track without his own (12-20), from its map. Set once at startup; null in a replay.</summary>
     public Func<int, double[]>? TurnPicks { get; set; }
 
+    /// <summary>A track's sections (his, else Soma's), for "Debris" once per section (01-01); empty until worked out.</summary>
+    public Func<int, IReadOnlyList<double>>? SectionCuts { get; set; }
+
     /// <summary>The same for the pit exit call alone (12-24), so a replay can have it without the turn numbers being
     /// said; null: <see cref="TurnPicks"/>.</summary>
     public Func<int, double[]>? PitExitTurns { get; set; }
@@ -854,6 +857,7 @@ internal sealed class Pipeline(
         {
             _player.PitExits.Turns = TrackTurnsSaved.For((current ?? Defaults).TrackTurns, frame.Info.Weekend.TrackId, PitExitTurns ?? TurnPicks);
             _player.Qualifying.Spots = (current ?? Defaults).SpotsFor(frame.Info.Weekend.TrackId);
+            _player.Debris.Cuts = SectionCuts?.Invoke(frame.Info.Weekend.TrackId) ?? [];
             bool newEvent = _freshSession;
             FrameResult packet = Handler.OnFrame(newEvent ? null : _session, frame, _player);
             _freshSession = false;

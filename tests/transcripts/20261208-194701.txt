@@ -120,7 +120,6 @@ S2   1035.33  engineer  Debris
 S2   1049.83  engineer  5 minutes left
 S2   1104.13  engineer  Fastest lap, P1, 1:27.72
 S2   1117.83  engineer  Off track, you're at 14x, 6 over your allowance, keep it clean
-S2   1125.83  engineer  Debris
 S2   1140.43  engineer  3 laps to go
 S2   1317.43  engineer  Off track, you're at 15x, 7 over your allowance, keep it clean
 S2   1321.03  engineer  Last lap

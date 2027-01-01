@@ -226,9 +226,7 @@ S2   1807.75  spotter   2 cars coming, at turn 1 with you
 S2   1939.65  engineer  P9 ahead, they're 0.4 a lap quicker, plus 41 iRating available
 S2   1972.07  engineer  Debris
 S2   2020.07  engineer  P8 ahead, they're 0.4 a lap quicker, plus 48 iRating available
-S2   2095.77  engineer  Debris
 S2   2180.17  engineer  5 laps to go
-S2   2252.07  engineer  Debris
 S2   2346.67  spotter   Car left
 S2   2347.07  spotter   Clear
 S2   2349.27  engineer  Contact, you're at 7x, 3 over your allowance, keep it clean
