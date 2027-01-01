@@ -13,6 +13,10 @@ internal sealed class LinesAhead : IDisposable
 
     private const int IdleWaitMs = 1000;
 
+    /// <summary>A line due now waits this long for its sentence rendering ahead, then renders it itself (01-01: the wait had no
+    /// limit, and a render that never finished held the engineer with it).</summary>
+    public const int TakeLimitMs = 3000;
+
     private sealed class Part(string text)
     {
         public string Text { get; } = text;
@@ -91,7 +95,16 @@ internal sealed class LinesAhead : IDisposable
                 return null;
             }
         }
-        return part?.Done.Task.GetAwaiter().GetResult();
+        if (part is null)
+        {
+            return null;
+        }
+        if (!part.Done.Task.Wait(TakeLimitMs))
+        {
+            Log.Info($"line rendering ahead not ready in {TakeLimitMs / 1000} s, rendered when said: {text}");
+            return null;
+        }
+        return part.Done.Task.Result;
     }
 
     /// <summary>Forgets everything: the voice or its speed changed.</summary>

@@ -118,6 +118,7 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bf-rows .bf-ev ul{margin:6px 0 2px;padding-left:18px;font-variant-numeric:tabular-nums}
 .bf-rows .bf-ev li{display:list-item;padding:2px 0;border:0;overflow-wrap:anywhere}
 .chip.on{border-color:var(--ok);color:var(--ok)}
+.chip.warn{border-color:var(--red);color:var(--red);font-weight:600} /* the engineer's voice stuck (01-01) */
 .banner{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--redsoft);font-size:15px}
 .banner[hidden]{display:none}
 section{padding:22px 0}
@@ -340,7 +341,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   <header class="pagehead" id="pagehead">
   <div class="top">
     <h1>Soma</h1>
-    <div class="chips"><span class="chip" id="st-ir">iRacing: <b>waiting</b></span><span class="chip" id="st-rec">Recording: <b>off</b></span><span class="chip" id="st-built">Build: <b>?</b></span></div>
+    <div class="chips"><span class="chip" id="st-ir">iRacing: <b>waiting</b></span><span class="chip" id="st-rec">Recording: <b>off</b></span><span class="chip" id="st-built">Build: <b>?</b></span><span class="chip warn" id="st-voice" role="alert" hidden></span></div>
     <div class="fresh"><button type="button" id="refresh" title="Reads the session you're in into races.db now, in any session: the briefing, debrief and track pages update where you are">Refresh</button><span id="fresh-note" role="status"></span></div>
     <nav class="tabs" role="tablist" aria-label="Settings pages">
       <button type="button" role="tab" data-page="panel">Panel</button>
@@ -1430,6 +1431,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const ir = $("st-ir"); ir.classList.toggle("on", !!st.iracing); ir.innerHTML = `iRacing: <b>${st.iracing ? "connected" : "waiting"}</b>`;
     const rec = $("st-rec"); rec.classList.toggle("on", !!st.recording);
     $("st-built").innerHTML = `Build: <b>${esc(st.built || "?")}</b>`;
+    $("st-voice").hidden = !st.voiceTrouble; $("st-voice").textContent = st.voiceTrouble || "";
     rec.innerHTML = `Recording: <b>${st.recording ? esc(String(st.recording).split(/[\\/]/).pop()) : "off"}</b>`;
     drawNeeds(); drawFresh();
   }

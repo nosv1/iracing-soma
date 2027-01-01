@@ -110,7 +110,7 @@ internal static class Program
         pipeline.Settled = () => _ = refresh.Start(); // in his box or out of the car: one read (one running already reads the same)
         using WebUi? ui = TryStartUi(
             settings,
-            () => Status(live, recorder, started, pipeline, said, refresh, watch, asked.Ears?.Status),
+            () => Status(live, recorder, started, pipeline, said, refresh, watch, asked.Ears?.Status, engineer.Trouble),
             (name, speed) => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 ahead is 0.9 seconds.", name, speed)),
             stop.Cancel,
             maps,
@@ -186,8 +186,9 @@ internal static class Program
 
     /// <summary>What the settings page shows at the top, and the track it sets spots for.</summary>
     private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said,
-        LiveRefresh refresh, PracticeWatch watch, string? hearing) => new
+        LiveRefresh refresh, PracticeWatch watch, string? hearing, string? voiceTrouble) => new
     {
+        voiceTrouble, // the engineer's voice stuck or reloaded, in red in the header (01-01, his: "mission critical")
         hearing = hearing ?? "off in a replay that isn't played in real time", // voice requests on or off, and why (12-30)
         iracing = live?.IsConnected ?? false,
         recording = recorder?.Folder,
