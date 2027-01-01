@@ -110,6 +110,7 @@ S2    373.30  spotter   Car right
 S2    373.70  spotter   Clear
 S2    386.00  spotter   Car right
 S2    389.30  spotter   Clear
+S2    390.80  engineer  Prototype approaching, 5 seconds
 S2    443.20  engineer  Pace car is rolling, 46 seconds behind you
 S2    546.50  engineer  Debris
 S2    774.30  engineer  Yellow, 3 cars. P26 caused it

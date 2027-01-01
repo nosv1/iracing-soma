@@ -223,9 +223,10 @@ Since 12-28 (his, after Road America) it's counted as the faster cars are, one s
 - **A bunch is one call:** lappers each within 2 s of the next (a setting): "P5 and 1 more lapping you, 5 seconds back".
 - **Each mark once, until the car drops out of the 8 s window** ("once per car, until that number changes"): Ruiz hovering about
   5 s back was "lapping you, 5 seconds back" three times in two minutes.
-- **After a start or a caution**, a car first seen inside the window isn't counted until it drops out (12-09 Pocono, restarting
-  beside the leaders). **Off pit road**, the cars already close are counted at once: at Road America they caught him in the
-  lane and were never counted.
+- **First seen inside the window**, a car isn't counted until it drops out (12-09 Pocono, restarting beside the leaders),
+  **except one out of the pits in the last 30 s**: counted at once, at its gap (01-01 Motegi: two prototypes left the pits 2 s
+  behind him and passed a lap later, never said). **Off pit road**, the cars already close are counted at once: at Road
+  America they caught him in the lane and were never counted.
 - **Not while he's told to wait** (his, 12-28: "I'm in a don't get killed by rejoin state"): from the trouble until he sets off
   again or drives on (not until he's up to speed: in the 12-20 race he drove on slowly for 100 s with prototypes passing); then
   the cars already close are counted at once, as off pit road.
@@ -263,7 +264,8 @@ paces against mine". `Approach.cs`.
 - **After another call** the count says what it's counting (his): "3 seconds to approaching prototype". The lapping car's and
   the hot lap's countdown say their whole line again.
 - Counted as the lapping car is (12-28, one shared count): only the nearest; each mark once until it drops out of the watch
-  window; first seen inside the window after a start or a caution, not counted until it drops out; off pit road and after the
+  window; first seen inside the window, not counted until it drops out, unless it left the pits in the last 30 s (01-01); off
+  pit road and after the
   rejoin call, counted at once; first counted inside the marks, said at its gap.
 - On his out lap in practice "Hot lap behind" speaks instead.
 - A car on its first laps counts too (12-25): another class at once, his own class once Soma has timed a lap of it.
