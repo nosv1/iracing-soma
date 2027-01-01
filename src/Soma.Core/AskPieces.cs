@@ -12,6 +12,10 @@ internal enum AskSubject
     NamedCar,
     You,
     Race,
+    /// <summary>His iRating in this race (01-01, his: "I need iRating facts").</summary>
+    IRating,
+    /// <summary>His incidents and what this race allows (01-01, his: "incident allowance facts").</summary>
+    Incidents,
 }
 
 /// <summary>Which pieces a subject offers: every car subject offers the same ones.</summary>
@@ -20,6 +24,8 @@ internal enum PieceGroup
     Car,
     You,
     Race,
+    IRating,
+    Incidents,
 }
 
 /// <summary>One thing Soma can tell him, as its own entry (his, 12-28: "generate it from the code ... new calls without having
@@ -36,6 +42,7 @@ internal enum Piece
     CarNumber,
     CarLastStop,
     CarLapsSinceStop,
+    CarIRating,
     YourPlace,
     YourFuel,
     YourLapsLeft,
@@ -46,6 +53,13 @@ internal enum Piece
     RaceClock,
     RaceLeader,
     RaceInPits,
+    IRatingPlace,
+    IRatingPlaceUp,
+    IRatingLine,
+    IRatingField,
+    IncidentsCount,
+    IncidentsAllowance,
+    IncidentsPenalty,
 }
 
 /// <summary>The race as it stands, for a piece: <paramref name="Car"/> is the request's car (null for him and the race, or
@@ -70,6 +84,7 @@ internal static class AskPieces
         new(Piece.CarNumber, PieceGroup.Car, "Car number", n => CarSaid.Entry(n)?.CarNumber is { Length: > 0 } number ? $"number {number}" : null),
         new(Piece.CarLastStop, PieceGroup.Car, "Last stop", n => CarSaid.LastStop(n)),
         new(Piece.CarLapsSinceStop, PieceGroup.Car, "Laps since its stop", n => n.Car is { } c && n.Player.CarPits.LastStopOf(c.Idx) is { } stop ? CarSaid.LapsSince(stop, c.EventLapsCompleted) : null),
+        new(Piece.CarIRating, PieceGroup.Car, "iRating", n => CarSaid.Entry(n)?.IRating is > 0 and { } ir ? $"{ir} iRating" : null),
         new(Piece.YourPlace, PieceGroup.You, "Place", n => n.Session.PlayerCar is { Position: > 0 } me ? EventFact.YoureAt(me.Position) : null),
         new(Piece.YourFuel, PieceGroup.You, "Fuel", n => n.Player.Fuel.Now(n.Session)?.ToSpeech()),
         new(Piece.YourLapsLeft, PieceGroup.You, "Laps left", n => n.Session.HisLapsLeft is { } left ? (left == 1 ? "1 lap left" : $"{left} laps left") : null),
@@ -80,6 +95,13 @@ internal static class AskPieces
         new(Piece.RaceClock, PieceGroup.Race, "Laps or time left", n => n.Clock.Length > 0 ? n.Clock : null),
         new(Piece.RaceLeader, PieceGroup.Race, "Leader", n => CarSaid.Leader(n.Session)),
         new(Piece.RaceInPits, PieceGroup.Race, "Cars in the pits", n => CarSaid.InPits(n.Session)),
+        new(Piece.IRatingPlace, PieceGroup.IRating, "Your place now", n => n.Session.PlayerCar is { Position: > 0 } me ? RatingSaid.At(n.Session, me.Position) : null),
+        new(Piece.IRatingPlaceUp, PieceGroup.IRating, "One place up", n => n.Session.PlayerCar is { Position: > 1 } me ? RatingSaid.At(n.Session, me.Position - 1) : null),
+        new(Piece.IRatingLine, PieceGroup.IRating, "The line", n => RatingSaid.Field(n.Session) is { } f ? new IRatingLineFact(IRating.BreakEvenPosition(f.Ratings, f.Me), f.Ratings.Count).ToSpeech() : null),
+        new(Piece.IRatingField, PieceGroup.IRating, "Strength of field", n => RatingSaid.Field(n.Session) is { } f ? new StrengthOfFieldFact(f.StrengthOfField, f.MyRank, f.Ratings.Count).ToSpeech() : null),
+        new(Piece.IncidentsCount, PieceGroup.Incidents, "Your incidents", n => RatingSaid.Incidents(n)),
+        new(Piece.IncidentsAllowance, PieceGroup.Incidents, "This race's allowance", n => n.Player.Incidents.Allowance is { } a ? new IncidentAllowanceFact(a).ToSpeech() : null),
+        new(Piece.IncidentsPenalty, PieceGroup.Incidents, "Next penalty", n => RatingSaid.Penalty(n.Session)),
     ];
 
     /// <summary>Each subject as the Ask tab names it, in its order.</summary>
@@ -90,6 +112,8 @@ internal static class AskPieces
         (AskSubject.NamedCar, "A car"),
         (AskSubject.You, "You"),
         (AskSubject.Race, "The race"),
+        (AskSubject.IRating, "iRating"),
+        (AskSubject.Incidents, "Incidents"),
     ];
 
     /// <summary>The group a subject's pieces come from.</summary>
@@ -97,6 +121,8 @@ internal static class AskPieces
     {
         AskSubject.You => PieceGroup.You,
         AskSubject.Race => PieceGroup.Race,
+        AskSubject.IRating => PieceGroup.IRating,
+        AskSubject.Incidents => PieceGroup.Incidents,
         _ => PieceGroup.Car,
     };
 
@@ -230,4 +256,50 @@ internal static class CarSaid
     private static string Laps(int laps) => laps == 1 ? "1 lap" : $"{laps} laps";
 
     private static string? NullIfEmpty(this string text) => text.Length > 0 ? text : null;
+}
+
+/// <summary>How the iRating and incident pieces are worked out (01-01, his), in the words of the calls that say them.</summary>
+internal static class RatingSaid
+{
+    /// <summary>His class's rated field; null outside a race or with under two rated drivers.</summary>
+    public static FieldRatings? Field(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return session.IsRace && session.Info is { } info ? FieldRatings.From(info) : null;
+    }
+
+    /// <summary>"P26, minus 67 iRating": what finishing in that place is worth (an estimate, as the pass calls say it).</summary>
+    public static string? At(Session session, int position)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (!session.IsRace || PassWatch.IRatingAt(session, position) is not { } total)
+        {
+            return null;
+        }
+        long points = (long)Math.Round(total, MidpointRounding.AwayFromZero);
+        return $"P{position}, {(points >= 0 ? "plus" : "minus")} {Math.Abs(points)} iRating";
+    }
+
+    /// <summary>"You're at 3x, 6x left": his count, and what's left of this race's allowance once it's worked out.</summary>
+    public static string? Incidents(AskNow now)
+    {
+        ArgumentNullException.ThrowIfNull(now);
+        int count = now.Session.PlayerIncidents;
+        if (count < 0)
+        {
+            return null;
+        }
+        return $"You're at {count}x" + (now.Player.Incidents.Allowance is { } allowance ? IncidentFact.Allowance(allowance - count) : "");
+    }
+
+    /// <summary>"5 to the penalty, at 17x": the next line this race draws; null when it has none.</summary>
+    public static string? Penalty(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (!session.IsRace || session.PlayerIncidents < 0 || session.IncidentLimits.NextLine(session.PlayerIncidents) is not { } next)
+        {
+            return null;
+        }
+        return $"{next.At - session.PlayerIncidents} to the {(next.IsDq ? "DQ" : "penalty")}, at {next.At}x";
+    }
 }

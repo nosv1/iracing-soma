@@ -65,6 +65,32 @@ public class AskRequestsTests
         Assert.Contains("Lap 5 · 12:34 left", said["race update"], StringComparison.Ordinal);
     }
 
+    /// <summary>The iRating and Incidents subjects (01-01, his: "I need iRating facts, as well as incident allowance facts"),
+    /// from a recorded race: in the words of the calls that say them on the grid and at an incident.</summary>
+    [Fact]
+    public void IRatingAndIncidentsAnswerFromARace()
+    {
+        var player = new Player(new PlayerConstants([]));
+        Session? session = null;
+        foreach (Frame frame in Recordings.Loader("michigan_incidents_unposted").Frames())
+        {
+            session = Handler.OnFrame(session, frame, player).Session;
+        }
+        Session race = session ?? throw new InvalidOperationException("no frames");
+        int place = race.PlayerCar!.Position;
+        var rating = new AskRequest(["irating update"], AskSubject.IRating, [Piece.IRatingPlace, Piece.IRatingPlaceUp, Piece.IRatingLine, Piece.IRatingField]);
+        var incidents = new AskRequest(["incidents"], AskSubject.Incidents, [Piece.IncidentsCount, Piece.IncidentsAllowance, Piece.IncidentsPenalty]);
+        var ahead = new AskRequest(["irating ahead"], AskSubject.CarAhead, [Piece.CarIRating]);
+
+        string ir = AskRequests.Answer(rating, race, player, ("", 2.0));
+        string inc = AskRequests.Answer(incidents, race, player, ("", 2.0));
+        string car = AskRequests.Answer(ahead, race, player, ("", 2.0));
+
+        Assert.Matches($@"^P{place}, (plus|minus) \d+ iRating\. P{place - 1}, (plus|minus) \d+ iRating\. (P\d+ or better gains iRating|Any finish gains iRating|Even a win loses iRating here)\. Strength of field \d+\. You're \d+(st|nd|rd|th) of \d+ by iRating\.$", ir);
+        Assert.Matches(@"^You're at \d+x", inc);
+        Assert.Matches(@"^\d+ iRating\.$", car);
+    }
+
     /// <summary>A car by its painted number, a driver's name or its model; a model several cars share names none.</summary>
     [Fact]
     public void ACarByNumberNameOrModel()

@@ -242,6 +242,16 @@ tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 /* The Ask tab (12-28, his): a box per request, what he says and what it's about on the left, the pieces Soma tells him
    and the answer now on the right; one column on a narrow window. */
 .rq{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px 24px}
+.rq-head{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-width:0}
+.rq.shut{padding:6px 12px;margin-bottom:8px}
+.rq-grip{font:700 18px Barlow,sans-serif;min-width:32px;min-height:40px;background:none;border:0;color:var(--soft);cursor:grab;touch-action:none}
+.rq-grip:active{cursor:grabbing}
+.rq-open{flex:0 1 auto;font:600 17px Barlow,sans-serif;min-height:40px;background:none;border:0;color:var(--ink);cursor:pointer;text-align:left;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rq-open::before{content:"\25B8  ";color:var(--soft)}.rq-open[aria-expanded=true]::before{content:"\25BE  "}
+.rq-of{flex:none;font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+.rq-sum{flex:1 1 0;min-width:0;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rq-dup{flex:none;font:600 14px Barlow,sans-serif;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--soft);cursor:pointer}
+.rq.dragging{opacity:.45}.rq.drop-before{box-shadow:0 -3px 0 var(--accent)}.rq.drop-after{box-shadow:0 3px 0 var(--accent)}
 .rq h3{margin:0 0 6px;font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
 .rq-ph{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .rq-ph li{display:flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 4px 0 12px;font-weight:600}
@@ -1215,7 +1225,8 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   // poll doesn't move what he's typing; the answers are written in place.
   const WORDS_PER_S = 2.6, LONG_S = 6; // Claude's: about how fast the engineer talks, and what fits a straight
   const drafts = {}, checks = {};
-  let askDrawn = "";
+  // One card open at a time (01-01, his: "collapsing would be nice"); -1 none. Its index moves with a drag or a duplicate.
+  let askDrawn = "", askOpen = -1;
   const asks = () => state.settings.asks || [];
   const groupOf = about => ((state.ask || {}).subjects || []).find(x => x.key === about)?.group;
   function answerOf(i) {
@@ -1225,7 +1236,10 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   function drawAnswers() {
     for (const box of document.querySelectorAll("#rq-list .rq")) {
       const [text, none] = answerOf(+box.dataset.i), secs = Math.max(1, Math.round(text.split(" ").length / WORDS_PER_S));
+      const sum = box.querySelector(".rq-sum");
+      if (sum.textContent !== text) sum.textContent = text;
       const p = box.querySelector(".rq-now p"), len = box.querySelector(".rq-now .len");
+      if (!p || !len) continue; // a shut card has the answer on its head line only
       if (p.textContent !== text) { p.textContent = text; p.classList.toggle("none", none); }
       len.textContent = none ? "" : `about ${secs} s to say${secs > LONG_S ? ": long for a straight" : ""}`;
       len.classList.toggle("long", !none && secs > LONG_S);
@@ -1236,8 +1250,15 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   }
   function requestHtml(r, i) {
     const cat = state.ask || { subjects: [], pieces: [] }, group = groupOf(r.about), name = r.phrases[0] || `request ${i + 1}`;
-    const pieces = cat.pieces.filter(p => p.group === group);
-    return `<section class="rq" data-i="${i}" aria-label="${esc(name)}"><div>`
+    const pieces = cat.pieces.filter(p => p.group === group), open = i === askOpen;
+    const about = cat.subjects.find(x => x.key === r.about)?.label || "";
+    // The head line, open or shut: the grip to drag (or Up/Down on it), the first phrase, its subject, the answer now.
+    const head = `<div class="rq-head"><button type="button" class="rq-grip" data-act="grip" draggable="true" aria-label="Move ${esc(name)}: drag, or the Up and Down keys" title="Drag to move">\u2807</button>`
+      + `<button type="button" class="rq-open" data-act="open" aria-expanded="${open}">${esc(r.phrases[0] || "New request")}</button>`
+      + `<span class="rq-of">${esc(about)}</span><span class="rq-sum"></span>`
+      + `<button type="button" class="rq-dup" data-act="dup" aria-label="Duplicate ${esc(name)}">Duplicate</button></div>`;
+    if (!open) return `<section class="rq shut" data-i="${i}" aria-label="${esc(name)}">${head}</section>`;
+    return `<section class="rq" data-i="${i}" aria-label="${esc(name)}">${head}<div>`
       + `<h3>You say</h3><ul class="rq-ph">${r.phrases.map((p, j) => `<li><span>${esc(p)}</span><button type="button" data-act="rm" data-j="${j}" aria-label="Remove &quot;${esc(p)}&quot;">×</button></li>`).join("")}</ul>`
       + `<div class="rq-add"><input type="text" data-act="draft" maxlength="60" autocomplete="off" placeholder="Add a phrase" aria-label="Add a phrase to ${esc(name)}" value="${esc(drafts[i] || "")}">`
       + `<button type="button" class="go" data-act="add"${(drafts[i] || "").trim() && !(checks[i] || []).some(c => c.kind === "refused") ? "" : " disabled"}>Add</button></div>`
@@ -1251,7 +1272,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       + `<button type="button" class="rq-del" data-act="del">Delete request</button></div></section>`;
   }
   function drawAskTab() {
-    const key = JSON.stringify(asks());
+    const key = JSON.stringify([asks(), askOpen]);
     if (key !== askDrawn) {
       askDrawn = key;
       const at = document.activeElement?.closest?.(".rq") ? [document.activeElement.closest(".rq").dataset.i, document.activeElement.dataset.act, document.activeElement.dataset.k] : null;
@@ -1275,6 +1296,50 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     } catch (err) { banner(`Requests not saved: ${err.message}.`); }
   }
   const edit = (i, change) => { const next = structuredClone(asks()); change(next[i], next); return next; };
+  // A request moved from one place to another, the open card following it; drafts and checks are by place, so they go.
+  function moveAsk(from, to) {
+    const all = asks();
+    if (from === to || from < 0 || to < 0 || from >= all.length || to >= all.length) return;
+    const next = structuredClone(all), [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    askOpen = askOpen === from ? to : askOpen > from && askOpen <= to ? askOpen - 1 : askOpen < from && askOpen >= to ? askOpen + 1 : askOpen;
+    for (const k of Object.keys(drafts)) delete drafts[k];
+    for (const k of Object.keys(checks)) delete checks[k];
+    void saveAsks(next);
+  }
+  // A copy right under it (01-01, his), open: its subject, car and pieces; no phrases, since a phrase answers for one request only.
+  function duplicateAsk(i) {
+    const r = asks()[i]; if (!r) return;
+    const next = structuredClone(asks());
+    next.splice(i + 1, 0, { phrases: [], about: r.about, pieces: [...r.pieces], who: r.who || "" });
+    askOpen = i + 1;
+    for (const k of Object.keys(drafts)) delete drafts[k];
+    for (const k of Object.keys(checks)) delete checks[k];
+    void saveAsks(next).then(() => document.querySelector(`#rq-list .rq[data-i="${i + 1}"] [data-act="draft"]`)?.focus());
+  }
+  // Dragging by the grip (01-01, his: "draggability is also convenient"): the line shows where it lands.
+  let dragFrom = -1;
+  const dropMarks = () => document.querySelectorAll("#rq-list .drop-before, #rq-list .drop-after").forEach(b => b.classList.remove("drop-before", "drop-after"));
+  $("rq-list").addEventListener("dragstart", e => {
+    const box = e.target.closest?.(".rq"); if (!box || e.target.dataset.act !== "grip") return;
+    dragFrom = +box.dataset.i; box.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(dragFrom));
+    e.dataTransfer.setDragImage(box, 20, 20);
+  });
+  $("rq-list").addEventListener("dragover", e => {
+    const box = e.target.closest?.(".rq"); if (dragFrom < 0 || !box) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = "move";
+    const after = e.clientY > box.getBoundingClientRect().top + box.offsetHeight / 2;
+    dropMarks(); box.classList.add(after ? "drop-after" : "drop-before");
+  });
+  $("rq-list").addEventListener("drop", e => {
+    const box = e.target.closest?.(".rq"); if (dragFrom < 0 || !box) return;
+    e.preventDefault();
+    const at = +box.dataset.i, after = box.classList.contains("drop-after"), from = dragFrom;
+    const before = after ? at + 1 : at, to = Math.min(asks().length - 1, Math.max(0, before - (from < before ? 1 : 0))); // its place once lifted out
+    dragFrom = -1; dropMarks(); moveAsk(from, to);
+  });
+  $("rq-list").addEventListener("dragend", () => { dragFrom = -1; dropMarks(); document.querySelectorAll("#rq-list .dragging").forEach(b => b.classList.remove("dragging")); });
   let checkTimer = 0;
   function checkDraft(i, text) {
     clearTimeout(checkTimer);
@@ -1301,16 +1366,23 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   });
   $("rq-list").addEventListener("keydown", e => {
     if (e.key === "Enter" && e.target.dataset.act === "draft") { e.preventDefault(); e.target.closest(".rq").querySelector('[data-act="add"]').click(); }
+    if ((e.key === "ArrowUp" || e.key === "ArrowDown") && e.target.dataset.act === "grip") {
+      e.preventDefault();
+      const i = +e.target.closest(".rq").dataset.i, to = i + (e.key === "ArrowUp" ? -1 : 1);
+      if (to >= 0 && to < asks().length) { moveAsk(i, to); setTimeout(() => document.querySelector(`#rq-list .rq[data-i="${to}"] [data-act="grip"]`)?.focus(), 300); }
+    }
   });
   $("rq-list").addEventListener("click", e => {
     const b = e.target.closest("button[data-act]"), box = e.target.closest(".rq"); if (!b || !box) return;
     const i = +box.dataset.i, act = b.dataset.act;
+    if (act === "open") { askOpen = askOpen === i ? -1 : i; drawAskTab(); return; }
+    if (act === "dup") { duplicateAsk(i); return; }
     if (act === "add" && !b.disabled) { const text = drafts[i] || ""; drafts[i] = ""; checks[i] = []; void saveAsks(edit(i, r => { r.phrases = [...r.phrases, text]; })); }
     if (act === "rm") void saveAsks(edit(i, r => { r.phrases = r.phrases.filter((_, j) => j !== +b.dataset.j); }));
     if (act === "about" && b.dataset.k !== asks()[i].about) void saveAsks(edit(i, r => { r.about = b.dataset.k; r.pieces = []; r.who = ""; }));
-    if (act === "del" && confirm(`Delete ${asks()[i].phrases[0] ? `"${asks()[i].phrases[0]}"` : "this request"}?`)) void saveAsks(edit(i, (_, all) => all.splice(i, 1)));
+    if (act === "del" && confirm(`Delete ${asks()[i].phrases[0] ? `"${asks()[i].phrases[0]}"` : "this request"}?`)) { askOpen = -1; void saveAsks(edit(i, (_, all) => all.splice(i, 1))); }
   });
-  $("rq-new").addEventListener("click", () => void saveAsks([...asks(), { phrases: [], about: "carAhead", pieces: [], who: "" }])); // saveAsks shows its own failures
+  $("rq-new").addEventListener("click", () => { askOpen = asks().length; void saveAsks([...asks(), { phrases: [], about: "carAhead", pieces: [], who: "" }]); }); // saveAsks shows its own failures
   $("rq-reset").addEventListener("click", () => { if (confirm("Put every request back to the starting ones? Yours go.")) void saveAsks(structuredClone((state.ask || {}).starting || [])); });
 
   function drawStatus() {
