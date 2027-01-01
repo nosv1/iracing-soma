@@ -527,7 +527,7 @@ S2   4895.83  engineer  Leave in 30 or lose a lap
 S2   4915.63  engineer  10
 S2   4920.63  engineer  5
 S2   4922.63  engineer  3
-S2   4923.73  engineer  This stint will be 56 minutes, box up to 15 laps early
+S2   4925.83  engineer  This stint will be 56 minutes, box up to 15 laps early
 S2   4941.23  spotter   Car coming, just behind you at turn 1
 S2   4945.83  engineer  P9 lapping you, 3 seconds back
 S2   4947.93  engineer  You're P13, a prototype 1 second ahead, P9, 2 laps up, 2 seconds behind

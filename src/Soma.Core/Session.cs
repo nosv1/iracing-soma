@@ -41,7 +41,19 @@ internal sealed class Session
     public int PlayerTireCompound { get; set; } = -1;
     /// <summary>Compound indexes that are wets for his car (YAML DriverTires).</summary>
     public IReadOnlyList<int> WetCompounds { get; set; } = [];
+    /// <summary>In his pit box, held through a blip (<see cref="StallHeld"/>).</summary>
     public bool InPitStall { get; set; }
+
+    /// <summary>iRacing's in-the-box flag can drop for a frame with the car stopped (01-01, Chicagoland 12-30 live: "This stint
+    /// will be 17 laps" on arriving, the fuel before the fill, then "26 laps" leaving; the recording's 10 frames a second
+    /// missed it). Out of the box only once the car moves off (<see cref="StallLeftMps"/>) or the flag stays down this long.</summary>
+    public const double StallHeldS = 2;
+
+    /// <summary>Faster than this, a car out of the box has driven off it (leaving the box, 0.8 to 1.2 m/s the first frame).</summary>
+    public const double StallLeftMps = 0.5;
+
+    /// <summary>When the flag last dropped with the car still stopped; null when it hasn't.</summary>
+    private double? _stallDownAt;
     /// <summary>As in <see cref="Frame.PitStopActive"/>.</summary>
     public bool PitStopActive { get; set; }
     public int PitServiceStatus { get; set; }
@@ -569,6 +581,23 @@ internal sealed class Session
         }
     }
 
+    /// <summary>The flag as iRacing gives it, except a drop with the car stopped in the box holds for <see cref="StallHeldS"/>.</summary>
+    private bool StallHeld(Session newSession)
+    {
+        if (newSession.InPitStall || !InPitStall || newSession.SpeedMs > StallLeftMps)
+        {
+            _stallDownAt = null;
+            return newSession.InPitStall;
+        }
+        _stallDownAt ??= newSession.SessionTime;
+        bool held = newSession.SessionTime >= _stallDownAt.Value && newSession.SessionTime - _stallDownAt.Value < StallHeldS;
+        if (!held)
+        {
+            _stallDownAt = null;
+        }
+        return held;
+    }
+
     private void UpdateSession(Session newSession)
     {
         SubSessionId = newSession.SubSessionId;
@@ -596,7 +625,7 @@ internal sealed class Session
         Precipitation = newSession.Precipitation;
         PlayerTireCompound = newSession.PlayerTireCompound;
         WetCompounds = newSession.WetCompounds;
-        InPitStall = newSession.InPitStall;
+        InPitStall = StallHeld(newSession);
         PitStopActive = newSession.PitStopActive;
         PitServiceStatus = newSession.PitServiceStatus;
         PlayerOnPitRoad = newSession.PlayerOnPitRoad;
