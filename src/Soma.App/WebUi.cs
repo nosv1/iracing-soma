@@ -775,6 +775,9 @@ internal sealed class WebUi : IDisposable
                 Log.Info("stop requested from the settings page");
                 _requestStop();
                 break;
+            case "/api/trackmap/redraw":
+                RedrawMap(context);
+                break;
             case "/api/tracks/scan":
                 bool started = _maps.ScanInBackground();
                 _ = _refresh(); // one already running reads the same recordings
@@ -810,6 +813,30 @@ internal sealed class WebUi : IDisposable
     }
 
     /// <summary>races.db's tracks; none when it can't be read (the traced maps still list).</summary>
+    /// <summary>"Redraw from my best lap" (01-01, his): the track's map from his fastest clean laps in races.db, in the background.</summary>
+    private void RedrawMap(HttpListenerContext context)
+    {
+        int trackId = int.TryParse(context.Request.QueryString["id"], System.Globalization.NumberStyles.Integer,
+            System.Globalization.CultureInfo.InvariantCulture, out int id) && id > 0 ? id : 0;
+        if (trackId == 0)
+        {
+            Respond(context, 400, "application/json", "{\"started\":false}");
+            return;
+        }
+        List<MapLap> laps;
+        try
+        {
+            laps = _debrief.MapLaps(trackId, TrackMaps.MaxRedrawLaps);
+        }
+        catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException)
+        {
+            Log.Error("track map: races.db laps not read for a redraw", e);
+            laps = [];
+        }
+        bool started = _maps.RedrawInBackground(trackId, laps);
+        Respond(context, 202, "application/json", started ? "{\"started\":true}" : "{\"started\":false}");
+    }
+
     private List<(int Id, string Name)> RecordedTracks()
     {
         try
@@ -850,6 +877,7 @@ internal sealed class WebUi : IDisposable
         facts = Catalog,
         status = _status(),
         scanningTracks = _maps.Scanning,
+        trackRedraw = _maps.LastRedraw, // what the last "Redraw from my best lap" did (01-01)
         questionKeyWaiting = Wheel?.Capturing ?? false,
         mics = QuestionMic.Names(),
         ask = AskCatalog, // the Ask tab's subjects and pieces, from the one list (12-28)

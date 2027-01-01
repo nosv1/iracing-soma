@@ -193,7 +193,8 @@ and voice requests are off, said in the log and under the question key on the pa
   and `WhatThePageDoesntEditIsKept`.
 - **Track maps** (`TrackMaps.cs`): iRacing sends no positions, so a lap is traced from your heading
   and lap distance; cached per track. Built from recordings at start, at each live read (below), or "Look for new
-  tracks". The Track tab lists races.db's tracks too, so a track shows before its map (`TrackMaps.Options`).
+  tracks"; "Redraw from my best lap" (01-01) traces it again from his fastest clean laps (`DebriefSource.MapLaps`, cut from
+  their recording by the session clock, `TrackMaps.LineToLine`). `TrackMap.Source` says which lap. The Track tab lists races.db's tracks too, so a track shows before its map (`TrackMaps.Options`).
 - **Pages that follow races.db** (12-19, his: "needs to feel like it's updating live"): the briefing, the debrief and
   the Track tab read races.db, which takes a recording when it ends. While it's written, `PracticeWatch` reads it in
   (marked unfinished, read again once finished) on triggers only, never a timer (12-19, his: reads while driving caused
