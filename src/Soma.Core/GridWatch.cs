@@ -5,18 +5,17 @@ namespace Soma;
 /// I've likely spaced out and am ignoring the calls"). A timed race counts gridding down on iRacing's clock
 /// (SessionTimeRemain; <see cref="Session"/> says its marks). A lap race has no clock there (604800, its total) and
 /// nothing else counts down (12-12, every variable checked), so gridding is taken as <see cref="LengthS"/> from the
-/// session's start: 33 recorded races never ran past 120 s, though a session can set it shorter (his: assume 120).</summary>
+/// session's start: 33 recorded races never ran past 120 s, though a session can set it shorter (his: assume 120).
+/// The alarm sounds from gridding's first second out of the car (his, 01-01, after the Nordschleife grid closed at 60 s
+/// with him out: "if we don't know the time, then we need to get in as soon as possible. But even on the timed ones,
+/// you don't know"): gridding ends once the last car is in, so no clock says when it will.</summary>
 internal sealed class GridWatch
 {
-    /// <summary>His numbers (12-12); both set on the page.</summary>
+    /// <summary>His number (12-12), set on the page.</summary>
     public const double DefaultLengthS = 120;
-    public const int DefaultAlarmS = 10;
 
-    /// <summary>A lap race's gridding, assumed (seconds).</summary>
+    /// <summary>A lap race's gridding, assumed (seconds): the spoken countdown's clock.</summary>
     public double LengthS { get; set; } = DefaultLengthS;
-
-    /// <summary>Out of the car with this many seconds of gridding left: the alarm, every second until he's in.</summary>
-    public int AlarmS { get; set; } = DefaultAlarmS;
 
     /// <summary>Gridding left last frame; null when not gridding.</summary>
     private double? _leftS;
@@ -37,8 +36,8 @@ internal sealed class GridWatch
         {
             mark = new TimeLeftFact(passed, session.SessionType, Gridding: true);
         }
-        // Every whole second from the alarm mark down, and on past the assumed end while gridding still runs.
-        GridAlarmFact? alarm = !session.PlayerInCar && left <= AlarmS && Math.Floor(left) < Math.Floor(was)
+        // Every whole second out of the car, from gridding's start and on past the assumed end while gridding still runs.
+        GridAlarmFact? alarm = !session.PlayerInCar && Math.Floor(left) < Math.Floor(was)
             ? new GridAlarmFact((int)Math.Max(0, Math.Ceiling(left)))
             : null;
         return (alarm is null ? mark : null, alarm); // the alarm instead of the spoken countdown

@@ -34,12 +34,22 @@ public class GridWatchTests
 
     [Fact]
     public void LapRaceCountsDownFromTheAssumedLength() =>
-        Assert.Equal(["1 minute until gridding closes"], Said(new GridWatch(), LapRaceAt(59.5), LapRaceAt(60.5)));
+        Assert.Equal(["1 minute until gridding closes"], Said(new GridWatch(), LapRaceAt(59.5, inCar: true), LapRaceAt(60.5, inCar: true)));
 
     /// <summary>A timed race's marks come from the session (<see cref="SessionTimingTests"/>), not twice.</summary>
     [Fact]
     public void TimedRaceLeavesTheCountdownToTheSession() =>
-        Assert.Empty(Said(new GridWatch(), TimedAt(60.4), TimedAt(59.9)));
+        Assert.Empty(Said(new GridWatch(), TimedAt(60.4, inCar: true), TimedAt(59.9, inCar: true)));
+
+    /// <summary>The Nordschleife 01-01 (20270101-080148): a lap race whose grid closed at 60 s, 2 s after "1 minute until
+    /// gridding closes", with him out of the car. Gridding ends once the last car is in, so the alarm sounds from its first
+    /// second (his: "we need to get in as soon as possible"), in a timed race too.</summary>
+    [Fact]
+    public void AlarmFromGriddingsFirstSecond()
+    {
+        Assert.Equal(["Grid alarm, 119 seconds"], Said(new GridWatch(), LapRaceAt(0.5), LapRaceAt(1.5)));
+        Assert.Equal(["Grid alarm, 119 seconds"], Said(new GridWatch(), TimedAt(119.5), TimedAt(118.5)));
+    }
 
     [Fact]
     public void AlarmEverySecondOutOfTheCar() =>
