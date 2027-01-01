@@ -120,6 +120,10 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .stand tr.me td,.rel tr.me td{background:#f1f2f4!important;color:#0b0c0f}.stand tr.me .no,.rel tr.me .no{color:#3b4350}
 .mv .up{color:var(--ok)}.mv .down{color:var(--bad)}.stand tr.me .mv .up{color:#127a37}.stand tr.me .mv .down{color:#b4232a}
 .vs.slower{color:var(--ok)}.vs.faster{color:var(--bad)}.vs.you{font-weight:700}
+/* The car's maker left of the name (12-31, his: "most readable version possible"): one colour, the row's own, each mark fitted
+   to one fixed box, the same size in both tables (his, 12-31: "wow those are massive lol ... down a click or two"), wider than tall (wide marks fill its width, crests its height) so the names line up; a spec car's box stays empty. */
+.make{display:inline-block;width:24px;height:14px;margin-right:7px;vertical-align:-1px;fill:currentColor}.make-none{display:inline-block;width:24px;margin-right:7px}
+.make.txt text{font:800 15px Inter,sans-serif;text-anchor:middle;dominant-baseline:central;letter-spacing:-.02em}
 /* The pad sits outside the number so a purple time lines up with the rest (12-31, his: "alignment fails when purple"). */
 .purple{background:var(--purple);color:#fff;padding:0 4px;margin:0 -4px;border-radius:3px}
 .mark{font:700 12px Inter,sans-serif;padding:1px 5px;border-radius:3px}.mark.pit{background:var(--blue);color:#06121f}.mark.off{background:var(--amber);color:#1b1300}.mark.out{background:#59606b;color:#fff}
@@ -128,6 +132,10 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .sum{margin-top:auto;display:flex;justify-content:space-between;gap:12px;padding:8px 14px;background:var(--panel2);border-top:1px solid var(--line);color:var(--soft);font-size:14px;text-transform:uppercase;letter-spacing:.06em}
 .sum b{font:700 32px/1 "Barlow Condensed",sans-serif;color:var(--ink);margin-left:6px;letter-spacing:0}.sum small{font-size:14px;text-transform:none}
 .rel td{padding:4px 8px;font:600 23px/1.2 "Barlow Condensed",sans-serif;border-bottom:1px solid var(--line)}.rel td.gap{text-align:right;font-size:25px;white-space:nowrap}.rel{width:100%}.rel td.nm{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* His predicted lap under the relative (12-31, his). */
+.pred{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 12px;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.pred .lbl{grid-column:1/-1;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}.pred b{font:700 46px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.pred .d{font:700 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;text-align:right}.pred small{grid-column:1/-1;color:var(--soft);font-size:13px}
 .rel tr.ahead .nm,.rel tr.ahead .gap,h2 .ahead{color:#ff9a8a}.rel tr.down .nm,.rel tr.down .gap,h2 .down{color:var(--accent)}.rel small{font-size:13px}
 .said{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .said li{display:grid;grid-template-columns:auto auto 1fr;gap:2px 8px;padding:5px 8px;border-radius:6px;background:var(--panel2);font-size:14px;align-items:baseline}
@@ -282,6 +290,7 @@ footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
     <span id="tm-end">–</span></div>
 </footer>
 <script src="/picker.js"></script>
+<script src="/makes.js"></script>
 <script src="/pitwall.js"></script>
 </body>
 </html>

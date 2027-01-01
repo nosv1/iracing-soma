@@ -165,6 +165,7 @@
       map.set(c.idx, {
         idx: c.idx, number: str(c.number) ?? String(c.idx), name: str(c.name) ?? "", short: str(c.short) ?? str(c.name) ?? `#${c.idx}`,
         classId: int(c.classId) ? c.classId : -1, irating: numOr(c.irating, null), licence: str(c.licence), startPos: numOr(c.startPos, null),
+        model: str(c.model) ?? "",
       });
     }
     return map;
@@ -237,6 +238,7 @@
     tl.trackId = int(raw.trackId) && raw.trackId > 0 ? raw.trackId : null;
     tl.inputs = cleanInputs(raw.inputs);
     tl.laps = lapCrossings(frames, tl.me);
+    tl.myLaps = myLaps(frames, tl.me);
     tl.cautions = cautionSpans(frames);
     tl.stopsByCar = attachPredictions(tl);
     return tl;
@@ -499,6 +501,58 @@
     return points[Math.min(points.length - 1, Math.round(p * points.length) % points.length)];
   }
 
+  // ---------- Pure: his predicted lap (12-31, his: "can we get a predicted lap time somewhere?") ----------
+
+  /** His laps from the frames: each lap's start (the line, timed between the frames either side of it, not the second after), its
+   *  time (iRacing's own last lap when it says one within 5 s of the line, else the two crossings apart), when it first went
+   *  through the pits or under a caution, and its trace of [share of the lap, seconds into it]. */
+  function myLaps(frames, me) {
+    const out = [];
+    let cur = null, prev = null, done = null;
+    for (const f of Array.isArray(frames) ? frames : []) {
+      const row = f.cars.find(r => r[C.IDX] === me);
+      if (!row || !num(row[C.LAPS]) || !num(row[C.PCT])) { prev = null; continue; }
+      const t = f.t, pct = row[C.PCT], dirty = row[C.STATE] === STATE.PIT_ROAD || row[C.STATE] === STATE.STALL || f.flag === "caution";
+      if (done && t - done.end <= 5 && num(row[C.LAST]) && Math.abs(row[C.LAST] - done.time) < 0.5) { done.time = row[C.LAST]; done = null; }
+      if (prev && row[C.LAPS] === prev.laps + 1 && out.length < LIMITS.laps) {
+        const span = 1 - prev.pct + pct, at = span > 0 && span < 0.5 ? prev.t + ((t - prev.t) * (1 - prev.pct)) / span : t;
+        if (cur) { cur.end = at; cur.time = at - cur.start; cur.trace.push([1, cur.time]); out.push(cur); done = cur; }
+        cur = { lap: row[C.LAPS] + 1, start: at, end: null, time: null, dirtyAt: null, trace: [[0, 0]] };
+      }
+      if (cur && cur.trace.length < 4000) {
+        if (pct > cur.trace[cur.trace.length - 1][0] && pct < 1) cur.trace.push([pct, t - cur.start]);
+        if (dirty && cur.dirtyAt === null) cur.dirtyAt = t;
+      }
+      prev = { t, laps: row[C.LAPS], pct };
+    }
+    if (cur && out.length < LIMITS.laps) out.push(cur);
+    return out;
+  }
+
+  /** Seconds into a lap at share p, read off its trace (shares only rise in it); null past its ends. */
+  function elapsedAt(trace, p) {
+    if (!Array.isArray(trace) || trace.length < 2 || !num(p)) return null;
+    const j = trace.findIndex(x => x[0] >= p);
+    if (j <= 0) return j === 0 ? trace[0][1] : null;
+    const [p0, e0] = trace[j - 1], [p1, e1] = trace[j];
+    return p1 > p0 ? e0 + ((e1 - e0) * (p - p0)) / (p1 - p0) : e1;
+  }
+
+  /** At session time t, share p of his lap: the lap he's on, its predicted time (his best clean lap so far, plus how far he is up
+   *  or down on it at this point of the track), that gap, and the best; why there's none when there isn't. */
+  function predictAt(laps, t, p) {
+    if (!Array.isArray(laps) || !num(t) || !num(p)) return null;
+    const cur = laps.findLast(l => l.start <= t && (l.end === null || l.end > t));
+    if (!cur) return { why: "before his first lap" };
+    if (cur.dirtyAt !== null && cur.dirtyAt <= t) return { lap: cur.lap, why: "a pit or caution lap" };
+    const best = laps.filter(l => l.end !== null && l.end <= t && l.dirtyAt === null && num(l.time)).reduce((a, l) => (!a || l.time < a.time ? l : a), null);
+    if (!best) return { lap: cur.lap, why: "after a clean lap" };
+    const ref = elapsedAt(best.trace, p);
+    if (!num(ref)) return { lap: cur.lap, why: "" };
+    const delta = t - cur.start - ref;
+    return { lap: cur.lap, predicted: best.time + delta, delta, best: best.time, bestLap: best.lap };
+  }
+
   // ---------- Pure: panels sized by hand (12-31, his: "i keep wanting to resize the panels manually") ----------
 
   // Rule 3: the grid's tracks a side; the smallest a column or row is dragged to.
@@ -548,7 +602,7 @@
   const PURE = {
     LIMITS, C, parseVideoId, toRec, toYt, extrapolate, pickAnchor, indexAtOrBefore, clockText, lapTime, signed,
     validateTimeline, validateSessions, lapCrossings, cautionSpans, buildEvents, shownEvents, EVENT_KINDS, parseClock, splitAnchorId, cleanVideo, validateVideos, withAnchor, migrationAsks,
-    cleanInputs, inputAt, gearText, postedLap, lapSummary, lapEvents, fuelBarParts, mapFrame, dotAt, parseAreas, gutterRuns, moveGap,
+    cleanInputs, inputAt, gearText, postedLap, lapSummary, lapEvents, fuelBarParts, mapFrame, dotAt, parseAreas, gutterRuns, moveGap, myLaps, elapsedAt, predictAt,
   };
   if (typeof module === "object" && module.exports) { module.exports = PURE; return; }
 
@@ -1307,6 +1361,15 @@
     return order.map(id => ({ id, rows: groups.get(id).sort((a, b) => posKey(a) - posKey(b)) }));
   }
 
+  /** The car's maker, left of its name: its mark, an empty box of the same width when some cars in the session have one (the names
+   *  stay in line), nothing when none do (a spec series). makes.js missing leaves the names as they were. */
+  function makeOf(tl, m) {
+    const M = typeof window === "object" ? window.SomaMakes : null;
+    if (!M) return "";
+    if (tl.anyMake === undefined) tl.anyMake = [...tl.carMap.values()].some(c => M.makerOf(c.model));
+    return M.markOf(m.model, esc) || (tl.anyMake ? '<span class="make-none"></span>' : "");
+  }
+
   function standingRow(tl, r, ctx) {
     const m = meta(tl, r[C.IDX]), me = r[C.IDX] === tl.me, vs = vsYou(r, ctx.mine);
     const moved = num(m.startPos) && num(r[C.POS]) && r[C.POS] > 0 ? m.startPos - r[C.POS] : null;
@@ -1314,7 +1377,7 @@
     const mark = STATE_MARK[r[C.STATE]];
     const best = num(r[C.BEST]) && r[C.BEST] > 0 && r[C.BEST] === ctx.fastest ? `<span class="purple">${lapTime(r[C.BEST])}</span>` : lapTime(r[C.BEST]);
     return `<tr${me ? ' class="me"' : ""}><td>${chip(tl, m.classId, num(r[C.CLASS_POS]) && r[C.CLASS_POS] > 0 ? r[C.CLASS_POS] : DASH)}</td><td class="mv">${mv}</td>`
-      + `<td class="no">${esc(m.number)}</td><td class="nm" title="${esc(m.name)}">${esc(m.short)}</td><td class="mk">${mark ? `<span class="mark ${mark[1]}">${mark[0]}</span>` : ""}</td>`
+      + `<td class="no">${esc(m.number)}</td><td class="nm" title="${esc(m.name)}">${makeOf(tl, m)}${esc(m.short)}</td><td class="mk">${mark ? `<span class="mark ${mark[1]}">${mark[0]}</span>` : ""}</td>`
       + `<td>${gapText(r, ctx.mine)}</td><td>${lapTime(r[C.LAST])}</td><td class="vs ${vs.cls}">${vs.text}</td><td>${best}</td>`
       + `<td>${num(r[C.STOPS]) ? r[C.STOPS] : DASH}</td><td class="soma">${somaCell(tl, r[C.IDX], ctx.preds, ctx.recT)}</td></tr>`;
   }
@@ -1354,11 +1417,23 @@
       const laps = !me && num(a) && num(b) ? (a - b > 0.5 ? ["ahead", "+1L"] : a - b < -0.5 ? ["down", "−1L"] : null) : null;
       const pos = num(r[C.CLASS_POS]) && r[C.CLASS_POS] > 0 ? r[C.CLASS_POS] : DASH;
       return `<tr class="${me ? "me" : laps ? laps[0] : ""}"><td>${chip(tl, m.classId, pos)}</td><td class="no">${esc(m.number)}</td>`
-        + `<td class="nm">${esc(m.short)}${laps ? ` <small>${laps[1]}</small>` : ""}</td><td class="gap">${me ? "0.0" : signed(r[C.GAP], 1)}</td></tr>`;
+        + `<td class="nm">${makeOf(tl, m)}${esc(m.short)}${laps ? ` <small>${laps[1]}</small>` : ""}</td><td class="gap">${me ? "0.0" : signed(r[C.GAP], 1)}</td></tr>`;
     };
     const rows = [...ahead, ...(mine ? [mine] : []), ...behind];
     return `<h2>Relative <small><span class="ahead">Lap ahead</span> <span class="down">Lap down</span></small></h2>`
-      + `<table class="rel">${rows.map(row).join("") || `<tr><td>${DASH}</td></tr>`}</table>`;
+      + `<table class="rel">${rows.map(row).join("") || `<tr><td>${DASH}</td></tr>`}</table>` + predictedHtml(tl, frame, mine);
+  }
+
+  /** His predicted lap under the relative (12-31, his: "there's some white space around here"): to the tenth, as the wall's frames
+   *  are a second apart; the gap to his best clean lap so far at this point of the track, green when he's up on it. */
+  function predictedHtml(tl, frame, mine) {
+    const r = mine && num(mine[C.PCT]) ? predictAt(tl.myLaps, frame.t, mine[C.PCT]) : null;
+    const tenths = v => (v >= 60 ? `${Math.floor(v / 60)}:${(v % 60).toFixed(1).padStart(4, "0")}` : v.toFixed(1));
+    const head = `<span class="lbl">Predicted lap${num(r?.lap) ? ` ${r.lap}` : ""}</span>`;
+    if (!r || !num(r.predicted)) return `<div class="pred">${head}<b>${DASH}</b>${r?.why ? `<small>${esc(r.why)}</small>` : ""}</div>`;
+    const cls = r.delta < 0 ? "ok" : r.delta > 0 ? "bad" : "";
+    return `<div class="pred">${head}<b>${tenths(r.predicted)}</b><span class="d ${cls}">${signed(r.delta, 2)}</span>`
+      + `<small>vs best ${lapTime(r.best)}, lap ${r.bestLap}</small></div>`;
   }
 
   const tile = (label, value, cls = "") => `<div class="tile ${cls}"><span>${label}</span><b>${value}</b></div>`;

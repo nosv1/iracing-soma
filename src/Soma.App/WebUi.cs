@@ -328,6 +328,9 @@ internal sealed class WebUi : IDisposable
             case "/pitwall.js":
                 RespondFile(context, "text/javascript; charset=utf-8", "pitwall.js");
                 break;
+            case "/makes.js": // the car makers' marks on the pit wall (12-31)
+                RespondFile(context, "text/javascript; charset=utf-8", "makes.js");
+                break;
             case "/pitwall-video.html":
                 RespondFile(context, "text/html; charset=utf-8", "pitwall-video.html");
                 break;
