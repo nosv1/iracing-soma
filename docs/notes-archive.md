@@ -1317,6 +1317,114 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
 
 ## Next (archived handoffs)
 
+**Handoff, 12-25 22:10, end of the night (read this one first):**
+- **On `main` and in the release build:** everything up to the thrown-out qualifying lap, the passed cars, the shared quiet times and the fuel below.
+- **Fuel at a stop (merged and published, his OK):** a stop's fuel is the laps left + 0.3 laps, the laps after the stop
+  at 3 % over his measured litres a lap (ten stops measured), and a whole lap more only when one may come (his 0.3 and his OK on the 3 %). Checked against the fuel really used in five road races: 1 to
+  2 L at the flag, 7 at the Glen 12-15.
+- **Saved for later (his):** the undercut heads-up, designed and scored in the backlog, Strategy. It needs nothing stored: Soma times every car as it goes.
+- **To look at:** Talladega 12-25 (`20261225-211730`, P14 to P4, four cautions): "Box. Fuel to the
+  end, 4 tyres" came at every caution, the last with about two minutes left (22:04:23). Worth a stop there? Read it against the human test (Pace car on an oval).
+- **To look at:** that recording wasn't archived (access denied for a moment); the raw copy is in `recordings/`.
+- **iRacing's frames** went to nothing on the grid at Road America as he got out of the car to refuel in VR, the graphics card at 15.1 of 16.3 GB. Not
+  Soma, as far as the numbers show. The reply reader stays on while he races (his).
+
+**12-25 night, after the second Langley race (P13 to P3; merged and published, his OK):**
+- **Built:** a qualifying lap iRacing throws out after the line is taken back; a call about a car isn't said once it's on his other side; the five
+  watches that keep a car quiet share one memory. Texts in backlog-done.
+- **He asked** if the standard still held after a compaction. It hadn't in places: copies patched instead of shared, docs changed in one place of
+  four. **Lesson:** read CODING.md again after a compaction, before the next line of code.
+- **Open:** five methods over 60 lines and no check for it (Bugs and debt).
+- **`b98ec02`'s message** says Ricard 12-20; the recording is 12-22.
+
+**12-25 evening, his answers after the second Michigan race, the bug list and the Python (merged, his OK; publishing waits for the sim to be closed):**
+- **The engineer's calls get through in traffic now**, "Still there" waiting for the engineer is **all right with him**, and the pace car calls and
+  "Get ready" sound good. That race had no caution, so the human test (Pace car on an oval) stays under Next.
+- **The bug list** (his: "you're good to churn through them"): closing one of two pages, the recorder's tests,
+  replays with races.db's numbers, "Cold tyres" twice, cars with no timed lap, a car's quiet time carrying from practice into the race. Two had
+  gone already. Stop cost: parked by him.
+- **The briefing's tiles match the Debrief's** (his ask): weather, iRating and the place it expects, incidents his safety rating
+  allows, typical and best laps. Checked from saved data only, not with iRacing's live weather in the running page.
+- **For him to decide:** "Hot lap behind" while he's stopped or slow on an out lap (7 lines in 72 s in `20261208-194410`), and a yellow caused by
+  a car with no place yet, said as plain "Yellow".
+- **The old Python is in `archive/python`**, not deleted, its tests silenced. The `.venv` at the top stays: read-aloud runs from it.
+
+**12-25 evening, the Debrief's easy things (merged, his OK):**
+- **Built:** place by lap, green and caution laps, iRating and the line, incidents against the field, qualifying against race pace, who was out.
+- **Found:** `laps.position` is a lap behind (it matched the crossings on 1,047 of 1,486 laps in one-class races), and over every class. Use
+  `PlaceByLap` for a place at the line.
+- **Then from his screenshots of the running page:** a race's tiles in two rows, the laps table and Stops fit their columns, headings over their
+  numbers, Sections as narrow as it needs, a section's wind as head or tail and then side (it showed only the bigger).
+- **Open:** on an oval the third column is mostly empty while Sections sits at the bottom.
+
+**12-25 evening, after Michigan (merged and published before his next race; he asked for updates between races):**
+- **Built:** the voice losing a place's number ("P Moose" for "P15 Moose", 6 lines in 10 since names came in); short lap calls in traffic, his
+  place first, "Still there" not over the engineer, calls on time at their spot; the Debrief's laps split at his stops, a key for the chart's
+  marks, where he finished.
+- **Not checked by ear or in the running page:** the voice was checked by its phonemes, the page from static samples.
+- **Open:** the engineer's lap calls don't check they fit before the next corner.
+
+**12-25 evening, after Langley (merged, his OK):**
+- **Built:** a driver's place counts as told only when the line named him; "You're P8" with a car-ahead, car-behind or passing call when it's
+  news; the Debrief's laps against another driver (the class winner first), matched by the moment, with the race in thirds.
+- **Watch in the next race:** how "You're P8" sounds, and the pace car calls (first heard at Michigan, 15:54).
+- **To check:** he heard "P" with no number near the end of Langley. The last line with a name was "2 blue flags ahead of P4 Fresn, 3
+  seconds" (15:35:03): render it and listen, then a line in `Pronunciation.cs` if the voice drops the 4.
+- **The release build** has the oval calls and the first of these; "You're P8" and the overlay come with the next publish.
+- **Worktrees:** `iracing-soma-oval`, `-grid` and `-laps`, all merged, can go.
+
+**12-25 afternoon, ovals and the briefing (merged, his OK; publishing waits for Soma to be closed):**
+- **Built:** "Pace car in turn 2 ..." while he catches the pack, "Get ready" before the green, rank with arrows and licences on the grid card,
+  what his wanted safety rating allows this race. Texts in backlog-done; how the calls work in the wiki, Ovals under caution.
+- **Not yet seen or heard live:** the calls (human test: Pace car on an oval), the safety rating row on a real page. The grid card was
+  drawn from a sample. His to say after hearing them: 6 s apart, the wording, when it counts him as in the pack.
+- **Which line is faster:** measured, in the backlog (Cars around you). He wants it for picking a line from behind the field; low priority.
+- **How he works now:** anything slow runs in the background and the docs get written meanwhile; two idle cores while he's in the sim.
+- **Worktrees:** `iracing-soma-oval` and `iracing-soma-grid`, both merged, can go.
+
+**12-25 afternoon, the backlog regrouped (merged, his OK; his: "long lists are still too much"):** `docs/backlog.md` is what's next and
+14 topics; each topic's page in `docs/backlog/` has its short list over the full text (`backlog-ideas.md` is gone). A list is
+capped at 12 lines, Claude's number, by `BacklogTests`. No change to the app, so nothing to publish.
+
+**Handoff, 12-25 11:40, the grid in the briefing (read this one first):**
+- **On `main`, in the release build (12-25, his OK: "looks good enough"):** the grid card on the Race briefing page (his ask), and "Hot lap behind" while disqualified
+  (his flag at Talladega, `20261225-111653`). Both in backlog-done; how the grid works is in the wiki, How the code works.
+- **To watch in his next race:** the card going from by iRating to "so far" to the grid. Claude checked it only from saved recordings.
+- **iRacing's qualifying list is the grid:** 47 of 47 recorded races, drivers without a time included. Before the green no car has a position.
+- **Lesson:** `dotnet test` starts its testhost at normal priority even from an idle shell. Lower the testhost itself while he races.
+
+**Handoff, 12-25 10:15, after Motegi (`20261225-091150`):**
+- **Built on `claude/quali-calls`, 12-25** (backlog-done): the four qualifying calls, the leader's stop in the laps left, a position a hair
+  below zero at the line. 1,093 tests pass. The leader's stop formula: his OK, with his reserve at 1.3 laps.
+- **Frame rate settled:** 40-odd AI, median 72 fps, lowest 69.6, never under 50 (Ricard: 6.7 % under). He noticed no trouble.
+- **Human tests still to run:** Black flag, A car you're racing pits, "Car exiting pits".
+- **Context:** he minds how fast it goes. Print small tables from a recording, never a whole lap.
+
+**Handoff, 12-25 morning, weather in the Debrief (read this one first; it adds to the ones below):**
+- **On `main`, in the release build (his OK):** wind on the Debrief's track map, and weather through the page (strip, laps, runs, sections), read from the
+  recording when a session is opened. With it, `claude/serving-black-flag` (below): the black flag call and the race history re-read.
+- **iRacing's `WindDir` is where the wind comes from**, checked against the car's acceleration; how, in the wiki, How the code works.
+- **races.db's start temperatures:** fixed for new recordings; 85 of 203 old rows keep a made-up value until the next builder bump. Nothing reads them.
+- **Unseen by him:** the page was checked from saved data of the two 12-24 Road America races, not in his own window.
+- **Lesson:** two sessions share this folder. I switched its branch while the other had uncommitted work; `ListAgents` and `git status` first.
+
+**Handoff, 12-25 morning, held cars and names:**
+- **On `main`, in the release build (his OK):** the Ahsan call was wrong (a black flag, not tyres; 115 s out); a car held for a flag is now said
+  only as it leaves its box. McLaren and other Mc names, Aston, Renault, Ligier said right; accented names read in UTF-8.
+- **races.db names repaired in place** (his OK): 46 names, only the name column; the copy before is `history/races.db.before-names`. `races.json` the same way, 26 entries.
+- **Built after it, `claude/serving-black-flag`, merged with the weather:** "Ahsan is in the pits, serving a black flag" (his go-ahead), and the race history
+  re-read (8 minutes to 50 s, survives a refused save).
+- **What the black flag call rests on:** six recordings, race sessions, 17 other cars going into the pits with the
+  flag already on: 7 had it clear in there, 9 drove straight through with it still on at the exit, 1 stood 174 s and left with it on. A flag that comes on
+  just after pit entry is a new penalty, not one being served.
+- **Noted, not fixed:** `--replay` doesn't pass the track's turns, so its pit exit lines come a few seconds off the golden transcripts'.
+- **"A car you're racing pits" still needs a run:** the one line it said was the wrong one.
+
+**Handoff, 12-25 07:39 (read this one first; it adds to the one below):**
+- **On `main`, pushed, in the release build (12-25):** everything below, and the Setups tab's arrows (▲ higher, ▼ lower, the amount beside
+  them; orange and blue, since higher isn't better). Layout settled with him: names left, first setup right-aligned, arrows centered, second setup.
+- **Waiting on his call, only one:** `claude/setup-brief` (12-15, a document; what to add to it first is further down).
+
 **Handoff, 12-24 22:00:**
 - **On `main`, pushed:** drivers by name, cars exiting the pits, "A car you're racing pits", the black flag calls (his pit service off
   until it's served), the Setups tab.

@@ -264,6 +264,11 @@ Parked:
   the gear matters far more than the track (one gear up about halves it). Not controlled for throttle (1st gear
   samples include pulling away). Glen 12-15 had one whole caution lap, a catch-up at 130 kph (2.25 L, green 3.36);
   Glen 12-20 (series) had no caution.
+  **Measured 01-01 (his caution test, `20270101-121640`, `tools/caution-burn.py` on `claude/load-tools`):** Canadian Tire, Merc, pace
+  speed 96.55 kph, his caution on the AI formation lap held the field in parade laps 11 min: caution laps 0.87, 1.03, 0.93 L against
+  2.34 L green (5 laps in races.db), about 0.4 of a green lap; per km at 80-100 kph 2nd 0.34, 3rd 0.22, 4th 0.21 (most of it in 4th).
+  2nd matches Motegi and the Glen, so per km by gear holds; Motegi's 0.82 of a green lap was 1st gear. A caution lap could count as
+  track length x about 0.22 L/km in a tall gear, or his measured burn per track: his call (A4).
   **The recording (`20261229-190919`, `PitsOpen` and `CarIdxPaceFlags`):** caution 1 at 2805.5 s (lap 24), pits closed
   0.1 s later, 2 cars flagged waved-around on lap 25, pits open 3127.6 s (lap 26, 322 s closed), one to green 3162 s
   (10 cars flagged waved-around, cleared one by one), he entered the pits 3168.6 s, green 3681.5 s. Pits closed again
