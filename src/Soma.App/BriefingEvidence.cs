@@ -163,13 +163,14 @@ internal static class BriefingEvidence
         return Cap(lines);
     }
 
-    /// <summary>Gap: no races here, so the leaders' pace is his typical lap less his usual gap to the winner.</summary>
+    /// <summary>Gap: no leaders to judge here (<see cref="BriefingFacts.NoLeaders"/>), so the leaders' pace is his typical lap
+    /// less his usual gap to the winner.</summary>
     private static List<string> Gap(BriefingFacts f)
     {
         List<RaceStats> races = f.GapRaces;
         var lines = new List<string>
         {
-            "No races here: the leaders' pace is your typical lap less your usual gap to the winner.",
+            $"{f.NoLeaders}: the leaders' pace is your typical lap less your usual gap to the winner.",
             f.Typical is { } t ? $"{Num.Lap(t)} ÷ (1 + {Num.F(f.Gap * 100, 2)} %) = {Num.Lap(t / (1 + f.Gap))}." : "Needs your typical lap here.",
             races.Count == 0
                 ? $"No {(f.Kind == "road" ? "road" : "oval")} race has both laps: the default gap, {Num.F(BriefingFacts.DefaultGap * 100, 1)} % (12-11)."
