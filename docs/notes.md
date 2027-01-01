@@ -8,127 +8,6 @@ searched when needed, not read at session start.
 
 ## Where things stand
 
-### 2026-12-23 (08:00 to 09:45): Ricard debrief A1/A2, tread after the flag, pit rules, the backlog's bugs (Claude builds, he designs)
-
-Off day, double tokens. Done: the Ricard debrief's clear fixes, pit rules before Motegi, then (his) the backlog's bugs first.
-
-- **Merged to `main` and published 08:57** (his "we can merge"), `claude/typical-board` (7cf49a6): Ricard **A1** (the leader's
-  checkered: iRacing's state goes to Checkered and `SessionTimeRemain` jumps to 174.6 s of its own clock; now
-  `Session.LeaderFinished`: his lap is the last, no fuel / window / box calls), **A2** (an incident line renders during its 2 s
-  settle, `VoiceBank.Prepare`), **tread after the flag** (builder **11**; iRacing updates tread in the stall and when the car
-  leaves the track; Debrief Stops gets an "End" row), **pit rules** (`AltAssetTag` IMSA / NEC / DTM = together: a stop is fixed
-  + the longer of fill and tyres, tyres 11.7 s a setting, free tyres taken; a Pit stops switch in the briefing, saved with the
-  plan; one stop price everywhere), notes no longer replay their entrance on redraw, incidents by turn ("T5", "exit of T3",
-  "entry to T4", his 12-19 rule), the Ricard race as a golden.
-- **races.db is builder 11**, rebuilt on a copy (111 recordings, 4.5 min at low priority) and swapped in; his half-rebuilt one
-  is `history/races.db.before-v11` (Soma Dev started the rebuild in the app when he opened it: check what runs before saving
-  a bump).
-- **`claude/bugs-12-23`, merged and published (his OK):** last-lap passes (after the leader's flag
-  iRacing's order, finished cars keep their place; went-off calls stop then too); no "Wait" for braking hard on track (the
-  rejoin watch starts within 5 s of his own off, a spin over 1.0 rad/s, or an incident; both settings); shutdown errors (frame
-  writer, page server, engineer queue); voice speed (Preview plays at the set speed, the speed sliders have one); an AI race
-  restarted (sub-session 0, clock back over 5 s) starts fresh. Goldens read line by line. 842 pass, 12 skipped.
-- **Backlog:** fixed bugs now move to [backlog-done.md](backlog-done.md) (his rule). His GT3 tank table, Gemini's pit-service
-  claims and the racedata.ai article are in the [brief](brief.md), checked against his recordings (Gemini's 20-25 s for tyres
-  under IMSA rules is wrong for the Merc: 11.7 s measured).
-- **Lesson (mine):** I skipped the sweep on several fixes; he asked. Doing it found two twins (went-off calls after the flag,
-  the engineer's queue at close). Every fix's commit now says what its sweep checked.
-
-### 2026-12-23 (10:00 to 16:15): rejoin everywhere, B1, the incident allowance, C1, tread strips, voice threads (Claude builds, he designs)
-
-Back from his break. Three FF1600 races at Oschersleben in one Soma (each new event started fresh: the log's "another
-event ... starting fresh" at every switch, fuel from races.db 0.886 → 0.877 → 0.878 L a lap). Voice speed slider
-confirmed live (his). All merged to `main` (his OK each) and published; last publish 16:13 from 01887f2. 864 pass, 12 skip.
-
-- **Rejoin, every session** (his): "Wait" / "Safe to rejoin" in practice and qualifying too; **said only once he can
-  decide** (his: "mid-slide, I don't need to hear wait"): under 50 kph (a setting) and stopped or off the track. Gating
-  the watch's start at 50 lost real spins; the pit-entry lane ("approaching pits") ended the watch (Glen 12-20 9833 s:
-  spun into it, nothing said): fixed. Goldens: 17 moved, every removed race call a drive-on. ARCA 12-09 4797 s (spun to
-  17 kph, rolled on) is now silent: his "don't worry about the oval right now".
-- **B1** (Ricard): each line in the fuel window sets the stop's service silently; his once iRacing's pit fuel moves
-  more than 1.5 L (a setting; autofill flickers 1 L on its own). Ricard replay: set 74 L at 2826 s, his at 2927.9 s.
-  iRacing echoes every pit command on screen: he doesn't mind.
-- **Incident allowance**, official races only (his: hosted he's flat out until it's a problem): on the grid "Incident
-  allowance, 3x" (laps × turns ÷ the CPI his **desired SR** needs in his class, a setting, default **3.00**, his);
-  each incident ", 5x left" / ", allowance used, keep it clean" / ", N over your allowance, keep it clean". Found on the
-  way: on the grid iRacing's time left is the gridding countdown, so with a P1 there the laps-left estimate said ~1 lap
-  (F4 12-09: 0x); `Session.RaceClockS` (the race's length before the green) fixes it and the grid fuel plan's twin.
-- **C1** qualifying "safe by" (his design): clock left − window end − (rest of this lap + laps before the last ×
-  lap), no buffer; off pit road, spot 2 of the out lap, at a line when it moved > 5 s; "One lap short: push, or drop a
-  lap". The saved plan now keeps its run and lap: **he must re-save his plans**. Glen 12-15 replay: 19, 22, then 6 s
-  (the off at 165-170 s cost 16 s). Found: the out lap's end is a FirstLapStarted, not a new lap.
-- **races.db builder 12**: table `tread`, inner / middle / outer per tyre at each stop and the session's end. Rebuilt
-  in place, Soma closed (115 recordings, 4 min 38 s); his old one `history/races.db.before-v12`. Ricard matches the
-  debrief's table.
-- **A3 frame rate**: Kokoro rendered on every core; measured one long line 3.0 s at 16 threads, 3.1 at 2. Now 2
-  threads pinned to the last cores (a setting), the live render below normal. **Unproven until a race.**
-- **Decisions logged:** league races keep the iRating number (his); push vs SR as an expected-value model (backlog);
-  "Thoughts for later" bucket in the backlog (last chance to pit in qualifying).
-- **My misses:** a minute's benchmark while iRacing was open (he was editing key binds); two "Windows cannot find '\\'"
-  dialogs from `cmd //c "start \"\" ..."` in Git Bash; told him the Glen qualifying save stayed on track (it went off
-  at 32 kph); claimed "every real case under 50 kph" before checking the race goldens.
-
-### 2026-12-24 (07:31 to 09:08): race outlook designed by voice, no code (Claude builds, he designs)
-
-From a hub session, on his phone in the car. **Docs only**; the design, his words and every number are in the backlog: Race outlook
-for every car, Pit window traffic, Pit to get out from behind a slower car, Drivers by name.
-
-- **The answer to "how do we check the math":** races.db holds every car's laps and stops, so predict from a lap of a
-  finished race and score it against what happened.
-- **His calls:** pit window first, then the reason to pit, then the outlook. Gaps, not a clear / traffic verdict. Gaps in
-  seconds, time lost or gained per lap in percent. Only the out lap matters. Fuel only against tyres side by side. Names, not
-  positions. Options, and he picks; close or unsure, he stays out.
-- **What the scores say:** a car that will stop in the next 3 laps is the hard part (19 % right, about 72 % for the others);
-  assuming full tanks doesn't fix it. The out lap is about 5 % slow. Net position beats road position a little during stops.
-- **My misses:** three numbers given before I'd checked what they measured (the "late pit exit" was the out lap; 35 s from tyres
-  was nearer 25; trouble in packs when he meant predictability). The other cars' stops first left out the correction his had.
-- **Scratch scripts only**, in the session scratchpad, will be lost: the scoring is to be rebuilt in the repo's tests.
-
-### 2026-12-24 (from 09:12): the pit window scoring, built (his go-ahead; merged 12-24, his OK)
-
-- **What:** `PitWindow.cs` (pure, nothing says it) and its score on his 4 road races, kept like a golden. Numbers in the backlog,
-  how it's marked in the wiki.
-- **Found by reading the misses against races.db:** cars that had stopped were marked "on track, 60 s away" (the score's error);
-  before anyone has finished an out lap the math took it as free (its error, 8 s at Ricard; now 5 % until measured).
-- **First fair test, 12-24 evening, Road America (`20261224-200218`):** 29 of 30 sure names right, 37 of 43 found; all five races 77 %.
-- **For the live call later:** the 5 % came from the same races it's scored on, so the next road race is the first fair test.
-  `SOMA_GOLDEN=update` adds it.
-
-### 2026-12-24 (afternoon): cars in the pits, and a car exiting the pits (his design, by voice)
-
-- **Merged (his OK):** the pit window places cars that are in the pits by the fuel they need, no tyres.
-- **Merged, his OK (both pit exit pieces, afternoon):** "Car exiting pits, ahead of you", the spotter's, timed to the first turn (his
-  idea). road courses only (his); 13 calls over every recording, 11 right in full; the rest listed in backlog-done.
-- **Pit exit, his question:** iRacing has a second fixed line after the limiter line; it's the blend line (his: "that confirmed it",
-  Pocono's 300 m). Calls are timed to the first turn or the blend line, whichever is later.
-- **Merged with it:** leaving the pits himself, the spotter says
-  who'll be at turn 1 with him, then the engineer who's around him. Results in backlog-done.
-- **My misses:** 22 calls at first; the frames showed cars driving into their boxes, him leaving the pits himself, and his slow out
-  lap used as his pace. All fixed before he saw it.
-- **Built on `claude/names`, his to merge:** drivers by name in every call about a car; "Pit exit clear", the engineer's. Fixed on the
-  way: iRacing's estimated clock runs to each class's own lap, so other classes were mistimed near the line; "Remember, cold tyres"
-  three times in a row. Found: in practice, cars with no timed lap are invisible to most calls (Bugs).
-
-### 2026-12-24 (evening): a car he's racing pits, built (his design; merged, his OK)
-
-- **What:** `CarPits.cs`, call "A car you're racing pits". How it works and how close it was: the wiki and backlog-done. A few lines a race.
-- **Lesson:** scoring with a 60 s window, not his 3 s, gave 50 cars to check instead of 6; the bad four-tyre line only showed there.
-- **The scoring was a scratch script** (said against where the car really came out); the goldens pin what's said.
-- **He raced it at Road America that night** (`20261224-200218`): "P19 Ahsan in the Ferrari is taking tires. He will exit right with you" at 20:48; not yet
-  checked against where the car came out.
-- **Black flag calls**, branch `claude/black-flag` (his design and go-ahead): the wiki. Not known: whether a penalty can be served under a caution (12-11: a stop
-  under one didn't clear it, once).
-- **Voice playback of Claude's replies** on this PC, local only: `read-aloud.cmd`, in his folder.
-
-### 2026-12-24 (from 21:40): the Setups tab (his ask; merged with the black flag calls, his OK)
-
-- **What:** two sessions' setups side by side, read from the recordings. How it works: the wiki, How the code works.
-- **Where it came from:** Road America's fixed setup felt "VERY loose in the back end" after the 40 min race. The sheets are the same but for
-  0.3 mm of front ride height and one click each of ABS and TC. Rear slides were a little bigger on full throttle out of the corner at 41 % of the lap
-  (5.7 and 6.7 degrees in two qualifying laps, 4.6 to 6.1 in the other race), much the same elsewhere. Wind was 12 to 23 km/h against 0 to 9:
-  a guess, two timed laps. To settle it: both setups back to back in a test session, same weather.
-- **Lesson:** iRacing's session YAML only hears of an in-car change once he's out of the car; the frames have it live. Its CarSetup section is UTF-8.
-
 ### 2026-12-28 (evening): a sortable mutation table (tooling, his ask)
 
 - **His ask:** "can't sort mutation report by column". Stryker's HTML viewer has no column sort, so there's nothing to turn on.
@@ -138,6 +17,80 @@ for every car, Pit window traffic, Pit to get out from behind a slower car, Driv
   in the browser: if the links open the front page, the paths need fixing.
 
 ## Next
+
+**Handoff, 12-31 evening, the pit wall made usable (read this one first; his: "all looks good for now"):**
+- **Backlog, on main (`09616c7`):** his six notes from the Chicagoland race filed: two bugs (Fuel: the stint length said twice,
+  then the window change never said; Pit stops: the box call before the braking for pit entry), tank size beside the car's usual
+  (Briefing), consistency over a stint (Driving), and two added to Tyres entries (tyres at the first green stop; left side a
+  second faster than right).
+- **`claude/pit-wall`**, **merged to main (`1814fc5`, his "release it"; full run 1623 passed) and published 20:04**, all from his use of it today: a synced nudge moves
+  the video too; the inputs trace drawn at its own samples and the video clock steadied ("jittery"; I never saw it play, his eyes
+  only); a race starts with its session, the formation lap in it (timeline v4; Motegi 5667 frames, 38 s); Follow video keeps a
+  session that has no sync point, and counts the grid as the race; the bar redone, his pick of two (one transport row, syncing
+  under the video with Wall vs video ±0.1 and ±0.5, the video link in a menu); fuel tiles don't overlap; draggable panels (saved
+  per layout, a double-click resets); turn numbers on the map like the Debrief's, a quarter bigger; a purple best lap lines up
+  (`1255049`; swept: no other padded highlight in a column); the video's Docked / PiP / Pop out / No video under the video (PiP's box
+  now counts the sync bar, so it stays on screen); car makers' marks left of the names in the relative and standings (`makes.js`,
+  Simple Icons 16.42.0, CC0; 24x14, each trimmed to its own outline; McLaren's is a wordmark and stays thin); his predicted lap
+  under the relative (best clean lap so far + the gap at this point of the track; median miss 1.0 / 0.6 s at a quarter lap,
+  0.14 / 0.09 s at 90 %, Motegi / Chicagoland; once a second). Fast tier green at every
+  commit, the two pit wall goldens green after the formation change; the full run before the merge green.
+- **Not checked:** pop-out mode with the new bar (headless Edge can't open it); Lap ▶ stuck after one jump, seen in headless only.
+- **His folder is on `main` now**, the release build published from it (20:04); the pit wall is at Pit wall ↗ in the Stream Deck Soma too.
+- **A bug, not on the backlog (Bugs is full at 12, his call what gives):** the release Soma started 17:58 hung after its window
+  closed at 17:59: page dead, a core busy, until the 10 min backstop stopped it at 18:09:25, so Soma Dev's starts all said "is
+  taken" (`logs/20261231-175852.log`). Next time, before it times out: `dotnet tool install dotnet-stack --tool-path <dir>`,
+  then `dotnet-stack report -p <pid>`.
+- **Open, mine to check:** Motegi's wall counts 6 stops (one each for 6 cars) though his whole class stopped under the lap 26
+  caution; Chicagoland's "Soma: stop" column says "? → L8" for most cars at lap 19.
+- **My misses:** I started live Soma on his PC for a screenshot while he was away (it said "Soma ready" and opened its window);
+  the formation lap change broke Follow video (the race's point sits at the green, so the grid read as qualifying) and he found
+  it, not me; I offered Unsync as the way to fine-tune a sync, and his Unsync deleted Motegi's race point.
+
+**Handoff, 12-30 night (read this one first; his: "lets go ahead and try to finish the things we started (stay in one thread,
+don't use agents ... maybe use one agent at a time) ... i talk to you, you talk to it"; he's off to bed):**
+- **On `main`, published 18:50 from `0f0b035`:** Motegi A1 to A3 (Race this saves the row's whole plan, so the grid says the
+  plan he picked; the same car ahead after a gained place isn't a pass; cars coming go before the engineer and cut him off,
+  strings up to 8 rendered ahead). **His action before the next Motegi 90:** Race this again (settings hold the 12-28 plan).
+  He raced ARCA at Chicagoland after ([debrief](debriefs/arca-chicagoland-2026-12-30.md): P13 to P7) (`20261230-190827`, `20261230-191349`, archived in big-ovals/arca-chevrolet-ss-hosted).
+- **The pit wall** (his design today; backlog App, "Pit wall for watching a race back"): `claude/pit-wall` in his folder
+  (`3040fb5`), not merged: his stream video in the page (docked, PiP, pop-out) synced at any speed, Soma's numbers a second at a
+  time (timeline cached in `history/pitwall/`), videos and sync points saved per recording (`history/videos.json`), Events
+  (click starts 3 s before), typed clocks, "Sync". His: "for the most part pit wall worked well". **His bugs:** the nudge
+  buttons don't work; Events say "fuel only" for every driver's stop. **Open, his:** each car's predicted stop (built: its
+  last stop + a tank at his burn; or its longest stint so far); mine: show it only once the car has laps of its own.
+- **Finished in the main thread after he went to bed (22:20 to 23:00), none merged, each his to OK:**
+  - **`claude/pit-wall`** (his folder, `81b8551`): his two bugs (a nudge now says what it did, to the tenth: in a headless run the
+    nudges worked, but a tenth showed nothing and a nudge moves the wall, not the video; stops said as guesses, "probably fuel
+    only", as the Ask tab says them) and the whole layout pass: inputs (throttle, brake, wheel, gear, km/h, ABS, the last 8 s,
+    up to 30 draws a second), the track map with every car, conditions as one line, a reason instead of a big dash, the relative
+    full height, the hollow fuel bar, a car gone from the server last with no place, lap times and what happened each lap in
+    Events. Timeline v3 (old caches rebuild). Checked on the real Motegi race in a muted headless Edge, docked and not.
+  - **`claude/motegi-checks`** (`c88e772`): A5 to A7 plus the A6 fix (a catch left out for a car that spun still counts as a
+    catching lap, so "Slowest ahead is P13" at Motegi 4562 stays; test red without it). Every changed transcript line read;
+    full run 1572 passed. A4 is his call (the fill counted the cautions as green).
+  - **`claude/whisper-live`** (`../iracing-soma-whisper`): the agent's work reviewed and checked: Whisper small.en q8_0 (264 MB,
+    SHA-256 checked, fetched once from whisper.cpp's Hugging Face copy; copied into his folder's voices/ so it won't download),
+    primed with his phrases, the note word, drivers; notes, "Say again", answers at once or at the call window. His clips: 7 of
+    7 Michigan questions matched; 35 Motegi clips heard. **Time per clip on this PC, sim closed: 3.1 s on 2 threads (the
+    default), 1.7 s on 4, 0.9 s on 8: his call (the voice threads setting).**
+- **Tonight's race, read from its log** (`20261230-191349`): after the caution stop, leaving the box, two lines 5 s apart that
+  disagree: 19:44:59 "This stint will be 17 laps, no room to box early", 19:45:04 "This stint will be 26 laps, box up to 8 laps
+  early"; then only "Fuel window open, box by lap 34" (19:55:48); "Box this lap" 19:59:26, "Box, box" 19:59:50 (he missed pit
+  entry), again 20:00, stopped 20:00:34. Both are bugs for a test from this recording.
+- **His notes from tonight's race, to file on the backlog's topic pages first thing:**
+  - "exiting box said i could pit early by 14 laps then never got the call that the pit window changed" (check the recording).
+  - "i missed the bloody pit entry, box call came too late compared to when i needed to brake for pit entry".
+  - "i needed to take tires on first green flag stop given it was close enough to green flag pit and tire age (design
+    decision for later)".
+  - "sheesh bailey was fast, tigther lap times through the stint compared to most the other folks" (consistency over a stint).
+  - "discovered left side tires change one second faster than right side tires in the practice before" (pit stop times).
+  - Briefing: "show the car's usual tank size in the briefing tab next to tank size as a percentage and as a full tank".
+- **Also on the broadcasts repo** (pushed to its main): the debug-screen idea became this pit wall; the overlay on Soma's
+  numbers, live rather than static popups, stays there for later.
+- **My misses:** my own check hung up mid-download and killed Soma Dev's page server (fixed, `5a0b6e0`); I told him Soma doesn't
+  record his inputs (every var is in the frames at 10 Hz); a page agent's headless Edge played his video aloud; five agents
+  at once ran into the usage limit mid-work (his rule now: one thread, one agent at a time).
 
 **Handoff, 12-29 night, after the Motegi 90 min (read this one first; his: "save it all for later"):**
 - **The race** (`20261229-190919`, archived to `Soma shares/road/mercedes-amg-gt3-2020-hosted/`): P12 of 23 in class from P23,
@@ -482,52 +435,3 @@ capped at 12 lines, Claude's number, by `BacklogTests`. No change to the app, so
 - **On `main`, pushed, in the release build (12-25):** everything below, and the Setups tab's arrows (▲ higher, ▼ lower, the amount beside
   them; orange and blue, since higher isn't better). Layout settled with him: names left, first setup right-aligned, arrows centered, second setup.
 - **Waiting on his call, only one:** `claude/setup-brief` (12-15, a document; what to add to it first is further down).
-
-**Handoff, 12-24 22:00:**
-- **On `main`, pushed:** drivers by name, cars exiting the pits, "A car you're racing pits", the black flag calls (his pit service off
-  until it's served), the Setups tab.
-- **Human tests, his:** "Black flag", "A car you're racing pits", "Car exiting the pits".
-- **Mine, not done:** check the Ahsan call (20:48, `20261224-200218`) against where the car came out, add it to the test's Runs.
-- **Black flag, open:** iRacing's data has no penalty type or length, so his HUD element stays on. No screen reading (his).
-- **Read-aloud (local):** the voice is Alan now, one speaker, no randomness. His last word was that the speed hadn't changed:
-  Alan is slower, so 1.3 undid it; set to 1.8 after he signed off, unheard by him.
-
-**Handoff, 12-24 morning, race outlook designed, pit window scored:**
-- **On `main` (his OK, 12-24):** the pit window math and its score; nothing spoken, nothing to test in the car.
-- **Said in the car from 8 in 10** of the sure names right (his; 77 % now), with careful wording that firms up as it improves.
-- **Merged (12-24):** cars in the pits when asked are placed by the fuel they need, no tyres (his); found 60 to 66 %.
-- **Next on it (?):** ask again just before pit entry; most of the cars in the pits, or about to stop, have shown their hand by then.
-- **He owes, no hurry:** the **?** items in Pit window traffic (window from 2 s ahead of his exit, who catches him on the out
-  lap, "if he stays out" for cars due to stop).
-- **The number everything waits on:** a tyre model. The fuel and tyre test (backlog) gives it; Ricard's 12 fuel-only cars against
-  2 with tyres suggests about 1 s a lap, thin.
-
-**Handoff, 12-23 16:15:** all of today is on `main`, published (16:13) and pushed (his OK); CI green
-(run 51454030329). `gh` is installed now (`C:\Program Files\GitHub CLI\gh.exe`). CI warns Node 20 is retired for
-`actions/checkout@v4` and `actions/setup-dotnet@v4`: bump both to v5 (tooling, mine).
-- **First thing in his next race:** check the frame rate. Replay the recording's `FrameRate` against Ricard's (under 50
-  fps for 6.7 % of the race) and the log's render times (2 threads: about 5 % slower).
-- **He must re-save his race plans** in the Briefing, or "safe by" stays silent (old plans lack the run and lap).
-- **Human tests before he relies on them:** "Pit stop, end to end" (B1's rows, autofill on); "Leave the pits in
-  qualifying" (safe by); a practice spin for rejoin (no written test).
-- **Ricard debrief left:** D1 who's pitting, D2 the talkative grid, D2 the faster class near spotter level (parked, his).
-- **Open, his:** the ARCA roll-on (silent now); the overtake threat on a long straight and the yellow as a spotter call
-  (backlog).
-
-
-**Handoff, 12-23 09:45, after the bug run (read this one first):** he's taking a break, then the rest of the Ricard debrief.
-- **State:** `claude/bugs-12-23` merged to `main` (his OK, 2861171) and published; his folder on `main`; `main` is local
-  only, **not pushed** (never asked today). 842 pass, 12 skipped. races.db builder 11 is in place.
-- **Decided, not built:** **B1** the fuel window sets the service every lap of the window, silently (his: "i can trust soma to
-  put the correct fuel in"); my lean, stated, not objected to: once he changes the fuel himself Soma leaves it for the rest of
-  the window (detect by `PitSvFuel` moving away from what iRacing showed after Soma's set, 2 s settle; autofill might look like
-  him: the human test with autofill on tells). **D2** faster class: at 1 s the spotter takes the approach call (RejoinFact's
-  path: spotter phrases); above that the engineer as now.
-- **Open, his:** the yellow as a spotter call, "Yellow in T5, 2 cars": a car alongside or the yellow first; on a straight,
-  "Yellow before T5"? (backlog, Bugs). The 0.4 s overtake threat on a long straight (his: the gap needed for a pass at some
-  speed difference) is in the backlog. Ricard debrief: C1 (quali "safe by"), D2 the talkative grid, E iRating wording in
-  league races, D1 who's pitting.
-- **Human tests before he relies on them:** "Pit stop, end to end" in an IMSA practice session (only official IMSA sessions
-  carry the tag): "4 tyres" whenever the fill is over about 30 L. Rejoin: an off or spin says "Wait" at once, braking hard on
-  track for something says nothing (no written test; offered).
-- **Built-not-moved:** about 13 backlog entries say "built" but never left; offered to move them to the archive, no answer.

@@ -73,6 +73,17 @@ internal static class Log
         }
     }
 
+    /// <summary>Set on a thread whose lines aren't the live run's (a pit wall replay, 12-30): each of its lines starts with it, so a
+    /// replay built during a race can't be read as the race in its log or the recording's copy.</summary>
+    [ThreadStatic]
+    private static string? _threadTag;
+
+    public static string? ThreadTag
+    {
+        get => _threadTag;
+        set => _threadTag = value;
+    }
+
     public static void Info(string message) => Write(Console.Out, message);
 
     public static void Error(string message, Exception e) =>
@@ -80,7 +91,7 @@ internal static class Log
 
     private static void Write(TextWriter console, string message)
     {
-        string line = $"{DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)} {message}";
+        string line = $"{DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)} {(_threadTag is { } tag ? tag + ": " : "")}{message}";
         console.WriteLine(line);
         lock (Gate)
         {

@@ -31,6 +31,13 @@ internal sealed record Frame
     public double Brake { get; init; }
     public double Throttle { get; init; }
     public double SpeedMs { get; init; }
+    /// <summary>His wheel for the pit wall's inputs (12-30): the angle in radians, + = turned left (Motegi 12-29: his heading
+    /// turned right whenever it was below 0), and its lock, the most either way; NaN in recordings that lack them.</summary>
+    public double SteeringRad { get; init; } = double.NaN;
+    public double SteeringMaxRad { get; init; } = double.NaN;
+    /// <summary>His gear (-1 reverse, 0 neutral) and whether the ABS is working; null in recordings that lack them.</summary>
+    public int? Gear { get; init; }
+    public bool? AbsActive { get; init; }
     public required int CarLeftRight { get; init; }
     /// <summary>The player is in the car with physics running (false in the garage).</summary>
     public required bool IsOnTrack { get; init; }
@@ -145,11 +152,12 @@ internal static class PitRules
 internal sealed record SessionEntry(
     int SessionNum, string SessionType, string SessionLaps, IReadOnlyList<ResultEntry>? Results = null, double TimeS = 0);
 
-/// <summary>A car in iRacing's driver list. <paramref name="CarNumber"/>: as painted ("007" too), "" when the list has none.</summary>
+/// <summary>A car in iRacing's driver list. <paramref name="CarNumber"/>: as painted ("007" too), "" when the list has none.
+/// <paramref name="CarClassColor"/>: iRacing's, "0xffda59"; "" when the list has none.</summary>
 internal sealed record DriverEntry(
     int CarIdx, string UserName, bool IsPaceCar = false, int UserId = 0, int IRating = 0, bool IsSpectator = false,
     int CarClassId = 0, int CarId = 0, string CarName = "", string CarClassName = "", double CarClassEstLapS = 0,
-    string LicString = "", string CarNumber = "")
+    string LicString = "", string CarNumber = "", string CarClassColor = "")
 {
     /// <summary>A real driver in a car: not the pace car, not spectating, with an iRacing id.</summary>
     public bool IsRacer => !IsPaceCar && !IsSpectator && UserId > 0;

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- YouTube refuses an embed that sends no referrer (error 153): keep the browser's default, said here so nothing overrides it. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Soma pit wall</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a pit wall for watching his race back: what Soma thought beside what happened (12-30, his)
+   IDEA his friend's pit wall mock (12-30) is the vibe: dark panels, big bold numbers, class colour chips, his row white
+   LAYOUT standings by class down the right; fuel, conditions, relative and what Soma said beside it; his video docked at the
+          left, floating over the wall (dragged anywhere), or popped out to another monitor; the session strip along the bottom
+   Light on the GPU: drawn 5 times a second, text changed only when it changes, no animations. */
+:root{color-scheme:dark;--bg:#0b0c0f;--panel:#14161b;--panel2:#1b1e24;--line:#2a2f37;--ink:#eceef0;--soft:#9aa7b3;--accent:#8cc4ff;--ok:#5fd08a;--bad:#ff7a7a;--amber:#ffd27a;--purple:#6d28d9;--blue:#5ab8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:600 14px Inter,sans-serif;min-height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--soft)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#06121f}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=url],.pick input[type=text]{font:15px Inter,sans-serif;min-height:34px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+/* The page's one dropdown (picker.js); the rules copied from the settings page's so it looks the same. */
+.pick{position:relative;display:inline-block;min-width:0}.pick input[type=text]{width:100%;padding-right:52px}
+.pick-open{position:absolute;top:0;right:0;bottom:0;width:2.2em;min-height:0;border:0;border-left:1px solid var(--line);border-radius:0 6px 6px 0;background:none;color:var(--ink);font-size:20px;line-height:1;cursor:pointer;padding:0}
+.pick-open span{display:inline-block}.pick.open .pick-open span{transform:rotate(180deg)}
+.pick ul{position:absolute;left:0;right:0;top:100%;z-index:30;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:min(60vh,420px);overflow:auto;box-shadow:0 8px 24px rgb(0 0 0/.5)}
+.pick li{padding:8px 10px;border-radius:6px;cursor:pointer}.pick li b{display:block;font-weight:600}.pick li span{color:var(--soft);font-size:14px}
+.pick li[aria-selected=true],.pick li[data-k]:hover{background:var(--panel2)}.pick li[aria-selected=true]{outline:2px solid var(--accent);outline-offset:-2px}.pick li.none{cursor:default;color:var(--soft)}
+
+/* The bar: what's shown, the video, and the sync */
+header{flex:none;padding:8px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+h1{margin:0;font:700 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;white-space:nowrap}h1 span{color:var(--soft);font-weight:600}
+#pw-session{flex:1 1 26em;max-width:34em}
+#pw-yt{display:flex;gap:6px;flex:1 1 22em;max-width:34em}#pw-url{flex:1}
+#pw-vids{flex-wrap:wrap;gap:6px}#pw-vid-pick{width:16em}#pw-vid-add{width:21em}#pw-vids>span{color:var(--soft);font-size:13px;margin:0 0 0 4px}
+#pw-vid-remove.warn{border-color:var(--amber);color:var(--amber)}
+.grp{display:inline-flex;gap:2px;align-items:center}.grp>span{color:var(--soft);font-size:13px;margin-right:4px}
+.clock{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;font-size:13px;color:var(--soft)}
+.clock b,.clock .ck{font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:4px}
+/* A clock is a box he can type a time into (12-30); it looks like the number until it's hovered or focused. */
+.clock .ck{width:5.2em;padding:2px 4px;border:1px solid transparent;border-radius:4px;background:none}
+.clock .ck:hover:not(:disabled){border-color:var(--line)}.clock .ck:focus{border-color:var(--accent);background:var(--panel2);outline:none}
+.clock .ck:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.clock .ck:disabled{color:var(--soft)}
+#ck-msg{color:var(--amber)}
+#ck-state{font-weight:600;color:var(--amber)}#ck-state.on{color:var(--ok)}#ck-edge{color:var(--amber)}
+/* Nothing in the bar moves when a text changes (12-31, his: "the nudge buttons change locations based on top bar's text"): the
+   changing texts sit in boxes of their own width, cut with … when longer (the whole text in the status line below). */
+.ck-flags{display:inline-flex;gap:10px;width:13em;overflow:hidden;white-space:nowrap}.ck-flags>span{overflow:hidden;text-overflow:ellipsis}
+#ck-rate{display:inline-block;width:2.4em}#pw-play{width:6em;margin:0 6px;font-weight:700}#pw-link{width:5.5em}
+#pw-transport{flex-wrap:nowrap}#pw-transport .clock{flex-wrap:nowrap;margin-left:auto}
+#pw-vidmenu{position:relative}#pw-vidmenu>summary{cursor:pointer;list-style:none;color:var(--soft);font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:6px}
+#pw-vidmenu>summary::-webkit-details-marker{display:none}#pw-vidmenu[open]>summary{color:var(--ink);border-color:var(--accent)}
+#pw-vidmenu .menu{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:min(44em,90vw);display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgb(0 0 0/.6)}
+#pw-vidmenu #pw-yt{max-width:none}
+/* Syncing, under the video (in the bar when it's popped out). */
+#pw-syncbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 8px;background:var(--panel2);font-size:13px;color:var(--soft)}
+#pw-syncbar #pw-hint{flex-basis:100%}#pw-syncbar #pw-modes{flex-basis:100%;padding-top:6px;border-top:1px solid var(--line)}header #pw-syncbar #pw-modes{flex-basis:auto;padding-top:0;border-top:0}#pw-syncbar{gap:6px 8px}#pw-syncbar button{min-height:28px;padding:0 9px;font-size:13px}#pw-syncbar #pw-link{width:auto;margin-left:auto}header #pw-syncbar{background:none;padding:0}
+#pw-hint{margin:0;font-size:13px;color:var(--soft)}
+#pw-status{margin:0;font-size:13px;color:var(--soft);min-height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pw-status.warn{color:var(--amber)}
+#pw-build{width:14em;vertical-align:middle;accent-color:var(--accent)}
+
+/* The wall: a grid whose areas move with the video's place; the video box is never moved in the DOM (that would reload it) */
+main{position:relative;flex:1;min-height:0;display:grid;gap:8px;padding:8px;overflow:auto;
+  grid-template-columns:minmax(290px,.95fr) minmax(290px,.95fr) minmax(260px,.85fr) minmax(640px,1.8fr);grid-template-rows:minmax(0,1.15fr) minmax(0,1fr) minmax(150px,22vh);
+  grid-template-areas:"fuel rel map stand" "fuel rel said stand" "inputs inputs said stand"}
+body[data-mode=docked] main{grid-template-columns:minmax(380px,1.15fr) minmax(300px,.95fr) minmax(280px,.85fr) minmax(640px,1.65fr);grid-template-rows:auto minmax(170px,20vh) minmax(0,1fr);
+  grid-template-areas:"video fuel rel stand" "inputs fuel rel stand" "said map rel stand"}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow:auto;min-height:0}
+#p-fuel{grid-area:fuel}#p-inputs{grid-area:inputs}#p-map{grid-area:map}#p-rel{grid-area:rel}#p-said{grid-area:said}#p-stand{grid-area:stand;padding:0;display:flex;flex-direction:column}
+h2{margin:0 0 8px;font:700 15px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+h2 small{font:500 13px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--soft)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:4px 10px;margin:0 0 8px}
+/* A label is one line and a reason wraps in its tile (12-31: "after 2 clean laps" ran over FUEL TIME LEFT). */
+.tile span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b{display:block;font:700 30px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.tile small{color:var(--soft);font-size:13px}
+.tiles.big .tile b{font-size:46px}.tile.blue b{color:var(--blue)}.ok{color:var(--ok)}.bad{color:var(--bad)}.tile.ok b{color:var(--ok)}.tile.bad b{color:var(--bad)}.inc{color:var(--amber)}
+.plan{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:2px 10px;margin:0 0 6px;font-size:14px}.plan dt{color:var(--soft)}.plan dd{margin:0;font-weight:600}
+.stint{margin:0;font-size:14px;color:var(--ink);border-left:3px solid var(--accent);padding-left:8px}
+.why{font:500 13px/1.3 Inter,sans-serif;color:var(--soft);display:block}.tile b .why{margin-top:6px;white-space:normal}
+.cond{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:15px;color:var(--ok)}.cond.is-wet{color:var(--blue)}
+.cond-me{margin:2px 0 0;font-size:15px}.cond-me .inc{font-size:17px}.warn{color:var(--amber)}
+.fuelbar{position:relative;height:16px;margin:2px 0 4px}.fuelbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.fuelbar .race{border:2px solid var(--soft);box-sizing:border-box}.fuelbar .fuel{top:4px;bottom:4px;left:4px;background:var(--blue)}.fuelbar .fuel.short{background:var(--amber)}
+.fuelbar .tick{width:3px;top:-3px;bottom:-3px;background:var(--ink);border-radius:1px}
+.fuelbar-says{margin:0 0 8px;font-size:13px;color:var(--soft)}
+#p-inputs{display:flex;flex-direction:column;padding-bottom:8px}.in-row{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto auto auto;gap:12px;align-items:stretch}
+#in-trace{width:100%;height:100%;min-height:60px;background:var(--panel2);border-radius:4px}
+.in-bars{display:flex;gap:6px}.in-bars .bar{position:relative;width:16px;background:var(--panel2);border-radius:3px;overflow:hidden}
+.in-bars i{position:absolute;left:0;right:0;bottom:0}#in-thr{background:#3fd07a}#in-brk{background:#ff5a5a}#in-brk.abs{background:#ffd23f}
+.in-wheel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--soft)}
+.in-wheel svg{width:76px;height:76px}#in-wheel .rim{fill:none;stroke:var(--ink);stroke-width:7}#in-wheel .spoke{stroke:var(--ink);stroke-width:6}#in-wheel .top{fill:var(--amber)}
+.in-gear{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:4.5em}
+#in-gear{font:700 58px/1 "Barlow Condensed",sans-serif}#in-kph{font:600 18px "Barlow Condensed",sans-serif;color:var(--soft)}
+h2 .k-thr{color:#3fd07a}h2 .k-brk{color:#ff5a5a}h2 .k-abs{color:#ffd23f}
+#p-map{display:flex;flex-direction:column}#map-box{flex:1;min-height:0}#map-box svg{width:100%;height:100%;display:block}
+/* Turn numbers as the Debrief's map has them: black, outlined white, on the road. */
+#map-box .turn{fill:#000;stroke:#fff;stroke-width:.2em;paint-order:stroke;font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#map-box .track{fill:none;stroke:#4a525e;stroke-linejoin:round}#map-box .dot{fill:var(--c);stroke:#0b0c0f;stroke-width:1.5;vector-effect:non-scaling-stroke}
+#map-box .dot.pit{fill:#59606b}#map-box .dot.off{stroke:var(--amber);stroke-width:3}#map-box .dot.me{fill:#fff;stroke:#0b0c0f;stroke-width:3}
+#ev-list li.best .what+small,#ev-list li.best small{color:var(--ok)}#ev-list li.muted small{color:#6b7480}
+
+/* Tables: class colour chips, his row white like the mock */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.pos{display:inline-block;min-width:2em;padding:0 4px;border-radius:3px;background:var(--c);color:var(--t);font:700 18px/1.4 "Barlow Condensed",sans-serif;text-align:center}
+.no{color:var(--soft);text-align:right}
+.stand{font-size:15px}.stand th,.stand td{padding:2px 6px;white-space:nowrap;text-align:right}
+.stand thead th{position:sticky;top:0;z-index:2;background:var(--panel);color:var(--soft);font-weight:600;font-size:13px;border-bottom:1px solid var(--line)}
+.stand td:nth-child(-n+2),.stand td.nm,.stand td.mk,.stand th:nth-child(-n+2),.stand th:nth-child(4){text-align:left}
+.stand td.nm{font-weight:600;max-width:12em;overflow:hidden;text-overflow:ellipsis}
+.stand tr.cls th{text-align:left;padding-top:8px;color:var(--c);font:700 15px Inter,sans-serif;border-bottom:2px solid var(--c)}.stand tr.cls small{color:var(--soft);font-weight:500;margin-left:8px}
+.stand tbody tr:nth-child(2n+3) td{background:rgb(255 255 255/.025)}
+.stand tr.me td,.rel tr.me td{background:#f1f2f4!important;color:#0b0c0f}.stand tr.me .no,.rel tr.me .no{color:#3b4350}
+.mv .up{color:var(--ok)}.mv .down{color:var(--bad)}.stand tr.me .mv .up{color:#127a37}.stand tr.me .mv .down{color:#b4232a}
+.vs.slower{color:var(--ok)}.vs.faster{color:var(--bad)}.vs.you{font-weight:700}
+/* The car's maker left of the name (12-31, his: "most readable version possible"): one colour, the row's own, each mark fitted
+   to one fixed box, the same size in both tables (his, 12-31: "wow those are massive lol ... down a click or two"), wider than tall (wide marks fill its width, crests its height) so the names line up; a spec car's box stays empty. */
+.make{display:inline-block;width:24px;height:14px;margin-right:7px;vertical-align:-1px;fill:currentColor}.make-none{display:inline-block;width:24px;margin-right:7px}
+.make.txt text{font:800 15px Inter,sans-serif;text-anchor:middle;dominant-baseline:central;letter-spacing:-.02em}
+/* The pad sits outside the number so a purple time lines up with the rest (12-31, his: "alignment fails when purple"). */
+.purple{background:var(--purple);color:#fff;padding:0 4px;margin:0 -4px;border-radius:3px}
+.mark{font:700 12px Inter,sans-serif;padding:1px 5px;border-radius:3px}.mark.pit{background:var(--blue);color:#06121f}.mark.off{background:var(--amber);color:#1b1300}.mark.out{background:#59606b;color:#fff}
+.soma{font-size:13px;color:var(--soft)}.soma .hit{color:var(--ok)}.soma .near{color:var(--amber)}.soma .miss{color:var(--bad)}.stand tr.me .soma{color:#3b4350}
+.stand tr.me .soma .hit{color:#127a37}.stand tr.me .soma .near{color:#7a4f00}.stand tr.me .soma .miss{color:#b4232a}
+.sum{margin-top:auto;display:flex;justify-content:space-between;gap:12px;padding:8px 14px;background:var(--panel2);border-top:1px solid var(--line);color:var(--soft);font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.sum b{font:700 32px/1 "Barlow Condensed",sans-serif;color:var(--ink);margin-left:6px;letter-spacing:0}.sum small{font-size:14px;text-transform:none}
+.rel td{padding:4px 8px;font:600 23px/1.2 "Barlow Condensed",sans-serif;border-bottom:1px solid var(--line)}.rel td.gap{text-align:right;font-size:25px;white-space:nowrap}.rel{width:100%}.rel td.nm{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* His predicted lap under the relative (12-31, his). */
+.pred{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 12px;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.pred .lbl{grid-column:1/-1;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}.pred b{font:700 46px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.pred .d{font:700 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;text-align:right}.pred small{grid-column:1/-1;color:var(--soft);font-size:13px}
+.rel tr.ahead .nm,.rel tr.ahead .gap,h2 .ahead{color:#ff9a8a}.rel tr.down .nm,.rel tr.down .gap,h2 .down{color:var(--accent)}.rel small{font-size:13px}
+.said{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.said li{display:grid;grid-template-columns:auto auto 1fr;gap:2px 8px;padding:5px 8px;border-radius:6px;background:var(--panel2);font-size:14px;align-items:baseline}
+.said .who{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}.said .spotter .who{color:var(--amber)}
+.said .spotter{border-left:3px solid var(--amber)}.said .engineer{border-left:3px solid var(--accent)}
+/* What Soma said and Events share a panel, as tabs; the events list scrolls on its own, the one at the wall's time marked */
+#p-said{display:flex;flex-direction:column}
+.tabs{display:flex;gap:4px;margin:0 0 8px;border-bottom:1px solid var(--line)}
+.tabs [role=tab]{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font:700 15px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);padding:4px 8px}
+.tabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+#ev-panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+#ev-chips{display:flex;flex-wrap:wrap;gap:4px}#ev-chips button{min-height:28px;padding:0 8px;font-size:13px}#ev-chips small{opacity:.75;margin-left:2px}#ev-lead-box{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:13px;opacity:.85}#ev-lead{width:3.2em;min-height:26px;font:inherit;text-align:right}
+#ev-list{position:relative;flex:1;min-height:120px;overflow:auto;list-style:none;margin:0;padding:0}
+#ev-list button{display:grid;grid-template-columns:4.2em auto 1fr;align-items:baseline;gap:2px 8px;width:100%;min-height:28px;padding:3px 8px;border:0;border-left:3px solid transparent;border-radius:4px;background:none;text-align:left;font:500 14px Inter,sans-serif}
+#ev-list button:hover{background:var(--panel2)}#ev-list button[aria-current=true]{background:#26303d;border-left-color:var(--accent)}
+#ev-list time{color:var(--soft);font-variant-numeric:tabular-nums;font-size:13px}#ev-list small{color:var(--soft);font-size:13px}
+#ev-list .pos{min-width:1.2em;font-size:12px;line-height:1.3}#ev-list li.ev-car button{grid-template-columns:4.2em auto auto 1fr}
+#ev-list .ev-flag .what{font-weight:700}#ev-list .ev-caution .what{color:var(--amber)}#ev-list .ev-incident .what{color:var(--bad)}#ev-list .ev-mine .what{color:var(--ok)}
+#ev-list li.none{color:var(--soft);padding:6px 8px}
+.said time{color:var(--soft);font-variant-numeric:tabular-nums;font-size:13px}.said li.now{background:#26303d;outline:1px solid var(--accent)}.said li.none{display:block;color:var(--soft)}
+
+/* The video: docked in the grid, floating over it (PiP), or gone (pop-out, none) */
+#vid{grid-area:video;display:flex;flex-direction:column;background:#000;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#vid-host{aspect-ratio:16/9;width:100%}#vid-host iframe,#vid-host>div{width:100%;height:100%;display:block;border:0}
+#vid-bar{display:none;align-items:center;gap:6px;height:32px;padding:0 4px 0 10px;background:var(--panel2);cursor:move;touch-action:none;font-size:13px;color:var(--soft);user-select:none}
+#vid-bar span{flex:1}#vid-bar button{min-height:24px;padding:0 8px;font-size:12px}
+#vid-size{display:none;position:absolute;right:0;bottom:0;width:24px;height:24px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,var(--soft) 55% 62%,transparent 62% 72%,var(--soft) 72% 79%,transparent 79%)}
+body[data-mode=pip] #vid{grid-area:auto;position:fixed;z-index:20;box-shadow:0 10px 30px rgb(0 0 0/.6)}
+body[data-mode=pip] #vid-bar{display:flex}body[data-mode=pip] #vid-size{display:block}
+body[data-mode=popout] #vid,body[data-mode=none] #vid{display:none}
+body.moving #vid-host{pointer-events:none}body.moving{user-select:none}
+/* The gaps between panels drag (12-31, his): a strip over each gap, lit when the pointer's on it. */
+.gut{position:absolute;z-index:15;touch-action:none;border-radius:4px}.gut.col{width:10px;margin-left:-5px;cursor:col-resize}
+.gut.row{height:10px;margin-top:-5px;cursor:row-resize}.gut:hover,.gut.on{background:rgb(140 196 255/.35)}
+
+/* The session strip: calls, his stops, cautions, the flags, and where the wall is; the slider over it moves the wall */
+footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
+.strip{position:relative;height:40px}
+#tm-marks,#tm-marks i,#tm-cursor{position:absolute;pointer-events:none}
+#tm-marks{inset:4px 0 8px}
+#tm-marks i{top:0;bottom:0;width:2px;transform:translateX(-50%)}
+#tm-marks i.k{top:10px;bottom:10px;width:1px;background:var(--accent);opacity:.6}#tm-marks i.k.spotter{background:var(--amber)}
+#tm-marks i.c{transform:none;width:auto;background:rgb(255 210 122/.25)}
+#tm-marks i.s{width:4px;background:var(--ok)}#tm-marks i.f{background:var(--ink)}
+#tm-cursor{top:0;bottom:4px;width:3px;margin-left:-1px;background:#fff;border-radius:2px}
+#tm-range{position:absolute;inset:0;width:100%;margin:0;opacity:0;cursor:pointer}
+#tm-range:focus-visible+#tm-cursor{outline:3px solid var(--accent);outline-offset:2px}
+.strip-ax{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
+.strip-key{display:flex;gap:14px}.strip-key i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;border-radius:2px}
+
+@media(max-width:1100px){
+  body{overflow:auto;display:block}main,body[data-mode=docked] main{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"video" "stand" "fuel" "rel" "inputs" "map" "said";overflow:visible}
+  #p-inputs{height:200px}#p-map{height:320px}
+  #p-stand{max-height:none;overflow-x:auto}#ev-list{max-height:60vh}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body data-page="wall" data-mode="docked">
+<header>
+  <!-- The bar (12-31, his: "this ui aint it"): what's shown and where the video plays on top; below it one row like a video player,
+       the jumps either side of Play, the speed, the clocks. Syncing sits under the video, where he looks while he lines it up. -->
+  <div class="row">
+    <h1>Soma <span>pit wall</span></h1>
+    <div id="pw-session"></div>
+    <button type="button" id="pw-follow" aria-pressed="true" hidden title="Shows the session the video is in, by the points you synced, across every recording it's on">Follow video</button>
+    <!-- The recording's video, saved in Soma (12-30, his): pasted once, loaded whenever the recording is picked; one video can be on
+         several recordings (practice recorded apart from the race). Folded into a menu: it's set once a recording. -->
+    <details id="pw-vidmenu"><summary>Video link ▾</summary>
+      <div class="menu" id="pw-video-row">
+        <form id="pw-yt"><label for="pw-url" class="vh">YouTube link of this recording's video</label><input type="url" id="pw-url" placeholder="Paste the YouTube link: it's saved with this recording" autocomplete="off"><button type="submit">Save video</button></form>
+        <div class="grp" id="pw-vids" hidden>
+          <div id="pw-vid-pick" hidden></div>
+          <div id="pw-vid-add"></div>
+          <button type="button" id="pw-vid-remove" title="Takes this video and its sync points off this recording; other recordings keep it">Remove from this recording</button>
+          <span id="pw-vid-also" hidden></span>
+        </div>
+      </div>
+    </details>
+    <div class="grp" id="pw-modes" role="group" aria-label="Where the video plays">
+      <span>Video</span><button type="button" data-mode="docked">Docked</button><button type="button" data-mode="pip" title="Over the wall: drag its bar to move it, its corner to size it">PiP</button><button type="button" data-mode="popout" title="Its own window, for another monitor">Pop out</button><button type="button" data-mode="none">No video</button>
+    </div>
+  </div>
+  <div class="row" id="pw-transport">
+    <div class="grp" role="group" aria-label="Move back or on: synced, the video too">
+      <button type="button" id="pw-prev" aria-label="Previous lap crossing">◀ Lap</button><button type="button" class="nudge" data-d="-5" aria-label="Back 5 seconds">−5</button><button type="button" class="nudge" data-d="-1" aria-label="Back 1 second">−1</button><button type="button" class="nudge" data-d="-0.1" aria-label="Back a tenth">−0.1</button>
+      <button type="button" id="pw-play">Play</button>
+      <button type="button" class="nudge" data-d="0.1" aria-label="On a tenth">+0.1</button><button type="button" class="nudge" data-d="1" aria-label="On 1 second">+1</button><button type="button" class="nudge" data-d="5" aria-label="On 5 seconds">+5</button><button type="button" id="pw-next" aria-label="Next lap crossing">Lap ▶</button>
+    </div>
+    <button type="button" id="pw-green">Green flag</button>
+    <div class="grp" id="pw-rates" role="group" aria-label="Speed">
+      <button type="button" data-r="0.5">0.5×</button><button type="button" data-r="1">1×</button><button type="button" data-r="2">2×</button><button type="button" data-r="4">4×</button><button type="button" data-r="8">8×</button>
+    </div>
+    <div class="clock">
+      <label>Session<input type="text" class="ck" id="ck-sess" value="–" inputmode="decimal" autocomplete="off" title="Type a time and press Enter: the wall jumps there (synced, the video too). Esc cancels"></label>
+      <label>Since green<input type="text" class="ck" id="ck-green" value="–" inputmode="decimal" autocomplete="off" title="Type a time from the green (− for before) and press Enter: the wall jumps there (synced, the video too). Esc cancels"></label>
+      <label>Video<input type="text" class="ck" id="ck-video" value="–" inputmode="decimal" autocomplete="off" title="Type the video's time and press Enter: only the video moves. Esc cancels"></label>
+      <span hidden>Speed<b id="ck-rate">1×</b></span>
+      <span class="ck-flags"><span id="ck-msg" role="status" hidden></span><span id="ck-edge" hidden></span></span>
+    </div>
+  </div>
+  <p id="pw-status" role="status" aria-live="polite"></p>
+  <progress id="pw-build" hidden></progress>
+</header>
+<main>
+  <div id="vid" aria-label="Race video">
+    <div id="vid-bar" tabindex="0" role="toolbar" aria-label="Race video: drag or use the arrow keys to move it, + and − to size it"><span>Race video</span><button type="button" id="vid-dock">Dock</button><button type="button" id="vid-pop">Pop out</button></div>
+    <div id="vid-host"></div>
+    <div id="pw-syncbar" role="group" aria-label="Sync the wall to the video">
+      <span id="ck-state" role="status">Not synced</span>
+      <div class="grp" id="pw-shift" role="group" aria-label="Wall against the video, synced: the video plays on">
+        <span title="Synced: moves the wall against the video and saves the sync point. Inputs after the video: press +. Inputs before it: press −.">Wall vs video</span><button type="button" data-d="-0.5" disabled aria-label="Wall half a second earlier against the video">−0.5</button><button type="button" data-d="-0.1" disabled aria-label="Wall a tenth earlier against the video">−0.1</button><button type="button" data-d="0.1" disabled aria-label="Wall a tenth later against the video">+0.1</button><button type="button" data-d="0.5" disabled aria-label="Wall half a second later against the video">+0.5</button>
+      </div>
+      <button type="button" id="pw-link" aria-pressed="false" disabled title="Ties the video's time to the wall's time for this session">Sync</button>
+      <p id="pw-hint" hidden>To sync: pause the video at a moment you know (the green flag), move the wall to the same moment (Green flag, Lap, the buttons either side of Play, or type a clock), then press Sync.</p>
+    </div>
+    <div id="vid-size" title="Drag to size the video"></div>
+  </div>
+  <section class="panel" id="p-fuel" aria-label="Pit stop and fuel"></section>
+  <section class="panel" id="p-inputs" aria-label="Your inputs">
+    <h2>Inputs <small><span class="k-thr">Throttle</span> <span class="k-brk">Brake</span> <span class="k-abs">ABS</span> · last 8 s</small></h2>
+    <div class="in-row"><canvas id="in-trace" aria-hidden="true"></canvas>
+      <div class="in-bars" aria-hidden="true"><div class="bar"><i id="in-brk"></i></div><div class="bar"><i id="in-thr"></i></div></div>
+      <div class="in-wheel"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g id="in-wheel"><circle r="40" class="rim"/><path d="M-40 0H40M0 0V40" class="spoke"/><rect x="-4" y="-47" width="8" height="12" class="top"/></g></svg><span id="in-steer">–</span></div>
+      <div class="in-gear"><b id="in-gear">–</b><span id="in-kph">–</span></div>
+    </div>
+    <p class="why" id="in-why" hidden>No inputs in this recording.</p>
+  </section>
+  <section class="panel" id="p-map" aria-label="Track map"><h2>Track <small>you white · grey in the pits</small></h2><div id="map-box"></div></section>
+  <section class="panel" id="p-rel" aria-label="Relative"></section>
+  <section class="panel" id="p-said" aria-label="What Soma said, and the session's events">
+    <div class="tabs" role="tablist" aria-label="What Soma said or the session's events">
+      <button type="button" role="tab" id="tab-said" aria-selected="true" aria-controls="said-body">What Soma said</button><button type="button" role="tab" id="tab-ev" aria-selected="false" aria-controls="ev-panel" tabindex="-1">Events</button>
+    </div>
+    <div id="said-body" role="tabpanel" aria-labelledby="tab-said"></div>
+    <div id="ev-panel" role="tabpanel" aria-labelledby="tab-ev" hidden>
+      <div id="ev-chips" role="group" aria-label="Events shown"><button type="button" data-kind="mine" aria-pressed="true">Your stops</button><button type="button" data-kind="caution" aria-pressed="true">Cautions</button><button type="button" data-kind="incident" aria-pressed="true">Incidents</button><button type="button" data-kind="lap" aria-pressed="true">Laps</button><button type="button" data-kind="car" aria-pressed="true">Other cars</button><label id="ev-lead-box" title="A click starts this many seconds before the event, to get your bearings">Start <input id="ev-lead" type="number" min="0" max="30" step="1" value="3"> s before</label></div>
+      <ol id="ev-list" aria-label="Events: pick one to jump there"></ol>
+    </div>
+  </section>
+  <section class="panel" id="p-stand" aria-label="Standings by class"></section>
+</main>
+<footer>
+  <div class="strip">
+    <div id="tm-marks"></div>
+    <label for="tm-range" class="vh">Where the wall is in the session</label>
+    <input type="range" id="tm-range" min="0" max="1" step="1" value="0">
+    <i id="tm-cursor"></i>
+  </div>
+  <div class="strip-ax"><span id="tm-start">0:00</span>
+    <span class="strip-key"><span><i style="background:var(--accent)"></i>Engineer</span><span><i style="background:var(--amber)"></i>Spotter</span><span><i style="background:var(--ok)"></i>Your stops</span><span><i style="background:rgb(255 210 122/.4)"></i>Caution</span><span><i style="background:var(--ink)"></i>Green and flag</span></span>
+    <span id="tm-end">–</span></div>
+</footer>
+<script src="/picker.js"></script>
+<script src="/makes.js"></script>
+<script src="/pitwall.js"></script>
+</body>
+</html>

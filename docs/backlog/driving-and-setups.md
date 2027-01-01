@@ -11,6 +11,7 @@
 - **Braking smoothness**: pick one measure first
 - **Start reaction time**: needs 60 Hz at the start
 - **Top speed against the leaders**: match theirs, then set the car up from it
+- **Consistency over a stint**: your lap spread against the fast cars'
 
 ## Full text
 
@@ -92,3 +93,9 @@
   it the damage; after the repair, 0.39 s a lap to Wood, lap by lap: about 0.22 on the straights (1 to 2 km/h all
   along), T14 0.10 and T1 0.08; he gains at T5, T12 and T13. Time from the line at each point of each lap is the measure. So the Debrief wants speed **along** the lap against a car, in 0.2 s steps:
   0.5 s blurs the braking and made a later braking point read as a slower corner (12-27, corrected).
+
+### Consistency over a stint
+
+- **Consistency over a stint** (12-30, his, ARCA Chicagoland `20261230-191349`: "sheesh bailey was fast, tigther lap times through the
+  stint compared to most the other folks"). Each driver's spread of green lap times over a stint, fuel and tyre age taken out, his beside
+  the fastest cars', in the Debrief. His to design.

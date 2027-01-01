@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- YouTube refuses an embed that sends no referrer (error 153): keep the browser's default, said here so nothing overrides it. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Soma pit wall · video</title>
+<link rel="icon" href="/icon-192.png">
+<style>
+/* The pit wall's video in its own window (12-30, his: "I watch it on 2 different monitors"). The player fills the window and
+   tells the wall its time on BroadcastChannel("soma-pitwall"); the wall sends seeks, play, pause and speed back. */
+html,body{margin:0;height:100%;background:#000;color:#eceef0;font:15px/1.4 Inter,system-ui,sans-serif}
+#pv-player,#pv-player>div,#pv-player iframe{width:100%;height:100%;display:block;border:0}
+#pv-note{position:fixed;left:12px;bottom:12px;margin:0;padding:8px 12px;border-radius:8px;background:#1b1e24;color:#ffd27a}
+#pv-note[hidden]{display:none}
+</style>
+</head>
+<body data-page="video">
+<div id="pv-player" aria-label="Race video"></div>
+<p id="pv-note" role="status">Loading the video…</p>
+<script src="/pitwall.js"></script>
+</body>
+</html>
