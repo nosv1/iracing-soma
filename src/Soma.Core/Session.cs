@@ -108,8 +108,14 @@ internal sealed class Session
     /// class; its own leader going in a slower one. Set by the player each frame; true outside races.</summary>
     public bool ClassStarted { get; set; } = true;
 
-    /// <summary>Not racing yet: before iRacing's green, or before his class has gone (a split start, 12-13).</summary>
+    /// <summary>Not racing yet: before iRacing's green, or before his class has gone (a split start, 12-13). Also true from a
+    /// caution until his class restarts (<see cref="ClassStartWatch"/>, a slower class); what the race keeps from its start
+    /// on (the cars' stops) goes by <see cref="BeforeGreen"/>.</summary>
     public bool BeforeStart => State < SessionState.Racing || !ClassStarted;
+
+    /// <summary>Before iRacing's green: the race hasn't begun. A caution later isn't before it (12-29 Motegi: the cars' stops
+    /// were wiped at the caution, 6 kept of 39).</summary>
+    public bool BeforeGreen => State < SessionState.Racing;
 
     /// <summary>A GTP as said, so its lines can be rendered ahead.</summary>
     public const string Prototype = "prototype";

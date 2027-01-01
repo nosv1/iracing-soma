@@ -60,12 +60,12 @@ S2    517.98  engineer  Fastest lap, P5, 2:18.39
 S2    519.08  engineer  Gap to the P10 to P18 group ahead is 3.5 seconds, still minus 17 iRating there
 S2    528.38  engineer  Yellow cleared
 S2    528.78  engineer  7 laps to go
-S2    528.78  engineer  Faster than P17 by 2.0 seconds / Gap to P17 ahead is 3.5 seconds / You'll catch them in 2 laps
 S2    532.88  engineer  Gap to the P16 to P17 group ahead is 3.2 seconds, still minus 10 iRating there
 S2    617.38  engineer  Debris
 S2    651.18  engineer  Debris
 S2    658.48  engineer  Fastest lap, P8, 2:18.25
 S2    667.88  engineer  Fuel to the end, 3 laps spare
+S2    667.88  engineer  Faster than P17 by 1.7 seconds / Gap to P17 ahead is 1.8 seconds / You'll catch them next lap
 S2    667.88  engineer  Personal best, 2:19.07
 S2    737.98  engineer  P21 behind is faster than you by 0.8 seconds a lap / They'll catch you in 4 laps
 S2    798.68  engineer  P13 to P16 group ahead, still minus 4 iRating there

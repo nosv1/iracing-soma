@@ -54,7 +54,7 @@ internal sealed record TowedFact(int Position, int CarIdx, int? MyPosition = nul
 /// <item>It's towed (out of the world or into its stall without driving down pit road): <see cref="TowedFact"/>.</item>
 /// <item>Driven into the pits, or not back within a lap: nothing.</item>
 /// </list>
-/// For a lap after its off, a car's lap gain isn't a catch (<see cref="Affects"/>).
+/// For a lap after its off, a car's lap gain isn't a catch (<see cref="Affects"/>); in the yellow's range too, once it's off the road and crawling (12-29).
 /// </summary>
 internal sealed class OffWatch
 {
@@ -140,26 +140,32 @@ internal sealed class OffWatch
         return fact;
     }
 
-    /// <summary>New offs this frame: a car ahead within the window, past the yellow range, leaving the track.</summary>
+    /// <summary>New offs this frame: a car of his class ahead within the window off the track. Leaving it past the yellow range, it's
+    /// followed for the went-off call. Off it and crawling (<see cref="Car.Crawling"/>), in the yellow's range too: its lap gain isn't
+    /// a catch for a lap (12-29 Motegi: Woodmansee spun off 200 m ahead, and the next line said "you'll catch them next lap" on the
+    /// 4.5 s he lost; at speed, a cut kerb, it is: Monza's chicanes read off track for cars every lap).</summary>
     private void Watch(Session session, Car me, double now, double lapS)
     {
         foreach (Car car in session.Cars.Values)
         {
             TrackSurface was = _surface.GetValueOrDefault(car.Idx, car.TrackSurface);
             _surface[car.Idx] = car.TrackSurface;
-            if (car.Idx == me.Idx || !car.SameClass(me) || was != TrackSurface.OnTrack || car.TrackSurface != TrackSurface.OffTrack
-                || car.Position <= 0 || car.Position >= me.Position || _offs.Count >= MaxOffs
-                || _offs.Any(o => o.CarIdx == car.Idx))
+            if (car.Idx == me.Idx || !car.SameClass(me) || car.TrackSurface != TrackSurface.OffTrack
+                || car.Position <= 0 || car.Position >= me.Position || Gaps.LiveS(session, car, me) is not { } gap || gap <= 0 || gap > WindowS)
             {
                 continue;
             }
+            if (car.Crawling(session.TrackLengthM))
+            {
+                _affected[car.Idx] = Math.Max(_affected.GetValueOrDefault(car.Idx), now + lapS);
+            }
             double metresAhead = ((((car.LapDist - me.LapDist) % 1) + 1) % 1) * session.TrackLengthM;
-            if (Gaps.LiveS(session, car, me) is not { } gap || gap <= 0 || gap > WindowS || metresAhead <= Yellows.MaxAheadM)
+            if (was != TrackSurface.OnTrack || _offs.Count >= MaxOffs || _offs.Any(o => o.CarIdx == car.Idx) || metresAhead <= Yellows.MaxAheadM)
             {
                 continue;
             }
             _offs.Add(new Off(car.Idx, now, gap, car.Position) { LastEst = car.EstTimeS, LastDist = car.LapDist });
-            _affected[car.Idx] = now + lapS;
+            _affected[car.Idx] = Math.Max(_affected.GetValueOrDefault(car.Idx), now + lapS);
         }
         Prune(_affected, now);
         Prune(_passedWhileOff, now);

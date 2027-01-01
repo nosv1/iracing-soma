@@ -272,7 +272,7 @@ internal sealed class CarPitsWatch
     public CarPitsFact? Update(Session session, double? litresPerLap)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (!session.IsRace || session.BeforeStart || session.Events.OfType<SessionChanged>().Any())
+        if (!session.IsRace || session.BeforeGreen || session.Events.OfType<SessionChanged>().Any())
         {
             Reset();
             return null;
@@ -392,7 +392,7 @@ internal sealed class CarPitsWatch
     {
         ArgumentNullException.ThrowIfNull(session);
         LeaderMaySkipStop = false;
-        if (!session.IsRace || session.BeforeStart || litresPerLap is not (> 0 and { } perLap) || prior is not { FixedS: > 0, LitresPerS: > 0 }
+        if (!session.IsRace || session.BeforeGreen || litresPerLap is not (> 0 and { } perLap) || prior is not { FixedS: > 0, LitresPerS: > 0 }
             || session.Info is not { FuelMaxL: > 0, Weekend.IsOval: false } info || session.PlayerCar is not { } me
             || session.OverallLeader is not { } leader || !leader.SameClass(me) || session.LeaderLapsWithoutStops() is not { } laps)
         {

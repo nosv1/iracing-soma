@@ -44,12 +44,13 @@ internal sealed class BlueFlagWatch
         return new BlueFact(lead.Position, counted.Mark, counted.First, lead.Idx, counted.Cars.Count);
     }
 
-    /// <summary>A car of his class on track (off pit road, as the faster cars), at least half a lap ahead in the race. A car missing from this frame isn't there
+    /// <summary>A car of his class on track (off pit road, not stopped or crawling, as the faster cars), at least half a lap ahead in the race. A car missing from this frame isn't there
     /// (12-12 Michigan: a car from an earlier race, still held by the running Soma, sat frozen past turn 4 a lap "up": "P37
     /// lapping you, 1 second back" every other lap).</summary>
     private static bool IsLapper(Session session, Car me, Car car) =>
         car.Idx != me.Idx && car.SameClass(me) && car.InFrame(session) && car.LapDist >= 0 && !car.OnPitRoad
-            && car.TrackSurface is TrackSurface.OnTrack or TrackSurface.OffTrack && car.RaceDistance >= me.RaceDistance + 0.5;
+            && car.TrackSurface is TrackSurface.OnTrack or TrackSurface.OffTrack && !car.Crawling(session.TrackLengthM)
+            && car.RaceDistance >= me.RaceDistance + 0.5;
 
     /// <summary>The cars lapping him within half a lap behind, nearest first.</summary>
     private static List<Closing> Lappers(Session session, Car me)

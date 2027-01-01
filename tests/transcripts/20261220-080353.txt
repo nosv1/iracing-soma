@@ -102,7 +102,7 @@ S2   1042.15  spotter   Clear
 S2   1079.95  spotter   Car left
 S2   1081.55  spotter   Clear
 S2   1104.05  engineer  P12 ahead, they're 0.3 a lap quicker, plus 28 iRating available
-S2   1107.75  engineer  1 second to approaching prototype
+S2   1107.75  engineer  Prototype approaching, 1 second
 S2   1112.15  spotter   Car right
 S2   1113.15  spotter   Clear
 S2   1125.15  spotter   Car left
@@ -146,7 +146,6 @@ S2   1433.85  engineer  Prototype approaching, 5 seconds
 S2   1463.15  engineer  3 seconds
 S2   1473.45  engineer  Yellow, 2 cars. A prototype caused it
 S2   1474.65  engineer  1 second to approaching prototype
-S2   1481.55  engineer  2 prototypes approaching, 1 second
 S2   1484.35  engineer  Yellow cleared
 S2   1493.85  spotter   Car right
 S2   1495.75  spotter   Clear
@@ -212,7 +211,7 @@ S2   2496.68  engineer  1 second
 S2   2500.08  engineer  Blue flag car ahead, 3 seconds
 S2   2504.28  spotter   Car right
 S2   2506.38  spotter   Clear
-S2   2517.08  engineer  Prototype approaching, 1 second
+S2   2518.78  engineer  Prototype approaching, 1 second
 S2   2565.38  engineer  Yellow. P8 caused it
 S2   2567.48  engineer  Yellow cleared
 S2   2577.48  spotter   Car right
@@ -370,7 +369,10 @@ S2   4183.48  engineer  P1 lapping you, 1 second back
 S2   4188.58  engineer  Yellow. A prototype caused it
 S2   4194.18  engineer  Yellow cleared
 S2   4216.38  engineer  Personal best, 1:44.89
+S2   4223.28  engineer  Prototype approaching, 5 seconds
 S2   4230.18  engineer  Fastest lap, P15, 1:43.36
+S2   4246.28  engineer  3 seconds to approaching prototype
+S2   4254.28  engineer  1 second
 S2   4267.58  spotter   Car left
 S2   4268.48  engineer  Prototype approaching, 5 seconds
 S2   4269.48  spotter   Clear
@@ -501,7 +503,6 @@ S2   5400.45  engineer  Next car is a prototype
 S2   5403.35  engineer  Prototype approaching, 5 seconds
 S2   5413.15  engineer  Yellow. P2 caused it
 S2   5415.25  engineer  Yellow cleared
-S2   5415.45  engineer  P2 lapping you, 1 second back
 S2   5421.65  engineer  3 seconds to approaching prototype
 S2   5431.45  engineer  1 second
 S2   5439.05  spotter   Car right
@@ -608,7 +609,6 @@ S2   7373.38  spotter   Car right
 S2   7373.88  spotter   Clear
 S2   7377.18  engineer  Next 2 cars are blue flags, 3 seconds
 S2   7420.68  engineer  Yellow, 2 cars. A prototype caused it
-S2   7424.58  engineer  Prototype approaching, 1 second
 S2   7436.88  engineer  Yellow cleared
 S2   7437.58  engineer  2 prototypes approaching, 5 seconds
 S2   7459.68  engineer  3 seconds
@@ -703,7 +703,6 @@ S2   8769.03  spotter   Car right
 S2   8770.63  spotter   Clear
 S2   8772.93  spotter   Car right
 S2   8775.03  spotter   Clear
-S2   8799.83  engineer  Prototype approaching, 4 seconds
 S2   8833.85  spotter   Car right
 S2   8837.65  spotter   Clear
 S2   8914.95  engineer  Off track, you're at 12x, 2x left
