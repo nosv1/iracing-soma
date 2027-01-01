@@ -57,10 +57,15 @@ internal enum FactKind
     QualiSafe,
     RacePlan,
     FuelRate,
+    /// <summary>The answer to a request he asked on the key (12-30).</summary>
+    Answer,
+    /// <summary>"Say again": his words asked for no request (12-30).</summary>
+    SayAgain,
 }
 
 /// <summary>When a fact is said (Chris, 12-08). Spot1/Spot2: points on the lap, set per track
-/// (0 = the line); lap facts wait there. OnChange: as soon as it happens. The rest are not built.</summary>
+/// (0 = the line); lap facts wait there. OnChange: as soon as it happens. WhenAsked: an answer, as soon as Soma has heard
+/// him (12-30).</summary>
 internal enum Moment
 {
     Spot1,
@@ -68,6 +73,8 @@ internal enum Moment
     OnChange,
     Joining,
     RaceStart,
+    /// <summary>An answer to his question, said as soon as it's heard (his, 12-30: "immediate responses as soon as it gets
+    /// it"); its other place is the next call window (<see cref="Straight"/>).</summary>
     WhenAsked,
     /// <summary>His first crossing under a caution (12-09).</summary>
     CautionFirstLine,
@@ -182,11 +189,21 @@ internal sealed class CallScheduler
         BoxReminderFact => FactKind.BoxReminder,
         RainFact => FactKind.Rain,
         FuelWindowFact or SpareFact => FactKind.FuelWindow,
+        AnswerFact { Request: null } => FactKind.SayAgain,
+        AnswerFact => FactKind.Answer,
         _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "fact with no settings row"),
     };
 
     /// <summary>Said once per event, on joining.</summary>
     public static bool IsJoinFact(EventFact fact) => fact is FamiliarDriversFact or StrengthOfFieldFact or IRatingLineFact;
+
+    /// <summary>The moment that says a fact as soon as it comes: joining for the join facts, when asked for an answer, else on change.</summary>
+    public static Moment SaidAt(EventFact fact) => fact switch
+    {
+        _ when IsJoinFact(fact) => Moment.Joining,
+        AnswerFact => Moment.WhenAsked,
+        _ => Moment.OnChange,
+    };
 
     public static bool IsLapFact(EventFact fact) => fact is CaughtFact or SlowestAheadFact or GapFact or BehindFact or PullingAwayFact;
 
@@ -230,7 +247,7 @@ internal sealed class CallScheduler
                     Hold(_nextSpot, fact);
                 }
             }
-            else if (moments.Contains(IsJoinFact(fact) ? Moment.Joining : Moment.OnChange))
+            else if (moments.Contains(SaidAt(fact)))
             {
                 due.Add(fact);
             }

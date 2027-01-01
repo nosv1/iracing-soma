@@ -33,3 +33,40 @@ In VR, Windows' default mic (the Quest's in VR, it seems): loudest -23 to -28 dB
   behind, laps left. The chat knows gap ahead, race, fuel and strategy; gap behind, car behind, pace difference and laps
   left are new.
 - **Small sample:** 7 clips, one mic, one race. Each race of clips is a run here.
+
+## Run 2, 12-30: Whisper in Soma (whisper.cpp), the Michigan seven again
+
+Soma's own path: Whisper.net 1.9.6 (whisper.cpp, CPU), greedy, English, primed by `WhisperPrompt` with the trial's words as
+his requests (the starting ones, "fuel status" on fuel update, car behind, pace difference behind, laps left), the note word,
+his mishearings' words and Michigan's cars; then `Hearing.Read` (mishearings put right, then the phrase). The test:
+`HeardClipsTests` (Slow, this PC only). iRacing closed, but other agents' builds and tests sharing the CPU: the times swing by
+a second or two from run to run, so read them side by side, not alone.
+
+**Heard: 7 of 7, matched 7 of 7** on every model and thread count tried. "Fuel status" came through as fuel itself (the prompt
+had his phrase this time); "laps left" was written "Lap's left." (an apostrophe now joins its word). Cutting the encoder to
+the clip's length (whisper.cpp's audio context) made them loop ("Car behind. Car behind. ...", "get behind" four times) and
+take longer: not used.
+
+| Model, threads, kept on | A clip, run A | run B |
+| --- | --- | --- |
+| **q8_0 (Soma's), 2 threads, last 4 logical processors, flash attention** | 3.3 s | **3.1 s** |
+| q8_0, 2 threads, last 2 (one core), flash attention | | 4.6 s |
+| f16, 2 threads, last 2 (one core) | 7.3 s | |
+| f16, 2 threads, last 4 (two cores) | 4.4 s | 4.4 s |
+| f16, the same, flash attention | 3.5 s (side by side: 3.7) | 3.4 s |
+| q8_0, 4 threads, last 8, flash attention | | 1.7 s |
+| q8_0, 8 threads, anywhere, flash attention | | 1.5 s |
+| f16, 8 threads, anywhere | 2.1 s | |
+
+- **Two threads on the last two logical processors are one core** on his 9800X3D (8 cores, 16 threads): Whisper's maths
+  doesn't share a core well. So Whisper's threads get a core each (the last 4 for 2 threads), Kokoro's stay as they were.
+- **q8_0** (small.en at 8 bits, 264 MB against 488): on Motegi's 35 clips the same words as the full model on 33, a closer one
+  on one, a letter apart on the last; a seventh faster. **Flash attention:** a quarter faster, the same words. Both are Soma's.
+- **Motegi through Soma (q8_0):** race update, strategy update and car ahead twice matched; "Time left." heard right this run
+  ("Timelift." in another, now a known mishearing); "Where's Soto?" heard "Weyer's Soto."; "car ahead lap time" still
+  "Coro Headbaptone"; one clip empty. Two long notes said without a note word matched car ahead (they had the words in
+  them): live, his note word keeps a note from being answered. 3.1 s a clip on average.
+- **Model load:** under 0.2 s. Soma hears a second of silence once at start, so Whisper's workers exist (and are on the last
+  cores) before his first question.
+- **Slower than faster-whisper** (run 1: 0.95 s on 8 threads, beam 5): whisper.cpp here is 1.5 s on 8.
+- **Live will be slower:** iRacing takes the first cores and the GPU's driver threads; the human test Asking aloud measures it.

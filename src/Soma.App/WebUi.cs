@@ -135,6 +135,9 @@ internal sealed class WebUi : IDisposable
         new("paceCarAt", "Where the pace car is", Ex("ovals, race cautions: at each turn and straight until you've caught the pack; quiet on pit road",
             new PaceCarAtFact(OvalSpot.Turn2), new PaceCarAtFact(OvalSpot.BackStraight), new PaceCarAtFact(OvalSpot.Turn3)), true, [Moment.OnChange]),
         new("getReady", "Get ready for the green", Ex("ovals, races: iRacing holds the green, 13 to 25 s before it and before the pace car pits", new GetReadyFact()), true, [Moment.OnChange]),
+        new("answer", "Answers to your requests", Ex("what you asked on the question key, from the race as it's said. When asked: as soon as Soma has heard you; Call window: in the next one, rendered while it waits (at your next line if none opens)",
+            new AnswerFact(AskRequests.Starting[4], new FuelFact(23.4, 20, true, false).ToSpeech())), true, [Moment.WhenAsked, Moment.Straight]),
+        new("sayAgain", "Say again", Ex("a question on the key that asks for none of your requests (a note never gets it)", new AnswerFact(null, AnswerFact.SayAgain)), true, [Moment.WhenAsked, Moment.Straight]),
         new("somaReady", "Soma ready", "Soma ready. (once when Soma starts)", true, [Moment.OnChange]),
         new("connected", "Connected", "Connected (when iRacing connects)", true, [Moment.OnChange]),
         new("sessionChanged", "Session changed", Ex("practice to qualifying, server switch", new SessionChangedFact()), true, [Moment.OnChange]),
@@ -850,6 +853,7 @@ internal sealed class WebUi : IDisposable
         questionKeyWaiting = Wheel?.Capturing ?? false,
         mics = QuestionMic.Names(),
         ask = AskCatalog, // the Ask tab's subjects and pieces, from the one list (12-28)
+        noteWordChecks = AskChecks.OfNoteWord(_settings.Current.NoteWord, _settings.Current.Asks).Select(c => c.Text), // the note word's hint (12-30)
     }, SettingsStore.Json);
 
     /// <summary>What the Ask tab offers: each subject with its group, each piece with its group and label.</summary>
@@ -897,7 +901,7 @@ internal sealed class WebUi : IDisposable
     private void CheckAsk(HttpListenerContext context)
     {
         AskDraft draft = JsonSerializer.Deserialize<AskDraft>(ReadBody(context), SettingsStore.Json) ?? throw new ArgumentException("no phrase");
-        List<AskCheck> checks = AskChecks.Of(draft.Text, draft.Index, _settings.Current.Asks, Drivers?.Invoke() ?? []);
+        List<AskCheck> checks = AskChecks.Of(draft.Text, draft.Index, _settings.Current.Asks, Drivers?.Invoke() ?? [], _settings.Current.NoteWord);
         Respond(context, 200, "application/json", JsonSerializer.Serialize(new { checks, refused = AskChecks.Refuses(checks) }, SettingsStore.Json));
     }
 

@@ -187,7 +187,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .it .nm{font-weight:500;color:var(--name)}.it.off .nm{color:var(--soft);text-decoration:line-through}.it.later .nm{color:var(--soft)}
 .it.hit{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
 .it .br{flex-basis:100%;height:0}
-.fd{display:inline;color:var(--soft);font-size:14px}.fd .v{white-space:nowrap;margin:0 2px;vertical-align:baseline}/* one sentence: wraps between words, a value stays whole (12-19) */
+.fd{display:inline;color:var(--soft);font-size:14px}.fd.warn{color:var(--amber)}.fd .v{white-space:nowrap;margin:0 2px;vertical-align:baseline}/* one sentence: wraps between words, a value stays whole (12-19) */
 .v{font:inherit;min-height:24px;min-width:24px;padding:0 5px;border:1px solid transparent;border-radius:4px;background:none;color:var(--soft);font-variant-numeric:tabular-nums}
 .v:hover{border-color:var(--line);background:none}
 .v.mine,.rk.mine{color:var(--mine);font-weight:700}.v.mine::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mine);margin-right:5px;vertical-align:2px}
@@ -819,6 +819,8 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     { key: "engineerVoice", label: "Engineer voice", short: "voice", hint: "Caught calls, gaps, flags. First use of a voice takes ~6 s to render its calls; cached after.", voice: true },
     { key: "spotterVoice", label: "Spotter voice", short: "voice", hint: "Car left, clear, still there. First use of a voice takes ~6 s to render its calls; cached after.", voice: true },
     { key: "voiceThreads", label: "Voice: CPU threads", short: "render on", after: "threads", hint: v => `Kokoro renders each line on ${v} thread${v === 1 ? "" : "s"}, kept on your CPU's last cores so iRacing keeps the rest (12-23: 2 renders within 5 % of all 16). Takes effect when Soma starts.`, min: 1, max: 16, step: 1, unit: "" },
+    { key: "questionThreads", label: "Whisper: CPU threads", short: "hear on", after: "threads", hint: v => `Whisper hears each question on ${v} thread${v === 1 ? "" : "s"}, at the lowest priority, on your CPU's last cores (12-30, sim closed: 3.1 s a clip on 2, 1.7 s on 4, 0.9 s on 8). Takes effect when Soma starts.`, min: 1, max: 16, step: 1, unit: "" },
+    { key: "noteWord", label: "Note word", short: "notes start with", hint: () => { const w = state.noteWordChecks || []; return "Start a clip with this word and it's a note (his, 12-30): kept in What Soma said, the log and a .txt beside the clip, never answered. Pick a word that sounds unlike your request phrases. One or two words." + (w.length ? ` Check: ${w.join(" ")}` : ""); }, text: true, maxLength: 20 },
     { key: "engineerSpeed", label: "Engineer speed", short: "speed", hint: "How fast the engineer talks. Preview to hear it.", min: 0.7, max: 1.5, step: 0.05, x: true },
     { key: "spotterSpeed", label: "Spotter speed", short: "speed", hint: "How fast the spotter talks. A new speed renders its calls once (~6 s), cached after.", min: 0.7, max: 1.5, step: 0.05, x: true, saveOnRelease: true },
     { key: "radioEffect", label: "Radio effect", short: "effect", hint: "Both voices. Thin band and a little grit. 0 = clean. Preview to hear it.", min: 0, max: 1, step: 0.05, pct: true, zero: "no effect" },
@@ -926,7 +928,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   // The panel (12-14, his): every setting and call on one screen, by topic; the columns flow to the window's width.
   // An item is a call (its key: where it's said, then its own numbers) or a row of settings by name.
   const GROUPS = [
-    ["Voices & sound", [{ name: "Engineer", fields: ["engineerVoice", "engineerSpeed"] }, { name: "Spotter", fields: ["spotterVoice", "spotterSpeed"] }, { name: "Radio", fields: ["radioEffect", "squelch", "volume"] }, { name: "Voice engine", fields: ["voiceThreads"] }, { name: "Question key", question: true }]],
+    ["Voices & sound", [{ name: "Engineer", fields: ["engineerVoice", "engineerSpeed"] }, { name: "Spotter", fields: ["spotterVoice", "spotterSpeed"] }, { name: "Radio", fields: ["radioEffect", "squelch", "volume"] }, { name: "Voice engine", fields: ["voiceThreads", "questionThreads"] }, { name: "Question key", question: true }, { call: "answer", fields: ["noteWord"] }, { call: "sayAgain" }]],
     ["Spotter timing", [{ name: "Clear", fields: ["clearHoldS"] }, { name: "Still there", fields: ["stillThereS"] }, { name: "Fewer cars", fields: ["countDropHoldS"] }]],
     ["Pace, shared", [{ name: "Typical lap", fields: ["paceLaps", "paceTrim"] }, { name: "Road", fields: ["seeS", "catchWithinS"] }, { name: "Ovals", fields: ["seeOvalS", "catchWithinOvalS"] }, { name: "Quiet after", fields: ["quietAfterLaps"] }]],
     ["Cars ahead", [{ call: "caughtCall" }, { call: "slowestAhead", fields: ["slowestAheadPercent"] }, { call: "gapAhead" }, { call: "wentOff", fields: ["wentOffWindowS", "wentOffUpToSpeed", "wentOffSettleS"] }, { call: "lappedAhead", fields: ["lappedAheadMarkS"] }, { call: "pitExit", fields: ["pitExitWithinS", "pitExitLeadS"] }, { call: "pitOut", fields: ["pitOutWithinS", "pitOutLeadS"] }, { call: "aroundHim", fields: ["aroundRangeS"] }, { call: "carPits", fields: ["carPitsWithinS", "carPitsOverdueS", "carPitsFourTyresS"] }, { call: "carPenalty", fields: ["carPenaltyPlaces"] }]],
@@ -954,6 +956,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   function shown(f, v) {
     if (v === undefined || v === null) return "?";
     if (f.voice) return voiceName(v);
+    if (f.text) return String(v) || "none";
     if (f.names) return f.names[v] ?? String(v);
     if (f.list) return v.length ? `${v.join(", ")}${f.unit ? ` ${f.unit}` : ""}` : "none";
     if (v === 0 && f.zero) return f.zero;
@@ -1004,14 +1007,22 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const rows = order.map((k, i) => `<span class="fd">${i + 1}<span class="${changed ? "rk mine" : "rk"}">${esc(name(k))}</span>${i ? `<button type="button" class="v" data-move="${esc(k)}" data-by="-1" aria-label="Say ${esc(name(k))} first">&#9650;</button>` : ""}</span>`).join("");
     return `<div class="it" data-item="order" title="One call per spot: the first takes spot 1, the next spot 2. Car ahead = faster than, slowest ahead or gap ahead, the first that applies."><span class="nm">Lap calls at the spots</span>${rows}</div>`;
   }
-  // The question key on the wheel (12-27): tap, hold the buttons, let go. Soma only records the questions for now.
+  // The question key on the wheel (12-27): tap, hold the buttons, let go. Whisper hears each clip (12-30): its status here.
   function questionHtml() {
     const key = state.settings.questionButtons || [], waiting = !!state.questionKeyWaiting;
     const names = [...new Set(key.map(b => b.name || "Button"))];
     const shownKey = !key.length ? "none" : names.length === 1 ? `${names[0]} ${key.map(b => b.button).join(" + ")}` : key.map(b => `${b.name || "Button"} ${b.button}`).join(" + ");
-    return `<div class="it" data-item="question" title="Hold it on the wheel and ask. For now Soma only records what you ask, as clips with the race's recording."><span class="nm">Question key</span>`
+    const hearing = (state.status || {}).hearing || "";
+    return `<div class="it" data-item="question" title="Hold it on the wheel and ask, or start with your note word for a note. Whisper hears it; What Soma said shows what it heard. Clips are kept with the race's recording."><span class="nm">Question key</span>`
       + `<span class="fd">wheel<button type="button" class="v${key.length ? " mine" : ""}" data-question="bind">${waiting ? "Hold the buttons, then let go" : esc(shownKey)}</button></span>`
-      + `<span class="fd">mic<select class="v${state.settings.questionMicName ? " mine" : ""}" data-mic aria-label="Question mic">${micOptions()}</select></span></div>`;
+      + `<span class="fd">mic<select class="v${state.settings.questionMicName ? " mine" : ""}" data-mic aria-label="Question mic">${micOptions()}</select></span>`
+      + (hearing ? `<span class="br"></span><span class="fd${/^voice requests off/.test(hearing) ? " warn" : ""}" data-hearing>Whisper: ${esc(hearing)}</span>` : "") + `</div>`;
+  }
+  // Whisper's line under the question key, changed in place as it downloads or loads (a redraw would close an open pop-up).
+  function drawHearing(text) {
+    const h = document.querySelector("[data-hearing]");
+    if (!h) { drawPanel(); return; }
+    h.textContent = `Whisper: ${text}`; h.classList.toggle("warn", /^voice requests off/.test(text));
   }
   // Windows' mics (cut to 31 characters by Windows); one picked but not plugged in stays listed, marked.
   function micOptions() {
@@ -1088,6 +1099,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const ctl = f.voice ? `<select id="pop-in" aria-label="${esc(f.label)}">${voiceGroups(state.voices).map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(x => `<option value="${esc(x.id)}"${x.id === v ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select><button type="button" data-prev="pop-in">Preview</button>`
       : f.names ? `<select id="pop-in" aria-label="${esc(f.label)}">${f.names.map((n, i) => i < f.min || i > f.max ? "" : `<option value="${i}"${i === v ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`
       : f.list ? `<input type="text" id="pop-in" inputmode="numeric" aria-label="${esc(f.label)}" value="${esc((v || []).join(", "))}" autocomplete="off">`
+      : f.text ? `<input type="text" id="pop-in" maxlength="${f.maxLength}" aria-label="${esc(f.label)}" value="${esc(v || "")}" autocomplete="off">`
       : `<input type="range" id="pop-range" aria-label="${esc(f.label)}" ${range} value="${v}"><input type="number" id="pop-in" aria-label="${esc(f.label)}" ${range} value="${v}">`
         + (VOICE_SPEED.test(k) ? `<button type="button" data-prev="pop-in">Preview</button>` : "");
     pop.innerHTML = `<h4 id="pop-h">${esc(f.label)}</h4><p id="pop-hint">${esc(hintOf(f))}</p><div class="ctl">${ctl}</div>`
@@ -1096,7 +1108,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     const r = btn.getBoundingClientRect();
     pop.style.left = `${Math.max(scrollX + 8, Math.min(r.left + scrollX, scrollX + innerWidth - pop.offsetWidth - 8))}px`;
     pop.style.top = `${r.bottom + scrollY + 6}px`;
-    (f.list || f.voice || f.names ? $("pop-in") : $("pop-range")).focus();
+    (f.list || f.voice || f.names || f.text ? $("pop-in") : $("pop-range")).focus();
   }
   function closePop(refocus) {
     if (!popKey) return;
@@ -1124,6 +1136,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
     } else if (e.target.id === "pop-in" && e.type === "change") {
       if (f.voice) { setValue(k, e.target.value, true); return; }
       if (f.names) { setValue(k, +e.target.value, true); return; }
+      if (f.text) { const t = e.target.value.trim().toLowerCase(); if (!t) { e.target.value = state.settings[k]; return; } setValue(k, t, true); return; }
       if (f.list) { const list = numbers(e.target.value).filter(n => n >= f.min && n <= f.max); e.target.value = list.join(", "); setValue(k, list, true); return; }
       const n = Number(e.target.value);
       if (!Number.isFinite(n) || e.target.value === "") { e.target.value = state.settings[k]; return; }
@@ -1132,7 +1145,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   }
   function popReset() {
     const k = popKey, f = fieldOf(k), d = structuredClone(defaults()[k]);
-    if (f.list || f.voice || f.names) $("pop-in").value = f.list ? d.join(", ") : d; else { $("pop-in").value = d; $("pop-range").value = d; }
+    if (f.list || f.voice || f.names || f.text) $("pop-in").value = f.list ? d.join(", ") : d; else { $("pop-in").value = d; $("pop-range").value = d; }
     setValue(k, d, true);
   }
   function flipMoment(key, m) {
@@ -1422,6 +1435,8 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       if (!same(next.mics, state.mics)) { state.mics = next.mics; drawPanel(); } // the Quest's mic comes and goes with Link
       state.status = next.status; drawStatus(); drawCalls(); drawAskTab();
       if (!same(before.licence, next.status.licence)) redrawField("desiredSafetyRating"); // its note names the licence
+      if (before.hearing !== next.status.hearing) drawHearing(next.status.hearing || ""); // Whisper loading, downloading, ready or off (12-30)
+      state.noteWordChecks = next.noteWordChecks; // the note word's hint, after an Ask tab change
       refreshDone(next.status.refresh || {});
       // races.db changed (a practice read, a Refresh, a finished recording) or the session moved: the tracks list again,
       // and the briefing and debrief redraw where he is (they listen for this).

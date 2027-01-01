@@ -8,7 +8,7 @@ namespace Soma.App;
 ///                        (records to recordings/ by default; settings page at http://localhost:5317/,
 ///                        voices from settings.json unless --voice)
 /// Replay a recording:    Soma --replay recordings/20261019-175649 [--audio] [--realtime] [--from [SESSION:]SECONDS]
-///                        (--from: full speed and silent to there, then real time with the chat and question key)
+///                        (--from: full speed and silent to there, then real time with the question key heard and answered)
 /// Race database:         Soma --build-db   (reads every recording not yet in history/races.db, then exits)
 /// Ctrl+C stops.
 /// </summary>
@@ -85,6 +85,7 @@ internal static class Program
         settings.Changed += (before, after) => OnSettingsChanged(voice, audio, before, after);
         var said = new CallLog();
         Pipeline pipeline = Speak(voice, audio, engineer, settings, said, live: options.ReplayDir is null);
+        var asked = new AskedAloud(new AskedAloudInputs(settings, pipeline, said, engineer, audio)); // the question key's clips (12-30)
 
         LiveSource? live = null;
         using Recorder? recorder = options.Record && options.ReplayDir is null
@@ -109,7 +110,7 @@ internal static class Program
         pipeline.Settled = () => _ = refresh.Start(); // in his box or out of the car: one read (one running already reads the same)
         using WebUi? ui = TryStartUi(
             settings,
-            () => Status(live, recorder, started, pipeline, said, refresh, watch),
+            () => Status(live, recorder, started, pipeline, said, refresh, watch, asked.Ears?.Status),
             (name, speed) => audio.PlaySpotter(voice.Preview("Car left. Clear. Gap to P4 ahead is 0.9 seconds.", name, speed)),
             stop.Cancel,
             maps,
@@ -122,9 +123,11 @@ internal static class Program
         {
             return 1;
         }
-        // The question key (his, 12-27): clips of what he asks, only recorded for now; in a replay only one played in real time.
+        // The question key (his, 12-27): clips of what he asks, heard and answered (12-30); in a replay only one played in real time.
         using WheelInput? wheel = options.Interactive ? new WheelInput() : null;
-        using QuestionMic? mic = wheel is null ? null : StartQuestions(wheel, settings, () => recorder?.Folder, (audio, said, pipeline));
+        using Transcriber? ears = wheel is null ? null : StartHearing(asked, start);
+        asked.Ears = ears;
+        using QuestionMic? mic = wheel is null ? null : StartQuestions(wheel, settings, () => recorder?.Folder, asked);
         ui.Wheel = wheel;
         ui.Drivers = () => pipeline.Info?.Drivers ?? [];
         ui.PitWall = StartPitWall(settings, maps);
@@ -183,8 +186,9 @@ internal static class Program
 
     /// <summary>What the settings page shows at the top, and the track it sets spots for.</summary>
     private static object Status(LiveSource? live, Recorder? recorder, DateTime started, Pipeline pipeline, CallLog said,
-        LiveRefresh refresh, PracticeWatch watch) => new
+        LiveRefresh refresh, PracticeWatch watch, string? hearing) => new
     {
+        hearing = hearing ?? "off in a replay that isn't played in real time", // voice requests on or off, and why (12-30)
         iracing = live?.IsConnected ?? false,
         recording = recorder?.Folder,
         started,
@@ -495,22 +499,21 @@ internal static class Program
         }
     }
 
-    /// <summary>The question key set on the page is saved; each clip saved gets a blip, unless a call is playing, and a
-    /// line in the chat.</summary>
-    private static QuestionMic StartQuestions(WheelInput wheel, SettingsStore settings, Func<string?> recording, (AudioOut Audio, CallLog Said, Pipeline Pipeline) to)
+    /// <summary>The question key set on the page is saved; each clip saved gets a blip, unless a call is playing, and is heard.</summary>
+    private static QuestionMic StartQuestions(WheelInput wheel, SettingsStore settings, Func<string?> recording, AskedAloud asked)
     {
         wheel.Captured += key => settings.Update(settings.Current with { QuestionButtons = key });
-        byte[] blip = AudioOut.QuestionSavedClip();
         return QuestionMic.Start(new QuestionMicInputs(wheel, () => settings.Current.QuestionButtons, recording, ResolveFromRepo(QuestionMic.Folder))
         {
             Mic = () => settings.Current.QuestionMicName,
-            Saved = seconds =>
-            {
-                _ = to.Audio.TryPlaySpotter(blip); // not over a call: the log has the clip either way
-                to.Said.Add(CallLog.You, $"(asked aloud, {seconds.ToString("0.0", CultureInfo.InvariantCulture)} s; not heard yet: the clips are read after the race)", null, to.Pipeline.Clock);
-            },
+            Saved = asked.Saved,
         });
     }
+
+    /// <summary>Whisper on its own thread (12-30): the model from voices/, fetched once if missing; the question threads setting's
+    /// count, on the last cores beside Kokoro.</summary>
+    private static Transcriber StartHearing(AskedAloud asked, SomaSettings start) => new(new TranscriberInputs(
+        ResolveFromRepo(Path.Combine(Transcriber.ModelFolder, WhisperModel.FileName)), start.QuestionThreads, asked.Prompt, asked.Heard));
 
     private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said, bool live)
     {

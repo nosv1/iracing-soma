@@ -10,12 +10,15 @@ internal sealed record QuestionMicInputs(WheelInput Wheel, Func<IReadOnlyCollect
     /// <summary>The mic's name as Windows lists it (<see cref="QuestionMic.Names"/>); empty for Windows' default.</summary>
     public Func<string> Mic { get; init; } = () => "";
 
-    /// <summary>A clip saved, its length in seconds: a blip, so he knows it was heard, and a line in the chat.</summary>
-    public Action<double> Saved { get; init; } = _ => { };
+    /// <summary>A clip saved: a blip, so he knows it was caught, then Whisper hears it (12-30).</summary>
+    public Action<QuestionClip> Saved { get; init; } = _ => { };
 }
 
-/// <summary>Questions to Soma, first only recorded (his, 12-27: "we won't write any answers yet, just a crap shoot of audio
-/// to process"). The mic runs all the time; holding the question key on the wheel records a clip, from half a second
+/// <summary>One question clip as saved: the WAV, its 16 kHz mono 16-bit samples, and its length.</summary>
+internal sealed record QuestionClip(string WavPath, byte[] Audio, double Seconds);
+
+/// <summary>Questions to Soma (his, 12-27; first only recorded, "a crap shoot of audio to process"; heard and answered since
+/// 12-30, <see cref="Transcriber"/>). The mic runs all the time; holding the question key on the wheel records a clip, from half a second
 /// before the key to 0.3 s after it, at most 20 s, saved as a 16 kHz mono WAV (Whisper's own format) in the recording's
 /// questions folder, with a line in the log. The mic is the one picked on the page (his, 12-27: the Quest's in VR), looked
 /// for every 5 s: it exists only while Link runs, so Windows' default listens until it's there.</summary>
@@ -210,7 +213,7 @@ internal sealed class QuestionMic : IDisposable
                 writer.Write(audio, 0, audio.Length);
             }
             Log.Info($"question clip: {path} ({seconds:0.0} s, {Shown(_openName ?? "")})");
-            _inputs.Saved(seconds);
+            _inputs.Saved(new QuestionClip(path, audio, seconds));
         }
         catch (Exception x) when (x is IOException or UnauthorizedAccessException)
         {

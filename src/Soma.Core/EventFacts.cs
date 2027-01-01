@@ -1134,3 +1134,14 @@ internal sealed record PracticeProgressFact(IReadOnlyList<string> Known, string?
         return known.Length == 0 ? next : $"{known} {next}";
     }
 }
+
+/// <summary>The answer to one of his requests asked on the key (his, 12-30), or "Say again" when his words asked for none
+/// (<paramref name="Request"/> null). <paramref name="Text"/> is worked out from the race as it's said, not when the clip
+/// ended (Pipeline, as gaps are measured again when said).</summary>
+internal sealed record AnswerFact(AskRequest? Request, string Text) : EventFact
+{
+    /// <summary>What Soma says when it can't tell what he asked (his, 12-30: a short "Say again").</summary>
+    public const string SayAgain = "Say again.";
+
+    public override string ToSpeech() => Text;
+}

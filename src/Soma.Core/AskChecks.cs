@@ -22,8 +22,9 @@ internal static class AskChecks
     /// <summary>Rule 3: clashes listed.</summary>
     public const int MaxChecks = 12;
 
-    /// <summary>The clashes of <paramref name="draft"/> as a phrase of request <paramref name="index"/>.</summary>
-    public static List<AskCheck> Of(string? draft, int index, IReadOnlyList<AskRequest> asks, IReadOnlyList<DriverEntry> drivers)
+    /// <summary>The clashes of <paramref name="draft"/> as a phrase of request <paramref name="index"/>; one that starts with
+    /// <paramref name="noteWord"/> would be heard as a note (12-30).</summary>
+    public static List<AskCheck> Of(string? draft, int index, IReadOnlyList<AskRequest> asks, IReadOnlyList<DriverEntry> drivers, string? noteWord = null)
     {
         ArgumentNullException.ThrowIfNull(asks);
         ArgumentNullException.ThrowIfNull(drivers);
@@ -33,6 +34,10 @@ internal static class AskChecks
             return [];
         }
         List<AskCheck> found = [];
+        if (noteWord is not null && NoteClash(phrase, Hearing.NoteWordOf(noteWord)) is { } note)
+        {
+            found.Add(note);
+        }
         for (int i = 0; i < Math.Min(asks.Count, AskRequests.MaxRequests); i++)
         {
             foreach (string other in asks[i].Phrases.Take(AskRequests.MaxPhrases).Select(AskRequests.Normal))
@@ -45,6 +50,28 @@ internal static class AskChecks
         }
         found.AddRange(Drivers(phrase, drivers));
         return [.. found.Take(MaxChecks)];
+    }
+
+    /// <summary>The note word against every phrase (his, 12-30: "some other more unique sounding word"): a phrase that starts with
+    /// it is heard as a note, and a word of a phrase a letter off it may be.</summary>
+    public static List<AskCheck> OfNoteWord(string? noteWord, IReadOnlyList<AskRequest> asks)
+    {
+        ArgumentNullException.ThrowIfNull(asks);
+        string word = Hearing.NoteWordOf(noteWord);
+        return [.. asks.Take(AskRequests.MaxRequests).SelectMany(a => a.Phrases.Take(AskRequests.MaxPhrases).Select(AskRequests.Normal))
+            .Distinct().Select(p => NoteClash(p, word)).OfType<AskCheck>().Take(MaxChecks)];
+    }
+
+    /// <summary>A phrase starting with the note word, or with a word a letter off one of its words.</summary>
+    private static AskCheck? NoteClash(string phrase, string noteWord)
+    {
+        if ($"{phrase} ".StartsWith($"{noteWord} ", StringComparison.Ordinal))
+        {
+            return new(AskCheckKind.Inside, $"\"{phrase}\" starts with the note word \"{noteWord}\": it would be kept as a note, not answered.");
+        }
+        string? near = phrase.Split(' ').FirstOrDefault(w => noteWord.Split(' ').Any(n => n.Length > 2 && Letters(w, n) <= SoundsLikeLetters));
+        return near is null ? null
+            : new(AskCheckKind.SoundsLike, $"\"{near}\" in \"{phrase}\" is close to the note word \"{noteWord}\": Whisper may hear one for the other.");
     }
 
     /// <summary>Whether any clash refuses the phrase.</summary>

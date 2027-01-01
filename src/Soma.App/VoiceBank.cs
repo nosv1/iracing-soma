@@ -36,9 +36,9 @@ internal sealed class VoiceBank : IDisposable
         var options = new SessionOptions { IntraOpNumThreads = n, InterOpNumThreads = 1 };
         if (n > 1)
         {
-            // One group per worker (n - 1), 1-based logical processors: the last ones.
+            // One group per worker (n - 1), 1-based logical processors: the last ones (shared with Whisper, LastCores).
             options.AddSessionConfigEntry("session.intra_op_thread_affinities",
-                string.Join(';', Enumerable.Range(0, n - 1).Select(i => (cores - i).ToString(System.Globalization.CultureInfo.InvariantCulture))));
+                string.Join(';', LastCores.Of(n - 1).Select(c => (c + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))));
         }
         return options;
     }
