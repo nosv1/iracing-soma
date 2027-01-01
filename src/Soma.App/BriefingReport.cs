@@ -152,6 +152,11 @@ internal sealed record BriefingReport(
     /// <summary>The tank the plan uses (L): his typed one, else the event's; shown in the Race card's tank box.</summary>
     public double TankL { get; init; }
 
+    /// <summary>The car's tank as built (L), before any series or league cap: the session's, else the biggest races.db has
+    /// had for the car; 0 unknown. Beside the tank box with the race's tank as a share of it (12-30, his: "the car's usual
+    /// tank size ... as a percentage and as a full tank").</summary>
+    public double FullTankL { get; init; }
+
     /// <summary>His burn here, litres a lap (the Fuel row's); null until known. With the tank, how far a tank goes (12-19).</summary>
     public double? LitresPerLap { get; init; }
 

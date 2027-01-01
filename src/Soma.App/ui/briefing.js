@@ -195,6 +195,9 @@
     const tank = tankL() || reach.tankL, laps = tank && reach.perLap > 0 ? tank / reach.perLap : null;
     $("bf-reach").textContent = !laps ? "" : $("bf-timed").checked && reach.lapS > 0
       ? `(${Math.floor(laps * reach.lapS / 60)} min)` : `(${laps.toFixed(1)} laps)`;
+    // The car's full tank beside it (12-30, his: "the car's usual tank size ... as a percentage and as a full tank").
+    $("bf-full").textContent = !(tank > 0 && reach.fullL > 0) ? ""
+      : `· ${Math.round(tank / reach.fullL * 100)} % of ${+reach.fullL.toFixed(1)} L full`;
   }
   // Laps of fuel before the green as he types them (12-19, a full formation lap); null when blank or not a number.
   const greenLaps = () => { const t = $("bf-green").value.trim(), v = Number(t); return t !== "" && Number.isFinite(v) && v >= 0 && v <= 5 ? v : null; };
@@ -331,7 +334,7 @@
       if (!useTyped) showLength(b);
       showRun(b);
       $("bf-tank").placeholder = b.tankL ? String(+b.tankL.toFixed(1)) : "";
-      reach = { tankL: b.tankL, perLap: b.litresPerLap, lapS: b.typicalLapS };
+      reach = { tankL: b.tankL, perLap: b.litresPerLap, lapS: b.typicalLapS, fullL: b.fullTankL };
       showReach();
       $("bf-green").placeholder = Number.isFinite(b.beforeGreenLaps) ? String(+b.beforeGreenLaps.toFixed(2)) : "";
       brief = b;
