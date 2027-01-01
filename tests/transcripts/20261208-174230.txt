@@ -115,7 +115,6 @@ S2    161.28  spotter   Car left
 S2    163.78  spotter   Clear
 S2    167.68  engineer  P6 ahead, plus 35 iRating available
 S2    178.68  engineer  Gap to the P1 to P5 group ahead is 7.3 seconds, plus 49 iRating available
-S2    207.88  engineer  Debris
 S2    231.38  engineer  Slowest ahead is P5, 0.3 quicker
 S2    269.78  engineer  Fastest lap, P1, 48.96
 S2    281.08  engineer  Fuel to the end, 17 laps spare
@@ -134,7 +133,6 @@ S2    681.00  engineer  Debris
 S2    724.00  engineer  Yellow. P11 caused it, lapped car
 S2    725.00  engineer  Halfway home, 10 minutes left
 S2    727.70  engineer  Yellow cleared
-S2    729.10  engineer  Debris
 S2    773.60  spotter   Car right
 S2    777.60  spotter   Still there
 S2    778.70  spotter   Clear
@@ -145,6 +143,7 @@ S2    873.50  engineer  10 laps to go
 S2    901.50  engineer  Blue flag car ahead, 3 seconds
 S2   1018.60  spotter   2 cars exiting pits, ahead of you
 S2   1021.30  engineer  5 minutes left
+S2   1022.70  engineer  Blue flag car ahead, 3 seconds
 S2   1050.70  spotter   Car left
 S2   1052.50  spotter   Clear
 S2   1120.50  engineer  5 laps to go

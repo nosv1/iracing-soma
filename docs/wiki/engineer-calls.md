@@ -90,6 +90,9 @@ if it misses its start by over 2 % of the lap); the Nordschleife went from 131 m
 - **Qualifying**: only yellows, black, meatball (12-08: green / white / checkered are noise there).
 - **After the checkered flag**: no caught calls, gaps or milestones (12-08).
 - One phrase per flag (12-09): "Yellow", "Green", "Debris", "Meatball", "White flag"...
+- **Debris once per section** (01-01, his: "there can be debris in multiple corners"): the flag has no place but is shown
+  near the debris, so it's said once for the section he's in (his, else Soma's), again there after 1.5 laps with no debris
+  flag in it (`DebrisWatch`, `SectionCuts`). Motegi 01-01 had "Debris" five times in two minutes as it blinked past.
 - **Yellow cause and clear** (12-09): his yellow bit is local, on approaching the incident and off a
   few seconds past it. When it comes on, the nearest car ahead within 600 m that's off track or
   under 15 m/s is named by on-track position ("Yellow. P20 caused it", ", lapped car" when lapped); with more than one car

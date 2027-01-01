@@ -139,7 +139,6 @@ S2    322.85  spotter   Clear
 S2    355.15  spotter   Car right
 S2    358.95  spotter   Clear
 S2    405.45  engineer  Debris
-S2    468.65  engineer  Debris
 S2    514.25  engineer  Fastest lap, P2, 2:03.28
 S2    520.85  engineer  Short 8 laps on fuel, one stop does it
 S2    520.85  engineer  Slowest ahead is P10, 0.2 quicker
@@ -226,12 +225,8 @@ S2   1802.45  engineer  Fueled to the end
 S2   1807.75  spotter   2 cars coming, at turn 1 with you
 S2   1939.65  engineer  P9 ahead, they're 0.4 a lap quicker, plus 41 iRating available
 S2   1972.07  engineer  Debris
-S2   2003.27  engineer  Debris
 S2   2020.07  engineer  P8 ahead, they're 0.4 a lap quicker, plus 48 iRating available
-S2   2095.77  engineer  Debris
-S2   2128.27  engineer  Debris
 S2   2180.17  engineer  5 laps to go
-S2   2252.07  engineer  Debris
 S2   2346.67  spotter   Car left
 S2   2347.07  spotter   Clear
 S2   2349.27  engineer  Contact, you're at 7x, 3 over your allowance, keep it clean
@@ -239,6 +234,5 @@ S2   2351.87  engineer  P7 ahead, they're 0.2 a lap quicker, plus 55 iRating ava
 S2   2428.87  engineer  3 laps to go
 S2   2625.07  engineer  Debris
 S2   2676.37  engineer  Last lap
-S2   2687.47  engineer  Debris
 S2   2795.27  engineer  Checkered flag
 frame errors: 0

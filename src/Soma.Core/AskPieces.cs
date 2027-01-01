@@ -58,6 +58,7 @@ internal enum Piece
     RaceClock,
     RaceLeader,
     RaceInPits,
+    RaceFastestLap,
     IRatingPlace,
     IRatingPlaceUp,
     IRatingLine,
@@ -103,6 +104,7 @@ internal static class AskPieces
         new(Piece.RaceClock, PieceGroup.Race, "Laps or time left", n => n.Clock.Length > 0 ? n.Clock : null, "Lap 5 · 12:34 left"),
         new(Piece.RaceLeader, PieceGroup.Race, "Leader", n => CarSaid.Leader(n.Session), CarSaid.LeaderText("Dyer", 13)),
         new(Piece.RaceInPits, PieceGroup.Race, "Cars in the pits", n => CarSaid.InPits(n.Session), CarSaid.InPitsText(2)),
+        new(Piece.RaceFastestLap, PieceGroup.Race, "Fastest lap", n => CarSaid.FastestLap(n.Session), new BestLapFact(110.86, 3, Mine: false, SessionBest: true).ToSpeech()),
         new(Piece.IRatingPlace, PieceGroup.IRating, "Your place now", n => n.Session.PlayerCar is { Position: > 0 } me ? RatingSaid.At(n.Session, me.Position) : null, RatingSaid.AtText(26, -67)),
         new(Piece.IRatingPlaceUp, PieceGroup.IRating, "One place up", n => n.Session.PlayerCar is { Position: > 1 } me ? RatingSaid.At(n.Session, me.Position - 1) : null, RatingSaid.AtText(25, -60)),
         new(Piece.IRatingLine, PieceGroup.IRating, "The line", n => RatingSaid.Field(n.Session) is { } f ? new IRatingLineFact(IRating.BreakEvenPosition(f.Ratings, f.Me), f.Ratings.Count).ToSpeech() : null, new IRatingLineFact(15, 29).ToSpeech()),
@@ -235,6 +237,25 @@ internal static class CarSaid
     }
 
     public static string LeaderText(string who, int lap) => $"Leader {who}, on lap {lap}";
+
+    /// <summary>The session's fastest lap in his class, in the fastest-lap call's words (01-01, his: the call off, "given I can ask
+    /// for it now"); null before anyone has one.</summary>
+    public static string? FastestLap(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        Car? me = session.PlayerCar;
+        (Car Car, double LapS)? best = null;
+        foreach (Car car in session.Cars.Values.Take(IrsdkVars.CarSlots).Where(c => c.InFrame(session) && (me is null || c.SameClass(me))))
+        {
+            if (car.BestLap(session.SessionNum)?.LapTimeS is > 0 and { } lapS && (best is null || lapS < best.Value.LapS))
+            {
+                best = (car, lapS);
+            }
+        }
+        return best is { } b
+            ? new BestLapFact(b.LapS, b.Car.Position > 0 ? b.Car.Position : null, b.Car.Idx == session.PlayerCarIdx, SessionBest: true).ToSpeech()
+            : null;
+    }
 
     /// <summary>"2 cars in the pits", every class.</summary>
     public static string InPits(Session session)

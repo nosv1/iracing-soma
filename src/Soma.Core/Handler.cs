@@ -20,6 +20,15 @@ internal static class Handler
         Session session = HandleFrame(oldSession, player, frame);
         var facts = new List<EventFact>();
         facts.AddRange(HandleSessionEvents(session));
+        if (player is not null)
+        {
+            // "Debris" once per section (01-01, his): the flag blinks while he passes the debris, each lap it's there.
+            int debris = facts.FindIndex(f => f is FlagsChangedFact { NewFlag: SessionFlags.Debris });
+            if (!player.Debris.Update(session, cameOn: debris >= 0) && debris >= 0)
+            {
+                facts.RemoveAt(debris);
+            }
+        }
         if (player?.ClassStart.NewGreen == true)
         {
             facts.Add(new FlagsChangedFact(SessionFlags.Green)); // his class went (split start, 12-13)

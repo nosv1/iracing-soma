@@ -38,6 +38,24 @@ public class LappedAheadTests
         Assert.Equal(["Blue flag car ahead, 3 seconds"], Said(new LappedAheadWatch(), inLane, At(1, (0.03, 4)), At(2, (0.02, 4))));
     }
 
+    /// <summary>The sweep after Motegi 01-01 (faster cars out of the pits behind him, never said): a lapped car that comes out of
+    /// the pits 2.7 s ahead of him, inside the 3 s mark, is said at once; before, only his own pit exit counted.</summary>
+    [Fact]
+    public void ALappedCarOutOfThePitsAheadIsSaid()
+    {
+        Session first = At(0, (0.03, 4));
+        Car lapped = first.Cars[1];
+        var inLane = new Car(1, 10, 0, 0, TrackSurface.OnTrack, 0.53, 4) { OnPitRoad = true };
+        lapped.HandleFrame(inLane);
+        lapped.HandleFrame(new Car(1, 10, 0, 0.5, TrackSurface.OnTrack, 0.53, 4));
+        Session next = At(1, (0.025, 4));
+        next.Cars[1] = lapped;
+        lapped.HandleFrame(new Car(1, 10, 0, 1, TrackSurface.OnTrack, 0.525, 4));
+
+        Assert.Equal(0.5, lapped.LeftPitRoadAtS);
+        Assert.Equal(["Blue flag car ahead, 3 seconds"], Said(new LappedAheadWatch(), next));
+    }
+
     [Fact]
     public void ALappedCarFirstSeenInsideTheMarkIsNotSaid() =>
         Assert.Empty(Said(new LappedAheadWatch(), At(0, (0.03, 4)), At(1, (0.02, 4))));
