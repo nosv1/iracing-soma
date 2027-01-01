@@ -59,6 +59,31 @@ public class BriefingEvidenceTests
         Assert.Equal("… and 24 more", lines[^1]);
     }
 
+    /// <summary>The car's full tank beside the race's (12-30, his): the Merc (car 156) at the Nordschleife (249) with a
+    /// 26.5 L tank, and 106 L somewhere else; not in a session, so the biggest races.db has had: 26.5 of 106, 25 %.</summary>
+    [Fact]
+    public void TheCarsFullTankBesideTheRaces()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"soma-full-tank-{Guid.NewGuid():N}.db");
+        try
+        {
+            using (var db = new RaceDb(path))
+            {
+                db.Run("INSERT INTO events (recording, subsession_id, track_id, car_id, my_car_idx, fuel_max_l, started_utc) VALUES ('20270101-080148', 1, 249, 156, 0, 26.5, '2027-01-01T14:01:48Z')");
+                db.Run("INSERT INTO events (recording, subsession_id, track_id, car_id, my_car_idx, fuel_max_l, started_utc) VALUES ('20261229-190919', 2, 166, 156, 0, 106.0, '2026-12-30T01:09:19Z')");
+            }
+
+            BriefingReport report = new BriefingSource(path).Report(new BriefingAsk(249, 156, null, null), new SomaSettings());
+
+            Assert.Equal((26.5, 106.0), (report.TankL, report.FullTankL));
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            File.Delete(path);
+        }
+    }
+
     private static RaceStats Race(GreenFuel green) =>
         new(new DbRace("20261208-174230", 2, 0, green.StartL, null, 1200, 3, 12, 10.0, "Road", 2045), null, null, null, green.Laps)
         {

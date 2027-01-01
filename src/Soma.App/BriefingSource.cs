@@ -205,6 +205,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         {
             Head = report.Head with { Safety = BriefingRows.Allows(now?.Info, report.Head.RaceLaps, settings.DesiredSafetyRating) },
             TankL = facts.TankL,
+            FullTankL = fullTank,
             BeforeGreenLaps = facts.BeforeGreen.Laps,
             LitresPerLap = facts.PerLap,
             QualiLaps = quali.Laps,
