@@ -23,7 +23,7 @@ searched when needed, not read at session start.
   then the window change never said; Pit stops: the box call before the braking for pit entry), tank size beside the car's usual
   (Briefing), consistency over a stint (Driving), and two added to Tyres entries (tyres at the first green stop; left side a
   second faster than right).
-- **`claude/pit-wall`** (his folder, `5522327`, pushed, not merged; his to OK), all from his use of it today: a synced nudge moves
+- **`claude/pit-wall`**, **merged to main (`1814fc5`, his "release it"; full run 1623 passed) and published 20:04**, all from his use of it today: a synced nudge moves
   the video too; the inputs trace drawn at its own samples and the video clock steadied ("jittery"; I never saw it play, his eyes
   only); a race starts with its session, the formation lap in it (timeline v4; Motegi 5667 frames, 38 s); Follow video keeps a
   session that has no sync point, and counts the grid as the race; the bar redone, his pick of two (one transport row, syncing
@@ -34,9 +34,9 @@ searched when needed, not read at session start.
   Simple Icons 16.42.0, CC0; 24x14, each trimmed to its own outline; McLaren's is a wordmark and stays thin); his predicted lap
   under the relative (best clean lap so far + the gap at this point of the track; median miss 1.0 / 0.6 s at a quarter lap,
   0.14 / 0.09 s at 90 %, Motegi / Chicagoland; once a second). Fast tier green at every
-  commit, the two pit wall goldens green after the formation change; **the full run is still to do before the merge.**
+  commit, the two pit wall goldens green after the formation change; the full run before the merge green.
 - **Not checked:** pop-out mode with the new bar (headless Edge can't open it); Lap ▶ stuck after one jump, seen in headless only.
-- **Release build not published:** all of it is on the unmerged branch; publish after his merge.
+- **His folder is on `main` now**, the release build published from it (20:04); the pit wall is at Pit wall ↗ in the Stream Deck Soma too.
 - **A bug, not on the backlog (Bugs is full at 12, his call what gives):** the release Soma started 17:58 hung after its window
   closed at 17:59: page dead, a core busy, until the 10 min backstop stopped it at 18:09:25, so Soma Dev's starts all said "is
   taken" (`logs/20261231-175852.log`). Next time, before it times out: `dotnet tool install dotnet-stack --tool-path <dir>`,
