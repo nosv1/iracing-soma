@@ -101,6 +101,8 @@ h2 small{font:500 13px Inter,sans-serif;letter-spacing:0;text-transform:none;col
 #in-gear{font:700 58px/1 "Barlow Condensed",sans-serif}#in-kph{font:600 18px "Barlow Condensed",sans-serif;color:var(--soft)}
 h2 .k-thr{color:#3fd07a}h2 .k-brk{color:#ff5a5a}h2 .k-abs{color:#ffd23f}
 #p-map{display:flex;flex-direction:column}#map-box{flex:1;min-height:0}#map-box svg{width:100%;height:100%;display:block}
+/* Turn numbers as the Debrief's map has them: black, outlined white, on the road. */
+#map-box .turn{fill:#000;stroke:#fff;stroke-width:.2em;paint-order:stroke;font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 #map-box .track{fill:none;stroke:#4a525e;stroke-linejoin:round}#map-box .dot{fill:var(--c);stroke:#0b0c0f;stroke-width:1.5;vector-effect:non-scaling-stroke}
 #map-box .dot.pit{fill:#59606b}#map-box .dot.off{stroke:var(--amber);stroke-width:3}#map-box .dot.me{fill:#fff;stroke:#0b0c0f;stroke-width:3}
 #ev-list li.best .what+small,#ev-list li.best small{color:var(--ok)}#ev-list li.muted small{color:#6b7480}

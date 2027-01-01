@@ -13,7 +13,7 @@
 
   // Rule 3: caps on everything read from outside.
   const LIMITS = Object.freeze({
-    bodyChars: 96e6, frames: 100000, carsPerFrame: 128, calls: 5000, stops: 2000, classes: 32, carMeta: 128,
+    bodyChars: 96e6, turns: 64, frames: 100000, carsPerFrame: 128, calls: 5000, stops: 2000, classes: 32, carMeta: 128,
     recordings: 500, sessionsPer: 16, laps: 2000, cautions: 300, marks: 1500, events: 6000, incidents: 500,
     // Soma's own caps (PitWallVideos): videos a recording lists, recordings a video covers, sync points a video keeps; and the
     // most points the one-time move out of the browser sends (its old caps, 50 videos of 12).
@@ -1494,13 +1494,26 @@
     let map = null;
     try {
       const r = await getJson(`/api/trackmap?id=${trackId}`, 10000, 4e6);
-      map = r.ok && obj(r.body) && mapFrame(r.body.points) ? r.body : null;
+      map = r.ok && obj(r.body) && mapFrame(r.body.points) ? { ...r.body, turns: await turnsOf(trackId) } : null;
     } catch (e) {
       console.warn("Pit wall: no track map", e); // the panel says there's none
     }
     if (S.maps.size >= LIMITS.maps) S.maps.delete(S.maps.keys().next().value);
     S.maps.set(trackId, map);
     return map;
+  }
+
+  /** The track's turns as the other maps number them (12-31, his: "consistent with the other track maps in the app"): his edited
+   *  list from the Track tab, else Soma's picks; shares of the lap, capped. None when Soma has none or can't say. */
+  async function turnsOf(trackId) {
+    try {
+      const r = await getJson(`/api/turns?id=${trackId}`, 10000, 1e5), b = obj(r.body);
+      const list = r.ok && b ? (Array.isArray(b.saved) ? b.saved : b.auto) : null;
+      return Array.isArray(list) ? list.filter(t => num(t) && t >= 0 && t < 1).slice(0, LIMITS.turns) : [];
+    } catch (e) {
+      console.warn("Pit wall: no turn numbers", e); // the map is drawn without them
+      return [];
+    }
   }
 
   /** The track drawn once per session, a dot per car (his on top); the dots move in drawMapDots. */
@@ -1512,10 +1525,15 @@
     if (!map) { setHtml(box, `<p class="why">No map of this track yet: Soma traces one from a clean lap.</p>`); return; }
     const f = mapFrame(map.points), pts = map.points, r = Math.max(f.w, f.h) / 70;
     const path = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("") + "Z";
+    // Numbered as the Debrief's map: each on the road at its share of the lap, under the cars; a quarter bigger (his, 12-31: "up the
+    // font a click or two": the wall's map is a small panel).
+    const tsize = (Math.max(f.w, f.h) / 90) * 3;
+    const turns = (map.turns ?? []).map((t, k) => { const p = pts[Math.round(t * pts.length) % pts.length];
+      return `<text class="turn" x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" font-size="${tsize.toFixed(1)}">${k + 1}</text>`; }).join("");
     const cars = [...tl.carMap.values()].sort((a, b) => (a.idx === tl.me) - (b.idx === tl.me));
     const dots = cars.map(c => `<circle data-i="${c.idx}" r="${(c.idx === tl.me ? r * 1.5 : r).toFixed(1)}" class="dot${c.idx === tl.me ? " me" : ""}" style="--c:${classOf(tl, c.classId).color}" visibility="hidden"><title>#${esc(c.number)} ${esc(c.short)}</title></circle>`).join("");
     setHtml(box, `<svg id="map-svg" viewBox="${(f.x0 - f.pad).toFixed(1)} ${(f.y0 - f.pad).toFixed(1)} ${(f.w + 2 * f.pad).toFixed(1)} ${(f.h + 2 * f.pad).toFixed(1)}" `
-      + `preserveAspectRatio="xMidYMid meet" role="img" aria-label="Where every car is on the track"><path d="${path}" class="track" style="stroke-width:${(r * 0.9).toFixed(1)}"/>${dots}</svg>`);
+      + `preserveAspectRatio="xMidYMid meet" role="img" aria-label="Where every car is on the track"><path d="${path}" class="track" style="stroke-width:${(r * 0.9).toFixed(1)}"/>${turns}${dots}</svg>`);
     for (const el of box.querySelectorAll("circle[data-i]")) S.mapDots.set(Number(el.dataset.i), el);
     S.mapPts = pts;
     S.inRecT = null;
