@@ -6,7 +6,7 @@ Facts are worked out when their data is ready; a scheduler says them at the mome
 
 | Fact | Moment(s) | Notes |
 | --- | --- | --- |
-| Caught call | Spot 1 / 2 | the car ahead he gained on most this lap that he'll reach before the flag at that rate, and the gap |
+| Caught call | Spot 1 / 2 | the car ahead he gained on most this lap that he'll reach before the flag at that rate, and the gap; not a car within 10 s that went off in the last lap; in the yellow's range, one that went off and crawled (under 15 m/s) (12-29 Motegi: Woodmansee spun off 200 m ahead and the next line was "you'll catch them next lap" on the 4.5 s he lost; a kerb cut at speed, as Monza's chicanes every lap, still counts) |
 | Slowest car ahead | Spot 1 / 2 | laps he caught nobody: "Slowest ahead is P3, 0.2 quicker", only when that car was quicker by at most 1 % of his lap (a setting, 12-09: how far off the pace; push a little); a tie is "Even with P3" |
 | Gap to the car ahead | Spot 1 / 2 | when it isn't the caught car |
 | Race milestones | At the line | always at the line (12-09); see [laps and milestones](laps-and-milestones.md) |
@@ -227,6 +227,8 @@ Since 12-28 (his, after Road America) it's counted as the faster cars are, one s
   the cars already close are counted at once, as off pit road.
 - **A car first counted inside the marks** is said at its gap now, whole seconds ("3 seconds back" at 3.2 s), then the marks
   below it (his, 12-28: not "5 seconds" at 3 s and "3 seconds" 0.2 s later).
+- **Not a car stopped or crawling** (under 15 m/s, the yellow cause's number; 12-29 Motegi: a prototype stopped off track was "approaching, 1
+  second" as he drove past it). Back over 15 m/s it counts again. The same for the faster cars and the hot lap behind.
 
 Since 12-20 this is his own class only; another class is "approaching" (next). iRacing's own "Blue flag" isn't said since
 12-28 (his: "we're already tracking blue flags ... I'm ignoring the flag itself"; at Road America it was 58 bare calls, a
@@ -261,6 +263,7 @@ paces against mine". `Approach.cs`.
   rejoin call, counted at once; first counted inside the marks, said at its gap.
 - On his out lap in practice "Hot lap behind" speaks instead.
 - A car on its first laps counts too (12-25): another class at once, his own class once Soma has timed a lap of it.
+- Not a car stopped or crawling (under 15 m/s, 12-29), as the lapping car.
 - **Before the engineer** (12-30, his, Motegi 12-29: "Lapping cars got delayed until after the radio call"): this count, the
   lapping car's and the hot lap's go on a line of their own (`CallScheduler.IsCarComing`, `Engineer`): they wait for no engineer line
   queued or rendering, and cut off one playing, which then moves to its next spot (a lap call) or is said again after, as when the
@@ -286,7 +289,7 @@ his track, 12-25), while he's on his out lap (out of the pits, not yet across th
 out lap. The nearest such car behind him (within half a lap), its gap at its pace, counted at 5, 3 and 1 s (setting) as
 it closes: "Hot lap behind, 5 seconds", "3 seconds", "1 second" (my wording, the blue flag's shape). A car already inside
 5 s when he comes out is said at once, at its gap in whole seconds (12-28; before, the mark above it); a car counted in stays quiet for 60 s. A car with no timed lap yet counts
-(12-25), its gap at its class's estimated lap; so does any car before Soma has timed a lap, its or his.
+(12-25), its gap at its class's estimated lap; so does any car before Soma has timed a lap, its or his. Not a car stopped or crawling (under 15 m/s, 12-29).
 
 ## Grid alarm (12-12)
 

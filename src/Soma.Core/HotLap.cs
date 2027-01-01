@@ -62,14 +62,14 @@ internal sealed class HotLapWatch
         return new HotLapFact(said, First: approach, hot.Car.Idx);
     }
 
-    /// <summary>The nearest car behind him on track (within half a lap) on a hot lap, and its gap at its pace.</summary>
+    /// <summary>The nearest car behind him on track (within half a lap) on a hot lap, not stopped or crawling, and its gap at its pace.</summary>
     private static (Car Car, double GapS)? Nearest(Session session, Car me)
     {
         (Car, double)? nearest = null;
         foreach (Car car in session.OnRoad)
         {
             if (car.Idx == me.Idx || !car.InFrame(session) || car.LapDist < 0 || car.OnOutLap || car.OnPitRoad
-                || car.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack))
+                || car.TrackSurface is not (TrackSurface.OnTrack or TrackSurface.OffTrack) || car.Crawling(session.TrackLengthM))
             {
                 continue;
             }

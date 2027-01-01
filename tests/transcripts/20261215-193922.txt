@@ -194,10 +194,12 @@ S2   2210.82  spotter   Clear
 S2   2212.12  engineer  Prototype approaching, 2 seconds
 S2   2218.62  engineer  Yellow. A prototype caused it
 S2   2219.02  engineer  1 second to approaching prototype
-S2   2223.82  engineer  2 prototypes approaching, 1 second
 S2   2227.42  engineer  Yellow cleared
 S2   2228.42  spotter   Car right
+S2   2228.82  engineer  Prototype approaching, 4 seconds
 S2   2229.12  spotter   Clear
+S2   2259.22  engineer  3 seconds to approaching prototype
+S2   2271.72  engineer  1 second
 S2   2282.92  engineer  2 prototypes approaching, 4 seconds
 S2   2283.92  spotter   Car right
 S2   2285.72  engineer  3 seconds to approaching prototypes

@@ -49,7 +49,7 @@ internal static class Yellows
     private static bool IsInTrouble(Car car, double trackLengthM) => car.TrackSurface switch
     {
         TrackSurface.OffTrack => true,
-        TrackSurface.OnTrack => car.LapsPerS is { } lapsPerS && lapsPerS * trackLengthM < SlowMps,
+        TrackSurface.OnTrack => car.Crawling(trackLengthM),
         _ => false,
     };
 }

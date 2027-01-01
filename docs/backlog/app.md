@@ -34,7 +34,7 @@ Parked:
   lapping marks 5/3/1 s (`BlueFlags.cs`; the window and group gap are settings), quiet 60 s (`ClosingCount.cs`); incident close-to-line 4, settle
   2 s (`EventFacts.cs`, `Incidents.cs`); tie 0.05 s (`SlowestAheadFact`), gained 0.05 s (`Pace.cs`);
   in-a-fight 0.3 s (`Passes.cs`); pit marks, gridding marks, practice / quali marks (`PitStop.cs`,
-  `Session.cs`); tyre wetness 3 / 2 (`Tyres.cs`); yellow range 600 m, slow 15 m/s (`Yellows.cs`);
+  `Session.cs`); tyre wetness 3 / 2 (`Tyres.cs`); yellow range 600 m, slow 15 m/s (`Yellows.cs`; since 12-30 also a car not counted as coming behind him and, crawling off the road, not a catch: `Car.Crawling`);
   level within 2 m (`Proximity.cs`).
 - **Tap-to-edit fields per call** (12-09, built for milestones and After a pass): more calls get
   their numbers there (incident close-to-line 4, tyre thresholds, yellow range, pit marks).

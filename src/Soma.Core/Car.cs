@@ -98,6 +98,11 @@ internal sealed class Car
         _lapOnPitRoad = followed._lapOnPitRoad;
     }
 
+    /// <summary>Stopped, crawling or going backwards: under <see cref="Yellows.SlowMps"/> (the yellow's cause, 12-09). Not a car
+    /// coming at him (12-29 Motegi: a prototype stopped off track was "approaching, 1 second" as he drove past it). False while
+    /// its speed or the track's length isn't known.</summary>
+    public bool Crawling(double trackLengthM) => trackLengthM > 0 && LapsPerS is { } lapsPerS && lapsPerS * trackLengthM < Yellows.SlowMps;
+
     /// <summary>In this frame: a car missing from a frame keeps its last state in the session (12-12: three cars from
     /// the server he'd just left sat frozen on track, and read as cars beside him as he drove past them).</summary>
     public bool InFrame(Session session)
