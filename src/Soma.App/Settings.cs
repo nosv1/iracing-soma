@@ -67,6 +67,8 @@ internal sealed record SomaSettings
     public double TyreLifePercent { get; init; } = BoxAheadWatch.DefaultTyreLifePercent;
     /// <summary>"Box, box": the call window this many before pit entry (12-13, his: 1 or 2).</summary>
     public int BoxReminderWindows { get; init; } = BoxReminder.DefaultWindowsBefore;
+    /// <summary>"Box, box" on an oval (01-01, his): 0 at spot 2, 1 at the call window as on a road course.</summary>
+    public int BoxReminderOvalAt { get; init; }
     /// <summary>His race strategy (12-13, the briefing's choice); Full, then even by default (his, 12-27).</summary>
     public Strategy Strategy { get; init; } = Strategy.FullThenEvenSpare;
     /// <summary>His pick is the strategy's costed twin (12-29, his: listed below the plain ones): its tyres chosen by price.</summary>
@@ -391,6 +393,7 @@ internal sealed record SomaSettings
         LappedWithinLaps = Math.Clamp(LappedWithinLaps, 1, 100),
         BoxAheadWithinLaps = Math.Clamp(BoxAheadWithinLaps, 1, 20),
         BoxReminderWindows = Math.Clamp(BoxReminderWindows, 1, 5),
+        BoxReminderOvalAt = Math.Clamp(BoxReminderOvalAt, 0, 1),
         Strategy = Enum.IsDefined(Strategy) ? Strategy : Strategy.FullThenEvenSpare,
         StrategySpareMinutes = Math.Clamp(double.IsFinite(StrategySpareMinutes) ? StrategySpareMinutes : BoxAheadWatch.DefaultSpareMinutes, 0, 60),
         TyreLifePercent = Math.Clamp(double.IsFinite(TyreLifePercent) ? TyreLifePercent : BoxAheadWatch.DefaultTyreLifePercent, 10, 500),

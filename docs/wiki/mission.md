@@ -136,7 +136,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Lapped car ahead | Proof | Blue flag car ahead, 3 seconds. Blue flag ahead of P12 to P14, 3 seconds | Once, as he closes to 3 s of a car he's lapping |
 | Rain | Both | Rain starting, light. Track is moderately wet, it'll get wetter. Rain stopped, it'll start drying | In the car: rain starting, stopping, heavier or easing |
 | Tyres vs track | Both | Track is very lightly wet, no rain. In the pits: consider setting to wet tyres, track is moderately wet, light rain | Once, when the right tyre changes |
-| Box, box | Action | Box, box | On the lap he's coming in, before pit entry |
+| Box, box | Action | Box, box | On the lap he's coming in, before pit entry; on an oval at spot 2 |
 | Pit service | Proof | Stopping for 4 tyres, 37 litres of fuel and tearoff | On entering pit road |
 | Pit repairs | Both | Repairs 1 minute 20, optional 2 minutes 10. Required repairs done | In the stall, then a countdown |
 | Leave or lose a lap | Both | Leave in 8 or lose a lap. Leave in 30 to stay ahead of P7. Let the leader by, 5 seconds | In the stall while repairing: the pace car, the leader or the car behind to pit exit, less his drive out and enough to stay ahead through his out lap |

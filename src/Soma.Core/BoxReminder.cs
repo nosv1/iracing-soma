@@ -4,7 +4,9 @@ namespace Soma;
 /// before pit entry, corners before it. Armed by a box call ("Box this lap"); said once, as he enters the
 /// <see cref="WindowsBefore"/>-th call window before pit entry (one that ends before it), racing or not: a box call
 /// is an emergency. No windows known: <see cref="FallbackS"/> before pit entry. Off on pit road, and for a missed entry
-/// (disarmed by the caller).</summary>
+/// (disarmed by the caller). On an oval, at spot 2 instead (01-01, his, after Chicagoland 12-30: "i missed the bloody pit
+/// entry, box call came too late compared to when i needed to brake for pit entry"; he braked from 59 % of the lap, the
+/// window before pit entry started at 56 %; his: "make the box call on ovals at spot 2", his to place per track).</summary>
 internal sealed class BoxReminder
 {
     /// <summary>His pick (12-13: "1 or 2 call windows before the pit entry"); set on the page.</summary>
@@ -17,6 +19,12 @@ internal sealed class BoxReminder
 
     /// <summary>This track's call windows (the pipeline's, every frame).</summary>
     public IReadOnlyList<StraightWindow> Windows { get; set; } = [];
+
+    /// <summary>This track's spots (the pipeline's, every frame): an oval's "Box, box" is at spot 2.</summary>
+    public TrackSpots Spots { get; set; } = new();
+
+    /// <summary>On an oval, at spot 2 (his default, 01-01); false: the call window, as on a road course. Set on the page.</summary>
+    public bool OvalAtSpot2 { get; set; } = true;
 
     private bool _armed;
     private double _lastDist = -1;
@@ -42,8 +50,9 @@ internal sealed class BoxReminder
         }
         double last = _lastDist, now = me.LapDist;
         _lastDist = now;
-        if (!_armed || session.PitEntryPct is not { } entry
-            || !Crossed(last, now, Point(entry, Windows, WindowsBefore, session.Info?.EstLapTimeS ?? 0)))
+        double? at = OvalAtSpot2 && session.Info?.Weekend.IsOval == true ? Spots.Spot2
+            : session.PitEntryPct is { } entry ? Point(entry, Windows, WindowsBefore, session.Info?.EstLapTimeS ?? 0) : null;
+        if (!_armed || at is not { } point || !Crossed(last, now, point))
         {
             return null;
         }

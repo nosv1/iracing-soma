@@ -268,7 +268,7 @@ ahead of the leader on the road, so the stop doesn't drop him into the leader's 
   late to box ahead of the leader. Stay out till they're by", then, at the pit entry before the lap the leader
   catches him: "The leader will catch you this lap. Box this lap" (his: in the pits as they come by; "Leader's by. Box
   this lap" if they get by sooner than the pace said). Each "box this lap" arms "Box, box" in the call window before pit
-  entry (a setting, 1 or 2 back). Decided 30 m past pit entry, on track, his pit-road flag off; pit entry learned from
+  entry (a setting, 1 or 2 back); on an oval at spot 2 (01-01, his: at Chicagoland that window ran into his braking for the pits). Decided 30 m past pit entry, on track, his pit-road flag off; pit entry learned from
   the cars that use it. Tyres when they're free (they go on with the fuel and the fill takes as long, 12-20) or the set would pass
   1.5 of the car's tank as built in the next stint (his, 12-14; the Merc's 106 L: 159 L), else fuel only. The set's life counts
   **green running only** (his, 12-28: "160% should be based on green flag running only"): its green laps × burn and the next

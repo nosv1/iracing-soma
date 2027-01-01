@@ -11,7 +11,7 @@
 - **Pit road**: "limiter" when you enter without it
 - **Cold tyres until it's clean**: keep warning every corner after a stop
 - **Repair calls, clearer**: what "spare 13 of 43 seconds" means, and repair costs
-- **Box call before the braking for pit entry**: Chicagoland's came too late to make the entry
+- **Box call before the braking on a road course**: measured from his stops, as ovals got spot 2
 
 ## Full text
 
@@ -75,9 +75,8 @@
     123.8 later, the field 0.3 s quicker then than later: about 0.8 to 1.1 s a lap, 12 to 17 s over 15 laps. The 42 s
     repair paid back over the 66 laps after it.
 
-### Box call before the braking for pit entry
+### Box call before the braking on a road course
 
-- **Box call before the braking for pit entry** (12-30, his, ARCA Chicagoland `20261230-191349`: "i missed the bloody pit entry, box call
-  came too late compared to when i needed to brake for pit entry"). A bug. "Box this lap" 19:59:26, "Box, box" 19:59:50; he missed the
-  entry, called again at 20:00, stopped 20:00:34. The last box call's place is before where he brakes for pit entry, measured from his
-  stops on record at the track, not at the entry line. Check its twin, Box call buried. Test from this recording first.
+- **Box call before the braking on a road course** (01-01, the rest of Chicagoland's bug, built for ovals: spot 2). On a road course
+  "Box, box" still goes at the start of the call window before pit entry. Where he brakes for pit entry, measured from his stops on
+  record at the track, would place it before his braking, not the entry line. Nothing seen wrong on a road course yet.
