@@ -26,6 +26,7 @@
   const STATE = Object.freeze({ TRACK: 0, PIT_ROAD: 1, STALL: 2, OFF: 3, GONE: 4 });
   const DASH = "–";
   const READ_STALE_MS = 1500; // a video read older than this isn't run forward: the source has gone quiet
+  const READ_SNAP_S = 0.5, READ_PULL = 0.2; // a read further off than this is a seek; a nearer one moves the clock a fifth of the way
   const ID_RE = /^[A-Za-z0-9_-]{11}$/;
   const KEY_RE = /^\d{8}-\d{6}$/; // a recording's name, 20261229-190919 (PitWallSource.IsKey)
   const MAX_SECONDS = 7 * 86400; // a sync point's times (PitWallVideos.MaxSeconds)
@@ -65,6 +66,15 @@
     if (!read.playing) return read.yt;
     const ms = Math.min(Math.max(0, nowMs - read.atMs), READ_STALE_MS);
     return read.yt + ms / 1000 * numOr(read.rate, 1);
+  }
+
+  /** A new read of the video's clock, steadied (12-31, his: "the inputs graph is jittery"): playing on at the same speed, a read
+   *  within READ_SNAP_S of where the last one runs to only pulls the clock READ_PULL of the way, so the player's uneven reads
+   *  don't shake the wall; a pause, a speed change, a seek or a stale read is taken as it is. */
+  function steadyRead(prev, next) {
+    if (!prev || !next || !prev.playing || !next.playing || prev.rate !== next.rate || next.atMs - prev.atMs > READ_STALE_MS) return next;
+    const ran = extrapolate(prev, next.atMs), off = next.yt - ran;
+    return Math.abs(off) > READ_SNAP_S ? next : { ...next, yt: ran + off * READ_PULL };
   }
 
   /** The point whose video time is the latest at or before ytNow; before them all, the earliest; null with none. */
@@ -582,7 +592,7 @@
     if (!src.ready || typeof p?.getCurrentTime !== "function") return;
     const yt = p.getCurrentTime(), rate = p.getPlaybackRate(), state = p.getPlayerState();
     if (!num(yt) || !num(rate)) return;
-    src.read = { yt, rate, playing: state === 1, atMs: now };
+    src.read = steadyRead(src.read, { yt, rate, playing: state === 1, atMs: now });
     const rates = p.getAvailablePlaybackRates();
     if (Array.isArray(rates) && rates.length) src.rates = rates.filter(num).slice(0, 16);
   }
@@ -632,13 +642,13 @@
   // older one finishing late is thrown away; pickers: the session, video and add-to dropdowns; removeAtMs: when Remove was first
   // pressed (a second press within 5 s removes); events / evShown: the session's events and those the chips show; evOn: the chips;
   // evLead: a click starts this many seconds before its event; evAt: the highlighted one's index in evShown; evUserAtMs: when he last scrolled or touched the list (it isn't moved for 4 s).
-  // nudgedS: the nudges since the page opened; maps: track maps by track id (capped); mapDots / mapPts: this session's dots and
+  // maps: track maps by track id (capped); mapDots / mapPts: this session's dots and
   // map points; inRecT / drawnAtMs: the time and moment the inputs and map were last drawn.
   const S = {
     recordings: [], tl: null, cache: new Map(), pickId: "", follow: true, video: null, keyVideos: [], mode: "docked", source: null,
     popup: null, own: { recT: 0, atMs: 0, rate: 1, playing: false }, loading: 0, videoLoads: 0, writes: 0, drawn: new Map(),
     wasLinked: false, lastRecT: 0, seekAtMs: 0, dragging: false, lastKey: "", picker: null, vidPicker: null, addPicker: null,
-    channel: null, starting: 0, removeAtMs: 0, events: [], evShown: [], evOn: {}, evLead: 3, evAt: -1, evUserAtMs: 0, nudgedS: 0,
+    channel: null, starting: 0, removeAtMs: 0, events: [], evShown: [], evOn: {}, evLead: 3, evAt: -1, evUserAtMs: 0,
     maps: new Map(), mapDots: new Map(), mapPts: null, inRecT: null, drawnAtMs: 0,
   };
   const OWN_RATES = [0.5, 1, 2, 4, 8];
@@ -867,7 +877,7 @@
     if (m.v !== videoId()) return; // a pop-out left open on another recording's video: it isn't this wall's clock
     if (S.mode !== "popout") adoptPopout(); // a pop-out left open from before a reload
     if (S.source?.kind !== "remote" || S.source.id !== m.v) S.source = remoteSource(m.v);
-    S.source.read = { yt: m.yt, rate: m.rate, playing: m.playing === true, atMs: performance.now() };
+    S.source.read = steadyRead(S.source.read, { yt: m.yt, rate: m.rate, playing: m.playing === true, atMs: performance.now() });
     if (Array.isArray(m.rates)) S.source.rates = m.rates.filter(num).slice(0, 16);
   }
 
@@ -1357,31 +1367,35 @@
     return cv.getContext("2d");
   }
 
-  /** The last 8 s of throttle and brake, ABS marked on the brake line. */
+  /** The last 8 s of throttle and brake, ABS marked on the brake line. Drawn at the samples' own times and slid with the clock
+   *  (12-31, his: "the inputs graph is jittery": points read between the tenths at the clock's phase changed the trace's shape
+   *  every draw), the right edge at the clock's moment. */
   function drawTrace(inp, recT) {
     const cv = $("in-trace"), ctx = sizedCanvas(cv);
     if (!ctx) return;
-    const W = cv.width, H = cv.height, n = Math.round(TRACE_S / inp.step), y = v => H - (v / 100) * (H - 4) - 2;
+    const W = cv.width, H = cv.height, y = v => H - (v / 100) * (H - 4) - 2, left = recT - TRACE_S, x = t => ((t - left) / TRACE_S) * W;
+    const i0 = Math.max(0, Math.ceil((left - inp.t0) / inp.step)), i1 = Math.min(inp.n - 1, Math.floor((recT - inp.t0) / inp.step));
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = INK.grid;
     for (const q of [0.25, 0.5, 0.75]) ctx.fillRect(0, Math.round(H * q), W, 1);
     ctx.lineWidth = Math.max(1.5, W / 400);
+    const edge = inputAt(inp, recT);
     for (const [key, ink] of [["throttle", INK.thr], ["brake", INK.brk]]) {
       ctx.strokeStyle = ink;
       ctx.beginPath();
       let pen = false;
-      for (let k = 0; k <= n; k++) {
-        const v = inputAt(inp, recT - TRACE_S + k * inp.step)?.[key], x = (k / n) * W;
+      for (let i = i0; i <= i1; i++) {
+        const v = inp[key][i], px = x(inp.t0 + i * inp.step);
         if (!num(v)) { pen = false; continue; }
-        if (pen) ctx.lineTo(x, y(v)); else ctx.moveTo(x, y(v));
+        if (pen) ctx.lineTo(px, y(v)); else ctx.moveTo(px, y(v));
         pen = true;
       }
+      if (pen && num(edge?.[key])) ctx.lineTo(W, y(edge[key]));
       ctx.stroke();
     }
     ctx.fillStyle = INK.abs;
-    for (let k = 0; k <= n; k++) {
-      const at = inputAt(inp, recT - TRACE_S + k * inp.step);
-      if (at?.abs && num(at.brake)) ctx.fillRect((k / n) * W - 1, y(at.brake) - 3, 3, 6);
+    for (let i = i0; i <= i1; i++) {
+      if (inp.abs[i] === 1 && num(inp.brake[i])) ctx.fillRect(x(inp.t0 + i * inp.step) - 1, y(inp.brake[i]) - 3, 3, 6);
     }
   }
 
@@ -1664,22 +1678,19 @@
     setOwn(ownNow(now), now, { rate: r });
   }
 
-  /** Nudge: the wall moves d seconds against the video. Linked, that moves the point; not linked, the wall's own clock. */
+  /** Nudge: d seconds back or on. Synced, the video and the wall move together (12-31, his: "i was expecting the nudge buttons
+   *  when synced to back and forward the video too"); not synced, only the wall's own clock moves, which is how a sync point is
+   *  fine-tuned: Unsync, nudge the wall, Sync. */
   function nudge(d) {
     const a = linkedAnchor(), now = performance.now();
     if (!S.tl || !num(d)) return;
-    if (a) {
-      void writeAnchor(a.id, { yt: a.yt, rec: a.rec + d }); // writeAnchor shows its own failures
-      S.nudgedS = (S.nudgedS ?? 0) + d;
-      setStatus(nudgeText(d, currentRecT(now, { ...a, rec: a.rec + d }), `the video stays; ${signedTenths(S.nudgedS)} s against it since this page opened`));
-      return;
-    }
-    seekRec(ownNow(now) + d);
-    setStatus(nudgeText(d, ownNow(now), "not synced: the wall's own clock"));
+    const from = currentRecT(now, a);
+    seekRec(from + d);
+    setStatus(nudgeText(d, from + d, a ? "the video with it" : "not synced: the wall's own clock; Sync keeps it"));
   }
 
   /** What a nudge did, to the tenth (12-30, his: "nudge buttons don't seem to work": the clocks show whole seconds, so a tenth
-   *  moved nothing he could see, and a nudge moves the wall, not the video). */
+   *  moved nothing he could see). */
   const signedTenths = v => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`;
   function nudgeText(d, recT, how) {
     const since = recT - (S.tl.greenS ?? S.tl.startS), whole = Math.trunc(Math.abs(since)), tenth = Math.floor((Math.abs(since) - whole) * 10);

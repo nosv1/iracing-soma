@@ -63,7 +63,6 @@ Parked:
 - **Tester warnings**: when Soma meets something it doesn't handle (an unknown session type),
   say it once, log it, list it at shutdown; switchable.
 
-
 ### Pit wall for watching a race back
 
 - **Pit wall for watching a race back** (12-30, his, by voice; building on `claude/pit-wall`): his stream video plays in the page
@@ -99,8 +98,13 @@ Parked:
   - **His bugs after the first look (12-30):** "nudge buttons don't seem to work" (they work, but a tenth moved nothing visible and a
     nudge moves the wall, not the video: each nudge now says what it did); "the events suggest fuel only for every driver" (a
     guess from how long the car stood, now said as one: "probably fuel only").
+  - **His second look (12-31):** "the inputs graph is jittery" (it was drawn from points read between the tenths at the clock's
+    phase, so its shape changed every draw; now the samples themselves, slid with the clock, and the video's clock steadied
+    between the player's uneven reads); "i was expecting the nudge buttons when synced to back and forward the video too" (now
+    they do; to fine-tune a sync: Unsync, nudge the wall, Sync). Open: "i keep wanting to resize the panels manually".
   - **Later (his):** the same pit wall live on a site during a race, so a friend watching the stream or spectating has it without
     being in the race. The stream overlay on Soma's numbers, live rather than static popups, is in the broadcasts repo's backlog.
+
 ### A page that explains each setting
 
 - **A page that explains each setting** (12-24, his, for later): "having a proper page for each setting or panel that explains
