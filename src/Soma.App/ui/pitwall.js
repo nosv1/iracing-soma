@@ -499,10 +499,56 @@
     return points[Math.min(points.length - 1, Math.round(p * points.length) % points.length)];
   }
 
+  // ---------- Pure: panels sized by hand (12-31, his: "i keep wanting to resize the panels manually") ----------
+
+  // Rule 3: the grid's tracks a side; the smallest a column or row is dragged to.
+  const LAYOUT = Object.freeze({ tracks: 8, minColPx: 200, minRowPx: 90 });
+
+  /** The grid's areas row by row from the computed grid-template-areas ('"a b" "c d"'); [] with none, a ragged one, or past the cap. */
+  function parseAreas(text) {
+    const rows = String(text ?? "").match(/"[^"]*"/g) ?? [];
+    if (rows.length === 0 || rows.length > LAYOUT.tracks) return [];
+    const out = rows.map(r => r.slice(1, -1).trim().split(/\s+/));
+    return out.every(r => r.length === out[0].length && r.length <= LAYOUT.tracks) ? out : [];
+  }
+
+  /** Calls each(a, b) for every run of indices 0..n-1 where on(i) holds, a to b inclusive. */
+  function eachRun(n, on, each) {
+    let start = -1;
+    for (let i = 0; i <= Math.min(n, LAYOUT.tracks); i++) {
+      const yes = i < n && on(i);
+      if (yes && start < 0) start = i;
+      if (!yes && start >= 0) { each(start, i - 1); start = -1; }
+    }
+  }
+
+  /** Where a gap can be dragged: between columns c and c+1 over the rows whose panels differ either side, between rows r and r+1
+   *  over the columns whose panels differ; not under the video's row, whose height is the video's (its column's width sets it). */
+  function gutterRuns(areas) {
+    const out = [], nR = areas.length, nC = nR ? areas[0].length : 0;
+    for (let c = 0; c + 1 < nC; c++) eachRun(nR, r => areas[r][c] !== areas[r][c + 1], (a, b) => out.push({ kind: "col", i: c, from: a, to: b }));
+    for (let r = 0; r + 1 < nR; r++) {
+      if (areas[r].includes("video")) continue;
+      eachRun(nC, c => areas[r][c] !== areas[r + 1][c], (a, b) => out.push({ kind: "row", i: r, from: a, to: b }));
+    }
+    return out;
+  }
+
+  /** Tracks i and i+1 with the gap between them moved d px: their sum kept, neither under min; as they were when it can't. */
+  function moveGap(px, i, d, min) {
+    if (!Array.isArray(px) || !int(i) || i < 0 || i + 1 >= px.length || !num(d) || !num(min)) return px;
+    const sum = px[i] + px[i + 1];
+    if (!(sum >= 2 * min)) return px;
+    const a = Math.min(Math.max(px[i] + d, min), sum - min), out = px.slice();
+    out[i] = a;
+    out[i + 1] = sum - a;
+    return out;
+  }
+
   const PURE = {
     LIMITS, C, parseVideoId, toRec, toYt, extrapolate, pickAnchor, indexAtOrBefore, clockText, lapTime, signed,
     validateTimeline, validateSessions, lapCrossings, cautionSpans, buildEvents, shownEvents, EVENT_KINDS, parseClock, splitAnchorId, cleanVideo, validateVideos, withAnchor, migrationAsks,
-    cleanInputs, inputAt, gearText, postedLap, lapSummary, lapEvents, fuelBarParts, mapFrame, dotAt,
+    cleanInputs, inputAt, gearText, postedLap, lapSummary, lapEvents, fuelBarParts, mapFrame, dotAt, parseAreas, gutterRuns, moveGap,
   };
   if (typeof module === "object" && module.exports) { module.exports = PURE; return; }
 
@@ -514,6 +560,7 @@
   // moved into Soma once, then dropped.
   const KEYS = Object.freeze({
     mode: "soma.pitwall.mode", pip: "soma.pitwall.pip", pick: "soma.pitwall.pick", follow: "soma.pitwall.follow", events: "soma.pitwall.events", evLead: "soma.pitwall.evLead", tab: "soma.pitwall.tab",
+    layout: "soma.pitwall.layout",
   });
   const OLD = Object.freeze({ anchors: "soma.pitwall.anchors", video: "soma.pitwall.video" });
 
@@ -929,6 +976,7 @@
     for (const b of document.querySelectorAll("#pw-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === shown));
     $("vid-pop").hidden = S.mode !== "pip";
     placePip();
+    applyLayout();
   }
 
   /** Plays a video here or in the pop-out, from at (video seconds). A new player only when the video changes. */
@@ -1752,6 +1800,107 @@
     drawFollow();
   }
 
+  // ---------- Panels sized by hand: the gaps between them drag; saved on this PC per layout, a double-click puts it back ----------
+
+  /** The layout the sizes belong to: the video docked in the grid, or the wall without it. */
+  const layoutKey = () => (document.body.dataset.mode === "docked" ? "docked" : "wall");
+
+  /** The grid as drawn now: its tracks in px, its areas, its gaps and padding. */
+  function gridNow() {
+    const m = document.querySelector("main"), cs = getComputedStyle(m), px = t => String(t).split(" ").map(Number.parseFloat).filter(num);
+    return { m, cols: px(cs.gridTemplateColumns), rows: px(cs.gridTemplateRows), areas: parseAreas(cs.gridTemplateAreas),
+      cgap: numOr(Number.parseFloat(cs.columnGap), 0), rgap: numOr(Number.parseFloat(cs.rowGap), 0),
+      padL: numOr(Number.parseFloat(cs.paddingLeft), 0), padT: numOr(Number.parseFloat(cs.paddingTop), 0) };
+  }
+
+  /** Columns and rows as weights of the sizes given, so they keep their share when the window changes; the video's row stays auto. */
+  function setTracks(g, cols, rows) {
+    g.m.style.gridTemplateColumns = cols.map(w => `minmax(${LAYOUT.minColPx}px,${w.toFixed(1)}fr)`).join(" ");
+    g.m.style.gridTemplateRows = rows.map((h, r) => (g.areas[r]?.includes("video") ? "auto" : `minmax(${LAYOUT.minRowPx}px,${h.toFixed(1)}fr)`)).join(" ");
+  }
+
+  /** The page's own grid, then his sizes for this layout when they fit it; the gaps drawn again. */
+  function applyLayout() {
+    const m = document.querySelector("main");
+    m.style.gridTemplateColumns = "";
+    m.style.gridTemplateRows = "";
+    const g = gridNow(), mine = obj(obj(loadStored(KEYS.layout, {}))?.[layoutKey()]);
+    const fits = mine && Array.isArray(mine.cols) && Array.isArray(mine.rows) && mine.cols.length === g.cols.length
+      && mine.rows.length === g.rows.length && mine.cols.every(num) && mine.rows.every(num) && g.cols.length > 1;
+    if (fits) setTracks(g, mine.cols, mine.rows);
+    drawGutters();
+  }
+
+  function saveLayout() {
+    const g = gridNow(), all = obj(loadStored(KEYS.layout, {})) ?? {};
+    store(KEYS.layout, { ...all, [layoutKey()]: { cols: g.cols, rows: g.rows } });
+  }
+
+  function resetLayout() {
+    const all = obj(loadStored(KEYS.layout, {})) ?? {};
+    delete all[layoutKey()];
+    store(KEYS.layout, all);
+    applyLayout();
+    setStatus("Panels back to their own sizes.");
+  }
+
+  /** A handle on every gap that can be dragged; none when the wall is one column (a narrow window). */
+  function drawGutters() {
+    const g = gridNow();
+    for (const el of g.m.querySelectorAll(":scope > .gut")) el.remove();
+    if (g.cols.length < 2 || g.areas.length !== g.rows.length || g.areas[0].length !== g.cols.length) return;
+    const at = (px, gap, pad) => px.reduce((acc, v, i) => (acc.push(i === 0 ? pad : acc[i - 1] + px[i - 1] + gap), acc), []);
+    const x = at(g.cols, g.cgap, g.padL), y = at(g.rows, g.rgap, g.padT);
+    for (const run of gutterRuns(g.areas)) {
+      const el = document.createElement("div"), col = run.kind === "col";
+      el.className = `gut ${run.kind}`;
+      el.title = "Drag to size the panels; double-click to put them back";
+      const mid = col ? x[run.i] + g.cols[run.i] + g.cgap / 2 : y[run.i] + g.rows[run.i] + g.rgap / 2;
+      const from = col ? y[run.from] : x[run.from], to = col ? y[run.to] + g.rows[run.to] : x[run.to] + g.cols[run.to];
+      Object.assign(el.style, col ? { left: `${mid}px`, top: `${from}px`, height: `${to - from}px` } : { top: `${mid}px`, left: `${from}px`, width: `${to - from}px` });
+      el.addEventListener("pointerdown", e => startGutterDrag(e, run));
+      el.addEventListener("dblclick", resetLayout);
+      g.m.append(el);
+    }
+  }
+
+  /** Drags one gap: the two tracks either side change, the rest stay; saved when let go. */
+  function startGutterDrag(e, run) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const el = e.currentTarget, g = gridNow(), col = run.kind === "col", p0 = col ? e.clientX : e.clientY;
+    const px0 = col ? g.cols : g.rows, min = col ? LAYOUT.minColPx : LAYOUT.minRowPx, pos0 = Number.parseFloat(col ? el.style.left : el.style.top);
+    el.setPointerCapture(e.pointerId);
+    el.classList.add("on");
+    document.body.classList.add("moving"); // the video's frame doesn't take the pointer mid-drag
+    const move = ev => {
+      const next = moveGap(px0, run.i, (col ? ev.clientX : ev.clientY) - p0, min);
+      setTracks(g, col ? next : g.cols, col ? g.rows : next);
+      el.style[col ? "left" : "top"] = `${pos0 + next[run.i] - px0[run.i]}px`;
+    };
+    const up = () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+      document.body.classList.remove("moving");
+      saveLayout();
+      drawGutters();
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+  }
+
+  /** The gaps follow the window and the panels' own changes (a frame at most). */
+  function wireGutters() {
+    let queued = false;
+    new ResizeObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; if (!document.body.classList.contains("moving")) drawGutters(); });
+    }).observe(document.querySelector("main"));
+  }
+
   // ---------- The tick and the wiring ----------
 
   function tick() {
@@ -1816,6 +1965,7 @@
     wireEvents();
     wireClocks();
     wirePip();
+    wireGutters();
     drawMode();
     drawFollow();
     // The browser's old links go to Soma first, so the list's marks count them; each recording then loads its own video.

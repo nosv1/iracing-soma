@@ -104,7 +104,9 @@ Parked:
     they do; to fine-tune a sync: Wall vs video, ±0.1 and ±0.5, saved as pressed). "the nudge buttons change locations based on top bar's
     text" (the changing texts now sit in boxes of their own width). "for some reason it switches sessions" (an Unsync took the race's
     point away and Follow video went to the qualifying one; a session without a point now stays, and the grid and formation lap,
-    before the race's point, count as the race). Open: "i keep wanting to resize the panels manually".
+    before the race's point, count as the race). "i keep wanting to resize the panels manually" (the gaps between panels drag, saved
+    on this PC per layout, a double-click puts them back; the video's height follows its column). "this ui aint it": one transport
+    row, syncing under the video, the link in a menu (his pick of two).
   - **Later (his):** the same pit wall live on a site during a race, so a friend watching the stream or spectating has it without
     being in the race. The stream overlay on Soma's numbers, live rather than static popups, is in the broadcasts repo's backlog.
 

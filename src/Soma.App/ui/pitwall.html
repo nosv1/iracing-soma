@@ -68,7 +68,7 @@ h1{margin:0;font:700 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;w
 #pw-build{width:14em;vertical-align:middle;accent-color:var(--accent)}
 
 /* The wall: a grid whose areas move with the video's place; the video box is never moved in the DOM (that would reload it) */
-main{flex:1;min-height:0;display:grid;gap:8px;padding:8px;overflow:auto;
+main{position:relative;flex:1;min-height:0;display:grid;gap:8px;padding:8px;overflow:auto;
   grid-template-columns:minmax(290px,.95fr) minmax(290px,.95fr) minmax(260px,.85fr) minmax(640px,1.8fr);grid-template-rows:minmax(0,1.15fr) minmax(0,1fr) minmax(150px,22vh);
   grid-template-areas:"fuel rel map stand" "fuel rel said stand" "inputs inputs said stand"}
 body[data-mode=docked] main{grid-template-columns:minmax(380px,1.15fr) minmax(300px,.95fr) minmax(280px,.85fr) minmax(640px,1.65fr);grid-template-rows:auto minmax(170px,20vh) minmax(0,1fr);
@@ -156,6 +156,9 @@ body[data-mode=pip] #vid{grid-area:auto;position:fixed;z-index:20;box-shadow:0 1
 body[data-mode=pip] #vid-bar{display:flex}body[data-mode=pip] #vid-size{display:block}
 body[data-mode=popout] #vid,body[data-mode=none] #vid{display:none}
 body.moving #vid-host{pointer-events:none}body.moving{user-select:none}
+/* The gaps between panels drag (12-31, his): a strip over each gap, lit when the pointer's on it. */
+.gut{position:absolute;z-index:15;touch-action:none;border-radius:4px}.gut.col{width:10px;margin-left:-5px;cursor:col-resize}
+.gut.row{height:10px;margin-top:-5px;cursor:row-resize}.gut:hover,.gut.on{background:rgb(140 196 255/.35)}
 
 /* The session strip: calls, his stops, cautions, the flags, and where the wall is; the slider over it moves the wall */
 footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
