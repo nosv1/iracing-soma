@@ -973,6 +973,9 @@
     const bar = $("pw-syncbar");
     if (shown === "popout") $("pw-transport").after(bar); else $("vid-host").after(bar);
     bar.hidden = shown === "none";
+    // Where the video plays goes with the video too (12-31, his: "these should be by the video panel too"); with no video, in the
+    // top bar, so it can always be brought back.
+    if (shown === "none") $("pw-vidmenu").after($("pw-modes")); else bar.append($("pw-modes"));
     for (const b of document.querySelectorAll("#pw-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === shown));
     $("vid-pop").hidden = S.mode !== "pip";
     placePip();
@@ -1179,7 +1182,7 @@
     const saved = obj(loadStored(KEYS.pip, null)) ?? {};
     const w = numOr(saved.w, 480);
     // First time: bottom left, over conditions and what was said, clear of the standings and the strip.
-    return clampBox({ w, x: numOr(saved.x, 16), y: numOr(saved.y, innerHeight - (w * 9 / 16 + 32) - 90) });
+    return clampBox({ w, x: numOr(saved.x, 16), y: numOr(saved.y, innerHeight - pipHeight(w) - 90) });
   }
   function placePip(box) {
     const el = $("vid");
@@ -1212,8 +1215,15 @@
     });
   }
 
+  /** The floating video's height at width w: its drag bar, the video, and the sync bar under it (the video's buttons in it, 12-31),
+   *  so none of it is clamped off the bottom of the window. */
+  function pipHeight(w) {
+    const bar = $("pw-syncbar"), under = $("vid").contains(bar) && !bar.hidden ? bar.offsetHeight : 0;
+    return w * 9 / 16 + 32 + under;
+  }
+
   function clampBox(b) {
-    const w = Math.min(Math.max(b.w, 240), Math.max(240, innerWidth - 16)), h = w * 9 / 16 + 32;
+    const w = Math.min(Math.max(b.w, 240), Math.max(240, innerWidth - 16)), h = pipHeight(w);
     return { w, x: Math.min(Math.max(b.x, 0), Math.max(0, innerWidth - w)), y: Math.min(Math.max(b.y, 0), Math.max(0, innerHeight - h)) };
   }
 
