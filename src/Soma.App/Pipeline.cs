@@ -707,7 +707,6 @@ internal sealed class Pipeline(
         player.LappedAhead.MarkS = current.LappedAheadMarkS;
         player.LappedAhead.GroupGapS = current.PassGroupS;
         player.Grid.LengthS = current.GridLengthS;
-        player.Grid.AlarmS = current.GridAlarmS;
         player.HotLap.MarksS = current.HotLapMarksS;
         player.Rejoin.SafeGapS = current.RejoinSafeGapS;
         player.Rejoin.ClearGapS = current.RejoinClearGapS;

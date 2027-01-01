@@ -170,9 +170,9 @@ internal sealed record SomaSettings
     public double ClassStartMarginKph { get; init; } = ClassStartWatch.DefaultMarginKph;
     /// <summary>...for this long.</summary>
     public double ClassStartHoldS { get; init; } = ClassStartWatch.DefaultHoldS;
-    /// <summary>Grid alarm (12-12): a lap race's gridding length (assumed), and the alarm's start (seconds left).</summary>
+    /// <summary>Grid alarm (12-12): a lap race's gridding length (assumed), the countdown's clock. The alarm has no start
+    /// setting since 01-01 (his): it sounds from gridding's first second out of the car.</summary>
     public double GridLengthS { get; init; } = GridWatch.DefaultLengthS;
-    public int GridAlarmS { get; init; } = GridWatch.DefaultAlarmS;
     /// <summary>Hot lap behind on his out lap (12-12): marks, seconds behind.</summary>
     public int[] HotLapMarksS { get; init; } = [.. HotLapWatch.DefaultMarksS];
     /// <summary>Wait / safe to rejoin (12-13): the safe gap, how often "Wait" repeats, and the pace below which he's off the race.</summary>
@@ -465,7 +465,6 @@ internal sealed record SomaSettings
         ClassStartMarginKph = Math.Clamp(ClassStartMarginKph, 1, 60),
         ClassStartHoldS = Math.Clamp(ClassStartHoldS, 0.1, 3),
         GridLengthS = Math.Clamp(double.IsFinite(GridLengthS) ? GridLengthS : GridWatch.DefaultLengthS, 10, 600),
-        GridAlarmS = Math.Clamp(GridAlarmS, 1, 60),
         HotLapMarksS = CheckedMarks(HotLapMarksS, 1, 30),
         ApproachMarksS = CheckedMarks(ApproachMarksS, 1, 30),
         ApproachGroupS = Math.Clamp(double.IsFinite(ApproachGroupS) ? ApproachGroupS : ApproachWatch.DefaultGroupGapS, 0, 5),

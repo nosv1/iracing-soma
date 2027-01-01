@@ -296,14 +296,18 @@ it closes: "Hot lap behind, 5 seconds", "3 seconds", "1 second" (my wording, the
 ## Grid alarm (12-12)
 
 His ask after missing the grid at Charlotte (12-11): "if we get to sub 10 seconds and I've still not gridded, we need
-some kind of alarm to play, I've likely spaced out and am ignoring the calls." Out of the car with 10 s of gridding left
-(setting): three 1 kHz beeps every second, through the spotter's channel (it cuts off whatever is playing), until he's
-in the car or gridding ends. The spoken countdown steps aside while it sounds.
+some kind of alarm to play, I've likely spaced out and am ignoring the calls." Out of the car while gridding is open,
+from its first second (his, 01-01; it was from 10 s left until then): three 1 kHz beeps every second, through the
+spotter's channel (it cuts off whatever is playing), until he's in the car or gridding ends. The spoken countdown steps
+aside while it sounds. Why from the first second: the Nordschleife grid on 01-01 (`20270101-080148`, a lap race) closed
+at 60 s, 2 s after "1 minute until gridding closes", with him out of the car, so the alarm at 10 s left of the assumed
+120 never came. His: "if we don't know the time, then we need to get in as soon as possible. But even on the timed ones,
+you don't know": gridding ends once the last car is in, so no clock says when it will.
 
 That race was a lap race, and it had no countdown at all: a lap race holds 604800 (its total) on `SessionTimeRemain`
 through gridding, and nothing else counts down (every variable checked against that recording). Gridding there is taken
 as 120 s from the session start (setting; 33 recorded races never ran past 120 s, and it ends about 4 s after the last
-car grids; a session can set it shorter: his call, assume 120). The lap-race countdown (60, 30, 15, 10, 5, 3, 2, 1) runs
+car grids; a session can set it shorter: his call, assume 120; 01-01's closed at 60). The lap-race countdown (60, 30, 15, 10, 5, 3, 2, 1) runs
 on that clock; a timed race keeps iRacing's.
 
 ## Lapped car ahead (12-12)

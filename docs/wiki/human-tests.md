@@ -14,6 +14,7 @@ transcript and the log; every miss becomes a test cut from that recording before
 | [Faster cars over the engineer](#faster-cars-over-the-engineer) | when a car coming is said against the engineer and spotter (`AudioOut.Cuts`, `Engineer`) |
 | [A car you're racing pits](#a-car-youre-racing-pits) | the pitting-car call: fill rate, pit lane times, its words; the call for a car serving a black flag |
 | [Black flag](#black-flag) | the black flag calls, his pit service off and back on |
+| [Grid alarm](#grid-alarm) | the grid alarm, gridding's clock, the lap-race countdown |
 | [Pace car on an oval](#pace-car-on-an-oval) | where the pace car is, "Get ready" |
 | [Question clips](#question-clips) | the question key, the wheel reader, the mic, where clips are saved |
 | [Asking aloud](#asking-aloud) | Whisper, its prompt, the note word, the mishearings, an answer's timing, Say again, What Soma said's lines |
@@ -190,6 +191,18 @@ rating at stake. Speed on pit road for a flag; more over the limit should bring 
 | Onto pit road | "Serving the black flag. Drive through, or stop in the box if it's a stop and go" | no "Clear your pit service"; the count to the box |
 | Stopped for a stop-and-go or a hold | "Hold", then "Go" | "Go" as iRacing lets you go |
 | Back on track | "Black flag cleared" | **the pit menu: tyres, fuel and tearoff ticked again, the same litres** |
+
+**Runs:** none yet.
+
+## Grid alarm
+
+Any race (01-01, after the Nordschleife grid closed at 60 s with him out of the car). **Setup:** be in the garage, out
+of the car, when the race session opens; click to the grid after 10 s or so.
+
+| When | Soma says | Check |
+| --- | --- | --- |
+| The race session opens, you in the garage | "Gridding has started", then three beeps every second | the beeps start within a second or two, not near the end |
+| You click to the grid | the beeps stop | none once you're in the car |
 
 **Runs:** none yet.
 
