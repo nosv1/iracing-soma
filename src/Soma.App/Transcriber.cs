@@ -3,12 +3,12 @@ using System.Diagnostics;
 
 namespace Soma.App;
 
-/// <summary>What the hearing thread needs: where the model is, how many threads (the voice threads setting, shared with Kokoro),
+/// <summary>What the hearing thread needs: where the model is, how many threads (the question threads setting),
 /// the prompt for this session (<see cref="WhisperPrompt"/>), and what to do with a clip's words and how long they took.</summary>
 internal sealed record TranscriberInputs(string ModelPath, int Threads, Func<string> Prompt, Action<QuestionClip, string, long> Heard);
 
-/// <summary>Hears his question clips (12-30): Whisper on a thread of its own at below-normal priority, kept with its workers
-/// on the CPU's last cores, as Kokoro is (<see cref="LastCores"/>), so iRacing keeps the rest. The model is fetched if it's
+/// <summary>Hears his question clips (12-30): Whisper on a thread of its own at the lowest priority (his, 01-01: below Kokoro, whose
+/// lines are due at a spot), kept with its workers on the CPU's last cores, as Kokoro is (<see cref="LastCores"/>), so iRacing keeps the rest. The model is fetched if it's
 /// missing (<see cref="WhisperModel"/>), loaded once and kept; one clip at a time, in the order asked. No model: voice requests
 /// are off, said in the log and on the page, and the clips are still saved.</summary>
 internal sealed class Transcriber : IDisposable
@@ -18,6 +18,12 @@ internal sealed class Transcriber : IDisposable
 
     /// <summary>Rule 3: clips waiting to be heard. A full queue drops the newest (logged): he's asking faster than Soma hears.</summary>
     public const int MaxWaiting = 4;
+
+    /// <summary>Whisper's threads by default (his, 01-01): 1.7 s a clip on his 9800X3D, sim closed (3.1 s on 2, 0.9 s on 8).</summary>
+    public const int DefaultThreads = 4;
+
+    /// <summary>Whisper's workers' priority, as its own thread's: under Kokoro's below-normal, so a question never holds up a call.</summary>
+    public const ThreadPriorityLevel WorkerPriority = ThreadPriorityLevel.Lowest;
 
     /// <summary>A second of silence heard once at start, so Whisper's workers exist (and are moved to the last cores) before his
     /// first question.</summary>
@@ -42,7 +48,7 @@ internal sealed class Transcriber : IDisposable
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentException.ThrowIfNullOrWhiteSpace(inputs.ModelPath);
         _inputs = inputs;
-        _thread = new Thread(Run) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "whisper" };
+        _thread = new Thread(Run) { IsBackground = true, Priority = ThreadPriority.Lowest, Name = "whisper" };
         _thread.Start();
     }
 

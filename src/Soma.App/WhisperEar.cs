@@ -146,7 +146,7 @@ internal sealed class WhisperEar : IDisposable
         }
 
         /// <summary>Moves the new busy threads; how many.</summary>
-        public int PinBusy(int threads) => LastCores.PinThreads(threads, t => !_before.Contains(t.Id)
+        public int PinBusy(int threads) => LastCores.PinThreads(threads, Transcriber.WorkerPriority, t => !_before.Contains(t.Id)
             && t.TotalProcessorTime.TotalMilliseconds >= _timer.ElapsedMilliseconds / 4.0);
     }
 }

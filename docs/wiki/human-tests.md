@@ -249,8 +249,8 @@ Claude then runs them through Whisper and counts: words right, names right, how 
 ## Asking aloud
 
 His design, 12-30: Soma hears the clip and answers at once ("We can start with immediate responses as soon as it gets it"); a
-clip that starts with the note word is a note. Whisper on this PC took about 3 s a clip on 2 threads with iRacing closed (1.7 s on 4): live, with the sim
-running, is the number that counts; the voice threads setting is the dial.
+clip that starts with the note word is a note. Whisper on this PC took about 3 s a clip on 2 threads with iRacing closed (1.7 s on 4, the default, his 01-01): live, with the
+sim running, is the number that counts; the question threads setting is the dial.
 
 **Setup:** Soma Dev, the panel's Voices & sound: under Question key, "Whisper: ready ..." (the first start downloads the model,
 264 MB: wait for it). Answers to your requests and Say again both at **When asked**; note word **note**. A practice session,

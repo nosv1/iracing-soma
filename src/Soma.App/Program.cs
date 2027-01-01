@@ -510,10 +510,10 @@ internal static class Program
         });
     }
 
-    /// <summary>Whisper on its own thread (12-30): the model from voices/, fetched once if missing; the voice threads setting's
-    /// count, on the same last cores as Kokoro.</summary>
+    /// <summary>Whisper on its own thread (12-30): the model from voices/, fetched once if missing; the question threads setting's
+    /// count, on the last cores beside Kokoro.</summary>
     private static Transcriber StartHearing(AskedAloud asked, SomaSettings start) => new(new TranscriberInputs(
-        ResolveFromRepo(Path.Combine(Transcriber.ModelFolder, WhisperModel.FileName)), start.VoiceThreads, asked.Prompt, asked.Heard));
+        ResolveFromRepo(Path.Combine(Transcriber.ModelFolder, WhisperModel.FileName)), start.QuestionThreads, asked.Prompt, asked.Heard));
 
     private static Pipeline Speak(VoiceBank voice, AudioOut audio, Engineer engineer, SettingsStore settings, CallLog said, bool live)
     {

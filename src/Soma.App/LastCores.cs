@@ -7,7 +7,7 @@ namespace Soma.App;
 /// <summary>The CPU's last cores, where Soma's heavy work runs (A3, 12-23): Windows puts iRacing's main thread on the first ones,
 /// and a render or a transcription on every core took frames from it. Kokoro's workers (<see cref="VoiceBank.OptionsFor"/>, one
 /// logical processor each) and Whisper's (<see cref="Transcriber.CoresFor"/>, a whole core each) both go here, as many as the voice
-/// threads setting says.</summary>
+/// and question threads settings say.</summary>
 internal static partial class LastCores
 {
     /// <summary>The last <paramref name="count"/> logical processors, 0-based, the very last first; at least one, at most every core.</summary>
@@ -36,17 +36,21 @@ internal static partial class LastCores
     public const int MaxThreadsLooked = 1024;
 
     /// <summary>This process's threads that <paramref name="which"/> picks (a native library's workers, which it can't place
-    /// itself), kept on the last cores at below-normal priority; how many were moved.</summary>
-    public static int PinThreads(int count, Func<ProcessThread, bool> which)
+    /// itself), kept on the last cores at <paramref name="priority"/>; how many were moved.</summary>
+    public static int PinThreads(int count, ThreadPriorityLevel priority, Func<ProcessThread, bool> which)
     {
         ArgumentNullException.ThrowIfNull(which);
+        if (priority is not (ThreadPriorityLevel.Lowest or ThreadPriorityLevel.BelowNormal))
+        {
+            throw new ArgumentOutOfRangeException(nameof(priority), priority, "Soma's workers run below normal or lower");
+        }
         using Process me = Process.GetCurrentProcess();
         int moved = 0;
         foreach (ProcessThread thread in me.Threads.Cast<ProcessThread>().Take(MaxThreadsLooked))
         {
             using (thread)
             {
-                moved += Picked(thread, which) && Pin(thread, count) ? 1 : 0;
+                moved += Picked(thread, which) && Pin(thread, count, priority) ? 1 : 0;
             }
         }
         return moved;
@@ -65,12 +69,12 @@ internal static partial class LastCores
         }
     }
 
-    private static bool Pin(ProcessThread thread, int count)
+    private static bool Pin(ProcessThread thread, int count, ThreadPriorityLevel priority)
     {
         try
         {
             thread.ProcessorAffinity = Mask(count);
-            thread.PriorityLevel = ThreadPriorityLevel.BelowNormal;
+            thread.PriorityLevel = priority;
             return true;
         }
         catch (Exception e) when (e is Win32Exception or InvalidOperationException)
