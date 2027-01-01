@@ -546,3 +546,46 @@ public class HisLapsLeftTests
         Assert.Equal(gainS, session.ExtraLapGainS()!.Value, 3);
     }
 }
+
+/// <summary>Leaving the box said once (01-01, his, ARCA Chicagoland 12-30 `20261230-191349`: "exiting box said i could pit
+/// early by 14 laps then never got the call that the pit window changed"). Live, the lap-8 caution stop said "This stint will
+/// be 17 laps, no room to box early" as he stopped (the fuel he came in with) and "26 laps, box up to 8 laps early" 5 s later
+/// as he left: iRacing's in-the-box flag dropped for a frame with the car stopped, too short for the recording's 10 a second.
+/// Here that frame is put back: one line, the one after the fill.</summary>
+public class LeavingTheBoxTests(Xunit.Abstractions.ITestOutputHelper output)
+{
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void OneStintLineThroughABlipInTheBox()
+    {
+        if (!Recordings.Full().TryGetValue("20261230-191349", out string? dir))
+        {
+            output.WriteLine("full recording not on this machine, not checked");
+            return;
+        }
+        var player = new Player(new PlayerConstants([]));
+        Session? session = null;
+        bool wasInBox = false, blipped = false;
+        List<string> said = [];
+        foreach (Frame recorded in new RecordingLoader(dir).Frames())
+        {
+            Frame frame = recorded;
+            if (!blipped && wasInBox && session is { IsRace: true } && recorded.InPitStall)
+            {
+                frame = recorded with { InPitStall = false }; // the frame after he stopped, as live saw it
+                blipped = true;
+            }
+            wasInBox = recorded.InPitStall && session is { IsRace: true };
+            FrameResult result = Handler.OnFrame(session, frame, player);
+            session = result.Session;
+            said.AddRange(result.EventFacts.OfType<FuelFact>().Where(f => f.Stint is { Leaving: true }).Select(f => f.ToSpeech()));
+            if (blipped && said.Count > 0 && session.SessionTime > 600)
+            {
+                break; // past the lap-8 stop
+            }
+        }
+
+        Assert.True(blipped, "no stop in the race");
+        Assert.Equal(["This stint will be 26 laps, box up to 8 laps early"], said);
+    }
+}
