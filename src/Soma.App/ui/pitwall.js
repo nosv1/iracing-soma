@@ -651,7 +651,7 @@
     recordings: [], tl: null, cache: new Map(), pickId: "", follow: true, video: null, keyVideos: [], mode: "docked", source: null,
     popup: null, own: { recT: 0, atMs: 0, rate: 1, playing: false }, loading: 0, videoLoads: 0, writes: 0, drawn: new Map(),
     wasLinked: false, lastRecT: 0, seekAtMs: 0, dragging: false, lastKey: "", picker: null, vidPicker: null, addPicker: null,
-    channel: null, starting: 0, removeAtMs: 0, events: [], evShown: [], evOn: {}, evLead: 3, evAt: -1, evUserAtMs: 0,
+    channel: null, starting: 0, removeAtMs: 0, events: [], evShown: [], evOn: {}, evLead: 3, evAt: -1, evUserAtMs: 0, hadVideo: false,
     maps: new Map(), mapDots: new Map(), mapPts: null, inRecT: null, drawnAtMs: 0,
   };
   const OWN_RATES = [0.5, 1, 2, 4, 8];
@@ -922,6 +922,10 @@
   function drawMode() {
     const shown = S.video ? S.mode : "none"; // no video loaded is "No video", whatever mode is saved
     document.body.dataset.mode = shown;
+    // Syncing sits under the video; popped out, in the bar under the transport row; with no video there's nothing to sync.
+    const bar = $("pw-syncbar");
+    if (shown === "popout") $("pw-transport").after(bar); else $("vid-host").after(bar);
+    bar.hidden = shown === "none";
     for (const b of document.querySelectorAll("#pw-modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === shown));
     $("vid-pop").hidden = S.mode !== "pip";
     placePip();
@@ -1066,6 +1070,11 @@
     const v = S.video, key = keyOf(S.pickId), others = v ? v.recordings.filter(k => k !== key) : [];
     $("pw-url").value = v ? `https://www.youtube.com/watch?v=${v.id}` : "";
     $("pw-vids").hidden = !v;
+    // The link menu opens itself while the recording has no video, and folds away once one is saved.
+    const menu = $("pw-vidmenu");
+    if (!v) menu.open = true; else if (!S.hadVideo) menu.open = false;
+    S.hadVideo = !!v;
+    setText(menu.querySelector("summary"), v ? "Video link ▾" : "Add the video ▾");
     $("pw-vid-pick").hidden = S.keyVideos.length < 2;
     S.vidPicker.set(S.keyVideos.map((x, i) => ({ value: x.id, title: `youtu.be/${x.id}`, detail: i === 0 ? "the latest" : "" })), v?.id ?? null);
     S.addPicker.set(addItems(), null);
@@ -1768,7 +1777,7 @@
     $("vid-pop").addEventListener("click", () => setMode("popout"));
     $("pw-play").addEventListener("click", togglePlay);
     for (const b of document.querySelectorAll("#pw-rates button")) b.addEventListener("click", () => setRate(Number(b.dataset.r)));
-    for (const b of document.querySelectorAll("#pw-nudge button")) b.addEventListener("click", () => nudge(Number(b.dataset.d)));
+    for (const b of document.querySelectorAll("#pw-transport button.nudge")) b.addEventListener("click", () => nudge(Number(b.dataset.d)));
     for (const b of document.querySelectorAll("#pw-shift button")) b.addEventListener("click", () => shiftSync(Number(b.dataset.d)));
     $("pw-green").addEventListener("click", () => { if (S.tl) seekRec(S.tl.greenS ?? S.tl.startS); });
     $("pw-prev").addEventListener("click", () => jumpLap(-1));

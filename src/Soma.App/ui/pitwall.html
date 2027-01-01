@@ -53,8 +53,16 @@ h1{margin:0;font:700 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;w
 #ck-state{font-weight:600;color:var(--amber)}#ck-state.on{color:var(--ok)}#ck-edge{color:var(--amber)}
 /* Nothing in the bar moves when a text changes (12-31, his: "the nudge buttons change locations based on top bar's text"): the
    changing texts sit in boxes of their own width, cut with … when longer (the whole text in the status line below). */
-.ck-flags{display:inline-flex;gap:10px;width:19em;overflow:hidden;white-space:nowrap}.ck-flags>span{overflow:hidden;text-overflow:ellipsis}
-#ck-rate{display:inline-block;width:2.4em}#pw-play{width:5em}#pw-link{width:5.5em}
+.ck-flags{display:inline-flex;gap:10px;width:13em;overflow:hidden;white-space:nowrap}.ck-flags>span{overflow:hidden;text-overflow:ellipsis}
+#ck-rate{display:inline-block;width:2.4em}#pw-play{width:6em;margin:0 6px;font-weight:700}#pw-link{width:5.5em}
+#pw-transport{flex-wrap:nowrap}#pw-transport .clock{flex-wrap:nowrap;margin-left:auto}
+#pw-vidmenu{position:relative}#pw-vidmenu>summary{cursor:pointer;list-style:none;color:var(--soft);font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:6px}
+#pw-vidmenu>summary::-webkit-details-marker{display:none}#pw-vidmenu[open]>summary{color:var(--ink);border-color:var(--accent)}
+#pw-vidmenu .menu{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:min(44em,90vw);display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgb(0 0 0/.6)}
+#pw-vidmenu #pw-yt{max-width:none}
+/* Syncing, under the video (in the bar when it's popped out). */
+#pw-syncbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 8px;background:var(--panel2);font-size:13px;color:var(--soft)}
+#pw-syncbar #pw-hint{flex-basis:100%}#pw-syncbar{gap:6px 8px}#pw-syncbar button{min-height:28px;padding:0 9px;font-size:13px}#pw-syncbar #pw-link{width:auto;margin-left:auto}header #pw-syncbar{background:none;padding:0}
 #pw-hint{margin:0;font-size:13px;color:var(--soft)}
 #pw-status{margin:0;font-size:13px;color:var(--soft);min-height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pw-status.warn{color:var(--amber)}
 #pw-build{width:14em;vertical-align:middle;accent-color:var(--accent)}
@@ -69,13 +77,14 @@ body[data-mode=docked] main{grid-template-columns:minmax(380px,1.15fr) minmax(30
 #p-fuel{grid-area:fuel}#p-inputs{grid-area:inputs}#p-map{grid-area:map}#p-rel{grid-area:rel}#p-said{grid-area:said}#p-stand{grid-area:stand;padding:0;display:flex;flex-direction:column}
 h2{margin:0 0 8px;font:700 15px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 h2 small{font:500 13px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--soft)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px 10px;margin:0 0 8px}
-.tile span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:4px 10px;margin:0 0 8px}
+/* A label is one line and a reason wraps in its tile (12-31: "after 2 clean laps" ran over FUEL TIME LEFT). */
+.tile span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile b{display:block;font:700 30px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.tile small{color:var(--soft);font-size:13px}
 .tiles.big .tile b{font-size:46px}.tile.blue b{color:var(--blue)}.ok{color:var(--ok)}.bad{color:var(--bad)}.tile.ok b{color:var(--ok)}.tile.bad b{color:var(--bad)}.inc{color:var(--amber)}
 .plan{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:2px 10px;margin:0 0 6px;font-size:14px}.plan dt{color:var(--soft)}.plan dd{margin:0;font-weight:600}
 .stint{margin:0;font-size:14px;color:var(--ink);border-left:3px solid var(--accent);padding-left:8px}
-.why{font:500 13px/1.3 Inter,sans-serif;color:var(--soft);display:block}.tile b .why{margin-top:6px}
+.why{font:500 13px/1.3 Inter,sans-serif;color:var(--soft);display:block}.tile b .why{margin-top:6px;white-space:normal}
 .cond{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:15px;color:var(--ok)}.cond.is-wet{color:var(--blue)}
 .cond-me{margin:2px 0 0;font-size:15px}.cond-me .inc{font-size:17px}.warn{color:var(--amber)}
 .fuelbar{position:relative;height:16px;margin:2px 0 4px}.fuelbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
@@ -173,49 +182,47 @@ footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
 </head>
 <body data-page="wall" data-mode="docked">
 <header>
+  <!-- The bar (12-31, his: "this ui aint it"): what's shown and where the video plays on top; below it one row like a video player,
+       the jumps either side of Play, the speed, the clocks. Syncing sits under the video, where he looks while he lines it up. -->
   <div class="row">
     <h1>Soma <span>pit wall</span></h1>
     <div id="pw-session"></div>
     <button type="button" id="pw-follow" aria-pressed="true" hidden title="Shows the session the video is in, by the points you synced, across every recording it's on">Follow video</button>
+    <!-- The recording's video, saved in Soma (12-30, his): pasted once, loaded whenever the recording is picked; one video can be on
+         several recordings (practice recorded apart from the race). Folded into a menu: it's set once a recording. -->
+    <details id="pw-vidmenu"><summary>Video link ▾</summary>
+      <div class="menu" id="pw-video-row">
+        <form id="pw-yt"><label for="pw-url" class="vh">YouTube link of this recording's video</label><input type="url" id="pw-url" placeholder="Paste the YouTube link: it's saved with this recording" autocomplete="off"><button type="submit">Save video</button></form>
+        <div class="grp" id="pw-vids" hidden>
+          <div id="pw-vid-pick" hidden></div>
+          <div id="pw-vid-add"></div>
+          <button type="button" id="pw-vid-remove" title="Takes this video and its sync points off this recording; other recordings keep it">Remove from this recording</button>
+          <span id="pw-vid-also" hidden></span>
+        </div>
+      </div>
+    </details>
     <div class="grp" id="pw-modes" role="group" aria-label="Where the video plays">
       <span>Video</span><button type="button" data-mode="docked">Docked</button><button type="button" data-mode="pip" title="Over the wall: drag its bar to move it, its corner to size it">PiP</button><button type="button" data-mode="popout" title="Its own window, for another monitor">Pop out</button><button type="button" data-mode="none">No video</button>
     </div>
   </div>
-  <!-- The recording's video, saved in Soma (12-30, his): pasted once, loaded whenever the recording is picked; one video can be on
-       several recordings (practice recorded apart from the race). -->
-  <div class="row" id="pw-video-row">
-    <form id="pw-yt"><label for="pw-url" class="vh">YouTube link of this recording's video</label><input type="url" id="pw-url" placeholder="Paste the YouTube link: it's saved with this recording" autocomplete="off"><button type="submit">Save video</button></form>
-    <div class="grp" id="pw-vids" hidden>
-      <div id="pw-vid-pick" hidden></div>
-      <div id="pw-vid-add"></div>
-      <button type="button" id="pw-vid-remove" title="Takes this video and its sync points off this recording; other recordings keep it">Remove from this recording</button>
-      <span id="pw-vid-also" hidden></span>
+  <div class="row" id="pw-transport">
+    <div class="grp" role="group" aria-label="Move back or on: synced, the video too">
+      <button type="button" id="pw-prev" aria-label="Previous lap crossing">◀ Lap</button><button type="button" class="nudge" data-d="-5" aria-label="Back 5 seconds">−5</button><button type="button" class="nudge" data-d="-1" aria-label="Back 1 second">−1</button><button type="button" class="nudge" data-d="-0.1" aria-label="Back a tenth">−0.1</button>
+      <button type="button" id="pw-play">Play</button>
+      <button type="button" class="nudge" data-d="0.1" aria-label="On a tenth">+0.1</button><button type="button" class="nudge" data-d="1" aria-label="On 1 second">+1</button><button type="button" class="nudge" data-d="5" aria-label="On 5 seconds">+5</button><button type="button" id="pw-next" aria-label="Next lap crossing">Lap ▶</button>
     </div>
-  </div>
-  <div class="row">
+    <button type="button" id="pw-green">Green flag</button>
+    <div class="grp" id="pw-rates" role="group" aria-label="Speed">
+      <button type="button" data-r="0.5">0.5×</button><button type="button" data-r="1">1×</button><button type="button" data-r="2">2×</button><button type="button" data-r="4">4×</button><button type="button" data-r="8">8×</button>
+    </div>
     <div class="clock">
       <label>Session<input type="text" class="ck" id="ck-sess" value="–" inputmode="decimal" autocomplete="off" title="Type a time and press Enter: the wall jumps there (synced, the video too). Esc cancels"></label>
       <label>Since green<input type="text" class="ck" id="ck-green" value="–" inputmode="decimal" autocomplete="off" title="Type a time from the green (− for before) and press Enter: the wall jumps there (synced, the video too). Esc cancels"></label>
       <label>Video<input type="text" class="ck" id="ck-video" value="–" inputmode="decimal" autocomplete="off" title="Type the video's time and press Enter: only the video moves. Esc cancels"></label>
-      <span>Speed<b id="ck-rate">1×</b></span>
-      <span class="ck-flags"><span id="ck-state" role="status">Not synced</span><span id="ck-msg" role="status" hidden></span><span id="ck-edge" hidden></span></span>
-    </div>
-    <button type="button" id="pw-play">Play</button>
-    <div class="grp" id="pw-rates" role="group" aria-label="Speed">
-      <button type="button" data-r="0.5">0.5×</button><button type="button" data-r="1">1×</button><button type="button" data-r="2">2×</button><button type="button" data-r="4">4×</button><button type="button" data-r="8">8×</button>
-    </div>
-    <div class="grp" role="group" aria-label="Jump the wall">
-      <button type="button" id="pw-green">Green flag</button><button type="button" id="pw-prev" aria-label="Previous lap crossing">◀ Lap</button><button type="button" id="pw-next" aria-label="Next lap crossing">Lap ▶</button>
-    </div>
-    <div class="grp" id="pw-nudge" role="group" aria-label="Nudge: back or on, the video too when synced">
-      <span>Nudge</span><button type="button" data-d="-5" aria-label="Back 5 seconds">−5</button><button type="button" data-d="-1" aria-label="Back 1 second">−1</button><button type="button" data-d="-0.1" aria-label="Back a tenth">−0.1</button><button type="button" data-d="0.1" aria-label="On a tenth">+0.1</button><button type="button" data-d="1" aria-label="On 1 second">+1</button><button type="button" data-d="5" aria-label="On 5 seconds">+5</button>
-    </div>
-    <button type="button" id="pw-link" aria-pressed="false" disabled title="Ties the video's time to the wall's time for this session">Sync</button>
-    <div class="grp" id="pw-shift" role="group" aria-label="Wall against the video, synced: the video plays on">
-      <span title="Synced: moves the wall against the video and saves the sync point. Inputs after the video: press +. Inputs before it: press −.">Wall vs video</span><button type="button" data-d="-0.5" disabled aria-label="Wall half a second earlier against the video">−0.5</button><button type="button" data-d="-0.1" disabled aria-label="Wall a tenth earlier against the video">−0.1</button><button type="button" data-d="0.1" disabled aria-label="Wall a tenth later against the video">+0.1</button><button type="button" data-d="0.5" disabled aria-label="Wall half a second later against the video">+0.5</button>
+      <span hidden>Speed<b id="ck-rate">1×</b></span>
+      <span class="ck-flags"><span id="ck-msg" role="status" hidden></span><span id="ck-edge" hidden></span></span>
     </div>
   </div>
-  <p id="pw-hint" hidden>To sync: pause the video at a moment you know (the green flag), move the wall to the same moment (strip, Events, Green flag, Lap, Nudge, or type a clock), then press Sync. Each session keeps its own sync point, saved in Soma with the video.</p>
   <p id="pw-status" role="status" aria-live="polite"></p>
   <progress id="pw-build" hidden></progress>
 </header>
@@ -223,6 +230,14 @@ footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
   <div id="vid" aria-label="Race video">
     <div id="vid-bar" tabindex="0" role="toolbar" aria-label="Race video: drag or use the arrow keys to move it, + and − to size it"><span>Race video</span><button type="button" id="vid-dock">Dock</button><button type="button" id="vid-pop">Pop out</button></div>
     <div id="vid-host"></div>
+    <div id="pw-syncbar" role="group" aria-label="Sync the wall to the video">
+      <span id="ck-state" role="status">Not synced</span>
+      <div class="grp" id="pw-shift" role="group" aria-label="Wall against the video, synced: the video plays on">
+        <span title="Synced: moves the wall against the video and saves the sync point. Inputs after the video: press +. Inputs before it: press −.">Wall vs video</span><button type="button" data-d="-0.5" disabled aria-label="Wall half a second earlier against the video">−0.5</button><button type="button" data-d="-0.1" disabled aria-label="Wall a tenth earlier against the video">−0.1</button><button type="button" data-d="0.1" disabled aria-label="Wall a tenth later against the video">+0.1</button><button type="button" data-d="0.5" disabled aria-label="Wall half a second later against the video">+0.5</button>
+      </div>
+      <button type="button" id="pw-link" aria-pressed="false" disabled title="Ties the video's time to the wall's time for this session">Sync</button>
+      <p id="pw-hint" hidden>To sync: pause the video at a moment you know (the green flag), move the wall to the same moment (Green flag, Lap, the buttons either side of Play, or type a clock), then press Sync.</p>
+    </div>
     <div id="vid-size" title="Drag to size the video"></div>
   </div>
   <section class="panel" id="p-fuel" aria-label="Pit stop and fuel"></section>
