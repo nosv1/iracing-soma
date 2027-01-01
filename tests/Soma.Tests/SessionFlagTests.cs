@@ -65,6 +65,29 @@ public class SessionFlagTests
 
     /// <summary>Chris, 12-08: no meatball after his oval crash (iRacing raised black at 318.1 s and
     /// repair at 328.0 s). They're about him, so every session says them, qualifying too.</summary>
+    /// <summary>01-01 Motegi (his: "once per flag"): the debris flag blinked back every 10 to 45 s and "Debris" was said five
+    /// times in two minutes. Back within 60 s of going off, it's the same flag: said once; after 60 s clear, a new one.</summary>
+    [Fact]
+    public void DebrisIsSaidOncePerFlag()
+    {
+        Session session = SessionWith(SessionFlags.Green);
+        int said = 0;
+        foreach ((double t, SessionFlags flags) in new (double, SessionFlags)[]
+        {
+            (10, SessionFlags.Green | SessionFlags.Debris), (14, SessionFlags.Green), (25, SessionFlags.Green | SessionFlags.Debris),
+            (30, SessionFlags.Green), (70, SessionFlags.Green | SessionFlags.Debris), (75, SessionFlags.Green),
+            (140, SessionFlags.Green | SessionFlags.Debris),
+        })
+        {
+            Session next = SessionWith(flags);
+            next.SessionTime = t;
+            session.HandleFrame(next);
+            said += Handler.HandleSessionEvents(session).Count(f => f is FlagsChangedFact { NewFlag: SessionFlags.Debris });
+        }
+
+        Assert.Equal(2, said); // 10 s, and 140 s (65 s after it last went off); not 25 s or 70 s
+    }
+
     [Fact]
     public void BlackAndMeatballAreSpokenEverywhere()
     {

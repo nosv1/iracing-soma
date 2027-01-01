@@ -34,9 +34,7 @@ S0   3070.00  spotter   Car left
 S0   3070.90  engineer  1.79 a minute, 3.25 a lap
 S0   3074.00  spotter   Still there
 S0   3076.70  spotter   Clear
-S0   3078.90  engineer  Debris
 S0   3129.60  engineer  Off track, you're at 4x
-S0   3131.40  engineer  Debris
 S0   3175.00  spotter   Car exiting pits, beside you
 S0   3179.70  engineer  1.81 a minute, 3.29 a lap
 S0   3179.70  engineer  Personal best, 1:49.18
@@ -71,12 +69,8 @@ S0   3658.80  engineer  Remember, cold tyres
 S0   3717.52  spotter   Car exiting pits, you're closing fast
 S0   3719.82  engineer  Faster car approaching, 1 second
 S0   3720.42  engineer  Debris
-S0   3725.22  engineer  Debris
-S0   3738.02  engineer  Debris
 S0   3828.82  engineer  1.72 a minute, 3.19 a lap
 S0   3831.92  engineer  Debris
-S0   3836.12  engineer  Debris
-S0   3848.52  engineer  Debris
 S0   3860.42  engineer  Yellow. A prototype caused it
 S0   3862.82  engineer  Yellow cleared
 S0   3900.02  engineer  5 minutes left in practice
@@ -211,9 +205,6 @@ S2    372.68  engineer  Debris
 S2    417.38  engineer  Off track, you're at 1x
 S2    421.28  engineer  Faster than P7 by 0.4 seconds / Gap to P7 ahead is 2.3 seconds / You'll catch them next lap
 S2    461.78  engineer  Debris
-S2    482.58  engineer  Debris
-S2    492.68  engineer  Debris
-S2    520.08  engineer  Debris
 S2    562.98  spotter   Car left
 S2    563.78  spotter   Clear
 S2    582.98  engineer  P13 behind is faster than you by 0.1 seconds a lap / They'll catch you in 22 laps
@@ -224,9 +215,7 @@ S2    692.08  engineer  You're pulling away from P13
 S2    738.88  engineer  Debris
 S2    749.48  engineer  Slowest ahead is P9, 0.3 quicker
 S2    749.48  engineer  Personal best, 1:49.16
-S2    768.98  engineer  Debris
 S2    801.58  engineer  P14 behind is faster than you by 0.2 seconds a lap / They'll catch you in 16 laps
-S2    802.58  engineer  Debris
 S2    858.18  engineer  One stop now, no room to box early
 S2    858.18  engineer  Slowest ahead is P5, 0.1 quicker
 S2    967.58  engineer  Personal best, 1:48.76
@@ -265,7 +254,6 @@ S2   1279.40  engineer  Prototype approaching, 5 seconds
 S2   1281.50  engineer  3 seconds
 S2   1318.90  engineer  Debris
 S2   1320.20  engineer  1 second to approaching prototype
-S2   1350.30  engineer  Debris
 S2   1351.10  engineer  Prototype approaching, 3 seconds
 S2   1352.10  engineer  Off track, you're at 2x
 S2   1356.40  engineer  1 second to approaching prototype
@@ -273,7 +261,6 @@ S2   1358.60  spotter   Car left
 S2   1360.10  spotter   Clear
 S2   1360.50  spotter   Car left
 S2   1364.20  spotter   Clear
-S2   1365.30  engineer  Debris
 S2   1372.50  engineer  Prototype approaching, 4 seconds
 S2   1395.20  engineer  3 seconds
 S2   1429.80  engineer  1 second
@@ -284,11 +271,9 @@ S2   1451.40  spotter   Still there
 S2   1454.80  spotter   Clear
 S2   1465.50  engineer  Debris
 S2   1465.70  engineer  P15 behind is faster than you by 0.8 seconds a lap / They'll catch you in 2 laps
-S2   1473.50  engineer  Debris
 S2   1500.80  engineer  Next car is a prototype
 S2   1518.50  engineer  Off track, you're at 3x
 S2   1621.00  engineer  Debris
-S2   1655.60  engineer  Debris
 S2   1657.10  spotter   Car right
 S2   1659.30  spotter   Clear
 S2   1659.30  engineer  Contact, you're at 7x. You're over your incident rate, 1 clean lap to get it back
@@ -355,11 +340,9 @@ S2   2456.02  engineer  Gap to P22 ahead is 6.0 seconds, you're 0.4 a lap quicke
 S2   2506.22  engineer  P26 behind is faster than you by 0.5 seconds a lap
 S2   2525.02  engineer  Debris
 S2   2563.52  engineer  Slowest ahead is P6, 0.1 quicker
-S2   2568.72  engineer  Debris
 S2   2616.23  engineer  Incident rate is back on track
 S2   2634.93  engineer  Debris
 S2   2669.83  engineer  Off track, you're at 12x. You're over your incident rate, 1 clean lap to get it back
-S2   2679.13  engineer  Debris
 S2   2686.63  engineer  Gap to P19 ahead is 8.9 seconds, you're 0.2 a lap quicker, still minus 15 iRating there
 S2   2698.13  engineer  Off track, you're at 13x. You're over your incident rate, 3 clean laps to get it back
 S2   2728.83  engineer  Prototype approaching, 5 seconds

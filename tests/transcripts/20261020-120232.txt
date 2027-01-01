@@ -106,7 +106,6 @@ S2    113.48  spotter   Still there
 S2    116.08  spotter   Clear
 S2    123.38  engineer  P1 to P2 group ahead, plus 75 iRating available
 S2    168.18  engineer  Debris
-S2    196.18  engineer  Debris
 S2    216.68  engineer  10 laps to go
 S2    216.68  engineer  Fuel to the end, 35 laps spare
 S2    216.68  engineer  Even with P2, the slowest ahead

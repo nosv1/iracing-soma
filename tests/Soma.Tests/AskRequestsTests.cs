@@ -90,6 +90,8 @@ public class AskRequestsTests
         Assert.Matches($@"^P{place}, (plus|minus) \d+ iRating\. P{place - 1}, (plus|minus) \d+ iRating\. (P\d+ or better gains iRating|Any finish gains iRating|Even a win loses iRating here)\. Strength of field \d+\. You're \d+(st|nd|rd|th) of \d+ by iRating\.$", ir);
         Assert.Matches(@"^You're at \d+x", inc);
         Assert.Matches(@"^\d+ iRating\.$", car);
+        string fastest = AskRequests.Answer(new AskRequest(["fastest lap"], AskSubject.Race, [Piece.RaceFastestLap]), race, player, ("", 2.0));
+        Assert.Matches(@"^Fastest lap( of the session)?, (P\d+[^,]*, )?(\d:)?\d\d\.\d\d\.$", fastest); // 01-01, his: asked, not called
     }
 
     /// <summary>A place he says (01-01, his: "P1 update or P3 update ... one request that hears a number"): "p# update" hears

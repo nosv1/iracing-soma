@@ -86,7 +86,6 @@ S2    528.38  engineer  Yellow cleared
 S2    528.78  engineer  7 laps to go
 S2    532.88  engineer  Gap to the P16 to P17 group ahead is 3.2 seconds, still minus 10 iRating there
 S2    617.38  engineer  Debris
-S2    651.18  engineer  Debris
 S2    658.48  engineer  Fastest lap, P8, 2:18.25
 S2    667.88  engineer  Fuel to the end, 3 laps spare
 S2    667.88  engineer  Faster than P17 by 1.7 seconds / Gap to P17 ahead is 1.8 seconds / You'll catch them next lap
@@ -124,7 +123,6 @@ S2   1215.22  engineer  Fastest lap, P7, 2:17.45
 S2   1223.52  engineer  4 minutes left
 S2   1223.52  engineer  Slowest ahead is P6, 0.1 quicker
 S2   1264.02  engineer  Debris
-S2   1270.12  engineer  Debris
 S2   1280.22  spotter   Car left
 S2   1284.22  spotter   Still there
 S2   1286.32  spotter   Clear

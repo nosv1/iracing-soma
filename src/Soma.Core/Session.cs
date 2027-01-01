@@ -54,6 +54,16 @@ internal sealed class Session
 
     /// <summary>When the flag last dropped with the car still stopped; null when it hasn't.</summary>
     private double? _stallDownAt;
+
+    /// <summary>iRacing's debris flag blinks while the debris is out (01-01 Motegi: back every 10 to 45 s, "Debris" five times in
+    /// two minutes; his: "once per flag"): back within this long of going off, it's the same flag.</summary>
+    public const double DebrisSameFlagS = 60;
+
+    /// <summary>When the debris flag last went off (session time); null before it has.</summary>
+    private double? _debrisOffAt;
+
+    /// <summary>The debris flag is back within <see cref="DebrisSameFlagS"/> of going off: not said again.</summary>
+    public bool DebrisJustCleared => _debrisOffAt is { } at && SessionTime - at is >= 0 and < DebrisSameFlagS;
     /// <summary>As in <see cref="Frame.PitStopActive"/>.</summary>
     public bool PitStopActive { get; set; }
     public int PitServiceStatus { get; set; }
@@ -613,6 +623,10 @@ internal sealed class Session
         SessionLapsTotal = newSession.SessionLapsTotal;
         SessionLapsRemain = newSession.SessionLapsRemain;
         PlayerCarIdx = newSession.PlayerCarIdx;
+        if (Flags.HasFlag(SessionFlags.Debris) && !newSession.Flags.HasFlag(SessionFlags.Debris))
+        {
+            _debrisOffAt = newSession.SessionTime;
+        }
         Flags = newSession.Flags;
         State = newSession.State;
         PlayerInCar = newSession.PlayerInCar;

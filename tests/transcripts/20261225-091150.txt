@@ -6,7 +6,6 @@ S0    202.25  engineer  Radio call 2
 S0    207.45  engineer  Off track, you're at 3x
 S0    298.47  engineer  Debris
 S0    300.07  engineer  10 minutes left in practice
-S0    320.17  engineer  Debris
 S0    332.07  engineer  Faster car approaching, 5 seconds
 S0    377.15  engineer  1.69 a minute, 3.18 a lap
 S0    444.37  engineer  Off track, you're at 4x

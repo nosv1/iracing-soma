@@ -205,7 +205,8 @@ internal static class Handler
         List<EventFact> facts = [.. flags.NewFlags
             .Where(flag => IsSpokenIn(session.SessionType, flag)
                 && !(flag == SessionFlags.Green && !session.ClassStarted) // his class's green comes later (12-13)
-                && !(flag == SessionFlags.Black && session.IsRace)) // PenaltyWatch says it, with what's known (12-24)
+                && !(flag == SessionFlags.Black && session.IsRace) // PenaltyWatch says it, with what's known (12-24)
+                && !(flag == SessionFlags.Debris && session.DebrisJustCleared)) // the same debris, blinking (01-01)
             .Select(flag => new FlagsChangedFact(flag, (flag & Yellows.Mask) != 0 ? cause : null))
             .DistinctBy(fact => fact.ToSpeech())]; // both yellows on one frame: one "Yellow"
         if ((flags.OldFlags & Yellows.Mask) != 0 && (flags.CurFlags & Yellows.Mask) == 0)

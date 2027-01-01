@@ -205,11 +205,9 @@ S2   1883.28  engineer  Off track, you're at 3x, 1x left
 S2   1952.98  engineer  Off track, you're at 4x, allowance used, keep it clean
 S2   2085.88  engineer  9 minutes left
 S2   2097.58  engineer  Debris
-S2   2143.68  engineer  Debris
 S2   2210.28  engineer  5 laps to go
 S2   2219.98  engineer  Gap to P19 ahead is 6.3 seconds, you're 1.0 a lap quicker, still minus 32 iRating there
 S2   2252.18  engineer  Debris
-S2   2268.08  engineer  Debris
 S2   2350.58  engineer  Blue flag car ahead, 3 seconds
 S2   2458.18  engineer  3 laps to go
 S2   2458.18  engineer  Faster than P19 by 1.6 seconds / Gap to P19 ahead is 2.9 seconds / You'll catch them in 2 laps

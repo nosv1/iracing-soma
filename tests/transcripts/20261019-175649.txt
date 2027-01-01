@@ -4,7 +4,6 @@ S0   2472.13  spotter   Car left
 S0   2472.83  spotter   Clear
 S0   2494.85  engineer  Debris
 S0   2510.55  engineer  Radio call 2
-S0   2526.85  engineer  Debris
 S0   2540.75  engineer  Hot lap behind, 1 second
 S0   2544.05  engineer  Off track, you're at 1x
 S0   2582.45  engineer  Off track, you're at 2x
@@ -17,9 +16,6 @@ S0   2709.25  spotter   Car left
 S0   2712.65  spotter   Clear
 S0   2712.85  spotter   Car left
 S0   2713.45  spotter   Clear
-S0   2717.75  engineer  Debris
-S0   2723.35  engineer  Debris
-S0   2733.75  engineer  Debris
 S0   2739.15  spotter   Car right
 S0     92.08  engineer  Strength of field 2911. You're 19th of 24 by iRating
 S0     92.08  engineer  P15 or better gains iRating
