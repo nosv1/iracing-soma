@@ -46,6 +46,7 @@ Fixtures in the recorder's format (`frames.txt` + `yaml_history/`), read with `L
 | `glen_long_repair` | 12-20 IMSA race at the Glen, 4080–4930 s, every 6th frame (five laps of history first): his 4-minute optional repair under green, armed 4703.5 s, "Go now" 4716.1, the class leader (car 7) by pit exit 4738.3, "Let the leader by" 4719.1, the leader counted again as it comes round (4791.1, 4896.1); pit exit 0.0408 from races.db | the same scratch script as `pocono_caution` |
 | `bugatti_let_by` | 12-09 Super Formula Lights race at Bugatti, the start to 750 s, every 6th frame: in for repairs, the leader and P2 by pit exit together at 650.7 s, counted again from 707.1, "Go now" 737.7, "Let the leader and 1 more by" 740.7; pit exit 0.0897 (36 cars leaving pit road in practice and qualifying, set by hand: races.db has none) | the same |
 | `blue_behind_p1` | 12-13 Southern National race, 612–653 s: him P2; at 651.2 s P1 1.9 s up the road, a lapped car 1.05 s beyond it (past the 1 s group gap) | `trim_recording.py` |
+| `motegi_green_minute` | 01-01 Motegi 160 min race, 2000–2060 s: green running, no caution all race; his flat-out runs and braking for the section marks (3 ends, 9 brakings) | `trim_recording.py` |
 
 ## Cutting a fixture from a real recording
 
