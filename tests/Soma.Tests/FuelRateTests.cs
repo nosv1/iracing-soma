@@ -14,11 +14,12 @@ public class FuelRateTests
         return session;
     }
 
-    /// <summary>Practice and test drives (Unknown) always; a race only with Save a stop his strategy; never qualifying (his, 12-29:
+    /// <summary>Practice and test drives always; a race only with Save a stop his strategy; never qualifying (his, 12-29:
     /// "should be reduced to practice or test drive unless a save a stop strat is selected").</summary>
     [Theory]
     [InlineData(SessionType.Practice, false, true)]
-    [InlineData(SessionType.Unknown, false, true)]
+    [InlineData(SessionType.Testing, false, true)]
+    [InlineData(SessionType.Unknown, false, false)]
     [InlineData(SessionType.Race, false, false)]
     [InlineData(SessionType.Race, true, true)]
     [InlineData(SessionType.LoneQualify, true, false)]

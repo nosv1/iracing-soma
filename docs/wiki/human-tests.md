@@ -14,6 +14,7 @@ transcript and the log; every miss becomes a test cut from that recording before
 | [Faster cars over the engineer](#faster-cars-over-the-engineer) | when a car coming is said against the engineer and spotter (`AudioOut.Cuts`, `Engineer`) |
 | [A car you're racing pits](#a-car-youre-racing-pits) | the pitting-car call: fill rate, pit lane times, its words; the call for a car serving a black flag |
 | [Black flag](#black-flag) | the black flag calls, his pit service off and back on |
+| [Box for fuel in practice](#box-for-fuel-in-practice) | the practice box call, Box, box outside races, the best-lap call in a test drive |
 | [Grid alarm](#grid-alarm) | the grid alarm, gridding's clock, the lap-race countdown |
 | [Pace car on an oval](#pace-car-on-an-oval) | where the pace car is, "Get ready" |
 | [Question clips](#question-clips) | the question key, the wheel reader, the mic, where clips are saved |
@@ -24,7 +25,7 @@ Each run gets a line under its test: the date, the recording, what passed, what 
 
 ## Pit stop, end to end
 
-The box calls are race-only, so this is a short **race against AI**, not a test drive.
+The box calls with the service are race-only (practice gets "Box this lap or you run out next lap" alone), so this is a short **race against AI**, not a test drive.
 
 **Setup**
 
@@ -191,6 +192,20 @@ rating at stake. Speed on pit road for a flag; more over the limit should bring 
 | Onto pit road | "Serving the black flag. Drive through, or stop in the box if it's a stop and go" | no "Clear your pit service"; the count to the box |
 | Stopped for a stop-and-go or a hold | "Hold", then "Go" | "Go" as iRacing lets you go |
 | Back on track | "Black flag cleared" | **the pit menu: tyres, fuel and tearoff ticked again, the same litres** |
+
+**Runs:** none yet.
+
+## Box for fuel in practice
+
+A test drive (01-02, his "No box this lap call?" and "No new PB call?" at Motegi 12-28). **Setup:** a test drive with about 5 laps
+of fuel; drive until it runs low, then box when told. The recordings say when it comes (Ricard 12-22: at 1.3 laps, he boxed with
+1.3 L); this is about hearing it.
+
+| When | Soma says | Check |
+| --- | --- | --- |
+| A lap beats your best | "Personal best, 1:48.4" (alone, never "Fastest lap of the session") | from the second timed lap |
+| Just past pit entry, about 2 laps of fuel left | "Box this lap or you run out next lap" | early or late for the fuel you had; nothing after it (you set the fill) |
+| The lap you come in | "Box, box", before pit entry | in time to brake for the pit lane |
 
 **Runs:** none yet.
 

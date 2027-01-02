@@ -31,7 +31,7 @@ internal sealed class FuelRateWatch
         (double? before, bool clean) = (_fuelAtLine, _clean);
         (_fuelAtLine, _clean) = (session.FuelLevelL, !session.PlayerOnPitRoad);
         double burnt = (before ?? 0) - session.FuelLevelL;
-        bool said = session.SessionType is SessionType.Practice or SessionType.Unknown || (session.IsRace && savingAStop);
+        bool said = session.SessionType.IsPractice() || (session.IsRace && savingAStop);
         return said && clean && before is not null && burnt is > 0 and < MaxLapLitres && FuelWatch.LastLapS(session, me) is > 0 and { } lapS
             ? new FuelRateFact(burnt / lapS * 60, burnt)
             : null;

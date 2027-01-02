@@ -987,6 +987,9 @@ internal enum BoxAheadCall
     /// <summary>His fuel won't reach the pit entry after next: box this lap (his, 12-14: "pit to not run out of fuel"),
     /// whatever the leader is doing.</summary>
     Fuel,
+    /// <summary>Practice and test drives (his 12-19 suite, built 01-02): the same reach-the-box test, no finish to be short of;
+    /// the reason in the line (his wording, 12-19) and no service.</summary>
+    PracticeFuel,
     /// <summary>The window is closing: box within <see cref="BoxAheadFact.Laps"/> laps.</summary>
     Within,
     /// <summary>The window has closed: stay out until the leader is by.</summary>
@@ -1005,7 +1008,7 @@ internal sealed record BoxAheadFact(BoxAheadCall Call, int Laps = 0) : EventFact
     public PitPlan? Service { get; init; }
 
     /// <summary>He comes in at the next pit entry.</summary>
-    public bool IsBoxThisLap => Call is BoxAheadCall.Fuel or BoxAheadCall.LeaderBy or BoxAheadCall.Catching || (Call == BoxAheadCall.Within && Laps <= 1);
+    public bool IsBoxThisLap => Call is BoxAheadCall.Fuel or BoxAheadCall.PracticeFuel or BoxAheadCall.LeaderBy or BoxAheadCall.Catching || (Call == BoxAheadCall.Within && Laps <= 1);
 
     public override string ToSpeech() => Line() + (Service is { } s ? $"\n{s.Say()}" : "");
 
@@ -1016,6 +1019,7 @@ internal sealed record BoxAheadFact(BoxAheadCall Call, int Laps = 0) : EventFact
         BoxAheadCall.Missed => "Too late to box ahead of the leader. Stay out till they're by",
         BoxAheadCall.Catching => "The leader will catch you this lap. Box this lap",
         BoxAheadCall.Fuel => "Box this lap",
+        BoxAheadCall.PracticeFuel => "Box this lap or you run out next lap",
         _ => "Leader's by. Box this lap",
     };
 }

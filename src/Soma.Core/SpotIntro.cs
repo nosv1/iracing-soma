@@ -19,7 +19,7 @@ internal sealed class SpotIntro
             _prevLapDist = null;
         }
         Car? me = session.PlayerCar;
-        if (session.SessionType is not (SessionType.Practice or SessionType.LoneQualify or SessionType.OpenQualify)
+        if (!(session.SessionType.IsPractice() || session.SessionType.IsQualifying())
             || _said.Count == 1 || !session.PlayerInCar || me is not { TrackSurface: TrackSurface.OnTrack, LapDist: >= 0 })
         {
             _prevLapDist = null;

@@ -15,6 +15,7 @@ S0   3294.92  spotter   Car exiting pits, you're closing fast
 S0   3416.62  engineer  Fastest lap, P5, 2:02.96
 S0   3420.52  engineer  1.66 a minute, 3.48 a lap
 S0   3507.12  engineer  Fastest lap, P4, 2:02.93
+S0   3534.02  engineer  Box this lap or you run out next lap
 S0   3544.02  spotter   Car exiting pits, ahead of you
 S0   3544.32  engineer  1.71 a minute, 3.52 a lap
 S0   3544.32  engineer  Personal best, 2:03.87
@@ -24,6 +25,7 @@ S0   3600.02  engineer  10 minutes left in practice
 S0   3625.32  engineer  Off track, you're at 5x
 S0   3633.92  engineer  Prototype approaching, 5 seconds
 S0   3645.52  engineer  3 seconds
+S0   3646.22  engineer  Box, box
 S0   3659.52  engineer  Stopping for 4 tyres, 85 litres of fuel and tearoff
 S0   3668.92  engineer  Box in 5
 S0   3671.02  engineer  3

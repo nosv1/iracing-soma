@@ -28,7 +28,7 @@ internal sealed class TurnIntro
             (_done, _outLap, _next, _prevLapDist) = (false, false, 0, null);
         }
         Car? me = session.PlayerCar;
-        if (_done || turnPcts.Count == 0 || session.SessionType is not (SessionType.Practice or SessionType.Unknown)
+        if (_done || turnPcts.Count == 0 || !session.SessionType.IsPractice()
             || !session.PlayerInCar || me is null || me.LapDist < 0)
         {
             _prevLapDist = null;

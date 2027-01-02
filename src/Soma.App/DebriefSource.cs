@@ -55,6 +55,9 @@ internal sealed record DebriefReport(DebriefSession Session, double? TrackLength
     /// placeholder; the page says which (12-22).</summary>
     public bool FuelCostMeasured { get; init; }
 
+    /// <summary>His incidents this session, the Incidents tile's count (<see cref="DebriefSource.HisIncidents"/>).</summary>
+    public int IncidentsTotal { get; init; }
+
     /// <summary>His tread at the session's last reading, % (LF, RF, LR, RR; builder 11, 12-23): after the flag in a race, the
     /// set as it finished. Null before builder 11.</summary>
     public double?[]? TreadEnd { get; init; }
@@ -201,6 +204,7 @@ internal sealed class DebriefSource(string dbPath)
         {
             PaceWet = Both(laps) ? Pace(db, key, me, laps, wet: true) : null,
             FuelCostMeasured = fuelCostMeasured,
+            IncidentsTotal = HisIncidents(db, key),
             TreadEnd = treadEnd,
             Tyres = TyreAge.Of([.. laps.Select(l => l.Lap)], TreadReadings(stops, treadEnd, laps, FirstLineS(db, key, me))),
             SlowPercent = slowPercent,
@@ -360,6 +364,20 @@ internal sealed class DebriefSource(string dbPath)
             """, key).FirstOrDefault() is { } r && BriefingData.Dbl(r[0]) is not null
             ? [BriefingData.Dbl(r[0]), BriefingData.Dbl(r[1]), BriefingData.Dbl(r[2]), BriefingData.Dbl(r[3])]
             : null;
+
+    /// <summary>His incidents this session (12-26, left from the incidents fix): the session's count, or the last total Soma logged
+    /// when that's higher. The log can miss the count (12-08's second server: a lone qualifying counted 1, nothing logged); two
+    /// older practices' counts read 0 with 2 and 3 logged. The tile and the count against the field both read it.</summary>
+    internal static int HisIncidents(RaceDb db, object[] key)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(key);
+        const string inSession = "recording = $p0 AND subsession_id = $p1 AND session_num = $p2";
+        int session = db.Rows($"SELECT incidents FROM sessions WHERE {inSession}", key).FirstOrDefault() is { } s ? BriefingData.Int(s[0]) ?? 0 : 0;
+        int logged = db.Rows($"SELECT total FROM incidents WHERE {inSession} ORDER BY at_s DESC LIMIT 1", key).FirstOrDefault() is { } l
+            ? BriefingData.Int(l[0]) ?? 0 : 0;
+        return Math.Max(session, logged);
+    }
 
     private static List<DebriefIncident> Incidents(RaceDb db, object[] key) =>
         [.. db.Rows("""

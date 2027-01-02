@@ -230,8 +230,12 @@ internal sealed class Car
             Events.Add(CarEvent.LeftPitRoad);
             LeftPitRoadAtS = newCar.SessionTime;
         }
-        // Driven in: a short step along the track (a tow jumps to the stall).
-        if (!_wasOnPitRoad && newCar.OnPitRoad && LapDist >= 0 && newCar.LapDist >= 0 && (((newCar.LapDist - LapDist) % 1) + 1) % 1 < 0.01)
+        // Driven in: a short step along the track (a tow jumps to the stall), not a car appearing in its stall (01-02, the Ricard
+        // practice 12-22: cars getting in, reset or placed there at a new session read as pit entries at 0.00 to 0.04, and the
+        // learned entry moved from 0.93 to 0.013). Coming from out of the world still counts: a frame's blip (the 12-18 race, P4
+        // drove in at 0.985 one frame after it).
+        if (!_wasOnPitRoad && newCar.OnPitRoad && LapDist >= 0 && newCar.LapDist >= 0 && (((newCar.LapDist - LapDist) % 1) + 1) % 1 < 0.01
+            && newCar.TrackSurface != TrackSurface.InPitStall)
         {
             Events.Add(CarEvent.EnteredPitRoad);
         }

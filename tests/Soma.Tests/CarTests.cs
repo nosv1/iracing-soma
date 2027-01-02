@@ -24,6 +24,22 @@ public class CarTests(ITestOutputHelper output)
         car.Laps[SessionNum] = laps;
     }
 
+    /// <summary>The Ricard practice 12-22 (`20261222-191902`, found 01-02): a car driving in reads "approaching pits" at 0.930 as the
+    /// pit road flag comes on; a car appearing in its stall (getting in or reset: from not in the world; everyone placed in their
+    /// stalls at the new session: from off track) isn't a drive-in, though its last place was a step back along the lap. A car out
+    /// of the world for a frame, then on pit road approaching it, is (the 12-18 race, P4 at 1753 s).</summary>
+    [Theory]
+    [InlineData(TrackSurface.ApproachingPits, 0.929, TrackSurface.ApproachingPits, 0.930, true)]
+    [InlineData(TrackSurface.NotInWorld, 0.981, TrackSurface.ApproachingPits, 0.985, true)] // the 12-18 race: a frame's blip, then in
+    [InlineData(TrackSurface.NotInWorld, 0.990, TrackSurface.InPitStall, 0.992, false)]
+    [InlineData(TrackSurface.OffTrack, 0.036, TrackSurface.InPitStall, 0.040, false)]
+    internal void APitEntryIsDrivenIn(TrackSurface was, double wasAt, TrackSurface now, double at, bool entered)
+    {
+        var car = new Car(1, 1, SessionNum, 0, was, wasAt, 3);
+        car.HandleFrame(new Car(1, 1, SessionNum, 0.1, now, at, 3) { OnPitRoad = true });
+        Assert.Equal(entered, car.Events.Contains(CarEvent.EnteredPitRoad));
+    }
+
     /// <summary>Adds one lap and runs the best-lap update, as a crossing would.</summary>
     private static void Cross(Car car, int session, int lapNumber, double? lapTime)
     {

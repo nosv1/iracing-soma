@@ -18,20 +18,24 @@ internal sealed class BestLapWatch
     public double GroupGapS { get; set; } = PassWatch.DefaultGroupGapS;
 
     private BestLapFact? _pending;
+    private bool _othersSeen;
 
     public BestLapFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (!session.IsRace && session.SessionType != SessionType.Practice)
+        if (!session.IsRace && !session.SessionType.IsPractice())
         {
             return null;
         }
         string key = $"{session.SubSessionId}:{session.SessionNum}";
         if (key != _session)
         {
-            (_session, _fieldBestS, _myBestS, _pending) = (key, null, null, null);
+            (_session, _fieldBestS, _myBestS, _pending, _othersSeen) = (key, null, null, null, false);
         }
         Car? me = session.PlayerCar;
+        // Another car of his class this session; none (his, 01-02: a test drive said "Fastest lap of the session" for every best):
+        // his best is a personal best, nothing more.
+        _othersSeen = _othersSeen || session.Cars.Values.Any(c => c.Idx != session.PlayerCarIdx && (me is null || c.SameClass(me)));
         foreach (Car car in session.Cars.Values)
         {
             // His class only (12-13): another class's laps aren't his session's best.
@@ -77,7 +81,7 @@ internal sealed class BestLapWatch
         if (_fieldBestS is { } field && lapS < field)
         {
             int position = car.Position; // practice: iRacing's, by best lap (in his class when multiclass, 12-13)
-            best = new BestLapFact(lapS, position > 0 ? position : null, mine, SessionBest: true);
+            best = new BestLapFact(lapS, position > 0 ? position : null, mine, SessionBest: !(mine && !_othersSeen));
         }
         else if (mine && _myBestS is { } mark && lapS < mark)
         {

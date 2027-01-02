@@ -9,11 +9,9 @@
 - **A fastest lap can be one iRacing threw out**: rare
 - **A repeated passing call keeps its old gap and group**: "P4 to P6 group ahead"
 - **Methods over 60 lines, and nothing checks**: five, the longest 179
-- **The Debrief's Incidents from the session's count**: the last total in `incidents` misses a count he started with
 - **Tags that link twins across sessions**: Claude's map of where else a thing lives, kept in the code
 - **Mutation testing's holes**: changes no test catches, off track next
 - **Tests that fail under load**: the archiver's clip copy, two of four full runs; a briefing and a render test once
-- **Test drives aren't practice**: no best-lap call, the box call unchecked
 
 Parked:
 
@@ -61,14 +59,6 @@ Parked:
   `Session.FromFrame` 75. A test that measures every method, with these five as a list that only shrinks, then split them one at a time, the
   golden transcripts unchanged.
 
-### The Debrief's Incidents from the session's count
-
-- **The Debrief's Incidents from the session's count** (12-26, left from the incidents fix): the Debrief's Incidents tile and its count
-  against the field take the last total in `incidents`, which misses a count he already had when the recording began (the Glen practice
-  12-15: 7, the table has none). `sessions.incidents` is right for every session since the repair (12-26): read that instead. Also noted:
-  `reason_out` says "Running" for him in all 79 races, because he always leaves before iRacing posts how a race ended (the Debrief works out
-  "Stopped" itself); `drivers.incidents` is 0 for every car until the results post, which the Debrief already reads as "not known".
-
 ### Tags that link twins across sessions
 
 - **Tags that link twins across sessions** (12-27, his idea, worked out with Claude). A human feels where code was reused; Claude starts
@@ -105,13 +95,6 @@ Parked:
   A third, 12-28 night: `RenderAheadTests.TheRepairCountIsQuietWhileTheLeaveCountRuns` failed once in a full run (18 s there,
   0.8 s and passing three times alone) on a tests-only branch; its sibling `TheLeaveCountIsPreparedInTheStall` flaked under
   load 12-27. Both wait on a render, so likely a timeout under load rather than the archiver's cause.
-
-### Test drives aren't practice
-
-- **Test drives aren't practice** (12-28, his voice notes 17:46 "No new PB call?" and 17:52 "No box this lap call?", Motegi
-  test drive `20261228-170539`). iRacing's test drive isn't a Practice session (Soma reads it as Unknown); the best-lap call
-  takes practice and races only, so no personal best was said. The turn numbers and minimum speeds take Unknown as practice.
-  The box call: not checked (it works from a race's length). Sweep every `SessionType.Practice` gate for the same.
 
 ### Stop cost leftovers
 

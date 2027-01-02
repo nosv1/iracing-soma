@@ -284,9 +284,9 @@ paces against mine". `Approach.cs`.
 
 ## Best laps (12-12)
 
-His ask: "overall session best, and personal session best when they happen", races and practice. The session's fastest
+His ask: "overall session best, and personal session best when they happen", races and practice (test drives too since 01-02). The session's fastest
 lap when anyone beats it ("Fastest lap, P3, 29.98"; his own: "Fastest lap of the session, 29.98") and his best this
-session ("Personal best, 30.12"). Green laps only (no pit road or caution in the lap: a 45.25 "fastest" against a 52.49
+session ("Personal best, 30.12"; alone in the session, a test drive, every best is a personal best, 01-02). Green laps only (no pit road or caution in the lap: a 45.25 "fastest" against a 52.49
 best was a lap through the pits), none under 80 % of iRacing's estimated lap. A lap after iRacing takes a lap back isn't green either (a leader's count once
 went 87, 88, back to 87, and the next lap was timed from the wrong crossing). Lap 1 never counts (his, 12-12: "allow the best lap calls after lap 1"); the
 first timed lap after it only sets the mark. Cars in a draft improve together (his rule): a best is said once the chunk of cars crossing the line is across,

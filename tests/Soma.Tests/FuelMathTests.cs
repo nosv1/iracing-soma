@@ -7,9 +7,10 @@ public class FuelMathTests
     /// <summary>His car crossing the line in a 26-lap race with <paramref name="fuelL"/>, the lap just done <paramref name="lapS"/>
     /// (the one before it 200 s, so the wrong lap shows); off the line (<paramref name="newLap"/> false) halfway round, under a
     /// caution or on pit road.</summary>
-    private static Session Line(double fuelL, double lapS = 100, bool newLap = true, bool caution = false, bool pitRoad = false)
+    private static Session Line(double fuelL, double lapS = 100, bool newLap = true, bool caution = false, bool pitRoad = false,
+        SessionType type = SessionType.Race)
     {
-        Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2);
+        Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2, type: type);
         (session.DurationType, session.SessionLapsRemain, session.FuelLevelL) = (DurationType.Laps, 26, fuelL);
         (session.UnderCaution, session.PlayerOnPitRoad) = (caution, pitRoad);
         var me = new Car(0, 1, 2, 0, TrackSurface.OnTrack, newLap ? 0 : 0.5, 2) { Position = 1 };
@@ -23,17 +24,37 @@ public class FuelMathTests
     }
 
     /// <summary>A watch that has seen the line with 100 L, then each lap's litres and seconds.</summary>
-    private static FuelWatch Fed(double[] used, double[] lapS)
+    private static FuelWatch Fed(double[] used, double[] lapS, SessionType type = SessionType.Race)
     {
         var watch = new FuelWatch();
         double fuelL = 100;
-        Assert.Null(watch.Update(Line(fuelL)));
+        Assert.Null(watch.Update(Line(fuelL, type: type)));
         for (int i = 0; i < used.Length; i++)
         {
             fuelL -= used[i];
-            _ = watch.Update(Line(fuelL, lapS[i]));
+            FuelFact? said = watch.Update(Line(fuelL, lapS[i], type: type));
+            Assert.True(type.IsRace() || said is null, "nothing is said outside a race");
         }
         return watch;
+    }
+
+    /// <summary>Practice and test drives keep his burn for the practice box call (01-02), and say nothing.</summary>
+    [Theory]
+    [InlineData(SessionType.Practice)]
+    [InlineData(SessionType.Testing)]
+    internal void PracticeKeepsTheBurn(SessionType type) =>
+        Assert.Equal(1.2, Fed([2, 2], [100, 100], type).LitresPerMinute!.Value, 9);
+
+    /// <summary>Practice burns stay in practice (his, 01-02: pooling them into stint 1 is parked): the race's first line starts its
+    /// own; qualifying in between keeps nothing either.</summary>
+    [Fact]
+    public void ARaceStartsItsOwnBurn()
+    {
+        FuelWatch watch = Fed([2, 2], [100, 100], SessionType.Practice);
+        _ = watch.Update(Line(90, type: SessionType.LoneQualify));
+        Assert.NotNull(watch.LitresPerMinute);
+        _ = watch.Update(Line(90));
+        Assert.Null(watch.LitresPerMinute);
     }
 
     /// <summary>Litres a minute over the laps just done: 4 L in 200 s is 1.2 (the lap before them, 200 s, isn't one).</summary>

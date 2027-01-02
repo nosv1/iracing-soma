@@ -6,7 +6,8 @@ namespace Soma;
 /// is an emergency. No windows known: <see cref="FallbackS"/> before pit entry. Off on pit road, and for a missed entry
 /// (disarmed by the caller). On an oval, at spot 2 instead (01-01, his, after Chicagoland 12-30: "i missed the bloody pit
 /// entry, box call came too late compared to when i needed to brake for pit entry"; he braked from 59 % of the lap, the
-/// window before pit entry started at 56 %; his: "make the box call on ovals at spot 2", his to place per track).</summary>
+/// window before pit entry started at 56 %; his: "make the box call on ovals at spot 2", his to place per track). Races,
+/// practice and test drives (01-02, the practice box call; his 12-19 suite: "Box, box" after it).</summary>
 internal sealed class BoxReminder
 {
     /// <summary>His pick (12-13: "1 or 2 call windows before the pit entry"); set on the page.</summary>
@@ -38,7 +39,7 @@ internal sealed class BoxReminder
     public BoxReminderFact? Update(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (!session.IsRace || session.PlayerOnPitRoad || session.Events.OfType<SessionChanged>().Any())
+        if (!(session.IsRace || session.SessionType.IsPractice()) || session.PlayerOnPitRoad || session.Events.OfType<SessionChanged>().Any())
         {
             _armed = false; // in (or a new session): done
             _lastDist = -1;

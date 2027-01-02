@@ -171,7 +171,7 @@
   }
   function facts(d, weather) {
     const p = d.pace, burns = d.runs.map(r => r.fuelPerLapL).filter(v => v != null);
-    const inc = d.incidents.length ? d.incidents[d.incidents.length - 1].total : 0;
+    const inc = d.incidentsTotal ?? 0; // the session's count, or the last logged when higher (01-02: the log misses a count he started with)
     // Wet and dry apart (12-20, E7): with both in the session, each has its own Typical and Best.
     const paceItems = (q, tag) => [
       [`Typical${tag}`, lapTime(q.myTypicalS), q.typicalPlace && q.typicalOf > 1 ? `${q.typicalPlace} of ${q.typicalOf} · middle ${lapTime(q.classMiddleS)}` : ""],

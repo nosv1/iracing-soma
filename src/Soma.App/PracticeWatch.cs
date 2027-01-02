@@ -127,7 +127,7 @@ internal sealed class PracticeWatch(string dbPath, BriefingSource briefing, Prac
         PracticeProgressFact? progress = combo == _combo ? Progress(_known, report) : null; // a new track or car: the first read sets what's known
         _combo = combo;
         _known = [.. report.Rows.Where(r => r.Status == "Known").Select(r => r.What)];
-        if (progress is not null && type == SessionType.Practice)
+        if (progress is not null && type.IsPractice())
         {
             inputs.Tell(progress);
         }

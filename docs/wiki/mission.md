@@ -113,6 +113,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Fuel to the end | Both | Fuel to the end, 2 laps spare. Short 6 laps on fuel, one stop does it | Races, at the line once it can tell, and when it changes |
 | Fuel window | Action | Fuel window open, box by lap 30. Box up to 9 laps early now, was 11 | Races, at the line: once a stint when boxing that lap adds no stop at his highest burn; how many laps early he can box with the plan, leaving the box, and when it changes by more than his burn's spread (12-20) |
 | Box ahead of the leader | Both | The leader will catch you this lap. Box this lap / Fuel only, add 37 litres | Races with a stop due: once a stop would put him behind his class leader |
+| Box for fuel | Action | Box this lap / Fuel only, add 37 litres | Just past pit entry, when the fuel won't reach his box the time after next and falls short of the finish. Races with the service; practice and test drives "Box this lap or you run out next lap", no service, the session's clock for the finish (01-02) |
 | Pit call under caution | Both | Box. Fill it, another stop to come, 4 tyres. Stay out. Fuel to the end, 1 lap spare | Ovals, under caution: fuel to the flag and tyre sets over the green laps left |
 | Race plan on the grid | Proof | 2 stops, laps 24 and 48. You can box up to 11 laps early | As he gets in the car on the grid: the saved plan of this race's length (Race this on a briefing row since: the plan races that row, its stops and all, 12-30, after the Motegi grid said the plan saved the day before); none of its length, his default strategy (Full, then even with spare since 12-27, or Full tanks) from the fuel in the car, saying the saved plan's length (his, 12-20); no burn known on the grid, at the line once his burn is measured, only if a stop is needed |
 | Turn numbers | Proof, then teaching | Turns 8 and 9 | First out lap of practice, just before each turn: his, else Soma's picks |
@@ -148,7 +149,7 @@ it shows Soma has the picture. Action: he does something. Both: either, dependin
 | Leave your box (qualifying) | Both | (countdown to his leave-by time) | Timed qualifying, in the garage or the box |
 | Qualifying result | Proof | P4, 2.4 off P1. Down to P5. Invalid lap, still P4. Qualified P8, 1.7 off P1 | After each of his laps, each drop, and when it ends |
 | Hot lap behind | Both | Hot lap behind, 4 seconds | Practice and open qualifying, on his out lap |
-| Your best lap | Proof | Personal best, 1:32.1 | Races and practice, when he beats his best this session |
+| Your best lap | Proof | Personal best, 1:32.1 | Races, practice and test drives, when he beats his best this session |
 | Fastest lap of the session | Proof | Fastest lap, P3, 1:32.4 | Races and practice, green laps from lap 2 |
 | Practice: what's known | Both | (a briefing line now known, and what to get next) | Practice, when his laps fill a race briefing line |
 | Where the spots are | Proof | Radio call 2 | First lap of practice and qualifying, as he passes spot 2 |
