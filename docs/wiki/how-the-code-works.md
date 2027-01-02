@@ -228,7 +228,8 @@ and voice requests are off, said in the log and under the question key on the pa
   multiclass field, the field's best lap in the latest session with one (practice, qualifying, the race; his: "use the latest best
   gtp lap ... update it in real time"; `QualifyResultsInfo` when no session has a time) 2 % slower (a setting, Pits & fuel, Race
   plan: his four multiclass races' top three of the fastest class ran 1.7 to 2.3 % off pole). `FastestClassLap` works it out from
-  the session info, never stored; it's the Fastest class box's grey number and the plan's overall leader until he types one ("n/a"
+  the session info, never stored; it's the Fastest class box's grey number, the real best and the percent beside it (his: "I want to see the real one and the one
+  we're using"), and the plan's overall leader until he types one ("n/a"
   with one class or no lap yet), and a new best (`status.fastestClassBestS`) redraws the briefing. A lap he types wins, and only
   his is saved with a plan.
 - **The safety rating in the briefing** (12-25, his): the last row of the race plan, in a loaded official session, for its track and car:
