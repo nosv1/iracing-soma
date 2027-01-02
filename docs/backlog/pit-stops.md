@@ -98,9 +98,14 @@
   - **The case he meant:** Motegi 01-01 (`20270101-200252`, session 2). 0x100 came on at 1:06:32.07 **with no incident**:
     the car on his right (spotter "Car right" 3989.95 s to "Clear" 3992.68 s), no points given; his last incidents were
     1:01:29 (the pit-exit spin) and 1:04:17. It stayed on to the end of the session (2:43:28). At the second stop
-    `PitOptRepairLeft` showed 14 s as he stopped (1:56:41.9) and counted to 0 at 1:57:14.2; he left at 1:57:14.4, so the
-    optional repair was done **and the light stayed on through the third stint**. 0x80 never on.
-  - **So the light:** can come on with no incident (Soma's incident calls can't see it), and a finished optional repair
-    doesn't clear it (it can't say "repaired").
+    `PitOptRepairLeft` showed 13.7 s as he stopped (7002.1 s) and held there through the fuel and tyres (19 s); it counted
+    down from 7020.9 s and read **4.2 s at 7034.1 s when he left**, then 0: iRacing clears it as the car leaves the box, so
+    0 at the exit doesn't mean done. He left about 4 s undone (his: "i did not do all of them"), and the light stayed on
+    through the third stint. 0x80 never on.
+  - **So the light:** can come on with no incident (Soma's incident calls can't see it), and stays on while any optional
+    repair is left.
+  - **Noted, one stop only:** the counter ran slower than the clock, 13.6 to 4.2 in 13.2 s (about 0.7 s a second). If
+    that holds, a countdown that treats repair seconds as clock seconds (PitLeave, "Leave or lose a lap") sends him out
+    early. Measure on more stops before building on it.
   - **His to design:** what it says and where on track (it can wait for a straight), and the fix the call carries
     (stop, fast repair at the next stop, or nothing).
