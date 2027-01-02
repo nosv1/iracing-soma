@@ -176,6 +176,10 @@ clip, and hands a question to `Pipeline.Ask`. On the next frame it's an `AnswerF
 your requests; no match is the Say again row), scheduled like any call: "When asked" says it at once, "Call window" holds it
 in the window queue, rendered while it waits and said at his next line if no window opens (`WindowQueue`, like best laps).
 Either way its text is worked out again as it's said (`Pipeline.Measured`), as gaps are. No session: "No session yet."
+Every question also goes on the Ask tab's **Heard this run** list (01-01, his: "need a cleaner way to see requests that didn't
+get triggered"; `HeardLog`, 500 kept, apart from What Soma said's 200): the ones with no request first, each with ▶ for its clip
+(`/api/heard/clip?n=`, by its number in the list, never a path from the page) and "Add to…" to put its words on a request or a
+new one; then every question, newest first.
 An answer (Say again too) is never given up on (01-01, his: "requests need to never get thrown away"): it has its own queue in
 `Engineer`, taken before any other engineer line, and waits for the air however long it takes (two minutes at most: then the audio
 is stuck, and the log says so). Any other engineer line is dropped after 5 s held by another voice, the engineer's own line

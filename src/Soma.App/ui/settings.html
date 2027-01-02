@@ -279,6 +279,18 @@ tr.slot small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .rq-now p{margin:4px 0 0;font-size:17px}.rq-now p.none{color:var(--soft)}
 .rq-del{font:600 14px Barlow,sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--soft);cursor:pointer}
 .rq-end{display:flex;flex-wrap:wrap;gap:10px}
+/* Heard this run (01-01, his: "need a cleaner way to see requests that didn't get triggered"): the misses first, then all. */
+.hd{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 16px;margin-bottom:14px}
+.hd h3{margin:0 0 6px;font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
+.hd ul{list-style:none;margin:0;padding:0}
+.hd li{display:flex;align-items:center;gap:12px;min-height:40px;border-top:1px solid var(--line);flex-wrap:wrap}
+.hd li:first-child{border-top:0}
+.hd .t{flex:none;color:var(--soft);font-variant-numeric:tabular-nums;min-width:11em}
+.hd .w{flex:1 1 12em;min-width:0;font-weight:600}.hd li.miss .w{color:var(--amber)}
+.hd .m{flex:none;color:var(--soft)}
+.hd button{font:600 14px Barlow,sans-serif;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.hd select{min-height:36px}
+.hd details{margin-top:6px}.hd summary{cursor:pointer;color:var(--soft);min-height:32px}
 .calls .who.you{color:var(--ink)}
 /* The question mic (12-27, his screenshot): a value like the rest, not a full-width dropdown. */
 select.v{appearance:none;max-width:16em;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -516,6 +528,7 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
   <section data-page="ask" role="tabpanel">
     <!-- The Ask tab (12-28, his): requests he builds, each answered from the race now. Drawn by drawAskTab. -->
     <p class="sub">Your requests: what you say, what it's about, and what Soma tells you, in the order you tick it. Soma answers when it hears a whole phrase, its words in order. Each answer below is from the race now.</p>
+    <div id="hd-box"></div>
     <div id="rq-list"></div>
     <div class="rq-end"><button type="button" class="go" id="rq-new">New request</button><button type="button" class="rq-del" id="rq-reset">Back to the starting requests</button></div>
   </section>
@@ -1302,7 +1315,40 @@ section[data-page],.banner,.needs,.enter .note,#bf-sg,#bf-runbox,.bf-strategy{an
       + `</div><div class="rq-now"><div><span>Answer now</span><span class="len"></span></div><p></p></div>`
       + `<button type="button" class="rq-del" data-act="del">Delete request</button></div></section>`;
   }
+  // Heard this run (01-01, his): every question on the key, kept past What Soma said's 200 lines. The misses come first, each
+  // with its clip and a way to add its words to a request; then every question, newest first. Drawn only when it changes.
+  let heardDrawn = "";
+  const heard = () => state?.status?.heard || [];
+  function heardRow(h, asTarget) {
+    const when = `<span class="t">${esc(h.at)}${h.clock ? ` · ${esc(h.clock)}` : ""}</span>`;
+    const what = h.kind === "request" ? `→ ${esc(h.matched || "a request")}` : h.kind === "note" ? "note" : h.kind === "noMatch" ? "no request" : "no words";
+    const play = `<button type="button" data-hd="play" data-n="${h.seq}" aria-label="Play what you said">▶</button>`;
+    const add = asTarget && h.words ? `<select data-hd="add" data-n="${h.seq}" aria-label="Add &quot;${esc(h.words)}&quot; to a request"><option value="">Add to…</option>`
+      + asks().map((r, i) => `<option value="${i}">${esc(r.phrases[0] || `request ${i + 1}`)}</option>`).join("") + `<option value="new">New request</option></select>` : "";
+    return `<li class="${h.kind === "noMatch" ? "miss" : ""}">${when}<span class="w">“${esc(h.text || "")}”</span><span class="m">${what}</span>${play}${add}</li>`;
+  }
+  function drawHeard() {
+    const all = heard(), key = JSON.stringify([all.map(h => h.seq), asks().map(r => r.phrases[0])]);
+    if (key === heardDrawn) return;
+    heardDrawn = key;
+    const misses = all.filter(h => h.kind === "noMatch").reverse(), open = $("hd-box").querySelector("details")?.open;
+    $("hd-box").innerHTML = !all.length ? "" : `<div class="hd"><h3>Heard this run: ${all.length}, ${misses.length} with no request</h3>`
+      + (misses.length ? `<ul>${misses.map(h => heardRow(h, true)).join("")}</ul>` : `<p class="note">Every question found its request.</p>`)
+      + `<details${open ? " open" : ""}><summary>Every question, newest first</summary><ul>${[...all].reverse().map(h => heardRow(h, false)).join("")}</ul></details></div>`;
+  }
+  // Its words as a phrase on a request he picks, or a new one (the usual checks on the server: one phrase, one request).
+  function addHeard(n, to) {
+    const h = heard().find(x => x.seq === n); if (!h?.words || to === "") return;
+    if (to === "new") { askOpen = asks().length; void saveAsks([...asks(), { phrases: [h.words], about: "carAhead", pieces: [], who: "" }]); return; }
+    void saveAsks(edit(+to, r => { if (!r.phrases.includes(h.words)) r.phrases.push(h.words); })); // saveAsks shows its own failures
+  }
+  $("hd-box").addEventListener("click", e => {
+    const b = e.target.closest('[data-hd="play"]'); if (!b) return;
+    new Audio(`/api/heard/clip?n=${b.dataset.n}`).play().catch(err => toast(`Clip not played: ${err.message}`));
+  });
+  $("hd-box").addEventListener("change", e => { const s = e.target.closest('[data-hd="add"]'); if (s) addHeard(+s.dataset.n, s.value); });
   function drawAskTab() {
+    drawHeard();
     const key = JSON.stringify([asks(), askOpen]);
     if (key !== askDrawn) {
       askDrawn = key;

@@ -131,6 +131,7 @@ internal static class Program
         using QuestionMic? mic = wheel is null ? null : StartQuestions(wheel, settings, () => recorder?.Folder, asked);
         ui.Wheel = wheel;
         ui.Drivers = () => pipeline.Info?.Drivers ?? [];
+        ui.Heard = said.Heard;
         ui.PitWall = StartPitWall(settings, maps);
         ui.PitWallVideos = new PitWallVideos(ResolveFromRepo(Path.Combine("history", "videos.json")));
         Log.Info($"settings page: {WebUi.Url}");
@@ -205,6 +206,7 @@ internal static class Program
             : null, // the safety rating setting's note (12-24)
         raceDbChanges = RaceDb.Changes.Count, // every tab draws again after anything is read into races.db (12-11)
         calls = said.Recent(),
+        heard = said.Heard.Recent(), // the Ask tab's Heard list: every question this run (01-01)
         askAnswers = pipeline.InSession ? pipeline.AnswersNow : null, // the Ask tab's, in its requests' order (12-28)
         // The header's Refresh (12-19): under way, when races.db last had this session, and how the last one went.
         refresh = new { running = refresh.Running, done = refresh.Done, readUtc = watch.LastReadUtc, last = refresh.Last?.ToString() },

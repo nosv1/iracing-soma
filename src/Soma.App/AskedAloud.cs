@@ -49,6 +49,7 @@ internal sealed class AskedAloud(AskedAloudInputs inputs)
         string line = Hearing.Line(heard);
         Log.Info($"heard in {ms} ms: {line} ({Path.GetFileName(clip.WavPath)})");
         inputs.Said.Add(CallLog.You, line, null, inputs.Pipeline.Clock);
+        inputs.Said.Heard.Add(heard, clip.WavPath, inputs.Pipeline.Clock);
         SaveText(clip.WavPath, heard, line);
         if (heard.Kind is HeardKind.Note or HeardKind.Nothing)
         {
