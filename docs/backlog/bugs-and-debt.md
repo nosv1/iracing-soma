@@ -96,6 +96,9 @@ Parked:
     synthetic frames, every number worked by hand) 70 %+: laps from the crossings and iRacing's time, a stop's times, a missed box,
     a caution, a car appearing in its stall, a blip and a tow, the exit clock, his stop replaced, a lap's flags, a stop's loss over
     the pit stretch, the frame reader's defaults. Left: edges on continuous values and wraps that can't differ.
+    **`Sections`, 01-02:** 57.7 % alone; `SectionCutsTests` and `SectionFinderTests` (18) 78.9 %+: a group's most used line, a rare
+    end, half his laps, the 50 m group edge, one place, the braking before the end, a group across the line, a 4 s run, one
+    braking, caution and pit road, laps on track. Left: null checks and edges at a threshold's exact value. Next: `RaceLogBuilder`.
   How it runs (flags, the slowness, his cores): Claude's memory, `mutation-testing-setup`.
 
 ### Tests that fail under load
