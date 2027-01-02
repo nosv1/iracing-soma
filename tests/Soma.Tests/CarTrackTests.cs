@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Soma.Tests;
 
 /// <summary>One car through a session as races.db reads it (01-02, mutation testing's holes: run alone, 39 %; its tests were the
@@ -239,6 +241,22 @@ public class CarTrackTests
         car.Run(1, 50);
         car.Track.Finish(null);
         Assert.Equal(99.5, car.Track.MedianGreenLapS()!.Value, 2);
+    }
+
+    /// <summary>A car read from a frame's arrays: car 1's values; a frame with only the lap count and lap fraction gives the
+    /// defaults (no place 0, surface and times -1, no flags); without either of those, nothing.</summary>
+    [Fact]
+    public void ACarIsReadFromTheFramesArrays()
+    {
+        using var full = JsonDocument.Parse("""
+            {"CarIdxLapCompleted":[0,7],"CarIdxLapDistPct":[0,0.25],"CarIdxPosition":[0,4],"CarIdxOnPitRoad":[false,true],
+             "CarIdxTrackSurface":[0,2],"CarIdxLastLapTime":[0,101.5],"CarIdxSessionFlags":[0,4294967295],"CarIdxEstTime":[0,25.5]}
+            """);
+        Assert.Equal(new CarTick(7, 0.25, 4, true, 2, 101.5, uint.MaxValue, 25.5), CarTrack.Read(full.RootElement, 1));
+        using var bare = JsonDocument.Parse("""{"CarIdxLapCompleted":[7],"CarIdxLapDistPct":[0.25]}""");
+        Assert.Equal(new CarTick(7, 0.25, 0, false, -1, -1, 0, -1), CarTrack.Read(bare.RootElement, 0));
+        using var none = JsonDocument.Parse("""{"CarIdxLapCompleted":[7]}""");
+        Assert.Null(CarTrack.Read(none.RootElement, 0));
     }
 
     /// <summary><see cref="AStopDrivenInIsTimed"/>'s stop, pushed back 2 m in the box or with a creep between two halts.</summary>
