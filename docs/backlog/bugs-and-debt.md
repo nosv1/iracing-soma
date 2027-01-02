@@ -82,7 +82,16 @@ Parked:
   - Leaving the pits, what's left: who's due to pit (`PitLeave.DueToPit`, untested by his call until it's scored: Strategy, Pit window traffic), and too late for the pace car under caution, which says "Let the leader by" for the pace car and the field (never said in a recording; his, 12-28: "ignoring this for now, if i don't exit before pace car it's on purpose").
   - **The report's scores are high where it timed out** (found 12-28): 14 workers on a loaded PC timed 1,350 changes out, and Stryker
     counts a timeout as caught. `Fuel.cs` read 86% with 84 timeouts; run alone it's 145 of 200. Rerun a file alone before trusting its score.
-  - Off track: the races.db builders, the Briefing, the call queue hold the most by count.
+  - Off track: the races.db builders, the Briefing, the call queue hold the most by count. **The Briefing, 01-02:** run alone,
+    74.4 % (the overnight score held: few timeouts there); 15 tests later 78.9 %. Caught now: the stop count's every term (the
+    over-burn, the laps before the green, the reserve, a missing tank), Save a stop's burn (a formation lap, a middle tank),
+    three-stop fills and windows, tyres before a short last stint at three stops, a leader exactly on the extra lap, the tyre life
+    alone. Left, 114: about half can't change an answer (an early return's edge, a null check, a sort before a symmetric trim), most
+    of the rest can't happen in `Compare` (a tank of 0); still open, the costed lines' total time and a tyre stop's price, which
+    want a costed line worked by hand. **The call queue, 01-02:** 58.1 % alone, the same as overnight; its own tests now (`WindowQueueTests`, 13),
+    76.2 %: one line at a time, four held, a new session, one chance, the lap share, a best lap at the line, the longest window,
+    a stale pit call, the flag's flicker. Left: null checks, edges on a continuous clock, wraps that can't differ, and a went-off
+    car's relevance (it wants a car with gaps set up). Next by count: the races.db builders (`CarTrack`, `Sections`, `RaceLogBuilder`).
   How it runs (flags, the slowness, his cores): Claude's memory, `mutation-testing-setup`.
 
 ### Tests that fail under load
