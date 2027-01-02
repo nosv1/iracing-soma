@@ -70,6 +70,14 @@ internal sealed class Player
 
     /// <summary>A service to set this frame, silently: a line in the fuel window with no box call setting one; else null.</summary>
     public PitPlan? NewWindowService { get; private set; }
+
+    /// <summary>The service the pit wall shows (his, 01-01: "pit wall and soma need to use same numbers"; it had worked the fill
+    /// out again every second, 82 / 85 into the pits at Motegi while Soma had set 82): the last one Soma set this stint (the box
+    /// call's, or the fuel window's at a line), else what the box call would set, worked out at his last line; null before his
+    /// stint's first line.</summary>
+    public PitPlan? ServiceShown { get; private set; }
+
+    private bool _serviceSet, _serviceInStall;
     public PitLeaveWatch PitLeave { get; } = new();
     /// <summary>Box ahead of the class leader (12-13).</summary>
     public BoxAheadWatch BoxAhead { get; } = new();
@@ -367,6 +375,7 @@ internal sealed class Player
         NewLeave = PitLeave.Update(session);
         NewPitService = PitService.Update(session);
         UpdatePenalty(session);
+        ShowService(session);
         NewPitBox = PitBox.Update(session);
         NewPit = PitStop.Update(session);
         NewRejoin = Rejoin.Update(session); // before the counts behind him, which wait while it runs (12-28)
@@ -390,6 +399,31 @@ internal sealed class Player
         NewCarPenalty = CarPenalty.Update(session);
         NewBestLap = BestLaps.Update(session);
         NewQualifying = Qualifying.Update(session);
+    }
+
+    /// <summary>Keeps <see cref="ServiceShown"/>: what Soma set, else its sum at his line; through the stop, what was set.</summary>
+    private void ShowService(Session session)
+    {
+        if (!session.IsRace || session.PlayerCar is not { } car)
+        {
+            (ServiceShown, _serviceSet, _serviceInStall) = (null, false, false);
+            return;
+        }
+        if ((NewBoxAhead?.Service ?? NewWindowService) is { } set)
+        {
+            (ServiceShown, _serviceSet) = (set, true);
+            return;
+        }
+        if (session.InPitStall || _serviceInStall)
+        {
+            // The stop shows what it was set to; leaving it, the next stint starts empty until its first line.
+            (ServiceShown, _serviceSet, _serviceInStall) = session.InPitStall ? (ServiceShown, false, true) : (null, false, false);
+            return;
+        }
+        if (!_serviceSet && car.NewLapDetected && !session.PlayerOnPitRoad)
+        {
+            ServiceShown = BoxAhead.ServiceFor(session, car, Fuel);
+        }
     }
 
     /// <summary>Coming in under a black flag is for that, not for what's ticked; the window's service waits for it.</summary>

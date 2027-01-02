@@ -69,7 +69,7 @@ internal sealed record PitWallRun(SomaSettings? Settings, bool NameDrivers, Race
 internal static class PitWallTimeline
 {
     /// <summary>Bumped whenever what's built changes: the disk cache is keyed by it.</summary>
-    public const int Version = 4;
+    public const int Version = 5; // 5 (01-01): the fill is the service Soma set, not its own sum each second
 
     /// <summary>Rule 3: calls kept for one session.</summary>
     public const int MaxCalls = 20_000;
