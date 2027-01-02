@@ -150,6 +150,8 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         List<(string When, double Litres, double StoppedS)> fuelStops = BriefingData.FuelStops(db, ask.CarId);
         object?[]? combo = BriefingData.Combos(db).FirstOrDefault(r => BriefingData.Int(r[0]) == ask.TrackId && BriefingData.Int(r[3]) == ask.CarId);
         LiveCombo? now = LiveFor(ask);
+        // Multiclass (01-01, his): the fastest class's lap from the loaded session's latest best, unless he typed one.
+        FastestClassLap? fromSession = FastestClassLap.From(now?.Info, settings.FastestClassRacePercent);
         List<Point> driveThroughs = BriefingData.DriveThroughs(db, ask.TrackId);
         // The tank this event allows: his when he typed it (12-14, his: "a setting to edit the tank size"), else the session's,
         // else the last one races.db has here.
@@ -159,7 +161,8 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
         {
             Wet = ask.Wet,
             BeforeGreenAsked = ask.BeforeGreenLaps,
-            OverallLeaderLapS = ask.OverallLeaderLapS,
+            OverallLeaderLapS = ask.OverallLeaderLapS ?? fromSession?.LapS,
+            FromSession = ask.OverallLeaderLapS is null ? fromSession : null,
             FillStops = fuelStops,
             Fill = Briefing.FitFill([.. fuelStops.Select(s => (s.Litres, s.StoppedS))]),
             Box = BriefingData.BoxTimes(db, ask.CarId),
@@ -220,6 +223,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             Strategies = strategies,
             PitRule = rule,
             TypicalLapS = facts.Typical,
+            SessionLeaderLapS = fromSession?.LapS,
             Confirmed = settings.StrategyConfirmed?.Holds(ask.TrackId, ask.CarId) == true || settings.RacePlans.Any(p => p.Is(ask.TrackId, ask.CarId)),
         };
     }

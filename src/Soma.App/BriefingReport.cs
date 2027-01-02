@@ -113,9 +113,17 @@ internal sealed record BriefingFacts(
     public BriefingInputs Inputs() =>
         new(Typical, Best, PerLap, TankL, LeadersLap, FastestLeader, Gap, BeforeGreen.Laps, DriveThrough);
 
-    /// <summary>The fastest class's lap as he typed it (12-14, his: multiclass, the overall leader ends the race); null:
-    /// his class's leaders.</summary>
+    /// <summary>The fastest class's lap (12-14, his: multiclass, the overall leader ends the race): as he typed it, else from
+    /// the loaded session (<see cref="FromSession"/>, 01-01); null: his class's leaders.</summary>
     public double? OverallLeaderLapS { get; init; }
+
+    /// <summary>Where <see cref="OverallLeaderLapS"/> came from when he didn't type it: the session's best, the percent over it.</summary>
+    public FastestClassLap? FromSession { get; init; }
+
+    /// <summary>How the rows say where the fastest class's lap came from.</summary>
+    public string OverallLeaderSource => FromSession is { } s
+        ? $"from the {(s.ClassName.Length > 0 ? s.ClassName : "fastest class")} best in {s.Session}, {Num.Lap(s.BestS)} + {Num.F(s.RacePercent, 1)} %"
+        : "you gave";
 
     /// <summary>For the race's length: the overall leader's lap when he gave it, else the leaders here. Only the length
     /// (laps, one more lap); the box-ahead call stays with his class leader.</summary>
@@ -204,6 +212,10 @@ internal sealed record BriefingReport(
 
     /// <summary>His typical lap here: the race trace's zero (a lap with no stops).</summary>
     public double? TypicalLapS { get; init; }
+
+    /// <summary>Multiclass: the fastest class's lap Soma has from the loaded session (its latest best + the setting's percent),
+    /// shown in its box until he types one (01-01); null in one class or before anyone has a time.</summary>
+    public double? SessionLeaderLapS { get; init; }
 
     public static BriefingReport Build(BriefingFacts facts, RaceLength length, RacePlan? plan, double reserveLaps)
     {

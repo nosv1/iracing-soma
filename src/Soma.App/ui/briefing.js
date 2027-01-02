@@ -6,11 +6,11 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // combos: the tracks and cars in races.db; pick: the one shown (an index into combos).
   // session: "trackId:carId" of the session iRacing has loaded ("" for none); follow: the pick tracks it (his ask,
-  // 12-11: automatic on joining) until he picks another by hand; watching: a session check is under way.
+  // 12-11: automatic on joining) until he picks another by hand; watching: a session check is under way. best: the field's best lap in the loaded session last seen (01-01).
   let combos = [], pick = -1, loaded = false, asked = 0, typing = 0;
   // qrun: the qualifying laps he'll run (his up/down, 12-14), null = all possible; qpos: the laps possible last shown.
   let qrun = null, qpos = 0;
-  let session = "", follow = true, watching = false, reads = 0;
+  let session = "", follow = true, watching = false, reads = 0, best = null;
   // grid: the loaded event's (StartingGrid), null without a race in it; gridFor: its track and car; gridDrawn: what's on screen, as text.
   // weather: the loaded session's now; brief: the briefing drawn; tilesDrawn: the tiles on screen, as text.
   let grid = null, gridFor = "", gridDrawn = "", weather = null, brief = null, tilesDrawn = "";
@@ -136,7 +136,7 @@
     if (watching || !loaded || document.querySelector('section[data-page="briefing"]').hidden) return;
     watching = true;
     try {
-      const now = keyOf(status?.session), read = status?.raceDbChanges ?? 0;
+      const now = keyOf(status?.session), read = status?.raceDbChanges ?? 0, bestNow = status?.fastestClassBestS ?? null;
       if (picker.busy) return; // he's picking: try again on the next check
       if (now !== session) {
         follow = true;
@@ -145,8 +145,11 @@
       } else if (read !== reads) {
         await loadCombos(); // the counts, and any track or car new to races.db; his pick kept
         await draw(true); // his typed lengths kept
+      } else if (bestNow !== best) {
+        await draw(true); // a new best lap moved Soma's Fastest class lap (01-01)
       }
       reads = read;
+      best = bestNow;
     } catch (e) {
       note(`Session not read: ${e.message}`);
     } finally {
@@ -334,6 +337,7 @@
       if (!useTyped) showLength(b);
       showRun(b);
       $("bf-tank").placeholder = b.tankL ? String(+b.tankL.toFixed(1)) : "";
+      $("bf-lead").placeholder = b.sessionLeaderLapS ? lapText(b.sessionLeaderLapS) : "n/a"; // Soma's from the session until he types one (01-01)
       reach = { tankL: b.tankL, perLap: b.litresPerLap, lapS: b.typicalLapS, fullL: b.fullTankL };
       showReach();
       $("bf-green").placeholder = Number.isFinite(b.beforeGreenLaps) ? String(+b.beforeGreenLaps.toFixed(2)) : "";
