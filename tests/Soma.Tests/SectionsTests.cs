@@ -231,6 +231,22 @@ public class SectionCutsTests
     public void ARareEndIsNoCut() =>
         Assert.Equal([Grid.PctOf(51), Grid.PctOf(150)], Cuts(10, [(51, 7), (100, 4), (150, 8)]));
 
+    /// <summary>Exactly half his laps is enough: 5 ends in 10 laps at line 100 is a cut.</summary>
+    [Fact]
+    public void HalfHisLapsIsACut() =>
+        Assert.Equal([Grid.PctOf(51), Grid.PctOf(100), Grid.PctOf(150)], Cuts(10, [(51, 7), (100, 5), (150, 8)]));
+
+    /// <summary>Within 50 m is one place: 4 ends at 50 and 3 at 53 (two empty lines between) group to 7 of the 5 needed, cut at the
+    /// more used, 50; at 50 and 54 they're two places, each too few, and one place left is no sections.</summary>
+    [Theory]
+    [InlineData(53, new[] { 50, 150 })]
+    [InlineData(54, new int[0])]
+    public void EndsWithin50MetresAreOnePlace(int second, int[] cutLines)
+    {
+        ArgumentNullException.ThrowIfNull(cutLines);
+        Assert.Equal(cutLines.Select(Grid.PctOf), Cuts(10, [(50, 4), (second, 3), (150, 8)]));
+    }
+
     /// <summary>One place is no sections: under two cuts, none.</summary>
     [Fact]
     public void OnePlaceIsNoSections() => Assert.Empty(Cuts(10, [(51, 7)]));
