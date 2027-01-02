@@ -116,7 +116,7 @@ internal sealed class FuelWatch
             _lapsSinceSaid = 0;
             return PlanSaidStops is null ? afterStop : afterStop with { Stint = StintOf(session, me, afterStop) with { Leaving = true } };
         }
-        // Two triggers (12-09): iRacing's caution bits (never seen in his recordings) and the pace
+        // Two triggers (12-09): iRacing's caution bits (not seen by 12-09; the 12-12 Michigan race has them) and the pace
         // car leaving pit road (seen). Before the burn is known (the start) Plan says nothing.
         bool cautionStarted = (session.UnderCaution && !_wasCaution)
             || session.Events.OfType<PaceCarMoved>().Any(p => p.Rolling);

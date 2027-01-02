@@ -169,7 +169,7 @@ internal sealed class Session
     /// <summary>More than one class on the grid (the pace car's isn't one).</summary>
     public bool IsMulticlass => Cars.Values.Where(c => c.ClassId != Car.NoClass).Select(c => c.ClassId).Distinct().Take(2).Count() > 1;
 
-    /// <summary>A caution is out: iRacing's caution bits (never seen in his recordings, 12-09) or the
+    /// <summary>A caution is out: iRacing's caution bits (not seen by 12-09; the 12-12 Michigan race has them) or the
     /// pace car out, from "Pace car is rolling" to "Pace car in the pits" (seen live). Not the pace
     /// car's position alone: on road courses it sits off pit road all race.</summary>
     public bool CautionOut => UnderCaution || PaceCarOut;
