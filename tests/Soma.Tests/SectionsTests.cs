@@ -200,3 +200,130 @@ public class DebriefSectionsTests
         Assert.Equal(31.11, w.LimitsS[1]!.Value, 6);
     }
 }
+
+/// <summary>Where the sections go, from per-line counts (01-02, mutation testing's holes: run alone, 58 %). A 5 km lap: 200 lines 25 m
+/// apart; ends group within 2 lines (50 m), braking is looked for 2 lines back and 6 on (150 m).</summary>
+public class SectionCutsTests
+{
+    private static readonly LineGrid Grid = LineGrid.For(5000);
+
+    private static List<double> Cuts(int laps, (int Line, int Count)[] ends, params int[] brakeLines)
+    {
+        int[] e = new int[Grid.Count], b = new int[Grid.Count];
+        foreach ((int line, int count) in ends)
+        {
+            e[line] = count;
+        }
+        foreach (int line in brakeLines)
+        {
+            b[line] = 1;
+        }
+        return SectionFinder.Cuts(Grid, laps, e, b);
+    }
+
+    /// <summary>A group's most used line: 3, 7 and 2 ends on lines 50 to 52 are one place, cut at 51; 8 at 150 another.</summary>
+    [Fact]
+    public void AGroupIsCutAtItsMostUsedLine() =>
+        Assert.Equal([Grid.PctOf(51), Grid.PctOf(150)], Cuts(10, [(50, 3), (51, 7), (52, 2), (150, 8)]));
+
+    /// <summary>On fewer than half his laps it's a lift now and then, not a run's end: 4 ends in 10 laps at line 100 isn't a cut.</summary>
+    [Fact]
+    public void ARareEndIsNoCut() =>
+        Assert.Equal([Grid.PctOf(51), Grid.PctOf(150)], Cuts(10, [(51, 7), (100, 4), (150, 8)]));
+
+    /// <summary>One place is no sections: under two cuts, none.</summary>
+    [Fact]
+    public void OnePlaceIsNoSections() => Assert.Empty(Cuts(10, [(51, 7)]));
+
+    /// <summary>A line before the earliest braking near the end: braking 2 lines back (49) and 2 on (53) cut at 48; braking only 6
+    /// lines on (57, 150 m) cuts at 56; further on, the end itself.</summary>
+    [Theory]
+    [InlineData(new[] { 49, 53 }, 48)]
+    [InlineData(new[] { 57 }, 56)]
+    [InlineData(new[] { 58 }, 51)]
+    public void CutBeforeTheEarliestBrakingNear(int[] brakeLines, int cut)
+    {
+        ArgumentNullException.ThrowIfNull(brakeLines);
+        Assert.Equal([Grid.PctOf(cut), Grid.PctOf(150)], Cuts(10, [(51, 7), (150, 8)], brakeLines));
+    }
+
+    /// <summary>A group across the line stays whole: 4 ends at 199 and 4 at 0, in 8 laps, are one place (8 of the 4 needed), cut at
+    /// the first of its most used lines.</summary>
+    [Fact]
+    public void AGroupAcrossTheLineStaysWhole() =>
+        Assert.Equal([Grid.PctOf(100), Grid.PctOf(199)], Cuts(8, [(199, 4), (0, 4), (100, 8)]));
+
+    /// <summary>Ends on every line: no distinct place. Counts for another grid: refused.</summary>
+    [Fact]
+    public void EndsEverywhereOrTheWrongGrid()
+    {
+        Assert.Empty(SectionFinder.Cuts(Grid, 10, Enumerable.Repeat(5, Grid.Count).ToArray(), new int[Grid.Count]));
+        Assert.Throws<ArgumentException>(() => SectionFinder.Cuts(Grid, 10, new int[Grid.Count], new int[3]));
+    }
+}
+
+/// <summary>A session's marks from his frames (01-02, mutation testing's holes): 10 Hz on a 100 s lap, a 5 km track (lines 25 m
+/// apart, 0.001 of the lap a frame).</summary>
+public class SectionFinderTests
+{
+    private static readonly LineGrid Grid = LineGrid.For(5000);
+
+    /// <summary>Flat out from 0.100 for <paramref name="flatFrames"/> frames, then braking for 10.</summary>
+    private static SectionFinder Run(int flatFrames, bool caution = false, bool pit = false)
+    {
+        var finder = new SectionFinder(Grid);
+        for (int i = 0; i < flatFrames + 10; i++)
+        {
+            bool braking = i >= flatFrames;
+            finder.Add(new PlayerTick(0.100 + (i * 0.001), 0, braking ? 0.8 : 0, braking ? 0 : 1, 60, pit, caution, 0), i * 0.1);
+        }
+        return finder;
+    }
+
+    /// <summary>A run of 4 s flat out ends where it ended (the last flat frame, 0.139, line 28); 3.9 s isn't a long run. The braking
+    /// counts once, where it starts (0.140 or 0.139, line 28), however long it lasts.</summary>
+    [Theory]
+    [InlineData(40, 1)]
+    [InlineData(39, 0)]
+    public void AFourSecondRunEndsWhereItEnds(int flatFrames, int ends)
+    {
+        List<SectionMarkRow> marks = Run(flatFrames).Marks(1, 2);
+        Assert.Equal(ends, marks.Sum(m => m.Ends));
+        Assert.Equal(1, marks.Sum(m => m.Brakes));
+        Assert.Equal(28, marks.Single(m => m.Brakes == 1).Line);
+    }
+
+    /// <summary>Under a caution or on pit road it's neither a run nor a braking.</summary>
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void ACautionOrPitRoadIsNeither(bool caution, bool pit) => Assert.Empty(Run(40, caution, pit).Marks(1, 2));
+
+    /// <summary>Laps counted as he crosses the line on track: three laps are two crossings; one under a caution isn't.</summary>
+    [Theory]
+    [InlineData(false, 2)]
+    [InlineData(true, 1)]
+    public void LapsAreCrossingsOnTrack(bool cautionAtTheSecond, int laps)
+    {
+        var finder = new SectionFinder(Grid);
+        for (int i = 0; i < 3000; i++)
+        {
+            double pct = i % 1000 / 1000.0;
+            bool braking = pct is >= 0.5 and < 0.55;
+            bool caution = cautionAtTheSecond && i is >= 1995 and < 2005;
+            finder.Add(new PlayerTick(pct, 0, braking ? 0.8 : 0, braking ? 0 : 1, 60, false, caution, 0), i * 0.1);
+        }
+        Assert.All(finder.Marks(1, 2), m => Assert.Equal(laps, m.Laps));
+    }
+
+    /// <summary>A frame without the pedals is skipped: no braking from it.</summary>
+    [Fact]
+    public void AFrameWithoutThePedalsIsSkipped()
+    {
+        var finder = new SectionFinder(Grid);
+        finder.Add(new PlayerTick(0.1, 0, 0, 1, 60, false, false, 0), 0);
+        finder.Add(new PlayerTick(0.101, 0, double.NaN, 0, 60, false, false, 0), 0.1);
+        finder.Add(new PlayerTick(0.102, 0, 0.8, double.NaN, 60, false, false, 0), 0.2);
+        Assert.Empty(finder.Marks(1, 2));
+    }
+}
