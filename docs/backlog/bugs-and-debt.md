@@ -88,7 +88,10 @@ Parked:
     three-stop fills and windows, tyres before a short last stint at three stops, a leader exactly on the extra lap, the tyre life
     alone. Left, 114: about half can't change an answer (an early return's edge, a null check, a sort before a symmetric trim), most
     of the rest can't happen in `Compare` (a tank of 0); still open, the costed lines' total time and a tyre stop's price, which
-    want a costed line worked by hand.
+    want a costed line worked by hand. **The call queue, 01-02:** 58.1 % alone, the same as overnight; its own tests now (`WindowQueueTests`, 13),
+    76.2 %: one line at a time, four held, a new session, one chance, the lap share, a best lap at the line, the longest window,
+    a stale pit call, the flag's flicker. Left: null checks, edges on a continuous clock, wraps that can't differ, and a went-off
+    car's relevance (it wants a car with gaps set up). Next by count: the races.db builders (`CarTrack`, `Sections`, `RaceLogBuilder`).
   How it runs (flags, the slowness, his cores): Claude's memory, `mutation-testing-setup`.
 
 ### Tests that fail under load
