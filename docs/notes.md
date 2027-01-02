@@ -18,6 +18,31 @@ searched when needed, not read at session start.
 
 ## Next
 
+**Handoff, 01-01 late night, the Motegi 160 race and what it found (read this one first; his: "release it, ending session"):**
+- **On `main`, pushed, published 23:48 from `21e31eb`** (full runs 1714 and 1715, the fast tier after the page changes): the
+  briefing's Fastest class box fills itself (the session's latest best of the fastest class + 2 %, a setting; n/a with one class or
+  no lap; the real best and the percent beside it); answers never thrown away (their own queue, no give-up) and no engineer line's
+  5 s wait counts its own voice's line before it (83 lines dropped so in 12 days, "Box in 5" twice); the Ask tab's Heard this run
+  (every question, the misses first, ▶ and Add to); the pit wall's fill is the service Soma set (`Player.ServiceShown`; it flipped
+  85 / 82 into the pits), Lap and Left in its header, spare fuel green; a watch restart opens no window (11 windows piled up);
+  `tools/predictors.py` (pace and fuel predictors against races.db), `tools/test-window.ps1` (the tests in a minimized terminal
+  with a progress bar; his ask).
+- **His race** (`20270101-200252`, Motegi 160 min, 49 cars): P2 of 36 in class from P3, 8.4 s behind Cox, 18x (1x from the limit),
+  about +98. [Debrief](debriefs/motegi-160-2027-01-01.md): led to lap 20; the lap 20 moment 7 s, the cold-tyre spin at pit exit 7 s,
+  stop 2 4.4 s (4.2 s of optional repair left undone, the light on to the flag); his pace matched or beat Cox's every stint.
+- **His Ask requests, added through Soma:** car behind, p# update (A place), incidents; "rating" on rating update.
+- **Open, his (in the debrief):** the cold tyres line (what it tells him to do; the spin again after Road America); say the damage
+  light and unfinished repairs (the FGR session's backlog entry, Pit stops); a call for the corner he keeps running wide at (turns
+  11 and 9); the pit wall's stop colours in the column's hover; "Already asks for" to say which request has the phrase.
+- **Analysis (chat, the FGR comparison):** the typical lap misses his next lap by 0.19 s typically (78 % within 0.5 s); FGR's
+  median of 5 is the same; best 3 of 5 leans 0.14 s fast. Fuel: Soma's burn leans +0.3 %, FGR's mean-of-6-top-dropped +0.8 % (runs
+  short), the box window's highest-of-5 −2.3 % (safe).
+- **Unseen by me:** every page change tonight (the Heard list, the Fastest class note, the pit wall header and fuel bar): the
+  release Soma had the port all night.
+- **My misses:** 11 Soma settings windows opened by my edits while his release Soma ran; a build started during a test run (locked
+  DLLs); the test window's log in UTF-16 at first; I said he finished the optional repair (iRacing zeroes the counter as the car
+  leaves; the FGR session caught it); the FGR session's commits landed on my branch (we shared the folder).
+
 **Handoff, 01-01 night, FGR compared with Soma (the FGR session; his: "compare and understand why the numbers are decided
 differently ... that'll be my contribution"):**
 - **FGR** is Fin's private repo (FinalGenesisRacing/fgr, cloned at `C:\Users\chris\fgr`): a SimHub plugin with a race team,
