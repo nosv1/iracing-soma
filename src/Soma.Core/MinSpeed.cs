@@ -40,7 +40,7 @@ internal sealed class MinSpeedWatch
         ArgumentNullException.ThrowIfNull(turnPcts);
         Reset(session, turnPcts);
         Car? me = session.PlayerCar;
-        if (_turns.Length == 0 || session.SessionType is not (SessionType.Practice or SessionType.Unknown)
+        if (_turns.Length == 0 || !session.SessionType.IsPractice()
             || !session.PlayerInCar || me is null || me.LapDist < 0)
         {
             _inTurn = -1;

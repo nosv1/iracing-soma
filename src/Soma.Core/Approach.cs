@@ -77,7 +77,7 @@ internal sealed class ApproachWatch
 
     private static bool Applies(Session session, Car me)
     {
-        bool practice = session.SessionType is SessionType.Practice or SessionType.Unknown;
+        bool practice = session.SessionType.IsPractice();
         return me is { LapDist: >= 0, OnPitRoad: false, TrackSurface: TrackSurface.OnTrack or TrackSurface.OffTrack } && !Stopped(session)
             && (practice || session.IsRace);
     }

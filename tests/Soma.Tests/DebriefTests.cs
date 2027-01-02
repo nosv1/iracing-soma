@@ -111,6 +111,25 @@ public class DebriefTests(ITestOutputHelper output)
         Assert.Equal(218.0, Math.Round(spin.OptRepairDoneS!.Value));
     }
 
+    /// <summary>The second server of 12-08 (`20261208-213203`, found 01-02): its lone qualifying counted 1 and Soma logged none, so the
+    /// tile read 0x. It reads the session's count now. (The backlog's case, the Glen 12-15, is a second recording of one server;
+    /// the Debrief lists the first, whose log has all 7.)</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void TheIncidentsTileCountsWhatHeStartedWith()
+    {
+        if (Recordings.RaceDb() is not { } path)
+        {
+            output.WriteLine("races.db not on this machine, not checked");
+            return;
+        }
+        var source = new DebriefSource(path);
+        DebriefSession lq = Assert.Single(source.Sessions(), s => s is { Recording: "20261208-213203", SubsessionId: 90678447, SessionNum: 1 });
+        DebriefReport report = source.Report(lq.Recording, lq.SubsessionId, lq.SessionNum, 0.035)!;
+        Assert.Empty(report.Incidents);
+        Assert.Equal(1, report.IncidentsTotal);
+    }
+
     [Fact]
     [Trait("Category", "Golden")]
     public void GlenPractice()
@@ -136,6 +155,7 @@ public class DebriefTests(ITestOutputHelper output)
         Assert.Equal(3.374, report.Runs[0].FuelPerLapL!.Value, 0.002);
         Assert.Equal(3.393, report.Runs[1].FuelPerLapL!.Value, 0.002);
         Assert.Equal(7, report.Incidents.Count);
+        Assert.Equal(report.Incidents[^1].Total, report.IncidentsTotal);
         Assert.Equal(3, report.Stops.Count);
         Assert.Equal(102.434, report.Pace.MyBestS!.Value, 0.002);
     }

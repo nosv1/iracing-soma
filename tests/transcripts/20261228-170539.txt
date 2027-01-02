@@ -1,0 +1,95 @@
+S0    725.97  engineer  Cold tyres
+S0    726.77  engineer  Pit exit clear
+S0    757.17  engineer  Off track, you're at 1x
+S0    757.55  spotter   Safe to rejoin
+S0    792.77  engineer  Remember, cold tyres
+S0    792.77  engineer  Radio call 2
+S0    963.58  engineer  1.80 a minute, 3.34 a lap
+S0   1073.18  engineer  1.84 a minute, 3.36 a lap
+S0   1073.18  engineer  Personal best, 1:49.62
+S0   1182.58  engineer  1.84 a minute, 3.36 a lap
+S0   1182.58  engineer  Personal best, 1:49.42
+S0   1194.78  engineer  Off track, you're at 2x
+S0   1210.98  engineer  Off track, you're at 3x
+S0   1292.08  engineer  1.88 a minute, 3.43 a lap
+S0   1316.58  engineer  Off track, you're at 4x
+S0   1396.58  engineer  Off track, you're at 5x
+S0   1401.08  engineer  1.85 a minute, 3.36 a lap
+S0   1401.08  engineer  Personal best, 1:49.02
+S0   1510.08  engineer  1.83 a minute, 3.33 a lap
+S0   1510.08  engineer  Personal best, 1:48.95
+S0   1538.78  engineer  Off track, you're at 6x
+S0   1614.78  engineer  Off track, you're at 7x
+S0   1618.88  engineer  1.83 a minute, 3.33 a lap
+S0   1618.88  engineer  Personal best, 1:48.82
+S0   1677.18  engineer  Off track, you're at 8x
+S0   1727.78  engineer  1.86 a minute, 3.37 a lap
+S0   1754.48  engineer  Off track, you're at 9x
+S0   1836.98  engineer  1.84 a minute, 3.35 a lap
+S0   1945.48  engineer  1.86 a minute, 3.37 a lap
+S0   1945.48  engineer  Personal best, 1:48.43
+S0   2004.08  engineer  Off track, you're at 10x
+S0   2054.18  engineer  1.83 a minute, 3.32 a lap
+S0   2162.98  engineer  1.84 a minute, 3.33 a lap
+S0   2173.58  engineer  Off track, you're at 11x
+S0   2190.08  engineer  Off track, you're at 12x
+S0   2221.08  engineer  Off track, you're at 13x
+S0   2273.18  engineer  1.77 a minute, 3.25 a lap
+S0   2330.88  engineer  Off track, you're at 14x
+S0   2382.38  engineer  1.79 a minute, 3.25 a lap
+S0   2422.38  engineer  Off track, you're at 15x
+S0   2490.68  engineer  1.84 a minute, 3.32 a lap
+S0   2490.68  engineer  Personal best, 1:48.33
+S0   2599.18  engineer  1.84 a minute, 3.33 a lap
+S0   2627.48  engineer  Off track, you're at 16x
+S0   2703.18  engineer  Off track, you're at 17x
+S0   2707.98  engineer  1.84 a minute, 3.33 a lap
+S0   2816.68  engineer  1.85 a minute, 3.35 a lap
+S0   2925.18  engineer  1.85 a minute, 3.34 a lap
+S0   3033.58  engineer  1.84 a minute, 3.32 a lap
+S0   3074.38  engineer  Off track, you're at 18x
+S0   3092.28  engineer  Off track, you're at 19x
+S0   3142.38  engineer  1.82 a minute, 3.29 a lap
+S0   3200.48  engineer  Off track, you're at 20x
+S0   3251.58  engineer  1.77 a minute, 3.22 a lap
+S0   3354.88  engineer  Box this lap or you run out next lap
+S0   3359.98  engineer  1.83 a minute, 3.30 a lap
+S0   3418.08  engineer  Off track, you're at 21x
+S0   3452.28  engineer  Box, box
+S0   3465.58  engineer  Stopping for 4 tyres, 82 litres of fuel and tearoff
+S0   3476.48  engineer  Box in 5
+S0   3478.48  engineer  3
+S0   3479.48  engineer  2
+S0   3480.48  engineer  1
+S0   3520.18  engineer  Pit exit clear
+S0   3585.28  engineer  Off track, you're at 22x
+S0   3693.88  engineer  Off track, you're at 23x
+S0   3744.78  engineer  1.80 a minute, 3.28 a lap
+S0   3769.28  engineer  Off track, you're at 24x
+S0   3854.78  engineer  1.84 a minute, 3.36 a lap
+S0   3949.28  engineer  Off track, you're at 25x
+S0   3964.28  engineer  1.80 a minute, 3.28 a lap
+S0   3993.28  engineer  Off track, you're at 26x
+S0   4042.88  engineer  Off track, you're at 27x
+S0   4074.28  engineer  1.80 a minute, 3.30 a lap
+S0   4177.68  spotter   Safe to rejoin
+S0   4178.78  engineer  Loss of control, you're at 29x
+S0   4185.48  engineer  Stopping for 4 tyres, 82 litres of fuel and tearoff
+S0   4197.08  engineer  Box in 5
+S0   4199.08  engineer  3
+S0   4200.08  engineer  2
+S0   4201.08  engineer  1
+S0   4370.27  engineer  Cold tyres
+S0   4371.47  engineer  Pit exit clear
+S0   4431.28  engineer  Remember, cold tyres
+S0   4599.98  engineer  1.77 a minute, 3.24 a lap
+S0   4702.78  engineer  Off track, you're at 30x
+S0   4709.28  engineer  1.80 a minute, 3.28 a lap
+S0   4737.98  engineer  Off track, you're at 31x
+S0   4749.98  engineer  Off track, you're at 32x
+S0   4818.08  engineer  1.83 a minute, 3.32 a lap
+S0   4926.58  engineer  1.82 a minute, 3.28 a lap
+S0   5035.28  engineer  1.82 a minute, 3.30 a lap
+S0   5143.58  engineer  1.84 a minute, 3.31 a lap
+S0   5143.58  engineer  Personal best, 1:48.26
+frame errors: 0

@@ -131,7 +131,7 @@ internal sealed class BoxAheadWatch
         ArgumentNullException.ThrowIfNull(fuel);
         ArgumentNullException.ThrowIfNull(window);
         TrackSetAge(session);
-        if (!session.IsRace || session.PlayerOnPitRoad || session.Events.OfType<SessionChanged>().Any())
+        if (!(session.IsRace || session.SessionType.IsPractice()) || session.PlayerOnPitRoad || session.Events.OfType<SessionChanged>().Any())
         {
             _missed = _done = false; // a stop (or a new session) starts it over
             _lastDist = -1;
@@ -148,6 +148,10 @@ internal sealed class BoxAheadWatch
         if (_done || (!decide && !_missed))
         {
             return null;
+        }
+        if (!session.IsRace)
+        {
+            return decide ? ForPracticeFuel(session, me, fuel) : null;
         }
         // The leader first (an earlier stop to stay ahead); else, just past pit entry, the fuel (his, 12-14).
         BoxAheadFact? ahead = Due(session, me, fuel) is { } due && ClassLeader(session, me) is { } leader
@@ -189,6 +193,24 @@ internal sealed class BoxAheadWatch
         return MustBoxForFuel(session.FuelLevelL / perLap, plan.LapsLeft - here, boxAfterNext) && ServiceFor(session, me, fuel) is { } service
             ? new BoxAheadFact(BoxAheadCall.Fuel) { Service = service }
             : null;
+    }
+
+    /// <summary>Practice and test drives (his, 01-02, after "No box this lap call?" in the Motegi test drive 12-28): the race's
+    /// rule, the fuel short of the box the time after next, with the session's clock for the finish (a test drive's is a week,
+    /// so in effect none); "Box this lap or you run out next lap" (his wording, 12-19), no service (his, 01-02: he sets the fill
+    /// for the run he wants).</summary>
+    private BoxAheadFact? ForPracticeFuel(Session session, Car me, FuelWatch fuel)
+    {
+        if (fuel.LitresPerLap is not { } perLap || perLap <= 0)
+        {
+            return null;
+        }
+        double here = Math.Clamp(me.LapDist, 0, 1);
+        double? lapS = FuelWatch.LastLapS(session, me);
+        double toEnd = session.SessionTimeRemain > 0 && lapS is > 0 ? (session.SessionTimeRemain / lapS.Value) + 1 - here : double.PositiveInfinity;
+        double margin = MarginLaps(session.Info?.Weekend.IsOval == true, OvalMarginLaps, RoadMarginL, perLap);
+        double boxAfterNext = BoxAfterNextLaps(here, session.PitEntryPct, session.Info?.PitStallPct ?? -1) + margin;
+        return MustBoxForFuel(session.FuelLevelL / perLap, toEnd, boxAfterNext) ? new BoxAheadFact(BoxAheadCall.PracticeFuel) : null;
     }
 
     /// <summary>By distance (his, 12-18: "we need to know if we're going to make it to the pit box, or the finish line with

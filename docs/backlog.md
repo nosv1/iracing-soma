@@ -7,7 +7,8 @@ What's open. This page is only what's next and where to look; each topic is its 
 
 **Drive**
 
-- A busy practice, 15 minutes: [Car exiting the pits](wiki/human-tests.md#car-exiting-the-pits), and a spin for the rejoin call.
+- A busy practice, 15 minutes: [Car exiting the pits](wiki/human-tests.md#car-exiting-the-pits), and a spin for the rejoin call; a test
+  drive run low: [Box for fuel in practice](wiki/human-tests.md#box-for-fuel-in-practice).
 - Qualifying: [Leave the pits](wiki/human-tests.md#leave-the-pits-in-qualifying). Re-save the race plans first.
 - A short AI race: [Black flag](wiki/human-tests.md#black-flag) (speed on pit road), and
   [Pit stop, end to end](wiki/human-tests.md#pit-stop-end-to-end) with autofill on (B1's rows).

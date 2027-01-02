@@ -4,6 +4,55 @@ Bugs from the [backlog](backlog.md) once fixed (his, 12-23: "if bugs get fixed, 
 archive of some sort so backlog stays lean and relevant"). Newest first; each says when and how it was fixed, then the
 entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
+## Built 01-02
+
+- **Test drives are practice; Box for fuel in practice** (built 01-02 on `claude/trip-bugs`, his calls that morning). iRacing names a
+  test drive "Offline Testing", which read Unknown: now its own session type, and every practice gate reads one check
+  (`SessionTypes.IsPractice`): the best-lap call (his "No new PB call?"), the spot intro and the practice briefing lines join the
+  turn numbers, minimum speeds and burn lines that took Unknown before. Practice and test drives keep his burn (practice's own:
+  the race's first line starts the race's) and "Box this lap or you run out next lap" comes past pit entry when the fuel won't
+  reach the box the time after next (the session's clock for the finish, a test drive's a week), no service (his: he sets the
+  fill); "Box, box" follows it as in a race. Found on the way: cars appearing in their stall (getting in, a reset, a new session)
+  read as pit entries, so the Ricard practice learned its entry at 0.013 for 0.93 and the call came a lap early; a drive-in is
+  now never a car appearing in its stall (a first try that also left out cars coming back from a frame out of the world
+  lost a real call in the 12-18 race's golden, P4 driving in after a blip). The sweep: every `SessionType.Practice` and `Unknown` gate; the
+  race-only gates the burn now reaches (the window, the service, the stop counts, the car pits: all still race-only); the pit
+  entry event's readers (a penalty served, a car's stop, the leave count: all want drive-ins); pit exits (a car leaving the world
+  reads -1, already left out); the wiki's box and best-lap lines; the panel's examples (the race's fuel line wasn't there either).
+  The entries as they stood:
+
+  - **Test drives aren't practice** (12-28, his voice notes 17:46 "No new PB call?" and 17:52 "No box this lap call?", Motegi
+    test drive `20261228-170539`). iRacing's test drive isn't a Practice session (Soma reads it as Unknown); the best-lap call
+    takes practice and races only, so no personal best was said. The turn numbers and minimum speeds take Unknown as practice.
+    The box call: not checked (it works from a race's length). Sweep every `SessionType.Practice` gate for the same.
+
+  - **Box for fuel in practice** (12-19, his; strategist; decision: pit this lap or run dry on track). Not about the
+    race: practice has no race length, and fuel to the end and short don't come. The point is knowing someone is
+    watching the tank, so he never stops on track. The suite, in his order:
+    1. **Box this lap:** once he's past pit entry (this lap's chance is gone), if the fuel won't last to his pit box
+       the time after next, "box this lap or you run out next lap". The same reach-the-box test as the race's box for
+       fuel by distance (12-18), without the "short of the finish" half.
+    2. **Box, box:** the existing call, corners before pit entry on the lap he's coming in.
+    3. **The service: a full tank, tyres left as they are.** He sets tyres himself (sometimes fuel but no tyres, and
+       there are no used sets to go back to). Not built that way: `PitCommands.Set` clears the tyres whenever a plan
+       has none, so this needs a third choice, "don't touch the tyres". Full = the tank's capacity less what's in it.
+
+    To check before building: that Box, box and the box call's gates fire in practice, and when the race's box call is
+    said now (the line or past pit entry). **Open, his:** the wording; the margin (the race's road 1 L left, a setting since 12-19; ovals 1.1 laps,
+    or its own).
+
+- **The Debrief's Incidents from the session's count** (built 01-02 on `claude/trip-bugs`). The tile and the count against the
+  field read one count: the session's, or the last logged when higher (races.db: 5 of 275 sessions differ; 12-08's second server's
+  lone qualifying read 0x for 1; the Glen 12-15's 7 is a second recording of one server, which the Debrief doesn't list; two older
+  practices' counts read 0 with 2 and 3 logged). The sweep: nothing else reads the log as a
+  count. The entry as it stood:
+
+  - **The Debrief's Incidents from the session's count** (12-26, left from the incidents fix): the Debrief's Incidents tile and its count
+    against the field take the last total in `incidents`, which misses a count he already had when the recording began (the Glen practice
+    12-15: 7, the table has none). `sessions.incidents` is right for every session since the repair (12-26): read that instead. Also noted:
+    `reason_out` says "Running" for him in all 79 races, because he always leaves before iRacing posts how a race ended (the Debrief works out
+    "Stopped" itself); `drivers.incidents` is 0 for every car until the results post, which the Debrief already reads as "not known".
+
 ## Built 01-01
 
 - **Answers never thrown away; Heard this run** (built 01-01 night on `claude/requests-never-dropped`, his asks after the Motegi race;

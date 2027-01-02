@@ -79,7 +79,9 @@ fuller list, with keeping and gaining places, is in [mission](mission.md#who-spe
   with 0.0 (his: "the intent is to enter the pits or finish the race with 0.0"). **Ovals** keep **1.1 laps** more (a
   setting, Claude's default; his: "> 1 lap because the pits close on that first caution lap"). Monza 12-18: 2.29 laps
   just before the lap-12 line reaches the box after next (2.03), so the call comes a lap later, at 1.29 laps,
-  reaching the box with 0.26 laps (about 1 L).
+  reaching the box with 0.26 laps (about 1 L). **Practice and test drives** (his, 01-02): the same rule, the finish the
+  session's clock (`time left ÷ his last lap + 1`; a test drive's clock is a week, so none), "Box this lap or you run out next lap"
+  (his wording, 12-19), no service (he sets the fill for his run). The burn there is practice's own: the race's first line starts the race's.
 - **One stop or more** (12-15, the Glen: "more than one stop" when one did): `whole laps of fuel in the car + a full
   tank's laps ≥ laps left`. It used to ask a full tank alone to cover the whole race left.
 - **Under caution:** whether a full tank (`FuelMaxL`) would reach the end, i.e. whether a stop now would be the last

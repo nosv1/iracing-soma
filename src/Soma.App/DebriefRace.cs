@@ -89,8 +89,7 @@ internal sealed record DebriefRace(List<LapPlace> Places, DebriefRating? Rating,
         {
             return null;
         }
-        int his = db.Rows($"SELECT total FROM incidents WHERE {InSession} ORDER BY at_s DESC LIMIT 1", key).FirstOrDefault() is { } last
-            ? BriefingData.Int(last[0]) ?? 0 : 0;
+        int his = DebriefSource.HisIncidents(db, key);
         return new DebriefFieldIncidents(Briefing.Median([.. counts.Select(c => (double)c)]) ?? 0, counts.Count(c => c < his),
             counts.Count(c => c == his), counts.Count);
     }

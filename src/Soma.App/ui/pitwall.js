@@ -1383,7 +1383,7 @@
   }
 
   const STAND_HEAD = `<thead><tr><th>Pos</th><th>+/-</th><th>No.</th><th>Driver</th><th><span class="vh">Pit or off</span></th><th>Gap</th><th>Last lap</th><th>Vs you</th><th>Best</th>`
-    + `<th title="Stops made">Stops</th><th title="Soma's predicted stop lap (? = not sure). After a stop: what Soma predicted just before it → the lap it happened">Soma: stop</th></tr></thead>`;
+    + `<th title="Stops made">Stops</th><th title="Soma's predicted stop lap (? = not sure). After a stop: what Soma predicted just before it → the lap it happened, green on the right lap, amber one lap off, red two or more, ? no guess">Soma: stop</th></tr></thead>`;
 
   function standingsHtml(tl, frame, recT) {
     const mine = frame.cars.find(r => r[C.IDX] === tl.me) ?? null;

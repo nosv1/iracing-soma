@@ -78,6 +78,7 @@ internal sealed class FuelWatch
     private bool _lapClean;
     private bool _wasCaution;
     private bool _wasInStall;
+    private bool _burnsFromPractice;
     private (FuelBand Band, bool Border)? _lastSaid;
     private int _lapsSinceSaid;
 
@@ -92,6 +93,11 @@ internal sealed class FuelWatch
         {
             _cautionSaidAt = double.MinValue; // the session clock starts over
         }
+        if (session.SessionType.IsPractice())
+        {
+            KeepPracticeBurn(session);
+            return null;
+        }
         if (!session.IsRace || session.PlayerCar is not { } me || session.FuelLevelL < 0
             || session.Flags.HasFlag(SessionFlags.Checkered) || session.LeaderFinished || session.Events.OfType<SessionChanged>().Any())
         {
@@ -99,6 +105,7 @@ internal sealed class FuelWatch
             _wasCaution = session.UnderCaution;
             return null;
         }
+        StartBurns(practice: false);
         // Leaving the pit box (his, 12-14: "tell me the current state of strategy when I'm leaving the pit box"): where
         // the fuel stands after the fill, once.
         bool leftStall = _wasInStall && !session.InPitStall;
@@ -132,6 +139,39 @@ internal sealed class FuelWatch
         }
         _cautionSaidAt = session.SessionTime;
         return plan;
+    }
+
+    /// <summary>Practice and test drives (01-02, for the practice box call): the burn is kept, nothing is said. Practice burns
+    /// stay in practice: the first race line starts the race's own (his, 01-02: pooling practice into stint 1 is parked, in
+    /// the Fuel backlog with its numbers).</summary>
+    private void KeepPracticeBurn(Session session)
+    {
+        StartBurns(practice: true);
+        if (session.PlayerCar is not { } me || session.FuelLevelL < 0 || session.Events.OfType<SessionChanged>().Any())
+        {
+            _fuelAtLine = null;
+            return;
+        }
+        bool notGreen = session.CautionOut || session.PlayerOnPitRoad;
+        if (notGreen)
+        {
+            _lapClean = false;
+        }
+        if (me.NewLapDetected)
+        {
+            KeepBurn(session.FuelLevelL, LastLapS(session, me));
+            _lapClean = !notGreen;
+        }
+    }
+
+    /// <summary>Burns are one kind, practice or race: switching empties them (a race after a race keeps them, as before).</summary>
+    private void StartBurns(bool practice)
+    {
+        if (practice != _burnsFromPractice)
+        {
+            (_burnsFromPractice, _fuelAtLine) = (practice, null);
+            _burns.Clear();
+        }
     }
 
     private void KeepBurn(double fuelL, double? lapS)

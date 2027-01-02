@@ -57,6 +57,34 @@ public class BoxAheadTests
     internal void MustBoxForFuel(double fuelLaps, double toFinishLaps, double toBoxAfterNextLaps, bool box) =>
         Assert.Equal(box, BoxAheadWatch.MustBoxForFuel(fuelLaps, toFinishLaps, toBoxAfterNextLaps));
 
+    /// <summary>Practice and test drives (his, 01-02, after "No box this lap call?" in the Motegi test drive 12-28): the race's rule
+    /// with the session's clock for the finish, "Box this lap or you run out next lap" and no service. The Glen's 5.47 L at 3.242 L a lap, just past pit entry: 1.7
+    /// laps of fuel, the box after next 2.1 away. A test drive's clock is a week (604800 s); with a minute left and 104 s laps the
+    /// fuel reaches the end; with plenty of fuel, nothing.</summary>
+    [Theory]
+    [InlineData(SessionType.Testing, 604800, 5.47, true)]
+    [InlineData(SessionType.Practice, 1743, 5.47, true)]
+    [InlineData(SessionType.Practice, 60, 5.47, false)]
+    [InlineData(SessionType.Practice, 1743, 40, false)]
+    internal void PracticeBoxesForFuel(SessionType type, double timeLeftS, double fuelL, bool box)
+    {
+        Session Frame(double lapDist)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None, sessionNum: 2, type: type);
+            (session.SessionTimeRemain, session.FuelLevelL, session.TrackLengthM, session.PriorPitEntryPct) = (timeLeftS, fuelL, 5430, 0.953);
+            session.Info = new SessionInfo(new WeekendInfo(0, 0, TrackLengthM: 5430), [], [], 0, PitStallPct: 0.99) { FuelMaxL = 106 };
+            Car me = PaceWindowTests.WithLaps(0, 104.05, 104.05, 104.05, 104.05, 104.05);
+            (me.Position, me.LapDist, me.EventLapsCompleted, me.SessionNum) = (1, lapDist, 5, 2);
+            (session.Cars[0], session.Positions[1]) = (me, 0);
+            return session;
+        }
+        var watch = new BoxAheadWatch();
+        var fuel = new FuelWatch { PriorLitresPerLap = 3.242 };
+        watch.Update(Frame(0.957), fuel, new PaceWindow());
+        BoxAheadFact? said = watch.Update(Frame(0.959), fuel, new PaceWindow());
+        Assert.Equal(box ? "Box this lap or you run out next lap" : null, said?.ToSpeech());
+    }
+
     /// <summary>The same stop (12-20, the Glen, 8205.0 s): 5.47 L at 3.242 L a lap, 0.959 into the lap. Live it set 57 L, for
     /// 86 laps, and two laps were left at the flag; with the stop's 43.5 s off the laps it's a lap less, the reserve kept.
     /// With no stop known here it's still the 19 laps, but no lap more can come, so only the spare goes on them (12-25).
@@ -412,6 +440,29 @@ public class BoxReminderTests
     [InlineData(-1, 0.81, 0.80, false)] // no last frame
     internal void Crossing(double last, double now, double point, bool crossed) =>
         Assert.Equal(crossed, BoxReminder.Crossed(last, now, point));
+
+    /// <summary>After the practice box call (his 12-19 suite, built 01-02): armed, "Box, box" comes in practice and test drives as in
+    /// a race, 10 s before pit entry with no call windows (0.85 of a 100 s lap, entry 0.95); never in qualifying.</summary>
+    [Theory]
+    [InlineData(SessionType.Practice, true)]
+    [InlineData(SessionType.Testing, true)]
+    [InlineData(SessionType.Race, true)]
+    [InlineData(SessionType.LoneQualify, false)]
+    internal void SaidInPracticeToo(SessionType type, bool said)
+    {
+        Session At(double lapDist)
+        {
+            Session session = SessionFlagTests.SessionWith(SessionFlags.None, type: type);
+            (session.PriorPitEntryPct, session.TrackLengthM) = (0.95, 5000);
+            session.Info = new SessionInfo(new WeekendInfo(0, 0, TrackLengthM: 5000), [], [], 0, EstLapTimeS: 100);
+            (session.Cars[0], session.Positions[1]) = (new Car(0, 1, 2, 0, TrackSurface.OnTrack, lapDist, 3), 0);
+            return session;
+        }
+        var watch = new BoxReminder();
+        watch.Arm();
+        Assert.Null(watch.Update(At(0.84)));
+        Assert.Equal(said, watch.Update(At(0.86)) is not null);
+    }
 
     /// <summary>Chicagoland 12-30 (`20261230-191349`, his: "i missed the bloody pit entry, box call came too late compared to
     /// when i needed to brake for pit entry"): "Box, box" came at 56 % of the lap, the window before pit entry (89 %); he

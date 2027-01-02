@@ -60,6 +60,22 @@ public class BestLapTests
     public void OverAMinuteIsMinutesAndSeconds() =>
         Assert.Equal("Personal best, 1:02.45", new BestLapFact(62.45, null, Mine: true, SessionBest: false).ToSpeech());
 
+    /// <summary>His voice note in the Motegi test drive (12-28, `20261228-170539`): "No new PB call?". iRacing names a test drive
+    /// "Offline Testing", which read Unknown, and the call took practice and races only.</summary>
+    [Fact]
+    public void HisPersonalBestInATestDrive()
+    {
+        SessionType testDrive = SessionTypes.Parse("Offline Testing");
+        Assert.Equal(["Personal best, 30.35"], Said(new BestLapWatch(),
+            Frame(30, testDrive, (1, 30.10)), Frame(31, testDrive, (0, 30.40)), Frame(61, testDrive, (0, 30.35))));
+    }
+
+    /// <summary>Alone (his, 01-02: the Motegi test drive said "Fastest lap of the session" seven times): a personal best.</summary>
+    [Fact]
+    public void AloneItsAPersonalBest() =>
+        Assert.Equal(["Personal best, 30.35"], Said(new BestLapWatch(),
+            Frame(30, SessionType.Testing, (0, 30.40)), Frame(61, SessionType.Testing, (0, 30.35))));
+
     [Fact]
     public void NotInQualifying() =>
         Assert.Empty(Said(new BestLapWatch(),

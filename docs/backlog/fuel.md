@@ -3,7 +3,6 @@
 [Backlog](../backlog.md). The short list first, the full text of each below it.
 
 - **Every call carries its fix**: short on fuel: save, stop or wait, with the price
-- **Box for fuel in practice**: never run dry on track
 - **Pace carried across the event**: laps left and fuel from lap one, from practice pace
 - **Laps left in timed races**: the leader's recent average, and your own laps when lapped
 - **Fuel rate by race type**: litres a lap for lap races, litres a minute for timed
@@ -13,6 +12,7 @@
 - **Say the fuel rate**: litres a lap as you drive
 - **Save only in the stint that needs it**: Save a stop's saving burn in one stint, not spread
 - **Stint length said twice, the window change never**: 17 laps then 26, 5 s apart; no call when it moved
+- **Practice in stint 1's burn**: pooled until the first stop; a small gain in litres a minute
 
 ## Full text
 
@@ -26,23 +26,6 @@
   one: "Short 2 laps: save 4 % a lap, about 0.2 s, or box by lap 30 for 9 L." Needs: measured pit loss, and a
   fuel-save test in practice (normal laps vs lift-and-coast laps: litres saved and seconds lost). Then go
   through every call for the same rule.
-
-### Box for fuel in practice
-
-- **Box for fuel in practice** (12-19, his; strategist; decision: pit this lap or run dry on track). Not about the
-  race: practice has no race length, and fuel to the end and short don't come. The point is knowing someone is
-  watching the tank, so he never stops on track. The suite, in his order:
-  1. **Box this lap:** once he's past pit entry (this lap's chance is gone), if the fuel won't last to his pit box
-     the time after next, "box this lap or you run out next lap". The same reach-the-box test as the race's box for
-     fuel by distance (12-18), without the "short of the finish" half.
-  2. **Box, box:** the existing call, corners before pit entry on the lap he's coming in.
-  3. **The service: a full tank, tyres left as they are.** He sets tyres himself (sometimes fuel but no tyres, and
-     there are no used sets to go back to). Not built that way: `PitCommands.Set` clears the tyres whenever a plan
-     has none, so this needs a third choice, "don't touch the tyres". Full = the tank's capacity less what's in it.
-
-  To check before building: that Box, box and the box call's gates fire in practice, and when the race's box call is
-  said now (the line or past pit entry). **Open, his:** the wording; the margin (the race's road 1 L left, a setting since 12-19; ovals 1.1 laps,
-  or its own).
 
 ### Pace carried across the event
 
@@ -62,6 +45,13 @@
 - **Fuel rate by race type** (his call, 12-10): L/lap for lap races, L/min for timed races; see
   [wiki/strategy-math.md](../wiki/strategy-math.md), section 1. Small change in `Fuel.cs`; goldens of lap races will
   move slightly.
+  - **Refined 01-02 (his): by the question's limit, not the race.** "we use liters a lap when the limit to next fuel issue is lap
+    based like end of a stint": litres a lap to reach the box, a stint's end, a lap race's finish; litres a minute for a timed
+    race's clock, minutes of spare, cautions. The numbers (`tools/predictors.py fuel`, 839 guesses over the next 10 green laps):
+    median of 5 in litres a lap misses 1.40 % typically against 1.54 % in litres a minute, because a lap's fuel doesn't follow its
+    time (correlation 0.01 over 63 races: a slow lap in traffic burns the same) and the minute's median and the lap's come from
+    different laps. With practice pooled into stint 1 (Practice in stint 1's burn) it's the bigger gain. Its own branch: the
+    goldens move.
 
 ### Overtime fuel reserve
 
@@ -118,3 +108,15 @@
   will be 17 laps, no room to box early", 19:45:04 "This stint will be 26 laps, box up to 8 laps early", then nothing about the window
   until "Fuel window open, box by lap 34" at 19:55:48. His 14 laps isn't in those lines: check the recording. To fix: one stint line
   leaving the box, said once the numbers settle, and a call when the window moves (by how much is his call). Test from this recording first.
+
+### Practice in stint 1's burn
+
+- **Practice in stint 1's burn** (01-02, his: "it kinda feels like practice should continue to inform the race, maybe until first
+  pit?"; parked after the numbers, practice kept apart for now). Today the race starts from the prior (his median green burn here
+  over every session in races.db, practice read in live) and takes its own burn after 2 clean green laps. `python tools/predictors.py
+  practice`, his 13 dry races with practice in the 12 h before, each stint 1 lap against the next 10 green laps, typical miss / worst
+  10 %: Soma now 1.54 / 4.5 %; practice and race laps pooled to the stop, in litres a minute at the race's lap, 1.48 / 4.3 %; the
+  same in litres a lap 1.33 / 3.7 %. Practice alone reads about 1 % high (he burns less in the race, traffic). Across every stint
+  (`predictors.py fuel`) litres a lap edges litres a minute by about 0.1 % (1.40 against 1.54 %), under a tenth of a lap over a race;
+  his call: litres a minute stays ("pretty big believer"). Open, his: pool practice into stint 1 or not.
+

@@ -23,16 +23,21 @@ S0   2844.30  engineer  Faster car approaching, 3 seconds
 S0   2852.30  engineer  1.65 a minute, 3.12 a lap
 S0   2941.60  engineer  2 faster cars approaching, 5 seconds
 S0   2943.60  engineer  3 seconds
+S0   2956.60  engineer  Box this lap or you run out next lap
 S0   2961.80  engineer  1.78 a minute, 3.25 a lap
 S0   2961.80  engineer  Personal best, 1:49.47
 S0   2967.60  engineer  1 second to approaching faster cars
 S0   2990.30  spotter   Car right
 S0   2991.90  spotter   Clear
+S0   3053.20  engineer  Box, box
+S0   3065.80  engineer  Box this lap or you run out next lap
 S0   3070.00  spotter   Car left
 S0   3070.90  engineer  1.79 a minute, 3.25 a lap
 S0   3074.00  spotter   Still there
 S0   3076.70  spotter   Clear
 S0   3129.60  engineer  Off track, you're at 4x
+S0   3162.00  engineer  Box, box
+S0   3174.50  engineer  Box this lap or you run out next lap
 S0   3175.00  spotter   Car exiting pits, beside you
 S0   3179.70  engineer  1.81 a minute, 3.29 a lap
 S0   3179.70  engineer  Personal best, 1:49.18

@@ -61,6 +61,9 @@ internal enum SessionType
     LoneQualify,
     OpenQualify,
     Race,
+
+    /// <summary>A test drive: iRacing's "Offline Testing" (12-28, the Motegi test drive read Unknown, so no PB was said).</summary>
+    Testing,
 }
 
 internal static class SessionTypes
@@ -72,10 +75,14 @@ internal static class SessionTypes
         "Lone Qualify" => SessionType.LoneQualify,
         "Open Qualify" => SessionType.OpenQualify,
         "Race" => SessionType.Race,
+        "Offline Testing" => SessionType.Testing,
         _ => SessionType.Unknown,
     };
 
     public static bool IsRace(this SessionType type) => type == SessionType.Race;
+
+    /// <summary>Practice or a test drive: every practice call's gate (his voice notes, 12-28: "No new PB call?" in a test drive).</summary>
+    public static bool IsPractice(this SessionType type) => type is SessionType.Practice or SessionType.Testing;
 
     public static bool IsQualifying(this SessionType type) =>
         type is SessionType.LoneQualify or SessionType.OpenQualify;
