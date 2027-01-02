@@ -94,6 +94,13 @@
   - **First case:** Motegi 12-29 (`20261229-190919`), race: 0x100 on 27:37.0 to 29:17.1, 0.2 s before the 7x contact
     (27:37.2), off when the fast repair was used in the stall. 0x80 never on; `PitRepairLeft` and `PitOptRepairLeft` 0 in
     every frame, the black flag stall included. Stint 2's incidents (9x to 13x) were off tracks, both lights off. Paige
-    called it at 27:38 (0.75 s hold). Practice the same day had optional repairs of 42 s after an 11x contact (1:05:47).
+    called it at 27:38 (0.75 s hold).
+  - **The case he meant:** Motegi 01-01 (`20270101-200252`, session 2). 0x100 came on at 1:06:32.07 **with no incident**:
+    the car on his right (spotter "Car right" 3989.95 s to "Clear" 3992.68 s), no points given; his last incidents were
+    1:01:29 (the pit-exit spin) and 1:04:17. It stayed on to the end of the session (2:43:28). At the second stop
+    `PitOptRepairLeft` showed 14 s as he stopped (1:56:41.9) and counted to 0 at 1:57:14.2; he left at 1:57:14.4, so the
+    optional repair was done **and the light stayed on through the third stint**. 0x80 never on.
+  - **So the light:** can come on with no incident (Soma's incident calls can't see it), and a finished optional repair
+    doesn't clear it (it can't say "repaired").
   - **His to design:** what it says and where on track (it can wait for a straight), and the fix the call carries
     (stop, fast repair at the next stop, or nothing).
