@@ -101,6 +101,20 @@ public class BriefingTests
         Assert.Equal((0, 0.0, 7.58), (plan.Stops, plan.StopS, Math.Round(plan.FuelL, 9)));
     }
 
+    /// <summary>Three stops, a last stint no longer than the one before (12-28 rule; mutation testing's holes, 01-02: every test had
+    /// two stops): 78 laps at 3.4 L, 84.8 L tank, Full, then even's 24, 18, 18, 18; the set's life 210 % of 106 L, 222.6 L. At
+    /// stop 2 the set has run 142.8 L and the next stint is 61.2: 204, inside its life, so the life rule alone would wait for the
+    /// last stop. To the flag is 265.2, past it, and a new set reaches: tyres at stop 2, none at the last.</summary>
+    [Fact]
+    public void TyresBeforeAShortLastStintWithThreeStops()
+    {
+        var plan = new RacePlan(78, null, false, 78, (78 + 1.1) * 3.4, 3, 0, 78);
+        var stop = new StopModel(23.2, 2.6, 21, TyresHere: true, FullTankL: 106, TyreLifePercent: 210);
+        StrategyLine line = Briefing.Compare(plan, 84.8, 108.0, 3.4, stop, new FuelRun(0, 1.0)).Single(l => l.Strategy == Strategy.AggressiveTwo);
+        Assert.Equal([24, 18, 18, 18], line.StintLaps);
+        Assert.Equal([false, true, false], line.Stops.Select(s => s.Tyres));
+    }
+
     /// <summary>The same race on the Merc's 106 L (his second screenshot, 12-27): Full tanks arrived with 1.4 L at each full fill
     /// and lost it (106 doesn't fit on top), so the last stop's 47.3 L left it "flag 3.2 L short". What doesn't fit now goes
     /// in at the next stop: every strategy reaches the flag, and a full fill is the space, not 106.</summary>
@@ -228,6 +242,27 @@ public class OneStopFewerTests
         Assert.Equal(0.116, t.Cut, 3); // 1.99 to 1.76 L/min (was 1.78, 10.4 %, before whole laps)
     }
 
+    /// <summary>A formation lap before the green (mutation testing's holes, 01-02): 1 lap and the box call's 1 L margin. The plan's
+    /// litres hold 55.29 laps, 54.29 of them after the green. The first tank runs what's left after that lap to the box with 1 L,
+    /// the last tank whole: 46 steps down, 2.997 L a lap, 26 whole laps and 28.30, 54.30.</summary>
+    [Fact]
+    public void AFormationLapComesOutOfTheFirstTank()
+    {
+        SaveTarget t = Briefing.OneStopFewer(Glen, 84.8, 3.4, 102.6, 32.7, 2.6, new FuelRun(1.0, 1.0))!;
+        Assert.Equal(3.4 * 169.6 / 188 * (1 - (46 * 0.0005)), t.LitresPerLap, 6);
+    }
+
+    /// <summary>Three stops to two (mutation testing's holes, 01-02): 260 L on the same tank, 0.27 laps before the green, 1 L margin.
+    /// 3.327 L a lap from the litres; 55 steps down, 3.235: 25 whole laps, 25 more on the middle tank, the last 26.21, 76.21 against
+    /// the 76.20 the litres hold after the green.</summary>
+    [Fact]
+    public void EveryMiddleTankRunsWholeLaps()
+    {
+        var plan = new RacePlan(75, null, false, 75, 260.0, 3, 0, 75);
+        SaveTarget t = Briefing.OneStopFewer(plan, 84.8, 3.4, 102.6, 32.7, 2.6, new FuelRun(0.27, 1.0))!;
+        Assert.Equal(3.4 * 254.4 / 260 * (1 - (55 * 0.0005)), t.LitresPerLap, 6);
+    }
+
     [Fact]
     public void NoStopIsNothingToDrop() =>
         Assert.Null(Briefing.OneStopFewer(Glen with { Stops = 0 }, 84.8, 3.4, 102.6, 32.7, 2.6));
@@ -293,6 +328,16 @@ public class StintPlanTests
         Assert.Null(Briefing.Stints(Glen, 84.8, Strategy.FullThenEvenSpare, double.NaN));
     }
 
+    /// <summary>Three stops (mutation testing's holes, 01-02: with two, the last takes what's left and the even part never counts):
+    /// 300 L with a 10 L spare. After the full start 215.2 L are left: stop 1 its third and the spare, 81.73; stop 2 half of the 133.47
+    /// left and the spare, 76.73; the last the 56.73 that's left.</summary>
+    [Fact]
+    public void EachStopsEvenPartIsOfWhatsLeft()
+    {
+        StintPlan p = Briefing.Stints(new RacePlan(85, null, false, 85, 300.0, 3, 0, 85), 84.8, Strategy.FullThenEvenSpare, 10)!;
+        Assert.Equal([81.733333, 76.733333, 56.733333], p.AddsL.Select(a => Math.Round(a, 6)));
+    }
+
     /// <summary>The fuel window on the bars (his, 12-27), the Glen's 54 laps on 24 lap tanks: the first stop opens on lap 6 (the
     /// two fills left cover 48 of the 48 laps after it), the second on lap 30, whatever the strategy; a window opens no
     /// earlier than its stint and no later than its stop.</summary>
@@ -304,6 +349,7 @@ public class StintPlanTests
         Assert.Equal([6, 30], Briefing.WindowOpens([24, 20, 10], 54, 24)); // Full, then even with the spare
         Assert.Equal([1], Briefing.WindowOpens([3, 7], 10, 29)); // a tank covers the rest from the start: open from lap 1
         Assert.Equal([10, 20], Briefing.WindowOpens([10, 10, 10], 30, 5)); // a tank too small: at the stop itself
+        Assert.Equal([1, 21], Briefing.WindowOpens([20, 20, 20], 60, 45)); // a long tank: stop 2's opens at its stint's first lap
         Assert.Empty(Briefing.WindowOpens([30], 30, 24));
     }
 
