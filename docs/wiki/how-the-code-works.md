@@ -315,7 +315,9 @@ and voice requests are off, said in the log and under the question key on the pa
   `/anchor` (a sync point, or both times null to clear it), each with the video or 400/404/500 and `{error}`. The page keeps only how it
   looks (where the video plays, the PiP box, the Events chips and tab); the sync points it kept before moved into Soma once. Its **Events**
   tab (flags, cautions, his stops in and out, his incidents and laps, other cars' stops) and its typed **clocks** (Session, Since green,
-  Video) are built in the page from the timeline: a pick moves the wall, and the video through the sync point.
+  Video) are built in the page from the timeline: a pick moves the wall, and the video through the sync point. Beside them, his **Lap** and the race's
+  clock **Left** (01-01, his: "there's no session time left or lap number on this screen"). The fuel bar: the outline is the race
+  left, the fill his laps of fuel, green past the outline where it's spare (01-01: it had spilled out of the box in blue).
 - **Race history** (`RaceHistoryStore.cs`, `RaceHistory.cs`): every race and who was in it, for
   "drivers you've raced before".
 - **Recorder** (`Recorder.cs`): every live run is written to `recordings/<start time>/`: all

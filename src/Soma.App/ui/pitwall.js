@@ -1447,8 +1447,11 @@
     const m = frame.me ?? {}, b = fuelBarParts(frame.lapsLeft, m.lapsOfFuel, m.lap, obj(m.plan)?.nextStopLap);
     if (!b) return "";
     const says = b.short > 0 ? `${b.short.toFixed(1)} laps short` : `${(-b.short).toFixed(1)} laps spare`;
-    return `<div class="fuelbar" title="Outline: laps left in the race. Fill: your laps of fuel. Tick: the plan's next stop.">`
-      + `<i class="race" style="width:${b.race.toFixed(1)}%"></i><i class="fuel ${b.short > 0 ? "short" : "ok"}" style="width:${b.fuel.toFixed(1)}%"></i>`
+    // Fuel past the race's outline is spare, green like the words under it (01-01, his screenshot: blue spilling out of the box).
+    const inside = Math.min(b.fuel, b.race), spare = b.fuel - inside;
+    return `<div class="fuelbar" title="Outline: laps left in the race. Fill: your laps of fuel, green past the outline where it's spare. Tick: the plan's next stop.">`
+      + `<i class="race" style="width:${b.race.toFixed(1)}%"></i><i class="fuel ${b.short > 0 ? "short" : "ok"}" style="width:calc(${inside.toFixed(1)}% - 8px)"></i>`
+      + `${spare > 0.05 ? `<i class="spare" style="left:${inside.toFixed(1)}%;width:${spare.toFixed(1)}%"></i>` : ""}`
       + `${num(b.tick) ? `<i class="tick" style="left:${b.tick.toFixed(1)}%"></i>` : ""}</div>`
       + `<p class="fuelbar-says">${m.lapsOfFuel.toFixed(1)} laps of fuel · ${Math.round(frame.lapsLeft)} to go · <b class="${b.short > 0 ? "bad" : "ok"}">${says}</b></p>`;
   }
@@ -1804,6 +1807,10 @@
   function renderBar(recT, anchor) {
     const tl = S.tl, rate = anchor ? S.source.read.rate : S.own.rate, playing = anchor ? S.source.read.playing : S.own.playing;
     const yt = S.source?.read ? videoNow(performance.now()) : null;
+    // His lap and the race's clock left, up here beside the session's (01-01, his: "there's no session time left or lap number").
+    const now = tl ? tl.frames[Math.max(0, indexAtOrBefore(tl.frames, recT))] : null;
+    setText($("ck-lap"), num(now?.me?.lap) ? String(now.me.lap) : DASH);
+    setText($("ck-left"), num(now?.timeLeftS) ? clockText(now.timeLeftS) : num(now?.lapsLeft) ? `${now.lapsLeft} laps` : DASH);
     setClock($("ck-sess"), tl ? clockText(recT - tl.startS) : DASH, !!tl);
     setClock($("ck-green"), tl && num(tl.greenS) ? clockText(recT - tl.greenS) : DASH, !!tl && num(tl.greenS));
     setClock($("ck-video"), S.video && num(yt) ? clockText(yt) : DASH, !!S.video && num(yt));
