@@ -10,14 +10,25 @@ internal sealed class Engineer : IDisposable
     /// call said a lap late is wrong anyway.</summary>
     private const int MaxQueued = 4;
 
-    /// <summary>How long a line waits for the spotter to finish before it's dropped.</summary>
-    private const int MaxWaitPolls = 100;
-    private const int PollMs = 50;
+    /// <summary>How long a line waits for someone else (the spotter, a car coming) to finish before it's dropped. Its own voice's
+    /// line before it doesn't count (01-01: a 6 s gap call dropped the "Say again" after it; 83 lines dropped so in 12 days).</summary>
+    internal const int MaxWaitPolls = 100;
+    internal const int PollMs = 50;
 
-    private readonly BlockingCollection<(string Text, double Speed, bool Retry, Action? OnCut)> _lines = new(MaxQueued);
+    /// <summary>Rule 2: the most any line waits, an answer to his question included (his, 01-01: "requests need to never get thrown
+    /// away"); two minutes with something else on the air all along means the audio is broken.</summary>
+    private const int MaxPolls = 120_000 / PollMs;
+
+    /// <summary>Rule 3: answers to his questions waiting; they go before any other engineer line.</summary>
+    private const int MaxAsked = 8;
+
+    private readonly BlockingCollection<Line> _lines = new(MaxQueued);
+
+    /// <summary>Answers to his questions (<see cref="Say"/>'s asked), said first and never given up on.</summary>
+    private readonly BlockingCollection<Line> _asked = new(MaxAsked);
 
     /// <summary>The counts of a car coming (<see cref="CallScheduler.IsCarComing"/>), said on their own thread. Rule 3: as the queue.</summary>
-    private readonly BlockingCollection<(string Text, double Speed, bool Retry, Action? OnCut)> _coming = new(MaxQueued);
+    private readonly BlockingCollection<Line> _coming = new(MaxQueued);
     private readonly VoiceBank _voice;
     private readonly AudioOut _audio;
     private readonly Thread _thread;
@@ -42,8 +53,8 @@ internal sealed class Engineer : IDisposable
         _voice = voice ?? throw new ArgumentNullException(nameof(voice));
         _audio = audio ?? throw new ArgumentNullException(nameof(audio));
         // Below normal (A3, 12-23): a line rendered when it's said must not take a core from iRacing's main thread.
-        _thread = new Thread(() => Run(_lines, Speaker.Engineer)) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "engineer" };
-        _comingThread = new Thread(() => Run(_coming, Speaker.CarComing)) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "car coming" };
+        _thread = new Thread(() => Run([_asked, _lines], Speaker.Engineer)) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "engineer" };
+        _comingThread = new Thread(() => Run([_coming], Speaker.CarComing)) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "car coming" };
         _thread.Start();
         _comingThread.Start();
         _watch = new Timer(_ => Watch(), null, WatchEveryMs, WatchEveryMs);
@@ -105,14 +116,15 @@ internal sealed class Engineer : IDisposable
 
     /// <summary>Queues a line; <paramref name="speed"/> 1 is Kokoro's normal pace. <paramref name="onCut"/>:
     /// what to do if it's cut off (lap calls move to the next spot, 12-09); null = say it again once, straight after.
-    /// <paramref name="carComing"/>: a count of a car coming up behind him, said before any engineer line (A3, 12-30).</summary>
-    public void Say(string line, double speed = 1.0, Action? onCut = null, bool carComing = false)
+    /// <paramref name="carComing"/>: a count of a car coming up behind him, said before any engineer line (A3, 12-30).
+    /// <paramref name="asked"/>: the answer to his question (01-01), said before any other engineer line and never dropped.</summary>
+    public void Say(string line, double speed = 1.0, Action? onCut = null, bool carComing = false, bool asked = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(line);
         bool queued;
         try
         {
-            queued = (carComing ? _coming : _lines).TryAdd((line, speed, false, onCut));
+            queued = (carComing ? _coming : asked ? _asked : _lines).TryAdd(new Line(line, speed, false, onCut, asked));
         }
         catch (InvalidOperationException)
         {
@@ -129,6 +141,7 @@ internal sealed class Engineer : IDisposable
     {
         _watch.Dispose();
         _lines.CompleteAdding();
+        _asked.CompleteAdding();
         _coming.CompleteAdding();
         foreach (Thread thread in (Thread[])[_thread, _comingThread])
         {
@@ -138,30 +151,32 @@ internal sealed class Engineer : IDisposable
             }
         }
         _lines.Dispose();
+        _asked.Dispose();
         _coming.Dispose();
     }
 
-    private void Run(BlockingCollection<(string Text, double Speed, bool Retry, Action? OnCut)> lines, Speaker from)
+    /// <summary>Says lines until the queues close; the first queue with a line goes first (the answers to his questions).</summary>
+    private void Run(BlockingCollection<Line>[] queues, Speaker from)
     {
-        foreach ((string line, double speed, bool retry, Action? onCut) in lines.GetConsumingEnumerable())
+        while (BlockingCollection<Line>.TryTakeFromAny(queues, out Line? next, Timeout.Infinite) >= 0 && next is { } line)
         {
             try
             {
-                SayNow(line, speed, retry, onCut, from);
+                SayNow(line, from);
             }
             catch (Exception e) when (e is IOException or InvalidOperationException or NAudio.MmException)
             {
-                Log.Error($"engineer line failed: {line}", e);
+                Log.Error($"engineer line failed: {line.Text}", e);
             }
         }
     }
 
-    private void Retry(string line, double speed, Speaker from, Speaker cutBy)
+    private void Retry(Line line, Speaker from, Speaker cutBy)
     {
         bool queued;
         try
         {
-            queued = (from == Speaker.CarComing ? _coming : _lines).TryAdd((line, speed, true, null));
+            queued = (from == Speaker.CarComing ? _coming : line.Asked ? _asked : _lines).TryAdd(line with { Retry = true, OnCut = null });
         }
         catch (InvalidOperationException)
         {
@@ -169,17 +184,17 @@ internal sealed class Engineer : IDisposable
         }
         if (!queued)
         {
-            Log.Info($"engineer cut off, not said again (queue full or stopping): {line}");
+            Log.Info($"engineer cut off, not said again (queue full or stopping): {line.Text}");
             return;
         }
-        Log.Info($"engineer cut off by {AudioOut.Who(cutBy)}, saying it again: {line.ReplaceLineEndings(" / ")}");
+        Log.Info($"engineer cut off by {AudioOut.Who(cutBy)}, saying it again: {line.Text.ReplaceLineEndings(" / ")}");
     }
 
-    private void SayNow(string line, double speed, bool retry, Action? cutOff, Speaker from)
+    private void SayNow(Line line, Speaker from)
     {
         try
         {
-            SayWatched(line, speed, retry, cutOff, from);
+            SayWatched(line, from);
         }
         finally
         {
@@ -190,8 +205,9 @@ internal sealed class Engineer : IDisposable
         }
     }
 
-    private void SayWatched(string line, double speed, bool retry, Action? cutOff, Speaker from)
+    private void SayWatched(Line said, Speaker from)
     {
+        (string line, double speed, bool retry, Action? cutOff, bool asked) = said;
         long startMs = Environment.TickCount64;
         if (from == Speaker.Engineer)
         {
@@ -206,16 +222,33 @@ internal sealed class Engineer : IDisposable
         // Cut off by the spotter (Chris, 12-08), or a car coming (12-30): said once more, after it; never a third time.
         Action<Speaker>? onCut = retry ? null : cutOff is not null
             ? by => { Log.Info($"engineer cut off by {AudioOut.Who(by)}, moved to the next spot: {line.ReplaceLineEndings(" / ")}"); cutOff(); }
-            : by => Retry(line, speed, from, by);
-        for (int poll = 0; poll < MaxWaitPolls; poll++)
+            : by => Retry(said, from, by);
+        int blocked = 0;
+        for (int poll = 0; poll < MaxPolls; poll++)
         {
             if (_audio.TryPlayEngineer(wav, onCut, from))
             {
-                Log.Info($"engineer: {line.ReplaceLineEndings(" / ")} (rendered in {renderMs} ms)");
+                Log.Info($"engineer: {line.ReplaceLineEndings(" / ")} (rendered in {renderMs} ms{(poll > 0 ? $", waited {poll * PollMs} ms" : "")})");
+                return;
+            }
+            blocked = Held(blocked, _audio.IsPlayingFrom(from));
+            if (GivesUp(asked, blocked))
+            {
+                Log.Info($"engineer line dropped after {MaxWaitPolls * PollMs} ms held by another voice: {line}");
                 return;
             }
             Thread.Sleep(PollMs);
         }
-        Log.Info($"engineer line dropped after {MaxWaitPolls * PollMs} ms waiting: {line}");
+        Log.Info($"engineer line dropped after {MaxPolls * PollMs} ms waiting{(asked ? ", an answer: the audio is stuck" : "")}: {line}");
     }
+
+    /// <summary>How long a line has waited, in polls: only time held by someone else counts, never its own voice's line before it.</summary>
+    internal static int Held(int blocked, bool ownVoicePlaying) => ownVoicePlaying ? blocked : blocked + 1;
+
+    /// <summary>A line is given up after <see cref="MaxWaitPolls"/> polls held by another voice; an answer to his question never is.</summary>
+    internal static bool GivesUp(bool asked, int blocked) => !asked && blocked >= MaxWaitPolls;
 }
+
+/// <summary>A line to say: its words, Kokoro's pace, whether it's the repeat after a cut-off, what a cut-off does (null: said
+/// again once), and whether it answers his question.</summary>
+internal sealed record Line(string Text, double Speed, bool Retry, Action? OnCut, bool Asked);

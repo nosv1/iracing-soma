@@ -576,7 +576,7 @@ internal static class Program
             // measured again (12-13); a repeat cut off again isn't said a third time. A car coming goes before the engineer (A3, 12-30).
             engineer.Say(line, onCut: CallScheduler.IsLapFact(fact) ? () => pipeline?.CutOff(fact)
                 : pipeline?.IsRepeat(fact) == true ? () => Log.Info($"engineer repeat cut off again, not said a third time: {line}")
-                : () => pipeline?.SayAgain(fact), carComing: CallScheduler.IsCarComing(fact));
+                : () => pipeline?.SayAgain(fact), carComing: CallScheduler.IsCarComing(fact), asked: fact is AnswerFact);
         },
         StartRaceHistory(),
         RecordedBins)

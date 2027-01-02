@@ -64,7 +64,7 @@ internal sealed class AskedAloud(AskedAloudInputs inputs)
         {
             string answer = heard.Kind == HeardKind.Request ? NoSession : AnswerFact.SayAgain;
             inputs.Said.Add("engineer", answer, null, inputs.Pipeline.Clock);
-            inputs.Engineer.Say(answer);
+            inputs.Engineer.Say(answer, asked: true);
         }
     }
 

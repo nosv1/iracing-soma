@@ -176,6 +176,10 @@ clip, and hands a question to `Pipeline.Ask`. On the next frame it's an `AnswerF
 your requests; no match is the Say again row), scheduled like any call: "When asked" says it at once, "Call window" holds it
 in the window queue, rendered while it waits and said at his next line if no window opens (`WindowQueue`, like best laps).
 Either way its text is worked out again as it's said (`Pipeline.Measured`), as gaps are. No session: "No session yet."
+An answer (Say again too) is never given up on (01-01, his: "requests need to never get thrown away"): it has its own queue in
+`Engineer`, taken before any other engineer line, and waits for the air however long it takes (two minutes at most: then the audio
+is stuck, and the log says so). Any other engineer line is dropped after 5 s held by another voice, the engineer's own line
+before it not counted (01-01: a 6 s gap call dropped the "Say again" after it at 21:17; 83 lines so in 12 days, "Box in 5" among them).
 The model is `voices/ggml-small.en-q8_0.bin` (small.en at 8 bits: the same words on his clips, faster), fetched once by `WhisperModel` if it's missing (size and SHA-256 checked); none,
 and voice requests are off, said in the log and under the question key on the panel.
 

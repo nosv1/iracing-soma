@@ -51,6 +51,15 @@ internal sealed class AudioOut : IDisposable
         set { lock (_lock) { _squelch = Math.Clamp(double.IsFinite(value) ? value : 0, 0, 1); } }
     }
 
+    /// <summary>A line from <paramref name="who"/> is playing.</summary>
+    public bool IsPlayingFrom(Speaker who)
+    {
+        lock (_lock)
+        {
+            return _output is { PlaybackState: PlaybackState.Playing } && _speaking == who;
+        }
+    }
+
     public bool IsPlaying
     {
         get
