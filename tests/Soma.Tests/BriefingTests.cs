@@ -19,9 +19,10 @@ public class BriefingTests
     }
 
     /// <summary>20 minutes at the leaders' 59.0: floor(1200 ÷ 59) + 1 = 21 laps; one more at 1200 ÷ 21 = 57.14 a lap.
-    /// A leader here held 57.0: possible, fuel for 22. Held 57.5: not.</summary>
+    /// A leader here held 57.0: possible, fuel for 22. Held 57.5: not. Exactly on it: possible (mutation testing's holes, 01-02).</summary>
     [Theory]
     [InlineData(57.0, true, 22)]
+    [InlineData(1200.0 / 21, true, 22)]
     [InlineData(57.5, false, 21)]
     public void TimedRaceExtraLap(double fastest, bool possible, int fuelLaps)
     {
@@ -66,6 +67,38 @@ public class BriefingTests
         List<StrategyLine> lines = Briefing.Compare(plan, 53, 123.95, 4.119, stop, new FuelRun(0.2, 1.0) { SpareL = 20 });
         Assert.NotEmpty(lines);
         Assert.All(lines.Where(l => l.Strategy != Strategy.OneStopFewer), l => Assert.True(l.FinishL >= 0, $"{l.Strategy}: {l.FinishL:0.0} L at the flag"));
+    }
+
+    /// <summary>The last tank at the box call's over-burn (12-29; mutation testing's holes, 01-02). The Merc's 53 L at 4.119 L, 84 laps
+    /// with 0.6 laps of reserve: 349.3 L is 6 stops; a tank runs 12 whole laps, the last (53 ÷ 4.119 − 0.6) = 12.27 to the flag:
+    /// 12 + 5 × 12 + 12.27 = 84.27, enough. At 3 % over, the last runs 12.27 ÷ 1.03 = 11.91: 83.91, a stop more.</summary>
+    [Theory]
+    [InlineData(0, 6)]
+    [InlineData(3, 7)]
+    public void TheLastTankRunsAtTheOverBurn(double overPercent, int stops)
+    {
+        BriefingInputs inputs = Inputs(typical: 123.95, perLap: 4.119, tank: 53, beforeGreen: 0.2) with { MarginL = 1.0, OverPercent = overPercent };
+        Assert.Equal(stops, Briefing.Plan(inputs, new RaceLength(84, null), 0.6, StopCosts.Measured)!.Stops);
+    }
+
+    /// <summary>The laps before the green come out of the first tank (mutation testing's holes, 01-02): the same 84 laps with 0.3
+    /// of reserve. 0.2 laps before it leave 52.2 L, 12 whole laps to the box: 12 + 5 × 12 + 12.57 = 84.57, 6 stops. 0.7 laps
+    /// leave 50.1 L, 11 laps: 83.57, a stop more.</summary>
+    [Theory]
+    [InlineData(0.2, 6)]
+    [InlineData(0.7, 7)]
+    public void TheLapsBeforeTheGreenComeOutOfTheFirstTank(double beforeGreen, int stops)
+    {
+        BriefingInputs inputs = Inputs(typical: 123.95, perLap: 4.119, tank: 53, beforeGreen: beforeGreen) with { MarginL = 1.0 };
+        Assert.Equal(stops, Briefing.Plan(inputs, new RaceLength(84, null), 0.3, StopCosts.Measured)!.Stops);
+    }
+
+    /// <summary>No tank size known: the fuel, and no stops or stop time (mutation testing's holes, 01-02).</summary>
+    [Fact]
+    public void NoTankNoStops()
+    {
+        RacePlan plan = Briefing.Plan(Inputs(tank: 0), new RaceLength(35, null), 1.1, StopCosts.Measured)!;
+        Assert.Equal((0, 0.0, 7.58), (plan.Stops, plan.StopS, Math.Round(plan.FuelL, 9)));
     }
 
     /// <summary>The same race on the Merc's 106 L (his second screenshot, 12-27): Full tanks arrived with 1.4 L at each full fill

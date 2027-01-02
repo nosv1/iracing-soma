@@ -127,6 +127,15 @@ public class CostedStrategiesTests
         Assert.True(even.FuelS < full.FuelS);
     }
 
+    /// <summary>The life alone (mutation testing's holes, 01-02): no wear, so price never asks for tyres, but at 155 % (164.3 L of the
+    /// Merc's 106 L as built) the race's 169.1 L is past a set's life, and Even stints changes once.</summary>
+    [Fact]
+    public void TheLifeAloneForcesAChange()
+    {
+        StrategyLine even = MotegiLines(new LapCosts(0.01, 0), lifePercent: 155).Single(l => l.Costed && l.Strategy == Strategy.Aggressive);
+        Assert.Equal(1, even.Stops.Count(s => s.Tyres));
+    }
+
     /// <summary>Tyres by price at Motegi: with 155 % (164.3 L, the race's 169.1 L past it) Even stints (16, 17, 18) must change once.
     /// At 0.05 s a lap per lap, at stop 1: 21 + 6 + 6.8 + 22.95 = 56.75 s; at stop 2: 21 + 6 + 20.4 + 7.65 = 55.05 s; both: 62.45 s.
     /// Stop 2 is cheapest, as the life rule's choice. Its wear against mid-stint (a full tank's 25 laps halved, 12.5):
