@@ -233,7 +233,7 @@ internal sealed record SomaSettings
     /// <summary>A lap burning more than this share under his usual litres a minute was a saving lap: left out of the briefing's
     /// pace and burn (his, 12-29).</summary>
     public double SavingLapPercent { get; init; } = BriefingSource.DefaultSavingPercent;
-    /// <summary>Multiclass: the fastest class's race lap is its qualifying pole this much slower (his, 01-01: 2 %).</summary>
+    /// <summary>Multiclass: the fastest class's race lap is its latest best lap in the session this much slower (his, 01-01: 2 %).</summary>
     public double FastestClassRacePercent { get; init; } = FastestClassLap.DefaultRacePercent;
     /// <summary>Fuel plan (12-19): used laps a run needs (the Debrief's used laps).</summary>
     public int RunMinLaps { get; init; } = 2;

@@ -1,48 +1,58 @@
 namespace Soma.Tests;
 
-/// <summary>The fastest class's race lap from qualifying (his, 01-01): the overall pole, 2 % slower.</summary>
+/// <summary>The fastest class's race lap from the loaded session (his, 01-01): the latest best lap, 2 % slower.</summary>
 public class FastestClassLapTests
 {
-    /// <summary>Motegi 12-29 (`20261229-190919`), open qualifying (session 1): the Porsche 963 GTP's 98.2961 is pole (class 4029), his
-    /// Merc GT3 (class 4011) 108.961. 98.2961 × 1.02 = 100.262; the GTP top three ran 100.37 in the race.</summary>
-    private static SessionInfo Motegi(IReadOnlyList<QualifiedEntry> grid, IReadOnlyList<ResultEntry>? qualiResults = null) =>
+    /// <summary>Motegi 12-29 (`20261229-190919`), open qualifying (session 1): the Porsche 963 GTP's 98.2961 is the best (class
+    /// 4029), his Merc GT3 (class 4011) 108.961. 98.2961 × 1.02 = 100.262; the GTP top three ran 100.37 in the race.</summary>
+    private static SessionInfo Motegi(IReadOnlyList<ResultEntry>? practice, IReadOnlyList<ResultEntry>? quali, IReadOnlyList<ResultEntry>? race = null) =>
         new(new WeekendInfo(1, 2, TrackId: 195),
-            [new SessionEntry(0, "Practice", "unlimited"), new SessionEntry(1, "Open Qualify", "unlimited", qualiResults), new SessionEntry(2, "Race", "unlimited")],
-            [new DriverEntry(13, "Chris", UserId: 1, CarClassId: 4011, CarId: 156), new DriverEntry(23, "A", UserId: 2, CarClassId: 4029),
-                new DriverEntry(0, "B", UserId: 3, CarClassId: 4029)],
-            DriverCarIdx: 13)
-        { Qualified = grid };
+            [new SessionEntry(0, "Practice", "unlimited", practice), new SessionEntry(1, "Open Qualify", "unlimited", quali), new SessionEntry(2, "Race", "unlimited", race)],
+            [new DriverEntry(13, "Chris", UserId: 1, CarClassId: 4011, CarId: 156, CarClassName: "GT3 Class"),
+                new DriverEntry(23, "A", UserId: 2, CarClassId: 4029, CarClassName: "GTP"), new DriverEntry(0, "B", UserId: 3, CarClassId: 4029, CarClassName: "GTP")],
+            DriverCarIdx: 13);
+
+    private static readonly ResultEntry[] Quali = [new(23, 1, 98.2961), new(0, 2, 98.4604), new(13, 3, 108.961)];
 
     [Fact]
-    public void PoleTwoPercentSlower()
+    public void QualifyingsBestTwoPercentSlower()
     {
-        SessionInfo info = Motegi([new QualifiedEntry(23, 1, 1, 98.2961), new QualifiedEntry(0, 2, 2, 98.4604), new QualifiedEntry(13, 3, 1, 108.961)]);
+        FastestClassLap lap = FastestClassLap.From(Motegi([new(0, 1, 99.1)], Quali), FastestClassLap.DefaultRacePercent)!;
 
-        FastestClassLap lap = FastestClassLap.From(info, FastestClassLap.DefaultRacePercent)!;
-
-        Assert.Equal(98.2961, lap.PoleS);
+        Assert.Equal((98.2961, "GTP", "Open Qualify"), (lap.BestS, lap.ClassName, lap.Session));
         Assert.Equal(100.262, lap.LapS, 3);
     }
 
-    /// <summary>Before iRacing's qualifying list has times, the qualifying session's own results.</summary>
+    /// <summary>The latest session with a time: practice's before qualifying, the race's once it has one.</summary>
     [Fact]
-    public void FromTheQualifyingSessionBeforeTheGrid()
+    public void TheLatestSessionsBest()
     {
-        SessionInfo info = Motegi([], [new ResultEntry(0, 1, 98.4604), new ResultEntry(13, 2, 108.961), new ResultEntry(23, 3)]);
+        Assert.Equal((99.1, "Practice"), Of(Motegi([new(0, 1, 99.1), new(13, 2, 110.2)], [new(23, 1)])));
+        Assert.Equal((98.2961, "Open Qualify"), Of(Motegi([new(0, 1, 99.1)], Quali, [new(23, 1), new(0, 2)])));
+        Assert.Equal((99.7, "Race"), Of(Motegi([new(0, 1, 99.1)], Quali, [new(23, 1, 99.9), new(0, 2, 99.7)])));
+    }
 
-        Assert.Equal(98.4604, FastestClassLap.From(info, 2)!.PoleS);
+    /// <summary>No session with a time, but iRacing's qualifying list has them.</summary>
+    [Fact]
+    public void FromTheGridList()
+    {
+        SessionInfo info = Motegi(null, null) with { Qualified = [new QualifiedEntry(23, 1, 1, 98.2961), new QualifiedEntry(13, 2, 1, 108.961)] };
+
+        Assert.Equal((98.2961, "Qualifying"), Of(info));
     }
 
     [Fact]
     public void NoneWithoutATimeOrWithOneClass()
     {
-        Assert.Null(FastestClassLap.From(Motegi([new QualifiedEntry(23, 1, 1), new QualifiedEntry(13, 2, 1)]), 2));
-        SessionInfo oneClass = Motegi([new QualifiedEntry(13, 1, 1, 108.961)]) with
+        Assert.Null(FastestClassLap.From(Motegi([new(0, 1)], [new(23, 1)]), 2));
+        SessionInfo oneClass = Motegi(null, Quali) with
         {
-            Drivers = [new DriverEntry(13, "Chris", UserId: 1, CarClassId: 4011), new DriverEntry(5, "C", UserId: 4, CarClassId: 4011)],
+            Drivers = [new DriverEntry(13, "Chris", UserId: 1, CarClassId: 4011), new DriverEntry(23, "C", UserId: 4, CarClassId: 4011)],
         };
         Assert.Null(FastestClassLap.From(oneClass, 2));
         Assert.Null(FastestClassLap.From(null, 2));
-        Assert.Null(FastestClassLap.From(Motegi([new QualifiedEntry(23, 1, 1, 98.2961)]), double.NaN));
+        Assert.Null(FastestClassLap.From(Motegi(null, Quali), double.NaN));
     }
+
+    private static (double, string) Of(SessionInfo info) => FastestClassLap.From(info, 2) is { } l ? (l.BestS, l.Session) : (0, "");
 }
