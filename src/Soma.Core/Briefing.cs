@@ -8,7 +8,7 @@ namespace Soma;
 /// <param name="GapToWinner">How much slower than the winner he usually is, all races (12-11: 0.012).</param>
 /// <param name="LapsBeforeGreen">Laps of fuel used before the green: this track's, else its kind's.</param>
 /// <param name="DriveThroughS">Pit lane at the limit, no stop, from his stops here (every car's until he has 3).</param>
-/// <param name="OverallLeaderLapS">Multiclass (12-14): the fastest class's lap, when he gave it; the overall leader ends
+/// <param name="OverallLeaderLapS">Multiclass (12-14): the fastest class's lap, as he typed it or from qualifying (01-01); the overall leader ends
 /// the race, and he runs the laps he can start before it finishes.</param>
 internal sealed record BriefingInputs(
     double? TypicalLapS, double? BestLapS, double? LitresPerLap, double TankL,

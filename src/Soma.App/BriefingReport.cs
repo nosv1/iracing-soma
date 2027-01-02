@@ -113,9 +113,17 @@ internal sealed record BriefingFacts(
     public BriefingInputs Inputs() =>
         new(Typical, Best, PerLap, TankL, LeadersLap, FastestLeader, Gap, BeforeGreen.Laps, DriveThrough);
 
-    /// <summary>The fastest class's lap as he typed it (12-14, his: multiclass, the overall leader ends the race); null:
-    /// his class's leaders.</summary>
+    /// <summary>The fastest class's lap (12-14, his: multiclass, the overall leader ends the race): as he typed it, else from
+    /// qualifying (<see cref="FromQuali"/>, 01-01); null: his class's leaders.</summary>
     public double? OverallLeaderLapS { get; init; }
+
+    /// <summary>Where <see cref="OverallLeaderLapS"/> came from when he didn't type it: the pole, the percent over it.</summary>
+    public FastestClassLap? FromQuali { get; init; }
+
+    /// <summary>How the rows say where the fastest class's lap came from.</summary>
+    public string OverallLeaderSource => FromQuali is { } q
+        ? $"from qualifying, pole {Num.Lap(q.PoleS)} + {Num.F(q.RacePercent, 1)} %"
+        : "you gave";
 
     /// <summary>For the race's length: the overall leader's lap when he gave it, else the leaders here. Only the length
     /// (laps, one more lap); the box-ahead call stays with his class leader.</summary>
@@ -204,6 +212,10 @@ internal sealed record BriefingReport(
 
     /// <summary>His typical lap here: the race trace's zero (a lap with no stops).</summary>
     public double? TypicalLapS { get; init; }
+
+    /// <summary>Multiclass: the fastest class's lap Soma has from qualifying (pole + the setting's percent), shown in its box
+    /// until he types one (01-01); null in one class or before a qualifying time.</summary>
+    public double? QualiLeaderLapS { get; init; }
 
     public static BriefingReport Build(BriefingFacts facts, RaceLength length, RacePlan? plan, double reserveLaps)
     {

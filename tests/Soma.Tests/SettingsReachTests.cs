@@ -45,6 +45,7 @@ public class SettingsReachTests
         ["qualiExitBufferS"] = "the briefing's sums (BriefingSource)",
         ["fuelCostSPerKg"] = "the Debrief tab, and the briefing's tyre plan until the fuel plan measures it",
         ["savingLapPercent"] = "the briefing's pace and burn, and the live priors from them (12-29)",
+        ["fastestClassRacePercent"] = "the briefing's Fastest class lap from qualifying (BriefingSource, 01-01)",
         ["debriefSlowPercent"] = "the Debrief tab, and the briefing's run plans (one definition of a run)",
         ["runMinLaps"] = "the briefing's run plans (BriefingSource)",
         ["fuelPlanGapKg"] = "the briefing's run plans (BriefingSource)",

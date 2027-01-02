@@ -220,6 +220,11 @@ and voice requests are off, said in the log and under the question key on the pa
   in an event with no qualifying (iRacing gives no list, ever), the field is listed by iRating. Each driver also has a licence and
   safety rating, and a rank by iRating in the class with an arrow against the grid: ▲3 starts three places ahead of the rank, ▼3
   behind (12-25, his). AI drivers and some hosted sessions have no licence ("R 0.00", "R 0.01"): none shown.
+- **The fastest class's lap in the briefing** (01-01, his: "i dont ever need to input it unless soma doesn't know it"): in a
+  multiclass field, once qualifying has a time, the pole (`QualifyResultsInfo`, else the qualifying session's results) 2 % slower
+  (a setting, Pits & fuel, Race plan: his four multiclass races' top three of the fastest class ran 1.7 to 2.3 % off pole).
+  `FastestClassLap` works it out; it's the Fastest class box's grey number and the plan's overall leader until he types one,
+  and a new pole (`status.fastestClassPoleS`) redraws the briefing. A lap he types wins, and only his is saved with a plan.
 - **The safety rating in the briefing** (12-25, his): the last row of the race plan, in a loaded official session, for its track and car:
   his licence, the rating he wants, the incidents it allows over the race length on the page (laps × turns ÷ corners per incident) and
   the laps per incident. `BriefingRows.SafetyRow` uses the live call's sum (`IncidentWatch.For`); a timed race uses the plan's laps, the grid's
