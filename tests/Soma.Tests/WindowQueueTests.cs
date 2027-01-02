@@ -109,4 +109,43 @@ public class WindowQueueTests
         Assert.Equal(best, queue.Due(At(41, 0.0, newLap: true), [], alongside: true));
         Assert.Equal(0, queue.Count);
     }
+
+    /// <summary>A call longer than every window here (short ovals, 12-10): said at the start of the longest, not the shorter. A 30 s
+    /// lap with windows of 0.6 s (0.10 to 0.12) and 1.5 s (0.50 to 0.55); "5 minutes left in practice" is 1.8 s.</summary>
+    [Theory]
+    [InlineData(0.105, false)]
+    [InlineData(0.505, true)]
+    public void ALongCallGoesInTheLongestWindow(double lapDist, bool said)
+    {
+        var queue = new WindowQueue();
+        queue.Hold(new TimeLeftFact(300, SessionType.Practice, Gridding: false), 0);
+        StraightWindow[] oval = [new(0.10, 0.12), new(0.50, 0.55)];
+        Assert.Equal(said, queue.Due(At(1, lapDist, lastLapS: 30), oval, alongside: false) is not null);
+    }
+
+    /// <summary>A pit call waiting for its moment goes stale <see cref="CarPitsFact.StaleAfterS"/> after the car was to be out (40 s):
+    /// he can see by then. Kept to 44.9, gone at 45.1; a car alongside keeps it from being said.</summary>
+    [Theory]
+    [InlineData(44.9, 1)]
+    [InlineData(45.1, 0)]
+    public void APitCallGoesStaleAfterTheCarIsOut(double t, int held)
+    {
+        var queue = new WindowQueue();
+        queue.Hold(new CarPitsFact(CarPitsMoment.Leaving, 1, 8, 2, StopKind.Unknown, new CarExit(40, 6, 0)), 30);
+        _ = queue.Due(At(t, 0.1), [], alongside: true);
+        Assert.Equal(held, queue.Count);
+    }
+
+    /// <summary>A car that went in is held through the pit-road flag's <see cref="CarPitsWatch.FlickerS"/> flicker, then only while it's
+    /// on pit road (car 1 isn't in the session here): kept 2 s after, gone 4 s after.</summary>
+    [Theory]
+    [InlineData(12, 1)]
+    [InlineData(14, 0)]
+    public void AWentInCallOutlivesTheFlagsFlicker(double t, int held)
+    {
+        var queue = new WindowQueue();
+        queue.Hold(new CarPitsFact(CarPitsMoment.Entered, 1, 8, 2, StopKind.Unknown, new CarExit(60, 6, 0)), 10);
+        _ = queue.Due(At(t, 0.1), [], alongside: true);
+        Assert.Equal(held, queue.Count);
+    }
 }
