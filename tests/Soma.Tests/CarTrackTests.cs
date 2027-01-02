@@ -16,6 +16,9 @@ public class CarTrackTests
         public double T { get; private set; }
         public uint Flags { get; set; }
 
+        /// <summary>iRacing's estimated-time clock for the car (CarIdxEstTime), seconds; -1 none.</summary>
+        public double EstS { get; set; } = -1;
+
         public void Run(double seconds, double mps, bool pit = false, TrackSurface surface = TrackSurface.OnTrack, bool caution = false,
             double lastLapS = -1, double dt = 0.1)
         {
@@ -46,7 +49,7 @@ public class CarTrackTests
         private void Frame(bool pit, TrackSurface surface, bool caution, double lastLapS)
         {
             int laps = (int)Math.Floor(_pos) - 1;
-            Track.Update(new CarTick(laps, _pos - Math.Floor(_pos), 1, pit, (int)surface, lastLapS, Flags),
+            Track.Update(new CarTick(laps, _pos - Math.Floor(_pos), 1, pit, (int)surface, lastLapS, Flags, EstS),
                 new TickContext(T, caution, LengthM, PitLimitMps: 20), default);
         }
     }
@@ -96,6 +99,72 @@ public class CarTrackTests
         Assert.Equal((0.9304, 0.991), (Math.Round(stop.InPct, 6), Math.Round(stop.OutPct, 6)));
         Assert.Equal(0.1, stop.BoxInS!.Value, 6);
         Assert.Equal(-0.15, stop.LaunchS!.Value, 6);
+        Assert.Null(stop.OutEstS); // out at 0.991: the clock wraps at the line, so not taken
+    }
+
+    /// <summary>iRacing's clock at the exit (12-14, as live learning reads it), when the exit isn't at the line: out at 0.441, 44 s.</summary>
+    [Fact]
+    public void TheExitClockIsTakenOffTheLine()
+    {
+        var car = new Drive(0.35);
+        car.Run(5, 50);
+        car.Run(5, 20, pit: true, surface: TrackSurface.ApproachingPits);
+        car.Run(10, 0, pit: true, surface: TrackSurface.InPitStall);
+        car.Run(5, 20, pit: true, surface: TrackSurface.ApproachingPits);
+        car.EstS = 44;
+        car.Run(0.1, 50);
+        Assert.Equal(44, Assert.Single(car.Track.Stops).OutEstS);
+    }
+
+    /// <summary>His own stop is replaced with what only his car reports; only the stop it is, by its time in.</summary>
+    [Fact]
+    public void HisStopIsReplacedByItsTimeIn()
+    {
+        CarTrack track = Stop().Track;
+        StopRow stop = track.Stops[0];
+        track.ReplaceLastStop(stop with { StoppedS = 1 });
+        Assert.Equal(1, track.Stops[0].StoppedS);
+        Assert.Throws<InvalidOperationException>(() => track.ReplaceLastStop(stop with { InAtS = 99 }));
+        Assert.Throws<InvalidOperationException>(() => new Drive(0.5).Track.ReplaceLastStop(stop));
+    }
+
+    /// <summary>Each lap says if it had a caution or a stop: lap 2 a caution, lap 3 a stop (10 s down pit road), lap 4 a 2 s blip
+    /// onto it (not a pit lap, 12-19).</summary>
+    [Fact]
+    public void ALapSaysItsCautionAndItsStop()
+    {
+        var car = new Drive(0.9);
+        car.Run(160, 50);
+        car.Run(1, 50, caution: true);
+        car.Run(59, 50);
+        car.Run(10, 20, pit: true, surface: TrackSurface.ApproachingPits);
+        car.Run(92, 50);
+        car.Run(2, 50, pit: true, surface: TrackSurface.ApproachingPits);
+        car.Run(98, 50);
+        car.Track.Finish(null);
+        Assert.Equal([(1, false, false), (2, true, false), (3, false, true), (4, false, false)],
+            car.Track.Laps.Take(4).Select(l => (l.Lap, l.Caution, l.PitRoad)));
+    }
+
+    /// <summary>A stop's loss over the pit stretch (12-19, his), here 0.9 across the line to 0.1: a green pass is 1000 m at 50 m/s,
+    /// 20 s; the stop lap's is 3 s to pit entry, 5 to the box, 30 stopped, 10 to the exit and 11 to 0.1, 59 s: 39 s lost. Under a
+    /// caution it costs places, not time: no loss.</summary>
+    [Theory]
+    [InlineData(false, 39.0)]
+    [InlineData(true, null)]
+    public void AStopsLossIsItsPassAgainstTheGreenOnes(bool caution, double? lossS)
+    {
+        var car = new Drive(0.5);
+        car.Run(338, 50);
+        car.Run(5, 50);
+        car.Run(5, 20, pit: true, surface: TrackSurface.ApproachingPits);
+        car.Run(30, 0, pit: true, surface: TrackSurface.InPitStall, caution: caution);
+        car.Run(10, 20, pit: true, surface: TrackSurface.ApproachingPits);
+        car.Run(25, 50);
+        car.Track.Finish(new PitStretch(0.9, 0.1));
+        double? loss = Assert.Single(car.Track.Stops).LossS;
+        Assert.Equal(lossS.HasValue, loss.HasValue);
+        Assert.Equal(lossS ?? 0, loss ?? 0, 1);
     }
 
     /// <summary>Box in and launch only for one clean halt (12-11): pushed back 2 m (over <see cref="CarTrack.ReverseM"/>), or two
@@ -156,19 +225,20 @@ public class CarTrackTests
         Assert.Equal(0u, car.Track.NewFlags);
     }
 
-    /// <summary>His median green lap: laps 2 to 4 at 102, 98 and 101 s (lap 1, 100 s, is a standing start and left out): 101.</summary>
+    /// <summary>His median green lap: laps 2 to 5 at 102, 98, 101 and 97 s (lap 1, 100 s, is a standing start and left out): the
+    /// middle two, 98 and 101, 99.5.</summary>
     [Fact]
     public void TheMedianGreenLapLeavesLapOneOut()
     {
         var car = new Drive(0.9);
         car.Run(110, 50);
-        foreach (double lapS in new[] { 102.0, 98, 101 })
+        foreach (double lapS in new[] { 102.0, 98, 101, 97 })
         {
             car.Run(lapS, LengthM / lapS);
         }
         car.Run(1, 50);
         car.Track.Finish(null);
-        Assert.Equal(101.0, car.Track.MedianGreenLapS()!.Value, 2);
+        Assert.Equal(99.5, car.Track.MedianGreenLapS()!.Value, 2);
     }
 
     /// <summary><see cref="AStopDrivenInIsTimed"/>'s stop, pushed back 2 m in the box or with a creep between two halts.</summary>
