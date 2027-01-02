@@ -322,19 +322,22 @@ internal static class Program
         }
         catch (System.Net.HttpListenerException e)
         {
-            // Two Somas would both talk: this one stops. If it's Soma there, show its window.
+            // Two Somas would both talk: this one stops. If it's Soma there, show its window, but not from a dotnet watch restart
+            // (01-01: each code change while the release Soma ran opened another window, 11 by 19:08).
             Log.Error($"{WebUi.Url} is taken: Soma is already running, opening its window. This one stops", e);
-            OpenSettingsPage(force: true);
+            OpenSettingsPage(force: !IsWatchRestart(Environment.GetEnvironmentVariable("DOTNET_WATCH_ITERATION")));
             return null;
         }
     }
+
+    /// <summary>A start by dotnet watch after a code change (its iteration 2 on); not its first start, not a plain start.</summary>
+    internal static bool IsWatchRestart(string? watchIteration) => watchIteration is not null && watchIteration != "1";
 
     /// <summary>Opens the settings page in the default browser. Under dotnet watch only on the
     /// first start, so a rebuild doesn't open another tab (the open page reconnects itself).</summary>
     private static void OpenSettingsPage(bool force = false)
     {
-        string? iteration = Environment.GetEnvironmentVariable("DOTNET_WATCH_ITERATION");
-        if (!force && iteration is not null && iteration != "1")
+        if (!force && IsWatchRestart(Environment.GetEnvironmentVariable("DOTNET_WATCH_ITERATION")))
         {
             return;
         }

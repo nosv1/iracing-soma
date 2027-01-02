@@ -61,4 +61,13 @@ public class OpenPagesTests
         pages.Closed(null); // a page from before this: nothing to forget
         Assert.True(pages.Any(Now));
     }
+
+    /// <summary>01-01: with the release Soma on the port, every dotnet watch restart opened its window again (11 by 19:08). Only a
+    /// plain start or watch's first opens one.</summary>
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("1", false)]
+    [InlineData("2", true)]
+    [InlineData("14", true)]
+    public void AWatchRestartOpensNoWindow(string? iteration, bool restart) => Assert.Equal(restart, Program.IsWatchRestart(iteration));
 }
