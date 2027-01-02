@@ -1,0 +1,200 @@
+namespace Soma.Tests;
+
+/// <summary>One car through a session as races.db reads it (01-02, mutation testing's holes: run alone, 39 %; its tests were the
+/// goldens, which Stryker can't run). A 5 km lap, 50 m/s on track (a 100 s lap, 0.01 of the lap a second), 20 m/s on pit road
+/// (the limit), frames every 0.1 s unless said.</summary>
+public class CarTrackTests
+{
+    private const double LengthM = 5000;
+
+    /// <summary>The car: <c>pos</c> is laps from the line (0.9 is 90 % into the grid lap), the lap count iRacing gives with it.</summary>
+    private sealed class Drive(double startPos)
+    {
+        private double _pos = startPos;
+
+        public CarTrack Track { get; } = new(1, 2, 5, LineGrid.For(LengthM));
+        public double T { get; private set; }
+        public uint Flags { get; set; }
+
+        public void Run(double seconds, double mps, bool pit = false, TrackSurface surface = TrackSurface.OnTrack, bool caution = false,
+            double lastLapS = -1, double dt = 0.1)
+        {
+            int frames = (int)Math.Round(seconds / dt);
+            for (int i = 0; i < frames; i++)
+            {
+                T += dt;
+                _pos += mps * dt / LengthM;
+                Frame(pit, surface, caution, lastLapS);
+            }
+        }
+
+        /// <summary>One frame <paramref name="metres"/> back (an overshot box pushed back), still on pit road.</summary>
+        public void Back(double metres)
+        {
+            T += 0.1;
+            _pos -= metres / LengthM;
+            Frame(pit: true, TrackSurface.InPitStall, caution: false, lastLapS: -1);
+        }
+
+        /// <summary>One frame out of the world (-1): a tow or a disconnect.</summary>
+        public void Gone()
+        {
+            T += 0.1;
+            Track.Update(new CarTick(-1, -1, 0, false, (int)TrackSurface.NotInWorld, -1, Flags), new TickContext(T, false, LengthM, 20), default);
+        }
+
+        private void Frame(bool pit, TrackSurface surface, bool caution, double lastLapS)
+        {
+            int laps = (int)Math.Floor(_pos) - 1;
+            Track.Update(new CarTick(laps, _pos - Math.Floor(_pos), 1, pit, (int)surface, lastLapS, Flags),
+                new TickContext(T, caution, LengthM, PitLimitMps: 20), default);
+        }
+    }
+
+    /// <summary>Laps from the line crossings, interpolated across the wrap (his formula, 10-16). Frames every 0.3 s: the start line
+    /// falls between 0.999 at 9.9 s and 0.002 at 10.2 s, so 10.2 − 0.002 × 0.3 ÷ 0.003 = 10.0; lap 1 crosses at 110.0, 100.0 s. The
+    /// grid lap (-1 to 0) times nothing; lap 2, not posted, waits for the end of the session.</summary>
+    [Fact]
+    public void LapsAreTimedFromTheCrossings()
+    {
+        var car = new Drive(0.9);
+        car.Run(215, 50, dt: 0.3);
+        car.Track.Finish(null);
+        Assert.Equal([1, 2], car.Track.Laps.Select(l => l.Lap));
+        LapRow lap1 = car.Track.Laps[0];
+        Assert.Equal(110.0, lap1.CrossedAtS, 6);
+        Assert.Equal(100.0, lap1.LapTimeS!.Value, 6);
+        Assert.False(lap1.Official);
+    }
+
+    /// <summary>iRacing posts its time a second or two after the line: taken when it comes within <see cref="CarTrack.OfficialWaitS"/>,
+    /// else the crossings' time stays.</summary>
+    [Theory]
+    [InlineData(1, true, 99.95)]
+    [InlineData(9, false, 100.0)]
+    public void IRacingsTimeIfItComesInTime(double postedAfterS, bool official, double lapS)
+    {
+        var car = new Drive(0.9);
+        car.Run(110.05, 50);
+        car.Run(postedAfterS, 50);
+        car.Run(1, 50, lastLapS: 99.95);
+        car.Track.Finish(null);
+        LapRow lap1 = Assert.Single(car.Track.Laps);
+        Assert.Equal((official, lapS), (lap1.Official, Math.Round(lap1.LapTimeS!.Value, 6)));
+    }
+
+    /// <summary>A stop driven in from the track: in at 0.9304 (5.1 s), halted in the box at 0.95 (10.1 s), 30 s still, off at 40.1
+    /// s, out at 0.991 (50.1 s). Box in: 5.0 s to the halt less 98 m at 20 m/s, 0.1; launch: 10.0 s less 203 m at the limit, −0.15.</summary>
+    [Fact]
+    public void AStopDrivenInIsTimed()
+    {
+        StopRow stop = Assert.Single(Stop().Track.Stops);
+        Assert.True(stop.FromTrack);
+        Assert.False(stop.Caution);
+        Assert.Equal(1, stop.Lap);
+        Assert.Equal((5.1, 50.1, 45.0, 30.0), (Math.Round(stop.InAtS, 6), Math.Round(stop.OutAtS, 6), Math.Round(stop.LaneS, 6), Math.Round(stop.StoppedS, 6)));
+        Assert.Equal((0.9304, 0.991), (Math.Round(stop.InPct, 6), Math.Round(stop.OutPct, 6)));
+        Assert.Equal(0.1, stop.BoxInS!.Value, 6);
+        Assert.Equal(-0.15, stop.LaunchS!.Value, 6);
+    }
+
+    /// <summary>Box in and launch only for one clean halt (12-11): pushed back 2 m (over <see cref="CarTrack.ReverseM"/>), or two
+    /// halts (a creep between), neither is timed; the stop itself still is.</summary>
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void NoBoxTimesForAMissedBox(bool pushedBack, bool twoHalts)
+    {
+        StopRow stop = Assert.Single(Stop(pushedBack, twoHalts).Track.Stops);
+        Assert.Null(stop.BoxInS);
+        Assert.Null(stop.LaunchS);
+        Assert.Equal(45.0, stop.LaneS, 6);
+    }
+
+    /// <summary>A caution during the stop marks it (its loss is places, not lap time).</summary>
+    [Fact]
+    public void ACautionInTheStopMarksIt() => Assert.True(Assert.Single(Stop(caution: true).Track.Stops).Caution);
+
+    /// <summary>A car that appears in its stall (getting in) didn't drive in: not from the track, no box times.</summary>
+    [Fact]
+    public void AppearingInTheStallIsNotFromTheTrack()
+    {
+        var car = new Drive(0.95);
+        car.Run(20, 0, pit: true, surface: TrackSurface.InPitStall);
+        car.Run(10, 20, pit: true, surface: TrackSurface.ApproachingPits);
+        car.Run(1, 50);
+        StopRow stop = Assert.Single(car.Track.Stops);
+        Assert.False(stop.FromTrack);
+        Assert.Null(stop.BoxInS);
+    }
+
+    /// <summary>Under <see cref="CarTrack.MinLaneS"/> on pit road is a blip (12-19), and a tow (out of the world) isn't a stop.</summary>
+    [Fact]
+    public void ABlipOrATowIsNoStop()
+    {
+        var blip = new Drive(0.5);
+        blip.Run(2, 50, pit: true, surface: TrackSurface.ApproachingPits);
+        blip.Run(1, 50);
+        Assert.Empty(blip.Track.Stops);
+        var towed = new Drive(0.93);
+        towed.Run(5, 20, pit: true, surface: TrackSurface.ApproachingPits);
+        towed.Gone();
+        towed.Run(1, 50);
+        Assert.Empty(towed.Track.Stops);
+    }
+
+    /// <summary>The flags that turned on this frame, not those still on.</summary>
+    [Fact]
+    public void NewFlagsAreTheOnesThatTurnedOn()
+    {
+        var car = new Drive(0.5) { Flags = 0b01 };
+        car.Run(0.1, 50);
+        car.Flags = 0b11;
+        car.Run(0.1, 50);
+        Assert.Equal(0b10u, car.Track.NewFlags);
+        car.Run(0.1, 50);
+        Assert.Equal(0u, car.Track.NewFlags);
+    }
+
+    /// <summary>His median green lap: laps 2 to 4 at 102, 98 and 101 s (lap 1, 100 s, is a standing start and left out): 101.</summary>
+    [Fact]
+    public void TheMedianGreenLapLeavesLapOneOut()
+    {
+        var car = new Drive(0.9);
+        car.Run(110, 50);
+        foreach (double lapS in new[] { 102.0, 98, 101 })
+        {
+            car.Run(lapS, LengthM / lapS);
+        }
+        car.Run(1, 50);
+        car.Track.Finish(null);
+        Assert.Equal(101.0, car.Track.MedianGreenLapS()!.Value, 2);
+    }
+
+    /// <summary><see cref="AStopDrivenInIsTimed"/>'s stop, pushed back 2 m in the box or with a creep between two halts.</summary>
+    private static Drive Stop(bool pushedBack = false, bool twoHalts = false, bool caution = false)
+    {
+        var car = new Drive(0.88);
+        car.Run(5, 50);
+        car.Run(5, 20, pit: true, surface: TrackSurface.ApproachingPits);
+        if (pushedBack)
+        {
+            car.Run(14.9, 0, pit: true, surface: TrackSurface.InPitStall);
+            car.Back(2);
+            car.Run(15, 0, pit: true, surface: TrackSurface.InPitStall, caution: caution);
+        }
+        else if (twoHalts)
+        {
+            car.Run(14, 0, pit: true, surface: TrackSurface.InPitStall);
+            car.Run(1, 2, pit: true, surface: TrackSurface.InPitStall);
+            car.Run(15, 0, pit: true, surface: TrackSurface.InPitStall, caution: caution);
+        }
+        else
+        {
+            car.Run(30, 0, pit: true, surface: TrackSurface.InPitStall, caution: caution);
+        }
+        car.Run(10, 20, pit: true, surface: TrackSurface.ApproachingPits);
+        car.Run(1, 50);
+        return car;
+    }
+}
