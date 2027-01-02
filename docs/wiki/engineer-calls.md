@@ -276,7 +276,8 @@ paces against mine". `Approach.cs`.
 - **Before the engineer** (12-30, his, Motegi 12-29: "Lapping cars got delayed until after the radio call"): this count, the
   lapping car's and the hot lap's go on a line of their own (`CallScheduler.IsCarComing`, `Engineer`): they wait for no engineer line
   queued or rendering, and cut off one playing, which then moves to its next spot (a lap call) or is said again after, as when the
-  spotter cuts it. The spotter still cuts off anything; a count waits for the spotter and for the count before it. At Motegi
+  spotter cuts it. The spotter still cuts off anything; a count waits for the spotter and for the count before it (a line of its
+  own voice before it doesn't count against the 5 s it waits, 01-01). At Motegi
   "2 prototypes approaching, 4 seconds" and "3 seconds" waited behind four strategy lines, 6.5 and 7.8 s late.
 - **Rendered ahead:** a string of up to 8, of prototypes or of faster cars, and "Hot lap behind" at each second, are clips made at
   start-up (12-30: at Motegi "6 prototypes approaching" took 1.9 s to render, and the spotter cut it as the first of them came by).

@@ -176,6 +176,14 @@ clip, and hands a question to `Pipeline.Ask`. On the next frame it's an `AnswerF
 your requests; no match is the Say again row), scheduled like any call: "When asked" says it at once, "Call window" holds it
 in the window queue, rendered while it waits and said at his next line if no window opens (`WindowQueue`, like best laps).
 Either way its text is worked out again as it's said (`Pipeline.Measured`), as gaps are. No session: "No session yet."
+Every question also goes on the Ask tab's **Heard this run** list (01-01, his: "need a cleaner way to see requests that didn't
+get triggered"; `HeardLog`, 500 kept, apart from What Soma said's 200): the ones with no request first, each with ▶ for its clip
+(`/api/heard/clip?n=`, by its number in the list, never a path from the page) and "Add to…" to put its words on a request or a
+new one; then every question, newest first.
+An answer (Say again too) is never given up on (01-01, his: "requests need to never get thrown away"): it has its own queue in
+`Engineer`, taken before any other engineer line, and waits for the air however long it takes (two minutes at most: then the audio
+is stuck, and the log says so). Any other engineer line is dropped after 5 s held by another voice, the engineer's own line
+before it not counted (01-01: a 6 s gap call dropped the "Say again" after it at 21:17; 83 lines so in 12 days, "Box in 5" among them).
 The model is `voices/ggml-small.en-q8_0.bin` (small.en at 8 bits: the same words on his clips, faster), fetched once by `WhisperModel` if it's missing (size and SHA-256 checked); none,
 and voice requests are off, said in the log and under the question key on the panel.
 
@@ -224,7 +232,8 @@ and voice requests are off, said in the log and under the question key on the pa
   multiclass field, the field's best lap in the latest session with one (practice, qualifying, the race; his: "use the latest best
   gtp lap ... update it in real time"; `QualifyResultsInfo` when no session has a time) 2 % slower (a setting, Pits & fuel, Race
   plan: his four multiclass races' top three of the fastest class ran 1.7 to 2.3 % off pole). `FastestClassLap` works it out from
-  the session info, never stored; it's the Fastest class box's grey number and the plan's overall leader until he types one ("n/a"
+  the session info, never stored; it's the Fastest class box's grey number, the real best and the percent beside it (his: "I want to see the real one and the one
+  we're using"), and the plan's overall leader until he types one ("n/a"
   with one class or no lap yet), and a new best (`status.fastestClassBestS`) redraws the briefing. A lap he types wins, and only
   his is saved with a plan.
 - **The safety rating in the briefing** (12-25, his): the last row of the race plan, in a loaded official session, for its track and car:

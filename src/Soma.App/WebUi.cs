@@ -16,6 +16,9 @@ internal sealed class WebUi : IDisposable
     /// <summary>This session's drivers, for the Ask tab's checks (12-28); none before a session loads.</summary>
     public Func<IReadOnlyList<DriverEntry>>? Drivers { get; set; }
 
+    /// <summary>His questions this run, for the Ask tab's Heard list and its clips (01-01); null until Program sets it.</summary>
+    public HeardLog? Heard { get; set; }
+
     /// <summary>The pit wall's sessions and timelines (12-30); null until Program sets it.</summary>
     public PitWallSource? PitWall { get; set; }
 
@@ -379,6 +382,9 @@ internal sealed class WebUi : IDisposable
                 Respond(context, 200, "application/json", JsonSerializer.Serialize(
                     sid > 0 ? _straights(straightsId).Select(w => new { start = w.Start, end = w.End }) : [], SettingsStore.Json));
                 break;
+            case "/api/heard/clip":
+                RespondHeardClip(context);
+                break;
             case "/api/state":
                 Volatile.Write(ref _lastPageMs, Environment.TickCount64);
                 _pages.Seen(context.Request.QueryString["page"], Environment.TickCount64);
@@ -467,6 +473,27 @@ internal sealed class WebUi : IDisposable
     }
 
     /// <summary>The race briefing tab (Chris, 12-11): the tracks and cars in races.db, or one's briefing.</summary>
+    /// <summary>A question's clip by its number in the Heard list (01-01): the page names no file, so it can't ask for another.</summary>
+    private void RespondHeardClip(HttpListenerContext context)
+    {
+        bool numbered = long.TryParse(context.Request.QueryString["n"], System.Globalization.NumberStyles.Integer,
+            System.Globalization.CultureInfo.InvariantCulture, out long seq);
+        if (!numbered || Heard?.ClipOf(seq) is not { } wav || !File.Exists(wav))
+        {
+            Respond(context, 404, "text/plain", "no such clip");
+            return;
+        }
+        try
+        {
+            Respond(context, 200, "audio/wav", File.ReadAllBytes(wav));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Error($"question clip not read: {wav}", e);
+            Respond(context, 500, "text/plain", "clip not read");
+        }
+    }
+
     private void RespondBriefing(HttpListenerContext context, string path)
     {
         try

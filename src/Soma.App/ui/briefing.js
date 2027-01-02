@@ -337,7 +337,10 @@
       if (!useTyped) showLength(b);
       showRun(b);
       $("bf-tank").placeholder = b.tankL ? String(+b.tankL.toFixed(1)) : "";
-      $("bf-lead").placeholder = b.sessionLeaderLapS ? lapText(b.sessionLeaderLapS) : "n/a"; // Soma's from the session until he types one (01-01)
+      // Soma's from the session until he types one; beside it the real best and the percent on it (01-01, his).
+      const sl = b.sessionLeader;
+      $("bf-lead").placeholder = sl ? lapText(sl.lapS) : "n/a";
+      $("bf-leadsrc").textContent = sl ? `· ${sl.className || "fastest class"} best ${lapText(sl.bestS)} in ${sl.session.toLowerCase()} + ${+sl.racePercent.toFixed(1)} %` : "";
       reach = { tankL: b.tankL, perLap: b.litresPerLap, lapS: b.typicalLapS, fullL: b.fullTankL };
       showReach();
       $("bf-green").placeholder = Number.isFinite(b.beforeGreenLaps) ? String(+b.beforeGreenLaps.toFixed(2)) : "";

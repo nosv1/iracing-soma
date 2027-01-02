@@ -214,8 +214,9 @@ internal sealed record BriefingReport(
     public double? TypicalLapS { get; init; }
 
     /// <summary>Multiclass: the fastest class's lap Soma has from the loaded session (its latest best + the setting's percent),
-    /// shown in its box until he types one (01-01); null in one class or before anyone has a time.</summary>
-    public double? SessionLeaderLapS { get; init; }
+    /// shown in its box until he types one, the best and the percent beside it (01-01, his: "I want to see the real one and the
+    /// one we're using"); null in one class or before anyone has a time.</summary>
+    public FastestClassLap? SessionLeader { get; init; }
 
     public static BriefingReport Build(BriefingFacts facts, RaceLength length, RacePlan? plan, double reserveLaps)
     {

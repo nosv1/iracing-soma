@@ -274,7 +274,8 @@ any road course, the sim live, the page open on What Soma said.
 | Out of the car, before driving | hold the key: "car ahead" | What Soma said: `"Car ahead." → car ahead` from you, then "No session yet." if iRacing hasn't loaded a session, else the answer |
 | On track, a car ahead | each starting request, one per straight: car ahead, gap ahead, gap behind, race update, fuel update, strategy update | each heard right (What Soma said, `"..." → request`); the answer after it, from the race then; **the time from letting go to the answer** (the log: `question clip:` to `engineer:`, its `heard in N ms` and `rendered in N ms`) |
 | On track | "Note, the car feels loose in turn 3" | `Note: The car feels loose in turn 3` in What Soma said; nothing said back; a .txt beside the clip with the words |
-| On track | something no request has, e.g. "where's the leader" | `→ no request has those words`, then "Say again" |
+| On track | something no request has, e.g. "where's the leader" | `→ no request has those words`, then "Say again", said even straight after a long engineer line (01-01) |
+| After | the Ask tab, Heard this run | every question of the race, the ones with no request first; ▶ plays the clip; "Add to…" puts its words on the request picked |
 | On track | a long one in a corner (to feel the timing) | whether at once is right, or the call window would be better (his call: "if I start getting mad or not listening enough during corners") |
 | After | nothing | iRacing's frame rate held while Soma heard (his bar: above 50 FPS); each clip has its .txt |
 

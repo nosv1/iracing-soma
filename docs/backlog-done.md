@@ -6,6 +6,15 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 01-01
 
+- **Answers never thrown away; Heard this run** (built 01-01 night on `claude/requests-never-dropped`, his asks after the Motegi race;
+  never on the backlog). An answer (Say again too) has its own queue before any other engineer line and waits for the air however
+  long (21:17 that night: "Say again" dropped behind a 6 s gap call); every line's 5 s wait no longer counts its own voice's line before
+  it (83 lines dropped so in 12 days, "Box in 5" twice). The Ask tab's Heard this run: every question, the ones with no request first,
+  with the clip and Add to. The Fastest class box shows the real best and the percent beside it. As he gave them:
+
+  - (01-01, his) "requests need to never get thrown away"; "need a cleaner way to see requests that didn't get triggered"; "The
+    fastest class lap needs to show the percent slower and also the actual".
+
 - **Fastest class lap from the session** (built 01-01 on `claude/quali-fastest-class`, his design in chat that evening, "release when
   done"; never on the backlog). The briefing's Fastest class box shows Soma's lap greyed: the field's best lap in the latest session
   with one (practice, qualifying, then the race, live), 2 % slower (a setting; his four multiclass races' fastest class ran 1.7 to

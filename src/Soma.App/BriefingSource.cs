@@ -223,7 +223,7 @@ internal sealed class BriefingSource(string dbPath, Func<LiveCombo?>? live = nul
             Strategies = strategies,
             PitRule = rule,
             TypicalLapS = facts.Typical,
-            SessionLeaderLapS = fromSession?.LapS,
+            SessionLeader = fromSession,
             Confirmed = settings.StrategyConfirmed?.Holds(ask.TrackId, ask.CarId) == true || settings.RacePlans.Any(p => p.Is(ask.TrackId, ask.CarId)),
         };
     }

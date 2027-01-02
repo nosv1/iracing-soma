@@ -31,13 +31,14 @@ $total = if (Test-Path $totalFile) { [int](Get-Content $totalFile -TotalCount 1)
 $passed = 0; $failed = 0; $skipped = 0; $code = 1
 try {
     Set-Location $repo
-    "build, then the $tier tests, $(Get-Date -Format 'HH:mm:ss')" | Tee-Object -FilePath $Log
-    dotnet build Soma.slnx -c Release --disable-build-servers -v q 2>&1 | Tee-Object -FilePath $Log -Append
+    # UTF-8 throughout (Tee-Object writes UTF-16 in Windows PowerShell 5.1, and grep can't find the done line in that).
+    Set-Content -Path $Log -Value "build, then the $tier tests, $(Get-Date -Format 'HH:mm:ss')" -Encoding UTF8
+    dotnet build Soma.slnx -c Release --disable-build-servers -v q 2>&1 | ForEach-Object { Write-Host "$_"; Add-Content -Path $Log -Value "$_" -Encoding UTF8 }
     if ($LASTEXITCODE -ne 0) { throw "the build failed" }
     $filter = if ($Fast) { @("--filter", "Category!=Golden&Category!=Slow") } else { @() }
     dotnet test Soma.slnx -c Release --no-build --disable-build-servers --logger "console;verbosity=normal" @filter 2>&1 | ForEach-Object {
         $line = "$_"
-        Add-Content -Path $Log -Value $line
+        Add-Content -Path $Log -Value $line -Encoding UTF8
         if ($line -match '^\s+Passed ') { $passed++ }
         elseif ($line -match '^\s+Failed ') { $failed++; Write-Host $line -ForegroundColor Red }
         elseif ($line -match '^\s+Skipped ') { $skipped++ }
@@ -55,11 +56,11 @@ try {
     if ($passed + $failed + $skipped -gt 0) { Set-Content -Path $totalFile -Value ($passed + $failed + $skipped) }
 } catch {
     Write-Host $_ -ForegroundColor Red
-    Add-Content -Path $Log -Value "$_"
+    Add-Content -Path $Log -Value "$_" -Encoding UTF8
 } finally {
     $verdict = if ($code -eq 0) { "passed" } else { "FAILED" }
     $Host.UI.RawUI.WindowTitle = "Soma tests ($tier): $verdict, $passed passed, $failed failed"
-    Add-Content -Path $Log -Value "SOMA-TESTS-DONE exit=$code passed=$passed failed=$failed skipped=$skipped"
+    Add-Content -Path $Log -Value "SOMA-TESTS-DONE exit=$code passed=$passed failed=$failed skipped=$skipped" -Encoding UTF8
     Write-Host ""
     Write-Host "Soma tests ($tier) $verdict`: $passed passed, $failed failed, $skipped skipped. Log: $Log" -ForegroundColor $(if ($code -eq 0) { "Green" } else { "Red" })
     Read-Host "Enter closes this window" | Out-Null
