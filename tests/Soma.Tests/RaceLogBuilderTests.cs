@@ -59,6 +59,15 @@ public class RaceLogBuilderTests
         Assert.All(racing, l => Assert.False(l.Caution));
     }
 
+    /// <summary>A green minute at Motegi 01-01 (`motegi_green_minute`, 2000 to 2060 s of the 160 min race): his own frames give the
+    /// section marks, the ends of his flat-out runs (3) and where he braked (9).</summary>
+    [Fact]
+    public void HisFramesMarkTheSections()
+    {
+        RaceLog log = Read("motegi_green_minute");
+        Assert.Equal((3, 9), (log.SectionMarks.Sum(m => m.Ends), log.SectionMarks.Sum(m => m.Brakes)));
+    }
+
     /// <summary>Michigan ARCA 12-26 (`michigan_incidents_unposted`): his 4x at 680.1 s on lap 13, with where on the lap.</summary>
     [Fact]
     public void HisIncidentsAreRowsWithTheirLap()

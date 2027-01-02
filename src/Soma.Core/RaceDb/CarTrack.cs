@@ -308,7 +308,8 @@ internal sealed class CarTrack(int subSessionId, int sessionNum, int carIdx, Lin
         }
         return new CarTick(laps, pct, RawJson.IntAt(root, IrsdkVars.CarIdxPosition, idx) ?? 0,
             RawJson.BoolAt(root, IrsdkVars.CarIdxOnPitRoad, idx), RawJson.IntAt(root, IrsdkVars.CarIdxTrackSurface, idx) ?? -1,
-            RawJson.DoubleAt(root, "CarIdxLastLapTime", idx) ?? -1, unchecked((uint)(RawJson.LongAt(root, "CarIdxSessionFlags", idx) ?? 0)),
+            RawJson.DoubleAt(root, IrsdkVars.CarIdxLastLapTime, idx) ?? -1,
+            unchecked((uint)(RawJson.LongAt(root, IrsdkVars.CarIdxSessionFlags, idx) ?? 0)),
             RawJson.DoubleAt(root, IrsdkVars.CarIdxEstTime, idx) ?? -1);
     }
 }

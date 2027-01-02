@@ -12,6 +12,9 @@ recording (kept in the gitignored recordings/).
     python tests/recordings/trim_recording.py \
         recordings/20261020-120232 tests/recordings/rolling_start \
         --session 2 --start 70 --end 230
+
+Without --session, every session in the tick range (--min-tick, --max-tick) is kept, across a session change (01-02:
+SessionTime starts over at a new session, so only ticks can window one).
 """
 
 import argparse
@@ -35,9 +38,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("src", type=Path)
     parser.add_argument("dst", type=Path)
-    parser.add_argument("--session", type=int, required=True)
-    parser.add_argument("--start", type=float, required=True)
-    parser.add_argument("--end", type=float, required=True)
+    parser.add_argument("--session", type=int, default=None)
+    parser.add_argument("--start", type=float, default=float("-inf"))
+    parser.add_argument("--end", type=float, default=float("inf"))
     # A recording can hold two events with the same session number and times (Soma left
     # running across races): a tick range picks one.
     parser.add_argument("--min-tick", type=int, default=0)
@@ -63,11 +66,14 @@ def main() -> None:
                 frame = json.loads(line)
             except json.JSONDecodeError:
                 break  # a recording still being written ends in a half-written line
-            if frame[SESSION_NUM] != args.session:
+            if args.session is not None and frame[SESSION_NUM] != args.session:
                 continue
-            if not args.min_tick <= frame[SESSION_TICK] <= args.max_tick:
+            tick = frame[SESSION_TICK]
+            if args.session is None and tick <= args.max_tick:
+                event_ticks.add(tick)  # by ticks alone: the YAML in effect can come before the window
+            if not args.min_tick <= tick <= args.max_tick:
                 continue
-            event_ticks.add(frame[SESSION_TICK])
+            event_ticks.add(tick)
             if not args.start <= frame[SESSION_TIME] <= args.end:
                 continue
             f_out.write(json.dumps({k: frame[k] for k in keys if k in frame}) + "\n")

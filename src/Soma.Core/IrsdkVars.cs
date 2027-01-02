@@ -21,6 +21,7 @@ internal static class IrsdkVars
     public const string CarIdxOnPitRoad = "CarIdxOnPitRoad";
     public const string CarIdxEstTime = "CarIdxEstTime";
     public const string CarIdxSessionFlags = "CarIdxSessionFlags";
+    public const string CarIdxLastLapTime = "CarIdxLastLapTime";
     public const string CarLeftRight = "CarLeftRight";
     public const string IsOnTrack = "IsOnTrack";
     public const string SessionState = "SessionState";
@@ -28,6 +29,7 @@ internal static class IrsdkVars
     public const string LapLastLapTime = "LapLastLapTime";
     public const string TrackWetness = "TrackWetness";
     public const string Precipitation = "Precipitation";
+    public const string WeatherDeclaredWet = "WeatherDeclaredWet";
     public const string PlayerTireCompound = "PlayerTireCompound";
     public const string PlayerCarInPitStall = "PlayerCarInPitStall";
     /// <summary>The crew has him: from halting in his box to the end of the service, or of a penalty's hold.</summary>

@@ -144,7 +144,7 @@ internal sealed class SessionConditions
             TrackTempEndC = track;
         }
         WetnessMax = Math.Max(WetnessMax, RawJson.Int(root, IrsdkVars.TrackWetness) ?? 0);
-        DeclaredWet |= RawJson.Bool(root, "WeatherDeclaredWet");
+        DeclaredWet |= RawJson.Bool(root, IrsdkVars.WeatherDeclaredWet);
         for (int i = 0; i < Corners.Length; i++)
         {
             TreadEnd[i] = PlayerStopWatch.Tread(root, Corners[i]) ?? TreadEnd[i];
@@ -182,6 +182,6 @@ internal sealed class SessionConditions
     public static LapExtras Extras(JsonElement root, bool mine, int? incidents, IReadOnlyList<int> wetCompounds) => new(
         mine ? RawJson.Double(root, IrsdkVars.FuelLevel) : null, mine ? incidents : null,
         RawJson.Double(root, IrsdkVars.TrackTempCrew), RawJson.Double(root, IrsdkVars.AirTemp),
-        RawJson.Int(root, IrsdkVars.TrackWetness) ?? 0, RawJson.Double(root, "Precipitation"),
+        RawJson.Int(root, IrsdkVars.TrackWetness) ?? 0, RawJson.Double(root, IrsdkVars.Precipitation),
         mine && RawJson.Int(root, IrsdkVars.PlayerTireCompound) is >= 0 and { } compound ? wetCompounds.Contains(compound) : null);
 }

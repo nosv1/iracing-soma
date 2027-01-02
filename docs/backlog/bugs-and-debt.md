@@ -101,9 +101,12 @@ Parked:
     braking, caution and pit road, laps on track. Left: null checks and edges at a threshold's exact value.
     **`RaceLogBuilder`, 01-02:** 22.9 % alone; `RaceLogBuilderTests` (5, from the committed cuts in tests/recordings) 50.5 %: the
     event row and its start, his black flag, a drive-through driven in, the caution bits, a parked pace car, his incidents by lap.
-    Left, wanting a cut made for them: a recording that switches session or server, the pace car out with no caution bits (every
-    race cut has the bits), his own frames into the straights and sections (no cut has a full flat run and braking on track), the
-    pit limit's km/h. Next by count: `RaceLogParts`, then the on-track watches again.
+    Cut from the archive (his OK, 01-02): `motegi_green_minute`, his frames into the section marks. Not cut: a session switch (a
+    switch with laps on both sides is minutes of frames, about 50 MB, and the goldens cross real switches); the pace car out with
+    no caution bits (scanned Charlotte 12-11 with the right pace car: it's out only while the bits are on; none in the cuts
+    either, so that fallback has no real case). Left: the pit limit's km/h, the straights (none in a minute). Found on the way:
+    four telemetry names read as literal strings, two missing from `IrsdkVars`, so every cut lost iRacing's lap times and the
+    declared-wet flag; now one place, and `IrsdkVarsTests` fails on a literal. Next by count: `RaceLogParts`.
   How it runs (flags, the slowness, his cores): Claude's memory, `mutation-testing-setup`.
 
 ### Tests that fail under load
