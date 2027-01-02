@@ -74,6 +74,7 @@ public class BriefingTests
     /// 12 + 5 × 12 + 12.27 = 84.27, enough. At 3 % over, the last runs 12.27 ÷ 1.03 = 11.91: 83.91, a stop more.</summary>
     [Theory]
     [InlineData(0, 6)]
+    [InlineData(0.5, 6)] // 12.27 ÷ 1.005 = 12.21: 84.21, still enough
     [InlineData(3, 7)]
     public void TheLastTankRunsAtTheOverBurn(double overPercent, int stops)
     {
