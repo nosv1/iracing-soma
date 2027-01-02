@@ -91,7 +91,9 @@
     damage." (+ "You've got a fast repair."). After 2 clean laps (3 on an oval) she compares his median lap before and
     since, the damage lap left out: under 0.15 s a lap "Pace looks fine", else the seconds to the end and whether a stop
     pays. Their caveat: the light doesn't say how bad; at Talladega 12-23 the repair flag came with only the optional bit on.
-  - **First case:** Motegi 12-29 (`20261229-190919`), his optional repairs in stint 2 (the other session is finding when
-    the bit came on). In the FGR replay Paige called damage at 27:38 in stint 1 and nothing in stint 2.
+  - **First case:** Motegi 12-29 (`20261229-190919`), race: 0x100 on 27:37.0 to 29:17.1, 0.2 s before the 7x contact
+    (27:37.2), off when the fast repair was used in the stall. 0x80 never on; `PitRepairLeft` and `PitOptRepairLeft` 0 in
+    every frame, the black flag stall included. Stint 2's incidents (9x to 13x) were off tracks, both lights off. Paige
+    called it at 27:38 (0.75 s hold). Practice the same day had optional repairs of 42 s after an 11x contact (1:05:47).
   - **His to design:** what it says and where on track (it can wait for a straight), and the fix the call carries
     (stop, fast repair at the next stop, or nothing).
