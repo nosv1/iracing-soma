@@ -6,6 +6,15 @@ entry as it stood. How the code works now is in the [wiki](wiki/README.md).
 
 ## Built 01-01
 
+- **Fastest class lap from the session** (built 01-01 on `claude/quali-fastest-class`, his design in chat that evening, "release when
+  done"; never on the backlog). The briefing's Fastest class box shows Soma's lap greyed: the field's best lap in the latest session
+  with one (practice, qualifying, then the race, live), 2 % slower (a setting; his four multiclass races' fastest class ran 1.7 to
+  2.3 % off pole). "n/a" with one class or no lap yet; a lap he types wins. The request as he gave it:
+
+  - (01-01, his) "can we auto fill this when quali finishes if we have the numbers for it?"; "i dont ever need to input it unless
+    soma doesn't know it"; "use the latest best gtp lap (don't need to save in db, just update it in real time for the current
+    session)"; "empty should be n/a or some hint".
+
 - **Tank size beside the car's usual** (built 01-01 on `claude/briefing-tank-size`, `4b045bf`, his go: "that one's good to merge",
   after a screenshot of the Race card). The Tank box reads "(2.2 laps) · 25 % of 106 L full": the tank the plan uses as a share of
   the car's tank as built (the session's, else the biggest races.db has had for the car). The entry as it stood:
