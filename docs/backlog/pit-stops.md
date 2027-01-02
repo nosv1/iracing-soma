@@ -12,6 +12,7 @@
 - **Cold tyres until it's clean**: keep warning every corner after a stop
 - **Repair calls, clearer**: what "spare 13 of 43 seconds" means, and repair costs
 - **Box call before the braking on a road course**: measured from his stops, as ovals got spot 2
+- **Damage from the dash light**: call it while driving, as FGR's Paige does
 
 ## Full text
 
@@ -80,3 +81,17 @@
 - **Box call before the braking on a road course** (01-01, the rest of Chicagoland's bug, built for ovals: spot 2). On a road course
   "Box, box" still goes at the start of the call window before pit entry. Where he brakes for pit entry, measured from his stops on
   record at the track, would place it before his braking, not the entry line. Nothing seen wrong on a road course yet.
+
+### Damage from the dash light
+
+- **Damage from the dash light** (01-01, his: "yeah backlog it", after the FGR comparison). Soma sees damage only through
+  `PitRepairLeft`, which stays 0 until he's in the stall. iRacing's `EngineWarnings` has the dash repair lights while
+  driving: 0x80 required, 0x100 optional. It's in every recording's frames, and Soma doesn't read it.
+  - **How FGR's Paige does it** (`Engineer.cs` DamageLight, FGR `16a7bb6`): either bit on for 0.75 s = new damage, "We've got
+    damage." (+ "You've got a fast repair."). After 2 clean laps (3 on an oval) she compares his median lap before and
+    since, the damage lap left out: under 0.15 s a lap "Pace looks fine", else the seconds to the end and whether a stop
+    pays. Their caveat: the light doesn't say how bad; at Talladega 12-23 the repair flag came with only the optional bit on.
+  - **First case:** Motegi 12-29 (`20261229-190919`), his optional repairs in stint 2 (the other session is finding when
+    the bit came on). In the FGR replay Paige called damage at 27:38 in stint 1 and nothing in stint 2.
+  - **His to design:** what it says and where on track (it can wait for a straight), and the fix the call carries
+    (stop, fast repair at the next stop, or nothing).
