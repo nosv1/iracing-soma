@@ -123,8 +123,8 @@ internal sealed class RaceLogBuilder(string recording)
         }
     }
 
-    /// <summary>Caution: iRacing's caution bits, or the pace car out on track while racing (the bits never
-    /// showed in his recordings, notes 12-09).</summary>
+    /// <summary>Caution: iRacing's caution bits, or the pace car out on track while racing (the bits hadn't shown in his
+    /// recordings by 12-09; the 12-12 Michigan race has them, waving from 228.97 s, 5 s before the pace car left).</summary>
     private static bool Caution(JsonElement root, EventYaml ev)
     {
         if (((uint)(RawJson.Long(root, IrsdkVars.SessionFlags) ?? 0) & CautionBits) != 0)

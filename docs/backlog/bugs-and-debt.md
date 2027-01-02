@@ -98,7 +98,12 @@ Parked:
     the pit stretch, the frame reader's defaults. Left: edges on continuous values and wraps that can't differ.
     **`Sections`, 01-02:** 57.7 % alone; `SectionCutsTests` and `SectionFinderTests` (18) 78.9 %+: a group's most used line, a rare
     end, half his laps, the 50 m group edge, one place, the braking before the end, a group across the line, a 4 s run, one
-    braking, caution and pit road, laps on track. Left: null checks and edges at a threshold's exact value. Next: `RaceLogBuilder`.
+    braking, caution and pit road, laps on track. Left: null checks and edges at a threshold's exact value.
+    **`RaceLogBuilder`, 01-02:** 22.9 % alone; `RaceLogBuilderTests` (5, from the committed cuts in tests/recordings) 50.5 %: the
+    event row and its start, his black flag, a drive-through driven in, the caution bits, a parked pace car, his incidents by lap.
+    Left, wanting a cut made for them: a recording that switches session or server, the pace car out with no caution bits (every
+    race cut has the bits), his own frames into the straights and sections (no cut has a full flat run and braking on track), the
+    pit limit's km/h. Next by count: `RaceLogParts`, then the on-track watches again.
   How it runs (flags, the slowness, his cores): Claude's memory, `mutation-testing-setup`.
 
 ### Tests that fail under load
