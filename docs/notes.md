@@ -18,6 +18,31 @@ searched when needed, not read at session start.
 
 ## Next
 
+**Handoff, 01-02 morning, road trip to Baton Rouge (read this one first; his: "fix some bugs and continue on with the mutation
+report"; he rode, decided by chat):**
+- **On `main`, pushed, published 09:21 from `00d847c`** (his "good to release"; full run 1734): test drives are practice
+  (iRacing's "Offline Testing" is its own type, every practice gate reads `SessionTypes.IsPractice`; the PB call there, and alone
+  in the session a best is "Personal best", his pick); "Box this lap or you run out next lap" in practice and test drives (his
+  12-19 wording, no service his call today, the session's clock for the finish), "Box, box" after it outside races; a car
+  appearing in its stall is no longer a pit entry (Ricard practice learned 0.013 for 0.93; every track, and race starts too);
+  the Debrief's Incidents tile from the session's count; the pit wall's stop colours in the column's hover (debrief A6).
+- **Tests only, merged after:** `e995d8c` (full run 1759). Mutation, each file run alone: the Briefing 74.4 to 78.9 %, the call
+  queue 58.1 to 76.2 % (its own `WindowQueueTests`). Results and what's left on Bugs and debt, Mutation testing's holes. Next
+  by count: the races.db builders.
+- **Fuel research (his question), on the Fuel page:** practice pooled into stint 1's burn helps (Practice in stint 1's burn,
+  parked, his call); litres a lap edges litres a minute by about 0.1 % (a lap's fuel doesn't follow its time: correlation 0.01).
+  **His rule, 01-02:** litres a lap where the limit is laps (the box, a stint's end, a lap race), litres a minute where it's
+  time (a timed race's clock, the spare, cautions); in Fuel rate by race type, its own branch (the goldens move).
+  `tools/predictors.py practice` is new.
+- **Human test before he relies on it:** Box for fuel in practice (a test drive run low), under Next.
+- **Left in his folder, untracked or not mine:** `tools/schedule-import.py`, `dotnet-tools.json`, `no_tokens.md`, `scratch.gs`, and
+  the tests' regenerated `turns.json`, `oval-places.json` (line endings), `scores/pit-window.txt`. Branch `claude/briefing-holes`
+  is merged; `claude/trip-bugs` too.
+- **My misses:** the Debrief backlog's case (the Glen 12-15) was a second recording of one server the Debrief doesn't list; my
+  first test used it and failed, the real case is 12-08's second lone qualifying. My first pit-entry fix also dropped cars back
+  from a one-frame blip (the 12-18 golden caught it). A wait loop read the last run's log (the new one wasn't made yet): wait on
+  the path the script prints.
+
 **Handoff, 01-01 late night, the Motegi 160 race and what it found (read this one first; his: "release it, ending session"):**
 - **On `main`, pushed, published 23:48 from `21e31eb`** (full runs 1714 and 1715, the fast tier after the page changes): the
   briefing's Fastest class box fills itself (the session's latest best of the fastest class + 2 %, a setting; n/a with one class or
@@ -424,17 +449,3 @@ with the other worktrees, if all the tests pass the other worktrees can be delet
   - The Talladega "duplicate" was one server in two recordings (34 servers are), and the 5 "no results" races were
     offline sessions.
   - Now: SportsCar 1905 (peak 1994, A 2.76), Formula 1793 (B 1.56), Oval 1681 (B 1.71).
-
-**Handoff, 12-26 night, after the Michigan ARCA races (read this one first):**
-- **Merged to `main`, published 22:54 (his OK: "you can merge and stuff whenever you want"):** qualifying ranks his lap by iRacing's time and the lap call
-  waits for it, 1.4 to 2.0 s (his flag: "Qualified P12" for P10; his OK on the wait); his session incidents from the count Soma saw, not
-  the results' 0 (built by an agent, his offer). Texts in backlog-done.
-- **races.db repaired in place (his OK, 22:57):** the 62 sessions that read 0 now have the count Soma logged; copy before in
-  `history/races.db.before-incidents`; manifest rewritten. Left: the Debrief's Incidents tile should read `sessions.incidents` (bugs and debt).
-- **Designed, not built:** three wide that iRacing has stopped calling (Cars around you). His crash at Michigan, lap 13: iRacing said
-  "2 right", Soma said "Two right", then "Car right" 1 s before contact with the car on the wall still overlapping. His idea: remember
-  each car's lane ("we're basically tracking"), and an overlay to prove it works. Open: words, how far back counts, ovals only.
-- **Found:** Soma's clock is a 60 Hz tick (0.017 s) off iRacing's on one qualifying lap in 8 (40 recordings), not "within 0.003 s".
-  Race calls use it for every car, so they're consistent; noted only.
-- **Noted:** `reason_out` is 'Running' in all 79 of his races (the recording ends before iRacing posts it; the Debrief works out
-  "Stopped" itself). The Debrief's Incidents tile reads the `incidents` table, which misses a count he already had when recording began.
