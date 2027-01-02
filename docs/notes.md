@@ -18,6 +18,32 @@ searched when needed, not read at session start.
 
 ## Next
 
+**Handoff, 01-01 night, FGR compared with Soma (the FGR session; his: "compare and understand why the numbers are decided
+differently ... that'll be my contribution"):**
+- **FGR** is Fin's private repo (FinalGenesisRacing/fgr, cloned at `C:\Users\chris\fgr`): a SimHub plugin with a race team,
+  Paige (strategy), Wyatt (engineer), Gemma (spotter). He's "Amos" there, credited for Soma's pit exit, corners/track map and
+  planner ideas. His call: not collaborating on it (friction, and Fin decides there); FGR's code is read and run locally, never
+  copied into Soma.
+- **Built, outside the repo:** `C:\Users\chris\soma-fgr` (README): `SomaToFgr.exe` turns a recording into an FGR capture, and FGR's own
+  `FGRStrategyTests.exe --replay / --team / --pitexit` runs on it. Replayed Motegi 12-29 and Chicagoland 12-30. Also
+  `fgr-strategy-math.md` (FGR's math laid out like ours) and the report for Fin, artifact "Paige and Soma compared"
+  (https://claude.ai/artifact/LGG1M2L87C97d22CnxNPKU, private until he shares it). Same method for lap pace (median of 5); the
+  spotters matched (46 of 47 side calls within 3 s).
+- **Filed:** Pit stops, "Damage from the dash light" (EngineWarnings 0x80/0x100; Paige calls it while driving). Cases: 12-29 race
+  and tonight's Motegi (`20270101-200252`): the light came on with no incident, and stayed on because he left with 4.2 s of
+  optional repair undone (0 on the counter is iRacing's exit reset). Noted there: the repair counter ran at about 0.7 s a second,
+  a possible PitLeave twin, one stop only.
+- **Open, his:**
+  - Was Motegi 12-29 a split start? Soma's "Green" came 15 s after iRacing's (the ClassStart rule).
+  - The grid plan doesn't count another class's leader (strategy-math §4): at Motegi both engineers planned two stops and moved to one
+    once the GTP's pace came in (Paige lap 4, Soma 14:18). Backlog it? Asked, no answer yet.
+  - An accuracy scorecard from recordings (each numbered call against what happened): which call first, and what counts as right.
+  - Whether and how to send the report to Fin.
+- **My misses:** the report first claimed Paige "said one stop from the grid, one stop was right" (her live plan said two), a 42.9 s
+  median caused by his stops (the field's), 3.19 L a lap from the wrong race, blue flags and green as Paige ahead (his design
+  choices). All fixed after he caught the first; memory `claims-trace-to-numbers`. Backlog commits first landed on another
+  session's branch (the shared folder had switched); memory updated: check the branch right before every commit.
+
 **Handoff, 01-01 evening, debris and the sweep (read this one first; his: "release it, sweep the errors"):**
 - **On `main`, pushed, published 17:05 from `a82fe65`** (full run 1701): "Debris" once per section (his: "there can be debris in
   multiple corners"; the flag has no place but shows near the debris, so the section he's in; again there after 1.5 laps with no
