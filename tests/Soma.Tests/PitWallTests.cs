@@ -155,6 +155,28 @@ public partial class PitWallTests(ITestOutputHelper output)
         Assert.NotEmpty(doc.Stops);
     }
 
+    /// <summary>Motegi 01-01 (`20270101-200252`, 160 min), his second stop (his, 01-01: "when i was entering pit for 3rd stint the fill
+    /// number of pit wall was switching from 85 to 82"; "pit wall and soma need to use same numbers"): Soma set "4 tyres, add 82 litres"
+    /// at the lines of laps 58 to 60 (22:03:16, 22:05:06, 22:06:55), and 82 went in. The wall worked its own out each second: 82 / 83
+    /// on lap 57, 85 from 1:55:18, 85 / 82 / 85 onto pit road. Now it shows Soma's, 82, from the lap 58 line to the stall.</summary>
+    [Fact]
+    [Trait("Category", "Golden")]
+    public void TheFillIsTheOneSomaSet()
+    {
+        const string Name = "20270101-200252";
+        if (!Recordings.Full().TryGetValue(Name, out string? dir))
+        {
+            output.WriteLine($"{Name} not on this machine, not checked");
+            return;
+        }
+        PitWallDoc doc = Build(dir, 2, PriorsFile.For(Name));
+
+        List<double?> fills = [.. doc.Frames.Where(f => f.T >= 6669 && f.T < 7002).Select(f => f.Me?.Plan?.FillL)];
+
+        Assert.NotEmpty(fills);
+        Assert.All(fills, f => Assert.Equal(82, f is { } l ? Math.Round(l) : -1));
+    }
+
     /// <summary>Frame i is at the start rounded up, + i, to the end.</summary>
     private static void AssertASecondApart(PitWallDoc doc)
     {

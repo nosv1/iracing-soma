@@ -295,7 +295,8 @@ and voice requests are off, said in the log and under the question key on the pa
   session and player to `PitWallSpan` (Core), which keeps a `PitWallSnapshot` each whole second: frame i is at the start rounded up, + i,
   a gap in the recording repeating the frame after it. A race runs from its start, the formation lap in it (12-31, his), to his checkered ("chop it there"), the
   green kept as its own time; practice and qualifying whole; the calls are the ones said in that span. `PitWall.Snapshot` only reads what Soma already works out (the fuel
-  call's laps of fuel, the fuel window and spare, the box call's fill and tyres, the Ask tab's stint line, each car's gap on the road (as the relative) and in the race, its laps and
+  call's laps of fuel, the fuel window and spare, the fill and tyres Soma set (`Player.ServiceShown`: the box call's or the fuel window's, else its sum at
+  his last line; 01-01, his: "pit wall and soma need to use same numbers", it had summed its own each second, 82 / 85 into the pits), the Ask tab's stint line, each car's gap on the road (as the relative) and in the race, its laps and
   pace window, `CarPitsWatch`'s stops; a car's next stop counted as the leader's stops are, `CarPitsWatch.NextStopOf`); where it has nothing
   (where he'd come out pitting now, another car's fuel) it's null. `PitWallSource` builds one at a time on a lowest-priority thread
   (the page polls `/api/pitwall`, 202 with how far it is), keeps the last 3 in memory and every one gzipped in `history/pitwall/`,
@@ -314,7 +315,9 @@ and voice requests are off, said in the log and under the question key on the pa
   `/anchor` (a sync point, or both times null to clear it), each with the video or 400/404/500 and `{error}`. The page keeps only how it
   looks (where the video plays, the PiP box, the Events chips and tab); the sync points it kept before moved into Soma once. Its **Events**
   tab (flags, cautions, his stops in and out, his incidents and laps, other cars' stops) and its typed **clocks** (Session, Since green,
-  Video) are built in the page from the timeline: a pick moves the wall, and the video through the sync point.
+  Video) are built in the page from the timeline: a pick moves the wall, and the video through the sync point. Beside them, his **Lap** and the race's
+  clock **Left** (01-01, his: "there's no session time left or lap number on this screen"). The fuel bar: the outline is the race
+  left, the fill his laps of fuel, green past the outline where it's spare (01-01: it had spilled out of the box in blue).
 - **Race history** (`RaceHistoryStore.cs`, `RaceHistory.cs`): every race and who was in it, for
   "drivers you've raced before".
 - **Recorder** (`Recorder.cs`): every live run is written to `recordings/<start time>/`: all

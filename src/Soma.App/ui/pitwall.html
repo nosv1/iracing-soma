@@ -89,6 +89,7 @@ h2 small{font:500 13px Inter,sans-serif;letter-spacing:0;text-transform:none;col
 .cond-me{margin:2px 0 0;font-size:15px}.cond-me .inc{font-size:17px}.warn{color:var(--amber)}
 .fuelbar{position:relative;height:16px;margin:2px 0 4px}.fuelbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
 .fuelbar .race{border:2px solid var(--soft);box-sizing:border-box}.fuelbar .fuel{top:4px;bottom:4px;left:4px;background:var(--blue)}.fuelbar .fuel.short{background:var(--amber)}
+.fuelbar .spare{top:4px;bottom:4px;background:var(--ok);border-radius:0 3px 3px 0}
 .fuelbar .tick{width:3px;top:-3px;bottom:-3px;background:var(--ink);border-radius:1px}
 .fuelbar-says{margin:0 0 8px;font-size:13px;color:var(--soft)}
 #p-inputs{display:flex;flex-direction:column;padding-bottom:8px}.in-row{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto auto auto;gap:12px;align-items:stretch}
@@ -230,6 +231,8 @@ footer{flex:none;padding:4px 14px 10px;border-top:1px solid var(--line)}
       <button type="button" data-r="0.5">0.5×</button><button type="button" data-r="1">1×</button><button type="button" data-r="2">2×</button><button type="button" data-r="4">4×</button><button type="button" data-r="8">8×</button>
     </div>
     <div class="clock">
+      <span title="Your lap now">Lap<b id="ck-lap">–</b></span>
+      <span title="The race's clock left (a lap race: laps to go)">Left<b id="ck-left">–</b></span>
       <label>Session<input type="text" class="ck" id="ck-sess" value="–" inputmode="decimal" autocomplete="off" title="Type a time and press Enter: the wall jumps there (synced, the video too). Esc cancels"></label>
       <label>Since green<input type="text" class="ck" id="ck-green" value="–" inputmode="decimal" autocomplete="off" title="Type a time from the green (− for before) and press Enter: the wall jumps there (synced, the video too). Esc cancels"></label>
       <label>Video<input type="text" class="ck" id="ck-video" value="–" inputmode="decimal" autocomplete="off" title="Type the video's time and press Enter: only the video moves. Esc cancels"></label>

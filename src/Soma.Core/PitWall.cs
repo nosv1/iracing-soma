@@ -148,7 +148,7 @@ internal static class PitWall
         StintCounts? worst = player.WindowCounts(session).Worst;
         (int Stops, int Spare)? pot = worst is { TankLaps: > 0 } counts ? FuelWindowWatch.Pot(counts) : null;
         int? close = pot is null || worst is null ? null : done + worst.FuelLaps;
-        PitPlan? service = close is null ? null : player.BoxAhead.ServiceFor(session, me, player.Fuel);
+        PitPlan? service = close is null ? null : player.ServiceShown; // Soma's own number, as set (01-01, his)
         return now with
         {
             SpareLaps = pot?.Spare,
