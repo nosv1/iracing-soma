@@ -92,6 +92,10 @@ Parked:
     76.2 %: one line at a time, four held, a new session, one chance, the lap share, a best lap at the line, the longest window,
     a stale pit call, the flag's flicker. Left: null checks, edges on a continuous clock, wraps that can't differ, and a went-off
     car's relevance (it wants a car with gaps set up). Next by count: the races.db builders (`CarTrack`, `Sections`, `RaceLogBuilder`).
+    **`CarTrack`, 01-02:** 39.1 % alone (its tests were the goldens, which Stryker can't run); its own `CarTrackTests` (17,
+    synthetic frames, every number worked by hand) 70 %+: laps from the crossings and iRacing's time, a stop's times, a missed box,
+    a caution, a car appearing in its stall, a blip and a tow, the exit clock, his stop replaced, a lap's flags, a stop's loss over
+    the pit stretch, the frame reader's defaults. Left: edges on continuous values and wraps that can't differ.
   How it runs (flags, the slowness, his cores): Claude's memory, `mutation-testing-setup`.
 
 ### Tests that fail under load
