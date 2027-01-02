@@ -26,9 +26,14 @@ report"; he rode, decided by chat):**
   12-19 wording, no service his call today, the session's clock for the finish), "Box, box" after it outside races; a car
   appearing in its stall is no longer a pit entry (Ricard practice learned 0.013 for 0.93; every track, and race starts too);
   the Debrief's Incidents tile from the session's count; the pit wall's stop colours in the column's hover (debrief A6).
-- **Tests only, merged after:** `e995d8c` (full run 1759). Mutation, each file run alone: the Briefing 74.4 to 78.9 %, the call
-  queue 58.1 to 76.2 % (its own `WindowQueueTests`). Results and what's left on Bugs and debt, Mutation testing's holes. Next
-  by count: the races.db builders.
+- **Tests only, merged after** (the last `3764111`, full run 1801; no behaviour change, not published). Mutation, each file run
+  alone: the Briefing 74.4 to 78.9 %, the call queue 58.1 to 76.2 %, `CarTrack` 39.1 to 70.4 %, `Sections` 57.7 to 78.9 %,
+  `RaceLogBuilder` 22.9 to 50.5 % (new test files for each; results and what's left on Bugs and debt, Mutation testing's holes).
+  Next by count: `RaceLogParts`.
+- **Found on the way:** four telemetry names read as literal strings, two missing from `IrsdkVars`, so every cut lost
+  iRacing's lap times and the declared-wet flag (now one place, `IrsdkVarsTests` fails on a literal); comments saying the
+  caution bits never show were stale (every race cut has them). **Cut from the archive (his OK):** `motegi_green_minute`; the
+  trim tool takes a tick window across sessions now.
 - **Fuel research (his question), on the Fuel page:** practice pooled into stint 1's burn helps (Practice in stint 1's burn,
   parked, his call); litres a lap edges litres a minute by about 0.1 % (a lap's fuel doesn't follow its time: correlation 0.01).
   **His rule, 01-02:** litres a lap where the limit is laps (the box, a stint's end, a lap race), litres a minute where it's
@@ -38,6 +43,9 @@ report"; he rode, decided by chat):**
 - **Left in his folder, untracked or not mine:** `tools/schedule-import.py`, `dotnet-tools.json`, `no_tokens.md`, `scratch.gs`, and
   the tests' regenerated `turns.json`, `oval-places.json` (line endings), `scores/pit-window.txt`. Branch `claude/briefing-holes`
   is merged; `claude/trip-bugs` too.
+- **My misses (later):** a build during a full run again (locked DLL, the run unharmed); a Charlotte scan with the wrong pace
+  car that looked like a races.db bug until the race was rebuilt; two fixture checks on premises I hadn't read (a cut without
+  the flags, a cut with no full run).
 - **My misses:** the Debrief backlog's case (the Glen 12-15) was a second recording of one server the Debrief doesn't list; my
   first test used it and failed, the real case is 12-08's second lone qualifying. My first pit-entry fix also dropped cars back
   from a one-frame blip (the 12-18 golden caught it). A wait loop read the last run's log (the new one wasn't made yet): wait on
